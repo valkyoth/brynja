@@ -1,4 +1,5 @@
 //! Four consecutive full blocks, in radix 2^26 modulo 2^130-5.
+#![deny(unused_imports)]
 use brynja_core::clear_owned_region;
 // A private, Rust-mangled symbol allows independently versioned crates to
 // coexist. The scalar C ABI supplies a0..a2; no callee-saved registers are used.
@@ -52,7 +53,7 @@ unsafe extern "C" fn columns(
     );
 }
 
-use crate::poly1305_field::{F, Scratch, accumulator, limbs, product, reduce};
+use crate::poly1305_field::{Scratch, accumulator, limbs, product, reduce};
 
 fn low_word([a, b, c, d, ..]: [u8; 8]) -> u32 {
     u32::from_le_bytes([a, b, c, d])

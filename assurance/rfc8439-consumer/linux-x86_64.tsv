@@ -1,0 +1,13 @@
+target	mode	route	rust	passed	executable_sha256
+x86_64-unknown-linux-gnu	portable	leaves	1.90.0	2	59b83f3fc93fae8f9fcd2925bba23c1a939a843bf7bf4739432f09d0f9735848
+x86_64-unknown-linux-gnu	portable	leaves	1.100.0	2	ef27b2badc622d525f59c03ba7360d1035fa0466663825bd4ba062dc672cffac
+x86_64-unknown-linux-gnu	portable	brynja-crypto	1.90.0	2	38192f70d2d59cd8fa93b6f6338193c512bdf81fe41e9f6ff08b7e68f2622dcd
+x86_64-unknown-linux-gnu	portable	brynja-crypto	1.100.0	2	94e742706fa6a9619c81a7fcff68c5f5387a889945326dcc5ed5391585ffd406
+x86_64-unknown-linux-gnu	portable	brynja	1.90.0	2	0d068e32576f1a57fc15f0090ace43f34649c7c2655c4e422a78c3d377bab1ff
+x86_64-unknown-linux-gnu	portable	brynja	1.100.0	2	34371c84743b1c93a2e4c6075dac4977fdc8b053b70a8cab7addb100d862d92b
+x86_64-unknown-linux-gnu	x86	leaves	1.90.0	4	859806145f3def76c7cde3696008224f7861f8153bfbee0b6e10378346efb4cd
+x86_64-unknown-linux-gnu	x86	leaves	1.100.0	4	280322a42ecefaea7396964543e19c205baf3b84e7cfed5eead54351511d8e2b
+x86_64-unknown-linux-gnu	x86	brynja-crypto	1.90.0	3	d6faa84ba31a62cd4d369c4b04e6470dc0f04bbd7de0afc78cf1b2168036ccf8
+x86_64-unknown-linux-gnu	x86	brynja-crypto	1.100.0	3	cf16ac0f5d30cdbad4134eac85c270f438f8b8537c9d658d6638b4a26651e11a
+x86_64-unknown-linux-gnu	x86	brynja	1.90.0	3	260cc187fc0052e81303db78681c71902c5350c93da02aa8820e1fcd927ab0e3
+x86_64-unknown-linux-gnu	x86	brynja	1.100.0	3	8cf4d1c7a720668799d2049b746d0b29148b556762082dde76e1addb7f27c327

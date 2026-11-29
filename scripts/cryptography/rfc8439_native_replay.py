@@ -1,4 +1,4 @@
-"""Replay a staged RFC 8439 bundle in x64 Windows. No Rust installation needed."""
+"""Replay staged RFC 8439 consumer binaries on their target. No Rust needed."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -7,21 +7,28 @@ import re
 import subprocess
 
 TARGET = 'x86_64-pc-windows-msvc'
+ARM = 'aarch64-unknown-linux-musl'
+PLATFORMS = {TARGET: ('Windows', 'AMD64', 'x86', '.exe'), ARM: ('Linux', 'aarch64', 'neon', '')}
 ROUTES = ('leaves', 'brynja-crypto', 'brynja')
 VERSIONS = ('1.90.0', '1.100.0')
 
 
-def cells(mode):
-    if mode not in ('portable', 'x86'):
-        raise ValueError('unsupported Windows mode')
+def expected_tests(mode, route):
+    names = {'rfc_0', 'rfc_1'}
+    if mode != 'portable':
+        names.add('long_record')
+        if route == 'leaves':
+            names.add('standalone_native')
+    return names
+
+
+def cells(mode, target=TARGET):
+    _, _, accelerated, suffix = PLATFORMS[target]
+    if mode not in ('portable', accelerated):
+        raise ValueError('unsupported mode for target')
     for route in ROUTES:
         for rust in VERSIONS:
-            names = {'rfc_0', 'rfc_1'}
-            if mode == 'x86':
-                names.add('long_record')
-                if route == 'leaves':
-                    names.add('standalone_native')
-            yield route, rust, f'{route}-{rust}-{mode}.exe', names
+            yield route, rust, f'{route}-{rust}-{mode}{suffix}', expected_tests(mode, route)
 
 
 def digest(path):
@@ -39,9 +46,9 @@ def verify_output(stdout, names):
         raise ValueError('wrong test names, outcomes or execution count')
 
 
-def manifest(directory, mode):
+def manifest(directory, mode, target=TARGET):
     lines = (directory / 'SHA256SUMS').read_text(encoding='ascii').splitlines()
-    expected = {name for _, _, name, _ in cells(mode)}
+    expected = {name for _, _, name, _ in cells(mode, target)}
     hashes = {}
     for line in lines:
         signature, name = line.split()
@@ -53,12 +60,12 @@ def manifest(directory, mode):
     return hashes
 
 
-def replay(directory, mode):
-    if (platform.system(), platform.machine()) != ('Windows', 'AMD64'):
-        raise ValueError('execute in x64 Windows; cross-compilation is not a replay')
+def replay(directory, mode, target=TARGET):
+    if (platform.system(), platform.machine()) != PLATFORMS[target][:2]:
+        raise ValueError('execute on the named target; cross-compilation is not a replay')
     directory = directory.resolve(strict=True)
-    hashes = manifest(directory, mode)
-    for route, rust, name, names in cells(mode):
+    hashes = manifest(directory, mode, target)
+    for route, rust, name, names in cells(mode, target):
         exe = directory / name
         if digest(exe) != hashes[name]:
             raise ValueError('executable changed before run')
@@ -67,12 +74,13 @@ def replay(directory, mode):
         verify_output(result.stdout, names)
         if digest(exe) != hashes[name]:
             raise ValueError('executable changed during run')
-        print(f'{TARGET}\t{mode}\t{route}\t{rust}\t{len(names)}\t{hashes[name]}', flush=True)
+        print(f'{target}\t{mode}\t{route}\t{rust}\t{len(names)}\t{hashes[name]}', flush=True)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=('portable', 'x86'))
+    parser.add_argument('--target', choices=PLATFORMS, default=TARGET)
+    parser.add_argument('mode', choices=('portable', 'x86', 'neon'))
     parser.add_argument('directory', type=Path)
     args = parser.parse_args()
-    replay(args.directory, args.mode)
+    replay(args.directory, args.mode, args.target)

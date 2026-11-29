@@ -1,0 +1,13 @@
+target	mode	route	rust	passed	executable_sha256
+aarch64-unknown-linux-musl	portable	leaves	1.90.0	2	83c6d74c7afb44bc580f618be3a87e82d449eced22c384288dc77fed0c4334d5
+aarch64-unknown-linux-musl	portable	leaves	1.100.0	2	4ce01d1e5bfecb679398d5df2c10d74faccdb8a48b7b8cdd3910a06d6d676bd4
+aarch64-unknown-linux-musl	portable	brynja-crypto	1.90.0	2	17b6903934705048be9419844da7edc5dbdc630ec3c1d5ebe15d04034efbe001
+aarch64-unknown-linux-musl	portable	brynja-crypto	1.100.0	2	67219b51e5eee5e67d74e4ba044c1237daf594bc4555cbf56208bbd58295a23e
+aarch64-unknown-linux-musl	portable	brynja	1.90.0	2	97ba2b5ce497dd0e71b6ef151d585c4f00e6a4123cf210590636227eae13cf39
+aarch64-unknown-linux-musl	portable	brynja	1.100.0	2	eb9353dd5b72898048900a398fac2840d0c000fec79eb937fef08e5318f635d3
+aarch64-unknown-linux-musl	neon	leaves	1.90.0	4	93861377a2155ab065098a6903a7c5137bea576c5fa4973a8d6130c059b63c20
+aarch64-unknown-linux-musl	neon	leaves	1.100.0	4	30f9c16212667929e9415c47de5688044b2b2cfcc9d021d31e29da7b82bff0d5
+aarch64-unknown-linux-musl	neon	brynja-crypto	1.90.0	3	0fe02f4e78fb05ca4f0763f46e48ab92aa3624b4f4a30aeffb861f7fc4122aea
+aarch64-unknown-linux-musl	neon	brynja-crypto	1.100.0	3	b47b656b9beacd96f129bebfb0f54940da9cee71384f7f06320f8d424409d476
+aarch64-unknown-linux-musl	neon	brynja	1.90.0	3	815ea4bb8a9187c86ac5799086f4713978dc7e27b1aab79f66fd892a49deed70
+aarch64-unknown-linux-musl	neon	brynja	1.100.0	3	4d2e7f0ad47f935ea2db0ec3603688e78544074d69c5b95739bf1a39cdbd5ffe

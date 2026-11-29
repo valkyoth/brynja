@@ -8,13 +8,23 @@ import shutil
 import tomllib
 import subprocess
 
-import rfc8439_windows_replay as windows
+import rfc8439_native_replay as replay
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 pkg = runpy.run_path(str(HERE / 'check-poly1305-packages.py'))['pkg']
 vectors = runpy.run_path(str(HERE / 'check-chacha20poly1305-vectors.py'))
 LEAVES = ('brynja-cipher-chacha', 'brynja-mac-poly1305', 'brynja-aead-chacha20poly1305')
+
+
+def long_oracle():
+    data = (ROOT / 'assurance/rfc8439-consumer/long-oracle.tsv').read_bytes()
+    if hashlib.sha256(data).hexdigest() != '10fe80268f44cf8f139849365349659a277dbb359584b92536a9b1962f03349e':
+        raise ValueError('long RFC 8439 oracle record changed')
+    row = [bytes.fromhex(s) for s in data.decode('ascii').rstrip('\n').split('\t')]
+    if [len(v) for v in row] != [32, 12, 1025, 1500, 1500, 16]:
+        raise ValueError('unexpected oracle shape')
+    return row
 
 
 def fixture(directory, route, versions, native):
@@ -54,9 +64,7 @@ def fixture(directory, route, versions, native):
                      f'assert!(api::{api}({call}).is_some());}}')
     if native:
         # The RFC examples alone are too short to exercise the MAC group loop.
-        row = vectors['differential_rows'](True)[-1]
-        if min(map(len, (row[2], row[3]))) < 1024:
-            raise ValueError('native control must exercise full groups in both AAD and payload')
+        row = long_oracle()
         args = ','.join(('' if j == 1 else '&') + str(list(data)) for j, data in enumerate(row))
         if route == 'leaves':
             shutil.copyfile(ROOT / 'assurance/rfc8439-consumer/raw_native.rs', support / 'raw.rs')
@@ -94,25 +102,31 @@ def windows_config(rust, sdk):
         ['rustc', '+' + rust, '-vV'], text=True).splitlines() if s.startswith('host: ')]
     linker = (sysroot / 'lib/rustlib' / host / 'bin/rust-lld').resolve(strict=True)
     dirs = [(sdk / p).resolve(strict=True) for p in ('crt/lib/x86_64', 'sdk/lib/um/x86_64', 'sdk/lib/ucrt/x86_64')]
-    key = 'target.' + windows.TARGET
+    key = 'target.' + replay.TARGET
     return ['--config', key + '.linker=' + json.dumps(str(linker)),
             '--config', key + '.rustflags=' + json.dumps(['-Lnative=' + str(d) for d in dirs])]
 
 
-def export_windows(cargo, base, directory, env, export, route, rust, mode):
+def executable(cargo, base, directory, env):
     result = pkg.run(cargo + ['test', *base, '--release', '--test', 'consumer', '--no-run',
                               '--message-format=json'], directory, env)
     exe, = [Path(row['executable']) for row in map(json.loads, result.stdout.splitlines())
             if row.get('reason') == 'compiler-artifact' and row['target']['kind'] == ['test']
             and row['target']['name'] == 'consumer' and row.get('executable')]
-    if exe.suffix != '.exe':
-        raise ValueError('expected a Windows executable')
-    name = f'{route}-{rust}-{mode}.exe'
-    shutil.copyfile(exe, export / name)
-    return f'{windows.digest(export / name)}  {name}\n'
+    return exe
 
 
-def main(native, export=None, sdk=None):
+def export_executable(cargo, base, directory, env, export, route, rust, mode, target):
+    exe = executable(cargo, base, directory, env)
+    suffix = replay.PLATFORMS[target][-1]
+    if exe.suffix != suffix:
+        raise ValueError('unexpected executable suffix')
+    name = f'{route}-{rust}-{mode}{suffix}'
+    shutil.copy2(exe, export / name)
+    return f'{replay.digest(export / name)}  {name}\n'
+
+
+def main(native, export=None, sdk=None, host_only=False, target=replay.TARGET):
     if export is not None:
         export.mkdir(exist_ok=False)
     entries = []
@@ -133,9 +147,11 @@ def main(native, export=None, sdk=None):
                 if not (directory / 'Cargo.lock').exists():
                     pkg.run(cargo + ['generate-lockfile', '--offline'], directory, env)
                 base = ['--offline', '--locked']
-                if export is not None:
+                if export is not None and target == replay.TARGET:
                     cargo += windows_config(rust, sdk)
-                platform = ['--filter-platform', windows.TARGET] if export is not None else []
+                elif export is not None:
+                    cargo += ['--config', f'target.{target}.linker="rust-lld"']
+                platform = ['--filter-platform', target] if export is not None else []
                 info = json.loads(pkg.run(cargo + ['metadata', '--format-version=1', *base, *platform], directory, env).stdout)
                 locked = {p['name']: p for p in tomllib.loads((directory / 'Cargo.lock').read_text())['package']}
                 names = set()
@@ -150,23 +166,27 @@ def main(native, export=None, sdk=None):
                 if not set(LEAVES) <= names or ('brynja-crypto-cpu' in names) != bool(native):
                     raise ValueError(f'{route}: unexpected RFC 8439 feature graph')
                 if export is not None:
-                    base += ['--target', windows.TARGET]
+                    base += ['--target', target]
                     ownership(directory, cargo, base, env)
-                    entries.append(export_windows(cargo, base, directory, env, export, route, rust, native or 'portable'))
+                    entries.append(export_executable(cargo, base, directory, env, export, route, rust, native or 'portable', target))
                     continue
-                result = pkg.run(cargo + ['test', *base, '--release', '--test', 'consumer'], directory, env)
-                expected = 2 + int(bool(native)) + int(bool(native) and route == 'leaves')
-                if f'test result: ok. {expected} passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;' not in result.stdout:
-                    raise ValueError('incomplete consumer replay')
-                if not native:
+                exe = executable(cargo, base, directory, env)
+                before = replay.digest(exe)
+                result = pkg.run([exe, '--test-threads=1'], directory, env)
+                names = replay.expected_tests(native or 'portable', route)
+                replay.verify_output(result.stdout, names)
+                if replay.digest(exe) != before:
+                    raise ValueError('consumer executable changed during host replay')
+                if not native and not host_only:
                     pkg.run(cargo + ['check', '--lib', *base, '--target', 'thumbv7em-none-eabi'], directory, env)
                 ownership(directory, cargo, base, env)
-                label = native + ' paired' if native else 'portable'
-                print(f'{route} Rust {rust}: {expected} packaged {label} tests passed', flush=True)
+                host, = [s.removeprefix('host: ') for s in subprocess.check_output(
+                    ['rustc', '+' + rust, '-vV'], text=True).splitlines() if s.startswith('host: ')]
+                print(f'{host}\t{native or "portable"}\t{route}\t{rust}\t{len(names)}\t{before}', flush=True)
     if export is not None:
         (export / 'SHA256SUMS').write_text(''.join(entries), encoding='ascii')
-        windows.manifest(export, native or 'portable')
-        print('Exported six MSVC test executables; Windows replay is still required.')
+        replay.manifest(export, native or 'portable', target)
+        print(f'Exported six {target} test executables; target replay is still required.')
 
 
 if __name__ == '__main__':
@@ -175,10 +195,26 @@ if __name__ == '__main__':
     for arch in ('x86', 'neon'):
         modes.add_argument('--native-' + arch, dest='native', action='store_const', const=arch,
                            help='require the named paired owner on this host')
-    parser.add_argument('--export-windows', type=Path, metavar='NEW_DIR')
+    exports = parser.add_mutually_exclusive_group()
+    exports.add_argument('--export-windows', type=Path, metavar='NEW_DIR')
+    exports.add_argument('--export-linux-arm', type=Path, metavar='NEW_DIR')
     parser.add_argument('--msvc-sdk', type=Path, metavar='LIBRARY_ROOT')
+    parser.add_argument('--host-only', action='store_true', help='host package replay only; no Cortex-M claim')
+    parser.add_argument('--verify-oracle', action='store_true', help='independently rederive the pinned long record and exit')
     args = parser.parse_args()
+    export = args.export_windows or args.export_linux_arm
+    if args.export_linux_arm and args.native == 'x86':
+        parser.error('Linux ARM export needs portable or neon mode')
     if ((args.export_windows is None) != (args.msvc_sdk is None)
             or (args.export_windows is not None and args.native == 'neon')):
         parser.error('Windows export needs a new directory, an MSVC library root and portable or x86 mode')
-    main(args.native, args.export_windows, args.msvc_sdk)
+    if args.verify_oracle:
+        if args.native or export or args.host_only:
+            parser.error('verify the oracle separately from a package replay')
+        if long_oracle() != vectors['differential_rows'](True)[-1]:
+            raise ValueError('independent long-record oracle mismatch')
+        print('Pinned long record matches the independent AEAD oracle.')
+    else:
+        if args.host_only and export:
+            parser.error('host-only is not a cross-build')
+        main(args.native, export, args.msvc_sdk, args.host_only, replay.ARM if args.export_linux_arm else replay.TARGET)

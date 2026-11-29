@@ -8,8 +8,11 @@ crates at the v0.30.6 checkpoint did not expand any verification claim.
 
 The [public API acceptance fixture](../release-notes/RELEASE_NOTES_0.31.3.md)
 checks the portable chain, standalone native primitives and paired AEAD on
-Linux x86-64 and Windows x64 MSVC at both Rust endpoints from staged archives.
-The Windows executables ran in a Windows 11 guest, not just a cross-build.
+Linux x86-64, Linux ARM64, Apple Silicon and Windows x64 MSVC at both Rust
+endpoints from staged archives. Each target executed its own binaries,
+including the Windows 11 guest. A separate native RV64 Linux replay covered
+the standalone Poly1305 owner, including refusal with vector access disabled;
+there is no paired RV64 AEAD. These checks do not qualify timing.
 The platform-specific observations below
 belong to the previous tag, not a fresh multi-platform run.
 

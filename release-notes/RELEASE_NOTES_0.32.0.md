@@ -46,6 +46,14 @@ after execution. On Windows, both PE binaries passed the width-policy test
 and all three arithmetic-width tests. The ARM executables also passed under
 QEMU emulation; that replay is not counted as another native platform.
 
+After the [scope review](../security/pentest/v0.32.0.md), all five platforms
+reran the four full-width integration tests on Rust 1.90.0 and 1.100.0
+for the hardened leaf at `a9b3bb14cb1c53ef8a9d391e1767dd33c63fe1b5`.
+The [follow-up executable hashes](../assurance/fixed-limb/v0.32.0-review-platforms.tsv)
+are separate from the original measurements. The Linux host additionally
+ran the two-limb shift regression and all three Kani harnesses. These runs
+do not stand in for the pending security retest.
+
 On a native builder with the two Rust toolchains and locked dependencies
 available, run from the indicated checkout:
 

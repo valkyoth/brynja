@@ -33,6 +33,7 @@ CHANGE_KINDS = (
 )
 PUBLISH_ORDER = (
     "brynja-core",
+    "brynja-math-fixed",
     "brynja-hash-core",
     "brynja-legacy-sha1",
     "brynja-legacy-md5",

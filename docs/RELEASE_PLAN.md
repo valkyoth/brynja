@@ -7616,7 +7616,7 @@ Exit criteria:
 
 ### v0.31.3 - ChaCha20 Poly1305 And AEAD Public API Usability Acceptance
 
-Status: in progress
+Status: released
 
 Plan scope: Close the RFC 8439 chain with packaged downstream ChaCha20, Poly1305, and ChaCha20-Poly1305 operations using only public APIs, covering block and tail counters, one-time keys, AAD, in-place and disjoint buffers, tamper and exhaustion failures, official vectors, scalar and every admitted backend, and no plaintext release before authentication.
 
@@ -7655,7 +7655,7 @@ Exit criteria:
 
 ### v0.32.0 - Fixed-Limb Integer Foundation
 
-Status: planned
+Status: in progress
 
 Plan scope: Implement fixed-limb unsigned representation, canonical conversion, comparison, addition, subtraction, shifts, carry, borrow, normalization, and RSA-size policies without attacker-selected allocation, schedule, or limb count; introduce full-width or limb-generic harnesses and a directly testable internal arithmetic API.
 

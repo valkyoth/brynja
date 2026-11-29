@@ -1,0 +1,18 @@
+[package]
+name = "brynja-math-fixed"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Internal fixed-width unsigned arithmetic foundation"
+publish = false
+
+[features]
+default = []
+
+[dependencies]
+brynja-core.workspace = true
+
+[lints]
+workspace = true

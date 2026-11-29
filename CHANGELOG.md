@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.31.3 RFC 8439 public API usability (in development)
+## 0.32.0 fixed-limb integer foundation (in development)
+
+- Add an unpublished portable leaf for fixed-width unsigned arithmetic.
+  It adds no RSA operation or façade feature. [Scope and tests](release-notes/RELEASE_NOTES_0.32.0.md).
+
+## 0.31.3 RFC 8439 public API usability (internally tagged)
 
 - Exercise the stream cipher, one-time MAC and AEAD together from packaged
   public APIs. [Scope and replay](release-notes/RELEASE_NOTES_0.31.3.md).

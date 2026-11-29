@@ -6,7 +6,10 @@ owners and legacy HKDF. See the [official directory](../README.md#workspace) for
 registry links and the [feature guide](facade-features.md) for what to select.
 Publication is not independent verification or authorization to use an unfinished protocol.
 
-Development has started on [v0.31.3: RFC 8439 public API usability](../release-notes/RELEASE_NOTES_0.31.3.md).
+Development has started on [v0.32.0: fixed-limb integer foundation](../release-notes/RELEASE_NOTES_0.32.0.md).
+The arithmetic leaf is unpublished; this is not an RSA release.
+
+[v0.31.3: RFC 8439 public API usability](../release-notes/RELEASE_NOTES_0.31.3.md) is internally tagged.
 It exercises packaged consumers; it does not add or publish a new cipher.
 
 [v0.31.2: Poly1305 and AEAD acceleration](../release-notes/RELEASE_NOTES_0.31.2.md) is internally tagged.

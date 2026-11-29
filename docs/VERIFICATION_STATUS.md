@@ -4,7 +4,12 @@ For package availability, see the [official crate directory](../README.md#worksp
 The evidence below describes specific builds and milestones; publishing their
 crates at the v0.30.6 checkpoint did not expand any verification claim.
 
-## RFC 8439 packaged consumer (v0.31.3, in development)
+## Fixed-limb integers (v0.32.0, in development)
+
+The [full-width tests and limb proof](../release-notes/RELEASE_NOTES_0.32.0.md)
+cover fixed-width arithmetic, not RSA or target-specific timing.
+
+## RFC 8439 packaged consumer (v0.31.3, internally tagged)
 
 The [public API acceptance fixture](../release-notes/RELEASE_NOTES_0.31.3.md)
 checks the portable chain, standalone native primitives and paired AEAD on

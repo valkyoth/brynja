@@ -39,10 +39,14 @@ def source_digest(root):
 
 def validate(record, source, release):
     header, *lines = record.splitlines()
-    # v0.31.3 changes just the facade version in the root lockfile among
-    # these inputs. Carry forward the signed v0.31.2 runs, not a new execution.
-    # Match both exact digests; do not ignore Cargo.lock or future changes.
-    if release == '0.31.3' and source == 'c689dd0beb6347fcde2eef3ef9542e8b95fe8b3efe7894b519ff59c280392a69':
+    # Only Cargo.lock changed in the covered inputs: the facade version at
+    # v0.31.3; then the facade version and an unrelated math leaf at v0.32.0.
+    # Bind each exception to its release AND complete input digest. No new run.
+    carry_forward = {
+        '0.31.3': 'c689dd0beb6347fcde2eef3ef9542e8b95fe8b3efe7894b519ff59c280392a69',
+        '0.32.0': '278ab70c85387edc5c384d45761fc048cedae0c99b6b912c80e1ebcd56f9c6ec',
+    }
+    if release in carry_forward and source == carry_forward[release]:
         source = 'b23c9a46c3dfcdf8dee521f58fccd57a07539d1e5c868b1c2ed8d67fe15dc355'
     if header != 'source-sha256 ' + source:
         raise ValueError('production or replay inputs changed: reopen native evidence')

@@ -2,6 +2,12 @@
 
 Status: initial; expands with every milestone
 
+The internal integer foundation treats width and shift counts as public.
+Keep carry, borrow and comparison results secret unless the caller's policy
+permits disclosure. Exact-width import does not validate an RSA modulus.
+Fixed loop bounds do not establish constant-time machine code. Clearing the
+owner does not erase exported bytes, earlier moves, registers or spills.
+
 For ChaCha20-Poly1305 the sender assumes an application-reserved range that
 does not overlap any use of the same key, including after restart. Reusing
 a nonce repeats both the payload stream and the one-time authentication key.

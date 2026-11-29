@@ -1,5 +1,11 @@
 # Security Controls
 
+The [fixed-limb foundation](../crates/brynja-math-fixed/README.md) admits
+only three storage widths. Arithmetic traverses the selected width, including
+leading zeros; an invalid export length is rejected before the first write.
+The [tests and proof](../release-notes/RELEASE_NOTES_0.32.0.md) distinguish
+arithmetic correctness from timing and key validation.
+
 The portable ChaCha20-Poly1305 sender checks lengths before spending an
 invocation and spends it before keyed work. Both layouts stage output; the
 opener verifies the full received tag before decrypting. See the

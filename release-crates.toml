@@ -1,8 +1,8 @@
 [release]
-version = "0.31.3"
-milestone = "0.31.3"
+version = "0.32.0"
+milestone = "0.32.0"
 baseline = "0.30.6"
-cumulative_milestones = ["0.31.0", "0.31.1", "0.31.2", "0.31.3"]
+cumulative_milestones = ["0.31.0", "0.31.1", "0.31.2", "0.31.3", "0.32.0"]
 policy = "independent"
 stage = "internal"
 # Legacy explicit runner default only; routine gates use final-checks.toml, not this selector.
@@ -11,11 +11,18 @@ exceptional = false
 exception_reason = ""
 
 [crates."brynja"]
-previous_version = "0.31.2"
-version = "0.31.3"
+previous_version = "0.31.3"
+version = "0.32.0"
 change = "metadata"
 publish = false
-reason = "Internal RFC 8439 downstream API acceptance; no new algorithm, backend, or registry upload."
+reason = "Internal fixed-limb foundation; no facade arithmetic feature or registry upload."
+
+[crates."brynja-math-fixed"]
+previous_version = "unpublished"
+version = "0.1.0"
+change = "unpublished"
+publish = false
+reason = "Internal fixed-width arithmetic leaf, not a public RSA or secret-key API."
 
 [crates."brynja-aead-chacha20poly1305"]
 previous_version = "unpublished"

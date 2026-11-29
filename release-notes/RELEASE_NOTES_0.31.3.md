@@ -1,4 +1,4 @@
-# v0.31.3 — RFC 8439 public API usability (in development)
+# v0.31.3 — RFC 8439 public API usability (internally tagged)
 
 This internal milestone tests the APIs that downstream Rust callers get from
 packages. It does not publish to crates.io, change nonce policy, add a cipher

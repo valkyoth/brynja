@@ -1,5 +1,5 @@
 use crate::WidthError;
-use brynja_core::{Choice, ConstantTimeEq, clear_owned_region};
+use brynja_core::{Choice, ConstantTimeEq, clear_owned_region, compiler_barrier};
 
 /// Little-endian base-2^32 limbs, each stored as four bytes so the entire
 /// owned region can be cleared through a safe, contiguous byte borrow.
@@ -9,23 +9,49 @@ pub struct Uint<const N: usize> {
 }
 
 impl<const N: usize> Uint<N> {
+    /// Number of 32-bit limbs in the storage type.
+    pub const LIMBS: usize = N;
+    /// Exact length of an encoding.
+    pub const BYTES: usize = core::mem::size_of::<[[u8; 4]; N]>();
+    /// Exact capacity in bits.
+    pub const BITS: usize = Self::BYTES * 8;
+
     /// Zero at the selected width. Leading zero limbs are always retained.
     pub const fn zero() -> Self {
+        const { assert!(N > 0) };
         Self { words: [[0; 4]; N] }
     }
 
     /// Import exactly one full-width unsigned big-endian encoding. Leading
     /// zeros are part of this fixed-width encoding, not a DER sign prefix.
+    /// For public data: returning by value may copy an entire temporary.
     pub fn from_be_bytes(input: &[u8]) -> Result<Self, WidthError> {
+        let chunks = Self::checked_chunks(input)?;
+        let mut value = Self::zero();
+        value.assign_chunks(chunks);
+        Ok(value)
+    }
+
+    /// Import into existing storage, without returning a full-width temporary.
+    /// Wrong lengths leave the previous value unchanged. This is not a
+    /// guarantee against compiler-generated copies, moves or spills.
+    pub fn assign_be_bytes(&mut self, input: &[u8]) -> Result<(), WidthError> {
+        self.assign_chunks(Self::checked_chunks(input)?);
+        Ok(())
+    }
+
+    fn checked_chunks(input: &[u8]) -> Result<&[[u8; 4]], WidthError> {
         let (chunks, rest) = input.as_chunks::<4>();
         if chunks.len() != N || !rest.is_empty() {
             return Err(WidthError);
         }
-        let mut value = Self::zero();
-        for (word, chunk) in value.words.iter_mut().zip(chunks.iter().rev()) {
+        Ok(chunks)
+    }
+
+    fn assign_chunks(&mut self, chunks: &[[u8; 4]]) {
+        for (word, chunk) in self.words.iter_mut().zip(chunks.iter().rev()) {
             *word = u32::from_be_bytes(*chunk).to_le_bytes();
         }
-        Ok(value)
     }
 
     /// Write the full width into caller-owned storage. A width error leaves
@@ -43,33 +69,56 @@ impl<const N: usize> Uint<N> {
 
     /// Add modulo the storage width, returning the final carry.
     pub fn add_assign(&mut self, rhs: &Self) -> Choice {
-        let mut carry = false;
+        let mut carry = 0;
         for (word, other) in self.words.iter_mut().zip(&rhs.words) {
             let (sum, next) = add_word(*word, *other, carry);
             *word = sum.to_le_bytes();
             carry = next;
         }
-        Choice::from_lsb(u8::from(carry))
+        Choice::from_lsb(compiler_barrier(carry))
     }
 
     /// Subtract modulo the storage width, returning the final borrow.
     pub fn sub_assign(&mut self, rhs: &Self) -> Choice {
-        let mut borrow = false;
+        let mut borrow = 0;
         for (word, other) in self.words.iter_mut().zip(&rhs.words) {
             let (diff, next) = sub_word(*word, *other, borrow);
             *word = diff.to_le_bytes();
             borrow = next;
         }
-        Choice::from_lsb(u8::from(borrow))
+        Choice::from_lsb(compiler_barrier(borrow))
     }
 
     /// Unsigned less-than; traverse all limbs even when the result is known.
     pub fn ct_lt(&self, rhs: &Self) -> Choice {
-        let mut borrow = false;
+        let mut borrow = 0;
         for (word, other) in self.words.iter().zip(&rhs.words) {
             borrow = sub_word(*word, *other, borrow).1;
         }
-        Choice::from_lsb(u8::from(borrow))
+        Choice::from_lsb(compiler_barrier(borrow))
+    }
+
+    /// Keep this value when the decision is false, or assign the other
+    /// value when true. Visits all limbs without declassifying the choice.
+    pub fn conditional_assign(&mut self, other: &Self, choice: Choice) {
+        let mask = choice.mask();
+        for (a, b) in self.words.iter_mut().zip(&other.words) {
+            *a = mask
+                .select_u32(u32::from_le_bytes(*a), u32::from_le_bytes(*b))
+                .to_le_bytes();
+        }
+    }
+
+    /// Exchange both values in place only when the opaque decision is true.
+    pub fn conditional_swap(&mut self, other: &mut Self, choice: Choice) {
+        let mask = choice.mask();
+        for (a, b) in self.words.iter_mut().zip(&mut other.words) {
+            let x = u32::from_le_bytes(*a);
+            let y = u32::from_le_bytes(*b);
+            let delta = mask.select_u32(0, x ^ y);
+            *a = (x ^ delta).to_le_bytes();
+            *b = (y ^ delta).to_le_bytes();
+        }
     }
 
     /// Logical left shift by a **public** bit count. Discard overflow;
@@ -81,7 +130,11 @@ impl<const N: usize> Uint<N> {
             return;
         }
         if whole != 0 {
-            self.words.copy_within(..N.wrapping_sub(whole), whole);
+            // Move live limbs high-to-low so no subsequent source is lost.
+            // The displaced low limbs are cleared before the bit shift.
+            for (src, dst) in (0..N.wrapping_sub(whole)).zip(whole..N).rev() {
+                self.words.swap(src, dst);
+            }
         }
         let (zeros, words) = self.words.split_at_mut(whole);
         zeros.fill([0; 4]);
@@ -104,7 +157,10 @@ impl<const N: usize> Uint<N> {
             return;
         }
         if whole != 0 {
-            self.words.copy_within(whole.., 0);
+            // For a right shift the safe traversal direction is low-to-high.
+            for (dst, src) in (0..N.wrapping_sub(whole)).zip(whole..N) {
+                self.words.swap(dst, src);
+            }
         }
         let (words, zeros) = self.words.split_at_mut(N.wrapping_sub(whole));
         zeros.fill([0; 4]);
@@ -126,16 +182,22 @@ impl<const N: usize> Uint<N> {
     }
 }
 
-fn add_word(a: [u8; 4], b: [u8; 4], carry: bool) -> (u32, bool) {
-    let (s, c1) = u32::from_le_bytes(a).overflowing_add(u32::from_le_bytes(b));
-    let (s, c2) = s.overflowing_add(u32::from(carry));
-    (s, c1 | c2)
+// Incoming and outgoing flags are numeric bits. These widened equations
+// avoid boolean decisions, but do not qualify any compiler's emitted code.
+fn add_word(a: [u8; 4], b: [u8; 4], carry: u8) -> (u32, u8) {
+    let s = u64::from(u32::from_le_bytes(a))
+        .wrapping_add(u64::from(u32::from_le_bytes(b)))
+        .wrapping_add(u64::from(carry));
+    let [a, b, c, d, next, ..] = s.to_le_bytes();
+    (u32::from_le_bytes([a, b, c, d]), next)
 }
 
-fn sub_word(a: [u8; 4], b: [u8; 4], borrow: bool) -> (u32, bool) {
-    let (d, b1) = u32::from_le_bytes(a).overflowing_sub(u32::from_le_bytes(b));
-    let (d, b2) = d.overflowing_sub(u32::from(borrow));
-    (d, b1 | b2)
+fn sub_word(a: [u8; 4], b: [u8; 4], borrow: u8) -> (u32, u8) {
+    let d = u64::from(u32::from_le_bytes(a))
+        .wrapping_sub(u64::from(u32::from_le_bytes(b)))
+        .wrapping_sub(u64::from(borrow));
+    let [a, b, c, d, _, _, _, high] = d.to_le_bytes();
+    (u32::from_le_bytes([a, b, c, d]), high >> 7)
 }
 
 impl<const N: usize> ConstantTimeEq for Uint<N> {
@@ -147,13 +209,42 @@ impl<const N: usize> ConstantTimeEq for Uint<N> {
             .fold(0_u32, |diff, (a, b)| {
                 diff | (u32::from_le_bytes(*a) ^ u32::from_le_bytes(*b))
             });
-        difference.ct_eq(&0)
+        compiler_barrier(difference).ct_eq(&0)
     }
 }
 
 impl<const N: usize> Drop for Uint<N> {
     fn drop(&mut self) {
         self.clear();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Uint;
+    use crate::WidthError;
+
+    #[test]
+    fn shifts_across_two_limbs() -> Result<(), WidthError> {
+        let n = 0x0080_0040_00d0_0000_u64;
+        for bits in 0..=64 {
+            let mut l = Uint::<2>::from_be_bytes(&n.to_be_bytes())?;
+            let mut r = Uint::<2>::from_be_bytes(&n.to_be_bytes())?;
+            let mut out = [0; 8];
+            l.shl_assign(bits);
+            r.shr_assign(bits);
+            l.write_be_bytes(&mut out)?;
+            assert_eq!(
+                u64::from_be_bytes(out),
+                if bits < 64 { n << bits } else { 0 }
+            );
+            r.write_be_bytes(&mut out)?;
+            assert_eq!(
+                u64::from_be_bytes(out),
+                if bits < 64 { n >> bits } else { 0 }
+            );
+        }
+        Ok(())
     }
 }
 
@@ -185,6 +276,41 @@ fn two_limb_chain_matches_u64() {
     let borrow = diff.sub_assign(&rhs).expose_public();
     assert_eq!((read(&sum), carry), a.overflowing_add(b));
     assert_eq!((read(&diff), borrow), a.overflowing_sub(b));
+    let mut x = make(a);
+    let mut y = make(b);
+    let decision = x.ct_lt(&y);
+    x.conditional_swap(&mut y, decision);
+    assert_eq!((read(&x), read(&y)), (a.max(b), a.min(b)));
+    x.conditional_assign(&y, decision);
+    assert_eq!(read(&x), a);
+}
+
+#[cfg(kani)]
+#[kani::proof]
+#[kani::unwind(10)]
+fn two_limb_encoding_and_public_shifts() {
+    let input: [u8; 8] = kani::any();
+    let n = u64::from_be_bytes(input);
+    let bits: usize = kani::any();
+    let mut left = Uint::<2>::zero();
+    let mut right = Uint::<2>::zero();
+    assert_eq!(left.assign_be_bytes(&input), Ok(()));
+    assert_eq!(right.assign_be_bytes(&input), Ok(()));
+    let mut out = [0; 8];
+    assert_eq!(left.write_be_bytes(&mut out), Ok(()));
+    assert_eq!(out, input);
+    left.shl_assign(bits);
+    right.shr_assign(bits);
+    assert_eq!(left.write_be_bytes(&mut out), Ok(()));
+    assert!(
+        u64::from_be_bytes(out) == if bits < 64 { n << bits } else { 0 },
+        "left shift result"
+    );
+    assert_eq!(right.write_be_bytes(&mut out), Ok(()));
+    assert!(
+        u64::from_be_bytes(out) == if bits < 64 { n >> bits } else { 0 },
+        "right shift result"
+    );
 }
 
 #[cfg(kani)]
@@ -193,8 +319,9 @@ fn arbitrary_limb_transition() {
     let a: u32 = kani::any();
     let b: u32 = kani::any();
     let bit: bool = kani::any();
-    let (sum, carry) = add_word(a.to_le_bytes(), b.to_le_bytes(), bit);
-    let (diff, borrow) = sub_word(a.to_le_bytes(), b.to_le_bytes(), bit);
+    let (sum, carry) = add_word(a.to_le_bytes(), b.to_le_bytes(), u8::from(bit));
+    let (diff, borrow) = sub_word(a.to_le_bytes(), b.to_le_bytes(), u8::from(bit));
+    assert!(carry <= 1 && borrow <= 1);
     let radix = 1_u64 << 32;
     assert_eq!(
         u64::from(sum) + u64::from(carry) * radix,

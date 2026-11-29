@@ -28,7 +28,10 @@ nonuniform operands, extreme shift counts and unchanged output on width
 errors. Kani checks an arbitrary pair of 32-bit limbs and incoming bit against
 widened integer equations. A second harness checks the production arithmetic
 and comparison loops instantiated for two limbs against native 64-bit
-arithmetic. Neither proves whole RSA-width arithmetic, destruction or timing.
+arithmetic, including conditional assignment and swap using the comparison.
+A third checks two-limb in-place import/export and shifts in both directions
+for arbitrary input and any public shift count. These functional proofs do
+not establish whole RSA-width arithmetic, destruction or timing.
 
 ## Platform execution
 

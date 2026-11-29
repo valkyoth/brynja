@@ -30,13 +30,19 @@
 
 | Capability | Implemented | Independently verified |
 | --- | --- | --- |
-| Fixed-width big-endian import/export, comparison, wrapping add/subtract and logical shifts | ✅ Implemented | ❌ Not independently verified |
+| Fixed-width big-endian import/export, masked assignment and swap, comparison, wrapping add/subtract and logical shifts | ✅ Implemented | ❌ Not independently verified |
 | RSA key validation, multiplication or modular operations | ❌ Not implemented here | ❌ No |
 
 The three concrete widths (2048, 3072 and 4096 bits) are arithmetic storage
 capacities, not an RSA key acceptance policy. Inputs must occupy exactly the
 selected width, including leading zeros. Addition and subtraction report
 carry and borrow separately from their wrapped results. Shift counts are public.
+Use `RsaWidth::bytes()` or the integer type's `BYTES` for encoding sizes.
+`from_be_bytes` is a convenience for public inputs: returning the integer
+can leave a full-width copy behind. `assign_be_bytes` writes into an existing
+owner and preserves its old value on a length error. Neither route is a
+qualified private-key API. `conditional_assign` and `conditional_swap`
+consume an opaque comparison or arithmetic decision without exposing it.
 Owned limb storage is cleared on drop; caller buffers, registers, moves,
 compiler spills and abnormal termination are outside that guarantee.
 

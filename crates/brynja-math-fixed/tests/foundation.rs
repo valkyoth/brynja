@@ -3,12 +3,15 @@ use brynja_math_fixed::{ConstantTimeEq, RsaWidth, Uint2048, Uint3072, Uint4096, 
 
 #[test]
 fn public_width_is_an_exact_allowlist() {
+    let error: &dyn std::error::Error = &WidthError;
+    assert_eq!(error.to_string(), "unsupported fixed integer width");
     for (bits, expected) in [
         (2048, RsaWidth::Bits2048),
         (3072, RsaWidth::Bits3072),
         (4096, RsaWidth::Bits4096),
     ] {
         assert_eq!(RsaWidth::from_modulus_bits(bits), Ok(expected));
+        assert_eq!(expected.bytes(), bits / 8);
     }
     for bits in [
         0,
@@ -69,6 +72,9 @@ macro_rules! width_suite {
         #[test]
         fn $name() -> Result<(), WidthError> {
             let n: usize = $bytes;
+            assert_eq!(<$ty>::BYTES, n);
+            assert_eq!(<$ty>::LIMBS, n / 4);
+            assert_eq!(<$ty>::BITS, n.wrapping_mul(8));
             let mut seed = 17_u32;
             let mut random = || {
                 (0..n)
@@ -101,6 +107,21 @@ macro_rules! width_suite {
                     assert_eq!(value.sub_assign(&rhs).expose_public(), borrow);
                     value.write_be_bytes(&mut out)?;
                     assert_eq!(out, diff);
+                    // Consume the borrow directly, without declassifying:
+                    // restore a on underflow, retain the difference otherwise.
+                    let mut x = <$ty>::zero();
+                    x.assign_be_bytes(a)?;
+                    let mut y = <$ty>::from_be_bytes(b)?;
+                    let flag = x.sub_assign(&y);
+                    x.conditional_assign(&<$ty>::from_be_bytes(a)?, flag);
+                    x.write_be_bytes(&mut out)?;
+                    let selected = if borrow { a } else { &diff };
+                    assert_eq!(&out, selected);
+                    x.conditional_swap(&mut y, flag);
+                    x.write_be_bytes(&mut out)?;
+                    assert_eq!(&out, if borrow { b } else { selected });
+                    y.write_be_bytes(&mut out)?;
+                    assert_eq!(&out, if borrow { selected } else { b });
                 }
                 let width = n.wrapping_mul(8);
                 for bits in [
@@ -111,9 +132,13 @@ macro_rules! width_suite {
                     31,
                     32,
                     33,
+                    34,
                     63,
                     64,
                     65,
+                    width / 2,
+                    (width / 2).wrapping_add(3),
+                    width.wrapping_sub(32),
                     width.wrapping_sub(1),
                     width,
                     width.wrapping_add(1),
@@ -143,7 +168,19 @@ macro_rules! width_suite {
                 assert!(matches!(<$ty>::from_be_bytes(&dst), Err(WidthError)));
                 assert_eq!(v.write_be_bytes(&mut dst), Err(WidthError));
                 assert!(dst.iter().all(|b| *b == 0xa5));
+                assert_eq!(v.assign_be_bytes(&dst), Err(WidthError));
+                v.write_be_bytes(&mut out)?;
+                assert!(out.iter().all(|&b| b == 0xff));
             }
+            // Successful re-import replaces *all* old nonzero limbs, including
+            // the high limbs of a small, zero-extended integer.
+            let mut small = vec![0; n];
+            if let Some(last) = small.last_mut() {
+                *last = 7;
+            }
+            v.assign_be_bytes(&small)?;
+            v.write_be_bytes(&mut out)?;
+            assert_eq!(out, small);
             v.clear();
             v.write_be_bytes(&mut out)?;
             assert!(out.iter().all(|&b| b == 0));

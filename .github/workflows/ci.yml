@@ -98,6 +98,10 @@ jobs:
           fetch-depth: 0
       - name: Install Rust toolchain
         run: rustup show
+      - name: Prepare both packaged-consumer endpoints for Cortex-M
+        run: |
+          rustup toolchain install 1.90.0 --profile minimal --target thumbv7em-none-eabi
+          rustup target add thumbv7em-none-eabi
       - name: Show the finite component checks (no execution)
         run: python3 scripts/release/scoped_release.py --ci --list
       - name: Fetch locked workspace dependencies for offline metadata checks

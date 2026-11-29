@@ -72,6 +72,24 @@ fn replay(line: &str) -> Option<()> {
 fn main() -> Result<(), &'static str> {
     let mut args = std::env::args().skip(1);
     let differential = match (args.next().as_deref(), args.next()) {
+        #[cfg(all(
+            feature = "paired-x86",
+            target_os = "windows",
+            target_env = "msvc",
+            target_arch = "x86_64"
+        ))]
+        (Some("--expect-no-avx2"), None) => {
+            use brynja_aead_chacha20poly1305::execution::{AdmissionError, Pair};
+            use brynja_mac_poly1305::execution::Avx2;
+            if std::is_x86_feature_detected!("avx2")
+                || !matches!(Avx2::probe(), Err(AdmissionError::Unavailable))
+                || !matches!(Pair::probe(), Err(AdmissionError::Unavailable))
+            {
+                return Err("expected masked AVX2 and two clean refusals");
+            }
+            println!("AVX2 unavailable: MAC and pair refused");
+            return Ok(());
+        }
         (None, None) => false,
         (Some("--differential"), None) => true,
         _ => return Err("unknown replay mode"),

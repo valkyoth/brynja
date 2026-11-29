@@ -144,7 +144,7 @@ the process can run on.
 ## Hardware and SIMD selection
 
 In the development checkout, `poly1305-avx2` adds a default-off
-Linux x86-64 capability. Probe once per handle; the two-group startup test
+x86-64 Linux or Windows MSVC capability. Probe once per handle; the startup tests
 must pass. Applications should use the one-time-key owner in
 `brynja-mac-poly1305`, not the low-level accumulator interface. This feature
 does not select a backend for AEAD or pin threads to CPUs.

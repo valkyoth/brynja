@@ -63,7 +63,7 @@ def direct_features(owner, dependency):
 
 def cpu_target(owner, dependency):
     if (owner, dependency) == ("brynja-mac-poly1305", "brynja-crypto-cpu"):
-        return 'cfg(any(all(target_arch = "riscv64", target_os = "linux"), all(target_arch = "x86_64", target_os = "linux"), all(target_arch = "aarch64", any(target_os = "linux", target_os = "macos"))))'
+        return 'cfg(any(all(target_arch = "riscv64", target_os = "linux"), all(target_arch = "x86_64", any(target_os = "linux", all(target_os = "windows", target_env = "msvc"))), all(target_arch = "aarch64", any(target_os = "linux", target_os = "macos"))))'
     return 'cfg(any(target_arch = "x86_64", target_arch = "aarch64"))' if (owner, dependency) == ("brynja-cipher-chacha", "brynja-crypto-cpu") else None
 
 

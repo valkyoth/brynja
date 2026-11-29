@@ -127,6 +127,12 @@ class ScopedRelease(unittest.TestCase):
         validate = gate['validate']
         validate(record, source)
         lines = record.splitlines()
+        controls = [row for row in lines if row.startswith('no-avx2\t')]
+        self.assertEqual(len(controls), 2)
+        for control, wrong in (controls, controls[::-1]):
+            mislabeled = control.rsplit('\t', 1)[0] + '\t' + wrong.split()[-1]
+            with self.assertRaisesRegex(ValueError, 'same-binary'):
+                validate(record.replace(control, mislabeled), source)
         for row in lines[1:]:
             for bad in ('\n'.join(line for line in lines if line != row), record + row,
                         record.replace(row.split()[2], 'invalid'),

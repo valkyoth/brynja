@@ -12,7 +12,11 @@
 
 #[cfg(any(
     all(feature = "poly1305-rvv", target_arch = "riscv64", target_os = "linux"),
-    all(feature = "poly1305-avx2", target_arch = "x86_64", target_os = "linux"),
+    all(
+        feature = "poly1305-avx2",
+        target_arch = "x86_64",
+        any(target_os = "linux", all(target_os = "windows", target_env = "msvc"))
+    ),
     all(
         feature = "poly1305-neon",
         target_arch = "aarch64",
@@ -26,7 +30,11 @@ mod poly1305_field;
 #[cfg(all(feature = "poly1305-rvv", target_arch = "riscv64", target_os = "linux"))]
 pub mod poly1305_rvv;
 
-#[cfg(all(feature = "poly1305-avx2", target_arch = "x86_64", target_os = "linux"))]
+#[cfg(all(
+    feature = "poly1305-avx2",
+    target_arch = "x86_64",
+    any(target_os = "linux", all(target_os = "windows", target_env = "msvc"))
+))]
 pub mod poly1305_avx2;
 
 #[cfg(all(
@@ -161,7 +169,11 @@ pub const ADMITTED_BACKEND_COUNT: usize = 0;
 
 #[cfg(any(
     test,
-    all(feature = "poly1305-avx2", target_arch = "x86_64", target_os = "linux"),
+    all(
+        feature = "poly1305-avx2",
+        target_arch = "x86_64",
+        any(target_os = "linux", all(target_os = "windows", target_env = "msvc"))
+    ),
     all(
         feature = "ghash-runtime-execution",
         target_arch = "aarch64",

@@ -7576,6 +7576,11 @@ Status: in progress
 
 Plan scope: Add benchmark-admitted x86_64, AArch64, and qualifying RISC-V Poly1305 backends and integrate them only with compatible admitted ChaCha20 paths; preserve one-time-key, reduction, verification, aliasing, plaintext-release, failure-atomicity, health, and scalar-equivalence rules.
 
+Platform scope: test standalone and paired owners on Linux x86-64, Windows
+x64 MSVC, Linux AArch64 and Apple Silicon macOS. Test the standalone RVV MAC
+on RV64 Linux; there is no RVV AEAD pair. For Windows, exercise both AVX2
+admission and same-binary refusal in the guest rather than counting a cross-build.
+
 Goal: close the **Poly1305 And ChaCha20-Poly1305 CPU Acceleration** review unit as a complete named capability
 without silently admitting adjacent algorithms, acceleration, or consumer scope.
 

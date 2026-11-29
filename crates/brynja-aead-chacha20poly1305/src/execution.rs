@@ -31,7 +31,7 @@ pub struct Pair {
     mac: MacCpu,
     healthy: bool,
 }
-/// Linux x86-64 SSE2/AVX2 pair.
+/// x86-64 SSE2/AVX2 pair for Linux and Windows MSVC.
 #[cfg(target_arch = "x86_64")]
 pub use Pair as X86Pair;
 /// Little-endian Linux or macOS AArch64 pair. The target must provide NEON.

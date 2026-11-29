@@ -1,4 +1,4 @@
-//! Explicit Linux x86-64 Poly1305 execution; no automatic portable fallback.
+//! Explicit x86-64 Poly1305 for Linux and Windows MSVC; required-native execution; no automatic portable fallback.
 #![allow(unsafe_code)]
 
 use core::{hint::black_box, marker::PhantomData};
@@ -21,8 +21,8 @@ pub struct Avx2 {
 }
 
 impl Avx2 {
-    /// Detect AVX2 and check two consecutive four-block groups against a
-    /// fixed, independently computed answer before admitting caller data.
+    /// Detect AVX2 and check ordered and maximal-input groups against
+    /// fixed, independently computed answers before admitting caller data.
     pub fn probe() -> Result<Self, Error> {
         if !std::is_x86_feature_detected!("avx2") {
             return Err(Error::Unavailable);

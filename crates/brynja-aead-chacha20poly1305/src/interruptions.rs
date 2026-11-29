@@ -6,7 +6,7 @@ extern crate std;
     all(
         feature = "chacha20poly1305-x86",
         target_arch = "x86_64",
-        target_os = "linux",
+        any(target_os = "linux", all(target_os = "windows", target_env = "msvc")),
         target_feature = "sse2"
     ),
     all(

@@ -38,7 +38,7 @@ PATH_ATTRIBUTE = re.compile(r'^#\[path = "([^"\n]+)"\]$', re.MULTILINE)
 
 ALLOWED = {
     **DARWIN_RESIDENT_MODULES,
-    Path("crates/brynja-crypto-cpu/src/poly1305_avx2.rs"): ("2e7375cf1ac525858158f8bc41bc842b39bc61e9358ed6fa7848dd96ff34eadf", 1, 0, 1),
+    Path("crates/brynja-crypto-cpu/src/poly1305_avx2.rs"): ("1dd8cb84d4941ddf7fdb35efe7b53902fd002694eb3f49dbaeff77a9f7c3a7af", 1, 0, 1),
     Path("crates/brynja-crypto-cpu/src/poly1305_avx2/kernel.rs"): ("cb091a679cd3dadfdf01e9e9152f51bc9f51183d165b690680204397d2ea6190", 2, 0, 2),
     Path("crates/brynja-crypto-cpu/src/poly1305_neon.rs"): ("65aead31cdcaa79c0d04aa538fb09fbb90ddbce70eecd0d1cebac5ce5b44c830", 1, 0, 1),
     Path("crates/brynja-crypto-cpu/src/poly1305_neon/kernel.rs"): ("5bdc8a170767f7c2d6ae41d98e5b83661d9bed76542d96102ad49e853bc675cf", 2, 0, 2),

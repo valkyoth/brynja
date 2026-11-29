@@ -4,6 +4,7 @@ This internal milestone follows the signed v0.31.1 tag. No crates are
 selected for publication. Ordinary Poly1305 and AEAD construction remains
 portable. The standalone Poly1305 crate now has an explicit Linux x86-64
 AVX2 owner and the AEAD crate has an explicit Linux x86-64 SSE2/AVX2 pair.
+The Windows x64 MSVC extension uses those same kernels and opt-ins.
 The Linux/macOS AArch64 NEON routes and standalone RV64 Linux RVV MAC
 described below are also opt-in. There is no RISC-V AEAD pair.
 
@@ -247,7 +248,7 @@ campaign per compiler and all 312 paired samples retained. A result below
 the threshold stays recorded; it does not trigger another run.
 
 **Decision: retain the 25-weight kernel in the standalone crate behind
-`poly1305-avx2`, off by default and currently Linux x86-64 only.** All four
+`poly1305-avx2`, off by default and at this stage Linux x86-64 only.** All four
 required medians exceeded one. The 1500-byte result on Rust 1.90.0 was
 essentially a tie, not a meaningful speed claim. Chunk boundaries matter:
 the Rust 1.90.0 candidate lost at 1024 bytes (0.946×), and 17-byte updates
@@ -696,13 +697,15 @@ To reproduce, run `python3 scripts/cryptography/check-poly1305-packages.py
 usable V and run `python3 native_rvv_policy.py NEW_DIRECTORY`. The denial
 control changes only a fresh child's next-exec setting. No root privileges,
 sysctl changes, native timing reruns or registry publication are required.
+
 ## Production native replay after security review
 
 The [observations](../assurance/poly1305/v0.31.2-native.tsv) identify the
 optimized executables that actually ran. Each row gives target, compiler,
 MAC vector-test SHA-256 and paired AEAD SHA-256 (on RV64, the second hash
-is the standalone owner exercised with V enabled and disabled). No Windows
-backend or RVV AEAD pair is counted. Earlier timings in these notes identify
+is the standalone owner exercised with V enabled and disabled). The initial
+four-platform replay did not include Windows; its separate row is described
+below. No RVV AEAD pair is counted. Earlier timings in these notes identify
 earlier binaries; the corrective runs did **not** remeasure throughput.
 
 To repeat on Linux x86-64, use a fresh directory. The oracle is only needed
@@ -731,3 +734,52 @@ observations or claim that CI independently repeated hardware testing.
 When inputs change, rerun the affected tests and review the evidence; do
 not simply replace the source hash. To rerun the arithmetic proof:
 `cargo +1.90.0 kani -p brynja-crypto-cpu --features poly1305-avx2 --harness simd_packing_and_column_bounds`.
+
+## Windows x64 MSVC extension
+
+Use the same public MAC and paired benchmarks and pass criteria as on Linux.
+Run each release executable once on the Windows host-CPU guest, pinned to
+guest logical CPU 0, without a global AVX2 build flag. For a throughput
+claim the median paired portable/native ratio must exceed one at 1500, 4096
+and 16384 bytes (plus 16384/1500 for streaming MAC), at both compiler
+endpoints and both AEAD directions. Retain unfavorable cells; no retries to
+pass. This is a throughput observation, not side-channel qualification.
+
+Rust 1.90.0 and 1.100.0 MSVC-target binaries were cross-built on Linux and
+executed in Windows 11 x64 (build 26300.9974), under KVM with a Ryzen 9
+9950X3D host CPU. Each endpoint passed the standalone streaming MAC vectors,
+raw ChaCha20 SSE2 RFC tests, paired RFC tests and 848 independent AEAD records
+including seal, open and rejection. Both passed the altered-transcript
+controls. After rebooting the same guest with AVX2 hidden, the **same paired
+executable** at each endpoint reported both required-native owners unavailable;
+portable RFC tests still passed. Portable defaults are unchanged. This is
+Windows MSVC evidence, not a Windows GNU or Windows ARM claim.
+
+The [600 paired observations](../assurance/poly1305/windows-x64-throughput.csv)
+include short records and fragmented updates. Median portable/native time
+ratios below are for one update per message; above 1 favors the native owner.
+
+| Compiler | Operation | 1500 bytes | 4096 bytes | 16384 bytes |
+|---|---|---:|---:|---:|
+| 1.90.0 | MAC | 1.101 | 1.212 | 1.278 |
+| 1.90.0 | Seal | 1.219 | 1.354 | 1.388 |
+| 1.90.0 | Open | 1.174 | 1.354 | 1.384 |
+| 1.100.0 | MAC | 1.218 | 1.510 | 1.656 |
+| 1.100.0 | Seal | 1.182 | 1.277 | 1.321 |
+| 1.100.0 | Open | 1.186 | 1.278 | 1.312 |
+
+For 16384 bytes in 1500-byte chunks the MAC ratios were 1.104 and 1.273.
+Portable won at 16 bytes (0.781 and 0.792) and with 17-byte chunks (0.939
+and 0.929). These results justify offering an opt-in, not changing the default.
+
+To repeat, use the native replay commands above with `x86_64-pc-windows-msvc`
+and the MSVC linker/SDK. Run `replay` inside AVX2-enabled x64 Windows, then
+run `denied` on Windows with AVX2 masked, using the same directory and binaries.
+For throughput, build the release examples `integrated_owner` (feature
+`native-owner`) and `paired_throughput` (`paired-x86`) from the Poly1305 and
+AEAD assurance fixtures respectively. Place them in a fresh directory as
+`bench-mac-VERSION.exe` and `bench-aead-VERSION.exe`, then run
+`python scripts/cryptography/observe-poly1305-windows.py DIRECTORY` inside
+Windows. The runner records executable digests and will not overwrite a run.
+Linux x86 correctness was replayed too; the ARM and RV64 observations are
+retained from the earlier runs, not counted as fresh Windows-stage executions.

@@ -13,6 +13,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 VERSIONS = ('1.90.0', '1.100.0')
 TARGETS = {
+    'x86_64-pc-windows-msvc': ('Windows', 'AMD64', 'native-owner', 'integrated_vectors', 'paired-x86'),
     'x86_64-unknown-linux-gnu': ('Linux', 'x86_64', 'native-owner', 'integrated_vectors', 'paired-x86'),
     'aarch64-unknown-linux-musl': ('Linux', 'aarch64', 'neon-owner', 'neon_vectors', 'paired-neon'),
     'aarch64-apple-darwin': ('Darwin', 'arm64', 'neon-owner', 'neon_vectors', 'paired-neon'),
@@ -21,6 +22,11 @@ TARGETS = {
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def artifact(directory, target, kind, version):
+    suffix = '.exe' if target == 'x86_64-pc-windows-msvc' else ''
+    return directory / f'{kind}-{version}{suffix}'
 
 
 def build(target, directory):
@@ -39,7 +45,7 @@ def build(target, directory):
                 name = test if kind == 'vectors' else 'chacha20poly1305-rfc-replay'
                 exe, = [r['executable'] for r in records if r.get('reason') == 'compiler-artifact'
                         and r['target']['name'] == name and r.get('executable')]
-                shutil.copy2(exe, directory / f'{kind}-{version}')
+                shutil.copy2(exe, artifact(directory, target, kind, version))
 
 
 def corpus(directory):
@@ -49,12 +55,21 @@ def corpus(directory):
             ('\t'.join(v.hex() for v in row) + '\n').encode('ascii') for row in rows))
 
 
-def replay(target, directory):
+def replay(target, directory, *, denied=False):
     if (platform.system(), platform.machine()) != TARGETS[target][:2]:
         raise ValueError('execute on the named platform')
     for version in VERSIONS:
-        mac, pair = [directory / f'{k}-{version}' for k in ('vectors', 'paired')]
+        mac, pair = [artifact(directory, target, k, version) for k in ('vectors', 'paired')]
         before = [digest(mac), digest(pair)]
+        if denied:
+            if target != 'x86_64-pc-windows-msvc':
+                raise ValueError('masked control requires Windows x64')
+            result = subprocess.run([pair, '--expect-no-avx2'], capture_output=True, timeout=30)
+            if ((result.returncode, result.stdout.strip(), result.stderr)
+                    != (0, b'AVX2 unavailable: MAC and pair refused', b'') or digest(pair) != before[1]):
+                raise ValueError('expected clean Windows AVX2 refusal')
+            print('no-avx2', target, version, before[1], flush=True)
+            continue
         output = subprocess.check_output([mac, '--exact', 'rfc_and_partitioned_long_updates'], text=True, timeout=120)
         if 'test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;' not in output:
             raise ValueError('missing production MAC vector test')
@@ -82,7 +97,7 @@ def replay(target, directory):
 
 if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument('mode', choices=('build', 'corpus', 'replay'))
+    cli.add_argument('mode', choices=('build', 'corpus', 'replay', 'denied'))
     cli.add_argument('target', choices=TARGETS)
     cli.add_argument('directory', type=Path)
     args = cli.parse_args()
@@ -92,4 +107,4 @@ if __name__ == '__main__':
     elif args.mode == 'build':
         build(args.target, directory)
     else:
-        replay(args.target, directory)
+        replay(args.target, directory, denied=args.mode == 'denied')

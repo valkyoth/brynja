@@ -4,6 +4,15 @@ For package availability, see the [official crate directory](../README.md#worksp
 The evidence below describes specific builds and milestones; publishing their
 crates at the v0.30.6 checkpoint did not expand any verification claim.
 
+## Opt-in Windows x64 MSVC Poly1305 and ChaCha20-Poly1305 (v0.31.2, in development)
+
+The [Windows tests and measurements](../release-notes/RELEASE_NOTES_0.31.2.md#windows-x64-msvc-extension)
+ran release binaries inside Windows 11 on an x86-64 KVM guest. Both supported
+Rust endpoints passed the MAC and paired AEAD checks with AVX2 available;
+with AVX2 hidden, the identical paired binaries refused both native owners.
+Portable operation remains available. Long records benefited on this CPU;
+short MAC updates could be slower. This is not a timing-security qualification.
+
 ## Opt-in RV64 Linux Poly1305 (v0.31.2, in development)
 
 The [standalone RVV arithmetic probe](../release-notes/RELEASE_NOTES_0.31.2.md#rv64-linux-standalone-poly1305-admission-experiment)

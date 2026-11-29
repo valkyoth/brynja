@@ -1,4 +1,7 @@
-#![cfg(all(target_arch = "x86_64", target_os = "linux"))]
+#![cfg(all(
+    target_arch = "x86_64",
+    any(target_os = "linux", all(target_os = "windows", target_env = "msvc"))
+))]
 
 use brynja_mac_poly1305::{Error, OneTimeKey, execution::Avx2};
 

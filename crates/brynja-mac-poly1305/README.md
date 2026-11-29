@@ -31,7 +31,7 @@
 | Capability | Implemented | Independent verification |
 | --- | --- | --- |
 | Portable streaming Poly1305, full 16-byte tags | ✅ Implemented | ❌ Not independently verified |
-| Explicit Linux x86-64 AVX2 message owner (development checkout) | ✅ Implemented | ❌ Not independently verified |
+| Explicit Linux / Windows MSVC x86-64 AVX2 message owner (development checkout) | ✅ Implemented | ❌ Not independently verified |
 | Explicit AArch64 Linux/macOS NEON message owner (development checkout) | ✅ Implemented | ❌ Not independently verified |
 | ChaCha20-Poly1305 or key derivation | Not provided | Not applicable |
 
@@ -67,7 +67,7 @@ fn verify_record(key: &mut [u8; 32], record: &[u8], tag: &[u8; 16]) -> Result<()
 ## Hardware and SIMD
 
 Ordinary `start()` is portable, even when the standalone crate's default-off
-`poly1305-avx2` feature is enabled. On Linux x86-64, probe once with
+`poly1305-avx2` feature is enabled. On Linux or Windows MSVC x86-64, probe once with
 `execution::Avx2::probe()`, then use `OneTimeKey::new(key)?.start_avx2(&mut cpu)?`
 for each fresh key. Only a missing ISA is `AdmissionError::Unavailable`; a
 failed startup test or interrupted native computation is not a fallback signal.

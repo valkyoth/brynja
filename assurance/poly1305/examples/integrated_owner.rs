@@ -1,10 +1,19 @@
 //! Public fixture data; this compares complete checked-key messages, not startup.
-#[cfg(all(target_arch = "x86_64", target_os = "linux"))]
+#[cfg(all(
+    target_arch = "x86_64",
+    any(target_os = "linux", all(target_os = "windows", target_env = "msvc"))
+))]
 use brynja_mac_poly1305::{OneTimeKey, execution::Avx2};
-#[cfg(all(target_arch = "x86_64", target_os = "linux"))]
+#[cfg(all(
+    target_arch = "x86_64",
+    any(target_os = "linux", all(target_os = "windows", target_env = "msvc"))
+))]
 use std::{hint::black_box, time::Instant};
 
-#[cfg(all(target_arch = "x86_64", target_os = "linux"))]
+#[cfg(all(
+    target_arch = "x86_64",
+    any(target_os = "linux", all(target_os = "windows", target_env = "msvc"))
+))]
 fn record(cpu: Option<&mut Avx2>, key: &[u8; 32], msg: &[u8], chunk: usize) -> [u8; 16] {
     let mut storage = *key;
     let one = OneTimeKey::new(&mut storage).unwrap();
@@ -23,13 +32,19 @@ fn record(cpu: Option<&mut Avx2>, key: &[u8; 32], msg: &[u8], chunk: usize) -> [
     }
 }
 
-#[cfg(not(all(target_arch = "x86_64", target_os = "linux")))]
+#[cfg(not(all(
+    target_arch = "x86_64",
+    any(target_os = "linux", all(target_os = "windows", target_env = "msvc"))
+)))]
 fn main() {
     eprintln!("required AVX2: unsupported target");
     std::process::exit(2);
 }
 
-#[cfg(all(target_arch = "x86_64", target_os = "linux"))]
+#[cfg(all(
+    target_arch = "x86_64",
+    any(target_os = "linux", all(target_os = "windows", target_env = "msvc"))
+))]
 fn main() {
     let mut cpu = Avx2::probe().unwrap_or_else(|why| {
         eprintln!("required AVX2: {why:?}");

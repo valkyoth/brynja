@@ -42,19 +42,30 @@ def validate(record, source):
         raise ValueError('production or replay inputs changed: reopen native evidence')
     expected = {(target, version) for target in (*TARGETS, RV64) for version in VERSIONS}
     seen = set()
+    windows = {}
+    denied = {}
     for line in lines:
         target, version, vectors, other = line.split()
+        if target == 'no-avx2':
+            if version != 'x86_64-pc-windows-msvc' or vectors not in VERSIONS or vectors in denied:
+                raise ValueError('unexpected or duplicate Windows denial control')
+            denied[vectors] = other
+            continue
         if (target, version) not in expected:
             raise ValueError('unexpected or duplicate native observation')
         expected.remove((target, version))
+        if target == 'x86_64-pc-windows-msvc':
+            windows[version] = other
         for artifact in (vectors, other):
             if not re.fullmatch('[0-9a-f]{64}', artifact) or artifact in seen:
                 raise ValueError('invalid or reused executable digest')
             seen.add(artifact)
     if expected:
         raise ValueError('missing native platform/compiler observation')
+    if set(denied) != set(VERSIONS) or denied != windows:
+        raise ValueError('missing or mismatched Windows same-binary AVX2 denial')
 
 
 if __name__ == '__main__':
     validate(RECORD.read_text(), source_digest(ROOT))
-    print('Native production MAC/paired records current: 4 platforms, both endpoints; RV64 standalone only.')
+    print('Native production MAC/paired records current: 5 platforms, both endpoints; RV64 standalone only.')

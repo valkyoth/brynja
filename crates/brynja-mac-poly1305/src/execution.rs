@@ -1,4 +1,4 @@
-//! Explicit AVX2 Poly1305 for Linux x86-64. Ordinary `OneTimeKey::start`
+//! Explicit AVX2 Poly1305 for x86-64 Linux and Windows MSVC. Ordinary `OneTimeKey::start`
 //! remains portable, even with this feature enabled. Throughput depends on
 //! contiguous update size; short updates use the ordinary scalar arithmetic.
 

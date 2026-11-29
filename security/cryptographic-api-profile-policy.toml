@@ -1518,11 +1518,11 @@ sha256 = "d13772b1d29e9f9eb6254a0750add07daeceebde06c8c9d90b065e8b59ac9cac"
 
 [[reviewed-source]]
 path = "crates/brynja-aead-chacha20poly1305/src/lib.rs"
-sha256 = "ccb2e81742621456d8804529163868d8eadec836cf66ae5d802b3e47cfe15094"
+sha256 = "bedee1dd3b55a5ba92d971d50c3eee05504b01b8741dad77e2098c7e12722729"
 
 [[reviewed-source]]
 path = "crates/brynja-aead-chacha20poly1305/src/message.rs"
-sha256 = "e71fa7e6d93431e5437159894ca618d5bf066eb733520a1a79ffeb90e501dc5c"
+sha256 = "fc5866ab8b937c60e08c975dd1b6af39180ec93250335dfb0e40ffb5cde0ece8"
 
 [[reviewed-source]]
 path = "scripts/cryptography/test-mir-cleanup-flow.py"

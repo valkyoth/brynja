@@ -1,0 +1,13 @@
+target	mode	route	rust	passed	executable_sha256
+x86_64-pc-windows-msvc	portable	leaves	1.90.0	2	33ad35c23c587f19039c8caf26414a81cf76a349022abce5ed1c73483fc4107d
+x86_64-pc-windows-msvc	portable	leaves	1.100.0	2	fc6c0398b96011f3a6eda8840f7c891d688a26ce92f3f5cdf780b4b88e92d9d5
+x86_64-pc-windows-msvc	portable	brynja-crypto	1.90.0	2	1adf9fc035b892a4fc04014b347efaea02ea6f747f12cf366c0e2dbd1f656c0e
+x86_64-pc-windows-msvc	portable	brynja-crypto	1.100.0	2	9e219ae9e60cd5232655cb35f90b032e717505dfb0268977bb3ff87bb64f0130
+x86_64-pc-windows-msvc	portable	brynja	1.90.0	2	f44176a6e92b47e0389466b19f7f8edee223063fb46565e350abb73096aee759
+x86_64-pc-windows-msvc	portable	brynja	1.100.0	2	6544b1ac00a77f83e46c779b7121f9004cc4b9478281494ceb0024150a0e4a3e
+x86_64-pc-windows-msvc	x86	leaves	1.90.0	4	bcba100f0c972a065c299251cac1a0a5cead7b856768676c4ace60659397c463
+x86_64-pc-windows-msvc	x86	leaves	1.100.0	4	cf39f952ec46f45b57a93019f16d54b147005f65fb6148c2a35b0dcfb81d0ca5
+x86_64-pc-windows-msvc	x86	brynja-crypto	1.90.0	3	e014641e46f8e2306e72f813d35b3efaf5d5b2f85df600801f452340f4bdaf77
+x86_64-pc-windows-msvc	x86	brynja-crypto	1.100.0	3	7997a5fff5ea978b372ab71a00ecf059962cfab329259ed0b750d32dd6f7030f
+x86_64-pc-windows-msvc	x86	brynja	1.90.0	3	773fc61a3095a25ed745b4cb01eadec44b703b5f5e390626e91691fcca887b77
+x86_64-pc-windows-msvc	x86	brynja	1.100.0	3	524766f51a22a96fd85d490cd193d8b5cdaf3b8c6d4d008a85535baaf9f06bf8

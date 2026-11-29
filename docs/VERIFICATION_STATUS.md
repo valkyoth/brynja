@@ -7,8 +7,10 @@ crates at the v0.30.6 checkpoint did not expand any verification claim.
 ## RFC 8439 packaged consumer (v0.31.3, in development)
 
 The [public API acceptance fixture](../release-notes/RELEASE_NOTES_0.31.3.md)
-checks the portable chain and the Linux x86-64 paired AEAD at both Rust
-endpoints from staged archives. The platform-specific observations below
+checks the portable chain, standalone native primitives and paired AEAD on
+Linux x86-64 and Windows x64 MSVC at both Rust endpoints from staged archives.
+The Windows executables ran in a Windows 11 guest, not just a cross-build.
+The platform-specific observations below
 belong to the previous tag, not a fresh multi-platform run.
 
 ## Opt-in Windows x64 MSVC Poly1305 and ChaCha20-Poly1305 (v0.31.2, internally tagged)

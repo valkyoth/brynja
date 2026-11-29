@@ -20,6 +20,7 @@ import registry_sequence as sequence
 import registry_transport as transport
 from registry_publisher_tests import RegistryPublisher
 from sbom_reproducibility_tests import ReproducibleSbom
+from rfc8439_windows_tests import WindowsRfc8439
 import scoped_release as scoped
 
 

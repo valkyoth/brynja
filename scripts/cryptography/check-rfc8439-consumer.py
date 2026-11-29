@@ -6,6 +6,9 @@ from pathlib import Path
 import runpy
 import shutil
 import tomllib
+import subprocess
+
+import rfc8439_windows_replay as windows
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
@@ -83,7 +86,36 @@ def ownership(directory, cargo, base, env):
     probe.unlink()
 
 
-def main(native):
+def windows_config(rust, sdk):
+    # Trust the explicitly supplied Microsoft library tree and the installed
+    # compiler's own linker. Do not inherit RUSTFLAGS or enable AVX2 globally.
+    sysroot = Path(subprocess.check_output(['rustc', '+' + rust, '--print', 'sysroot'], text=True).strip())
+    host, = [s.removeprefix('host: ') for s in subprocess.check_output(
+        ['rustc', '+' + rust, '-vV'], text=True).splitlines() if s.startswith('host: ')]
+    linker = (sysroot / 'lib/rustlib' / host / 'bin/rust-lld').resolve(strict=True)
+    dirs = [(sdk / p).resolve(strict=True) for p in ('crt/lib/x86_64', 'sdk/lib/um/x86_64', 'sdk/lib/ucrt/x86_64')]
+    key = 'target.' + windows.TARGET
+    return ['--config', key + '.linker=' + json.dumps(str(linker)),
+            '--config', key + '.rustflags=' + json.dumps(['-Lnative=' + str(d) for d in dirs])]
+
+
+def export_windows(cargo, base, directory, env, export, route, rust, mode):
+    result = pkg.run(cargo + ['test', *base, '--release', '--test', 'consumer', '--no-run',
+                              '--message-format=json'], directory, env)
+    exe, = [Path(row['executable']) for row in map(json.loads, result.stdout.splitlines())
+            if row.get('reason') == 'compiler-artifact' and row['target']['kind'] == ['test']
+            and row['target']['name'] == 'consumer' and row.get('executable')]
+    if exe.suffix != '.exe':
+        raise ValueError('expected a Windows executable')
+    name = f'{route}-{rust}-{mode}.exe'
+    shutil.copyfile(exe, export / name)
+    return f'{windows.digest(export / name)}  {name}\n'
+
+
+def main(native, export=None, sdk=None):
+    if export is not None:
+        export.mkdir(exist_ok=False)
+    entries = []
     with pkg.cargo_environment.private_directory(ROOT) as tmp:
         root = Path(tmp)
         env = pkg.isolated_env(root)
@@ -101,7 +133,10 @@ def main(native):
                 if not (directory / 'Cargo.lock').exists():
                     pkg.run(cargo + ['generate-lockfile', '--offline'], directory, env)
                 base = ['--offline', '--locked']
-                info = json.loads(pkg.run(cargo + ['metadata', '--format-version=1', *base], directory, env).stdout)
+                if export is not None:
+                    cargo += windows_config(rust, sdk)
+                platform = ['--filter-platform', windows.TARGET] if export is not None else []
+                info = json.loads(pkg.run(cargo + ['metadata', '--format-version=1', *base, *platform], directory, env).stdout)
                 locked = {p['name']: p for p in tomllib.loads((directory / 'Cargo.lock').read_text())['package']}
                 names = set()
                 for p in info['packages']:
@@ -114,6 +149,11 @@ def main(native):
                     names.add(name)
                 if not set(LEAVES) <= names or ('brynja-crypto-cpu' in names) != bool(native):
                     raise ValueError(f'{route}: unexpected RFC 8439 feature graph')
+                if export is not None:
+                    base += ['--target', windows.TARGET]
+                    ownership(directory, cargo, base, env)
+                    entries.append(export_windows(cargo, base, directory, env, export, route, rust, native or 'portable'))
+                    continue
                 result = pkg.run(cargo + ['test', *base, '--release', '--test', 'consumer'], directory, env)
                 expected = 2 + int(bool(native)) + int(bool(native) and route == 'leaves')
                 if f'test result: ok. {expected} passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;' not in result.stdout:
@@ -123,6 +163,10 @@ def main(native):
                 ownership(directory, cargo, base, env)
                 label = native + ' paired' if native else 'portable'
                 print(f'{route} Rust {rust}: {expected} packaged {label} tests passed', flush=True)
+    if export is not None:
+        (export / 'SHA256SUMS').write_text(''.join(entries), encoding='ascii')
+        windows.manifest(export, native or 'portable')
+        print('Exported six MSVC test executables; Windows replay is still required.')
 
 
 if __name__ == '__main__':
@@ -131,4 +175,10 @@ if __name__ == '__main__':
     for arch in ('x86', 'neon'):
         modes.add_argument('--native-' + arch, dest='native', action='store_const', const=arch,
                            help='require the named paired owner on this host')
-    main(parser.parse_args().native)
+    parser.add_argument('--export-windows', type=Path, metavar='NEW_DIR')
+    parser.add_argument('--msvc-sdk', type=Path, metavar='LIBRARY_ROOT')
+    args = parser.parse_args()
+    if ((args.export_windows is None) != (args.msvc_sdk is None)
+            or (args.export_windows is not None and args.native == 'neon')):
+        parser.error('Windows export needs a new directory, an MSVC library root and portable or x86 mode')
+    main(args.native, args.export_windows, args.msvc_sdk)

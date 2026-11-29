@@ -43,12 +43,44 @@ this is not a crate dependency.
 
 ## Platform coverage
 
-The new downstream checks have run on Linux x86-64, not on all hosted
-platforms. Finish the Windows x64 MSVC and Linux/macOS AArch64 packaged
-paired checks and corresponding raw leaf checks, plus the standalone RV64
-MAC, before closing this milestone. RV64 has no admitted AEAD pair.
+The new downstream checks have run on Linux x86-64 and Windows x64 MSVC.
+Finish the Linux/macOS AArch64 packaged paired checks and corresponding raw
+leaf checks, plus the standalone RV64 MAC, before closing this milestone.
+RV64 has no admitted AEAD pair.
 The [v0.31.2 observations](../assurance/poly1305/v0.31.2-native.tsv) remain
 evidence for the signed prior release, not new v0.31.3 executions. The only
 change to their hashed inputs so far is the `brynja` version in the workspace
 lockfile. The native record check accepts that exact digest pair; it still
 rejects other changes to the lockfile, production sources and replay inputs.
+
+### Windows x64 MSVC
+
+The [12 Windows executions](../assurance/rfc8439-consumer/windows-x64-msvc.tsv)
+used the production sources at `a70bd01d`. The consumer was cross-built on
+Linux for `x86_64-pc-windows-msvc`, without global AVX2 flags, and each PE
+test executable was **run inside Windows 11 x64** (build 26300.9974, KVM
+with host CPU). For Rust 1.90.0 and 1.100.0, each of the three import
+routes passed two portable RFC tests. In accelerated mode each route passed
+those two cases and the long-record oracle; the leaf route also exercised
+standalone SSE2 and AVX2. Total: 12 portable and 20 accelerated test
+passes. The successful and rejected ownership probes were compiled for
+MSVC, not counted as guest executions. This is functional evidence on an
+AVX2-capable guest, not a timing claim or a new masked-CPU experiment.
+
+To reproduce from a Linux builder, install both Rust endpoints with the
+MSVC Rust target, and supply a trusted x64 MSVC CRT and Windows SDK library
+tree with `crt/lib/x86_64`, `sdk/lib/um/x86_64` and `sdk/lib/ucrt/x86_64`.
+Start with two **nonexistent** output directories:
+
+```sh
+python3 scripts/cryptography/check-rfc8439-consumer.py --export-windows portable --msvc-sdk /path/to/xwin
+python3 scripts/cryptography/check-rfc8439-consumer.py --native-x86 --export-windows paired --msvc-sdk /path/to/xwin
+```
+
+Copy both directories (including their manifests) and
+`scripts/cryptography/rfc8439_windows_replay.py` to a trusted Windows x64
+guest. Run `python rfc8439_windows_replay.py portable portable` and
+`python rfc8439_windows_replay.py x86 paired` there. The driver refuses
+wrong-platform runs, checks the expected files and named tests and prints
+each executable digest only after a successful run. Compare those rows with
+the originating build's manifests: these are integrity checks, not signatures.

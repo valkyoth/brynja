@@ -7,3 +7,5 @@ aarch64-unknown-linux-musl	native	1.90.0	4	9992608a9556e89963e0b30a420f11d33208f
 aarch64-unknown-linux-musl	native	1.100.0	4	4019fcd30781cce9b75a769ea14f5380ffc1fe0706d9476a23f778e72cc91b42
 riscv64gc-unknown-linux-gnu	native	1.90.0	4	05b3bd6a4bff37da36b84e9bb4d11fac735015f3d3124b6a49e82a4f0187d9ad
 riscv64gc-unknown-linux-gnu	native	1.100.0	4	3fcbddd66d5b7ba3cd3e12c3aa389ffd0f43edd05dfe1f0d9f71c516c545bd6a
+x86_64-pc-windows-msvc	windows-kvm	1.90.0	4	9e89dc5c0c9fd31a2189a169c614469b0e8f2ff86d9187b9eacbc73549051784
+x86_64-pc-windows-msvc	windows-kvm	1.100.0	4	e071fbeae6bd19888735c33c6fe860ac6194495f544d3de6111590697add2ce7

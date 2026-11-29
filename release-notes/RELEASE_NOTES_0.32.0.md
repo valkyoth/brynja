@@ -34,13 +34,14 @@ arithmetic. Neither proves whole RSA-width arithmetic, destruction or timing.
 
 The [native results and executable hashes](../assurance/fixed-limb/v0.32.0-platforms.tsv)
 are for source commit `b3ec655e38bcf85320af7c83b6efa3a231c6d94a`.
-Linux x86-64, macOS ARM64 (27.2.1), Linux ARM64 (musl), and Linux RV64
-each ran all four tests at both compiler endpoints. The Mac compiled the
-committed sources locally; the Linux ARM and RISC-V builders ran cross-built
+Linux x86-64, macOS ARM64 (27.2.1), Linux ARM64 (musl), Linux RV64 and
+Windows x64 MSVC each ran all four tests at both compiler endpoints. The
+Mac compiled the committed sources locally. Linux ARM, RISC-V and the
+Windows 11 x64 guest (build 26300, KVM with host CPU) ran cross-built
 executables, with SHA-256 checked against the originating builder before and
-after execution. The ARM executables also passed under QEMU. Emulation is
-not counted as another native platform. Windows x64 MSVC executables were
-linked at both endpoints; Windows guest execution is still pending.
+after execution. On Windows, both PE binaries passed the width-policy test
+and all three arithmetic-width tests. The ARM executables also passed under
+QEMU emulation; that replay is not counted as another native platform.
 
 On a native builder with the two Rust toolchains and locked dependencies
 available, run from the indicated checkout:

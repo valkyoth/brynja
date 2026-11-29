@@ -37,7 +37,8 @@ def fixture(directory, route, versions, native):
         features['stream'].append('chacha20-' + ('sse2' if native == 'x86' else 'neon'))
         features['mac'].append('poly1305-' + ('avx2' if native == 'x86' else 'neon'))
     manifest = ('[workspace]\n[package]\nname="rfc8439-consumer"\nversion="0.0.0"\n'
-                'edition="2024"\npublish=false\n[lib]\nname="brynja_aead_chacha20poly1305"\n[dependencies]\n')
+                'edition="2024"\npublish=false\n[lib]\nname="brynja_aead_chacha20poly1305"\n'
+                '[features]\npaired-consumer=[]\ndefault=' + ('["paired-consumer"]' if native else '[]') + '\n[dependencies]\n')
     for alias, name in deps.items():
         manifest += (f'{alias}={{package="{name}",version="={versions[name]}",default-features=false,'
                      f'features={json.dumps(features[alias])}}}\n')
@@ -54,14 +55,17 @@ def fixture(directory, route, versions, native):
     support = tests / 'support'
     support.mkdir(parents=True)
     shutil.copyfile(ROOT / 'assurance/rfc8439-consumer/chain.rs', support / 'chain.rs')
+    shutil.copyfile(ROOT / 'assurance/rfc8439-consumer/rejection.rs', support / 'rejection.rs')
     api = 'paired_api' if native else 'public_api'
     shutil.copyfile(ROOT / f'assurance/chacha20poly1305/src/{api}.rs', support / 'api.rs')
-    cases = ['#[path="support/chain.rs"] mod chain;', '#[path="support/api.rs"] mod api;']
+    cases = ['#[path="support/chain.rs"] mod chain;', '#[path="support/api.rs"] mod api;',
+             '#[path="support/rejection.rs"] mod rejection;']
     for i, row in enumerate(vectors['records']()):
         args = [('' if j == 1 else '&') + str(list(data)) for j, data in enumerate(row)]
         call = ','.join(args[:5] + args[-1:])
         cases.append(f'#[test] fn rfc_{i}() {{chain::chain({",".join(args)});'
-                     f'assert!(api::{api}({call}).is_some());}}')
+                     f'assert!(api::{api}({call}).is_some());'
+                     f'rejection::check({",".join(args[:3] + [args[4], args[-1]])});}}')
     if native:
         # The RFC examples alone are too short to exercise the MAC group loop.
         row = long_oracle()
@@ -184,8 +188,11 @@ def main(native, export=None, sdk=None, host_only=False, target=replay.TARGET):
                     ['rustc', '+' + rust, '-vV'], text=True).splitlines() if s.startswith('host: ')]
                 print(f'{host}\t{native or "portable"}\t{route}\t{rust}\t{len(names)}\t{before}', flush=True)
     if export is not None:
-        (export / 'SHA256SUMS').write_text(''.join(entries), encoding='ascii')
-        replay.manifest(export, native or 'portable', target)
+        raw = ''.join(entries).encode('ascii')
+        signature = hashlib.sha256(raw).hexdigest()
+        (export / 'SHA256SUMS').write_bytes(raw)
+        replay.manifest(export, native or 'portable', target=target, trusted_digest=signature)
+        print(f'Builder manifest SHA-256: {signature}')
         print(f'Exported six {target} test executables; target replay is still required.')
 
 

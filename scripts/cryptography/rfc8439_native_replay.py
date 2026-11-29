@@ -4,7 +4,9 @@ import hashlib
 from pathlib import Path
 import platform
 import re
+import shutil
 import subprocess
+import tempfile
 
 TARGET = 'x86_64-pc-windows-msvc'
 ARM = 'aarch64-unknown-linux-musl'
@@ -46,8 +48,14 @@ def verify_output(stdout, names):
         raise ValueError('wrong test names, outcomes or execution count')
 
 
-def manifest(directory, mode, target=TARGET):
-    lines = (directory / 'SHA256SUMS').read_text(encoding='ascii').splitlines()
+def manifest(directory, mode, *, trusted_digest, target=TARGET):
+    path = directory / 'SHA256SUMS'
+    if path.is_symlink() or not path.is_file() or not re.fullmatch('[0-9a-f]{64}', trusted_digest):
+        raise ValueError('invalid manifest or trusted digest')
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != trusted_digest:
+        raise ValueError('manifest differs from trusted builder digest')
+    lines = raw.decode('ascii').splitlines()
     expected = {name for _, _, name, _ in cells(mode, target)}
     hashes = {}
     for line in lines:
@@ -60,27 +68,36 @@ def manifest(directory, mode, target=TARGET):
     return hashes
 
 
-def replay(directory, mode, target=TARGET):
+def replay(directory, mode, *, trusted_digest, target=TARGET):
     if (platform.system(), platform.machine()) != PLATFORMS[target][:2]:
         raise ValueError('execute on the named target; cross-compilation is not a replay')
     directory = directory.resolve(strict=True)
-    hashes = manifest(directory, mode, target)
-    for route, rust, name, names in cells(mode, target):
-        exe = directory / name
-        if digest(exe) != hashes[name]:
-            raise ValueError('executable changed before run')
-        result = subprocess.run([exe, '--test-threads=1'], capture_output=True, text=True,
-                                timeout=90, check=True)
-        verify_output(result.stdout, names)
-        if digest(exe) != hashes[name]:
-            raise ValueError('executable changed during run')
-        print(f'{target}\t{mode}\t{route}\t{rust}\t{len(names)}\t{hashes[name]}', flush=True)
+    hashes = manifest(directory, mode, trusted_digest=trusted_digest, target=target)
+    # No code or adjacent DLLs from the transfer directory execute. Validate
+    # every private copy before launching even the first process.
+    with tempfile.TemporaryDirectory(prefix='brynja-rfc8439-') as tmp:
+        private = Path(tmp).resolve()
+        for name, signature in hashes.items():
+            exe = private / name
+            shutil.copyfile(directory / name, exe)
+            if digest(exe) != signature:
+                raise ValueError('executable changed before run')
+            exe.chmod(0o700)
+        for route, rust, name, names in cells(mode, target):
+            exe = private / name
+            result = subprocess.run([exe, '--test-threads=1'], capture_output=True, text=True,
+                                    cwd=private, timeout=90, check=True)
+            verify_output(result.stdout, names)
+            if digest(exe) != hashes[name]:
+                raise ValueError('executable changed during run')
+            print(f'{target}\t{mode}\t{route}\t{rust}\t{len(names)}\t{hashes[name]}', flush=True)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', choices=PLATFORMS, default=TARGET)
+    parser.add_argument('--manifest-sha256', required=True, help='trusted digest from the originating builder, not the bundle')
     parser.add_argument('mode', choices=('portable', 'x86', 'neon'))
     parser.add_argument('directory', type=Path)
     args = parser.parse_args()
-    replay(args.directory, args.mode, args.target)
+    replay(args.directory, args.mode, trusted_digest=args.manifest_sha256, target=args.target)

@@ -1,7 +1,9 @@
 """Negative controls for the cross-built package replay, no guest needed."""
 from pathlib import Path
 import runpy
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -25,16 +27,21 @@ class WindowsRfc8439(unittest.TestCase):
     def write(self, rows):
         (self.root / 'SHA256SUMS').write_text('\n'.join(rows))
 
+    def trusted(self):
+        return replay['digest'](self.root / 'SHA256SUMS')
+
+    def validate(self, mode, target=replay['TARGET']):
+        return replay['manifest'](self.root, mode, trusted_digest=self.trusted(), target=target)
+
     def test_wrong_mode_partial_duplicate_and_path_rejected(self):
-        validate = replay['manifest']
-        self.assertEqual(len(validate(self.root, 'x86')), 6)
+        self.assertEqual(len(self.validate('x86')), 6)
         with self.assertRaises(ValueError):
-            validate(self.root, 'portable')
+            self.validate('portable')
         for rows in (self.rows[:-1], self.rows + self.rows[:1],
                      [self.rows[0].replace('  ', '  ../'), *self.rows[1:]]):
             self.write(rows)
             with self.assertRaises(ValueError):
-                validate(self.root, 'x86')
+                self.validate('x86')
 
     def test_arm_bundle_is_not_a_windows_or_x86_replay(self):
         arm = replay['ARM']
@@ -44,27 +51,66 @@ class WindowsRfc8439(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(replay['cells']('x86', arm))
         with self.assertRaises(ValueError):
-            replay['manifest'](self.root, 'portable', arm)
+            self.validate('portable', arm)
         with (patch('platform.system', return_value='Linux'), patch('platform.machine', return_value='x86_64'),
               self.assertRaisesRegex(ValueError, 'named target')):
-            replay['replay'](self.root, 'neon', arm)
+            replay['replay'](self.root, 'neon', trusted_digest=self.trusted(), target=arm)
 
     def test_changed_binary_cannot_be_counted(self):
         target = self.root / self.rows[0].split()[1]
         def run(cmd, **kwargs):
-            self.assertEqual(cmd[0], target)
-            target.write_bytes(b'changed during test')
+            self.assertEqual(cmd[0].name, target.name)
+            self.assertNotEqual(cmd[0].parent, target.parent)
+            self.assertEqual(kwargs['cwd'], cmd[0].parent)
+            cmd[0].write_bytes(b'changed during test')
             names = next(replay['cells']('x86'))[-1]
             output = self.output(names)
             return subprocess.CompletedProcess(cmd, 0, stdout=output)
         with (patch('platform.system', return_value='Windows'), patch('platform.machine', return_value='AMD64'),
               patch('subprocess.run', side_effect=run) as execute):
             with self.assertRaisesRegex(ValueError, 'during run'):
-                replay['replay'](self.root, 'x86')
+                replay['replay'](self.root, 'x86', trusted_digest=self.trusted())
             execute.assert_called_once()
+            target.write_bytes(b'changed before validation')
             with self.assertRaisesRegex(ValueError, 'missing or changed'):
-                replay['replay'](self.root, 'x86')
+                replay['replay'](self.root, 'x86', trusted_digest=self.trusted())
             execute.assert_called_once()
+
+    def test_replaced_bundle_or_untrusted_pin_never_starts_process(self):
+        trusted = self.trusted()
+        name = self.rows[-1].split()[1]
+        (self.root / name).write_bytes(b'other fixture')
+        self.write([*self.rows[:-1], replay['digest'](self.root / name) + '  ' + name])
+        with (patch('platform.system', return_value='Windows'), patch('platform.machine', return_value='AMD64'),
+              patch('subprocess.run') as launch):
+            for pin in (trusted, '', 'z' * 64):
+                with self.assertRaises(ValueError):
+                    replay['replay'](self.root, 'x86', trusted_digest=pin)
+            launch.assert_not_called()
+
+    def test_changed_last_copy_refused_before_first_launch(self):
+        copy = shutil.copyfile
+        def stage(src, dest):
+            copy(src, dest)
+            if src.name == self.rows[-1].split()[1]:
+                dest.write_bytes(b'changed while staging')
+        with (patch('platform.system', return_value='Windows'), patch('platform.machine', return_value='AMD64'),
+              patch('shutil.copyfile', side_effect=stage), patch('subprocess.run') as launch,
+              self.assertRaisesRegex(ValueError, 'before run')):
+            replay['replay'](self.root, 'x86', trusted_digest=self.trusted())
+        launch.assert_not_called()
+
+    def test_cli_requires_pin_and_linked_manifest_is_refused(self):
+        result = subprocess.run([sys.executable, '-I', SCRIPT, 'x86', self.root],
+                                text=True, capture_output=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn('--manifest-sha256', result.stderr)
+        path = self.root / 'SHA256SUMS'
+        trusted = self.trusted()
+        path.rename(self.root / 'original')
+        path.symlink_to(self.root / 'original')
+        with self.assertRaisesRegex(ValueError, 'invalid manifest'):
+            replay['manifest'](self.root, 'x86', trusted_digest=trusted)
 
     @staticmethod
     def output(names):

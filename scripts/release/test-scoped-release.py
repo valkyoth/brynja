@@ -125,8 +125,11 @@ class ScopedRelease(unittest.TestCase):
             gate = runpy.run_path(str(scripts / 'check-poly1305-native-record.py'))
         record = gate['RECORD'].read_text()
         source = gate['source_digest'](scoped.ROOT)
-        validate = gate['validate']
+        def validate(record, source):
+            gate['validate'](record, source, '0.31.3')
         validate(record, source)
+        with self.assertRaisesRegex(ValueError, 'inputs changed'):
+            gate['validate'](record, source, '0.32.0')
         lines = record.splitlines()
         controls = [row for row in lines if row.startswith('no-avx2\t')]
         self.assertEqual(len(controls), 2)

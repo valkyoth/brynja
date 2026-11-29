@@ -2,6 +2,7 @@
 import hashlib
 from pathlib import Path
 import re
+import tomllib
 
 from poly1305_native_replay import ROOT, TARGETS, VERSIONS
 
@@ -36,12 +37,12 @@ def source_digest(root):
     return h.hexdigest()
 
 
-def validate(record, source):
+def validate(record, source, release):
     header, *lines = record.splitlines()
     # v0.31.3 changes just the facade version in the root lockfile among
     # these inputs. Carry forward the signed v0.31.2 runs, not a new execution.
     # Match both exact digests; do not ignore Cargo.lock or future changes.
-    if source == 'c689dd0beb6347fcde2eef3ef9542e8b95fe8b3efe7894b519ff59c280392a69':
+    if release == '0.31.3' and source == 'c689dd0beb6347fcde2eef3ef9542e8b95fe8b3efe7894b519ff59c280392a69':
         source = 'b23c9a46c3dfcdf8dee521f58fccd57a07539d1e5c868b1c2ed8d67fe15dc355'
     if header != 'source-sha256 ' + source:
         raise ValueError('production or replay inputs changed: reopen native evidence')
@@ -72,5 +73,5 @@ def validate(record, source):
 
 
 if __name__ == '__main__':
-    validate(RECORD.read_text(), source_digest(ROOT))
+    validate(RECORD.read_text(), source_digest(ROOT), tomllib.loads((ROOT / 'release-crates.toml').read_text())['release']['version'])
     print('Retained v0.31.2 native MAC/paired records match reviewed inputs: 5 platforms, both endpoints; RV64 standalone only.')

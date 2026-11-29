@@ -31,18 +31,23 @@ the oracle nor Python is a crate dependency.
   The MAC streams across field boundaries, the borrowed one-time key storage
   is cleared, and raw ChaCha20 continues across a 63-byte split.
 - Seal and open in disjoint and in-place buffers are checked against the RFC
-  answers. Changed tags must reject without changing the destination. The
+  answers. Changed tags, nonce, AAD and ciphertext must reject without changing
+  the destination; admitted scratch clears. Short scratch and short disjoint
+  output return a length error without changing either buffer. The
   final raw counter byte and the last allowed AEAD reservation have explicit
   exhaustion checks. The portable raw counter fixture also compiles without
   `std` for Cortex-M (compile-only).
-- Positive and negative compile probes distinguish a consumed one-time key
-  (`E0382`) from overlapping AEAD buffers (`E0502`).
+- Reusing a consumed one-time key fails to compile (`E0382`). The overlapping
+  buffer probe (`E0502`) illustrates Rust's borrow rules at the call site;
+  it does not independently verify the AEAD implementation.
 - The explicit x86 and NEON pairs additionally seal and open an oracle record large
   enough to exercise grouped MAC processing in both AAD and payload. A missing
   pair fails the test; ordinary constructors still use the portable route.
   The leaf consumer also computes that record's ciphertext and tag with the
   standalone SSE2 stream and AVX2 MAC, or the NEON stream and MAC on ARM,
-  and compares both to the oracle.
+  and compares both to the oracle. At the stream counter limit, a 257-byte
+  request with 256 bytes left must not consume or modify anything, the last
+  four-block group must equal the portable result, and the next byte must fail.
 
 ## Platform coverage
 
@@ -56,6 +61,13 @@ test passes. These are functional checks, not new timing or erasure claims.
 Rejection tests check what the caller's buffers contain upon return; they
 are not evidence about speculative execution.
 
+After the pentest, Linux x86-64, Windows and Apple Silicon reran the
+strengthened controls. The native Linux ARM64 record is from `8d20a076`,
+before those controls changed. The replacement ARM64 binaries passed the
+[same named tests under QEMU](../assurance/rfc8439-consumer/linux-arm64-qemu.tsv)
+on both compilers; the EC2 builder was unavailable for a fresh native replay.
+Do not count the emulator run as another physical-host observation.
+
 The [physical RV64 Linux replay](../assurance/rfc8439-consumer/linux-rv64-mac.tsv)
 is scoped to the standalone packaged Poly1305 owner: at both endpoints the
 SpacemiT X60 ran the RFC and partitioned long-update test and the owner
@@ -68,7 +80,7 @@ Python on an RV64 Linux host that permits the vector-policy control.
 The [v0.31.2 observations](../assurance/poly1305/v0.31.2-native.tsv) remain
 evidence for the signed prior release, not new v0.31.3 executions. The only
 change to their hashed inputs so far is the `brynja` version in the workspace
-lockfile. The native record check accepts that exact digest pair; it still
+lockfile. Only v0.31.3 accepts that exact carry-forward digest pair; the check
 rejects other changes to the lockfile, production sources and replay inputs.
 
 ### Linux ARM64 and Apple Silicon
@@ -84,12 +96,18 @@ python3 scripts/cryptography/check-rfc8439-consumer.py --export-linux-arm portab
 python3 scripts/cryptography/check-rfc8439-consumer.py --native-neon --export-linux-arm paired
 ```
 
-Copy both directories and `scripts/cryptography/rfc8439_native_replay.py`
-to the Linux ARM64 machine, preserving executable permissions. There run:
+Transfer both directories. **Before running anything**, obtain each manifest
+SHA-256 from the originating builder's terminal or an authenticated control
+connection, independently of the bundle. Use the driver from a trusted
+reviewed checkout, or verify a private copy against its digest from that
+checkout before starting Python. Never use a digest supplied by the incoming
+bundle as the trust anchor. These instructions apply equally to Windows.
+Use a trusted operator account, Python installation and private temporary
+storage. On Linux ARM64:
 
 ```sh
-python3 rfc8439_native_replay.py --target aarch64-unknown-linux-musl portable portable
-python3 rfc8439_native_replay.py --target aarch64-unknown-linux-musl neon paired
+python3 -I /trusted/rfc8439_native_replay.py --manifest-sha256 "$PORTABLE_PIN" --target aarch64-unknown-linux-musl portable portable
+python3 -I /trusted/rfc8439_native_replay.py --manifest-sha256 "$PAIRED_PIN" --target aarch64-unknown-linux-musl neon paired
 ```
 
 Match the digests in the returned rows to the manifests on the originating
@@ -119,10 +137,17 @@ python3 scripts/cryptography/check-rfc8439-consumer.py --export-windows portable
 python3 scripts/cryptography/check-rfc8439-consumer.py --native-x86 --export-windows paired --msvc-sdk /path/to/xwin
 ```
 
-Copy both directories (including their manifests) and
-`scripts/cryptography/rfc8439_native_replay.py` to a trusted Windows x64
-guest. Run `python rfc8439_native_replay.py portable portable` and
-`python rfc8439_native_replay.py x86 paired` there. The driver refuses
-wrong-platform runs, checks the expected files and named tests and prints
-each executable digest only after a successful run. Compare those rows with
-the originating build's manifests: these are integrity checks, not signatures.
+Transfer both directories to Windows and use the independently trusted driver
+and builder pins as above. In PowerShell:
+
+```powershell
+python -I C:\trusted\rfc8439_native_replay.py --manifest-sha256 $PortablePin portable portable
+python -I C:\trusted\rfc8439_native_replay.py --manifest-sha256 $PairedPin x86 paired
+```
+
+The driver authenticates the manifest bytes, checks the complete set of
+executables, and stages only the named binaries into private temporary
+storage. It hashes every private copy before executing the first one and runs
+from that directory. It reports the digest and named test results after
+rechecking the executed copy. This assumes a trusted builder and guest;
+it is not a signature or a defense against a compromised operator account.

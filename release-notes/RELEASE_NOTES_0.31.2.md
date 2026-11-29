@@ -1,4 +1,4 @@
-# v0.31.2 — Poly1305 and ChaCha20-Poly1305 CPU acceleration (in development)
+# v0.31.2 — Poly1305 and ChaCha20-Poly1305 CPU acceleration (internally tagged)
 
 This internal milestone follows the signed v0.31.1 tag. No crates are
 selected for publication. Ordinary Poly1305 and AEAD construction remains

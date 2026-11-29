@@ -1,8 +1,13 @@
 # Changelog
 
-## 0.31.2 Poly1305 and AEAD acceleration (in development)
+## 0.31.3 RFC 8439 public API usability (in development)
 
-- Add opt-in standalone Poly1305 on Linux x86-64 (AVX2), Linux/macOS AArch64
+- Exercise the stream cipher, one-time MAC and AEAD together from packaged
+  public APIs. [Scope and replay](release-notes/RELEASE_NOTES_0.31.3.md).
+
+## 0.31.2 Poly1305 and AEAD acceleration (internally tagged)
+
+- Add opt-in standalone Poly1305 on Linux/Windows MSVC x86-64 (AVX2), Linux/macOS AArch64
   (NEON), and RV64 Linux (V). ChaCha20-Poly1305 can use a compatible pair on
   x86-64 and AArch64; it stays portable on RISC-V. Default constructors are
   unchanged. [Native evidence and limits](release-notes/RELEASE_NOTES_0.31.2.md).

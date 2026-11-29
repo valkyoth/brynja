@@ -140,7 +140,7 @@ class ScopedRelease(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate(bad, source)
         real_read = Path.read_bytes
-        for name in ('poly1305_field.rs', 'poly1305_rvv/kernel.rs', 'paired_api.rs', 'neon_vectors.rs'):
+        for name in ('Cargo.lock', 'poly1305_field.rs', 'poly1305_rvv/kernel.rs', 'paired_api.rs', 'neon_vectors.rs'):
             with patch.object(Path, 'read_bytes', lambda p: real_read(p) + (b'!' if p.as_posix().endswith(name) else b'')):
                 with self.assertRaisesRegex(ValueError, 'inputs changed'):
                     validate(record, gate['source_digest'](scoped.ROOT))
@@ -186,9 +186,10 @@ class ScopedRelease(unittest.TestCase):
             scoped.enabled('garbage')
 
     def test_chacha20poly1305_internal_milestone_is_scoped_and_does_not_publish(self):
-        plan = scoped.load('0.31.2')
+        plan = scoped.load('0.31.3')
         commands = {check['id']: check['command'] for check in plan['checks']}
-        self.assertEqual(len(commands), 47)
+        self.assertEqual(len(commands), 48)
+        self.assertEqual(commands['rfc8439-packaged-chain'], ['python3', 'scripts/cryptography/check-rfc8439-consumer.py'])
         self.assertEqual(commands['poly1305-native-record'],
                          ['python3', 'scripts/cryptography/check-poly1305-native-record.py'])
         self.assertEqual(commands['chacha20poly1305-packaged-endpoints'],
@@ -288,11 +289,11 @@ class ScopedRelease(unittest.TestCase):
                                  or 'check-aes-kani.py' in arg
                                  or 'check-aes-dataflow.py' in arg for arg in command))
         release = tomllib.loads((scoped.ROOT / 'release-crates.toml').read_text())
-        self.assertEqual(release['release']['version'], '0.31.2')
+        self.assertEqual(release['release']['version'], '0.31.3')
         self.assertEqual(release['release']['baseline'], '0.30.6')
-        self.assertEqual(release['crates']['brynja']['previous_version'], '0.31.1')
-        self.assertEqual(release['crates']['brynja']['change'], 'code')
-        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2'])
+        self.assertEqual(release['crates']['brynja']['previous_version'], '0.31.2')
+        self.assertEqual(release['crates']['brynja']['change'], 'metadata')
+        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2', '0.31.3'])
         self.assertIn('standalone portable Poly1305', plan['scope'])
         for name in ('brynja-cipher-aes', 'brynja-universal-hash-ghash'):
             self.assertLess(publisher.PUBLISH_ORDER.index(name), publisher.PUBLISH_ORDER.index('brynja-aead-gcm'))
@@ -306,8 +307,8 @@ class ScopedRelease(unittest.TestCase):
         self.assertIn('Portable RFC 8439 ChaCha20', plan['scope'])
         self.assertFalse(any('--differential' in cmd for cmd in commands.values()))
         self.assertEqual(release['release']['stage'], 'internal')
-        self.assertTrue(release['release']['exceptional'])
-        self.assertIn('unsafe SIMD kernels', release['release']['exception_reason'])
+        self.assertFalse(release['release']['exceptional'])
+        self.assertEqual(release['release']['exception_reason'], '')
         self.assertEqual(release['crates']['brynja-crypto-cpu']['change'], 'code')
         for backend in ('AVX2', 'NEON', 'RVV', 'no RVV AEAD pair'):
             self.assertIn(backend, plan['scope'])
@@ -670,7 +671,7 @@ class ScopedRelease(unittest.TestCase):
             self.assertNotEqual(first, second)
             self.assertFalse(second.exists())
         self.assertTrue((stale / 'old-test-binary').is_file())
-        plan = scoped.load('0.31.2')
+        plan = scoped.load('0.31.3')
         for name in ('chacha20poly1305-vectors', 'poly1305-vectors'):
             self.assertTrue(next(c for c in plan['checks'] if c['id'] == name)['fresh_cargo_target'])
 

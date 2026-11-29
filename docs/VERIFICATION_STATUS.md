@@ -4,7 +4,14 @@ For package availability, see the [official crate directory](../README.md#worksp
 The evidence below describes specific builds and milestones; publishing their
 crates at the v0.30.6 checkpoint did not expand any verification claim.
 
-## Opt-in Windows x64 MSVC Poly1305 and ChaCha20-Poly1305 (v0.31.2, in development)
+## RFC 8439 packaged consumer (v0.31.3, in development)
+
+The [public API acceptance fixture](../release-notes/RELEASE_NOTES_0.31.3.md)
+checks the portable chain and the Linux x86-64 paired AEAD at both Rust
+endpoints from staged archives. The platform-specific observations below
+belong to the previous tag, not a fresh multi-platform run.
+
+## Opt-in Windows x64 MSVC Poly1305 and ChaCha20-Poly1305 (v0.31.2, internally tagged)
 
 The [Windows tests and measurements](../release-notes/RELEASE_NOTES_0.31.2.md#windows-x64-msvc-extension)
 ran release binaries inside Windows 11 on an x86-64 KVM guest. Both supported
@@ -13,7 +20,7 @@ with AVX2 hidden, the identical paired binaries refused both native owners.
 Portable operation remains available. Long records benefited on this CPU;
 short MAC updates could be slower. This is not a timing-security qualification.
 
-## Opt-in RV64 Linux Poly1305 (v0.31.2, in development)
+## Opt-in RV64 Linux Poly1305 (v0.31.2, internally tagged)
 
 The [standalone RVV arithmetic probe](../release-notes/RELEASE_NOTES_0.31.2.md#rv64-linux-standalone-poly1305-admission-experiment)
 passed correctness checks under QEMU and on a SpacemiT X60. On that CPU it
@@ -25,14 +32,14 @@ were slower than portable. The standalone leaf now offers the explicit
 candidate, not every RV64 system. Ordinary Poly1305 and all RISC-V
 ChaCha20-Poly1305 operations remain portable.
 
-## Opt-in AArch64 Poly1305 and ChaCha20-Poly1305 (v0.31.2, in development)
+## Opt-in AArch64 Poly1305 and ChaCha20-Poly1305 (v0.31.2, internally tagged)
 
 The [native paired results](../release-notes/RELEASE_NOTES_0.31.2.md#aarch64-paired-aead-campaign)
 cover Neoverse-V2 Linux and Apple M2 Pro macOS, not all AArch64 targets.
 Both compiler endpoints passed RFC and differential seal/open, both buffer
 layouts and interruption tests. Throughput does not qualify constant-time behavior.
 
-## Opt-in Linux x86-64 Poly1305 (v0.31.2, in development)
+## Opt-in Linux x86-64 Poly1305 (v0.31.2, internally tagged)
 
 The [paired AEAD campaign](../release-notes/RELEASE_NOTES_0.31.2.md#linux-x86-64-paired-aead)
 separately covers Linux x86-64 SSE2/AVX2 seal/open, rejection before decryption,

@@ -6,8 +6,11 @@ owners and legacy HKDF. See the [official directory](../README.md#workspace) for
 registry links and the [feature guide](facade-features.md) for what to select.
 Publication is not independent verification or authorization to use an unfinished protocol.
 
-Development has started on [v0.31.2: Poly1305 and AEAD acceleration](../release-notes/RELEASE_NOTES_0.31.2.md).
-The standalone Poly1305 crate now has an explicit, default-off Linux x86-64
+Development has started on [v0.31.3: RFC 8439 public API usability](../release-notes/RELEASE_NOTES_0.31.3.md).
+It exercises packaged consumers; it does not add or publish a new cipher.
+
+[v0.31.2: Poly1305 and AEAD acceleration](../release-notes/RELEASE_NOTES_0.31.2.md) is internally tagged.
+The standalone Poly1305 crate has an explicit, default-off Linux and Windows MSVC x86-64
 AVX2 owner. The default-off `chacha20poly1305-x86` feature also pairs it with
 SSE2 ChaCha20 for authenticated seal/open. Ordinary MAC and AEAD operations
 remain portable. On NEON-enabled little-endian Linux/macOS AArch64, the

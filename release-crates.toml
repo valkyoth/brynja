@@ -1,21 +1,21 @@
 [release]
-version = "0.31.2"
-milestone = "0.31.2"
+version = "0.31.3"
+milestone = "0.31.3"
 baseline = "0.30.6"
-cumulative_milestones = ["0.31.0", "0.31.1", "0.31.2"]
+cumulative_milestones = ["0.31.0", "0.31.1", "0.31.2", "0.31.3"]
 policy = "independent"
 stage = "internal"
 # Legacy explicit runner default only; routine gates use final-checks.toml, not this selector.
 verification = "affected"
-exceptional = true
-exception_reason = "New unsafe SIMD kernels process one-time Poly1305 keys; native execution and authentication boundaries require a scoped owner pentest before tagging."
+exceptional = false
+exception_reason = ""
 
 [crates."brynja"]
-previous_version = "0.31.1"
-version = "0.31.2"
-change = "code"
+previous_version = "0.31.2"
+version = "0.31.3"
+change = "metadata"
 publish = false
-reason = "Forward opt-in ChaCha20-Poly1305 pairs; internal milestone, no registry publication."
+reason = "Internal RFC 8439 downstream API acceptance; no new algorithm, backend, or registry upload."
 
 [crates."brynja-aead-chacha20poly1305"]
 previous_version = "unpublished"

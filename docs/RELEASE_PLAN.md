@@ -7572,7 +7572,7 @@ Exit criteria:
 
 ### v0.31.2 - Poly1305 And ChaCha20-Poly1305 CPU Acceleration
 
-Status: in progress
+Status: released
 
 Plan scope: Add benchmark-admitted x86_64, AArch64, and qualifying RISC-V Poly1305 backends and integrate them only with compatible admitted ChaCha20 paths; preserve one-time-key, reduction, verification, aliasing, plaintext-release, failure-atomicity, health, and scalar-equivalence rules.
 
@@ -7616,7 +7616,7 @@ Exit criteria:
 
 ### v0.31.3 - ChaCha20 Poly1305 And AEAD Public API Usability Acceptance
 
-Status: planned
+Status: in progress
 
 Plan scope: Close the RFC 8439 chain with packaged downstream ChaCha20, Poly1305, and ChaCha20-Poly1305 operations using only public APIs, covering block and tail counters, one-time keys, AAD, in-place and disjoint buffers, tamper and exhaustion failures, official vectors, scalar and every admitted backend, and no plaintext release before authentication.
 

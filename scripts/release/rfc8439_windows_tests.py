@@ -1,7 +1,6 @@
 """Negative controls for the cross-built package replay, no guest needed."""
 from pathlib import Path
 import runpy
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -89,13 +88,13 @@ class WindowsRfc8439(unittest.TestCase):
             launch.assert_not_called()
 
     def test_changed_last_copy_refused_before_first_launch(self):
-        copy = shutil.copyfile
+        copy = replay['stage']
         def stage(src, dest):
             copy(src, dest)
             if src.name == self.rows[-1].split()[1]:
                 dest.write_bytes(b'changed while staging')
         with (patch('platform.system', return_value='Windows'), patch('platform.machine', return_value='AMD64'),
-              patch('shutil.copyfile', side_effect=stage), patch('subprocess.run') as launch,
+              patch.dict(replay['replay'].__globals__, stage=stage), patch('subprocess.run') as launch,
               self.assertRaisesRegex(ValueError, 'before run')):
             replay['replay'](self.root, 'x86', trusted_digest=self.trusted())
         launch.assert_not_called()
@@ -111,6 +110,62 @@ class WindowsRfc8439(unittest.TestCase):
         path.symlink_to(self.root / 'original')
         with self.assertRaisesRegex(ValueError, 'invalid manifest'):
             replay['manifest'](self.root, 'x86', trusted_digest=trusted)
+
+    def test_exact_sizes_and_oversized_input_rejected_before_open(self):
+        manifest = self.root / 'SHA256SUMS'
+        exe = self.root / self.rows[0].split()[1]
+        trusted = self.trusted()
+        with patch.dict(replay['manifest'].__globals__, MAX_MANIFEST=manifest.stat().st_size,
+                        MAX_EXE=max(len(row.split()[1]) for row in self.rows)):
+            self.assertEqual(len(replay['manifest'](self.root, 'x86', trusted_digest=trusted)), 6)
+        for path, limit, action in (
+                (manifest, 'MAX_MANIFEST', lambda: replay['manifest'](self.root, 'x86', trusted_digest=trusted)),
+                (exe, 'MAX_EXE', lambda: replay['digest'](exe))):
+            with (self.subTest(limit=limit),
+                  patch.dict(replay['manifest'].__globals__, {limit: path.stat().st_size - 1}),
+                  patch('os.open') as opened, self.assertRaisesRegex(ValueError, 'oversized')):
+                action()
+            opened.assert_not_called()
+
+    def test_growing_input_never_copies_beyond_original_budget(self):
+        path = self.root / 'data'
+        path.write_bytes(b'12345')
+        copied = []
+        def write(chunk):
+            if not copied:
+                with path.open('ab') as out:
+                    out.write(b'!')
+            copied.append(chunk)
+        with (patch.dict(replay['bounded_read'].__globals__, CHUNK=2),
+              self.assertRaisesRegex(ValueError, 'changed during read')):
+            replay['bounded_read'](path, 5, write)
+        self.assertEqual(copied, [b'12', b'34', b'5'])
+
+    def test_staging_rejects_oversized_and_linked_executables(self):
+        src = self.root / 'source'
+        src.write_bytes(b'123')
+        dst = self.root / 'copy'
+        with (patch.dict(replay['stage'].__globals__, MAX_EXE=2),
+              self.assertRaisesRegex(ValueError, 'oversized')):
+            replay['stage'](src, dst)
+        self.assertEqual(dst.read_bytes(), b'')
+        link = self.root / 'link'
+        link.symlink_to(src)
+        with self.assertRaisesRegex(ValueError, 'invalid'):
+            replay['stage'](link, self.root / 'second')
+
+    def test_oversized_bundle_never_starts_process(self):
+        trusted = self.trusted()
+        target = self.root / self.rows[-1].split()[1]
+        with (patch.dict(replay['replay'].__globals__, MAX_EXE=64, MAX_MANIFEST=1024),
+              patch('platform.system', return_value='Windows'), patch('platform.machine', return_value='AMD64'),
+              patch('subprocess.run') as launch):
+            for path, limit in ((target, 64), (self.root / 'SHA256SUMS', 1024)):
+                with path.open('r+b') as fixture:
+                    fixture.truncate(limit + 1)
+                with self.assertRaisesRegex(ValueError, 'oversized'):
+                    replay['replay'](self.root, 'x86', trusted_digest=trusted)
+            launch.assert_not_called()
 
     @staticmethod
     def output(names):
@@ -131,6 +186,7 @@ class WindowsRfc8439(unittest.TestCase):
         for filename, target, native in (
                 ('windows-x64-msvc', replay['TARGET'], 'x86'),
                 ('linux-arm64', replay['ARM'], 'neon'),
+                ('linux-arm64-qemu', replay['ARM'], 'neon'),
                 ('apple-arm64', 'aarch64-apple-darwin', 'neon'),
                 ('linux-x86_64', 'x86_64-unknown-linux-gnu', 'x86')):
             with self.subTest(target=target):

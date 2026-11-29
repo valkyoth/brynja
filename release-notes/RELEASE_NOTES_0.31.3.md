@@ -32,8 +32,9 @@ the oracle nor Python is a crate dependency.
   is cleared, and raw ChaCha20 continues across a 63-byte split.
 - Seal and open in disjoint and in-place buffers are checked against the RFC
   answers. Changed tags, nonce, AAD and ciphertext must reject without changing
-  the destination; admitted scratch clears. Short scratch and short disjoint
-  output return a length error without changing either buffer. The
+  the destination; admitted scratch clears. Appending a zero to AAD must
+  also reject. Scratch and disjoint output one byte too short **or too long**
+  return a length error without changing either buffer. The
   final raw counter byte and the last allowed AEAD reservation have explicit
   exhaustion checks. The portable raw counter fixture also compiles without
   `std` for Cortex-M (compile-only).
@@ -58,6 +59,8 @@ The same three packaged import routes passed on both Rust endpoints on
 [Windows x64](../assurance/rfc8439-consumer/windows-x64-msvc.tsv).
 Each platform ran 12 executables: 12 portable test passes and 20 accelerated
 test passes. These are functional checks, not new timing or erasure claims.
+The digests identify the exact executables that ran. They are not a claim
+that rebuilding in a different temporary directory produces identical bytes.
 Rejection tests check what the caller's buffers contain upon return; they
 are not evidence about speculative execution.
 
@@ -145,7 +148,10 @@ python -I C:\trusted\rfc8439_native_replay.py --manifest-sha256 $PortablePin por
 python -I C:\trusted\rfc8439_native_replay.py --manifest-sha256 $PairedPin x86 paired
 ```
 
-The driver authenticates the manifest bytes, checks the complete set of
+The driver caps the manifest at 64 KiB and each of the six executables at
+128 MiB. It hashes and stages regular files in chunks of at most 1 MiB,
+rejecting links, oversized files, or a change in length during a read.
+It authenticates the manifest bytes, checks the complete set of
 executables, and stages only the named binaries into private temporary
 storage. It hashes every private copy before executing the first one and runs
 from that directory. It reports the digest and named test results after

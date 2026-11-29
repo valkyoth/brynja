@@ -32,8 +32,10 @@ pub fn check(key: &[u8; 32], nonce: [u8; 12], aad: &[u8], ct: &[u8], tag: &[u8; 
             assert!(work.iter().all(|&byte| byte == expected));
         };
         run(nonce, aad, ct, ct.len(), ct.len() - 1, Error::Length);
+        run(nonce, aad, ct, ct.len(), ct.len() + 1, Error::Length);
         if !in_place {
             run(nonce, aad, ct, ct.len() - 1, ct.len(), Error::Length);
+            run(nonce, aad, ct, ct.len() + 1, ct.len(), Error::Length);
         }
         let mut other = nonce;
         other[0] ^= 1;
@@ -41,6 +43,16 @@ pub fn check(key: &[u8; 32], nonce: [u8; 12], aad: &[u8], ct: &[u8], tag: &[u8; 
         let mut a = aad.to_vec();
         a[0] ^= 1;
         run(nonce, &a, ct, ct.len(), ct.len(), Error::Authentication);
+        let mut padded = aad.to_vec();
+        padded.push(0);
+        run(
+            nonce,
+            &padded,
+            ct,
+            ct.len(),
+            ct.len(),
+            Error::Authentication,
+        );
         let mut c = ct.to_vec();
         *c.last_mut().unwrap() ^= 1;
         run(nonce, aad, &c, ct.len(), ct.len(), Error::Authentication);

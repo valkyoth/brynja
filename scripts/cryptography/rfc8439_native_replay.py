@@ -1,10 +1,11 @@
 """Replay staged RFC 8439 consumer binaries on their target. No Rust needed."""
 import argparse
 import hashlib
+import os
 from pathlib import Path
 import platform
 import re
-import shutil
+import stat
 import subprocess
 import tempfile
 
@@ -13,6 +14,9 @@ ARM = 'aarch64-unknown-linux-musl'
 PLATFORMS = {TARGET: ('Windows', 'AMD64', 'x86', '.exe'), ARM: ('Linux', 'aarch64', 'neon', '')}
 ROUTES = ('leaves', 'brynja-crypto', 'brynja')
 VERSIONS = ('1.90.0', '1.100.0')
+MAX_MANIFEST = 64 * 1024
+MAX_EXE = 128 * 1024 * 1024
+CHUNK = 1024 * 1024
 
 
 def expected_tests(mode, route):
@@ -33,10 +37,38 @@ def cells(mode, target=TARGET):
             yield route, rust, f'{route}-{rust}-{mode}{suffix}', expected_tests(mode, route)
 
 
+def bounded_read(path, limit, consume):
+    """Consume exactly one bounded regular file, without following a link."""
+    initial = path.lstat()
+    if not stat.S_ISREG(initial.st_mode) or initial.st_size > limit:
+        raise ValueError(f'invalid or oversized file: {path.name}')
+    flags = os.O_RDONLY
+    for opt in ('O_NOFOLLOW', 'O_NONBLOCK', 'O_BINARY'):
+        flags |= getattr(os, opt, 0)
+    with os.fdopen(os.open(path, flags), 'rb', buffering=0) as src:
+        opened = os.fstat(src.fileno())
+        if not os.path.samestat(initial, opened) or opened.st_size != initial.st_size:
+            raise ValueError(f'file changed before read: {path.name}')
+        remaining = initial.st_size
+        while remaining:
+            data = src.read(min(CHUNK, remaining))
+            if not data:
+                raise ValueError(f'file shrank during read: {path.name}')
+            consume(data)
+            remaining -= len(data)
+        if src.read(1) or not os.path.samestat(opened, path.lstat()):
+            raise ValueError(f'file changed during read: {path.name}')
+
+
 def digest(path):
-    if path.is_symlink() or not path.is_file():
-        raise ValueError(f'not a regular executable: {path.name}')
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    result = hashlib.sha256()
+    bounded_read(path, MAX_EXE, result.update)
+    return result.hexdigest()
+
+
+def stage(src, dest):
+    with dest.open('xb') as out:
+        bounded_read(src, MAX_EXE, out.write)
 
 
 def verify_output(stdout, names):
@@ -52,7 +84,8 @@ def manifest(directory, mode, *, trusted_digest, target=TARGET):
     path = directory / 'SHA256SUMS'
     if path.is_symlink() or not path.is_file() or not re.fullmatch('[0-9a-f]{64}', trusted_digest):
         raise ValueError('invalid manifest or trusted digest')
-    raw = path.read_bytes()
+    raw = bytearray()
+    bounded_read(path, MAX_MANIFEST, raw.extend)
     if hashlib.sha256(raw).hexdigest() != trusted_digest:
         raise ValueError('manifest differs from trusted builder digest')
     lines = raw.decode('ascii').splitlines()
@@ -79,7 +112,7 @@ def replay(directory, mode, *, trusted_digest, target=TARGET):
         private = Path(tmp).resolve()
         for name, signature in hashes.items():
             exe = private / name
-            shutil.copyfile(directory / name, exe)
+            stage(directory / name, exe)
             if digest(exe) != signature:
                 raise ValueError('executable changed before run')
             exe.chmod(0o700)

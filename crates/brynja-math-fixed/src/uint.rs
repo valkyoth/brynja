@@ -209,7 +209,9 @@ impl<const N: usize> ConstantTimeEq for Uint<N> {
             .fold(0_u32, |diff, (a, b)| {
                 diff | (u32::from_le_bytes(*a) ^ u32::from_le_bytes(*b))
             });
-        compiler_barrier(difference).ct_eq(&0)
+        // A barrier may materialize its operand on the stack. Give it only
+        // the normalized equality decision, not the per-bit mismatch pattern.
+        compiler_barrier::<Choice>(difference.ct_eq(&0))
     }
 }
 

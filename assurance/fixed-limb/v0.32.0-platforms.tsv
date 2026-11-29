@@ -1,0 +1,9 @@
+target	execution	rust	passed	executable_sha256
+x86_64-unknown-linux-gnu	native	1.90.0	4	6aaa8e2d8794f7af1f7390901c17396f3ce01a65cf35bbf3056a8cd5765de7d2
+x86_64-unknown-linux-gnu	native	1.100.0	4	25c9cc5d311c0ef7e54c27ab0224532f52b38172024d64e09e7b175fe3943f50
+aarch64-apple-darwin	native	1.90.0	4	a7ef4833cd721aeb6c9e346262dac7be792e2fb6214572e1bfe5bddf75d8d808
+aarch64-apple-darwin	native	1.100.0	4	fd5c1da2057c29c999f881a9c438aada0670c74524387b35da1505bc116435e7
+aarch64-unknown-linux-musl	native	1.90.0	4	9992608a9556e89963e0b30a420f11d33208fbf80daf9098026cce7ac0662063
+aarch64-unknown-linux-musl	native	1.100.0	4	4019fcd30781cce9b75a769ea14f5380ffc1fe0706d9476a23f778e72cc91b42
+riscv64gc-unknown-linux-gnu	native	1.90.0	4	05b3bd6a4bff37da36b84e9bb4d11fac735015f3d3124b6a49e82a4f0187d9ad
+riscv64gc-unknown-linux-gnu	native	1.100.0	4	3fcbddd66d5b7ba3cd3e12c3aa389ffd0f43edd05dfe1f0d9f71c516c545bd6a

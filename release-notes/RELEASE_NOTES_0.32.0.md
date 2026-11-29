@@ -30,9 +30,26 @@ widened integer equations. A second harness checks the production arithmetic
 and comparison loops instantiated for two limbs against native 64-bit
 arithmetic. Neither proves whole RSA-width arithmetic, destruction or timing.
 
-No native or timing result from the preceding Poly1305 milestone qualifies
-this leaf. At both Rust endpoints the foundation suite ran on Linux x86-64
-and under QEMU for Linux ARM64 (musl) and Linux RV64. Linux ARM64 (GNU),
-macOS ARM64 and Windows x64 MSVC were cross-checked with `cargo check`;
-this is not native execution on those systems. Native platform execution
-and final release checks are separate; there is no registry publication.
+## Platform execution
+
+The [native results and executable hashes](../assurance/fixed-limb/v0.32.0-platforms.tsv)
+are for source commit `b3ec655e38bcf85320af7c83b6efa3a231c6d94a`.
+Linux x86-64, macOS ARM64 (27.2.1), Linux ARM64 (musl), and Linux RV64
+each ran all four tests at both compiler endpoints. The Mac compiled the
+committed sources locally; the Linux ARM and RISC-V builders ran cross-built
+executables, with SHA-256 checked against the originating builder before and
+after execution. The ARM executables also passed under QEMU. Emulation is
+not counted as another native platform. Windows x64 MSVC executables were
+linked at both endpoints; Windows guest execution is still pending.
+
+On a native builder with the two Rust toolchains and locked dependencies
+available, run from the indicated checkout:
+
+```sh
+cargo +1.90.0 test --locked --offline --release -p brynja-math-fixed --test foundation
+cargo +1.100.0 test --locked --offline --release -p brynja-math-fixed --test foundation
+```
+
+These are functional checks, not timing or erasure qualification. No evidence
+from the preceding Poly1305 milestone qualifies this leaf. Final release checks
+remain separate; there is no registry publication.

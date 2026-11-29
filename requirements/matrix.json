@@ -1,6 +1,6 @@
 {
   "closure_policy_sha256": "1244e222bc8dc2489b66c8bcca147136a973c12c97e8efa29c687a72ada22f5c",
-  "domain_policy_sha256": "2e66e83be31f655a5ddf7118835636a609e76e63e622dac4c544d77028ba8619",
+  "domain_policy_sha256": "e4b4de7ed9ca3b9568a72a3ea4fca20afee7c9f9b74b1216e21819e3b6844a87",
   "policy_sha256": "fab6df2ca04df3720c529fb1fa89325828d97cdd18302d3bd3f64b52780dbef0",
   "requirements": [
     {
@@ -2271,7 +2271,7 @@
       "deviation_rationale": null,
       "domain": "cryptography",
       "evidence": [],
-      "evidence_gap": "Arithmetic proofs, strict decoding corpora, signature vectors, fault cases, and side-channel evidence remain unresolved across v0.32.0 and v0.44.0 through v0.46.0.",
+      "evidence_gap": "The internal fixed-limb substrate has differential tests at 2048, 3072 and 4096 bits and bounded proofs for limb transitions and two-limb chains (release-notes/RELEASE_NOTES_0.32.0.md). This does not establish RSA key validation, modular arithmetic, padding or signatures, or qualify timing. Full RSA evidence remains outstanding.",
       "id": "BRY-REQ-CRYPTO-0011",
       "invariants": [
         "algorithm-admission",
@@ -2287,7 +2287,7 @@
       "owner": "0.44.0",
       "profile": "crypto-encoding-pkix",
       "residual": "PKCS1 v1.5 signing, weak hashes, ambiguous parameters, unvalidated private keys, and first-party key generation remain excluded.",
-      "revision": 3,
+      "revision": 4,
       "scope": "protocol",
       "sources": [
         {

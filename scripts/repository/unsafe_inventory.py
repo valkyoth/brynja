@@ -43,7 +43,7 @@ ALLOWED = {
     Path("crates/brynja-crypto-cpu/src/poly1305_neon.rs"): ("65aead31cdcaa79c0d04aa538fb09fbb90ddbce70eecd0d1cebac5ce5b44c830", 1, 0, 1),
     Path("crates/brynja-crypto-cpu/src/poly1305_neon/kernel.rs"): ("5bdc8a170767f7c2d6ae41d98e5b83661d9bed76542d96102ad49e853bc675cf", 2, 0, 2),
     Path("crates/brynja-crypto-cpu/src/poly1305_rvv.rs"): ("445f5d57f0371b25f91ea938352c0278e07f7f930c3ea817f35600d1886bac92", 3, 0, 3),
-    Path("crates/brynja-crypto-cpu/src/poly1305_rvv/kernel.rs"): ("91ecb7c71b47659336455c7ec39a300f0786908133997a1f3c86e1b1a67ff327", 2, 2, 3),
+    Path("crates/brynja-crypto-cpu/src/poly1305_rvv/kernel.rs"): ("605a7f8a7af8bec4977a5bcdc1b16ff46bfa122f7a8026e3aa004fcc6418ea55", 2, 2, 3),
     # Existing AES and GHASH boundaries, byte-identical to v0.30.0.
     Path("crates/brynja-crypto-cpu/src/aes/aarch64.rs"): ("ad92752d1f2697b12e0371ebe37baf976a39b4f74a3deb73a6971575fbc41a0a", 1, 1, 1),
     Path("crates/brynja-crypto-cpu/src/aes/aarch64_expand.rs"): ("62a49742b01e06def854c7dfee991216606a2f4d3f87852f6ae1765c82af7d79", 1, 1, 1),

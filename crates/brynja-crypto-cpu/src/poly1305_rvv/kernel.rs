@@ -5,9 +5,9 @@ use brynja_core::clear_owned_region;
 // coexist. The scalar C ABI supplies a0..a2; no callee-saved registers are used.
 #[unsafe(naked)]
 unsafe extern "C" fn columns(
-    words: *const [[u32; 4]; 5],
+    words: *const [[[u8; 4]; 4]; 5],
     weights: *const Weights,
-    sum: *mut [u64; 5],
+    sum: *mut [[u8; 8]; 5],
 ) {
     core::arch::naked_asm!(
         r#"
@@ -61,6 +61,23 @@ fn low_word([a, b, c, d, ..]: [u8; 8]) -> u32 {
 
 type Weights = [[u32; 4]; 9];
 
+// The RVV scalar ABI takes addresses: unlike transient arithmetic values,
+// these two arrays necessarily have backing memory. Keep one aligned slot
+// for the whole call, and wipe both regions even when a group is interrupted.
+#[repr(C, align(8))]
+struct GroupStorage {
+    words: [[[u8; 4]; 4]; 5],
+    sum: [[u8; 8]; 5],
+}
+
+struct Group<'a>(&'a mut GroupStorage);
+impl Drop for Group<'_> {
+    fn drop(&mut self) {
+        let _ = clear_owned_region(self.0.words.as_flattened_mut().as_flattened_mut());
+        let _ = clear_owned_region(self.0.sum.as_flattened_mut());
+    }
+}
+
 struct Table<'a>(&'a mut Weights);
 impl Drop for Table<'_> {
     fn drop(&mut self) {
@@ -107,30 +124,33 @@ pub(super) unsafe fn absorb(
         *dst = src.map(|x| x.wrapping_mul(5)); // <5*2^26
     }
     drop(powers);
+    let mut storage = GroupStorage {
+        words: [[[0; 4]; 4]; 5],
+        sum: [[0; 8]; 5],
+    };
+    let group = Group(&mut storage);
     for block in blocks {
         let [a, b, c, d] = block.as_chunks::<16>().0 else {
             unreachable!("four full blocks")
         };
-        let [mut a, b, c, d] = [a, b, c, d].map(|b| {
+        let [a, b, c, d] = [a, b, c, d].map(|b| {
             let mut m = limbs(u128::from_le_bytes(*b));
             m[4] |= 1 << 24;
             m
         });
-        for (v, x) in a.iter_mut().zip(h) {
-            *v = v.wrapping_add(x); // <2*2^26
+        for (((((out, x), a), b), c), d) in
+            group.0.words.iter_mut().zip(h).zip(a).zip(b).zip(c).zip(d)
+        {
+            *out = [a.wrapping_add(x), b, c, d].map(|n| low_word(n.to_le_bytes()).to_ne_bytes());
         }
-        let mut words = [[0; 4]; 5];
-        for ((((out, a), b), c), d) in words.iter_mut().zip(a).zip(b).zip(c).zip(d) {
-            *out = [a, b, c, d].map(|x| low_word(x.to_le_bytes()));
-        }
-        let mut sum = [0u64; 5];
         // SAFETY: see admission above. Full V supports VL=4 at e32/m1 and
         // e64/m2. All input rows are aligned and initialized. The five u64
-        // stores stay within the separate, exclusive sum; columns <200*2^52.
+        // stores stay within the separate, exclusive sum at byte offset 80
+        // of the 8-aligned C-layout storage; columns <200*2^52.
         unsafe {
-            columns(&words, table.0, &mut sum);
+            columns(&group.0.words, table.0, &mut group.0.sum);
         }
-        h = reduce(sum);
+        h = reduce(group.0.sum.map(u64::from_ne_bytes));
     }
     h.map(u64::to_le_bytes)
 }
@@ -148,5 +168,27 @@ fn weights_cleared_on_return_and_unwind() {
         }));
         assert_eq!(outcome.is_err(), stop);
         assert_eq!(weights, [[0; 4]; 9]);
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn assembly_buffers_cleared_on_return_and_unwind() {
+    for stop in [false, true] {
+        let mut storage = GroupStorage {
+            words: [[[0; 4]; 4]; 5],
+            sum: [[0; 8]; 5],
+        };
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let group = Group(&mut storage);
+            group.0.words = [[[0xa5; 4]; 4]; 5];
+            group.0.sum = [[0x5a; 8]; 5];
+            if stop {
+                std::panic::resume_unwind(std::boxed::Box::new(()));
+            }
+        }));
+        assert_eq!(outcome.is_err(), stop);
+        assert_eq!(storage.words, [[[0; 4]; 4]; 5]);
+        assert_eq!(storage.sum, [[0; 8]; 5]);
     }
 }

@@ -4,14 +4,21 @@ For package availability, see the [official crate directory](../README.md#worksp
 The evidence below describes specific builds and milestones; publishing their
 crates at the v0.30.6 checkpoint did not expand any verification claim.
 
-## Prime-field foundation (v0.33.0, in development)
+## Prime-field operations (v0.33.1, in development)
+
+The public-input inversion and conditional-negation tests pass for both the
+workspace and the unpacked field crate on Rust 1.90.0 and 1.100.1. Inversion
+is compared with a Python integer oracle, including rejection of zero.
+This is not a proof of inversion or a timing qualification.
+
+## Prime-field foundation (v0.33.0, internally tagged)
 
 The [Fp25519 fixture](../crates/brynja-math-prime-field/tests/field.rs)
 checks strict decoding and arithmetic against Python integer answers. The
 [proof and package record](../release-notes/RELEASE_NOTES_0.33.0.md#what-the-arithmetic-proofs-cover)
 distinguishes full-width import, sum and difference proofs from the vector
 tests and the narrower one-byte accumulation proof. The external archive
-consumer ran on both supported Rust endpoints. The [platform record](../assurance/prime-field/v0.33.0-platforms.tsv)
+consumer ran on Rust 1.90.0 and 1.100.0. The [platform record](../assurance/prime-field/v0.33.0-platforms.tsv)
 identifies the optimized binaries that ran on each OS and architecture.
 These checks do not establish target timing, curve correctness or private-key safety.
 

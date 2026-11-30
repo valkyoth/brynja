@@ -137,7 +137,7 @@ def main(native, export=None, sdk=None, host_only=False, target=replay.TARGET):
     with pkg.cargo_environment.private_directory(ROOT) as tmp:
         root = Path(tmp)
         env = pkg.isolated_env(root)
-        versions = pkg.package_archives(root, pkg.MODERN, pkg.MATRIX[-1], env)
+        versions = pkg.package_archives(root, pkg.MODERN, replay.VERSIONS[-1], env)
         archives = root / 'target/package'
         hashes = {name: hashlib.sha256((archives / f'{name}-{v}.crate').read_bytes()).hexdigest()
                   for name, v in versions.items()}
@@ -145,7 +145,7 @@ def main(native, export=None, sdk=None, host_only=False, target=replay.TARGET):
             directory = root / route
             directory.mkdir()
             fixture(directory, route, versions, native)
-            for rust in (pkg.MATRIX[0], pkg.MATRIX[-1]):
+            for rust in replay.VERSIONS:
                 cargo = ['cargo', '+' + rust, '--config', 'source.crates-io.replace-with="staged"',
                          '--config', 'source.staged.local-registry=' + json.dumps(str(archives / 'tmp-registry'))]
                 if not (directory / 'Cargo.lock').exists():

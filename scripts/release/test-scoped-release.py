@@ -126,7 +126,7 @@ class ScopedRelease(unittest.TestCase):
         record = gate['RECORD'].read_text()
         source = gate['source_digest'](scoped.ROOT)
         def validate(record, source):
-            gate['validate'](record, source, '0.33.0')
+            gate['validate'](record, source, '0.33.1')
         validate(record, source)
         old = 'c689dd0beb6347fcde2eef3ef9542e8b95fe8b3efe7894b519ff59c280392a69'
         gate['validate'](record, old, '0.31.3')
@@ -139,7 +139,7 @@ class ScopedRelease(unittest.TestCase):
         for digest, release in [(old, '0.32.0'), (source, '0.31.3'), (source, '0.32.0'),
                                 (prior, '0.32.1'), (source, '0.32.1'),
                                 (montgomery, '0.32.2'), (source, '0.32.2'), (exponent, '0.33.0'),
-                                (source, '0.33.1')]:
+                                (source, '0.33.0')]:
             with self.assertRaisesRegex(ValueError, 'inputs changed'):
                 gate['validate'](record, digest, release)
         lines = record.splitlines()
@@ -216,7 +216,7 @@ class ScopedRelease(unittest.TestCase):
             runpy.run_path(str(gate), run_name='__main__')
 
     def test_fixed_limb_internal_milestone_is_scoped_and_does_not_publish(self):
-        plan = scoped.load('0.33.0')
+        plan = scoped.load('0.33.1')
         commands = {check['id']: check['command'] for check in plan['checks']}
         self.assertEqual(len(commands), 50)
         self.assertEqual(commands['prime-field-foundation'], ['python3', 'scripts/cryptography/check-prime-field.py'])
@@ -258,7 +258,7 @@ class ScopedRelease(unittest.TestCase):
         self.assertEqual(lint[lint.index('--features') + 1], 'brynja-math-fixed/secret-exponent,' + commands['crypto-tests'][-1]
                          + ',brynja-cipher-chacha/chacha20-sse2,brynja-cipher-chacha/chacha20-neon')
         self.assertEqual(commands['aes-provider-api'],
-                         ['python3', 'scripts/aes/check-aes-provider-api.py', '1.100.0'])
+                         ['python3', 'scripts/aes/check-aes-provider-api.py', '1.100.1'])
         registry = next(check for check in plan['checks'] if check['id'] == 'registry-tests')
         self.assertEqual(registry['command'],
                          ['python3', 'scripts/release/test-verification-registry.py'])
@@ -275,19 +275,19 @@ class ScopedRelease(unittest.TestCase):
         self.assertEqual(commands['aes-wide-owner-contract'],
                          ['python3', 'scripts/cryptography/test-aes-wide-owner-contract.py'])
         self.assertEqual(commands['aes-wide-api'],
-                         ['python3', 'scripts/aes/check-aes-wide-api.py', '1.100.0'])
+                         ['python3', 'scripts/aes/check-aes-wide-api.py', '1.100.1'])
         self.assertEqual(commands['aes-dataflow-regressions'],
                          ['python3', 'scripts/aes/test-aes-dataflow.py'])
         self.assertEqual(commands['aes-downstream-endpoints'],
                          ['python3', 'scripts/aes/check-aes-consumer.py'])
         consumer_manifest = 'assurance/aes-public-api/Cargo.toml'
         expected_consumer_checks = {
-            'aes-consumer-format': ['cargo', '+1.100.0', 'fmt', '--manifest-path',
+            'aes-consumer-format': ['cargo', '+1.100.1', 'fmt', '--manifest-path',
                                     consumer_manifest, '--check'],
         }
         for route in ('direct', 'facade'):
             expected_consumer_checks['aes-consumer-lint-' + route] = [
-                'cargo', '+1.100.0', 'clippy', '--locked', '--offline',
+                'cargo', '+1.100.1', 'clippy', '--locked', '--offline',
                 '--manifest-path', consumer_manifest, '--no-default-features',
                 '--features', route, '--all-targets', '--no-deps', '--', '-D', 'warnings']
         workflow = (scoped.ROOT / '.github/workflows/ci.yml').read_text()
@@ -301,10 +301,10 @@ class ScopedRelease(unittest.TestCase):
                             ('ghash-packaged-runtime-x86', 'check-packaged-runtime.py')]:
             self.assertEqual(commands[check], ['python3', 'scripts/ghash/' + file])
             run_at = steps.index(' '.join(commands[check]))
-            for prerequisite in ('cargo +1.100.0 fetch --locked',
+            for prerequisite in ('cargo +1.100.1 fetch --locked',
                                  'sudo apt-get install -y --no-install-recommends qemu-user',
                                  *(f'rustup toolchain install {v} --profile minimal --target thumbv7em-none-eabi'
-                                   for v in ('1.90.0', '1.100.0'))):
+                                   for v in ('1.90.0', '1.100.1'))):
                 self.assertLess(steps.index(prerequisite), run_at)
         for name, command in expected_consumer_checks.items():
             self.assertEqual(commands[name], command)
@@ -327,11 +327,11 @@ class ScopedRelease(unittest.TestCase):
                                  or 'check-aes-kani.py' in arg
                                  or 'check-aes-dataflow.py' in arg for arg in command))
         release = tomllib.loads((scoped.ROOT / 'release-crates.toml').read_text())
-        self.assertEqual(release['release']['version'], '0.33.0')
+        self.assertEqual(release['release']['version'], '0.33.1')
         self.assertEqual(release['release']['baseline'], '0.30.6')
-        self.assertEqual(release['crates']['brynja']['previous_version'], '0.32.2')
+        self.assertEqual(release['crates']['brynja']['previous_version'], '0.33.0')
         self.assertEqual(release['crates']['brynja']['change'], 'metadata')
-        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2', '0.31.3', '0.32.0', '0.32.1', '0.32.2', '0.33.0'])
+        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2', '0.31.3', '0.32.0', '0.32.1', '0.32.2', '0.33.0', '0.33.1'])
         self.assertIn('standalone portable Poly1305', plan['scope'])
         for name in ('brynja-cipher-aes', 'brynja-universal-hash-ghash'):
             self.assertLess(publisher.PUBLISH_ORDER.index(name), publisher.PUBLISH_ORDER.index('brynja-aead-gcm'))
@@ -374,17 +374,17 @@ class ScopedRelease(unittest.TestCase):
         job = workflow.split('\n  aes-public-api:\n', 1)[1].split('\n  hkdf-public-api:', 1)[0]
 
         def validate(text):
-            fetch = '        run: cargo +1.100.0 fetch --locked\n'
+            fetch = '        run: cargo +1.100.1 fetch --locked\n'
             consumer = '        run: python3 scripts/aes/check-aes-consumer.py\n'
             identity = '        run: python3 scripts/aes/check-aes-leaf-identity.py\n'
             self.assertEqual(text.count(fetch), 1)
             self.assertEqual(text.count(consumer), 1)
             self.assertEqual(text.count(identity), 1)
-            self.assertLess(text.index(fetch), text.index('cargo +1.100.0 clippy'))
+            self.assertLess(text.index(fetch), text.index('cargo +1.100.1 clippy'))
             self.assertLess(text.index(fetch), text.index(consumer))
             self.assertLess(text.index(fetch), text.index(identity))
             self.assertIn('rustup toolchain install 1.90.0 --profile minimal --target thumbv7em-none-eabi', text)
-            self.assertIn('rustup toolchain install 1.100.0 --profile minimal --component rustfmt,clippy --target thumbv7em-none-eabi', text)
+            self.assertIn('rustup toolchain install 1.100.1 --profile minimal --component rustfmt,clippy --target thumbv7em-none-eabi', text)
             self.assertIn('run: python3 scripts/aes/test-aes-consumer.py', text)
             for route in ('direct', 'facade'):
                 self.assertIn(f'--no-default-features --features {route} --all-targets --no-deps -- -D warnings', text)
@@ -462,11 +462,11 @@ class ScopedRelease(unittest.TestCase):
             original = body(before).strip()
             current = body(after).split('\n', 1)[1].strip()  # only new job-level if
             if name == 'rust-version':
-                self.assertIn(', 1.100.0]', current)
-                current = current.replace(', 1.100.0]', ']')
+                self.assertIn(', 1.100.0, 1.100.1]', current)
+                current = current.replace(', 1.100.0, 1.100.1]', ']')
             elif name == 'target':
-                self.assertIn('1.100.0', current)
-                current = current.replace('1.100.0', '1.99.1')
+                self.assertIn('1.100.1', current)
+                current = current.replace('1.100.1', '1.99.1')
             self.assertEqual(original, current, name)
         self.assertNotIn('\n  push:', after)
         self.assertNotIn('\n  pull_request:', after)
@@ -709,7 +709,7 @@ class ScopedRelease(unittest.TestCase):
             self.assertNotEqual(first, second)
             self.assertFalse(second.exists())
         self.assertTrue((stale / 'old-test-binary').is_file())
-        plan = scoped.load('0.33.0')
+        plan = scoped.load('0.33.1')
         for name in ('prime-field-foundation', 'fixed-limb-foundation', 'chacha20poly1305-vectors', 'poly1305-vectors'):
             self.assertTrue(next(c for c in plan['checks'] if c['id'] == name)['fresh_cargo_target'])
 

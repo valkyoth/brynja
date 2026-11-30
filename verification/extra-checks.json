@@ -49921,7 +49921,7 @@
         "assurance/sanitization-admission/Cargo.lock",
         "assurance/sanitization-admission/src/lib.rs",
         "docs/sanitization-admission-review.md",
-        "security/dependency-admissions/sanitization-2.2.0.toml"
+        "security/dependency-admissions/sanitization-2.2.1.toml"
       ],
       "patterns": [
         "crates/*/Cargo.toml"
@@ -50078,7 +50078,7 @@
         "assurance/sanitization-admission/Cargo.lock",
         "assurance/sanitization-admission/src/lib.rs",
         "docs/sanitization-admission-review.md",
-        "security/dependency-admissions/sanitization-2.2.0.toml"
+        "security/dependency-admissions/sanitization-2.2.1.toml"
       ],
       "patterns": [
         "crates/*/Cargo.toml"
@@ -64571,19 +64571,19 @@
       "tools": [
         {
           "program": "cargo",
-          "toolchain": "1.100.0"
+          "toolchain": "1.100.1"
         },
         {
           "program": "rustc",
-          "toolchain": "1.100.0"
+          "toolchain": "1.100.1"
         },
         {
           "program": "rustdoc",
-          "toolchain": "1.100.0"
+          "toolchain": "1.100.1"
         },
         {
           "program": "clippy-driver",
-          "toolchain": "1.100.0"
+          "toolchain": "1.100.1"
         }
       ],
       "toml": {
@@ -66080,6 +66080,13 @@
         "crates/brynja-crypto-cpu/src/keccak_hardened_batch/x86.rs",
         "crates/brynja-crypto-cpu/src/keccak_hardened_batch/x86/secret.rs",
         "crates/brynja-crypto-cpu/src/lib.rs",
+        "crates/brynja-crypto-cpu/src/poly1305_avx2.rs",
+        "crates/brynja-crypto-cpu/src/poly1305_avx2/kernel.rs",
+        "crates/brynja-crypto-cpu/src/poly1305_field.rs",
+        "crates/brynja-crypto-cpu/src/poly1305_neon.rs",
+        "crates/brynja-crypto-cpu/src/poly1305_neon/kernel.rs",
+        "crates/brynja-crypto-cpu/src/poly1305_rvv.rs",
+        "crates/brynja-crypto-cpu/src/poly1305_rvv/kernel.rs",
         "crates/brynja-crypto-cpu/src/riscv64_zknh.rs",
         "crates/brynja-crypto-cpu/src/runtime_execution/mod.rs",
         "crates/brynja-crypto-cpu/src/runtime_execution/operations.rs",
@@ -66152,19 +66159,19 @@
       "tools": [
         {
           "program": "cargo",
-          "toolchain": "1.100.0"
+          "toolchain": "1.100.1"
         },
         {
           "program": "rustc",
-          "toolchain": "1.100.0"
+          "toolchain": "1.100.1"
         },
         {
           "program": "rustdoc",
-          "toolchain": "1.100.0"
+          "toolchain": "1.100.1"
         },
         {
           "program": "clippy-driver",
-          "toolchain": "1.100.0"
+          "toolchain": "1.100.1"
         }
       ],
       "toml": {
@@ -94252,11 +94259,11 @@
       "success": {
         "contains": [
           "sanitization admission rejects seventeen identity, graph, error-boundary, release-history, feature, FIPS, and drift regressions",
-          "Adapter release history: four accepted states and eighteen identity/publication/admission regressions passed"
+          "Adapter release history: historical and current states plus identity/publication/admission regressions passed"
         ],
         "unique_lines": [
           "sanitization admission rejects seventeen identity, graph, error-boundary, release-history, feature, FIPS, and drift regressions",
-          "Adapter release history: four accepted states and eighteen identity/publication/admission regressions passed"
+          "Adapter release history: historical and current states plus identity/publication/admission regressions passed"
         ]
       },
       "establishes": "Existing offline record/source-policy or checker mutations only. Sanitizer commands in the SHA-2 batch regression suites are mocked. No compiler, crypto, native, sanitizer or proof execution. Raw lock/manifest and historical gate/review inputs affect only this policy row, not previous implementation results."
@@ -94506,10 +94513,10 @@
       "log_bytes": 16777216,
       "success": {
         "contains": [
-          "sanitization 2.2.0 admission record, isolation: PASS"
+          "sanitization 2.2.1 admission record, isolation: PASS"
         ],
         "unique_lines": [
-          "sanitization 2.2.0 admission record, isolation: PASS"
+          "sanitization 2.2.1 admission record, isolation: PASS"
         ]
       },
       "establishes": "Existing offline record/source-policy or checker mutations only. Sanitizer commands in the SHA-2 batch regression suites are mocked. No compiler, crypto, native, sanitizer or proof execution. Raw lock/manifest and historical gate/review inputs affect only this policy row, not previous implementation results."
@@ -96192,7 +96199,7 @@
         "PYTHONDONTWRITEBYTECODE": "1",
         "RUSTUP_AUTO_INSTALL": "0",
         "CARGO_NET_OFFLINE": "true",
-        "RUSTUP_TOOLCHAIN": "1.100.0"
+        "RUSTUP_TOOLCHAIN": "1.100.1"
       },
       "reject_environment": [
         "MIRIFLAGS",
@@ -96381,7 +96388,7 @@
         "PYTHONDONTWRITEBYTECODE": "1",
         "RUSTUP_AUTO_INSTALL": "0",
         "CARGO_NET_OFFLINE": "true",
-        "RUSTUP_TOOLCHAIN": "1.100.0"
+        "RUSTUP_TOOLCHAIN": "1.100.1"
       },
       "reject_environment": [
         "MIRIFLAGS",

@@ -2,7 +2,7 @@
 
 Status: enforced policy
 
-The MSRV is Rust `1.90.0`; the pinned full-gate toolchain is Rust `1.100.0`.
+The MSRV is Rust `1.90.0`; the pinned full-gate toolchain is Rust `1.100.1`.
 The repository checkout uses this compiler by default; Apple Silicon
 resident-profile observations retain their separately documented compiler.
 Historical native records and explicitly versioned evidence drivers retain their
@@ -18,7 +18,7 @@ it with its packaged lockfile; a version or checksum mismatch fails closed.
 Every promised stable toolchain is checked explicitly. Nightly tools may add
 evidence but cannot be required to build published crates.
 
-The Rust 1.100.0 full gate denies all Clippy warnings except
+The Rust 1.100.1 full gate denies all Clippy warnings except
 `chunks_exact_to_as_chunks`. That style-only lint is explicitly allowed at the
 gate boundary so a compiler refresh does not force semantically neutral churn
 through already reviewed fixed-width cryptographic chunk loops. Correctness,
@@ -26,7 +26,7 @@ safety, panic, arithmetic, allocation, and project-specific source-policy
 checks remain enforced.
 
 Kani follows a separate verifier pairing because it is compiler-integration-sensitive.
-The active release toolchain is Rust `1.100.0`, while
+The active release toolchain is Rust `1.100.1`, while
 `cargo-kani 0.68.0` is pinned to the documented compatible Rust
 `1.90.0-x86_64-unknown-linux-gnu` execution toolchain. This does not lower the
 crate MSRV, hold back stable Rust, or turn policy-only status into proof.

@@ -173,7 +173,7 @@ test -s assurance/constant-time-codegen/Cargo.lock
 test -s assurance/constant-time-codegen/src/lib.rs
 grep -q 'python3 scripts/constant-time/check-constant-time.py' scripts/checks.sh
 grep -q 'python3 scripts/constant-time/test-constant-time.py' scripts/checks.sh
-grep -q 'scripts/constant-time/check-constant-time-codegen.sh 1.100.0 x86_64-unknown-linux-gnu' scripts/checks.sh
+grep -Fxq 'scripts/constant-time/check-constant-time-codegen.sh 1.100.1 x86_64-unknown-linux-gnu' scripts/checks.sh
 grep -q 'python3 scripts/constant-time/test-constant-time-codegen.py' scripts/checks.sh
 grep -q 'python3 scripts/constant-time/check-constant-time-evidence.py' scripts/checks.sh
 grep -q 'python3 scripts/constant-time/test-constant-time-evidence.py' scripts/checks.sh
@@ -216,7 +216,7 @@ test -x scripts/sanitization/check-sanitization-admission.py
 test -x scripts/sanitization/test-sanitization-admission.py
 test -x scripts/sanitization/check-sanitization-candidate.sh
 test -f scripts/sanitization/sanitization_admission.py
-test -s security/dependency-admissions/sanitization-2.2.0.toml
+test -s security/dependency-admissions/sanitization-2.2.1.toml
 test -s docs/sanitization-admission-review.md
 test -s assurance/sanitization-admission/Cargo.toml
 test -s assurance/sanitization-admission/Cargo.lock
@@ -287,8 +287,8 @@ grep -q 'python3 scripts/zeroization/test-zeroization-evidence.py' scripts/check
 grep -q 'python3 scripts/sanitization/check-sanitization-admission.py' scripts/checks.sh
 grep -q 'python3 scripts/sanitization/test-sanitization-admission.py' scripts/checks.sh
 grep -q 'scripts/sanitization/check-sanitization-candidate.sh' scripts/checks.sh
-grep -q 'scripts/zeroization/check-zeroization-codegen.sh 1.100.0 x86_64-unknown-linux-gnu' scripts/checks.sh
-grep -q 'scripts/sanitization/check-sanitization-adapter-codegen.sh 1.100.0 x86_64-unknown-linux-gnu' scripts/checks.sh
+grep -Fxq 'scripts/zeroization/check-zeroization-codegen.sh 1.100.1 x86_64-unknown-linux-gnu' scripts/checks.sh
+grep -Fxq 'scripts/sanitization/check-sanitization-adapter-codegen.sh 1.100.1 x86_64-unknown-linux-gnu' scripts/checks.sh
 grep -q 'scripts/sanitization/check-sanitization-admission.py --online' scripts/tag_gate.sh
 grep -q 'scripts/sanitization/check-sanitization-candidate.sh --matrix' scripts/tag_gate.sh
 grep -q 'python3 scripts/standards/check-authority-lifecycle.py --release' scripts/tag_gate.sh

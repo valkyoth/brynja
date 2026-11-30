@@ -260,7 +260,7 @@ TLS engines or X.509 validation. Brynja must not yet secure network traffic.
 - Modern, legacy and research packages remain isolated. Legacy algorithms do
   not become safe merely because their implementation is complete.
 - No unreviewed third-party dependency enters the core. The optional
-  `brynja-sanitization` adapter uses exact-pinned `sanitization 2.2.0`,
+  `brynja-sanitization` adapter uses exact-pinned `sanitization 2.2.1`,
   with default features disabled. Planned `base64-ng` admission is
   encoding-only; future rustls/Tokio adapters remain separately selected.
 - Source files stay below 500 lines. Hostile inputs, work limits, output
@@ -469,7 +469,7 @@ See the [resident profile contract](docs/macos-resident-profile.md).
 
 ## Rust Version Support
 
-MSRV is Rust `1.90.0`; the default full-check compiler is Rust `1.100.0`.
+MSRV is Rust `1.90.0`; the default full-check compiler is Rust `1.100.1`.
 The Apple Silicon resident-profile development checks continue to use `1.99.1`.
 Historical qualification records retain their original compiler identities;
 updating the default does not relabel them or qualify new platform support.
@@ -483,8 +483,8 @@ or make a policy check a proof. See [Kani evidence](docs/KANI.md).
 
 | Rust toolchain | Required evidence |
 | --- | --- |
-| `1.90.0`–`1.100.0` (listed versions) | Workspace all-feature compatibility, public API acceptance, and x86-64 clearing/constant-time codegen checks |
-| `1.100.0` | Full format, lint, test, platform, policy, docs, package, and security gate |
+| `1.90.0`–`1.100.1` (listed versions) | Workspace all-feature compatibility, public API acceptance, and x86-64 clearing/constant-time codegen checks |
+| `1.100.1` | Full format, lint, test, platform, policy, docs, package, and security gate |
 
 The exact tested compiler versions, including selected patch releases, remain
 listed in [the Rust matrix](scripts/ci/check-rust-version-matrix.sh).

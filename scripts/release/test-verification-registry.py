@@ -1018,7 +1018,10 @@ class RegistryTests(unittest.TestCase):
             for compiler in consumer.CURRENT_TOOLCHAINS for route in consumer.ROUTES for profile in ('debug', 'release')
         ] + [f'AES_DOWNSTREAM_TARGET: {compiler} {route} thumbv7em-none-eabi compile-only'
              for compiler in consumer.CURRENT_TOOLCHAINS for route in consumer.ROUTES] + consumer.FEATURE_MARKERS)
-        self.assertTrue({'aes-build', 'aes-consumer', 'compiler', 'hkdf-msrv'} <= set(check['inputs']))
+        self.assertTrue({'aes-build', 'aes-consumer', 'current-public-api-compiler', 'hkdf-msrv'} <= set(check['inputs']))
+        tools = self.registry['groups']['current-public-api-compiler']['tools']
+        self.assertEqual({(t['program'], t['toolchain']) for t in tools},
+                         {(program, consumer.CURRENT_TOOLCHAINS[-1]) for program in ('cargo', 'rustc')})
         paths = self.registry['groups']['aes-consumer']['paths']
         for name in consumer.FACADE:
             self.assertIn('crates/' + name, paths)

@@ -1,4 +1,4 @@
-# v0.33.0 — Fixed-width prime-field foundation (in development)
+# v0.33.0 — Fixed-width prime-field foundation (internally tagged)
 
 The first concrete field is GF(2^255 − 19), the prime specified in
 [RFC 7748 §4.1](../rfc/rfc7748.txt). The unpublished `brynja-math-prime-field`

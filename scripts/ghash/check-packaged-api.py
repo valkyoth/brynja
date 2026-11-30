@@ -12,7 +12,8 @@ FIXTURE = ROOT / 'assurance/ghash-public-api'
 spec = importlib.util.spec_from_file_location('packaging', ROOT / 'scripts/hkdf/check-hkdf-public-api.py')
 pkg = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pkg)
-ENDPOINTS = (pkg.MATRIX[0], pkg.MATRIX[-1])
+# Frozen package and linked-code reviews have their own compiler identities.
+ENDPOINTS = ('1.90.0', '1.100.0')
 LEAF = 'brynja-universal-hash-ghash'
 FROZEN = {
     'tests/ghash_vectors/nist.rs': '4b6122bdce41b2eb0fdf36c9d070ec26a8db69e6dce64719b044e5676087274c',

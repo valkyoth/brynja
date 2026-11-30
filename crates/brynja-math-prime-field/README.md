@@ -31,7 +31,8 @@
 | Capability | Implemented | Independently verified |
 | --- | --- | --- |
 | Canonical little-endian Fp25519 import/export, add, subtract, multiply, square, wide reduction, equality and selection | ✅ Implemented | ❌ Not independently verified |
-| Inversion, square roots, curve operations and key exchange | ❌ Not provided | ❌ No |
+| Conditional negation and fixed-schedule inversion of public field elements | ✅ Implemented | ❌ Not independently verified |
+| Square roots, scalar operations, curve operations and key exchange | ❌ Not provided | ❌ No |
 
 `Fp25519` fixes the prime to 2^255 − 19. The type cannot be constructed
 with a caller-selected modulus. Its 32-byte decoder rejects the modulus,
@@ -45,6 +46,9 @@ use brynja_math_prime_field::Fp25519;
 let one = Fp25519::one();
 let two = one.add(&one);
 assert!(two.square().ct_eq(&two.add(&two)).expose_public());
+let half = two.invert().expect("two is nonzero modulo this prime");
+assert!(two.multiply(&half).ct_eq(&one).expose_public());
+assert!(Fp25519::zero().invert().is_none());
 assert!(Fp25519::from_canonical_le(&Fp25519::MODULUS_LE).is_none());
 ```
 

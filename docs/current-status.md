@@ -6,8 +6,11 @@ owners and legacy HKDF. See the [official directory](../README.md#workspace) for
 registry links and the [feature guide](facade-features.md) for what to select.
 Publication is not independent verification or authorization to use an unfinished protocol.
 
+The [v0.33.1 milestone](../release-notes/RELEASE_NOTES_0.33.1.md) starts with
+public field inversion and conditional negation. Rust 1.100.1 is the default
+and the opt-in sanitization adapter pins 2.2.1.
 The [v0.33.0 prime-field foundation](../release-notes/RELEASE_NOTES_0.33.0.md)
-is in development. The first field is GF(2^255 − 19); no curve or key API
+is internally tagged. The first field is GF(2^255 − 19); no curve or key API
 is available from this leaf or from the façade.
 
 The [internally tagged v0.32.2 modular exponentiation milestone](../release-notes/RELEASE_NOTES_0.32.2.md)
@@ -1568,7 +1571,7 @@ carry machine-checked blocked lifecycles and exact blocker targets until source
 provenance and rights are authenticated. FIPS validation
 milestones remain blocked on a dated rights-reviewed mutable guidance baseline.
 
-`brynja-sanitization` now uses exact `sanitization 2.2.0` only under the frozen
+`brynja-sanitization` now uses exact `sanitization 2.2.1` only under the frozen
 adapter boundary. Any source, package, feature, dependency, unsafe, advisory,
 target, guarantee, ownership, engine, facade, or FIPS-boundary drift forces
 re-review and fail-closed withholding or removal.

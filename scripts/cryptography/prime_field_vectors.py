@@ -16,7 +16,8 @@ def corpus():
     for a, b, wide in cases:
         result = ((a, 32), (b, 32), (wide, 64), ((a+b) % p, 32), ((a-b) % p, 32),
                   (a*b % p, 32), (a*a % p, 32), (wide % p, 32))
-        yield ' '.join(x.to_bytes(n, 'little').hex() for x, n in result)
+        inverse = pow(a, -1, p).to_bytes(32, 'little').hex() if a else '-'
+        yield ' '.join([*(x.to_bytes(n, 'little').hex() for x, n in result), inverse])
 
 
 if __name__ == '__main__':

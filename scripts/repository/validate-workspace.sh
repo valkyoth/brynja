@@ -37,9 +37,9 @@ if len(external) != 1:
 package = external[0]
 expected = {
     "name": "sanitization",
-    "version": "2.2.0",
+    "version": "2.2.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
-    "checksum": "943128f5d9f0bff679610a0026f198aff9f03db88fd6957975bc1d3ccb3c211c",
+    "checksum": "c1df31a051e54e3a9762c4475dca19f1a2c6cf025cd1861cd1125f82724a6516",
 }
 if any(package.get(key) != value for key, value in expected.items()):
     raise SystemExit(f"Cargo.lock admitted package identity drifted: {package}")

@@ -8,7 +8,7 @@ import shutil
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
-ENDPOINTS = ('1.90.0', '1.100.0')
+ENDPOINTS = ('1.90.0', '1.100.1')
 
 
 def require_archive_graph(info, manifests):

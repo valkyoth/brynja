@@ -7779,7 +7779,7 @@ Exit criteria:
 
 ### v0.33.0 - Fixed-Width Prime-Field Foundation
 
-Status: in progress
+Status: released
 
 Plan scope: Implement fixed-width canonical prime-field representation, conversion, addition, subtraction, multiplication, squaring, reduction, equality, conditional selection, and zero/one rules separately from RSA limbs, with field-modulus identity and full-width or explicitly bounded proofs.
 
@@ -7818,7 +7818,7 @@ Exit criteria:
 
 ### v0.33.1 - Prime-Field Inversion Square Roots And Scalar Primitives
 
-Status: planned
+Status: in progress
 
 Plan scope: Complete fixed-schedule inversion, square-root and nonsquare handling, scalar representation and range validation, reduction, conditional negation, batch policy, exceptional inputs, cleanup, and proof harnesses needed by admitted curves without exposing a generic unsafe modulus API.
 

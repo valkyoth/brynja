@@ -6,6 +6,11 @@ directory](../README.md#workspace) for exact registry links and unpublished
 workspace members. The [tagged selection](https://github.com/valkyoth/brynja/blob/v0.30.6/release-crates.toml)
 records the versions; publication does not include later checkout changes.
 
+The v0.33.1 checkout uses Rust **1.100.1** for full checks, with an MSRV of
+**1.90.0**. Its unpublished adapter update selects `sanitization =2.2.1`;
+the published v0.30.6 packages have not been replaced. See the
+[current compiler table](../README.md#rust-version-support).
+
 | Package group | Published version | Change |
 | --- | --- | --- |
 | `brynja-cipher-chacha`, `brynja-cipher-aes`, `brynja-universal-hash-ghash`, `brynja-aead-gcm`, `brynja-legacy-hkdf` | 0.1.0 | First publication |
@@ -447,7 +452,7 @@ two CPU boundary packages at `0.1.1`, `brynja-pki 0.2.0`, initial
 `brynja-protocol 0.1.0`, seven modern supporting packages at `0.1.8`,
 `brynja-sanitization 0.1.1`, and finally `brynja 0.20.0`.
 
-## Rust Compatibility
+## Historical Rust Compatibility
 
 | Rust | Evidence |
 | --- | --- |

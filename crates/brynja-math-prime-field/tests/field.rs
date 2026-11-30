@@ -42,16 +42,30 @@ fn differential() -> Result<(), Error> {
     assert_eq!(fixture.lines().count(), 30);
     for row in fixture.lines() {
         let fields: Vec<_> = row.split_ascii_whitespace().collect();
-        let [a, b, w, sum, diff, prod, sq, red] = fields.as_slice() else {
+        let [a, b, w, sum, diff, prod, sq, red, inverse] = fields.as_slice() else {
             return Err("bad field count".into());
         };
         let (x, y) = (hex(a)?, hex(b)?);
         let a = Fp25519::from_canonical_le(&x).ok_or("bad a")?;
         let b = Fp25519::from_canonical_le(&y).ok_or("bad b")?;
+        let expected = if *inverse == "-" {
+            None
+        } else {
+            Some(hex(inverse)?)
+        };
+        assert_eq!(
+            a.invert().as_ref().map(Fp25519::as_le_bytes),
+            expected.as_ref()
+        );
         assert_eq!(a.as_le_bytes(), &x);
         assert_eq!(a.ct_eq(&b).expose_public(), x == y);
         assert_eq!(Fp25519::select(&a, &b, Choice::FALSE).as_le_bytes(), &x);
         assert_eq!(Fp25519::select(&a, &b, Choice::TRUE).as_le_bytes(), &y);
+        assert_eq!(a.conditional_negate(Choice::FALSE).as_le_bytes(), &x);
+        assert_eq!(
+            a.add(&a.conditional_negate(Choice::TRUE)).as_le_bytes(),
+            &[0; 32]
+        );
         for (actual, expected) in [
             (a.add(&b), sum),
             (a.sub(&b), diff),
@@ -61,6 +75,36 @@ fn differential() -> Result<(), Error> {
         ] {
             assert_eq!(actual.as_le_bytes(), &hex(expected)?);
         }
+    }
+    Ok(())
+}
+
+#[test]
+fn inversion() -> Result<(), Error> {
+    assert!(Fp25519::zero().invert().is_none());
+    // Independent integer oracle: pow(x, -1, 2**255-19), little endian.
+    for (input, expected) in [
+        (
+            "0100000000000000000000000000000000000000000000000000000000000000",
+            "0100000000000000000000000000000000000000000000000000000000000000",
+        ),
+        (
+            "0200000000000000000000000000000000000000000000000000000000000000",
+            "f7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff3f",
+        ),
+        (
+            "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+            "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+        ),
+        (
+            "a6bc4ae91eaf3a2e0d76e11df72d738cdaa4f411e4524882dd174415cc07f75d",
+            "e63942b76ca0dbf9c24f6fc10414784a9ffc7dba9c9d4361b4e6a6c7e9f1890f",
+        ),
+    ] {
+        let x = Fp25519::from_canonical_le(&hex(input)?).ok_or("bad input")?;
+        let inv = x.invert().ok_or("missing inverse")?;
+        assert_eq!(inv.as_le_bytes(), &hex(expected)?);
+        assert_eq!(x.multiply(&inv).as_le_bytes(), Fp25519::one().as_le_bytes());
     }
     Ok(())
 }

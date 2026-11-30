@@ -138,7 +138,11 @@ class InactiveHmacTests(unittest.TestCase):
         self.data[self.head][name] = original
         for name in ('Cargo.toml', 'Cargo.lock'):
             original = self.data[self.head][name]
-            self.data[self.head][name] = original.replace(b'2.2.0', b'2.1.2')
+            # Mutate the sanitization pin in the immutable fixture, not today's lock.
+            old = (b'sanitization = { version = "=2.1.1"' if name == 'Cargo.toml'
+                   else b'name = "sanitization"\nversion = "2.1.1"')
+            self.assertEqual(original.count(old), 1)
+            self.data[self.head][name] = original.replace(old, old.replace(b'2.1.1', b'2.1.2'))
             self.assertNotEqual(original, self.data[self.head][name])
             with self.subTest(name=name), self.assertRaises(ValueError):
                 self.validate()

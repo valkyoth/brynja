@@ -1,8 +1,8 @@
 [release]
-version = "0.33.0"
-milestone = "0.33.0"
+version = "0.33.1"
+milestone = "0.33.1"
 baseline = "0.30.6"
-cumulative_milestones = ["0.31.0", "0.31.1", "0.31.2", "0.31.3", "0.32.0", "0.32.1", "0.32.2", "0.33.0"]
+cumulative_milestones = ["0.31.0", "0.31.1", "0.31.2", "0.31.3", "0.32.0", "0.32.1", "0.32.2", "0.33.0", "0.33.1"]
 policy = "independent"
 stage = "internal"
 # Legacy explicit runner default only; routine gates use final-checks.toml, not this selector.
@@ -11,8 +11,8 @@ exceptional = false
 exception_reason = ""
 
 [crates."brynja"]
-previous_version = "0.32.2"
-version = "0.33.0"
+previous_version = "0.33.0"
+version = "0.33.1"
 change = "metadata"
 publish = false
 reason = "Internal prime-field milestone; no facade arithmetic feature or registry upload."
@@ -244,9 +244,9 @@ reason = "Retain published version; placeholder dependency cleanup since v0.30.6
 [crates."brynja-sanitization"]
 previous_version = "0.1.3"
 version = "0.1.3"
-change = "unchanged"
+change = "dependency"
 publish = false
-reason = "Retain the v0.30.6 checkpoint version; no new upload selected."
+reason = "Re-reviewed the adapter-only sanitization 2.2.1 patch; a fresh adapter version is required before publication."
 
 [crates."brynja-dtls"]
 previous_version = "0.1.10"

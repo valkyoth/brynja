@@ -85,6 +85,40 @@ impl Fp25519 {
         self.multiply(self)
     }
 
+    /// Return the additive inverse if requested, otherwise the original value.
+    pub fn conditional_negate(&self, negate: Choice) -> Self {
+        Self::select(self, &Self::zero().sub(self), negate)
+    }
+
+    /// Multiplicative inverse of a public field element, or `None` for zero.
+    /// All inputs follow the same exponentiation schedule before the zero check.
+    /// This is not a machine-code timing guarantee.
+    pub fn invert(&self) -> Option<Self> {
+        let x2 = self.square();
+        let x9 = x2.square().square().multiply(self);
+        let x11 = x9.multiply(&x2);
+        // tN = x^(2^N - 1). Squaring N times shifts the exponent by N bits.
+        let t5 = x11.square().multiply(&x9);
+        let t10 = t5.squares::<5>().multiply(&t5);
+        let t20 = t10.squares::<10>().multiply(&t10);
+        let t40 = t20.squares::<20>().multiply(&t20);
+        let t50 = t40.squares::<10>().multiply(&t10);
+        let t100 = t50.squares::<50>().multiply(&t50);
+        let t200 = t100.squares::<100>().multiply(&t100);
+        let t250 = t200.squares::<50>().multiply(&t50);
+        // (2^250 - 1) * 32 + 11 = 2^255 - 21 = p - 2.
+        let inverse = t250.squares::<5>().multiply(&x11);
+        (!self.ct_eq(&Self::zero()).expose_public()).then_some(inverse)
+    }
+
+    fn squares<const N: usize>(&self) -> Self {
+        let mut x = Self(self.0);
+        for _ in 0..N {
+            x = x.square();
+        }
+        x
+    }
+
     /// Reduce an unsigned 512-bit little-endian integer modulo p. Unlike
     /// canonical decoding, every value of the input width is admitted.
     pub fn reduce_wide_le(bytes: &[u8; 64]) -> Self {

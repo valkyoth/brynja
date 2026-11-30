@@ -1,6 +1,17 @@
 # Sanitization Adapter Admission Review
 
-## Current admission: 2.2.0 (v0.28.0 preparation)
+## Current admission: 2.2.1 (v0.33.1)
+
+The adapter selects exactly `=2.2.1`, with default features disabled and no
+transitive runtime dependency. The signed upstream tag and published VCS
+metadata identify commit `4ed62faccdb5776a9bf92996bada48fb79e51ad9`.
+The registry checksum and the downloaded archive SHA-256 both equal
+`c1df31a051e54e3a9762c4475dca19f1a2c6cf025cd1861cd1125f82724a6516`.
+All 15 published Rust source files match 2.2.0 byte for byte. The optional
+derive dependency advances to 2.2.1 but remains disabled. Neither the MSRV
+nor the adapter's erasure guarantees change. See the [admission record](../security/dependency-admissions/sanitization-2.2.1.toml).
+
+## Historical admission: 2.2.0
 
 The adapter now pins `=2.2.0` with defaults disabled. The independently
 downloaded crates.io archive SHA-256 is

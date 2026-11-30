@@ -211,8 +211,11 @@ class Md5DependencyProfileTests(unittest.TestCase):
     def unrelated_pin(self):
         for name in ('Cargo.toml', 'Cargo.lock'):
             text = io.read(self.root, name).decode()
-            self.assertIn('2.2.0', text)
-            fixtures.write(self.root, name, text.replace('2.2.0', '2.1.2'))
+            # FIXTURE_COMMIT pins 2.1.1 independently of the current workspace.
+            old = ('sanitization = { version = "=2.1.1"' if name == 'Cargo.toml'
+                   else 'name = "sanitization"\nversion = "2.1.1"')
+            self.assertEqual(text.count(old), 1)
+            fixtures.write(self.root, name, text.replace(old, old.replace('2.1.1', '2.1.2')))
 
     def test_bounded_profile_reuses_unused_pin_change_but_default_stays_conservative(self):
         self.unrelated_pin()

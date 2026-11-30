@@ -16,6 +16,8 @@ spec.loader.exec_module(pkg)
 POLY = 'brynja-mac-poly1305'
 AEAD = 'brynja-aead-chacha20poly1305'
 CHACHA = 'brynja-cipher-chacha'
+# Review endpoints for the retained package/native replay, not the HKDF matrix.
+ENDPOINTS = ('1.90.0', '1.100.0')
 
 
 def aead_tests(consumer):
@@ -76,7 +78,7 @@ def check_route(root, registry, versions, hashes, name, env, leaf):
     else:
         shutil.copytree(root / 'unpacked' / f'{leaf}-{versions[leaf]}' / 'tests', consumer / 'tests')
         expected_tests = 4
-    for compiler in (pkg.MATRIX[0], pkg.MATRIX[-1]):
+    for compiler in ENDPOINTS:
         cargo = ['cargo', '+' + compiler, '--config', 'source.crates-io.replace-with="staged"',
                  '--config', 'source.staged.local-registry=' + json.dumps(str(registry))]
         if not (consumer / 'Cargo.lock').exists():
@@ -159,7 +161,7 @@ def packaged_rvv(root, registry, versions, env, export):
     shutil.copyfile(root / 'unpacked' / f'{POLY}-{versions[POLY]}/tests/data/rfc8439.tsv',
                     consumer / 'tests/rfc8439.tsv')
     export.mkdir(exist_ok=False)
-    for v in (pkg.MATRIX[0], pkg.MATRIX[-1]):
+    for v in ENDPOINTS:
         cargo = ['cargo', '+' + v, '--config', 'source.crates-io.replace-with="staged"',
                  '--config', 'source.staged.local-registry=' + json.dumps(str(registry))]
         base = ['--release', '--locked', '--offline', '--target', target, '--message-format=json']
@@ -200,7 +202,7 @@ def main():
         root = Path(tmp)
         env = pkg.isolated_env(root)
         packages = ('brynja-core', 'brynja-crypto-cpu', POLY) if args.rvv_export else pkg.MODERN
-        versions = pkg.package_archives(root, packages, pkg.MATRIX[-1], env)
+        versions = pkg.package_archives(root, packages, ENDPOINTS[-1], env)
         registry = root / 'target/package/tmp-registry'
         if args.rvv_export:
             packaged_rvv(root, registry, versions, env, args.rvv_export.absolute())

@@ -50,6 +50,14 @@ def validate(record, source, release):
         '0.32.2': 'b6b8b609341b33c56f21e18243f7403273f2a394902026ed7928cce13fbc5439',
         # Root lockfile: facade version and unpublished field leaf only.
         '0.33.0': '18a6c08914bd8b05d9611b4478c82737fd56f74013bbcc724a86aeb24e9295ce',
+        # Default toolchain bumped; the native replay explicitly selects 1.90.0
+        # and 1.100.0. Neither the isolated replay graph nor kernels changed.
+        # Root manifest/lock changes only affect the facade and separate
+        # sanitization adapter. The shared HKDF package helper advances only
+        # its consumer matrix and CLI help. The Poly1305 packager keeps the
+        # original endpoints explicitly; native build and replay are unchanged.
+        # This is NOT a native observation on 1.100.1.
+        '0.33.1': 'b4923bd3e22acc8c3efddea2e7a75e23c656b516f6efa3442fdaa9089b0ea184',
     }
     if release in carry_forward and source == carry_forward[release]:
         source = 'b23c9a46c3dfcdf8dee521f58fccd57a07539d1e5c868b1c2ed8d67fe15dc355'

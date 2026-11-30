@@ -13,14 +13,14 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import urlparse
 
 
-RECORD = Path("security/dependency-admissions/sanitization-2.2.0.toml")
+RECORD = Path("security/dependency-admissions/sanitization-2.2.1.toml")
 DOCUMENT = Path("docs/sanitization-admission-review.md")
 CANDIDATE = Path("assurance/sanitization-admission")
 PACKAGE = "sanitization"
-VERSION = "2.2.0"
-SOURCE_COMMIT = "3c0d984f4f8f8bf34a12a8b26238be6f0f4e1f08"
-REVIEWED_COMMIT = "61b9162596083f0abde5b00f142690d411cda078"
-PACKAGE_SHA256 = "943128f5d9f0bff679610a0026f198aff9f03db88fd6957975bc1d3ccb3c211c"
+VERSION = "2.2.1"
+SOURCE_COMMIT = "4ed62faccdb5776a9bf92996bada48fb79e51ad9"
+REVIEWED_COMMIT = "78552d58ced7610967f55e36d45e66eb7fd77007"
+PACKAGE_SHA256 = "c1df31a051e54e3a9762c4475dca19f1a2c6cf025cd1861cd1125f82724a6516"
 SELECTED_TCB_SHA256 = [
     "src/owned.rs:a159daa45728fa63e6a42a16bfb8bb5d099f7e6fd05338b7393f3f105fbf2491",
     "src/wipe_backend.rs:f4389de86ad4a1c72961cc1141cdc9f2f55f564bf54b419a30a0138868e5289a",
@@ -46,6 +46,7 @@ COMPILERS = [
     "1.99.0",
     "1.99.1",
     "1.100.0",
+    "1.100.1",
 ]
 TARGETS = [
     "x86_64-unknown-linux-gnu",
@@ -99,12 +100,12 @@ def validate_record(root: Path) -> dict:
     rereview = table(data, "rereview")
     residual = table(data, "residual_risk")
 
-    require(schema == {"version": 1, "milestone": "0.28.0", "reviewed_on": "2026-11-20"},
+    require(schema == {"version": 1, "milestone": "0.33.1", "reviewed_on": "2026-11-30"},
             "admission schema or review date drift")
     require(decision.get("status") == "admitted-for-v0.11.2-adapter-only",
             "admission must be adapter-only")
     require(decision.get("production_graph_changed") is True,
-            "v0.28.0 must record the exact dependency update")
+            "v0.33.1 must record the exact dependency update")
     require(decision.get("adapter") == "brynja-sanitization",
             "protocol-neutral adapter name drift")
     require(decision.get("legacy_adapter") == "rejected",
@@ -146,10 +147,10 @@ def validate_record(root: Path) -> dict:
             {"src/wipe_backend.rs", "src/owned.rs"}, "selected unsafe inventory drift")
     require(unsafe.get("selected_feature_tcb_sha256") == SELECTED_TCB_SHA256,
             "selected TCB hash inventory drift")
-    require(unsafe.get("previous_selected_feature_tcb_version") == "2.1.1",
+    require(unsafe.get("previous_selected_feature_tcb_version") == "2.2.0",
             "selected TCB comparison baseline drift")
     require(unsafe.get("previous_selected_feature_tcb_sha256") == PREVIOUS_SELECTED_TCB_SHA256,
-            "previous selected TCB baseline changed from the 2.1.1 admission")
+            "previous selected TCB baseline changed from the 2.2.0 admission")
     require(unsafe.get("local_unsafe_authorized") is False,
             "dependency admission cannot authorize local unsafe")
     require(verification.get("compilers") == COMPILERS, "compiler evidence matrix drift")
@@ -310,7 +311,7 @@ def validate_release_state(root: Path) -> None:
         require(milestones[:3] == ["0.11.0", "0.11.1", "0.11.2"],
                 "cumulative milestone history lost the v0.11.2 adapter boundary")
     else:
-        require(baseline in {"0.20.0", "0.25.3"},
+        require(baseline in {"0.20.0", "0.25.3", "0.30.6"},
                 "post-publication cumulative baseline drift")
         crates = table(release, "crates")
         adapter = table(crates, "brynja-sanitization")
@@ -324,8 +325,9 @@ def validate_release_state(root: Path) -> None:
                               adapter.get("change") == "dependency" and
                               adapter.get("publish") is True and
                               metadata.get("stage") == "public")
-        current_internal = (baseline == "0.25.3" and
-                            adapter.get("previous_version") == adapter.get("version") == "0.1.2" and
+        checkpoint = {"0.25.3": "0.1.2", "0.30.6": "0.1.3"}.get(baseline)
+        current_internal = (checkpoint is not None and
+                            adapter.get("previous_version") == adapter.get("version") == checkpoint and
                             adapter.get("change") in {"unchanged", "dependency"} and
                             adapter.get("publish") is False and metadata.get("stage") == "internal")
         historical = (baseline == "0.20.0" and adapter.get("previous_version") == "0.1.1"

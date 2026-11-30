@@ -116,7 +116,7 @@
     "docs/static-cpu-execution.md": "3356632f7af4fabf253bf664e8c1cf6d599e8085e434009ebc2fec48274d9e55",
     "docs/threat-model.md": "78ae09486feb888b922dc637a5aa793f6cf341af73dbe2409dd89f5c6675285b",
     "docs/unsafe-policy.md": "aa16df7cccaf3e6fb2e59396023fa863ed23155417179222adbb6835b3919330",
-    "scripts/checks.sh": "67496b387a8085f515b53a69bef3e9c8d5bee4609abdbaa4221c7c927b44b157",
+    "scripts/checks.sh": "683edb8cb961a3227763d66f609993fdce2d89f07a562aaadd4f47f4f15618a3",
     "scripts/cpu/check-static-execution.py": "f82af0e50665f83e03c64123c7367e24510406888b0693323f9d64f08ee585db",
     "scripts/cpu/static_execution_docs.py": "e301c186d281b13b2e86e22cd7645ef9d58e19a63aebe8da3f35148766fd6c42",
     "scripts/repository/darwin_resident_abi.py": "b6ec7a57b01f4d01d2cd62e8b3dde75eaf6c152b087554d6ada0b41db5475af4",

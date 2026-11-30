@@ -11,7 +11,7 @@ if __name__ == '__main__':
         subprocess.run([sys.executable, str(scripts / check)], cwd=root, check=True)
     subprocess.run([sys.executable, str(root / 'scripts/cryptography/prime_field_vectors.py'),
                     '--check'], cwd=root, check=True)
-    for version in ('1.90.0', '1.100.0'):
+    for version in ('1.90.0', '1.100.1'):
         run = ['cargo', '+' + version]
         leaf = ['--offline', '--locked', '-p', 'brynja-math-prime-field']
         for cmd in (['test'], ['test', '--release'], ['check', '--target', 'thumbv7em-none-eabi']):

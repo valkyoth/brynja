@@ -18,6 +18,11 @@ is compared with Python integer remainder for 44 inputs. Targeted Kani runs
 verified exact 32-byte import and the single-bit recurrence; these are not
 a solver proof of the complete reduction loop.
 
+Batch inversion is checked against 28 nonzero Python inverse encodings in a
+single call. Separate tests check all-or-nothing rejection, workspace length
+and clearing behavior, and guard cleanup during unwind. These are functional
+checks rather than a proof of batch inversion.
+
 ## Prime-field foundation (v0.33.0, internally tagged)
 
 The [Fp25519 fixture](../crates/brynja-math-prime-field/tests/field.rs)

@@ -1,6 +1,6 @@
 //! Public field input boundaries and independent full-width arithmetic vectors.
 use brynja_core::Choice;
-use brynja_math_prime_field::Fp25519;
+use brynja_math_prime_field::{BatchInvertError, Fp25519};
 
 type Error = Box<dyn std::error::Error>;
 
@@ -14,6 +14,65 @@ fn hex<const N: usize>(s: &str) -> Result<[u8; N], Error> {
         *dst = u8::from_str_radix(std::str::from_utf8(pair)?, 16)?;
     }
     Ok(out)
+}
+
+#[test]
+fn batch_matches_independent_inverse_encodings() -> Result<(), Error> {
+    let mut values = Vec::new();
+    let mut expected = Vec::new();
+    for row in include_str!("data/fp25519.txt").lines() {
+        let mut fields = row.split_ascii_whitespace();
+        let input = hex(fields.next().ok_or("missing input")?)?;
+        let inverse = fields.nth(7).ok_or("missing inverse")?;
+        if inverse != "-" {
+            values.push(Fp25519::from_canonical_le(&input).ok_or("noncanonical input")?);
+            expected.push(hex::<32>(inverse)?);
+        }
+    }
+    assert_eq!(values.len(), 28);
+    let mut workspace: Vec<_> = values.iter().map(|_| Fp25519::one()).collect();
+    assert_eq!(Fp25519::batch_invert(&mut values, &mut workspace), Ok(()));
+    for (value, inverse) in values.iter().zip(expected) {
+        assert_eq!(value.as_le_bytes(), &inverse);
+    }
+    assert!(workspace.iter().all(|v| v.as_le_bytes() == &[0; 32]));
+    Ok(())
+}
+
+#[test]
+fn batch_boundaries_and_failure_atomicity() -> Result<(), Error> {
+    assert_eq!(Fp25519::batch_invert(&mut [], &mut []), Ok(()));
+    let mut single = [Fp25519::one()];
+    let mut scratch = [Fp25519::one()];
+    assert_eq!(Fp25519::batch_invert(&mut single, &mut scratch), Ok(()));
+    assert_eq!(single[0].as_le_bytes(), Fp25519::one().as_le_bytes());
+    assert_eq!(scratch[0].as_le_bytes(), &[0; 32]);
+    for index in 0..3 {
+        let mut values = [Fp25519::one(), Fp25519::one(), Fp25519::one()];
+        *values.get_mut(index).ok_or("bad zero position")? = Fp25519::zero();
+        let original = values.each_ref().map(|v| *v.as_le_bytes());
+        let mut slots: [Fp25519; 4] = core::array::from_fn(|_| Fp25519::one());
+        for n in [2, 4] {
+            assert_eq!(
+                Fp25519::batch_invert(&mut values, slots.get_mut(..n).ok_or("bad workspace size")?),
+                Err(BatchInvertError::WorkspaceLength)
+            );
+            assert!(
+                slots
+                    .iter()
+                    .all(|v| v.as_le_bytes() == Fp25519::one().as_le_bytes())
+            );
+            assert_eq!(values.each_ref().map(|v| *v.as_le_bytes()), original);
+        }
+        assert_eq!(
+            Fp25519::batch_invert(&mut values, &mut slots[..3]),
+            Err(BatchInvertError::ZeroInput)
+        );
+        assert_eq!(values.each_ref().map(|v| *v.as_le_bytes()), original);
+        assert!(slots[..3].iter().all(|v| v.as_le_bytes() == &[0; 32]));
+        assert_eq!(slots[3].as_le_bytes(), Fp25519::one().as_le_bytes());
+    }
+    Ok(())
 }
 
 #[test]

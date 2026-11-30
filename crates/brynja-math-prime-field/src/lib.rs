@@ -4,6 +4,8 @@
 
 use brynja_core::{Choice, ConditionalSelect, ConstantTimeEq, clear_owned_region};
 
+mod batch;
+pub use batch::BatchInvertError;
 mod scalar;
 pub use scalar::Scalar25519;
 

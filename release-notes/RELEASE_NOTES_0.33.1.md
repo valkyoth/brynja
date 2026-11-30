@@ -35,6 +35,12 @@ or transitive runtime packages. See the [admission review](../docs/sanitization-
 The [legacy SHA-1/MD5 consumer replay](../assurance/legacy-hash-public-api/current/README.md)
 records current results separately from the original v0.24.20 checksums.
 
-Still open: batch and exceptional-input policy, and the remaining proof,
-differential, package and platform evidence.
+Public field batch inversion stages all results in caller workspace using one
+inversion for a nonempty batch. A zero rejects the entire batch; a workspace
+length mismatch takes precedence and changes neither slice. Tests compare
+28 batched outputs with Python integer inverses, and cover empty and singleton
+batches, a zero in each position, short and long workspace, and guard unwinding.
+
+Still open: final-source proof replay and remaining milestone evidence,
+including the platform matrix.
 There is no curve API or registry publication.

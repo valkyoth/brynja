@@ -4,6 +4,7 @@
 
 - Added square roots with nonsquare rejection, fixed-schedule inversion and conditional negation for public Fp25519
   inputs. Added a distinct public subgroup scalar with strict import and 512-bit reduction.
+  Added allocation-free public batch inversion with all-or-nothing zero rejection.
   Updated the default compiler to Rust 1.100.1 and the opt-in
   sanitization dependency to 2.2.1. [Scope and remaining work](release-notes/RELEASE_NOTES_0.33.1.md).
 

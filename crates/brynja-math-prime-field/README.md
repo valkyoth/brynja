@@ -32,6 +32,7 @@
 | --- | --- | --- |
 | Canonical little-endian Fp25519 import/export, add, subtract, multiply, square, wide reduction, equality and selection | ✅ Implemented | ❌ Not independently verified |
 | Conditional negation and fixed-schedule inversion of public field elements | ✅ Implemented | ❌ Not independently verified |
+| In-place batch inversion of nonzero public elements using caller workspace | ✅ Implemented | ❌ Not independently verified |
 | Square root of a public field element, with canonical even root and nonsquare rejection | ✅ Implemented | ❌ Not independently verified |
 | Public 25519 subgroup scalars: strict little-endian import and 512-bit reduction | ✅ Implemented | ❌ Not independently verified |
 | Private-key handling, curve operations and key exchange | ❌ Not provided | ❌ No |
@@ -45,6 +46,11 @@ wire decoder. This unpublished API is for arithmetic with public inputs.
 `sqrt()` returns the root whose little-endian integer is even, not
 necessarily the smaller root. Zero returns zero; a nonsquare returns
 `None`. This does not decompress or validate a curve point.
+
+`Fp25519::batch_invert(values, workspace)` needs exactly one workspace element
+per value and no allocation. Empty batches succeed. A size mismatch leaves
+both slices alone; a zero anywhere leaves all values unchanged. Once admitted,
+the workspace is cleared on success, error or unwind.
 
 `Scalar25519` uses the subgroup order L from [RFC 8032 §5.1](https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1),
 not the coordinate modulus. Use `Scalar25519::from_canonical_le` to validate

@@ -9,7 +9,10 @@ crates at the v0.30.6 checkpoint did not expand any verification claim.
 The [public exponentiation tests](../crates/brynja-math-fixed/tests/exponent.rs)
 compare all three widths against an independent binary-exponentiation oracle
 and check unchanged outputs on context mismatch. These are public-data tests,
-not evidence for using private exponents.
+not evidence for using private exponents. The [packaged consumer](../assurance/fixed-limb/consumer/src/lib.rs)
+also exercises the two unpacked crate archives on both Rust endpoints
+and compiles for Cortex-M. The separate RSA component predicate checks
+public bit length, parity and range only.
 
 ## Fixed-limb multiplication and reduction (v0.32.1, internally tagged)
 

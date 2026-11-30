@@ -1,6 +1,7 @@
 """Test the fixed-limb foundation at both supported Rust endpoints."""
 from pathlib import Path
 import subprocess
+import sys
 
 
 def main():
@@ -10,6 +11,8 @@ def main():
         package = ['--locked', '--offline', '-p', 'brynja-math-fixed']
         subprocess.run(cargo + ['test', '--release', *package], cwd=root, check=True)
         subprocess.run(cargo + ['check', '--target', 'thumbv7em-none-eabi', *package], cwd=root, check=True)
+    for script in ('test-fixed-limb-package.py', 'check-fixed-limb-package.py'):
+        subprocess.run([sys.executable, str(root / 'scripts/cryptography' / script)], check=True)
 
 
 if __name__ == '__main__':

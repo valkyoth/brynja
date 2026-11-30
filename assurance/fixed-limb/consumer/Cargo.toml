@@ -1,0 +1,11 @@
+[workspace]
+
+[package]
+name = "fixed-limb-consumer"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+
+[dependencies]
+brynja-math-fixed = { version = "=0.1.0", default-features = false }

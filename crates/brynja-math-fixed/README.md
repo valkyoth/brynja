@@ -33,6 +33,7 @@
 | Fixed-width big-endian import/export, masked assignment and swap, comparison, wrapping add/subtract and logical shifts | ✅ Implemented | ❌ Not independently verified |
 | Double-width multiplication and squaring; public-modulus Montgomery conversion, multiplication and reduction | ✅ Implemented | ❌ Not independently verified |
 | Modular exponentiation with a public 32-bit or full-width exponent | ✅ Implemented | ❌ Not independently verified |
+| RSA public component bounds (modulus bit length and exponent range/parity only) | ✅ Implemented | ❌ Not independently verified |
 | Secret exponentiation and RSA key validation or operations | ❌ Not admitted | ❌ No |
 
 The three concrete widths (2048, 3072 and 4096 bits) are arithmetic storage
@@ -66,6 +67,12 @@ or `ctx.pow_public_wide(&base, &exponent, &mut out)` for a full-width public
 integer. Both return an encoded residue: call `ctx.decode` for an ordinary
 integer. Exponent zero produces one, including for base zero. These methods
 are arithmetic; they do not validate RSA exponents or keys.
+
+If you need to screen public components, `ctx.meets_rsa_public_bounds(&e)`
+requires a modulus with its top bit set and an odd exponent in `3 <= e < n`.
+A true result does **not** validate an RSA key: there is no factorization,
+coprimality or scheme check. Ordinary modular arithmetic does not require
+this predicate to pass.
 
 ```sh
 cargo test --locked -p brynja-math-fixed

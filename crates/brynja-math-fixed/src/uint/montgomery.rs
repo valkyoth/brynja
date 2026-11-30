@@ -2,6 +2,7 @@ use super::{Uint, product::mac};
 use brynja_core::Choice;
 
 mod exponent;
+mod rsa_bounds;
 
 #[cfg(kani)]
 mod two_limb_proofs;

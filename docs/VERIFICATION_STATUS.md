@@ -17,8 +17,10 @@ public bit length, parity and range only.
 The [secret-exponent regression tests](../crates/brynja-math-fixed/tests/secret_power.rs)
 exercise that separate opt-in path using public known answers, bad widths,
 foreign contexts and clearing guards. The method is absent in the default
-archive consumer. See the [scoped linked-code observation and outstanding
-evidence](../release-notes/RELEASE_NOTES_0.32.2.md#secret-exponent-development-path).
+archive consumer. All three width suites ran on Linux x86-64/ARM64/RV64,
+Apple Silicon and Windows x64 (KVM) with both compilers. The [linked
+review and replay instructions](../release-notes/RELEASE_NOTES_0.32.2.md#native-execution-and-linked-table-selection)
+cover the four table scans on those binaries, not whole-operation timing.
 
 ## Fixed-limb multiplication and reduction (v0.32.1, internally tagged)
 

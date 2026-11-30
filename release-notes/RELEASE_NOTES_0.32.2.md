@@ -81,7 +81,55 @@ the digit supplied comparison masks, not a lookup index. The binary also
 stored the two-bit digit in a stack slot. Clearing the named integers and
 output guard does **not** establish erasure of that spill or registers.
 
-The remaining milestone work is review of the complete linked paths at
-the supported endpoints and native platform execution. These initial
-functional and compile checks do not qualify timing. No façade exposure,
-blinding, private CRT modulus, RSA private operation or publication.
+### Native execution and linked table selection
+
+All five platform runs are complete for source commit
+`4c6cfd78381f69ec8add1b9f430c9684602c93ed`. The
+[executable record](../assurance/fixed-limb/v0.32.2-platforms.tsv) gives
+the suite, compiler and binary SHA-256. Each of the 30 executables passed
+three width tests: 90 executions, not 90 distinct vectors. Linux x86-64 and
+Apple Silicon built and ran locally. Linux ARM64 (musl), native Linux RV64
+(GNU), and Windows x64 MSVC ran Linux-cross-built binaries on the target OS.
+Windows 11 build 26300.9974 ran in a KVM guest using the host x86 CPU.
+Executable hashes matched before and after execution. No entry in this
+table is a build-only or QEMU-user result.
+
+For replay, use a Git archive of that commit's `Cargo.toml`, `Cargo.lock`,
+`rust-toolchain.toml` and `crates/`. For each compiler and target:
+
+```sh
+cargo +"$version" test --release --locked --offline --target "$target" \
+  -p brynja-math-fixed --features secret-exponent \
+  --test exponent --test rsa_bounds --test secret_power \
+  --no-run --message-format=json
+```
+
+Hash each reported executable and run it on the target with
+`--test-threads=1`. Check the digest again afterward. Different build
+paths, SDKs or linkers may give different digests; do not apply recorded
+addresses to a different binary.
+
+The [selection index](../assurance/fixed-limb/v0.32.2-selection.tsv) gives
+inclusive instruction addresses in the `secret_power` executable for
+each width. Join on target and Rust version to find the digest. For
+example, on the matching Linux x86-64 Rust 1.100.0 binary:
+
+```sh
+llvm-objdump -d -C --x86-asm-syntax=intel --start-address=0x2fef2 \
+  --stop-address=0x30033 ./1.100.0-secret_power
+```
+
+In the indexed regions each window selected a power by scanning four rows
+of 64, 96 or 128 limbs. Linux x86-64 and Windows x64 used frame offsets
+and limb counters for the loads and stores; AND/XOR combined the words.
+Both ARM64 targets used word loads, masks and a four-byte stride to a
+fixed bound. RV64 assembled words from byte loads and stored the masked
+result in bytes. The digit fed the masks; it did not index a table row.
+The ELF and Mach-O owners had symbols. In the stripped Windows PE, the
+regions were identified by the four consecutive mask-barrier loops and
+their limb counts, not by source-level symbols.
+
+**What remains open:** table selection is not the complete linked operation.
+Exponent traversal, multiply/reduce, and output/cleanup still need linked
+review before milestone acceptance. These runs do not qualify timing or
+spill erasure and do not admit private RSA operations or publication.

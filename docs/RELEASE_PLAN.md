@@ -7733,7 +7733,7 @@ Exit criteria:
 
 ### v0.32.2 - Fixed-Limb Modular Exponentiation Acceptance
 
-Status: in progress
+Status: released
 
 Plan scope: Complete fixed-schedule public and secret modular exponentiation, window and table-access policy, RSA modulus and exponent bounds, cleanup, proof claims, differential vectors, and a packaged arithmetic fixture before RSA encoding or key operations consume the foundation.
 
@@ -7772,7 +7772,7 @@ Exit criteria:
 
 ### v0.33.0 - Fixed-Width Prime-Field Foundation
 
-Status: planned
+Status: in progress
 
 Plan scope: Implement fixed-width canonical prime-field representation, conversion, addition, subtraction, multiplication, squaring, reduction, equality, conditional selection, and zero/one rules separately from RSA limbs, with field-modulus identity and full-width or explicitly bounded proofs.
 

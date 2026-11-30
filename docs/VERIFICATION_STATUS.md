@@ -4,7 +4,13 @@ For package availability, see the [official crate directory](../README.md#worksp
 The evidence below describes specific builds and milestones; publishing their
 crates at the v0.30.6 checkpoint did not expand any verification claim.
 
-## Fixed-limb exponentiation (v0.32.2, in development)
+## Prime-field foundation (v0.33.0, in development)
+
+The [Fp25519 fixture](../crates/brynja-math-prime-field/tests/field.rs)
+checks strict decoding and arithmetic against Python integer answers. It
+does not establish target timing, curve correctness or private-key safety.
+
+## Fixed-limb exponentiation (v0.32.2, internally tagged)
 
 The [public exponentiation tests](../crates/brynja-math-fixed/tests/exponent.rs)
 compare all three widths against an independent binary-exponentiation oracle

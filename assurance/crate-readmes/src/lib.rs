@@ -106,6 +106,9 @@ pub struct BrynjaMacPoly1305;
 #[doc = include_str!("../../../crates/brynja-math-fixed/README.md")]
 pub struct BrynjaMathFixed;
 
+#[doc = include_str!("../../../crates/brynja-math-prime-field/README.md")]
+pub struct BrynjaMathPrimeField;
+
 #[doc = include_str!("../../../crates/brynja-pki/README.md")]
 pub struct BrynjaPki;
 

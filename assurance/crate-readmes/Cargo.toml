@@ -49,6 +49,7 @@ brynja-legacy = { path = "../../crates/brynja-legacy", default-features = false 
 brynja-mac-kmac = { path = "../../crates/brynja-mac-kmac", default-features = false }
 brynja-mac-hmac = { path = "../../crates/brynja-mac-hmac", default-features = false }
 brynja-math-fixed = { path = "../../crates/brynja-math-fixed", default-features = false }
+brynja-math-prime-field = { path = "../../crates/brynja-math-prime-field", default-features = false }
 brynja-pki = { path = "../../crates/brynja-pki", default-features = false }
 brynja-platform = { path = "../../crates/brynja-platform", default-features = false }
 brynja-proofs = { path = "../../crates/brynja-proofs", default-features = false }

@@ -97,5 +97,5 @@ source loops are not target-specific timing evidence. Do not use this
 development API as a private-key engine.
 
 Private CRT moduli and secret bases must not pass through the public
-admission checks. See the [milestone record](../../release-notes/RELEASE_NOTES_0.32.2.md)
+admission checks. See the [milestone record](https://github.com/valkyoth/brynja/blob/main/release-notes/RELEASE_NOTES_0.32.2.md)
 for the limits of the secret-exponent tests and the remaining qualification work.

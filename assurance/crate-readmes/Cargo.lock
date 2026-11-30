@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "brynja"
-version = "0.32.2"
+version = "0.33.0"
 dependencies = [
  "brynja-core",
  "brynja-crypto",
@@ -89,6 +89,7 @@ dependencies = [
  "brynja-mac-kmac",
  "brynja-mac-poly1305",
  "brynja-math-fixed",
+ "brynja-math-prime-field",
  "brynja-pki",
  "brynja-platform",
  "brynja-proofs",
@@ -309,6 +310,13 @@ dependencies = [
 
 [[package]]
 name = "brynja-math-fixed"
+version = "0.1.0"
+dependencies = [
+ "brynja-core",
+]
+
+[[package]]
+name = "brynja-math-prime-field"
 version = "0.1.0"
 dependencies = [
  "brynja-core",

@@ -1,4 +1,4 @@
-# v0.32.2 — Fixed-limb modular exponentiation (in development)
+# v0.32.2 — Fixed-limb modular exponentiation (internally tagged)
 
 The unpublished `brynja-math-fixed` crate can raise a context-bound residue
 to a public `u32` or a public integer of the context's full storage width.

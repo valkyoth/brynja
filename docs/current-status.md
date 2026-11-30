@@ -6,7 +6,11 @@ owners and legacy HKDF. See the [official directory](../README.md#workspace) for
 registry links and the [feature guide](facade-features.md) for what to select.
 Publication is not independent verification or authorization to use an unfinished protocol.
 
-The [v0.32.2 modular exponentiation candidate](../release-notes/RELEASE_NOTES_0.32.2.md)
+The [v0.33.0 prime-field foundation](../release-notes/RELEASE_NOTES_0.33.0.md)
+is in development. The first field is GF(2^255 − 19); no curve or key API
+is available from this leaf or from the façade.
+
+The [internally tagged v0.32.2 modular exponentiation milestone](../release-notes/RELEASE_NOTES_0.32.2.md)
 has completed the five-platform functional runs and scoped linked-code review.
 Its default-off secret-exponent path takes a public base and modulus; it is
 not timing-qualified. It builds on

@@ -1,8 +1,8 @@
 [release]
-version = "0.32.2"
-milestone = "0.32.2"
+version = "0.33.0"
+milestone = "0.33.0"
 baseline = "0.30.6"
-cumulative_milestones = ["0.31.0", "0.31.1", "0.31.2", "0.31.3", "0.32.0", "0.32.1", "0.32.2"]
+cumulative_milestones = ["0.31.0", "0.31.1", "0.31.2", "0.31.3", "0.32.0", "0.32.1", "0.32.2", "0.33.0"]
 policy = "independent"
 stage = "internal"
 # Legacy explicit runner default only; routine gates use final-checks.toml, not this selector.
@@ -11,11 +11,18 @@ exceptional = false
 exception_reason = ""
 
 [crates."brynja"]
-previous_version = "0.32.1"
-version = "0.32.2"
+previous_version = "0.32.2"
+version = "0.33.0"
 change = "metadata"
 publish = false
-reason = "Internal modular exponentiation milestone; no facade arithmetic feature or registry upload."
+reason = "Internal prime-field milestone; no facade arithmetic feature or registry upload."
+
+[crates."brynja-math-prime-field"]
+previous_version = "unpublished"
+version = "0.1.0"
+change = "unpublished"
+publish = false
+reason = "Internal typed canonical prime fields, separate from RSA and curve APIs."
 
 [crates."brynja-math-fixed"]
 previous_version = "unpublished"

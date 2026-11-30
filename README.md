@@ -324,6 +324,7 @@ Each package name links to its source README with features, examples and limitat
 | [`brynja-mac-kmac`](crates/brynja-mac-kmac/README.md) | KMAC and KMACXOF | [crates.io](https://crates.io/crates/brynja-mac-kmac) |
 | [`brynja-aead-chacha20poly1305`](crates/brynja-aead-chacha20poly1305/README.md) | RFC 8439 authenticated encryption; portable by default, opt-in Linux/Windows MSVC x86-64 and Linux/macOS AArch64 pairs | Unpublished |
 | [`brynja-math-fixed`](crates/brynja-math-fixed/README.md) | Internal portable fixed-width unsigned arithmetic; no RSA operations | Unpublished |
+| [`brynja-math-prime-field`](crates/brynja-math-prime-field/README.md) | Internal typed prime-field arithmetic; no curve or key operations | Unpublished |
 | [`brynja-mac-poly1305`](crates/brynja-mac-poly1305/README.md) | Standalone Poly1305 one-time authenticator; portable by default, with opt-in AVX2, NEON and Linux RV64 vector owners | Unpublished |
 | [`brynja-cipher-aes`](crates/brynja-cipher-aes/README.md) | Raw AES block operations | [crates.io](https://crates.io/crates/brynja-cipher-aes) |
 | [`brynja-cipher-chacha`](crates/brynja-cipher-chacha/README.md) | Raw IETF ChaCha20 | [crates.io](https://crates.io/crates/brynja-cipher-chacha) |

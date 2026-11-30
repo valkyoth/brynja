@@ -126,7 +126,7 @@ class ScopedRelease(unittest.TestCase):
         record = gate['RECORD'].read_text()
         source = gate['source_digest'](scoped.ROOT)
         def validate(record, source):
-            gate['validate'](record, source, '0.32.2')
+            gate['validate'](record, source, '0.33.0')
         validate(record, source)
         old = 'c689dd0beb6347fcde2eef3ef9542e8b95fe8b3efe7894b519ff59c280392a69'
         gate['validate'](record, old, '0.31.3')
@@ -134,9 +134,12 @@ class ScopedRelease(unittest.TestCase):
         gate['validate'](record, prior, '0.32.0')
         montgomery = '7b255622f086cd6651e84dfa249d89e95039f355e0b5c7edeaef25f0ecd45b20'
         gate['validate'](record, montgomery, '0.32.1')
+        exponent = 'b6b8b609341b33c56f21e18243f7403273f2a394902026ed7928cce13fbc5439'
+        gate['validate'](record, exponent, '0.32.2')
         for digest, release in [(old, '0.32.0'), (source, '0.31.3'), (source, '0.32.0'),
                                 (prior, '0.32.1'), (source, '0.32.1'),
-                                (montgomery, '0.32.2'), (source, '0.32.3')]:
+                                (montgomery, '0.32.2'), (source, '0.32.2'), (exponent, '0.33.0'),
+                                (source, '0.33.1')]:
             with self.assertRaisesRegex(ValueError, 'inputs changed'):
                 gate['validate'](record, digest, release)
         lines = record.splitlines()
@@ -199,9 +202,10 @@ class ScopedRelease(unittest.TestCase):
             scoped.enabled('garbage')
 
     def test_fixed_limb_internal_milestone_is_scoped_and_does_not_publish(self):
-        plan = scoped.load('0.32.2')
+        plan = scoped.load('0.33.0')
         commands = {check['id']: check['command'] for check in plan['checks']}
-        self.assertEqual(len(commands), 49)
+        self.assertEqual(len(commands), 50)
+        self.assertEqual(commands['prime-field-foundation'], ['python3', 'scripts/cryptography/check-prime-field.py'])
         self.assertEqual(commands['fixed-limb-foundation'], ['python3', 'scripts/cryptography/check-fixed-limb.py'])
         self.assertEqual(commands['rfc8439-packaged-chain'], ['python3', 'scripts/cryptography/check-rfc8439-consumer.py'])
         self.assertEqual(commands['poly1305-native-record'],
@@ -303,11 +307,11 @@ class ScopedRelease(unittest.TestCase):
                                  or 'check-aes-kani.py' in arg
                                  or 'check-aes-dataflow.py' in arg for arg in command))
         release = tomllib.loads((scoped.ROOT / 'release-crates.toml').read_text())
-        self.assertEqual(release['release']['version'], '0.32.2')
+        self.assertEqual(release['release']['version'], '0.33.0')
         self.assertEqual(release['release']['baseline'], '0.30.6')
-        self.assertEqual(release['crates']['brynja']['previous_version'], '0.32.1')
+        self.assertEqual(release['crates']['brynja']['previous_version'], '0.32.2')
         self.assertEqual(release['crates']['brynja']['change'], 'metadata')
-        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2', '0.31.3', '0.32.0', '0.32.1', '0.32.2'])
+        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2', '0.31.3', '0.32.0', '0.32.1', '0.32.2', '0.33.0'])
         self.assertIn('standalone portable Poly1305', plan['scope'])
         for name in ('brynja-cipher-aes', 'brynja-universal-hash-ghash'):
             self.assertLess(publisher.PUBLISH_ORDER.index(name), publisher.PUBLISH_ORDER.index('brynja-aead-gcm'))
@@ -685,8 +689,8 @@ class ScopedRelease(unittest.TestCase):
             self.assertNotEqual(first, second)
             self.assertFalse(second.exists())
         self.assertTrue((stale / 'old-test-binary').is_file())
-        plan = scoped.load('0.32.2')
-        for name in ('fixed-limb-foundation', 'chacha20poly1305-vectors', 'poly1305-vectors'):
+        plan = scoped.load('0.33.0')
+        for name in ('prime-field-foundation', 'fixed-limb-foundation', 'chacha20poly1305-vectors', 'poly1305-vectors'):
             self.assertTrue(next(c for c in plan['checks'] if c['id'] == name)['fresh_cargo_target'])
 
 

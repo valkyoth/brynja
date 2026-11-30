@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.32.2 fixed-limb modular exponentiation (in development)
+## 0.33.0 fixed-width prime fields (in development)
+
+- Start the unpublished field leaf with Fp25519 canonical representation and portable arithmetic.
+  [Scope and remaining evidence](release-notes/RELEASE_NOTES_0.33.0.md).
+
+## 0.32.2 fixed-limb modular exponentiation (internally tagged)
 
 - Add public 32-bit and full-width exponentiation to the unpublished arithmetic leaf.
   [Scope and remaining work](release-notes/RELEASE_NOTES_0.32.2.md).

@@ -1,6 +1,8 @@
 use super::{Uint, product::mac};
 use brynja_core::Choice;
 
+mod exponent;
+
 #[cfg(kani)]
 mod two_limb_proofs;
 

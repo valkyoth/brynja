@@ -4,7 +4,14 @@ For package availability, see the [official crate directory](../README.md#worksp
 The evidence below describes specific builds and milestones; publishing their
 crates at the v0.30.6 checkpoint did not expand any verification claim.
 
-## Fixed-limb multiplication and reduction (v0.32.1, in development)
+## Fixed-limb exponentiation (v0.32.2, in development)
+
+The [public exponentiation tests](../crates/brynja-math-fixed/tests/exponent.rs)
+compare all three widths against an independent binary-exponentiation oracle
+and check unchanged outputs on context mismatch. These are public-data tests,
+not evidence for using private exponents.
+
+## Fixed-limb multiplication and reduction (v0.32.1, internally tagged)
 
 The [arithmetic record](../release-notes/RELEASE_NOTES_0.32.1.md) separates
 production-width differential checks from the limb and final-subtraction proofs.

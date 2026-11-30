@@ -32,7 +32,8 @@
 | --- | --- | --- |
 | Fixed-width big-endian import/export, masked assignment and swap, comparison, wrapping add/subtract and logical shifts | ✅ Implemented | ❌ Not independently verified |
 | Double-width multiplication and squaring; public-modulus Montgomery conversion, multiplication and reduction | ✅ Implemented | ❌ Not independently verified |
-| Modular exponentiation and RSA key validation or operations | ❌ Not implemented here | ❌ No |
+| Modular exponentiation with a public 32-bit or full-width exponent | ✅ Implemented | ❌ Not independently verified |
+| Secret exponentiation and RSA key validation or operations | ❌ Not admitted | ❌ No |
 
 The three concrete widths (2048, 3072 and 4096 bits) are arithmetic storage
 capacities, not an RSA key acceptance policy. Inputs must occupy exactly the
@@ -59,6 +60,12 @@ if it has the same modulus. Exporting encoded bytes does not decode them.
 Montgomery reduction, **not** an ordinary remainder. A rejected operand
 leaves the destination unchanged. Outputs require distinct mutable borrows;
 inputs may be shared, including for a square. These APIs are for public data.
+
+Use `ctx.pow_public_u32(&base, 65537, &mut out)` for a short public exponent,
+or `ctx.pow_public_wide(&base, &exponent, &mut out)` for a full-width public
+integer. Both return an encoded residue: call `ctx.decode` for an ordinary
+integer. Exponent zero produces one, including for base zero. These methods
+are arithmetic; they do not validate RSA exponents or keys.
 
 ```sh
 cargo test --locked -p brynja-math-fixed

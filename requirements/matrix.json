@@ -1,6 +1,6 @@
 {
   "closure_policy_sha256": "1244e222bc8dc2489b66c8bcca147136a973c12c97e8efa29c687a72ada22f5c",
-  "domain_policy_sha256": "f63b4a81aba2aace3297bd965c86d9fb0a9c0a362051242483d4fa4e164e923a",
+  "domain_policy_sha256": "c35a008ab8e6f926a2ef8058f51236d33aa67ba595dda88e31edf5265f0c30c9",
   "policy_sha256": "fab6df2ca04df3720c529fb1fa89325828d97cdd18302d3bd3f64b52780dbef0",
   "requirements": [
     {
@@ -2271,7 +2271,7 @@
       "deviation_rationale": null,
       "domain": "cryptography",
       "evidence": [],
-      "evidence_gap": "The internal fixed-limb substrate has differential tests at 2048, 3072 and 4096 bits for basic arithmetic, wide products and Montgomery arithmetic, with bounded proofs for limb transitions and final subtraction (release-notes/RELEASE_NOTES_0.32.1.md). This does not establish modular exponentiation, RSA key validation, padding or signatures, or qualify timing. Full RSA evidence remains outstanding.",
+      "evidence_gap": "The internal fixed-limb substrate has differential tests at 2048, 3072 and 4096 bits for basic arithmetic, wide products, Montgomery arithmetic and public modular exponentiation (release-notes/RELEASE_NOTES_0.32.2.md). This does not establish secret-exponent safety, RSA key validation, padding or signatures, or qualify timing. Full RSA evidence remains outstanding.",
       "id": "BRY-REQ-CRYPTO-0011",
       "invariants": [
         "algorithm-admission",
@@ -2287,7 +2287,7 @@
       "owner": "0.44.0",
       "profile": "crypto-encoding-pkix",
       "residual": "PKCS1 v1.5 signing, weak hashes, ambiguous parameters, unvalidated private keys, and first-party key generation remain excluded.",
-      "revision": 5,
+      "revision": 6,
       "scope": "protocol",
       "sources": [
         {

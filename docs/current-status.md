@@ -6,8 +6,9 @@ owners and legacy HKDF. See the [official directory](../README.md#workspace) for
 registry links and the [feature guide](facade-features.md) for what to select.
 Publication is not independent verification or authorization to use an unfinished protocol.
 
-Development has started on [v0.32.1: multiplication and Montgomery arithmetic](../release-notes/RELEASE_NOTES_0.32.1.md).
-It extends the [internally tagged v0.32.0 foundation](../release-notes/RELEASE_NOTES_0.32.0.md).
+Development has started on [v0.32.2: modular exponentiation](../release-notes/RELEASE_NOTES_0.32.2.md).
+The first implementation accepts public operands only. It builds on
+[v0.32.1: multiplication and Montgomery arithmetic](../release-notes/RELEASE_NOTES_0.32.1.md), now internally tagged.
 The arithmetic leaf remains unpublished; this is not an RSA release.
 
 [v0.31.3: RFC 8439 public API usability](../release-notes/RELEASE_NOTES_0.31.3.md) is internally tagged.

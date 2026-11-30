@@ -207,7 +207,7 @@ mapping_rationale = "The elliptic-curve semantic surface directly cites the core
 
 [[requirement]]
 id = "BRY-REQ-CRYPTO-0011"
-revision = 5
+revision = 6
 owner = "0.44.0"
 lifecycle = "planned"
 decision_ids = ["algorithm.rsa"]
@@ -218,7 +218,7 @@ target = "crates/brynja-crypto/src/rsa.rs#RsaVerification"
 positive_test = "tests/requirements/crypto_rsa.rs#pss_and_pkcs1_vectors"
 negative_test = "tests/requirements/crypto_rsa.rs#ambiguous_parameters_and_padding"
 work_bound = "RSA uses policy-fixed modulus widths, exponents, and operation counts with no attacker-selected limb count, allocation, or normalization schedule."
-evidence_gap = "The internal fixed-limb substrate has differential tests at 2048, 3072 and 4096 bits for basic arithmetic, wide products and Montgomery arithmetic, with bounded proofs for limb transitions and final subtraction (release-notes/RELEASE_NOTES_0.32.1.md). This does not establish modular exponentiation, RSA key validation, padding or signatures, or qualify timing. Full RSA evidence remains outstanding."
+evidence_gap = "The internal fixed-limb substrate has differential tests at 2048, 3072 and 4096 bits for basic arithmetic, wide products, Montgomery arithmetic and public modular exponentiation (release-notes/RELEASE_NOTES_0.32.2.md). This does not establish secret-exponent safety, RSA key validation, padding or signatures, or qualify timing. Full RSA evidence remains outstanding."
 residual = "PKCS1 v1.5 signing, weak hashes, ambiguous parameters, unvalidated private keys, and first-party key generation remain excluded."
 mapping_rationale = "The RSA semantic surface directly cites RFC 8017 while the related PKIX algorithm-identifier authorities constrain its exact accepted encodings."
 

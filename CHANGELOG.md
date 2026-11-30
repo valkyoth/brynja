@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.32.1 fixed-limb multiplication and Montgomery arithmetic (in development)
+## 0.32.2 fixed-limb modular exponentiation (in development)
+
+- Add public 32-bit and full-width exponentiation to the unpublished arithmetic leaf.
+  [Scope and remaining work](release-notes/RELEASE_NOTES_0.32.2.md).
+
+## 0.32.1 fixed-limb multiplication and Montgomery arithmetic (internally tagged)
 
 - Add exact double-width products and Montgomery arithmetic for public operands to the unpublished leaf. [Contracts and verification](release-notes/RELEASE_NOTES_0.32.1.md).
 

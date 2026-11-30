@@ -1,4 +1,4 @@
-# v0.32.1 — Fixed-limb multiplication and Montgomery arithmetic (in development)
+# v0.32.1 — Fixed-limb multiplication and Montgomery arithmetic (internally tagged)
 
 The unpublished math leaf now produces both halves of a 2048-, 3072- or
 4096-bit product or square. A Montgomery context owns a public odd modulus

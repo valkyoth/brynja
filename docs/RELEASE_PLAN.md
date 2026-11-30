@@ -7694,7 +7694,7 @@ Exit criteria:
 
 ### v0.32.1 - Fixed-Limb Multiplication And Montgomery Arithmetic
 
-Status: in progress
+Status: released
 
 Plan scope: Complete fixed-schedule multiplication, squaring, Montgomery conversion, multiplication, reduction, and modulus validation over the reviewed limb owner with production-width vectors, carry and reduction proofs, aliasing rules, and no variable-time secret normalization.
 
@@ -7733,7 +7733,7 @@ Exit criteria:
 
 ### v0.32.2 - Fixed-Limb Modular Exponentiation Acceptance
 
-Status: planned
+Status: in progress
 
 Plan scope: Complete fixed-schedule public and secret modular exponentiation, window and table-access policy, RSA modulus and exponent bounds, cleanup, proof claims, differential vectors, and a packaged arithmetic fixture before RSA encoding or key operations consume the foundation.
 

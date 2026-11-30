@@ -144,6 +144,16 @@ blocker = "fips-validation-baseline"
 rationale = "These validation milestones require a dated, rights-reviewed FIPS 140-3, ISO, CMVP, laboratory, certificate, and operational-environment baseline that must be frozen at the dependent implementation stop."
 
 [[plan_boundary]]
+class = "planned-authority-admission"
+versions = ["0.34.7", "0.34.8", "0.34.9"]
+rationale = "Standalone BER needs an authenticated X.680/X.690 type and encoding-rule inventory, edition, errata and rights review. DER acceptance alone does not establish BER framing, decoding of alternative forms or streaming writer coverage."
+
+[[plan_boundary]]
+class = "internal-security-design"
+versions = ["0.34.10"]
+rationale = "BER package acceptance verifies the preceding normative BER operations, strict DER isolation, resource limits and secret ownership without adding a transfer syntax or granting CER or CMS approval."
+
+[[plan_boundary]]
 class = "internal-security-design"
 versions = [
   "0.34.5",

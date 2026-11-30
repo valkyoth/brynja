@@ -8090,6 +8090,106 @@ Exit criteria:
 - Apply the mandatory exceptional pentest trigger for hostile codecs, key/secret handling or cryptographic changes; preserve findings, fix and retest before the signed tag. Acceptance-only stops review the full named implementation delta.
 - `v0.34.6 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
 
+### v0.34.7 - BER Ownership And Bounded Framing
+
+Status: planned
+
+Plan scope: After v0.34.6, establish the standalone zero-external-dependency no_std brynja-encoding-ber leaf and its complete X.690 BER rule inventory; implement bounded definite and indefinite constructed framing without relaxing strict DER.
+
+Goal: Provide a reusable BER framing API independent of CMS, PKI and protocol semantics.
+
+Deliverables:
+
+- Freeze the authenticated X.680/X.690 editions, errata, rights and type/rule inventory. Map each BER rule to its reader, writer and tests; missing authority blocks the relevant claim.
+- Reuse ASN.1 identifiers, schema concepts and bounds from the accepted DER work where appropriate. Neither the DER leaf nor its consumers may depend on BER or acquire a permissive mode by enabling it elsewhere.
+- Handle all tag classes and high tags, definite short/long lengths, nested indefinite constructed lengths and end-of-contents at the correct nesting level. Distinguish incomplete input, malformed encoding and resource exhaustion.
+
+Verification:
+
+- Test every split of representative headers, nested terminators and truncated frames, including zero octets inside primitive contents, unmatched end-of-contents and forbidden indefinite primitive lengths.
+- Enforce caller-chosen total bytes, nesting depth, element count and work limits before descent or consumption; test exact limits and one beyond without allocation.
+- Run the existing strict DER corpus with both crates in the graph: valid BER-only inputs must still be rejected by DER.
+
+Exit criteria:
+
+- The named public operations and verification above must pass without weakening DER or claiming functionality assigned to a later stop.
+- `v0.34.7 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
+
+### v0.34.8 - Complete Typed And Schema-Aware BER Decoding
+
+Status: planned
+
+Plan scope: Decode the full BER value and schema inventory, including noncanonical alternatives, constructed strings and exact received bytes; expose bounded borrowed or caller-workspace values without requiring DER normalization.
+
+Goal: Decode valid BER values within declared resource limits, not merely the subset emitted by a DER encoder.
+
+Deliverables:
+
+- Cover every applicable universal type in the authenticated edition, including numeric, REAL, bit/octet and character strings, object identifiers, time and structured forms; map less common types explicitly rather than treating opaque TLVs as typed support.
+- Cover schema-directed SEQUENCE/SET and OF forms, CHOICE, tagging, OPTIONAL and DEFAULT; enforce type, fragment and schema validity without imposing DER-only ordering or minimal-length restrictions.
+- Provide exact received-byte spans separately from semantic values where authentication needs the original encoding. For segmented input specify caller retention or replay; never reconstruct signed bytes from decoded values.
+
+Verification:
+
+- Compare distinct valid encodings of the same value against independently derived semantic answers, including BOOLEAN TRUE alternatives, permitted unordered SET OF values and nested string fragments.
+- Reject malformed BIT STRING fragments, illegal primitive/constructed forms, bad type-specific contents, missing/duplicate schema components and truncation rather than accepting arbitrary noncanonical bytes.
+- Test fragmented input, workspace exhaustion and explicit end-of-input; failed or incomplete decoding must not release a completed value.
+
+Exit criteria:
+
+- The named public operations and verification above must pass without weakening DER or claiming functionality assigned to a later stop.
+- `v0.34.8 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
+
+### v0.34.9 - BER Typed Encoding And Streaming Output
+
+Status: planned
+
+Plan scope: Implement paired BER encoding for the entire type/schema inventory in brynja-encoding-ber, including definite and indefinite streaming output, segmented strings and hardened secret-output ownership.
+
+Goal: Support both known-size values and constructed values whose length is unknown when writing begins.
+
+Deliverables:
+
+- Provide checked sizing and transactional caller-buffer encoding for definite output, plus explicit begin/chunk/end operations for indefinite constructed output. Support all types and schema forms accepted by the BER value contract.
+- Define which legal representation each writer policy selects. A DER-only writer is insufficient; offer genuine BER constructed and streaming forms, without promising every possible redundant encoding of each value.
+- Use typed secret destinations and clearing guards for private output and partial workspace. A streaming public sink cannot roll back bytes already emitted: report partial failure, retire that writer and never present the prefix as a complete value.
+
+Verification:
+
+- Compare definite and indefinite writer output with independent encodings, decode with an independent reader and exercise write/read across arbitrary chunk boundaries.
+- Test exact fit, short buffers, overflow, interrupted sinks, repeated finish and unfinished children; verify unchanged transactional outputs, clearing on failure/unwind and terminal behavior after partial emission.
+- Confirm that secret output cannot be accidentally routed to an ordinary public sink and that BER selection does not alter DER emission.
+
+Exit criteria:
+
+- The named public operations and verification above must pass without weakening DER or claiming functionality assigned to a later stop.
+- `v0.34.9 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
+
+### v0.34.10 - Complete Standalone BER Public Codec Acceptance
+
+Status: planned
+
+Plan scope: Close full standalone BER encode/decode acceptance after v0.34.9, with independent interoperability, strict DER isolation, package-external no_std consumers and a hardened output profile; CMS later reuses this codec without implying CER support.
+
+Goal: Accept BER as a general-purpose first-party codec with no CMS dependency, not as a protocol-specific framing helper.
+
+Deliverables:
+
+- Reconcile every applicable X.690 BER type and rule with public operations, vectors and evidence; a missing reader or writer direction blocks completion. State resource limits, caller duties and unsupported separate transfer syntaxes explicitly.
+- Provide a reproducible external consumer of the unpacked leaf for typed and streaming BER, ordinary and hardened output; document the official import path and selectable façade route with BER off by default.
+- Bind the later CMS profiles to this accepted leaf. CMS still owns its schema, authenticated-byte rules, DER-only subobjects and any CER-specific restrictions. Do not promise general CER, an ASN.1 compiler or automatic normalization.
+
+Verification:
+
+- Cross-decode in both directions with independent tools or authoritative fixtures covering the complete inventory; assert semantic round trips, not byte identity for arbitrary BER. Check exact bytes separately for received spans and chosen writer forms.
+- Run bounded parser/writer differential fuzzing, split/truncation/limit cases, strict DER negative controls, secret cleanup and package-external no_std checks on the supported compiler and platform matrix. Record portable implementation only; do not infer acceleration or certification.
+- Apply the hostile-codec pentest and retest policy to the full implementation delta; incomplete interoperability, bounds, isolation or cleanup evidence keeps final acceptance open.
+
+Exit criteria:
+
+- The named public operations and verification above must pass without weakening DER or claiming functionality assigned to a later stop.
+- `v0.34.10 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
+
 ### v0.35.0 - X25519 Field And Ladder
 
 Status: planned
@@ -58951,7 +59051,7 @@ Exit criteria:
 
 Status: planned
 
-Plan scope: Implement bounded BER/CER framing where CMS requires it, reusing DER canonical subobjects and preserving exact authenticated encodings in `brynja-cms` with usable no_std public APIs, checked caller-workspace bounds and mandatory secret-owned cleanup from first implementation.
+Plan scope: Implement bounded BER/CER framing where CMS requires it, reusing DER canonical subobjects and preserving exact authenticated encodings in `brynja-cms` with usable no_std public APIs, checked caller-workspace bounds and mandatory secret-owned cleanup from first implementation. Use the accepted v0.34.10 brynja-encoding-ber leaf for BER; enforce CMS-specific CER and strict DER subobject rules separately.
 
 Goal: deliver this bounded CMS signed and authenticated containers step over accepted prerequisites v0.463.0, without claiming unfinished neighboring operations.
 
@@ -59175,7 +59275,7 @@ Exit criteria:
 
 Status: planned
 
-Plan scope: Implement streaming BER input/output under explicit total/depth/work limits and authenticated release boundaries in `brynja-cms` with usable no_std public APIs, checked caller-workspace bounds and mandatory secret-owned cleanup from first implementation.
+Plan scope: Implement streaming BER input/output under explicit total/depth/work limits and authenticated release boundaries in `brynja-cms` with usable no_std public APIs, checked caller-workspace bounds and mandatory secret-owned cleanup from first implementation. Consume the v0.34.10 brynja-encoding-ber streaming API; CMS retains responsibility for recipient and authenticated-release policy.
 
 Goal: deliver this bounded CMS encrypted recipients step over accepted prerequisites v0.464.1, without claiming unfinished neighboring operations.
 

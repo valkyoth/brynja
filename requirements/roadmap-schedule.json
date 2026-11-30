@@ -1169,6 +1169,42 @@
       "scope_sha256": "745973774fba1ff591da693b4a2c39240f4360ee56d98b371c35bdcc30081eb5"
     },
     {
+      "id": "ber:0.34.7",
+      "version": "0.34.7",
+      "title": "BER Ownership And Bounded Framing",
+      "requires": [
+        "0.34.6"
+      ],
+      "scope_sha256": "6deb624c0d9e465eb4e11ee964b379fdae1c7580f6e725477fef4133a94ebeaf"
+    },
+    {
+      "id": "ber:0.34.8",
+      "version": "0.34.8",
+      "title": "Complete Typed And Schema-Aware BER Decoding",
+      "requires": [
+        "0.34.7"
+      ],
+      "scope_sha256": "5fd2df75a91a290f1643d8edb5e1dd4ad8a9e2b96eb80ca02e551c9b0e2607dc"
+    },
+    {
+      "id": "ber:0.34.9",
+      "version": "0.34.9",
+      "title": "BER Typed Encoding And Streaming Output",
+      "requires": [
+        "0.34.8"
+      ],
+      "scope_sha256": "cfea56307b3fa157fc37262d569a9765b8ecc2b257349349d0da3ea3e91d5df7"
+    },
+    {
+      "id": "ber:0.34.10",
+      "version": "0.34.10",
+      "title": "Complete Standalone BER Public Codec Acceptance",
+      "requires": [
+        "0.34.9"
+      ],
+      "scope_sha256": "42863649389095760f2191e6f09c70a794405eecf5b5a7ce5de271578edd8d38"
+    },
+    {
       "id": "0.34.0",
       "version": "0.35.0",
       "title": "X25519 Field And Ladder",
@@ -17788,6 +17824,7 @@
       "title": "CMS signed and authenticated containers - Authority And Public API Contract",
       "requires": [
         "0.34.6",
+        "0.34.10",
         "0.90.7",
         "0.103.4"
       ],
@@ -17800,7 +17837,7 @@
       "requires": [
         "0.463.0"
       ],
-      "scope_sha256": "3184dfb21d9d15acbf31a21e3d867304b8de712b447e12f01497431f67909ef2"
+      "scope_sha256": "36a41b9cb4e6dd91416adcd6895d93783904fe1104a3a1467c90d08424b3094f"
     },
     {
       "id": "expansion:0.449.2",
@@ -17874,7 +17911,7 @@
       "requires": [
         "0.464.1"
       ],
-      "scope_sha256": "7a0c35a1026ada2ea95fba9e20707453799bf33defc71163a9076312f81dc9ef"
+      "scope_sha256": "9fd7a022fd8e38854eee4c3d41f05bbd90e7f3714b8340e5a3400b5d41673627"
     },
     {
       "id": "expansion:0.450.3",
@@ -19955,5 +19992,5 @@
       "disposition": "Import/merge is the present operation; the family cannot claim bidirectional closure before explicit export acceptance."
     }
   ],
-  "audited_graph_sha256": "72010fa32a2e8d4657f26cb67292710695c65e6e7efc8487a950b892036eebb1"
+  "audited_graph_sha256": "cd2318b3922496c1be63e9012bf47a209759edd895438ec6de3702deb48f64ad"
 }

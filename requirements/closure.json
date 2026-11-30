@@ -2015,6 +2015,50 @@
       "version": "0.34.6"
     },
     {
+      "boundary": {
+        "class": "planned-authority-admission",
+        "rationale": "Standalone BER needs an authenticated X.680/X.690 type and encoding-rule inventory, edition, errata and rights review. DER acceptance alone does not establish BER framing, decoding of alternative forms or streaming writer coverage."
+      },
+      "requirement_ids": [],
+      "scope": "After v0.34.6, establish the standalone zero-external-dependency no_std brynja-encoding-ber leaf and its complete X.690 BER rule inventory; implement bounded definite and indefinite constructed framing without relaxing strict DER.",
+      "source_ids": [],
+      "title": "BER Ownership And Bounded Framing",
+      "version": "0.34.7"
+    },
+    {
+      "boundary": {
+        "class": "planned-authority-admission",
+        "rationale": "Standalone BER needs an authenticated X.680/X.690 type and encoding-rule inventory, edition, errata and rights review. DER acceptance alone does not establish BER framing, decoding of alternative forms or streaming writer coverage."
+      },
+      "requirement_ids": [],
+      "scope": "Decode the full BER value and schema inventory, including noncanonical alternatives, constructed strings and exact received bytes; expose bounded borrowed or caller-workspace values without requiring DER normalization.",
+      "source_ids": [],
+      "title": "Complete Typed And Schema-Aware BER Decoding",
+      "version": "0.34.8"
+    },
+    {
+      "boundary": {
+        "class": "planned-authority-admission",
+        "rationale": "Standalone BER needs an authenticated X.680/X.690 type and encoding-rule inventory, edition, errata and rights review. DER acceptance alone does not establish BER framing, decoding of alternative forms or streaming writer coverage."
+      },
+      "requirement_ids": [],
+      "scope": "Implement paired BER encoding for the entire type/schema inventory in brynja-encoding-ber, including definite and indefinite streaming output, segmented strings and hardened secret-output ownership.",
+      "source_ids": [],
+      "title": "BER Typed Encoding And Streaming Output",
+      "version": "0.34.9"
+    },
+    {
+      "boundary": {
+        "class": "internal-security-design",
+        "rationale": "BER package acceptance verifies the preceding normative BER operations, strict DER isolation, resource limits and secret ownership without adding a transfer syntax or granting CER or CMS approval."
+      },
+      "requirement_ids": [],
+      "scope": "Close full standalone BER encode/decode acceptance after v0.34.9, with independent interoperability, strict DER isolation, package-external no_std consumers and a hardened output profile; CMS later reuses this codec without implying CER support.",
+      "source_ids": [],
+      "title": "Complete Standalone BER Public Codec Acceptance",
+      "version": "0.34.10"
+    },
+    {
       "boundary": null,
       "requirement_ids": [],
       "scope": "Implement X25519 field encoding, canonical decoding policy, clamping, fixed Montgomery ladder, and low-order input handling, with full-width or explicitly reduced-width ladder and exceptional-input proof harnesses introduced beside the implementation.",
@@ -23405,7 +23449,7 @@
         "rationale": "The CMS signed and authenticated containers expansion is planned, not admitted or implemented. Its exact authority, errata, rights, every parameter/operation and dependency must be mapped from docs/ROADMAP_EXPANSION_REGISTER.json into normative requirements before implementation; nearby algorithms or existing protocol authority do not confer coverage."
       },
       "requirement_ids": [],
-      "scope": "Implement bounded BER/CER framing where CMS requires it, reusing DER canonical subobjects and preserving exact authenticated encodings in `brynja-cms` with usable no_std public APIs, checked caller-workspace bounds and mandatory secret-owned cleanup from first implementation.",
+      "scope": "Implement bounded BER/CER framing where CMS requires it, reusing DER canonical subobjects and preserving exact authenticated encodings in `brynja-cms` with usable no_std public APIs, checked caller-workspace bounds and mandatory secret-owned cleanup from first implementation. Use the accepted v0.34.10 brynja-encoding-ber leaf for BER; enforce CMS-specific CER and strict DER subobject rules separately.",
       "source_ids": [],
       "title": "CMS signed and authenticated containers - Bounded BER/CER framing where CMS requires it, reusing DER canonical subobjects and preserving exact authenticated encodings",
       "version": "0.463.1"
@@ -23493,7 +23537,7 @@
         "rationale": "The CMS encrypted recipients expansion is planned, not admitted or implemented. Its exact authority, errata, rights, every parameter/operation and dependency must be mapped from docs/ROADMAP_EXPANSION_REGISTER.json into normative requirements before implementation; nearby algorithms or existing protocol authority do not confer coverage."
       },
       "requirement_ids": [],
-      "scope": "Implement streaming BER input/output under explicit total/depth/work limits and authenticated release boundaries in `brynja-cms` with usable no_std public APIs, checked caller-workspace bounds and mandatory secret-owned cleanup from first implementation.",
+      "scope": "Implement streaming BER input/output under explicit total/depth/work limits and authenticated release boundaries in `brynja-cms` with usable no_std public APIs, checked caller-workspace bounds and mandatory secret-owned cleanup from first implementation. Consume the v0.34.10 brynja-encoding-ber streaming API; CMS retains responsibility for recipient and authenticated-release policy.",
       "source_ids": [],
       "title": "CMS encrypted recipients - Streaming BER input/output under explicit total/depth/work limits and authenticated release boundaries",
       "version": "0.464.2"

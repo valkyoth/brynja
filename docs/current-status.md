@@ -135,7 +135,9 @@ candidate admission flags.
 The [public-operation roadmap audit](ROADMAP_API_COMPLETENESS_AUDIT.md) adds
 explicit DER, format, key-role and prerequisite closure without changing any
 current implementation claim. Standalone DER encode/decode completion is
-planned for v0.34.6. The former standalone hash and legacy plans are now
+planned for v0.34.6. A separate general-purpose BER codec is planned for
+v0.34.7–v0.34.10, before CMS integration; DER decoding stays strict.
+The former standalone hash and legacy plans are now
 consolidated into the pre-1.0 roadmap, with final release gates through v0.495.0.
 The [reusable cryptography additions](CRYPTO_REUSE_PLAN.md) cover standalone
 Brynja APIs, hardware/SIMD and error-preserving usability, not work in `eth`.

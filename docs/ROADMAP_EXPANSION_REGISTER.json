@@ -5585,6 +5585,7 @@
       "tests": "independent CMS fixtures, constructed lengths, duplicate signed attributes, signature wrapping, detached-content substitution and no trust from embedded certificates",
       "requires": [
         "0.34.6",
+        "0.34.10",
         "0.90.7",
         "0.103.4"
       ],
@@ -5601,7 +5602,7 @@
           "version": "0.463.1",
           "title": "CMS signed and authenticated containers - Bounded BER/CER framing where CMS requires it, reusing DER canonical subobjects and preserving exact authenticated encodings",
           "stage": "implementation",
-          "scope_sha256": "3184dfb21d9d15acbf31a21e3d867304b8de712b447e12f01497431f67909ef2"
+          "scope_sha256": "36a41b9cb4e6dd91416adcd6895d93783904fe1104a3a1467c90d08424b3094f"
         },
         {
           "version": "0.463.2",
@@ -5669,7 +5670,7 @@
           "version": "0.464.2",
           "title": "CMS encrypted recipients - Streaming BER input/output under explicit total/depth/work limits and authenticated release boundaries",
           "stage": "implementation",
-          "scope_sha256": "7a0c35a1026ada2ea95fba9e20707453799bf33defc71163a9076312f81dc9ef"
+          "scope_sha256": "9fd7a022fd8e38854eee4c3d41f05bbd90e7f3714b8340e5a3400b5d41673627"
         },
         {
           "version": "0.464.3",

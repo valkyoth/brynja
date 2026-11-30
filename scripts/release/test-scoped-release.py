@@ -201,11 +201,31 @@ class ScopedRelease(unittest.TestCase):
         with self.assertRaises(ValueError):
             scoped.enabled('garbage')
 
+    def test_field_gate_requires_the_proof_source_check_without_launching_kani(self):
+        gate = scoped.ROOT / 'scripts/cryptography/check-prime-field.py'
+        with patch.object(subprocess, 'run') as run:
+            runpy.run_path(str(gate), run_name='__main__')
+            calls = [entry for entry in run.call_args_list if Path(entry.args[0][1]).name == 'prime_field_proofs.py']
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(calls[0].args[0][2:], [])
+            self.assertIs(calls[0].kwargs['check'], True)
+        def reject_source(command, **_kwargs):
+            if Path(command[1]).name == 'prime_field_proofs.py':
+                raise subprocess.CalledProcessError(1, command)
+        with patch.object(subprocess, 'run', side_effect=reject_source), self.assertRaises(subprocess.CalledProcessError):
+            runpy.run_path(str(gate), run_name='__main__')
+
     def test_fixed_limb_internal_milestone_is_scoped_and_does_not_publish(self):
         plan = scoped.load('0.33.0')
         commands = {check['id']: check['command'] for check in plan['checks']}
         self.assertEqual(len(commands), 50)
         self.assertEqual(commands['prime-field-foundation'], ['python3', 'scripts/cryptography/check-prime-field.py'])
+        self.assertIn('crypto-lint', plan['ci_checks'])
+        lint = commands['crypto-lint']
+        packages = [name for flag, name in zip(lint, lint[1:]) if flag == '-p']
+        for name in ('brynja-math-prime-field', 'brynja-math-fixed'):
+            self.assertIn(name, packages)
+        self.assertIn('brynja-math-fixed/secret-exponent', lint[lint.index('--features') + 1].split(','))
         self.assertEqual(commands['fixed-limb-foundation'], ['python3', 'scripts/cryptography/check-fixed-limb.py'])
         self.assertEqual(commands['rfc8439-packaged-chain'], ['python3', 'scripts/cryptography/check-rfc8439-consumer.py'])
         self.assertEqual(commands['poly1305-native-record'],
@@ -235,7 +255,7 @@ class ScopedRelease(unittest.TestCase):
              'brynja-legacy-hkdf', '--no-default-features', '--features', 'brynja-crypto/chacha20poly1305-x86,brynja-crypto/chacha20poly1305-neon,brynja-mac-poly1305/poly1305-rvv,brynja-crypto/hazmat-chacha20,brynja-crypto/gmac-execution,brynja-crypto/aes-gcm-execution,brynja-crypto/hazmat-aes-block,brynja-crypto/external-key-provider,brynja-crypto/ghash-runtime-execution'])
         lint = commands['crypto-lint']
         self.assertIn('brynja-cipher-chacha', lint)
-        self.assertEqual(lint[lint.index('--features') + 1], commands['crypto-tests'][-1]
+        self.assertEqual(lint[lint.index('--features') + 1], 'brynja-math-fixed/secret-exponent,' + commands['crypto-tests'][-1]
                          + ',brynja-cipher-chacha/chacha20-sse2,brynja-cipher-chacha/chacha20-neon')
         self.assertEqual(commands['aes-provider-api'],
                          ['python3', 'scripts/aes/check-aes-provider-api.py', '1.100.0'])

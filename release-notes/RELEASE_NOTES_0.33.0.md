@@ -40,6 +40,16 @@ All four passed with `cargo kani -p brynja-math-prime-field` (Kani 0.68.0, CBMC 
 unwind bound 34). These are functional properties of Rust source, not
 proofs of emitted-code timing, erasure or cryptographic protocol security.
 
+The routine field gate now compares the two crates' manifests, source trees
+and any package-root build scripts to the [reviewed source digest](../assurance/prime-field/kani-source.sha256).
+This detects stale source evidence; it is not another solver run or a signed
+build attestation. If it differs, run
+`python3 scripts/cryptography/prime_field_proofs.py --replay` with Kani
+installed. The command prints the replacement digest only after an actual
+successful run with all four named harnesses and unchanged source inputs.
+Review the source and tool configuration before updating the digest.
+Routine CI does not need Kani installed.
+
 ### Packaged consumer
 
 The [external consumer](../assurance/prime-field/consumer/src/lib.rs)

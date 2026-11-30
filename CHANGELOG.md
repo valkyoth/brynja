@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.32.0 fixed-limb integer foundation (in development)
+## 0.32.1 fixed-limb multiplication and Montgomery arithmetic (in development)
+
+- Add exact double-width products and Montgomery arithmetic for public operands to the unpublished leaf. [Contracts and verification](release-notes/RELEASE_NOTES_0.32.1.md).
+
+## 0.32.0 fixed-limb integer foundation (internally tagged)
 
 - Add an unpublished portable leaf for fixed-width unsigned arithmetic.
   It adds no RSA operation or façade feature. [Scope and tests](release-notes/RELEASE_NOTES_0.32.0.md).

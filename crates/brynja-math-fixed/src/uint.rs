@@ -1,6 +1,9 @@
 use crate::WidthError;
 use brynja_core::{Choice, ConstantTimeEq, clear_owned_region, compiler_barrier};
 
+pub(crate) mod montgomery;
+mod product;
+
 /// Little-endian base-2^32 limbs, each stored as four bytes so the entire
 /// owned region can be cleared through a safe, contiguous byte borrow.
 /// Only concrete width aliases are exported. No Copy, Clone or formatting.

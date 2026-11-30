@@ -4,7 +4,12 @@ For package availability, see the [official crate directory](../README.md#worksp
 The evidence below describes specific builds and milestones; publishing their
 crates at the v0.30.6 checkpoint did not expand any verification claim.
 
-## Fixed-limb integers (v0.32.0, in development)
+## Fixed-limb multiplication and reduction (v0.32.1, in development)
+
+The [arithmetic record](../release-notes/RELEASE_NOTES_0.32.1.md) separates
+production-width differential checks from the limb and final-subtraction proofs.
+
+## Fixed-limb integers (v0.32.0, internally tagged)
 
 The [full-width tests and limb proof](../release-notes/RELEASE_NOTES_0.32.0.md)
 cover fixed-width arithmetic, not RSA or target-specific timing.

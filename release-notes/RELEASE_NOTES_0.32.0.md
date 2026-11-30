@@ -1,4 +1,4 @@
-# v0.32.0 — Fixed-limb integer foundation (in development)
+# v0.32.0 — Fixed-limb integer foundation (internally tagged)
 
 The unpublished [brynja-math-fixed](../crates/brynja-math-fixed/README.md)
 leaf provides 2048-, 3072- and 4096-bit unsigned integers. It has no heap,

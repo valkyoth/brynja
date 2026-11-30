@@ -45,6 +45,8 @@ def validate(record, source, release):
     carry_forward = {
         '0.31.3': 'c689dd0beb6347fcde2eef3ef9542e8b95fe8b3efe7894b519ff59c280392a69',
         '0.32.0': '278ab70c85387edc5c384d45761fc048cedae0c99b6b912c80e1ebcd56f9c6ec',
+        # Only the facade version changed in Cargo.lock; no covered source changed.
+        '0.32.1': '7b255622f086cd6651e84dfa249d89e95039f355e0b5c7edeaef25f0ecd45b20',
     }
     if release in carry_forward and source == carry_forward[release]:
         source = 'b23c9a46c3dfcdf8dee521f58fccd57a07539d1e5c868b1c2ed8d67fe15dc355'

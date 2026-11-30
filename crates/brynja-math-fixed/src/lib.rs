@@ -7,6 +7,14 @@
 mod uint;
 
 pub use brynja_core::{Choice, ConstantTimeEq};
+pub use uint::montgomery::MontgomeryError;
+
+/// Montgomery context with a 2048-bit storage capacity.
+pub type Montgomery2048 = uint::montgomery::Montgomery<64>;
+/// Montgomery context with a 3072-bit storage capacity.
+pub type Montgomery3072 = uint::montgomery::Montgomery<96>;
+/// Montgomery context with a 4096-bit storage capacity.
+pub type Montgomery4096 = uint::montgomery::Montgomery<128>;
 
 /// Arithmetic capacities admitted for a *public* modulus size. Selecting
 /// storage does not validate an RSA key, scheme or cryptographic strength.

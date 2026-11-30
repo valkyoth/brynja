@@ -7655,7 +7655,7 @@ Exit criteria:
 
 ### v0.32.0 - Fixed-Limb Integer Foundation
 
-Status: in progress
+Status: released
 
 Plan scope: Implement fixed-limb unsigned representation, canonical conversion, comparison, addition, subtraction, shifts, carry, borrow, normalization, and RSA-size policies without attacker-selected allocation, schedule, or limb count; introduce full-width or limb-generic harnesses and a directly testable internal arithmetic API.
 
@@ -7694,7 +7694,7 @@ Exit criteria:
 
 ### v0.32.1 - Fixed-Limb Multiplication And Montgomery Arithmetic
 
-Status: planned
+Status: in progress
 
 Plan scope: Complete fixed-schedule multiplication, squaring, Montgomery conversion, multiplication, reduction, and modulus validation over the reviewed limb owner with production-width vectors, carry and reduction proofs, aliasing rules, and no variable-time secret normalization.
 

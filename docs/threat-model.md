@@ -10,6 +10,11 @@ owner does not erase exported bytes, earlier moves, registers or spills.
 The return-by-value importer is for public data. Use in-place import to
 avoid requesting another whole-value return, not as a private-key guarantee.
 
+Montgomery operands and modulus are public. Admission may disclose whether
+an operand is in range. An integer carries no modulus or representation tag:
+the caller must keep ordinary and Montgomery values and distinct moduli
+separate. An odd modulus is not evidence of RSA key validity.
+
 For ChaCha20-Poly1305 the sender assumes an application-reserved range that
 does not overlap any use of the same key, including after restart. Reusing
 a nonce repeats both the payload stream and the one-time authentication key.

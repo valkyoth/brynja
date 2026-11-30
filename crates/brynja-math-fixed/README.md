@@ -31,7 +31,8 @@
 | Capability | Implemented | Independently verified |
 | --- | --- | --- |
 | Fixed-width big-endian import/export, masked assignment and swap, comparison, wrapping add/subtract and logical shifts | ✅ Implemented | ❌ Not independently verified |
-| RSA key validation, multiplication or modular operations | ❌ Not implemented here | ❌ No |
+| Double-width multiplication and squaring; public-modulus Montgomery conversion, multiplication and reduction | ✅ Implemented | ❌ Not independently verified |
+| Modular exponentiation and RSA key validation or operations | ❌ Not implemented here | ❌ No |
 
 The three concrete widths (2048, 3072 and 4096 bits) are arithmetic storage
 capacities, not an RSA key acceptance policy. Inputs must occupy exactly the
@@ -45,6 +46,15 @@ qualified private-key API. `conditional_assign` and `conditional_swap`
 consume an opaque comparison or arithmetic decision without exposing it.
 Owned limb storage is cleared on drop; caller buffers, registers, moves,
 compiler spills and abnormal termination are outside that guarantee.
+
+For example, `Montgomery2048::new(modulus)` accepts odd public moduli greater
+than one, not just full-length or prime values. For ordinary residues below
+that modulus, encode both with the same context, multiply, then decode.
+Values are not tagged with their domain or modulus: do not mix contexts.
+`reduce_wide(low, high, out)` requires `high < modulus` and computes
+Montgomery reduction, **not** an ordinary remainder. A rejected operand
+leaves the destination unchanged. Outputs require distinct mutable borrows;
+inputs may be shared, including for a square. These APIs are for public data.
 
 ```sh
 cargo test --locked -p brynja-math-fixed

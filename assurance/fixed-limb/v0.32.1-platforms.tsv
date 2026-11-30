@@ -1,0 +1,11 @@
+target	execution	rust	passed	executable_sha256
+x86_64-unknown-linux-gnu	native	1.90.0	3	4345051340f30a04629815ee4b9ef3bbcaac678ff76b2b83ab3399ee4e359093
+x86_64-unknown-linux-gnu	native	1.100.0	3	9abae8c1997ae8dd98d3d98aff424ec9f245180f963950181d769eefb93618ba
+aarch64-apple-darwin	native	1.90.0	3	c1903455f262d8d9aaab3324834911aa79f864ec0fce723ea8b3140b269b2b36
+aarch64-apple-darwin	native	1.100.0	3	16d245e5507fc1e0f2301d709276e6c726d6163d23033c68623304334baa1d64
+aarch64-unknown-linux-musl	native	1.90.0	3	a43bf49d2755d6744058c241ab744974b80ca32492737cd95c27f5512cd3d125
+aarch64-unknown-linux-musl	native	1.100.0	3	9ff98df1d35921a7c3c27ad09cabe6efb3f4e95a2afd26e279c68c9d7f23c7c0
+riscv64gc-unknown-linux-gnu	native	1.90.0	3	ccb26a18577ab4b7f348e56764110f40d472f0a82e3d412cd2ed6ceabb8d380d
+riscv64gc-unknown-linux-gnu	native	1.100.0	3	e629b877e2722cff9d4a30745d124398821b09c6349bfb0f690dec6cf671f37c
+x86_64-pc-windows-msvc	windows-kvm	1.90.0	3	1c2d7ed13d59693a5a8c88e383955a55c94c250e2fed14568a6c2e0d61ec8bd8
+x86_64-pc-windows-msvc	windows-kvm	1.100.0	3	2a86ed3bd3be1a2e1d105ea1c071acfe330aed0c77e5be2416550d23c658174d

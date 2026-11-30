@@ -39,8 +39,21 @@ words. An exploratory version with unrestricted low words was stopped after
 more than three minutes of solver time; it is not counted as a pass. None
 of these is a proof of the complete production-width reduction loop.
 
-The three Montgomery width tests also passed under QEMU on Linux ARM64
-(musl) and RV64 (GNU) with both Rust endpoints. Apple Silicon and Windows
-x64 MSVC test targets were compile-checked at both endpoints, not executed.
-Native platform evidence for v0.32.0 does not cover the new code. The
-remaining native runs and release review are not claimed here.
+## Native execution
+
+The [native result table](../assurance/fixed-limb/v0.32.1-platforms.tsv)
+records the release-profile `--test montgomery` executable for each target
+on Rust 1.90.0 and 1.100.0. Every executable passed all three width tests
+(2048, 3072, 4096 bits). All builds used a Git archive of `Cargo.toml`,
+`Cargo.lock`, `rust-toolchain.toml` and `crates/` from source commit
+`260b5670b4576bfd0377e1df391454cdf0cdc7ba`, built locked and offline.
+
+Linux x86-64 and macOS ARM64 (27.2.1) built and ran locally on each host.
+The Linux ARM64 (musl), Linux RV64 (GNU), and Windows x64 MSVC tests were
+cross-built on Linux and executed on their respective operating systems.
+Windows 11 build 26300.9974 ran as a KVM guest using the host x86 CPU, not
+on bare metal. Executable SHA-256 was checked before and after each run;
+transferred binaries also matched their originating build. The earlier
+Linux ARM64 and RV64 QEMU-user checks are separate, not additional native
+results. These are functional tests of the new arithmetic, not timing
+measurements, RSA qualification, or release approval.

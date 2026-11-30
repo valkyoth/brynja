@@ -23,3 +23,9 @@ riscv64gc-unknown-linux-gnu	native	1.90.0	scalar	2	9fd6a3af579a9735900bf4b636568
 riscv64gc-unknown-linux-gnu	native	1.100.1	unit	1	dcb3596e8153dabcb8fa7df346b69c174df411007d6b216a7ee5a2c3fb023c6d
 riscv64gc-unknown-linux-gnu	native	1.100.1	field	6	c096fcebcaebc433a46a79792abcabae720be7e49ac7d020cc397a5e48566eb2
 riscv64gc-unknown-linux-gnu	native	1.100.1	scalar	2	27e4de50e004882d38112a0bb2af71e882833108ac538e37855c43da2caef1cc
+x86_64-pc-windows-msvc	windows-kvm	1.90.0	unit	1	7c36839f8bf6af0b1b9aa24dc1a831f899310df17bce45f42e9d668e7a152f01
+x86_64-pc-windows-msvc	windows-kvm	1.90.0	field	6	8338eb0f4cce518adba9f77f2676cfa41cf8f9bf7a5711ed6bfa9268df644e86
+x86_64-pc-windows-msvc	windows-kvm	1.90.0	scalar	2	719aa378e6d9ecef14975a5a50f76e574da911c33f6466f6ebdb4143a0a18195
+x86_64-pc-windows-msvc	windows-kvm	1.100.1	unit	1	d3962588d45601ce3761c6e089de9c21ed1c7cedf1f78dd8b672cc939c89ac67
+x86_64-pc-windows-msvc	windows-kvm	1.100.1	field	6	58c489935e35d9668266b7f005b750885f97cfc463af79eb000409cbecadd7a0
+x86_64-pc-windows-msvc	windows-kvm	1.100.1	scalar	2	f8eb5697fcc0be11a5cf2e77f7c7b439c288e5318649b7836cafe4838f06109a

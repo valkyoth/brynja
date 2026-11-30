@@ -14,9 +14,10 @@ and nonsquares. These are functional tests, not proofs of inversion or square
 roots, or a timing qualification.
 
 The public subgroup scalar has a separate modulus. Its 512-bit reduction
-is compared with Python integer remainder for 44 inputs. Targeted Kani runs
-verified exact 32-byte import and the single-bit recurrence; these are not
-a solver proof of the complete reduction loop.
+is compared with Python integer remainder for 44 inputs. The final six-harness
+Kani replay verified exact 32-byte scalar import and the single-bit recurrence
+alongside the four field foundation properties. The [recorded source digest](../assurance/prime-field/kani-source.sha256)
+binds this replay; it is not a solver proof of the complete reduction loop.
 
 Batch inversion is checked against 28 nonzero Python inverse encodings in a
 single call. Separate tests check all-or-nothing rejection, workspace length

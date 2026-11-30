@@ -23,9 +23,12 @@ The separate `Scalar25519` type represents public residues modulo the
 Its 32-byte importer rejects L and above; its 64-byte reducer accepts every input.
 The 44 Python integer fixtures exercise multiples of L and their neighbors,
 the high half of the input, dense inputs and the largest 512-bit integer.
-Two targeted Kani runs verified exact import and one reduction step from any
-canonical accumulator. They do not prove the entire 512-bit traversal or
-qualify machine-code timing.
+The complete Kani replay passed all six harnesses on the field sources at
+`6d23c099` (Kani 0.68.0, CBMC 6.11.0). Alongside the four field foundation
+properties, it verified exact scalar import and one reduction step from any
+canonical accumulator. The [source digest](../assurance/prime-field/kani-source.sha256)
+matches the release candidate. These proofs do not cover the entire 512-bit
+traversal, inversion, batch inversion, square roots or machine-code timing.
 
 The full-check compiler advances to Rust 1.100.1; the MSRV remains 1.90.0.
 Historical platform observations retain their original compilers.
@@ -64,5 +67,5 @@ architecture. The Linux ARM64 rows use the musl target and RV64 the GNU
 target. A cross-build alone is not a platform pass.
 
 The five hosted targets passed at both compiler endpoints (90 test results
-across 30 executables). Still open: final-source proof replay and the release gate.
+across 30 executables). Pentest and the review-dependent release gate remain open.
 There is no curve API or registry publication.

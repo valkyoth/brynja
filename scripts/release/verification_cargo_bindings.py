@@ -30,7 +30,7 @@ FIXTURES = {
     'kmac-conformance-rejected': (BASE | {CPU, SHA3, 'brynja-mac-kmac'}, []),
     'hosted-cpu-execution': (BASE | {CPU, HOST, SHA2}, []),
     'legacy-hash-public-api/current': (LEGACY, []),
-    'legacy-hash-final': (LEGACY | {'brynja-legacy-md5-std', 'brynja-legacy-sha1-std'}, ['legacy-hash-public-api']),
+    'legacy-hash-final': (LEGACY | {'brynja-legacy-md5-std', 'brynja-legacy-sha1-std'}, ['legacy-hash-public-api/current']),
     'md5-public-api': (BASE | {'brynja-legacy-md5'}, []),
     'sha1-public-api': (BASE | {'brynja-legacy-sha1'}, []),
     'acceleration-contract': (set(), []),

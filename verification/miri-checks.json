@@ -921,7 +921,7 @@
       ],
       "optional_paths": [
         "assurance/legacy-hash-final/build.rs",
-        "assurance/legacy-hash-public-api/build.rs"
+        "assurance/legacy-hash-public-api/current/build.rs"
       ],
       "toml": {
         "assurance/legacy-hash-final/Cargo.toml": [
@@ -948,7 +948,7 @@
           "workspace.package.rust-version",
           "workspace.lints"
         ],
-        "assurance/legacy-hash-public-api/Cargo.toml": [
+        "assurance/legacy-hash-public-api/current/Cargo.toml": [
           "package.name",
           "package.edition",
           "package.rust-version",

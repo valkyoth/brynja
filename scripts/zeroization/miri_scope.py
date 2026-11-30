@@ -301,8 +301,8 @@ def select_repository(
                     consumer = None
                     if path == 'assurance/legacy-hash-final/Cargo.lock':
                         consumer = tuple(scope_inputs.snapshot(root, base, p)[index] for p in (
-                            'assurance/legacy-hash-public-api/Cargo.lock',
-                            'assurance/legacy-hash-public-api/Cargo.toml'))
+                            'assurance/legacy-hash-public-api/current/Cargo.lock',
+                            'assurance/legacy-hash-public-api/current/Cargo.toml'))
                     elif path in {'assurance/sha2-execution/Cargo.lock', 'assurance/sha2-hardened-execution/Cargo.lock'}:
                         consumer = tuple(scope_inputs.snapshot(root, base, p)[index] for p in (
                             'assurance/general-sha512-t/Cargo.lock',

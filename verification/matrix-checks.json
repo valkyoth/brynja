@@ -7675,20 +7675,20 @@
         }
       ]
     },
-    "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api": {
+    "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api-current": {
       "normalize_local_versions": true,
       "paths": [
         "assurance/legacy-hash-public-api/src"
       ],
       "optional_paths": [
-        "assurance/legacy-hash-public-api/build.rs",
+        "assurance/legacy-hash-public-api/current/build.rs",
         "assurance/legacy-hash-public-api/fixtures",
         "assurance/legacy-hash-public-api/tests",
         "assurance/legacy-hash-public-api/README.md",
         "assurance/legacy-hash-public-api/fixtures"
       ],
       "toml": {
-        "assurance/legacy-hash-public-api/Cargo.toml": [
+        "assurance/legacy-hash-public-api/current/Cargo.toml": [
           "package.name",
           "package.edition",
           "package.rust-version",
@@ -10826,7 +10826,7 @@
         "matrix-source-95e051f3adcd4bea-legacy-sha1",
         "matrix-source-95e051f3adcd4bea-legacy-sha1-std",
         "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-final",
-        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api"
+        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api-current"
       ],
       "platform": "linux-x86_64",
       "environment": {
@@ -11167,7 +11167,7 @@
         "matrix-source-95e051f3adcd4bea-legacy-sha1",
         "matrix-source-95e051f3adcd4bea-legacy-sha1-std",
         "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-final",
-        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api"
+        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api-current"
       ],
       "platform": "linux-x86_64",
       "environment": {
@@ -11398,7 +11398,7 @@
         "matrix-source-95e051f3adcd4bea-legacy-sha1",
         "matrix-source-95e051f3adcd4bea-legacy-sha1-std",
         "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-final",
-        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api"
+        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api-current"
       ],
       "platform": "linux-x86_64",
       "environment": {
@@ -11765,7 +11765,7 @@
         "matrix-source-95e051f3adcd4bea-legacy-sha1",
         "matrix-source-95e051f3adcd4bea-legacy-sha1-std",
         "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-final",
-        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api"
+        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api-current"
       ],
       "platform": "linux-x86_64",
       "environment": {
@@ -12661,7 +12661,7 @@
         "matrix-source-95e051f3adcd4bea-legacy-sha1",
         "matrix-source-95e051f3adcd4bea-legacy-sha1-std",
         "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-final",
-        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api"
+        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api-current"
       ],
       "platform": "linux-x86_64",
       "environment": {
@@ -13267,7 +13267,7 @@
         "matrix-source-95e051f3adcd4bea-legacy-sha1",
         "matrix-source-95e051f3adcd4bea-legacy-sha1-std",
         "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-final",
-        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api"
+        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api-current"
       ],
       "platform": "linux-x86_64",
       "environment": {
@@ -13725,7 +13725,7 @@
         "matrix-source-95e051f3adcd4bea-legacy-sha1",
         "matrix-source-95e051f3adcd4bea-legacy-sha1-std",
         "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-final",
-        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api"
+        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api-current"
       ],
       "platform": "linux-x86_64",
       "environment": {
@@ -19783,7 +19783,7 @@
         "matrix-source-95e051f3adcd4bea-legacy-sha1",
         "matrix-source-95e051f3adcd4bea-legacy-sha1-std",
         "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-final",
-        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api"
+        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api-current"
       ],
       "platform": "linux-x86_64",
       "environment": {
@@ -19968,7 +19968,7 @@
         "matrix-source-95e051f3adcd4bea-legacy-sha1",
         "matrix-source-95e051f3adcd4bea-legacy-sha1-std",
         "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-final",
-        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api"
+        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api-current"
       ],
       "platform": "linux-x86_64",
       "environment": {
@@ -20222,7 +20222,7 @@
         "matrix-source-95e051f3adcd4bea-legacy-sha1",
         "matrix-source-95e051f3adcd4bea-legacy-sha1-std",
         "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-final",
-        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api"
+        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api-current"
       ],
       "platform": "linux-x86_64",
       "environment": {
@@ -22362,7 +22362,7 @@
         "matrix-source-95e051f3adcd4bea-legacy-sha1",
         "matrix-source-95e051f3adcd4bea-legacy-sha1-std",
         "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-final",
-        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api"
+        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api-current"
       ],
       "platform": "linux-x86_64",
       "environment": {
@@ -23170,7 +23170,7 @@
         "matrix-source-95e051f3adcd4bea-legacy-sha1",
         "matrix-source-95e051f3adcd4bea-legacy-sha1-std",
         "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-final",
-        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api"
+        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api-current"
       ],
       "platform": "linux-x86_64",
       "environment": {
@@ -23535,7 +23535,7 @@
         "matrix-source-95e051f3adcd4bea-legacy-sha1",
         "matrix-source-95e051f3adcd4bea-legacy-sha1-std",
         "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-final",
-        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api"
+        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api-current"
       ],
       "platform": "linux-x86_64",
       "environment": {
@@ -27419,7 +27419,7 @@
         "matrix-source-95e051f3adcd4bea-legacy-sha1",
         "matrix-source-95e051f3adcd4bea-legacy-sha1-std",
         "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-final",
-        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api"
+        "matrix-source-95e051f3adcd4bea-fixture-legacy-hash-public-api-current"
       ],
       "platform": "linux-x86_64",
       "environment": {

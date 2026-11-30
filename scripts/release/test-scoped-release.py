@@ -2,6 +2,7 @@
 """Release redesign regressions: fake commands and records, no crypto campaigns."""
 import copy
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -22,6 +23,37 @@ from registry_publisher_tests import RegistryPublisher
 from sbom_reproducibility_tests import ReproducibleSbom
 from rfc8439_windows_tests import WindowsRfc8439
 import scoped_release as scoped
+
+
+class LegacyFixtureRouting(unittest.TestCase):
+    def test_version_bumps_leave_frozen_inputs_and_use_current_manifest(self):
+        root = scoped.ROOT
+        frozen = tomllib.loads((root / 'scripts/legacy-hash/frozen-v02420.toml').read_text())
+        self.assertEqual(frozen['baseline'], 'v0.24.20')
+        for path, digest in frozen['files'].items():
+            with self.subTest(path=path):
+                self.assertEqual(hashlib.sha256((root / path).read_bytes()).hexdigest(), digest)
+        base = root / 'assurance/legacy-hash-final'
+        final = tomllib.loads((base / 'Cargo.toml').read_text())
+        edge = final['dependencies']['brynja-legacy-hash-public-api-fixture']
+        self.assertEqual((base / edge['path']).resolve(), root / 'assurance/legacy-hash-public-api/current')
+
+    def test_current_consumer_tracks_leaf_pins_but_not_new_features_or_sources(self):
+        root = scoped.ROOT
+        validator = runpy.run_path(str(root / 'scripts/legacy-hash/legacy_acceptance.py'))
+        base = root / validator['FIXTURE']
+        frozen = tomllib.loads((base / 'Cargo.toml').read_text())
+        current = tomllib.loads((base / 'current/Cargo.toml').read_text())
+        leaves = {f'crates/{name}/Cargo.toml' for name in frozen['dependencies']}
+        loaded = {path: (root / path).read_bytes() for path in leaves}
+        check = validator['validate_current_manifest']
+        check(loaded, frozen, current)
+        name = 'brynja-legacy-md5'
+        for key, value in [('version', '=99.0.0'), ('default-features', True), ('path', '/other')]:
+            altered = copy.deepcopy(current)
+            altered['dependencies'][name][key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                check(loaded, frozen, altered)
 
 
 class RegistryOwnership(unittest.TestCase):

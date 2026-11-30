@@ -32,25 +32,30 @@ def read(root, path):
     return file.read_bytes()
 
 
-def validate(root=ROOT, hashes=True):
-    loaded = {path: read(root, path) for path in FILES}
-    manifest = tomllib.loads(loaded[f'{FIXTURE}/Cargo.toml'].decode())
-    current = tomllib.loads(loaded[f'{CURRENT}/Cargo.toml'].decode())
+def validate_current_manifest(loaded, manifest, current):
+    if set(manifest['dependencies']) != {'brynja-legacy-sha1', 'brynja-legacy-md5'}:
+        raise ValueError('legacy fixture acquired a non-legacy dependency')
     expected = dict(manifest)
     expected['dependencies'] = {
-        name: {**dep, 'path': '../' + dep['path']}
+        name: {**dep, 'path': '../' + dep['path'],
+               'version': '=' + tomllib.loads(loaded[f'crates/{name}/Cargo.toml'].decode())['package']['version']}
         for name, dep in manifest['dependencies'].items()
     }
     expected['lib'] = {'path': '../src/lib.rs'}
     expected['bin'] = [{'name': manifest['package']['name'], 'path': '../src/main.rs'}]
     if current != expected:
         raise ValueError('current harness must execute the exact frozen portable sources')
+
+
+def validate(root=ROOT, hashes=True):
+    loaded = {path: read(root, path) for path in FILES}
+    manifest = tomllib.loads(loaded[f'{FIXTURE}/Cargo.toml'].decode())
+    current = tomllib.loads(loaded[f'{CURRENT}/Cargo.toml'].decode())
+    validate_current_manifest(loaded, manifest, current)
     if b'source =' in loaded[f'{CURRENT}/Cargo.lock']:
         raise ValueError('external current fixture dependency')
     if manifest['package']['publish'] is not False or 'workspace' not in manifest:
         raise ValueError('fixture is not package-external and unpublished')
-    if set(manifest['dependencies']) != {'brynja-legacy-sha1', 'brynja-legacy-md5'}:
-        raise ValueError('legacy fixture acquired a non-legacy dependency')
     for dep in manifest['dependencies'].values():
         if dep.get('version') != '=0.1.0' or dep.get('default-features') is not False:
             raise ValueError('fixture pin or default-feature boundary')

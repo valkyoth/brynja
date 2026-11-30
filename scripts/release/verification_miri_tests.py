@@ -91,6 +91,8 @@ class MiriBindingTests(unittest.TestCase):
                         if not value.get('optional', False):
                             self.assertIn(name, packages)
             if 'legacy-hash' in manifest:
+                self.assertIn('assurance/legacy-hash-public-api/current/Cargo.toml', manifests)
+                self.assertNotIn('assurance/legacy-hash-public-api/Cargo.toml', manifests)
                 self.assertIn('assurance/legacy-hash-public-api/src', paths)
                 self.assertIn('assurance/legacy-hash-public-api/fixtures', paths)
                 self.assertNotIn('brynja-legacy-md5-std', packages)

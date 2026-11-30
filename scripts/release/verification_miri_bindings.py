@@ -125,8 +125,8 @@ def fixture_inputs(argv, groups):
         if name.endswith('/current'):
             group['paths'].remove(base + '/src')
         else:
-            group['toml'][shared + '/Cargo.toml'] = MANIFEST_FIELDS
-            group['optional_paths'].append(shared + '/build.rs')
+            group['toml'][shared + '/current/Cargo.toml'] = MANIFEST_FIELDS
+            group['optional_paths'].append(shared + '/current/build.rs')
             group['locks'][0]['packages'].append('brynja-legacy-hash-public-api-fixture')
     groups[key] = group
     inputs = ['miri-tools', key]

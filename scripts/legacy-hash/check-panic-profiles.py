@@ -39,7 +39,9 @@ def main():
         # lock is historical evidence, not the lock for current leaf versions.
         shutil.copyfile(policy.ROOT / policy.CURRENT / 'Cargo.lock', consumer / 'Cargo.lock')
         manifest = consumer / 'Cargo.toml'
-        manifest.write_text(manifest.read_text().replace('../../crates', (policy.ROOT / 'crates').as_posix())
+        current = (policy.ROOT / policy.CURRENT / 'Cargo.toml').read_text()
+        manifest.write_text(current.replace('../../../crates/', (policy.ROOT / 'crates').as_posix() + '/')
+                            .replace('"../src/', '"src/')
                             + '\n[[bin]]\nname="panic-profile"\npath="src/panic_profile.rs"\n')
         (consumer / 'src/panic_profile.rs').write_text(SOURCE)
         for selected in ('default', 'unwind', 'abort'):

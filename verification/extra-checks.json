@@ -754,20 +754,20 @@
         }
       ]
     },
-    "extra-asan-4f41d74e4de4c59a-fixture-legacy-hash-public-api": {
+    "extra-asan-4f41d74e4de4c59a-fixture-legacy-hash-public-api-current": {
       "normalize_local_versions": true,
       "paths": [
         "assurance/legacy-hash-public-api/src"
       ],
       "optional_paths": [
-        "assurance/legacy-hash-public-api/build.rs",
+        "assurance/legacy-hash-public-api/current/build.rs",
         "assurance/legacy-hash-public-api/fixtures",
         "assurance/legacy-hash-public-api/tests",
         "assurance/legacy-hash-public-api/README.md",
         "assurance/legacy-hash-public-api/fixtures"
       ],
       "toml": {
-        "assurance/legacy-hash-public-api/Cargo.toml": [
+        "assurance/legacy-hash-public-api/current/Cargo.toml": [
           "package.name",
           "package.edition",
           "package.rust-version",
@@ -70397,20 +70397,20 @@
         }
       ]
     },
-    "acceptance-repository-49a2d6df6b88773e-fixture-fixture-legacy-hash-public-api": {
+    "acceptance-repository-49a2d6df6b88773e-fixture-fixture-legacy-hash-public-api-current": {
       "normalize_local_versions": true,
       "paths": [
         "assurance/legacy-hash-public-api/src"
       ],
       "optional_paths": [
-        "assurance/legacy-hash-public-api/build.rs",
+        "assurance/legacy-hash-public-api/current/build.rs",
         "assurance/legacy-hash-public-api/fixtures",
         "assurance/legacy-hash-public-api/tests",
         "assurance/legacy-hash-public-api/README.md",
         "assurance/legacy-hash-public-api/fixtures"
       ],
       "toml": {
-        "assurance/legacy-hash-public-api/Cargo.toml": [
+        "assurance/legacy-hash-public-api/current/Cargo.toml": [
           "package.name",
           "package.edition",
           "package.rust-version",
@@ -77878,7 +77878,7 @@
         "extra-asan-4f41d74e4de4c59a-legacy-sha1",
         "extra-asan-4f41d74e4de4c59a-legacy-sha1-std",
         "extra-asan-4f41d74e4de4c59a-fixture-legacy-hash-final",
-        "extra-asan-4f41d74e4de4c59a-fixture-legacy-hash-public-api"
+        "extra-asan-4f41d74e4de4c59a-fixture-legacy-hash-public-api-current"
       ],
       "platform": "linux-x86_64",
       "environment": {
@@ -96824,7 +96824,7 @@
         "acceptance-repository-49a2d6df6b88773e-fixture-legacy-sha1",
         "acceptance-repository-49a2d6df6b88773e-fixture-legacy-sha1-std",
         "acceptance-repository-49a2d6df6b88773e-fixture-fixture-legacy-hash-final",
-        "acceptance-repository-49a2d6df6b88773e-fixture-fixture-legacy-hash-public-api"
+        "acceptance-repository-49a2d6df6b88773e-fixture-fixture-legacy-hash-public-api-current"
       ],
       "environment": {
         "PYTHONOPTIMIZE": "0",

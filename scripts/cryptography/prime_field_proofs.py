@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RECORD = Path('assurance/prime-field/kani-source.sha256')
 LEAVES = ('brynja-core', 'brynja-math-prime-field')
 HARNESSES = {'exact_canonical_import', 'full_width_sum', 'full_width_difference',
-             'one_byte_accumulation'}
+             'one_byte_accumulation', 'exact_scalar_import', 'scalar_reduction_bit_step'}
 
 
 def workspace_inputs(root):
@@ -87,14 +87,15 @@ def check_record(root):
 
 
 def check_transcript(output):
+    count = len(HARNESSES)
     names = re.findall(r'^Checking harness proofs::(\w+)\.\.\.$', output, re.M)
     if (len(names) != len(HARNESSES) or set(names) != HARNESSES
             or 'Kani Rust Verifier 0.68.0 (cargo plugin)' not in output.splitlines()
             or not re.search(r'^CBMC 6\.11\.0(?:$| )', output, re.M)
             or output.splitlines().count('VERIFICATION:- SUCCESSFUL') != len(HARNESSES)
             or output.rstrip().splitlines()[-1:] !=
-            ['Complete - 4 successfully verified harnesses, 0 failures, 4 total.']):
-        raise ValueError('expected all four named field proofs on the reviewed solver versions')
+            [f'Complete - {count} successfully verified harnesses, 0 failures, {count} total.']):
+        raise ValueError('expected all named field and scalar proofs on the reviewed solver versions')
 
 
 def replay(root):
@@ -106,7 +107,7 @@ def replay(root):
     check_transcript(run.stdout)
     if fingerprint(root) != before:
         raise ValueError('field proof inputs changed during replay')
-    print('All four field proofs passed. Reviewed source digest:', before)
+    print(f'All {len(HARNESSES)} field and scalar proofs passed. Reviewed source digest:', before)
 
 
 if __name__ == '__main__':

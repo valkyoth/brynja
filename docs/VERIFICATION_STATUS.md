@@ -13,6 +13,11 @@ Square-root vectors cover the even-root convention, zero, full-width squares
 and nonsquares. These are functional tests, not proofs of inversion or square
 roots, or a timing qualification.
 
+The public subgroup scalar has a separate modulus. Its 512-bit reduction
+is compared with Python integer remainder for 44 inputs. Targeted Kani runs
+verified exact 32-byte import and the single-bit recurrence; these are not
+a solver proof of the complete reduction loop.
+
 ## Prime-field foundation (v0.33.0, internally tagged)
 
 The [Fp25519 fixture](../crates/brynja-math-prime-field/tests/field.rs)

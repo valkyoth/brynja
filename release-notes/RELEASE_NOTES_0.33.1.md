@@ -18,6 +18,15 @@ The same tests passed against unpacked archives on Rust 1.90.0 and 1.100.1.
 Separate scratch builds confirmed that removing the correction, the even-root
 selection, or the nonsquare rejection makes the boundary test fail.
 
+The separate `Scalar25519` type represents public residues modulo the
+[RFC 8032 subgroup order](https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1).
+Its 32-byte importer rejects L and above; its 64-byte reducer accepts every input.
+The 44 Python integer fixtures exercise multiples of L and their neighbors,
+the high half of the input, dense inputs and the largest 512-bit integer.
+Two targeted Kani runs verified exact import and one reduction step from any
+canonical accumulator. They do not prove the entire 512-bit traversal or
+qualify machine-code timing.
+
 The full-check compiler advances to Rust 1.100.1; the MSRV remains 1.90.0.
 Historical platform observations retain their original compilers.
 The opt-in sanitization adapter now selects exactly 2.2.1, with no features
@@ -26,6 +35,6 @@ or transitive runtime packages. See the [admission review](../docs/sanitization-
 The [legacy SHA-1/MD5 consumer replay](../assurance/legacy-hash-public-api/current/README.md)
 records current results separately from the original v0.24.20 checksums.
 
-Still open: scalar representation and reduction, batch and exceptional-input
-policy, and the remaining proof, differential, package and platform evidence.
+Still open: batch and exceptional-input policy, and the remaining proof,
+differential, package and platform evidence.
 There is no curve API or registry publication.

@@ -4,6 +4,9 @@
 
 use brynja_core::{Choice, ConditionalSelect, ConstantTimeEq, clear_owned_region};
 
+mod scalar;
+pub use scalar::Scalar25519;
+
 #[cfg(kani)]
 mod proofs;
 

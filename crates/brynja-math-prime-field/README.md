@@ -33,7 +33,8 @@
 | Canonical little-endian Fp25519 import/export, add, subtract, multiply, square, wide reduction, equality and selection | ✅ Implemented | ❌ Not independently verified |
 | Conditional negation and fixed-schedule inversion of public field elements | ✅ Implemented | ❌ Not independently verified |
 | Square root of a public field element, with canonical even root and nonsquare rejection | ✅ Implemented | ❌ Not independently verified |
-| Scalar operations, curve operations and key exchange | ❌ Not provided | ❌ No |
+| Public 25519 subgroup scalars: strict little-endian import and 512-bit reduction | ✅ Implemented | ❌ Not independently verified |
+| Private-key handling, curve operations and key exchange | ❌ Not provided | ❌ No |
 
 `Fp25519` fixes the prime to 2^255 − 19. The type cannot be constructed
 with a caller-selected modulus. Its 32-byte decoder rejects the modulus,
@@ -44,6 +45,12 @@ wire decoder. This unpublished API is for arithmetic with public inputs.
 `sqrt()` returns the root whose little-endian integer is even, not
 necessarily the smaller root. Zero returns zero; a nonsquare returns
 `None`. This does not decompress or validate a curve point.
+
+`Scalar25519` uses the subgroup order L from [RFC 8032 §5.1](https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1),
+not the coordinate modulus. Use `Scalar25519::from_canonical_le` to validate
+a 32-byte encoding: zero is valid, L is not. Use `Scalar25519::reduce_wide_le`
+only when reduction is intended: a 64-byte encoding of L reduces to zero.
+Neither operation clamps a private scalar or validates a signature.
 
 ```rust
 use brynja_math_prime_field::Fp25519;

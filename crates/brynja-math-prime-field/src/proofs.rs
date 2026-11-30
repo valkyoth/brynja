@@ -1,5 +1,5 @@
 //! Independent two-word model for the production 32-byte field owner.
-use super::Fp25519;
+use super::{Fp25519, Scalar25519};
 
 const TOP: u128 = u128::MAX >> 1;
 
@@ -82,4 +82,40 @@ fn one_byte_accumulation() {
         halves(&result.0),
         (u128::from(digit) * u128::from(factor), 0)
     );
+}
+
+// High word first for lexicographic comparison, independent of ORDER_LE.
+const L: (u128, u128) = (1 << 124, 27742317777372353535851937790883648493);
+
+#[kani::proof]
+#[kani::unwind(34)]
+fn exact_scalar_import() {
+    let bytes: [u8; 32] = kani::any();
+    let (lo, hi) = halves(&bytes);
+    let scalar = Scalar25519::from_canonical_le(&bytes);
+    assert_eq!(scalar.is_some(), (hi, lo) < L);
+    if let Some(s) = scalar {
+        assert_eq!(s.as_le_bytes(), &bytes);
+    }
+}
+
+#[kani::proof]
+#[kani::unwind(34)]
+fn scalar_reduction_bit_step() {
+    let bytes: [u8; 32] = kani::any();
+    let bit: bool = kani::any();
+    let (lo, hi) = halves(&bytes);
+    kani::assume((hi, lo) < L);
+    let mut scalar = Scalar25519::from_canonical_le(&bytes).unwrap();
+    scalar.push_bit(bit);
+    let (lo2, carry) = lo.overflowing_add(lo);
+    let hi2 = hi + hi + u128::from(carry);
+    let lo2 = lo2 | u128::from(bit);
+    let expected = if (hi2, lo2) >= L {
+        let (low, borrow) = lo2.overflowing_sub(L.1);
+        (low, hi2 - L.0 - u128::from(borrow))
+    } else {
+        (lo2, hi2)
+    };
+    assert_eq!(halves(scalar.as_le_bytes()), expected);
 }

@@ -1,4 +1,4 @@
-"""Reproduce the public little-endian Fp25519 fixtures using Python integers."""
+"""Reproduce public 25519 field and scalar fixtures using Python integers."""
 import hashlib
 from pathlib import Path
 import sys
@@ -26,14 +26,33 @@ def corpus():
                         even_root.to_bytes(32, 'little').hex(), nonsquare.to_bytes(32, 'little').hex()])
 
 
+def scalars():
+    order = 2**252 + 27742317777372353535851937790883648493
+    largest = 2**512 - 1
+    cases = [0, 1, 2**252, 2**255, 2**256 - 1, 2**256, 2**511, largest]
+    for q in (1, 2, 2**127, largest // order):
+        cases.extend(q * order + d for d in (-1, 0, 1))
+    for i in range(24):
+        raw = hashlib.shake_256(f'Brynja/Scalar25519/{i}'.encode('ascii')).digest(64)
+        cases.append(int.from_bytes(raw, 'little'))
+    for n in cases:
+        yield f"{n.to_bytes(64, 'little').hex()} {(n % order).to_bytes(32, 'little').hex()}"
+
+
 if __name__ == '__main__':
-    data = ('\n'.join(corpus()) + '\n').encode('ascii')
+    def encoded(rows):
+        return ('\n'.join(rows) + '\n').encode('ascii')
+
     if sys.argv[1:] == ['--check']:
-        fixture = Path(__file__).resolve().parents[2] / 'crates/brynja-math-prime-field/tests/data/fp25519.txt'
-        if fixture.read_bytes() != data:
-            sys.exit('Fp25519 fixture differs from Python integer arithmetic')
-        print('30 Fp25519 rows match the independent oracle.')
+        directory = Path(__file__).resolve().parents[2] / 'crates/brynja-math-prime-field/tests/data'
+        for name, rows in [('fp25519', corpus()), ('scalar25519', scalars())]:
+            data = encoded(rows)
+            if (directory / (name + '.txt')).read_bytes() != data:
+                sys.exit(f'{name} fixture differs from Python integer arithmetic')
+            print(f'{len(data.splitlines())} {name} rows match the independent oracle.')
+    elif sys.argv[1:] == ['--scalar']:
+        sys.stdout.buffer.write(encoded(scalars()))
     elif not sys.argv[1:]:
-        sys.stdout.buffer.write(data)
+        sys.stdout.buffer.write(encoded(corpus()))
     else:
-        sys.exit('usage: prime_field_vectors.py [--check]')
+        sys.exit('usage: prime_field_vectors.py [--check | --scalar]')

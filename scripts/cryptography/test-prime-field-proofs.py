@@ -70,13 +70,15 @@ class ProofRecord(unittest.TestCase):
         log = ('Kani Rust Verifier 0.68.0 (cargo plugin)\nCBMC 6.11.0\n' +
                ''.join(f'Checking harness proofs::{h}...\nVERIFICATION:- SUCCESSFUL\n'
                        for h in sorted(proofs.HARNESSES)) +
-               'Complete - 4 successfully verified harnesses, 0 failures, 4 total.')
+               'Complete - 6 successfully verified harnesses, 0 failures, 6 total.')
         proofs.check_transcript(log)
         for bad in ('', log.replace('0.68.0', '0.67.0'), log.replace('6.11.0', '6.10.0'),
                     log.replace('full_width_sum', 'full_width_difference'),
                     log.replace('one_byte_accumulation', 'another_harness'),
                     log.replace('SUCCESSFUL', 'FAILED', 1), log.replace('0 failures', '1 failure'),
-                    log.rsplit('\n', 1)[0]):
+                    log.replace('scalar_reduction_bit_step', 'wrong_step'),
+                    log.replace('exact_scalar_import', 'exact_canonical_import'),
+                    log.replace('6 total.', '4 total.'), log.rsplit('\n', 1)[0]):
             with self.assertRaises(ValueError):
                 proofs.check_transcript(bad)
 

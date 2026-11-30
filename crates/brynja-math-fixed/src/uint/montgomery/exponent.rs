@@ -3,7 +3,7 @@ use brynja_core::ConstantTimeEq;
 
 // Four two-bit windows per byte, high to low. No leading-zero skip.
 fn windows(bytes: impl Iterator<Item = u8>) -> impl Iterator<Item = u8> {
-    bytes.flat_map(|b| [b >> 6, (b >> 4) & 3, (b >> 2) & 3, b & 3])
+    bytes.flat_map(|b| [6, 4, 2, 0].into_iter().map(move |shift| (b >> shift) & 3))
 }
 
 // Always visit all four powers; the window is not an array index.
@@ -52,16 +52,36 @@ impl<const N: usize> Montgomery<N> {
     ) -> Result<(), MontgomeryError> {
         self.check_context(base)?;
         self.check_context(out)?;
+        self.power_into(base, bytes, &mut out.value);
+        Ok(())
+    }
+
+    // All factors are canonical. Thus a*b < m*m < mR, and the reduced
+    // output is canonical for the next iteration. No admission predicate
+    // on either factor or their high product belongs inside this kernel.
+    fn power_product(&self, a: &Uint<N>, b: &Uint<N>, out: &mut Uint<N>) {
+        let mut lo = Uint::zero();
+        let mut hi = Uint::zero();
+        a.mul_wide(b, &mut lo, &mut hi);
+        self.reduce_bounded(&mut lo, &mut hi, out);
+    }
+
+    pub(super) fn power_into(
+        &self,
+        base: &Residue<'_, N>,
+        bytes: impl Iterator<Item = u8>,
+        out: &mut Uint<N>,
+    ) {
         let mut powers = core::array::from_fn(|_| Uint::zero());
         let [p0, p1, p2, p3] = &mut powers;
         let mut one = Uint::zero();
         if let [first, ..] = &mut one.words[..] {
             *first = 1u32.to_le_bytes();
         }
-        self.multiply_canonical(&one, &self.rr, p0);
+        self.power_product(&one, &self.rr, p0);
         p1.words.copy_from_slice(&base.value.words);
-        self.multiply_canonical(p1, p1, p2);
-        self.multiply_canonical(p1, p2, p3);
+        self.power_product(p1, p1, p2);
+        self.power_product(p1, p2, p3);
 
         let mut acc = Uint::zero();
         acc.words.copy_from_slice(&p0.words);
@@ -70,13 +90,12 @@ impl<const N: usize> Montgomery<N> {
         let mut fourth = Uint::zero();
         for digit in windows(bytes) {
             // If acc represents b^k, append two bits: b^(4k + digit).
-            self.multiply_canonical(&acc, &acc, &mut squared);
-            self.multiply_canonical(&squared, &squared, &mut fourth);
+            self.power_product(&acc, &acc, &mut squared);
+            self.power_product(&squared, &squared, &mut fourth);
             select(&powers, digit, &mut selected);
-            self.multiply_canonical(&fourth, &selected, &mut acc);
+            self.power_product(&fourth, &selected, &mut acc);
         }
-        out.value.words.copy_from_slice(&acc.words);
-        Ok(())
+        out.words.copy_from_slice(&acc.words);
     }
 }
 

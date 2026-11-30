@@ -10,7 +10,10 @@ def main():
         cargo = ['cargo', '+' + version]
         package = ['--locked', '--offline', '-p', 'brynja-math-fixed']
         subprocess.run(cargo + ['test', '--release', *package], cwd=root, check=True)
-        subprocess.run(cargo + ['check', '--target', 'thumbv7em-none-eabi', *package], cwd=root, check=True)
+        secret = ['--features', 'secret-exponent']
+        subprocess.run(cargo + ['test', '--lib', *secret, *package], cwd=root, check=True)
+        subprocess.run(cargo + ['test', '--release', '--test', 'secret_power', *secret, *package], cwd=root, check=True)
+        subprocess.run(cargo + ['check', '--target', 'thumbv7em-none-eabi', *secret, *package], cwd=root, check=True)
     for script in ('test-fixed-limb-package.py', 'check-fixed-limb-package.py'):
         subprocess.run([sys.executable, str(root / 'scripts/cryptography' / script)], check=True)
 

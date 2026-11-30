@@ -52,18 +52,36 @@ Both Rust endpoints also compile the consumer library for Cortex-M.
 No crate is uploaded. Run just this part with
 `python3 scripts/cryptography/check-fixed-limb-package.py`.
 
-### Before admitting secret exponents
+### Secret-exponent development path
 
-The public path is not a private-key API. Its REDC helper has debug
-assertions on the high product and final carry; it explicitly exposes
-a predicate computed from those inputs. For valid public inputs these are
-invariants, not permission to expose secret-derived predicates. A secret
-path must establish the bounds at its boundary or by construction without
-such declassification in the kernel, including in debug builds.
+The unpublished leaf's default-off `secret-exponent` feature adds
+`pow_secret_be`. The context and base are public. Only lengths and
+context identity are checked before the output guard takes ownership;
+neither an error nor the number of windows depends on the exponent bytes.
+Every factor in the power loop is canonical, so its product is below
+`m² < mR`. Decoding has a zero high half. Those facts let this path use
+the bounded Montgomery reducer without executing public debug assertions
+on intermediate values. The public wide reducer retains its checks.
 
-The four-entry scan and clearing Drop for owned integers are a starting
-point, not evidence about the compiled table accesses, copies, iterator
-temporaries or register spills. The remaining work is a separately
-reviewed secret-exponent path and cleanup contract, followed by linked-code
-review and the supported platform runs. Private CRT moduli remain excluded;
-the packaged host tests do not qualify timing.
+The exponent is borrowed, not cleared by the crate. The ordinary big-endian
+result is held in a caller-backed clearing guard rather than an exportable
+public residue. Tests cover width and context rejection before mutation,
+zero and one exponents, dense Python known answers at all three widths,
+explicit clear, drop, and unwinding within the window loop. Both endpoint
+archive consumers run ten tests and check that the method compiles only
+with the opt-in. The existing nine bounded Kani harnesses pass; they do
+not prove end-to-end secrecy.
+
+**One linked observation, not qualification:** on Linux x86-64, Rust
+1.100.0, the release `secret_power` test ELF (SHA-256
+`da05e09b6256e1f4a3b932145681280a415b893e57913ec23810861061a1c2c0`)
+used four successive 96-limb scans in the 3072-bit owner's table selection.
+The four table loads used fixed base offsets and a public limb counter;
+the digit supplied comparison masks, not a lookup index. The binary also
+stored the two-bit digit in a stack slot. Clearing the named integers and
+output guard does **not** establish erasure of that spill or registers.
+
+The remaining milestone work is review of the complete linked paths at
+the supported endpoints and native platform execution. These initial
+functional and compile checks do not qualify timing. No façade exposure,
+blinding, private CRT modulus, RSA private operation or publication.

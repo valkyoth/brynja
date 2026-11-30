@@ -12,6 +12,12 @@ destination; distinct instances are not interchangeable. Wide reduction
 checks the high half against the modulus before using the single-subtraction
 bound. See the [v0.32.1 checks](../release-notes/RELEASE_NOTES_0.32.1.md).
 
+The opt-in [secret-exponent operation](../release-notes/RELEASE_NOTES_0.32.2.md#secret-exponent-development-path)
+uses a public base and modulus, scans the full borrowed exponent, and
+returns decoded bytes in a clearing guard. The bounded reducer does not
+perform the public value checks on exponent-derived intermediates.
+Functional tests of these controls are not timing qualification.
+
 The portable ChaCha20-Poly1305 sender checks lengths before spending an
 invocation and spends it before keyed work. Both layouts stage output; the
 opener verifies the full received tag before decrypting. See the

@@ -46,7 +46,7 @@ def main():
         # Take the cross-width expectations and tests from the archive, not from the checkout.
         archived = manifests[PACKAGES[0]].parent / 'tests'
         (consumer / 'tests/data').mkdir(parents=True)
-        for name in ('exponent.rs', 'data/public-powers.hex', 'rsa_bounds.rs'):
+        for name in ('exponent.rs', 'data/public-powers.hex', 'rsa_bounds.rs', 'secret_power.rs'):
             shutil.copyfile(archived / name, consumer / 'tests' / name)
         flags = ['--offline', '--locked']
         for version in ENDPOINTS:
@@ -55,12 +55,25 @@ def main():
                 run(cargo + ['generate-lockfile', '--offline'], consumer, env)
             info = json.loads(run(cargo + ['metadata', '--format-version=1', *flags], consumer, env).stdout)
             require_archive_graph(info, manifests)
-            for opts, count in [(['--lib'], 1), (['--test', 'exponent'], 3), (['--test', 'rsa_bounds'], 3)]:
+            secret = ['--features', 'secret-exponent']
+            for opts, count in [(['--lib'], 1), (['--test', 'exponent'], 3), (['--test', 'rsa_bounds'], 3),
+                                (['--test', 'secret_power', *secret], 3)]:
                 result = run(cargo + ['test', '--release', *flags, *opts], consumer, env)
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'unexpected external test count: {opts}')
             run(cargo + ['check', '--lib', '--target', 'thumbv7em-none-eabi', *flags], consumer, env)
-            print(f'Fixed-limb archive consumer {version}: 7 host tests, Cortex-M compile: PASS')
+            probe = consumer / 'src/bin/probe.rs'
+            probe.parent.mkdir(exist_ok=True)
+            probe.write_text('use brynja_math_fixed::{Montgomery2048, Residue2048};\n'
+                             'fn call(m: &Montgomery2048, b: &Residue2048, e: &[u8], o: &mut [u8]) '
+                             '{ let _ = m.pow_secret_be(b, e, o); }\nfn main() {}\n')
+            cmd = cargo + ['check', '--bin', 'probe', *flags]
+            denied = helpers['cargo_result'](cmd + ['--message-format=json'], consumer, env, timeout=90)
+            if not helpers['diagnostic_matches'](denied, 'E0599'):
+                raise ValueError('default package must not expose secret exponentiation')
+            run(cmd + secret, consumer, env)
+            probe.unlink()
+            print(f'Fixed-limb archive consumer {version}: 10 host tests, feature controls, Cortex-M compile: PASS')
 
 
 if __name__ == '__main__':

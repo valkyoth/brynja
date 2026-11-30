@@ -14,6 +14,12 @@ also exercises the two unpacked crate archives on both Rust endpoints
 and compiles for Cortex-M. The separate RSA component predicate checks
 public bit length, parity and range only.
 
+The [secret-exponent regression tests](../crates/brynja-math-fixed/tests/secret_power.rs)
+exercise that separate opt-in path using public known answers, bad widths,
+foreign contexts and clearing guards. The method is absent in the default
+archive consumer. See the [scoped linked-code observation and outstanding
+evidence](../release-notes/RELEASE_NOTES_0.32.2.md#secret-exponent-development-path).
+
 ## Fixed-limb multiplication and reduction (v0.32.1, internally tagged)
 
 The [arithmetic record](../release-notes/RELEASE_NOTES_0.32.1.md) separates

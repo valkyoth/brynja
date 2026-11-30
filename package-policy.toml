@@ -147,6 +147,7 @@ class = "modern-shared"
 publish = "blocked"
 required = ["brynja-core"]
 optional = {}
+features = ["secret-exponent"]
 
 [packages.brynja-mac-poly1305]
 class = "modern-shared"

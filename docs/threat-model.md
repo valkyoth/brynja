@@ -10,12 +10,17 @@ owner does not erase exported bytes, earlier moves, registers or spills.
 The return-by-value importer is for public data. Use in-place import to
 avoid requesting another whole-value return, not as a private-key guarantee.
 
-Montgomery operands and modulus are public. Admission may disclose whether
+Montgomery residue inputs and modulus are public. Admission may disclose whether
 an operand is in range. Encoded values borrow a specific live context;
 ordinary integers and encoded values are distinct types. The raw wide
 reducer still computes an integer and cannot import an encoded owner.
 An odd modulus is not evidence of RSA key validity. Secret CRT parameters
 must not be admitted through this public API.
+
+Only the unpublished leaf's default-off secret-exponent operation treats
+the exponent and result as secret. Widths and context identity are public.
+Clearing the result guard does not clear the borrowed exponent, copies
+made by its caller, or digit spills. This is not a blinded RSA operation.
 
 For ChaCha20-Poly1305 the sender assumes an application-reserved range that
 does not overlap any use of the same key, including after restart. Reusing

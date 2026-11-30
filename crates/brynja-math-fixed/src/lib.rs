@@ -8,6 +8,8 @@ mod uint;
 
 pub use brynja_core::{Choice, ConstantTimeEq};
 pub use uint::montgomery::MontgomeryError;
+#[cfg(feature = "secret-exponent")]
+pub use uint::montgomery::secret::SecretPowerError;
 
 /// Montgomery context with a 2048-bit storage capacity.
 pub type Montgomery2048 = uint::montgomery::Montgomery<64>;

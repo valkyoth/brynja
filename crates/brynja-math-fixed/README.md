@@ -34,7 +34,8 @@
 | Double-width multiplication and squaring; public-modulus Montgomery conversion, multiplication and reduction | ✅ Implemented | ❌ Not independently verified |
 | Modular exponentiation with a public 32-bit or full-width exponent | ✅ Implemented | ❌ Not independently verified |
 | RSA public component bounds (modulus bit length and exponent range/parity only) | ✅ Implemented | ❌ Not independently verified |
-| Secret exponentiation and RSA key validation or operations | ❌ Not admitted | ❌ No |
+| Full-width secret exponent, public base/modulus and clearing output (default-off development feature) | ✅ Implemented | ❌ Not timing-qualified or independently verified |
+| RSA key validation or private-key operations | ❌ Not admitted | ❌ No |
 
 The three concrete widths (2048, 3072 and 4096 bits) are arithmetic storage
 capacities, not an RSA key acceptance policy. Inputs must occupy exactly the
@@ -74,6 +75,14 @@ A true result does **not** validate an RSA key: there is no factorization,
 coprimality or scheme check. Ordinary modular arithmetic does not require
 this predicate to pass.
 
+With the leaf's `secret-exponent` feature, `ctx.pow_secret_be(&base, exponent, output)`
+borrows an exact-width big-endian exponent and returns a guard over the decoded,
+big-endian result. Read it with `expose()`; dropping or clearing the guard
+wipes the destination. You still own the exponent and any copies you make.
+A length or context error leaves the previous output unchanged. This path
+is for review: it does not admit secret moduli, implement RSA blinding or
+provide a target-wide constant-time guarantee.
+
 ```sh
 cargo test --locked -p brynja-math-fixed
 ```
@@ -84,7 +93,6 @@ Portable `no_std` Rust only, with no allocation or CPU dispatch. Fixed-width
 source loops are not target-specific timing evidence. Do not use this
 development API as a private-key engine.
 
-Private CRT moduli and operands must not pass through these public admission
-checks. Secret arithmetic would need a separately reviewed admission path
-and target-specific evidence for the emitted multiply and carry operations;
-a build-only check or a fixed iteration count does not provide that evidence.
+Private CRT moduli and secret bases must not pass through the public
+admission checks. See the [milestone record](../../release-notes/RELEASE_NOTES_0.32.2.md)
+for the limits of the secret-exponent tests and the remaining qualification work.

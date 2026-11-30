@@ -3,13 +3,15 @@ use brynja_core::Choice;
 
 mod exponent;
 mod rsa_bounds;
+#[cfg(feature = "secret-exponent")]
+pub(crate) mod secret;
 
 #[cfg(kani)]
 mod two_limb_proofs;
 
 /// Arithmetic for a public odd modulus m > 1, with R = 2^BITS. This does
-/// not test primality or admit private inputs. Operands and their admission
-/// status are public; no target timing qualification is implied.
+/// not test primality. Residue admission is for public inputs only; the
+/// opt-in secret exponent is supplied separately. No timing qualification.
 pub struct Montgomery<const N: usize> {
     modulus: Uint<N>,
     neg_inv: u32,
@@ -187,6 +189,14 @@ impl<const N: usize> Montgomery<N> {
             hi.ct_lt(&self.modulus).expose_public(),
             "REDC requires T < mR"
         );
+        let extra = self.reduce_bounded(lo, hi, out);
+        debug_assert!(extra <= 1);
+    }
+
+    // The caller establishes T < mR. Do not branch on limb-derived checks,
+    // even in debug builds: powers and their products can depend on an exponent.
+    // The public wrapper separately checks the bound and the final carry.
+    fn reduce_bounded(&self, lo: &mut Uint<N>, hi: &mut Uint<N>, out: &mut Uint<N>) -> u32 {
         let mut extra = 0u32;
         let mut lower = &mut lo.words[..];
         let mut i = 0usize;
@@ -214,7 +224,6 @@ impl<const N: usize> Montgomery<N> {
         }
         // T < mR and the added multiple is at most (R-1)m, so division
         // by R leaves a value < 2m, with at most one bit above the width.
-        debug_assert!(extra <= 1);
         subtract_once(
             hi,
             Choice::from_lsb(extra.to_le_bytes()[0]),
@@ -222,6 +231,7 @@ impl<const N: usize> Montgomery<N> {
             lo,
         );
         out.words.copy_from_slice(&hi.words);
+        extra
     }
 }
 

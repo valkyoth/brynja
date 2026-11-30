@@ -14,6 +14,9 @@ Historical platform observations retain their original compilers.
 The opt-in sanitization adapter now selects exactly 2.2.1, with no features
 or transitive runtime packages. See the [admission review](../docs/sanitization-admission-review.md).
 
+The [legacy SHA-1/MD5 consumer replay](../assurance/legacy-hash-public-api/current/README.md)
+records current results separately from the original v0.24.20 checksums.
+
 Still open: square roots and nonsquare rejection, scalar representation and
 reduction, batch and exceptional-input policy, and their proof, differential,
 package and platform evidence. There is no curve API or registry publication.

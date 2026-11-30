@@ -10,8 +10,10 @@ The [Fp25519 fixture](../crates/brynja-math-prime-field/tests/field.rs)
 checks strict decoding and arithmetic against Python integer answers. The
 [proof and package record](../release-notes/RELEASE_NOTES_0.33.0.md#what-the-arithmetic-proofs-cover)
 distinguishes full-width import, sum and difference proofs from the vector
-tests. The external archive consumer ran on both supported Rust endpoints.
-Neither establishes target timing, curve correctness or private-key safety.
+tests and the narrower one-byte accumulation proof. The external archive
+consumer ran on both supported Rust endpoints. The [platform record](../assurance/prime-field/v0.33.0-platforms.tsv)
+identifies the optimized binaries that ran on each OS and architecture.
+These checks do not establish target timing, curve correctness or private-key safety.
 
 ## Fixed-limb exponentiation (v0.32.2, internally tagged)
 

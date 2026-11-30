@@ -31,7 +31,12 @@ carry boundary or the field modulus. For the sum the reference tests bit
 255 after adding 19. For a negative difference it subtracts 19 modulo
 2^255. These harnesses do not assume either operand fits in a small limb.
 
-Run `cargo kani -p brynja-math-prime-field` (Kani 0.68.0, CBMC 6.11.0;
+The fourth harness passes an arbitrary byte and an arbitrary one-byte field
+factor through all eight bit steps of the production accumulation loop and
+compares the result with their integer product. It does **not** prove
+full-width multiplication, squaring or 512-bit reduction.
+
+All four passed with `cargo kani -p brynja-math-prime-field` (Kani 0.68.0, CBMC 6.11.0;
 unwind bound 34). These are functional properties of Rust source, not
 proofs of emitted-code timing, erasure or cryptographic protocol security.
 
@@ -49,5 +54,18 @@ The consumer library itself compiles for Cortex-M without its test dependencies.
 Run `python3 scripts/cryptography/check-prime-field-package.py` for just
 this check. Nothing is installed into a registry.
 
-Still open: five-platform execution and release review. No field inversion,
+### Platform execution
+
+The [platform record](../assurance/prime-field/v0.33.0-platforms.tsv) lists
+only test binaries actually executed, built from commit `ac311b77` on Rust
+1.90.0 and 1.100.0. Each ran strict decoding and the same 30-row arithmetic
+fixture. Linux x86-64 and Apple Silicon built and ran locally; the Linux
+ARM64 musl and RV64 GNU binaries were cross-built and ran on their native
+Linux builders. Executable hashes
+were checked before and after execution. To replay, build with
+`cargo test --locked --release -p brynja-math-prime-field --test field --target <target> --no-run`
+and run the resulting test executable on the named target.
+
+Windows x64 MSVC binaries were cross-built but are not counted until they
+run in Windows. Still open: Windows execution and release review. No field inversion,
 square root, scalar, point, secret-key or acceleration claim.

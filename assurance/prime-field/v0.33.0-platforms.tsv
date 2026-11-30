@@ -1,0 +1,9 @@
+target	execution	rust	suite	passed	executable_sha256
+x86_64-unknown-linux-gnu	native	1.90.0	field	2	7c63e5939c86703db904eee5465491c6d4930598537a7f9a9886ea6d4b6eb769
+x86_64-unknown-linux-gnu	native	1.100.0	field	2	420609938dc9d56d34764694ba702f397fa9baca432bc20c63e950a24e309b7e
+aarch64-unknown-linux-musl	native	1.90.0	field	2	49fddf5f5f43c77a38c0a4628d19af234ada3c3b6ef57504bbb671d653372ace
+aarch64-unknown-linux-musl	native	1.100.0	field	2	862407e1c93d55c87dd39a1481d5631e645f7175a7ca5f9216068cb35eb94b11
+aarch64-apple-darwin	native	1.90.0	field	2	2d658af0386cc6937da12c6df8865e03a547d2c3a5f9c45f9a8274724c41d110
+aarch64-apple-darwin	native	1.100.0	field	2	c164abc81e3c8d7cd198130596add677873b22ab19840521946c369693edcc27
+riscv64gc-unknown-linux-gnu	native	1.90.0	field	2	8c0bf6a3134c60a545985c63b1f5ba5156ffdfc928c4d6415d3f5f6818d2ff4a
+riscv64gc-unknown-linux-gnu	native	1.100.0	field	2	fbf52dd207546a8dcf6ff006e45f2d66e2c96b18eac126802cd6ef85199879c1

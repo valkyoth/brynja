@@ -50,7 +50,11 @@ compiler spills and abnormal termination are outside that guarantee.
 For example, `Montgomery2048::new(modulus)` accepts odd public moduli greater
 than one, not just full-length or prime values. For ordinary residues below
 that modulus, encode both with the same context, multiply, then decode.
-Values are not tagged with their domain or modulus: do not mix contexts.
+`ctx.zero_residue()` creates a typed destination that borrows its context.
+`encode` writes an ordinary integer into that encoded destination;
+`multiply` takes two encoded inputs and an encoded destination; `decode`
+writes an ordinary integer. A different context instance is rejected even
+if it has the same modulus. Exporting encoded bytes does not decode them.
 `reduce_wide(low, high, out)` requires `high < modulus` and computes
 Montgomery reduction, **not** an ordinary remainder. A rejected operand
 leaves the destination unchanged. Outputs require distinct mutable borrows;
@@ -65,3 +69,8 @@ cargo test --locked -p brynja-math-fixed
 Portable `no_std` Rust only, with no allocation or CPU dispatch. Fixed-width
 source loops are not target-specific timing evidence. Do not use this
 development API as a private-key engine.
+
+Private CRT moduli and operands must not pass through these public admission
+checks. Secret arithmetic would need a separately reviewed admission path
+and target-specific evidence for the emitted multiply and carry operations;
+a build-only check or a fixed iteration count does not provide that evidence.

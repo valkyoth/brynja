@@ -1,6 +1,9 @@
 use super::{Uint, product::mac};
 use brynja_core::Choice;
 
+#[cfg(kani)]
+mod two_limb_proofs;
+
 /// Arithmetic for a public odd modulus m > 1, with R = 2^BITS. This does
 /// not test primality or admit private inputs. Operands and their admission
 /// status are public; no target timing qualification is implied.
@@ -10,13 +13,29 @@ pub struct Montgomery<const N: usize> {
     rr: Uint<N>,
 }
 
+/// A canonical encoded value borrowed from exactly one live context.
+/// Its integer and context cannot be replaced independently by the caller.
+pub struct Residue<'m, const N: usize> {
+    context: &'m Montgomery<N>,
+    value: Uint<N>,
+}
+
+impl<const N: usize> Residue<'_, N> {
+    /// Export the public **encoded** representation, not the decoded integer.
+    pub fn write_encoded_be_bytes(&self, out: &mut [u8]) -> Result<(), crate::WidthError> {
+        self.value.write_be_bytes(out)
+    }
+}
+
 /// Public input outside the Montgomery arithmetic contract.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MontgomeryError {
     /// The public modulus was even or less than two.
     InvalidModulus,
     /// An operand was not canonical, or a double-width input was >= mR.
     OutOfRange,
+    /// An input or destination belongs to another context instance.
+    ContextMismatch,
 }
 
 impl core::fmt::Display for MontgomeryError {
@@ -24,6 +43,7 @@ impl core::fmt::Display for MontgomeryError {
         f.write_str(match self {
             Self::InvalidModulus => "invalid Montgomery modulus",
             Self::OutOfRange => "Montgomery operand out of range",
+            Self::ContextMismatch => "Montgomery context mismatch",
         })
     }
 }
@@ -72,32 +92,74 @@ impl<const N: usize> Montgomery<N> {
         }
     }
 
+    /// Create an encoded zero bound to this instance without allocating.
+    ///
+    /// ```
+    /// use brynja_math_fixed::{Montgomery2048, Uint2048};
+    /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+    /// let mut bytes = [0; Uint2048::BYTES];
+    /// bytes[Uint2048::BYTES - 1] = 17;
+    /// let ctx = Montgomery2048::new(Uint2048::from_be_bytes(&bytes)?)?;
+    /// bytes[Uint2048::BYTES - 1] = 3;
+    /// let mut ordinary = Uint2048::from_be_bytes(&bytes)?;
+    /// let mut x = ctx.zero_residue();
+    /// let mut square = ctx.zero_residue();
+    /// ctx.encode(&ordinary, &mut x)?;
+    /// ctx.multiply(&x, &x, &mut square)?;
+    /// ctx.decode(&square, &mut ordinary)?;
+    /// ordinary.write_be_bytes(&mut bytes)?;
+    /// assert_eq!(bytes[Uint2048::BYTES - 1], 9);
+    /// # Ok(()) }
+    /// ```
+    pub fn zero_residue(&self) -> Residue<'_, N> {
+        Residue {
+            context: self,
+            value: Uint::zero(),
+        }
+    }
+
+    fn check_context(&self, r: &Residue<'_, N>) -> Result<(), MontgomeryError> {
+        if core::ptr::eq(self, r.context) {
+            Ok(())
+        } else {
+            Err(MontgomeryError::ContextMismatch)
+        }
+    }
+
     /// Write aR mod m for 0 <= a < m. Rejection leaves out unchanged.
-    pub fn encode(&self, a: &Uint<N>, out: &mut Uint<N>) -> Result<(), MontgomeryError> {
-        self.multiply(a, &self.rr, out)
+    pub fn encode(&self, a: &Uint<N>, out: &mut Residue<'_, N>) -> Result<(), MontgomeryError> {
+        self.check_context(out)?;
+        self.check(a)?;
+        self.multiply_canonical(a, &self.rr, &mut out.value);
+        Ok(())
     }
 
     /// Write a/R mod m for a canonical Montgomery residue.
-    pub fn decode(&self, a: &Uint<N>, out: &mut Uint<N>) -> Result<(), MontgomeryError> {
-        self.check(a)?;
-        self.reduce_wide(a, &Uint::zero(), out)
+    pub fn decode(&self, a: &Residue<'_, N>, out: &mut Uint<N>) -> Result<(), MontgomeryError> {
+        self.check_context(a)?;
+        self.reduce_wide(&a.value, &Uint::zero(), out)
     }
 
     /// Write ab/R mod m for canonical inputs under this context. Outputs
     /// cannot alias inputs. Both inputs may be the same (Montgomery square).
     pub fn multiply(
         &self,
-        a: &Uint<N>,
-        b: &Uint<N>,
-        out: &mut Uint<N>,
+        a: &Residue<'_, N>,
+        b: &Residue<'_, N>,
+        out: &mut Residue<'_, N>,
     ) -> Result<(), MontgomeryError> {
-        self.check(a)?;
-        self.check(b)?;
+        self.check_context(a)?;
+        self.check_context(b)?;
+        self.check_context(out)?;
+        self.multiply_canonical(&a.value, &b.value, &mut out.value);
+        Ok(())
+    }
+
+    fn multiply_canonical(&self, a: &Uint<N>, b: &Uint<N>, out: &mut Uint<N>) {
         let mut lo = Uint::zero();
         let mut hi = Uint::zero();
         a.mul_wide(b, &mut lo, &mut hi);
         self.reduce(&mut lo, &mut hi, out);
-        Ok(())
     }
 
     /// Write T/R mod m for T = high*R + low. Requires high < m;
@@ -118,14 +180,22 @@ impl<const N: usize> Montgomery<N> {
     }
 
     fn reduce(&self, lo: &mut Uint<N>, hi: &mut Uint<N>, out: &mut Uint<N>) {
+        debug_assert!(
+            hi.ct_lt(&self.modulus).expose_public(),
+            "REDC requires T < mR"
+        );
         let mut extra = 0u32;
-        for i in 0..N {
-            let (_, lower) = lo.words.split_at_mut(i);
+        let mut lower = &mut lo.words[..];
+        let mut i = 0usize;
+        while let Some((first, tail)) = lower.split_first_mut() {
             let (upper, rest) = hi.words.split_at_mut(i);
-            let [first, ..] = &*lower else { unreachable!() };
             let q = u32::from_le_bytes(*first).wrapping_mul(self.neg_inv);
             let mut carry = 0;
-            for (z, m) in lower.iter_mut().chain(upper).zip(&self.modulus.words) {
+            for (z, m) in core::iter::once(first)
+                .chain(tail.iter_mut())
+                .chain(upper)
+                .zip(&self.modulus.words)
+            {
                 carry = mac(z, q, *m, carry);
             }
             // Propagate through the entire remaining public width, even
@@ -136,9 +206,12 @@ impl<const N: usize> Montgomery<N> {
                 carry = u32::from(c);
             }
             extra = extra.wrapping_add(carry);
+            lower = tail;
+            i = i.wrapping_add(1);
         }
         // T < mR and the added multiple is at most (R-1)m, so division
         // by R leaves a value < 2m, with at most one bit above the width.
+        debug_assert!(extra <= 1);
         subtract_once(
             hi,
             Choice::from_lsb(extra.to_le_bytes()[0]),
@@ -153,6 +226,19 @@ fn subtract_once<const N: usize>(lo: &mut Uint<N>, high: Choice, m: &Uint<N>, tm
     tmp.words.copy_from_slice(&lo.words);
     let borrow = tmp.sub_assign(m);
     lo.conditional_assign(tmp, high.or(borrow.not()));
+}
+
+#[cfg(all(test, debug_assertions))]
+#[test]
+#[should_panic(expected = "REDC requires T < mR")]
+fn internal_redc_rejects_high_equal_to_modulus_in_debug() {
+    let three = || Uint::<1> {
+        words: [3u32.to_le_bytes()],
+    };
+    let Ok(ctx) = Montgomery::new(three()) else {
+        unreachable!()
+    };
+    ctx.reduce(&mut Uint::zero(), &mut three(), &mut Uint::zero());
 }
 
 #[cfg(kani)]

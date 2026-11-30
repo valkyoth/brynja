@@ -11,8 +11,9 @@ Schoolbook rows use a 64-bit multiply-accumulate; reduction cancels one
 low word per row. The carry visits the entire remaining width. The quotient
 is below twice the modulus, so one masked subtraction suffices, including
 when the quotient needs an extra bit. Admission errors disclose public
-range checks and occur before output is written. Using a residue with the
-wrong context is a caller error, not something its integer type detects.
+range checks and occur before output is written. Encoded residues and ordinary
+integers are distinct types. Residues borrow the originating context and
+operations reject a foreign input or destination before writing output.
 Owned temporary integers use the existing clearing Drop. This is not a
 claim about target timing, compiler copies, registers, or private operands.
 
@@ -31,13 +32,19 @@ also check the encoded product 354 and decoded product 6 without the oracle.
 Cases include tiny and dense moduli, maximal carries, leading zeros, and
 unchanged output after each rejected operation.
 The endpoint script runs the release tests on Rust 1.90.0 and 1.100.0 and
-builds the library for bare-metal Cortex-M. All six crate Kani harnesses
-passed. Two new proofs cover arbitrary 32-bit multiply-accumulate and the
+builds the library for bare-metal Cortex-M. The initial six Kani harnesses
+passed. Two proofs cover arbitrary 32-bit multiply-accumulate and the
 bounded one-limb final subtraction. A third exercises the production reducer
 for `m = 2^32-1`, every admissible high word and the bottom/top 256 low
 words. An exploratory version with unrestricted low words was stopped after
 more than three minutes of solver time; it is not counted as a pass. None
 of these is a proof of the complete production-width reduction loop.
+
+The [pentest follow-up](../security/pentest/v0.32.1.md) extends the width
+tests to half-width and top-limb-one moduli, and adds two two-limb Kani
+harnesses. The latter cover selected carry and cancellation cases, not
+all inputs. Run the proof command above when reviewing arithmetic changes;
+the routine CI gate exercises the production-width tests, not Kani.
 
 ## Native execution
 
@@ -55,5 +62,7 @@ Windows 11 build 26300.9974 ran as a KVM guest using the host x86 CPU, not
 on bare metal. Executable SHA-256 was checked before and after each run;
 transferred binaries also matched their originating build. The earlier
 Linux ARM64 and RV64 QEMU-user checks are separate, not additional native
-results. These are functional tests of the new arithmetic, not timing
+results. The table predates the typed-residue follow-up and is not evidence
+of fresh native execution of that API on all five platforms.
+These are functional tests of the new arithmetic, not timing
 measurements, RSA qualification, or release approval.

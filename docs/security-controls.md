@@ -7,8 +7,10 @@ The [tests and proof](../release-notes/RELEASE_NOTES_0.32.0.md) distinguish
 arithmetic correctness from timing and key validation.
 
 The Montgomery context rejects noncanonical public operands before changing
-output. Wide reduction checks the high half against the modulus before
-using the single-subtraction bound. See the [v0.32.1 checks](../release-notes/RELEASE_NOTES_0.32.1.md).
+output. It checks the originating context of every residue input and
+destination; distinct instances are not interchangeable. Wide reduction
+checks the high half against the modulus before using the single-subtraction
+bound. See the [v0.32.1 checks](../release-notes/RELEASE_NOTES_0.32.1.md).
 
 The portable ChaCha20-Poly1305 sender checks lengths before spending an
 invocation and spends it before keyed work. Both layouts stage output; the

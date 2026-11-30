@@ -16,6 +16,27 @@ pub type Montgomery3072 = uint::montgomery::Montgomery<96>;
 /// Montgomery context with a 4096-bit storage capacity.
 pub type Montgomery4096 = uint::montgomery::Montgomery<128>;
 
+/// Context-bound 2048-bit Montgomery representation, not an ordinary integer.
+///
+/// ```compile_fail,E0308
+/// use brynja_math_fixed::{Montgomery2048, Uint2048};
+/// fn wrong(ctx: &Montgomery2048, ordinary: &Uint2048, out: &mut Uint2048) {
+///     let _ = ctx.decode(ordinary, out);
+/// }
+/// ```
+///
+/// ```compile_fail,E0308
+/// use brynja_math_fixed::{Montgomery2048, Residue2048};
+/// fn double_encode(ctx: &Montgomery2048, r: &Residue2048<'_>, out: &mut Residue2048<'_>) {
+///     let _ = ctx.encode(r, out);
+/// }
+/// ```
+pub type Residue2048<'m> = uint::montgomery::Residue<'m, 64>;
+/// Context-bound 3072-bit Montgomery representation.
+pub type Residue3072<'m> = uint::montgomery::Residue<'m, 96>;
+/// Context-bound 4096-bit Montgomery representation.
+pub type Residue4096<'m> = uint::montgomery::Residue<'m, 128>;
+
 /// Arithmetic capacities admitted for a *public* modulus size. Selecting
 /// storage does not validate an RSA key, scheme or cryptographic strength.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

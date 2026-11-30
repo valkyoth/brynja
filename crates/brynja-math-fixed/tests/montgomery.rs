@@ -1,6 +1,7 @@
 //! Differential checks using base-256 multiplication and bitwise long division.
 use brynja_math_fixed::{
-    Montgomery2048, Montgomery3072, Montgomery4096, MontgomeryError, Uint2048, Uint3072, Uint4096,
+    Montgomery2048, Montgomery3072, Montgomery4096, MontgomeryError, Residue2048, Residue3072,
+    Residue4096, Uint2048, Uint3072, Uint4096,
 };
 
 // Test-only, variable-time big-endian oracle. No Montgomery inverse,
@@ -54,7 +55,7 @@ fn product(a: &[u8], b: &[u8]) -> Vec<u8> {
 }
 
 macro_rules! suite {
-    ($test:ident, $uint:ty, $ctx:ty) => {
+    ($test:ident, $uint:ty, $ctx:ty, $res:ty) => {
         #[test]
         fn $test() -> Result<(), Box<dyn std::error::Error>> {
             let n = <$uint>::BYTES;
@@ -64,6 +65,11 @@ macro_rules! suite {
                 Ok::<_, brynja_math_fixed::WidthError>(buf)
             };
             let zero = vec![0; n];
+            let encoded = |v: &$res| {
+                let mut buf = vec![0; n];
+                v.write_encoded_be_bytes(&mut buf)?;
+                Ok::<_, brynja_math_fixed::WidthError>(buf)
+            };
             let small = |v| {
                 let mut a = zero.clone();
                 if let Some(x) = a.last_mut() {
@@ -103,21 +109,58 @@ macro_rules! suite {
                 v
             };
             let known = <$ctx>::new(<$uint>::from_be_bytes(&below_r(0xc5))?)?;
-            let mut encoded_a = <$uint>::zero();
-            let mut encoded_b = <$uint>::zero();
-            let mut result = <$uint>::zero();
+            let mut encoded_a = known.zero_residue();
+            let mut encoded_b = known.zero_residue();
+            let mut result = known.zero_residue();
             known.encode(&<$uint>::from_be_bytes(&below_r(0xc3))?, &mut encoded_a)?;
             known.encode(&<$uint>::from_be_bytes(&below_r(0xc2))?, &mut encoded_b)?;
-            assert_eq!(bytes(&encoded_a)?, below_r(0x4f));
+            assert_eq!(encoded(&encoded_a)?, below_r(0x4f));
             known.multiply(&encoded_a, &encoded_b, &mut result)?;
             let mut expected = small(0x62);
             if let [.., high, _] = &mut expected[..] {
                 *high = 1;
             }
-            assert_eq!(bytes(&result)?, expected);
-            known.decode(&result, &mut encoded_a)?;
-            assert_eq!(bytes(&encoded_a)?, small(6));
-            for m in [small(3), small(251), dense, max.clone()] {
+            assert_eq!(encoded(&result)?, expected);
+            let mut decoded = <$uint>::zero();
+            known.decode(&result, &mut decoded)?;
+            assert_eq!(bytes(&decoded)?, small(6));
+            // Even an independently constructed context with identical parameters
+            // is a different instance. Exercise every borrowed position.
+            for foreign_m in [below_r(0xc5), small(251)] {
+                let foreign = <$ctx>::new(<$uint>::from_be_bytes(&foreign_m)?)?;
+                let mut other = foreign.zero_residue();
+                foreign.encode(&<$uint>::from_be_bytes(&small(5))?, &mut other)?;
+                let before = encoded(&other)?;
+                fn copied<T: Copy>(v: &T) -> T {
+                    *v
+                }
+                let mismatch = Err(copied(&MontgomeryError::ContextMismatch));
+                assert_eq!(known.encode(&decoded, &mut other), mismatch);
+                assert_eq!(encoded(&other)?, before);
+                assert_eq!(known.multiply(&encoded_a, &encoded_b, &mut other), mismatch);
+                assert_eq!(encoded(&other)?, before);
+                assert_eq!(known.multiply(&other, &encoded_b, &mut result), mismatch);
+                assert_eq!(encoded(&result)?, expected);
+                assert_eq!(known.multiply(&encoded_a, &other, &mut result), mismatch);
+                assert_eq!(encoded(&result)?, expected);
+                assert_eq!(known.decode(&other, &mut decoded), mismatch);
+                assert_eq!(bytes(&decoded)?, small(6));
+            }
+            known.multiply(&encoded_a, &encoded_a, &mut result)?;
+            known.decode(&result, &mut decoded)?;
+            assert_eq!(bytes(&decoded)?, small(4));
+            let mut half = dense.clone();
+            let (leading, used) = half.split_at_mut(n / 2);
+            leading.fill(0);
+            if let [top, ..] = used {
+                *top |= 0x80;
+            }
+            let mut thin_top = dense.clone();
+            thin_top
+                .split_at_mut(4)
+                .0
+                .copy_from_slice(&1u32.to_be_bytes());
+            for m in [small(3), small(251), dense, max.clone(), half, thin_top] {
                 let ctx = <$ctx>::new(<$uint>::from_be_bytes(&m)?)?;
                 let mut mm1 = m.clone();
                 if let Some(x) = mm1.last_mut() {
@@ -133,10 +176,16 @@ macro_rules! suite {
                         assert_eq!(bytes(value)?, prior);
                         Ok(())
                     };
-                unchanged(ctx.encode(&modu, &mut out), &out)?;
-                unchanged(ctx.decode(&modu, &mut out), &out)?;
-                unchanged(ctx.multiply(&modu, &z, &mut out), &out)?;
-                unchanged(ctx.multiply(&z, &modu, &mut out), &out)?;
+                let mut left = ctx.zero_residue();
+                let mut right = ctx.zero_residue();
+                let mut prod = ctx.zero_residue();
+                ctx.encode(&<$uint>::from_be_bytes(&small(1))?, &mut left)?;
+                let before = encoded(&left)?;
+                assert_eq!(
+                    ctx.encode(&modu, &mut left),
+                    Err(MontgomeryError::OutOfRange)
+                );
+                assert_eq!(encoded(&left)?, before);
                 unchanged(ctx.reduce_wide(&z, &modu, &mut out), &out)?;
                 for (a, b) in [
                     (max.clone(), max.clone()),
@@ -156,13 +205,13 @@ macro_rules! suite {
                     let bb = remainder(&b, &m);
                     let x = <$uint>::from_be_bytes(&aa)?;
                     let y = <$uint>::from_be_bytes(&bb)?;
-                    ctx.encode(&x, &mut lo)?;
-                    assert_eq!(bytes(&lo)?, remainder(&[aa, zero.clone()].concat(), &m));
-                    ctx.decode(&lo, &mut out)?;
+                    ctx.encode(&x, &mut left)?;
+                    assert_eq!(encoded(&left)?, remainder(&[aa, zero.clone()].concat(), &m));
+                    ctx.decode(&left, &mut out)?;
                     assert_eq!(bytes(&out)?, bytes(&x)?);
-                    ctx.encode(&y, &mut hi)?;
-                    ctx.multiply(&lo, &hi, &mut out)?;
-                    ctx.decode(&out, &mut lo)?;
+                    ctx.encode(&y, &mut right)?;
+                    ctx.multiply(&left, &right, &mut prod)?;
+                    ctx.decode(&prod, &mut lo)?;
                     assert_eq!(bytes(&lo)?, remainder(&product(&a, &b), &m));
                     // Includes T=mR-1 (the maximum admissible REDC input).
                     let high = <$uint>::from_be_bytes(&mm1)?;
@@ -180,6 +229,6 @@ macro_rules! suite {
         }
     };
 }
-suite!(width_2048, Uint2048, Montgomery2048);
-suite!(width_3072, Uint3072, Montgomery3072);
-suite!(width_4096, Uint4096, Montgomery4096);
+suite!(width_2048, Uint2048, Montgomery2048, Residue2048<'_>);
+suite!(width_3072, Uint3072, Montgomery3072, Residue3072<'_>);
+suite!(width_4096, Uint4096, Montgomery4096, Residue4096<'_>);

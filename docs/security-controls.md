@@ -1,5 +1,12 @@
 # Security Controls
 
+The [Fp25519 leaf](../crates/brynja-math-prime-field/README.md) keeps its
+representation private and fixes the modulus in the type. A 32-byte import
+rejects values at or above the modulus instead of reducing them; reduction
+is a separate operation on 64 bytes. The [proof and test record](../release-notes/RELEASE_NOTES_0.33.0.md#what-the-arithmetic-proofs-cover)
+distinguishes the full-width decoding, addition and subtraction proofs from
+the bounded multiplication proof and full-width differential tests.
+
 The [fixed-limb foundation](../crates/brynja-math-fixed/README.md) admits
 only three storage widths. Arithmetic traverses the selected width, including
 leading zeros; an invalid export length is rejected before the first write.

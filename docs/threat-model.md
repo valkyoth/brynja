@@ -2,6 +2,12 @@
 
 Status: initial; expands with every milestone
 
+The unpublished Fp25519 leaf admits public operands only. Its decoder reveals
+whether the input is canonical; it is not an X25519 wire decoder or a point
+validator. Running every multiplication bit does not establish constant-time
+machine code. Dropping an element clears its owned bytes, not caller copies,
+registers or spills. Do not use this milestone for private scalars or keys.
+
 The internal integer foundation treats width and shift counts as public.
 Keep carry, borrow and comparison results secret unless the caller's policy
 permits disclosure. Exact-width import does not validate an RSA modulus.

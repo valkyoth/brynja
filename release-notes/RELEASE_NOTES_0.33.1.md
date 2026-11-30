@@ -41,6 +41,24 @@ length mismatch takes precedence and changes neither slice. Tests compare
 28 batched outputs with Python integer inverses, and cover empty and singleton
 batches, a zero in each position, short and long workspace, and guard unwinding.
 
-Still open: final-source proof replay and remaining milestone evidence,
-including the platform matrix.
+### Platform execution
+
+The [platform record](../assurance/prime-field/v0.33.1-platforms.tsv)
+lists optimized test executables from the field sources at `6d23c099`.
+Linux x86-64, Linux ARM64, Linux RV64 and macOS ARM64 each ran three suites
+with Rust 1.90.0 and 1.100.1: one unwind-cleanup test, six field tests, and
+two subgroup scalar tests. ARM Linux and RV64 used cross-built binaries on
+native hardware; Apple Silicon built and ran its own binaries. Each run
+checked the named test results, zero skipped tests, and the executable's
+SHA-256 before and after execution. These are public-input functional tests,
+not timing or physical-erasure qualification.
+
+To reproduce a row, build `cargo +<rust> test --locked --release
+-p brynja-math-prime-field --target <target> --lib --test field --test scalar
+--no-run`, then run each resulting test executable on the matching OS and
+architecture. The Linux ARM64 rows use the musl target and RV64 the GNU
+target. A cross-build alone is not a platform pass.
+
+Still open: Windows guest execution, final-source proof replay and the
+release gate.
 There is no curve API or registry publication.

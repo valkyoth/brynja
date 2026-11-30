@@ -23,6 +23,10 @@ single call. Separate tests check all-or-nothing rejection, workspace length
 and clearing behavior, and guard cleanup during unwind. These are functional
 checks rather than a proof of batch inversion.
 
+The [v0.33.1 platform observations](../assurance/prime-field/v0.33.1-platforms.tsv)
+record the field, scalar and cleanup test binaries actually executed on the
+two compiler endpoints. Cross-builds without execution are not listed.
+
 ## Prime-field foundation (v0.33.0, internally tagged)
 
 The [Fp25519 fixture](../crates/brynja-math-prime-field/tests/field.rs)

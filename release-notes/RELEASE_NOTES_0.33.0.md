@@ -40,10 +40,18 @@ All four passed with `cargo kani -p brynja-math-prime-field` (Kani 0.68.0, CBMC 
 unwind bound 34). These are functional properties of Rust source, not
 proofs of emitted-code timing, erasure or cryptographic protocol security.
 
-The routine field gate now compares the two crates' manifests, source trees
-and any package-root build scripts to the [reviewed source digest](../assurance/prime-field/kani-source.sha256).
-This detects stale source evidence; it is not another solver run or a signed
-build attestation. If it differs, run
+The [reviewed digest](../assurance/prime-field/kani-source.sha256) binds the
+two crate source trees, manifests and package-root build scripts, the workspace
+settings (including inherited dependency bindings, resolver, lints and profiles),
+the two packages' lockfile entries, the Rust toolchain file and any repository
+Cargo config. The gate also checks Cargo's actual locked, offline resolution:
+the field must depend only on the reviewed local core, and core on nothing.
+Unrelated workspace dependency declarations and lockfile package rows are
+excluded, so a façade-only version bump does not invalidate field evidence.
+Included config files are unsupported and require review.
+
+This detects stale repository inputs; it does not attest the host environment
+or prove that a maintainer ran the solver. If the record is stale, run
 `python3 scripts/cryptography/prime_field_proofs.py --replay` with Kani
 installed. The command prints the replacement digest only after an actual
 successful run with all four named harnesses and unchanged source inputs.

@@ -167,6 +167,18 @@ is explicitly caller-owned rather than inherited future work.
 
 ## Reviewed Refresh
 
+On 2026-11-30 the v0.33.0 review found six status changes among 318 RFC
+errata, with no additions or removals. The affected PKIX consumers are
+planned; the shipped PKI crate decodes DER and ASN.1 values but does not
+validate certificate paths or implement these PKIX modules.
+
+| RFC Editor decision | Consequence for Brynja |
+| --- | --- |
+| RFC 5280 [9259](https://errata.rfc-editor.org/eid9259/) verified | The future path validator must fail if it cannot process the required extensions of the final certificate; include an end-entity unknown-critical-extension rejection test. |
+| RFC 5912 [2649](https://errata.rfc-editor.org/eid2649/) rejected; [9255](https://errata.rfc-editor.org/eid9255/) verified | Use module OID `1.3.6.1.5.5.7.0.49` for the v1 attribute-certificate module, not the rejected `1.2` arc. This is a module identifier, not a change to the generic DER OID decoder. |
+| RFC 9549 [9230](https://errata.rfc-editor.org/eid9230/) verified | The example character is U+265A. The editor questions the accompanying encoding example; do not treat it as a new IDNA acceptance rule or test oracle. |
+| RFC 5958 [5962](https://errata.rfc-editor.org/eid5962/) and RFC 9618 [9260](https://errata.rfc-editor.org/eid9260/) held for document update | Track the proposed ASN.1 object-set class correction and policy-mapping cross-reference, respectively; neither proposal changes normative behavior under the existing policy. |
+
 On 2026-11-24 the v0.29.0 review accepted one new IANA SMI Numbers record:
 value 26, Document Binding Type, referencing draft-ietf-lamps-one-signature-certs-04.
 The only other XML change was the collection date. The official HTTPS download

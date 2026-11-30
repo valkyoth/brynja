@@ -1,7 +1,7 @@
 {
   "closure_policy_sha256": "1244e222bc8dc2489b66c8bcca147136a973c12c97e8efa29c687a72ada22f5c",
-  "domain_policy_sha256": "f0cbd3fccdeb56610ee0d70c8ef1f35377d338f2e3567e5fc2e375ec368a326e",
-  "policy_sha256": "fab6df2ca04df3720c529fb1fa89325828d97cdd18302d3bd3f64b52780dbef0",
+  "domain_policy_sha256": "e362028568226571f827e4ce18a7285b93b3426b25d5ee73d95638d9e3925e9b",
+  "policy_sha256": "3c4d4da15fdd99ee749c6840eaad76d84200fab401f8727323f90578fc3bfafa",
   "requirements": [
     {
       "applicability": "delegate",
@@ -9623,7 +9623,7 @@
       "owner": "0.21.0",
       "profile": "crypto-encoding-pkix",
       "residual": "RFC 5912 is downstream schema context only: its modules, open types, AlgorithmIdentifier rules, and certificate structures remain unimplemented; unsupported ASN.1 types cannot enter through generic open-type handling.",
-      "revision": 5,
+      "revision": 6,
       "scope": "protocol",
       "sources": [
         {
@@ -9667,9 +9667,9 @@
           ],
           "errata": [
             {
-              "disposition": "apply",
+              "disposition": "not-applicable",
               "id": 2649,
-              "status": "Verified"
+              "status": "Rejected"
             },
             {
               "disposition": "apply",
@@ -9717,9 +9717,9 @@
               "status": "Verified"
             },
             {
-              "disposition": "track-not-applied",
+              "disposition": "apply",
               "id": 9255,
-              "status": "Reported"
+              "status": "Verified"
             }
           ],
           "id": "rfc:5912",
@@ -9969,7 +9969,7 @@
       "owner": "0.90.4",
       "profile": "crypto-encoding-pkix",
       "residual": "Encrypted PKCS8, arbitrary algorithms, RSA key generation, and secret-bearing diagnostic formatting remain explicit version-one exclusions.",
-      "revision": 4,
+      "revision": 5,
       "scope": "protocol",
       "sources": [
         {
@@ -9986,7 +9986,7 @@
             {
               "disposition": "track-not-applied",
               "id": 5962,
-              "status": "Reported"
+              "status": "Held for Document Update"
             },
             {
               "disposition": "apply",
@@ -14351,7 +14351,7 @@
       "owner": "0.91.0",
       "profile": "crypto-encoding-pkix",
       "residual": "A syntactically valid certificate is not trusted; path, identity, policy, revocation, and algorithm-position validation remain separate stages.",
-      "revision": 4,
+      "revision": 5,
       "scope": "protocol",
       "sources": [
         {
@@ -14476,9 +14476,9 @@
               "status": "Held for Document Update"
             },
             {
-              "disposition": "track-not-applied",
+              "disposition": "apply",
               "id": 9259,
-              "status": "Reported"
+              "status": "Verified"
             }
           ],
           "id": "rfc:5280",
@@ -14765,7 +14765,7 @@
       "owner": "0.92.0",
       "profile": "crypto-encoding-pkix",
       "residual": "Unicode mapping and presentation remain caller-owned; Brynja accepts only policy-bounded input forms and never falls back across identifier types.",
-      "revision": 5,
+      "revision": 6,
       "scope": "protocol",
       "sources": [
         {
@@ -15217,9 +15217,9 @@
           ],
           "errata": [
             {
-              "disposition": "track-not-applied",
+              "disposition": "apply",
               "id": 9230,
-              "status": "Reported"
+              "status": "Verified"
             }
           ],
           "id": "rfc:9549",
@@ -15364,7 +15364,7 @@
       "owner": "0.93.0",
       "profile": "crypto-encoding-pkix",
       "residual": "Caller pool quality and trust policy remain external, but neither can disable loop detection, deterministic ordering, or hard work ceilings.",
-      "revision": 4,
+      "revision": 5,
       "scope": "protocol",
       "sources": [
         {
@@ -15489,9 +15489,9 @@
               "status": "Held for Document Update"
             },
             {
-              "disposition": "track-not-applied",
+              "disposition": "apply",
               "id": 9259,
-              "status": "Reported"
+              "status": "Verified"
             }
           ],
           "id": "rfc:5280",
@@ -15574,7 +15574,7 @@
       "owner": "0.94.0",
       "profile": "crypto-encoding-pkix",
       "residual": "The SMI registry remains caller-owned or future work per entry; registry presence never admits an algorithm without the frozen v1 decision gate.",
-      "revision": 4,
+      "revision": 5,
       "scope": "protocol",
       "sources": [
         {
@@ -15827,9 +15827,9 @@
               "status": "Held for Document Update"
             },
             {
-              "disposition": "track-not-applied",
+              "disposition": "apply",
               "id": 9259,
-              "status": "Reported"
+              "status": "Verified"
             }
           ],
           "id": "rfc:5280",
@@ -16180,6 +16180,293 @@
       "owner": "0.95.0",
       "profile": "crypto-encoding-pkix",
       "residual": "Unsupported name forms and caller Unicode presentation cannot silently bypass a critical nameConstraints extension.",
+      "revision": 6,
+      "scope": "protocol",
+      "sources": [
+        {
+          "authority_role": "current",
+          "domains": [
+            "pkix"
+          ],
+          "errata": [
+            {
+              "disposition": "not-applicable",
+              "id": 1774,
+              "status": "Rejected"
+            },
+            {
+              "disposition": "not-applicable",
+              "id": 3085,
+              "status": "Rejected"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 3200,
+              "status": "Held for Document Update"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 3466,
+              "status": "Held for Document Update"
+            },
+            {
+              "disposition": "apply",
+              "id": 3579,
+              "status": "Verified"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 3674,
+              "status": "Held for Document Update"
+            },
+            {
+              "disposition": "not-applicable",
+              "id": 3693,
+              "status": "Rejected"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 3754,
+              "status": "Held for Document Update"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 3986,
+              "status": "Held for Document Update"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 4274,
+              "status": "Held for Document Update"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 4847,
+              "status": "Held for Document Update"
+            },
+            {
+              "disposition": "apply",
+              "id": 5802,
+              "status": "Verified"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 5876,
+              "status": "Held for Document Update"
+            },
+            {
+              "disposition": "apply",
+              "id": 5938,
+              "status": "Verified"
+            },
+            {
+              "disposition": "not-applicable",
+              "id": 5967,
+              "status": "Rejected"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 5997,
+              "status": "Held for Document Update"
+            },
+            {
+              "disposition": "apply",
+              "id": 6414,
+              "status": "Verified"
+            },
+            {
+              "disposition": "not-applicable",
+              "id": 6830,
+              "status": "Rejected"
+            },
+            {
+              "disposition": "not-applicable",
+              "id": 7164,
+              "status": "Rejected"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 7634,
+              "status": "Held for Document Update"
+            },
+            {
+              "disposition": "apply",
+              "id": 7658,
+              "status": "Verified"
+            },
+            {
+              "disposition": "apply",
+              "id": 7661,
+              "status": "Verified"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 8561,
+              "status": "Held for Document Update"
+            },
+            {
+              "disposition": "apply",
+              "id": 9259,
+              "status": "Verified"
+            }
+          ],
+          "id": "rfc:5280",
+          "kind": "rfc",
+          "milestones": [
+            "0.91.0",
+            "0.92.0",
+            "0.93.0",
+            "0.94.0",
+            "0.95.0",
+            "0.96.0",
+            "0.97.0",
+            "0.98.0",
+            "0.98.1"
+          ],
+          "sections": [
+            {
+              "anchor": "4.2.1.6. Subject Alternative Name The subject alternative name extension allows identities to be bound to the subject of the certificate. These identities may b",
+              "section": "4.2.1.6",
+              "section_sha256": "4a337a1b739e1d81c6b1044a10d53e7139ed2014db403bc14157ae5aa156f86a"
+            },
+            {
+              "anchor": "7.1. Internationalized Names in Distinguished Names Representation of internationalized names in distinguished names is covered in Sections 4.1.2.4, Issuer Name",
+              "section": "7.1",
+              "section_sha256": "d01ccc231b8f05007754736cc86b30e912b6749a1a2c73c64dcb5daff9a4bda4"
+            },
+            {
+              "anchor": "7.2. Internationalized Domain Names in GeneralName Internationalized Domain Names (IDNs) may be included in certificates and CRLs in the subjectAltName and issu",
+              "section": "7.2",
+              "section_sha256": "e2444c9ccdb54b1a11f9d8a9da21f52754dfcb3a978780bfba6b0a85e3d60da0"
+            },
+            {
+              "anchor": "7.3. Internationalized Domain Names in Distinguished Names Domain Names may also be represented as distinguished names using domain components in the subject fi",
+              "section": "7.3",
+              "section_sha256": "421bba409f55fb9cae1b100a2b42407f0540869ef59f4ce7ba2cf1e6b96613ec"
+            },
+            {
+              "anchor": "7.4. Internationalized Resource Identifiers Internationalized Resource Identifiers (IRIs) are the internationalized complement to the Uniform Resource Identifie",
+              "section": "7.4",
+              "section_sha256": "b24b202bb41d40f092872f2eeee9ede62483c9b635a69b0e9bf9764039acbf05"
+            },
+            {
+              "anchor": "7.5. Internationalized Electronic Mail Addresses Electronic Mail addresses may be included in certificates and CRLs in the subjectAltName and issuerAltName exte",
+              "section": "7.5",
+              "section_sha256": "31a0a16b82e35e12536f1036589b52bc3ad88c05389e5818a9efa5a8f0e9b9e3"
+            }
+          ],
+          "sha256": "a2f2628c0a83b873fc4786abd921f9b2c02395954b655d190bf16b831633345d",
+          "status": "PROPOSED STANDARD"
+        },
+        {
+          "authority_role": "current",
+          "domains": [
+            "pkix"
+          ],
+          "errata": [
+            {
+              "disposition": "apply",
+              "id": 9230,
+              "status": "Verified"
+            }
+          ],
+          "id": "rfc:9549",
+          "kind": "rfc",
+          "milestones": [
+            "0.91.0",
+            "0.92.0",
+            "0.93.0",
+            "0.94.0",
+            "0.95.0",
+            "0.96.0",
+            "0.97.0",
+            "0.98.0",
+            "0.98.1"
+          ],
+          "sections": [
+            {
+              "anchor": "1.1. Terminology The key words \"MUST\", \"MUST NOT\", \"REQUIRED\", \"SHALL\", \"SHALL NOT\", \"SHOULD\", \"SHOULD NOT\", \"RECOMMENDED\", \"NOT RECOMMENDED\", \"MAY\", and \"OPTIO",
+              "section": "1.1",
+              "section_sha256": "b5ba4b649e4919970fd116ee69d858b60aee00eb426c3215ecf1ee4ed783cc4b"
+            }
+          ],
+          "sha256": "28c505895b36bda33264cb7d12ea81a2c9fc8821982ca329f6a8c51e3d4bc0f4",
+          "status": "PROPOSED STANDARD"
+        },
+        {
+          "authority_role": "current",
+          "domains": [
+            "pkix"
+          ],
+          "errata": [],
+          "id": "rfc:9598",
+          "kind": "rfc",
+          "milestones": [
+            "0.91.0",
+            "0.92.0",
+            "0.93.0",
+            "0.94.0",
+            "0.95.0",
+            "0.96.0",
+            "0.97.0",
+            "0.98.0",
+            "0.98.1"
+          ],
+          "sections": [
+            {
+              "anchor": "2. Conventions Used in This Document The key words \"MUST\", \"MUST NOT\", \"REQUIRED\", \"SHALL\", \"SHALL NOT\", \"SHOULD\", \"SHOULD NOT\", \"RECOMMENDED\", \"NOT RECOMMENDED",
+              "section": "2",
+              "section_sha256": "a53055dec4fe0778fc165ebf28515a16305591435b15ae8e133c179d6b99c843"
+            }
+          ],
+          "sha256": "df8f7adc70b6f18c9b72cc99e29d0e015b6970126c46d2392a2cad1ed10120ce",
+          "status": "PROPOSED STANDARD"
+        }
+      ],
+      "statement": "Name constraints apply type-specific DNS, IP, email, URI, and directory-name subtree rules with current internationalization semantics.",
+      "strength": "INVARIANT",
+      "targets": [
+        {
+          "kind": "planned-symbol",
+          "target": "crates/brynja-pki/src/name_constraints.rs#NameConstraints"
+        }
+      ],
+      "tests": [
+        {
+          "polarity": "positive",
+          "status": "planned",
+          "target": "tests/requirements/name_constraints.rs#permitted_and_excluded_subtrees"
+        },
+        {
+          "polarity": "negative",
+          "status": "planned",
+          "target": "tests/requirements/name_constraints.rs#normalization_subtree_and_work_limits"
+        }
+      ],
+      "work_bound": "Constraint evaluation has fixed name, subtree, label, comparison, normalization, and aggregate-work budgets across the entire path."
+    },
+    {
+      "applicability": "apply",
+      "decision": "enforce",
+      "decision_ids": [
+        "format.x509.signed"
+      ],
+      "deviation_rationale": null,
+      "domain": "pkix",
+      "evidence": [],
+      "evidence_gap": "RFC 9618 examples, adversarial graph corpora, bounded-model proofs, and differential policy evidence remain unresolved until v0.96.0.",
+      "id": "BRY-REQ-PKIX-0006",
+      "invariants": [
+        "resource-bound",
+        "validation",
+        "work-bound"
+      ],
+      "lifecycle": "planned",
+      "mapping_rationale": "The signed certificate surface is the direct RFC 5280 input, while RFC 9618 updates the cross-domain policy algorithm and its bounded graph semantics.",
+      "mapping_scope": "reviewed-domain",
+      "owner": "0.96.0",
+      "profile": "crypto-encoding-pkix",
+      "residual": "Application policy selection remains caller-owned but cannot weaken signature-first processing or structural and work bounds.",
       "revision": 5,
       "scope": "protocol",
       "sources": [
@@ -16305,296 +16592,9 @@
               "status": "Held for Document Update"
             },
             {
-              "disposition": "track-not-applied",
+              "disposition": "apply",
               "id": 9259,
-              "status": "Reported"
-            }
-          ],
-          "id": "rfc:5280",
-          "kind": "rfc",
-          "milestones": [
-            "0.91.0",
-            "0.92.0",
-            "0.93.0",
-            "0.94.0",
-            "0.95.0",
-            "0.96.0",
-            "0.97.0",
-            "0.98.0",
-            "0.98.1"
-          ],
-          "sections": [
-            {
-              "anchor": "4.2.1.6. Subject Alternative Name The subject alternative name extension allows identities to be bound to the subject of the certificate. These identities may b",
-              "section": "4.2.1.6",
-              "section_sha256": "4a337a1b739e1d81c6b1044a10d53e7139ed2014db403bc14157ae5aa156f86a"
-            },
-            {
-              "anchor": "7.1. Internationalized Names in Distinguished Names Representation of internationalized names in distinguished names is covered in Sections 4.1.2.4, Issuer Name",
-              "section": "7.1",
-              "section_sha256": "d01ccc231b8f05007754736cc86b30e912b6749a1a2c73c64dcb5daff9a4bda4"
-            },
-            {
-              "anchor": "7.2. Internationalized Domain Names in GeneralName Internationalized Domain Names (IDNs) may be included in certificates and CRLs in the subjectAltName and issu",
-              "section": "7.2",
-              "section_sha256": "e2444c9ccdb54b1a11f9d8a9da21f52754dfcb3a978780bfba6b0a85e3d60da0"
-            },
-            {
-              "anchor": "7.3. Internationalized Domain Names in Distinguished Names Domain Names may also be represented as distinguished names using domain components in the subject fi",
-              "section": "7.3",
-              "section_sha256": "421bba409f55fb9cae1b100a2b42407f0540869ef59f4ce7ba2cf1e6b96613ec"
-            },
-            {
-              "anchor": "7.4. Internationalized Resource Identifiers Internationalized Resource Identifiers (IRIs) are the internationalized complement to the Uniform Resource Identifie",
-              "section": "7.4",
-              "section_sha256": "b24b202bb41d40f092872f2eeee9ede62483c9b635a69b0e9bf9764039acbf05"
-            },
-            {
-              "anchor": "7.5. Internationalized Electronic Mail Addresses Electronic Mail addresses may be included in certificates and CRLs in the subjectAltName and issuerAltName exte",
-              "section": "7.5",
-              "section_sha256": "31a0a16b82e35e12536f1036589b52bc3ad88c05389e5818a9efa5a8f0e9b9e3"
-            }
-          ],
-          "sha256": "a2f2628c0a83b873fc4786abd921f9b2c02395954b655d190bf16b831633345d",
-          "status": "PROPOSED STANDARD"
-        },
-        {
-          "authority_role": "current",
-          "domains": [
-            "pkix"
-          ],
-          "errata": [
-            {
-              "disposition": "track-not-applied",
-              "id": 9230,
-              "status": "Reported"
-            }
-          ],
-          "id": "rfc:9549",
-          "kind": "rfc",
-          "milestones": [
-            "0.91.0",
-            "0.92.0",
-            "0.93.0",
-            "0.94.0",
-            "0.95.0",
-            "0.96.0",
-            "0.97.0",
-            "0.98.0",
-            "0.98.1"
-          ],
-          "sections": [
-            {
-              "anchor": "1.1. Terminology The key words \"MUST\", \"MUST NOT\", \"REQUIRED\", \"SHALL\", \"SHALL NOT\", \"SHOULD\", \"SHOULD NOT\", \"RECOMMENDED\", \"NOT RECOMMENDED\", \"MAY\", and \"OPTIO",
-              "section": "1.1",
-              "section_sha256": "b5ba4b649e4919970fd116ee69d858b60aee00eb426c3215ecf1ee4ed783cc4b"
-            }
-          ],
-          "sha256": "28c505895b36bda33264cb7d12ea81a2c9fc8821982ca329f6a8c51e3d4bc0f4",
-          "status": "PROPOSED STANDARD"
-        },
-        {
-          "authority_role": "current",
-          "domains": [
-            "pkix"
-          ],
-          "errata": [],
-          "id": "rfc:9598",
-          "kind": "rfc",
-          "milestones": [
-            "0.91.0",
-            "0.92.0",
-            "0.93.0",
-            "0.94.0",
-            "0.95.0",
-            "0.96.0",
-            "0.97.0",
-            "0.98.0",
-            "0.98.1"
-          ],
-          "sections": [
-            {
-              "anchor": "2. Conventions Used in This Document The key words \"MUST\", \"MUST NOT\", \"REQUIRED\", \"SHALL\", \"SHALL NOT\", \"SHOULD\", \"SHOULD NOT\", \"RECOMMENDED\", \"NOT RECOMMENDED",
-              "section": "2",
-              "section_sha256": "a53055dec4fe0778fc165ebf28515a16305591435b15ae8e133c179d6b99c843"
-            }
-          ],
-          "sha256": "df8f7adc70b6f18c9b72cc99e29d0e015b6970126c46d2392a2cad1ed10120ce",
-          "status": "PROPOSED STANDARD"
-        }
-      ],
-      "statement": "Name constraints apply type-specific DNS, IP, email, URI, and directory-name subtree rules with current internationalization semantics.",
-      "strength": "INVARIANT",
-      "targets": [
-        {
-          "kind": "planned-symbol",
-          "target": "crates/brynja-pki/src/name_constraints.rs#NameConstraints"
-        }
-      ],
-      "tests": [
-        {
-          "polarity": "positive",
-          "status": "planned",
-          "target": "tests/requirements/name_constraints.rs#permitted_and_excluded_subtrees"
-        },
-        {
-          "polarity": "negative",
-          "status": "planned",
-          "target": "tests/requirements/name_constraints.rs#normalization_subtree_and_work_limits"
-        }
-      ],
-      "work_bound": "Constraint evaluation has fixed name, subtree, label, comparison, normalization, and aggregate-work budgets across the entire path."
-    },
-    {
-      "applicability": "apply",
-      "decision": "enforce",
-      "decision_ids": [
-        "format.x509.signed"
-      ],
-      "deviation_rationale": null,
-      "domain": "pkix",
-      "evidence": [],
-      "evidence_gap": "RFC 9618 examples, adversarial graph corpora, bounded-model proofs, and differential policy evidence remain unresolved until v0.96.0.",
-      "id": "BRY-REQ-PKIX-0006",
-      "invariants": [
-        "resource-bound",
-        "validation",
-        "work-bound"
-      ],
-      "lifecycle": "planned",
-      "mapping_rationale": "The signed certificate surface is the direct RFC 5280 input, while RFC 9618 updates the cross-domain policy algorithm and its bounded graph semantics.",
-      "mapping_scope": "reviewed-domain",
-      "owner": "0.96.0",
-      "profile": "crypto-encoding-pkix",
-      "residual": "Application policy selection remains caller-owned but cannot weaken signature-first processing or structural and work bounds.",
-      "revision": 4,
-      "scope": "protocol",
-      "sources": [
-        {
-          "authority_role": "current",
-          "domains": [
-            "pkix"
-          ],
-          "errata": [
-            {
-              "disposition": "not-applicable",
-              "id": 1774,
-              "status": "Rejected"
-            },
-            {
-              "disposition": "not-applicable",
-              "id": 3085,
-              "status": "Rejected"
-            },
-            {
-              "disposition": "track-not-applied",
-              "id": 3200,
-              "status": "Held for Document Update"
-            },
-            {
-              "disposition": "track-not-applied",
-              "id": 3466,
-              "status": "Held for Document Update"
-            },
-            {
-              "disposition": "apply",
-              "id": 3579,
               "status": "Verified"
-            },
-            {
-              "disposition": "track-not-applied",
-              "id": 3674,
-              "status": "Held for Document Update"
-            },
-            {
-              "disposition": "not-applicable",
-              "id": 3693,
-              "status": "Rejected"
-            },
-            {
-              "disposition": "track-not-applied",
-              "id": 3754,
-              "status": "Held for Document Update"
-            },
-            {
-              "disposition": "track-not-applied",
-              "id": 3986,
-              "status": "Held for Document Update"
-            },
-            {
-              "disposition": "track-not-applied",
-              "id": 4274,
-              "status": "Held for Document Update"
-            },
-            {
-              "disposition": "track-not-applied",
-              "id": 4847,
-              "status": "Held for Document Update"
-            },
-            {
-              "disposition": "apply",
-              "id": 5802,
-              "status": "Verified"
-            },
-            {
-              "disposition": "track-not-applied",
-              "id": 5876,
-              "status": "Held for Document Update"
-            },
-            {
-              "disposition": "apply",
-              "id": 5938,
-              "status": "Verified"
-            },
-            {
-              "disposition": "not-applicable",
-              "id": 5967,
-              "status": "Rejected"
-            },
-            {
-              "disposition": "track-not-applied",
-              "id": 5997,
-              "status": "Held for Document Update"
-            },
-            {
-              "disposition": "apply",
-              "id": 6414,
-              "status": "Verified"
-            },
-            {
-              "disposition": "not-applicable",
-              "id": 6830,
-              "status": "Rejected"
-            },
-            {
-              "disposition": "not-applicable",
-              "id": 7164,
-              "status": "Rejected"
-            },
-            {
-              "disposition": "track-not-applied",
-              "id": 7634,
-              "status": "Held for Document Update"
-            },
-            {
-              "disposition": "apply",
-              "id": 7658,
-              "status": "Verified"
-            },
-            {
-              "disposition": "apply",
-              "id": 7661,
-              "status": "Verified"
-            },
-            {
-              "disposition": "track-not-applied",
-              "id": 8561,
-              "status": "Held for Document Update"
-            },
-            {
-              "disposition": "track-not-applied",
-              "id": 9259,
-              "status": "Reported"
             }
           ],
           "id": "rfc:5280",
@@ -16684,7 +16684,7 @@
             {
               "disposition": "track-not-applied",
               "id": 9260,
-              "status": "Reported"
+              "status": "Held for Document Update"
             }
           ],
           "id": "rfc:9618",
@@ -16806,7 +16806,7 @@
       "owner": "0.97.0",
       "profile": "crypto-encoding-pkix",
       "residual": "Brynja does not ship or update a trust store and never converts certificate self-signature into trust without an explicit anchor.",
-      "revision": 4,
+      "revision": 5,
       "scope": "protocol",
       "sources": [
         {
@@ -16931,9 +16931,9 @@
               "status": "Held for Document Update"
             },
             {
-              "disposition": "track-not-applied",
+              "disposition": "apply",
               "id": 9259,
-              "status": "Reported"
+              "status": "Verified"
             }
           ],
           "id": "rfc:5280",
@@ -17039,7 +17039,7 @@
       "owner": "0.98.0",
       "profile": "crypto-encoding-pkix",
       "residual": "Network retrieval and cache storage remain caller-owned effects and cannot make stale, unauthorized, or unverified CRL data authoritative.",
-      "revision": 4,
+      "revision": 5,
       "scope": "protocol",
       "sources": [
         {
@@ -17164,9 +17164,9 @@
               "status": "Held for Document Update"
             },
             {
-              "disposition": "track-not-applied",
+              "disposition": "apply",
               "id": 9259,
-              "status": "Reported"
+              "status": "Verified"
             }
           ],
           "id": "rfc:5280",
@@ -31394,9 +31394,9 @@
       "work_bound": "Binder, certificate, signature, Finished, PSK lookup and provisional state use existing bounded handshake and pending-operation ceilings."
     }
   ],
-  "residual_policy_sha256": "8bfaf6275f54fa8f6d7568655644a17a4c5dbde962fd25fe338bc811457784b0",
+  "residual_policy_sha256": "d1d7ab3a43f35262ecbab32c656be1c6d5ae791bdabe2b3ecb0a6be5dfea9f13",
   "schema": 5,
-  "source_ledger_sha256": "39e86f6144d5ee20aa8b114a5d2662bef933275477b00a2e002e3e63dce31e78",
-  "surface_register_sha256": "710716f332ad66065689b859f24afd1de77114bcafe6fe870d856edcd1a3a626",
-  "transport_policy_sha256": "30dd5f6ebb25de8fde736769e8076e1d303f90d33da9d09354bec1c841e35716"
+  "source_ledger_sha256": "038f88ec570d06e7b5f54a38fa9239dbbe7ea1e5a1dbfaa192dcd53833577ec8",
+  "surface_register_sha256": "b140f155e71989daf09a183278c098802ed5c4cbd0fb5c1835c03400aafc4ada",
+  "transport_policy_sha256": "b427f9a6ba6326a21d7d35e8fe7de2294b83db25e56cf8013fb850473348249e"
 }

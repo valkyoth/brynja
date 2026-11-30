@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-11-23",
+  "checked_at": "2026-11-30",
   "records": [
     {
       "date_reported": "2001-01-19",
@@ -1550,14 +1550,14 @@
     },
     {
       "date_reported": "2026-11-01",
-      "disposition": "track-not-applied",
+      "disposition": "apply",
       "id": 9259,
       "implementation": "planned:v0.91.0",
-      "rationale": "Unverified or held erratum is tracked but cannot alter requirements.",
+      "rationale": "Verified erratum is normative input for implementation.",
       "rfc": 5280,
       "section": "6.1.5",
-      "security": "Do not let this unverified technical report alter normative behavior; track it against planned:v0.91.0 and recheck official status before dependent implementation and release.",
-      "status": "Reported",
+      "security": "Apply the verified technical correction when extracting requirements for planned:v0.91.0; its owning milestone must bind the decision to code or boundary and positive/negative tests.",
+      "status": "Verified",
       "type": "Technical",
       "url": "https://errata.rfc-editor.org/eid9259/"
     },
@@ -1849,14 +1849,14 @@
     },
     {
       "date_reported": "2010-11-29",
-      "disposition": "apply",
+      "disposition": "not-applicable",
       "id": 2649,
-      "implementation": "planned:v0.20.0",
-      "rationale": "Verified erratum is normative input for implementation.",
+      "implementation": "not-applicable:rfc-editor-rejected",
+      "rationale": "Rejected erratum does not alter requirements.",
       "rfc": 5912,
       "section": "7,",
-      "security": "Apply the verified technical correction when extracting requirements for planned:v0.20.0; its owning milestone must bind the decision to code or boundary and positive/negative tests.",
-      "status": "Verified",
+      "security": "Do not alter normative behavior for this rejected technical report; retain it to prevent accidental admission.",
+      "status": "Rejected",
       "type": "Technical",
       "url": "https://errata.rfc-editor.org/eid2649/"
     },
@@ -1979,14 +1979,14 @@
     },
     {
       "date_reported": "2026-11-02",
-      "disposition": "track-not-applied",
+      "disposition": "apply",
       "id": 9255,
       "implementation": "planned:v0.20.0",
-      "rationale": "Unverified or held erratum is tracked but cannot alter requirements.",
+      "rationale": "Verified erratum is normative input for implementation.",
       "rfc": 5912,
       "section": "7",
-      "security": "Do not let this unverified technical report alter normative behavior; track it against planned:v0.20.0 and recheck official status before dependent implementation and release.",
-      "status": "Reported",
+      "security": "Apply the verified technical correction when extracting requirements for planned:v0.20.0; its owning milestone must bind the decision to code or boundary and positive/negative tests.",
+      "status": "Verified",
       "type": "Technical",
       "url": "https://errata.rfc-editor.org/eid9255/"
     },
@@ -2025,7 +2025,7 @@
       "rfc": 5958,
       "section": "Appendix A",
       "security": "Do not let this unverified technical report alter normative behavior; track it against planned:v0.20.0 and recheck official status before dependent implementation and release.",
-      "status": "Reported",
+      "status": "Held for Document Update",
       "type": "Technical",
       "url": "https://errata.rfc-editor.org/eid5962/"
     },
@@ -3994,14 +3994,14 @@
     },
     {
       "date_reported": "2026-10-16",
-      "disposition": "track-not-applied",
+      "disposition": "apply",
       "id": 9230,
       "implementation": "planned:v0.91.0",
-      "rationale": "Unverified or held erratum is tracked but cannot alter requirements.",
+      "rationale": "Verified erratum is normative input for implementation.",
       "rfc": 9549,
       "section": "1",
-      "security": "Do not let this unverified technical report alter normative behavior; track it against planned:v0.91.0 and recheck official status before dependent implementation and release.",
-      "status": "Reported",
+      "security": "Apply the verified technical correction when extracting requirements for planned:v0.91.0; its owning milestone must bind the decision to code or boundary and positive/negative tests.",
+      "status": "Verified",
       "type": "Technical",
       "url": "https://errata.rfc-editor.org/eid9230/"
     },
@@ -4027,7 +4027,7 @@
       "rfc": 9618,
       "section": "3.1",
       "security": "Do not let this unverified technical report alter normative behavior; track it against planned:v0.91.0 and recheck official status before dependent implementation and release.",
-      "status": "Reported",
+      "status": "Held for Document Update",
       "type": "Technical",
       "url": "https://errata.rfc-editor.org/eid9260/"
     },

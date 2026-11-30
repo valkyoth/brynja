@@ -130,6 +130,7 @@ def test_generated_mapping(register: dict) -> None:
                 ('rfc:4231', 'crates/brynja-crypto/src/hmac.rs#Hmac'),
                 ('nist:NIST.FIPS.197-upd1.pdf', 'crates/brynja-cipher-aes/src/aes.rs#Aes'),
                 ('rfc:5869', 'crates/brynja-crypto/src/hkdf.rs#Hkdf'),
+                ('rfc:8439', 'crates/brynja-crypto/src/chacha20_poly1305.rs#ChaCha20Poly1305'),
             ):
                 broken = copy.deepcopy(register)
                 row = next(row for row in broken['authorities'] if row['id'] == identity)
@@ -143,7 +144,7 @@ def test_generated_mapping(register: dict) -> None:
             artifact.write_bytes(standards.json_bytes(register))
             receipt.write_bytes(standards.json_bytes(freshness))
             assert checker.main() == 0
-    print('Authority lifecycle rejects stale HMAC, AES and HKDF links even with matching freshness hashes')
+    print('Authority lifecycle rejects stale cryptographic symbol links even with matching freshness hashes')
 
 
 def test() -> None:

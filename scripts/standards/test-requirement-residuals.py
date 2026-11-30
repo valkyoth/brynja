@@ -154,11 +154,16 @@ def test_october_errata_statuses_keep_verified_held_and_rejected_distinct() -> N
         assert (rows[identifier]['status'], rows[identifier]['disposition']) == ('Held for Document Update', 'track-not-applied')
     for identifier in (9020, 9021, 9279, 9280):
         assert (rows[identifier]['status'], rows[identifier]['disposition']) == ('Rejected', 'not-applicable')
-    for identifier, rfc in ((9230, 9549), (9255, 5912), (9259, 5280), (9260, 9618)):
+    for identifier, rfc, status, disposition in (
+        (9259, 5280, 'Verified', 'apply'),
+        (2649, 5912, 'Rejected', 'not-applicable'),
+        (9255, 5912, 'Verified', 'apply'),
+        (5962, 5958, 'Held for Document Update', 'track-not-applied'),
+        (9230, 9549, 'Verified', 'apply'),
+        (9260, 9618, 'Held for Document Update', 'track-not-applied'),
+    ):
         row = rows[identifier]
-        assert row['rfc'] == rfc
-        assert (row['status'], row['disposition']) == ('Reported', 'track-not-applied')
-        assert 'unverified' in row['security']
+        assert (row['rfc'], row['status'], row['disposition']) == (rfc, status, disposition)
 
 
 def test_current_bidirectional_closure() -> None:

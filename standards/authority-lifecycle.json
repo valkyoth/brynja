@@ -2350,9 +2350,9 @@
             "status": "Held for Document Update"
           },
           {
-            "disposition": "track-not-applied",
+            "disposition": "apply",
             "id": 9259,
-            "status": "Reported"
+            "status": "Verified"
           }
         ],
         "updated_by": [
@@ -3033,9 +3033,9 @@
         "current_status": "INFORMATIONAL",
         "errata": [
           {
-            "disposition": "apply",
+            "disposition": "not-applicable",
             "id": 2649,
-            "status": "Verified"
+            "status": "Rejected"
           },
           {
             "disposition": "apply",
@@ -3083,9 +3083,9 @@
             "status": "Verified"
           },
           {
-            "disposition": "track-not-applied",
+            "disposition": "apply",
             "id": 9255,
-            "status": "Reported"
+            "status": "Verified"
           }
         ],
         "updated_by": [
@@ -3181,7 +3181,7 @@
           {
             "disposition": "track-not-applied",
             "id": 5962,
-            "status": "Reported"
+            "status": "Held for Document Update"
           },
           {
             "disposition": "apply",
@@ -5081,11 +5081,13 @@
       ],
       "affected_requirements": [
         "BRY-REQ-CRYPTO-0008",
-        "BRY-REQ-CRYPTO-0009"
+        "BRY-REQ-CRYPTO-0009",
+        "BRY-REQ-CRYPTO-0022"
       ],
       "affected_symbols": [
+        "crates/brynja-aead-chacha20poly1305/src/lib.rs#Sealer",
         "crates/brynja-cipher-chacha/src/chacha20.rs#ChaCha20",
-        "crates/brynja-crypto/src/chacha20_poly1305.rs#ChaCha20Poly1305"
+        "crates/brynja-mac-poly1305/src/lib.rs#Poly1305"
       ],
       "brynja_state": "current",
       "content_sha256": "25bef70fbf7a07ff45c2fe4cb7c6ce954eac687413d8610603268b4e4415324c",
@@ -6658,9 +6660,9 @@
         "current_status": "PROPOSED STANDARD",
         "errata": [
           {
-            "disposition": "track-not-applied",
+            "disposition": "apply",
             "id": 9230,
-            "status": "Reported"
+            "status": "Verified"
           }
         ],
         "updated_by": []
@@ -6791,7 +6793,7 @@
           {
             "disposition": "track-not-applied",
             "id": 9260,
-            "status": "Reported"
+            "status": "Held for Document Update"
           }
         ],
         "updated_by": []
@@ -7636,5 +7638,5 @@
   "policy_sha256": "40fbbf9915be2b5202f3c1a8311a76e7c389345164753d1ef3dc0d9eadd42d80",
   "reviews_sha256": "47e2327e56be73e37fcbd935c7b97082a035cfb24aad02ef9dd937ae7eda1434",
   "schema": 1,
-  "source_ledger_sha256": "39e86f6144d5ee20aa8b114a5d2662bef933275477b00a2e002e3e63dce31e78"
+  "source_ledger_sha256": "038f88ec570d06e7b5f54a38fa9239dbbe7ea1e5a1dbfaa192dcd53833577ec8"
 }

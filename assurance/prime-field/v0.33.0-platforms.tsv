@@ -7,3 +7,5 @@ aarch64-apple-darwin	native	1.90.0	field	2	2d658af0386cc6937da12c6df8865e03a547d
 aarch64-apple-darwin	native	1.100.0	field	2	c164abc81e3c8d7cd198130596add677873b22ab19840521946c369693edcc27
 riscv64gc-unknown-linux-gnu	native	1.90.0	field	2	8c0bf6a3134c60a545985c63b1f5ba5156ffdfc928c4d6415d3f5f6818d2ff4a
 riscv64gc-unknown-linux-gnu	native	1.100.0	field	2	fbf52dd207546a8dcf6ff006e45f2d66e2c96b18eac126802cd6ef85199879c1
+x86_64-pc-windows-msvc	windows-kvm	1.90.0	field	2	12114beb41f63407a80a7c0f514de2bdd2788e7788cb65e3c573c893f643b5be
+x86_64-pc-windows-msvc	windows-kvm	1.100.0	field	2	7341c266ef7a61f5e8561792f472d365b0d23d7a685a8fecc43b2213313f1ce4

@@ -34,6 +34,13 @@ claim about old tags or a replacement for separately promised targets or
 | macOS | AArch64 (Apple Silicon) | Native Apple Silicon builder |
 | Windows | x86-64 (MSVC) | Windows x64 machine or Windows VM using the host CPU |
 
+For local Windows runs, use Brynja’s own `release-reports/windows11-local-vm/launch.py`.
+If it was archived, restore the guest with its matching disk, identity, UEFI variables
+and TPM state; ask the maintainer for the archive location rather than booting another
+project’s VM. In Windows, check the SMBIOS identity (`Brynja Local Lab` /
+`Windows VBS Development VM`) and query `Win32_DeviceGuard` before recording VBS
+or Memory Integrity as running. An ordinary test process on that guest is not an enclave test.
+
 - **Portable functionality:** run a public consumer inside each applicable
   OS, at the minimum and current pinned Rust versions. Check the advertised
   operations against known answers or an independent reference, including

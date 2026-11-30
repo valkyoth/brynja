@@ -61,11 +61,15 @@ only test binaries actually executed, built from commit `ac311b77` on Rust
 1.90.0 and 1.100.0. Each ran strict decoding and the same 30-row arithmetic
 fixture. Linux x86-64 and Apple Silicon built and ran locally; the Linux
 ARM64 musl and RV64 GNU binaries were cross-built and ran on their native
-Linux builders. Executable hashes
-were checked before and after execution. To replay, build with
+Linux builders. The MSVC binaries ran in Brynja’s own Windows 11 Pro x64
+KVM guest (10.0.26300.9711). Its SMBIOS identity matched the Brynja launcher;
+`Win32_DeviceGuard` reported VBS running (status 2) and Memory Integrity
+running (service 2). The binaries ran as ordinary Windows processes, not
+inside an enclave. Executable hashes were checked before and after execution.
+To replay, build with
 `cargo test --locked --release -p brynja-math-prime-field --test field --target <target> --no-run`
 and run the resulting test executable on the named target.
 
-Windows x64 MSVC binaries were cross-built but are not counted until they
-run in Windows. Still open: Windows execution and release review. No field inversion,
+All five hosted platform rows passed at both compiler endpoints. Release
+review remains open. No field inversion,
 square root, scalar, point, secret-key or acceleration claim.

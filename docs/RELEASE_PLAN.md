@@ -12962,7 +12962,7 @@ Exit criteria:
 
 Status: planned
 
-Plan scope: Using only the v0.88.1-admitted Base64 boundary, implement bounded strict PEM decoding plus certificate-chain containers with label, count, size, whitespace, trailing-data, canonical-encoding, and resource policies; retain a documented non-admission path rather than weakening no_std or allocation-free guarantees, and keep the bidirectional PEM family In progress until v0.89.1-v0.89.2 encoding and acceptance.
+Plan scope: Using only the v0.88.1-admitted Base64 boundary, implement bounded strict PEM decoding in the standalone `brynja-encoding-pem` crate plus certificate-chain containers with label, count, size, whitespace, trailing-data, canonical-encoding, and resource policies; retain a documented non-admission path rather than weakening no_std or allocation-free guarantees, and keep the bidirectional PEM family In progress until v0.89.1-v0.89.2 encoding and acceptance.
 
 Goal: deliver a standalone strict PEM reader; do not claim certificate trust,
 private-key validity or complete bidirectional PEM until the paired writer
@@ -12996,7 +12996,7 @@ Exit criteria:
 
 Status: planned
 
-Plan scope: Implement bounded public PEM encoding over the exact admitted Base64 boundary and existing PEM labels/containers, with canonical output formatting, streaming completion, caller buffers, certificate-chain generation and explicit typed-secret private-key output; do not add another Base64 implementation.
+Plan scope: Implement bounded public PEM encoding in `brynja-encoding-pem` over the exact admitted Base64 boundary and existing PEM labels/containers, with canonical output formatting, streaming completion, caller buffers, certificate-chain generation and explicit typed-secret private-key output; do not add another Base64 implementation.
 
 Goal:
 
@@ -13024,7 +13024,7 @@ Exit criteria:
 
 Status: planned
 
-Plan scope: Close bounded PEM encode/decode and admitted Base64 transformations with packaged public fixtures across labels, single and chain containers, streaming, canonical generation, strict parsing, malformed inputs and ordinary versus typed-secret output before private-key container integration.
+Plan scope: Close bounded PEM encode/decode and admitted Base64 transformations with packaged public fixtures for the standalone `brynja-encoding-pem` crate and the opt-in `pem` feature on `brynja` across labels, single and chain containers, streaming, canonical generation, strict parsing, malformed inputs and ordinary versus typed-secret output before private-key container integration.
 
 Goal:
 
@@ -58827,13 +58827,13 @@ Exit criteria:
 
 Status: planned
 
-Plan scope: Authenticate RFC 8259, RFC 8949 and RFC 8785; freeze the complete Bounded JSON and CBOR codecs parameter/operation matrix, exact source revision, rights and errata, API roles and package boundary for `brynja-encoding`; no missing profile may silently become an unsupported placeholder.
+Plan scope: Authenticate RFC 8259, RFC 8949 and RFC 8785; freeze the complete Bounded JSON and CBOR codecs parameter/operation matrix, exact source revision, rights and errata, API roles and separate package boundaries for JSON in `brynja-encoding` and CBOR in the standalone `brynja-encoding-cbor` crate; no missing profile may silently become an unsupported placeholder.
 
 Goal: deliver this bounded Bounded JSON and CBOR codecs step over accepted prerequisites v0.8.0, v0.250.5, without claiming unfinished neighboring operations.
 
 Deliverables:
 
-- Implement or freeze exactly the Plan scope in `brynja-encoding`; use RFC 8259, RFC 8949 and RFC 8785 as the source-admission starting point, pin the exact version/errata and rights, and add every normative dependency to the source ledger before code.
+- Implement or freeze exactly the Plan scope in the separate JSON and CBOR crates named above; use RFC 8259, RFC 8949 and RFC 8785 as the source-admission starting point, pin the exact version/errata and rights, and add every normative dependency to the source ledger before code.
 - Maintain a per-parameter operation matrix for Implement caller-buffer JSON decode/encode with bounded nesting, duplicate-member rejection and exact signed-byte preservation. Implement CBOR decode/encode and deterministic profiles with bounded containers, canonical integers, tags and duplicate map-key handling. Implement opt-in JSON canonicalization and CBOR protocol-profile adapters without silently canonicalizing signed input; split any growing independent profile into an additional numbered stop before implementation, never hide it behind a blanket family label.
 - Keep first-party Rust crypto, no_std core, default-off family selection, no unreviewed third-party crates and sub-500-line source modules; optional hosted IO, tooling and deployment policy remain downstream. Existing reviewed sanitization primitives are mandatory for inaccessible owned secrets, not an optional adapter.
 - Bind algorithm/key roles, typed public versus secret output, buffer sizing/overlap, work limits, cancellation/unwind/Drop and caller responsibilities into API docs and requirements. Research and obsolete compatibility do not gain modern-default or FIPS approval from implementation.
@@ -58883,13 +58883,13 @@ Exit criteria:
 
 Status: planned
 
-Plan scope: Implement CBOR decode/encode and deterministic profiles with bounded containers, canonical integers, tags and duplicate map-key handling in `brynja-encoding` with usable no_std public APIs, checked caller-workspace bounds and mandatory secret-owned cleanup from first implementation.
+Plan scope: Implement CBOR decode/encode and deterministic profiles with bounded containers, canonical integers, tags and duplicate map-key handling in `brynja-encoding-cbor` with usable no_std public APIs, checked caller-workspace bounds and mandatory secret-owned cleanup from first implementation.
 
 Goal: deliver this bounded Bounded JSON and CBOR codecs step over accepted prerequisites v0.462.1, without claiming unfinished neighboring operations.
 
 Deliverables:
 
-- Implement or freeze exactly the Plan scope in `brynja-encoding`; use RFC 8259, RFC 8949 and RFC 8785 as the source-admission starting point, pin the exact version/errata and rights, and add every normative dependency to the source ledger before code.
+- Implement or freeze exactly the Plan scope in `brynja-encoding-cbor`; use RFC 8259, RFC 8949 and RFC 8785 as the source-admission starting point, pin the exact version/errata and rights, and add every normative dependency to the source ledger before code.
 - Maintain a per-parameter operation matrix for Implement caller-buffer JSON decode/encode with bounded nesting, duplicate-member rejection and exact signed-byte preservation. Implement CBOR decode/encode and deterministic profiles with bounded containers, canonical integers, tags and duplicate map-key handling. Implement opt-in JSON canonicalization and CBOR protocol-profile adapters without silently canonicalizing signed input; split any growing independent profile into an additional numbered stop before implementation, never hide it behind a blanket family label.
 - Keep first-party Rust crypto, no_std core, default-off family selection, no unreviewed third-party crates and sub-500-line source modules; optional hosted IO, tooling and deployment policy remain downstream. Existing reviewed sanitization primitives are mandatory for inaccessible owned secrets, not an optional adapter.
 - Bind algorithm/key roles, typed public versus secret output, buffer sizing/overlap, work limits, cancellation/unwind/Drop and caller responsibilities into API docs and requirements. Research and obsolete compatibility do not gain modern-default or FIPS approval from implementation.
@@ -58911,13 +58911,13 @@ Exit criteria:
 
 Status: planned
 
-Plan scope: Implement opt-in JSON canonicalization and CBOR protocol-profile adapters without silently canonicalizing signed input in `brynja-encoding` with usable no_std public APIs, checked caller-workspace bounds and mandatory secret-owned cleanup from first implementation.
+Plan scope: Implement opt-in JSON canonicalization and CBOR protocol-profile adapters without silently canonicalizing signed input in their respective crates (`brynja-encoding` for JSON and `brynja-encoding-cbor` for CBOR) with usable no_std public APIs, checked caller-workspace bounds and mandatory secret-owned cleanup from first implementation.
 
 Goal: deliver this bounded Bounded JSON and CBOR codecs step over accepted prerequisites v0.462.2, without claiming unfinished neighboring operations.
 
 Deliverables:
 
-- Implement or freeze exactly the Plan scope in `brynja-encoding`; use RFC 8259, RFC 8949 and RFC 8785 as the source-admission starting point, pin the exact version/errata and rights, and add every normative dependency to the source ledger before code.
+- Implement or freeze exactly the Plan scope in the separate JSON and CBOR crates named above; use RFC 8259, RFC 8949 and RFC 8785 as the source-admission starting point, pin the exact version/errata and rights, and add every normative dependency to the source ledger before code.
 - Maintain a per-parameter operation matrix for Implement caller-buffer JSON decode/encode with bounded nesting, duplicate-member rejection and exact signed-byte preservation. Implement CBOR decode/encode and deterministic profiles with bounded containers, canonical integers, tags and duplicate map-key handling. Implement opt-in JSON canonicalization and CBOR protocol-profile adapters without silently canonicalizing signed input; split any growing independent profile into an additional numbered stop before implementation, never hide it behind a blanket family label.
 - Keep first-party Rust crypto, no_std core, default-off family selection, no unreviewed third-party crates and sub-500-line source modules; optional hosted IO, tooling and deployment policy remain downstream. Existing reviewed sanitization primitives are mandatory for inaccessible owned secrets, not an optional adapter.
 - Bind algorithm/key roles, typed public versus secret output, buffer sizing/overlap, work limits, cancellation/unwind/Drop and caller responsibilities into API docs and requirements. Research and obsolete compatibility do not gain modern-default or FIPS approval from implementation.
@@ -58939,13 +58939,13 @@ Exit criteria:
 
 Status: planned
 
-Plan scope: Close Bounded JSON and CBOR codecs private-state, temporary and typed-output ownership in `brynja-encoding` across success, rejection, cancellation, recoverable unwind and Drop; use the existing mandatory compiler-resistant sanitization boundary, sealed capabilities and explicit declassification without optional-feature cleanup.
+Plan scope: Close Bounded JSON and CBOR codecs private-state, temporary and typed-output ownership in both `brynja-encoding` and `brynja-encoding-cbor` across success, rejection, cancellation, recoverable unwind and Drop; use the existing mandatory compiler-resistant sanitization boundary, sealed capabilities and explicit declassification without optional-feature cleanup.
 
 Goal: deliver this bounded Bounded JSON and CBOR codecs step over accepted prerequisites v0.462.3, without claiming unfinished neighboring operations.
 
 Deliverables:
 
-- Implement or freeze exactly the Plan scope in `brynja-encoding`; use RFC 8259, RFC 8949 and RFC 8785 as the source-admission starting point, pin the exact version/errata and rights, and add every normative dependency to the source ledger before code.
+- Implement or freeze exactly the Plan scope in the separate JSON and CBOR crates named above; use RFC 8259, RFC 8949 and RFC 8785 as the source-admission starting point, pin the exact version/errata and rights, and add every normative dependency to the source ledger before code.
 - Maintain a per-parameter operation matrix for Implement caller-buffer JSON decode/encode with bounded nesting, duplicate-member rejection and exact signed-byte preservation. Implement CBOR decode/encode and deterministic profiles with bounded containers, canonical integers, tags and duplicate map-key handling. Implement opt-in JSON canonicalization and CBOR protocol-profile adapters without silently canonicalizing signed input; split any growing independent profile into an additional numbered stop before implementation, never hide it behind a blanket family label.
 - Keep first-party Rust crypto, no_std core, default-off family selection, no unreviewed third-party crates and sub-500-line source modules; optional hosted IO, tooling and deployment policy remain downstream. Existing reviewed sanitization primitives are mandatory for inaccessible owned secrets, not an optional adapter.
 - Bind algorithm/key roles, typed public versus secret output, buffer sizing/overlap, work limits, cancellation/unwind/Drop and caller responsibilities into API docs and requirements. Research and obsolete compatibility do not gain modern-default or FIPS approval from implementation.
@@ -58967,13 +58967,13 @@ Exit criteria:
 
 Status: planned
 
-Plan scope: Freeze runnable package-external Bounded JSON and CBOR codecs acceptance covering every admitted parameter, public operation direction and ordinary/hardened profile in `brynja-encoding` with independent known answers, not only self-round-trips; exercise independent codec vectors, invalid Unicode, duplicate keys, depth/item limits and canonical-versus-original byte attacks.
+Plan scope: Freeze runnable package-external Bounded JSON and CBOR codecs acceptance covering every admitted parameter, public operation direction and ordinary/hardened profile in both standalone crates and verify that the opt-in `cbor` feature on `brynja` resolves `brynja-encoding-cbor` without the JSON crate; require independent known answers, not only self-round-trips; exercise independent codec vectors, invalid Unicode, duplicate keys, depth/item limits and canonical-versus-original byte attacks.
 
 Goal: deliver this bounded Bounded JSON and CBOR codecs step over accepted prerequisites v0.462.4, without claiming unfinished neighboring operations.
 
 Deliverables:
 
-- Implement or freeze exactly the Plan scope in `brynja-encoding`; use RFC 8259, RFC 8949 and RFC 8785 as the source-admission starting point, pin the exact version/errata and rights, and add every normative dependency to the source ledger before code.
+- Implement or freeze exactly the Plan scope in the separate JSON and CBOR crates named above; use RFC 8259, RFC 8949 and RFC 8785 as the source-admission starting point, pin the exact version/errata and rights, and add every normative dependency to the source ledger before code.
 - Maintain a per-parameter operation matrix for Implement caller-buffer JSON decode/encode with bounded nesting, duplicate-member rejection and exact signed-byte preservation. Implement CBOR decode/encode and deterministic profiles with bounded containers, canonical integers, tags and duplicate map-key handling. Implement opt-in JSON canonicalization and CBOR protocol-profile adapters without silently canonicalizing signed input; split any growing independent profile into an additional numbered stop before implementation, never hide it behind a blanket family label.
 - Keep first-party Rust crypto, no_std core, default-off family selection, no unreviewed third-party crates and sub-500-line source modules; optional hosted IO, tooling and deployment policy remain downstream. Existing reviewed sanitization primitives are mandatory for inaccessible owned secrets, not an optional adapter.
 - Bind algorithm/key roles, typed public versus secret output, buffer sizing/overlap, work limits, cancellation/unwind/Drop and caller responsibilities into API docs and requirements. Research and obsolete compatibility do not gain modern-default or FIPS approval from implementation.
@@ -58995,13 +58995,13 @@ Exit criteria:
 
 Status: planned
 
-Plan scope: Rerun the frozen Bounded JSON and CBOR codecs public fixture and complete exact-source correctness, cleanup, side-channel, resource and cross-target evidence for `brynja-encoding`; record scalar-only support or independently admitted acceleration honestly, close every promised operation and require exceptional pentest disposition before updating implementation status.
+Plan scope: Rerun the frozen Bounded JSON and CBOR codecs public fixture and complete exact-source correctness, cleanup, side-channel, resource and cross-target evidence for both `brynja-encoding` and `brynja-encoding-cbor`; record scalar-only support or independently admitted acceleration honestly, close every promised operation and require exceptional pentest disposition before updating implementation status.
 
 Goal: deliver this bounded Bounded JSON and CBOR codecs step over accepted prerequisites v0.462.5, without claiming unfinished neighboring operations.
 
 Deliverables:
 
-- Implement or freeze exactly the Plan scope in `brynja-encoding`; use RFC 8259, RFC 8949 and RFC 8785 as the source-admission starting point, pin the exact version/errata and rights, and add every normative dependency to the source ledger before code.
+- Implement or freeze exactly the Plan scope in the separate JSON and CBOR crates named above; use RFC 8259, RFC 8949 and RFC 8785 as the source-admission starting point, pin the exact version/errata and rights, and add every normative dependency to the source ledger before code.
 - Maintain a per-parameter operation matrix for Implement caller-buffer JSON decode/encode with bounded nesting, duplicate-member rejection and exact signed-byte preservation. Implement CBOR decode/encode and deterministic profiles with bounded containers, canonical integers, tags and duplicate map-key handling. Implement opt-in JSON canonicalization and CBOR protocol-profile adapters without silently canonicalizing signed input; split any growing independent profile into an additional numbered stop before implementation, never hide it behind a blanket family label.
 - Keep first-party Rust crypto, no_std core, default-off family selection, no unreviewed third-party crates and sub-500-line source modules; optional hosted IO, tooling and deployment policy remain downstream. Existing reviewed sanitization primitives are mandatory for inaccessible owned secrets, not an optional adapter.
 - Bind algorithm/key roles, typed public versus secret output, buffer sizing/overlap, work limits, cancellation/unwind/Drop and caller responsibilities into API docs and requirements. Research and obsolete compatibility do not gain modern-default or FIPS approval from implementation.

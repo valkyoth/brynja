@@ -231,7 +231,7 @@ APIs; 4 covers obscure/legacy/research families; 5 covers formats and protocols.
 | 4 | Oblivious transfer | v0.459.0–v0.459.5 | `brynja-research-ot` |
 | 4 | Garbled-circuit two-party computation | v0.460.0–v0.460.6 | `brynja-research-mpc-2pc` |
 | 4 | Arithmetic MPC | v0.461.0–v0.461.6 | `brynja-research-mpc-arithmetic` |
-| 5 | Bounded JSON and CBOR codecs | v0.462.0–v0.462.6 | `brynja-encoding` |
+| 5 | Bounded JSON and CBOR codecs | v0.462.0–v0.462.6 | JSON: `brynja-encoding`; CBOR: `brynja-encoding-cbor` |
 | 5 | CMS signed and authenticated containers | v0.463.0–v0.463.6 | `brynja-cms` |
 | 5 | CMS encrypted recipients | v0.464.0–v0.464.6 | `brynja-cms` |
 | 5 | PKCS12 PFX | v0.465.0–v0.465.6 | `brynja-pkcs12` |

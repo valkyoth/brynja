@@ -46,7 +46,7 @@ current algorithm status, dependency, CPU admission or release cadence changes.
 | A DER writer inside PKI would force crypto to depend on PKI or duplicate encoders | One future `brynja-encoding-der` leaf; existing `brynja-pki` APIs re-export it, and ECDSA/key-format consumers depend downward on the same owner |
 | P-521 closed ECDH but had no explicit ECDSA stop | v0.49.5 complete P-521 signing/verifying and portable fixture; v0.49.6 signature-specific backend/final acceptance |
 | Ephemeral-only key-lifecycle wording could prevent legitimate static agreement | v0.50.0 explicitly reusable static owners; v0.50.1 static/ephemeral acceptance; single-use ephemeral rules remain intact |
-| PEM scope did not explicitly close public output APIs | v0.89.0 bounded decoding; v0.89.1 transactional encoding; v0.89.2 paired acceptance |
+| PEM scope did not explicitly close public output APIs | Standalone `brynja-encoding-pem`: v0.89.0 bounded decoding; v0.89.1 transactional encoding; v0.89.2 paired acceptance through the leaf and façade |
 | Private-key formats were explicit, standalone public-key formats less so | v0.90.5 SPKI; v0.90.6 raw and PKCS1 public formats; v0.90.7 independent format/operation acceptance |
 | QUIC transport parameters named parsing without equally explicit caller-facing encoding | Both directions in v0.141.0; v0.141.1 public codec acceptance, without moving transport authority into Brynja |
 | PKIX completion wording ran ahead of executable ML-KEM and possible hybrid components | v0.104.0 and v0.104.2 remain structural where primitives are unavailable; v0.104.3 and v0.104.4 close only the then-executable surface; v0.166.1–v0.166.3 close executable PQ PKIX integration after its prerequisites |

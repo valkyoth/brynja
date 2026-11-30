@@ -8,7 +8,7 @@ from pathlib import Path
 import roadmap_schedule
 
 REGISTER = Path(__file__).resolve().parents[2] / "docs/ROADMAP_EXPANSION_REGISTER.json"
-REGISTER_SHA256 = "86e60ea4a55193a2aa1c6735c1b0bbd1bcdbe2c5427572223e32c4ffc93ddb2c"
+REGISTER_SHA256 = "7ef168dc2b1a7648d8a7253d0556476cddda7c49e8e9731924a74e76528f831e"
 DOMAINS = {"crypto", "legacy", "research", "password", "utility", "format", "protocol"}
 
 

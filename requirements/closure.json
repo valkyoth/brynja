@@ -3806,7 +3806,7 @@
       "requirement_ids": [
         "BRY-REQ-ENC-0003"
       ],
-      "scope": "Using only the v0.88.1-admitted Base64 boundary, implement bounded strict PEM decoding plus certificate-chain containers with label, count, size, whitespace, trailing-data, canonical-encoding, and resource policies; retain a documented non-admission path rather than weakening no_std or allocation-free guarantees, and keep the bidirectional PEM family In progress until v0.89.1-v0.89.2 encoding and acceptance.",
+      "scope": "Using only the v0.88.1-admitted Base64 boundary, implement bounded strict PEM decoding in the standalone `brynja-encoding-pem` crate plus certificate-chain containers with label, count, size, whitespace, trailing-data, canonical-encoding, and resource policies; retain a documented non-admission path rather than weakening no_std or allocation-free guarantees, and keep the bidirectional PEM family In progress until v0.89.1-v0.89.2 encoding and acceptance.",
       "source_ids": [
         "iana:smi-numbers",
         "itu:ITU-T.X.690-202102.pdf",
@@ -3825,7 +3825,7 @@
         "rationale": "These newly explicit DER universal/schema codecs, public key and PEM formats, P-521 signatures, BLAKE2b, AES-CMAC, PQ PKIX integrations and OpenPGP exports require exact authenticated standards, editions, errata, rights and per-direction requirements before implementation. Earlier protocol or family coverage never implicitly admits their full standalone surface."
       },
       "requirement_ids": [],
-      "scope": "Implement bounded public PEM encoding over the exact admitted Base64 boundary and existing PEM labels/containers, with canonical output formatting, streaming completion, caller buffers, certificate-chain generation and explicit typed-secret private-key output; do not add another Base64 implementation.",
+      "scope": "Implement bounded public PEM encoding in `brynja-encoding-pem` over the exact admitted Base64 boundary and existing PEM labels/containers, with canonical output formatting, streaming completion, caller buffers, certificate-chain generation and explicit typed-secret private-key output; do not add another Base64 implementation.",
       "source_ids": [],
       "title": "Transactional PEM Encoding",
       "version": "0.89.1"
@@ -3836,7 +3836,7 @@
         "rationale": "These operation-direction, shared ownership, portable and cross-backend acceptance gates derive security, packaging and lifecycle invariants from the exact earlier normative implementation owners. They require executable public evidence and introduce no independent standards authority."
       },
       "requirement_ids": [],
-      "scope": "Close bounded PEM encode/decode and admitted Base64 transformations with packaged public fixtures across labels, single and chain containers, streaming, canonical generation, strict parsing, malformed inputs and ordinary versus typed-secret output before private-key container integration.",
+      "scope": "Close bounded PEM encode/decode and admitted Base64 transformations with packaged public fixtures for the standalone `brynja-encoding-pem` crate and the opt-in `pem` feature on `brynja` across labels, single and chain containers, streaming, canonical generation, strict parsing, malformed inputs and ordinary versus typed-secret output before private-key container integration.",
       "source_ids": [],
       "title": "PEM And Base64 Public Round-Trip Acceptance",
       "version": "0.89.2"
@@ -23361,7 +23361,7 @@
         "rationale": "The Bounded JSON and CBOR codecs expansion is planned, not admitted or implemented. Its exact authority, errata, rights, every parameter/operation and dependency must be mapped from docs/ROADMAP_EXPANSION_REGISTER.json into normative requirements before implementation; nearby algorithms or existing protocol authority do not confer coverage."
       },
       "requirement_ids": [],
-      "scope": "Authenticate RFC 8259, RFC 8949 and RFC 8785; freeze the complete Bounded JSON and CBOR codecs parameter/operation matrix, exact source revision, rights and errata, API roles and package boundary for `brynja-encoding`; no missing profile may silently become an unsupported placeholder.",
+      "scope": "Authenticate RFC 8259, RFC 8949 and RFC 8785; freeze the complete Bounded JSON and CBOR codecs parameter/operation matrix, exact source revision, rights and errata, API roles and separate package boundaries for JSON in `brynja-encoding` and CBOR in the standalone `brynja-encoding-cbor` crate; no missing profile may silently become an unsupported placeholder.",
       "source_ids": [],
       "title": "Bounded JSON and CBOR codecs - Authority And Public API Contract",
       "version": "0.462.0"
@@ -23383,7 +23383,7 @@
         "rationale": "The Bounded JSON and CBOR codecs expansion is planned, not admitted or implemented. Its exact authority, errata, rights, every parameter/operation and dependency must be mapped from docs/ROADMAP_EXPANSION_REGISTER.json into normative requirements before implementation; nearby algorithms or existing protocol authority do not confer coverage."
       },
       "requirement_ids": [],
-      "scope": "Implement CBOR decode/encode and deterministic profiles with bounded containers, canonical integers, tags and duplicate map-key handling in `brynja-encoding` with usable no_std public APIs, checked caller-workspace bounds and mandatory secret-owned cleanup from first implementation.",
+      "scope": "Implement CBOR decode/encode and deterministic profiles with bounded containers, canonical integers, tags and duplicate map-key handling in `brynja-encoding-cbor` with usable no_std public APIs, checked caller-workspace bounds and mandatory secret-owned cleanup from first implementation.",
       "source_ids": [],
       "title": "Bounded JSON and CBOR codecs - CBOR decode/encode and deterministic profiles",
       "version": "0.462.2"
@@ -23394,7 +23394,7 @@
         "rationale": "The Bounded JSON and CBOR codecs expansion is planned, not admitted or implemented. Its exact authority, errata, rights, every parameter/operation and dependency must be mapped from docs/ROADMAP_EXPANSION_REGISTER.json into normative requirements before implementation; nearby algorithms or existing protocol authority do not confer coverage."
       },
       "requirement_ids": [],
-      "scope": "Implement opt-in JSON canonicalization and CBOR protocol-profile adapters without silently canonicalizing signed input in `brynja-encoding` with usable no_std public APIs, checked caller-workspace bounds and mandatory secret-owned cleanup from first implementation.",
+      "scope": "Implement opt-in JSON canonicalization and CBOR protocol-profile adapters without silently canonicalizing signed input in their respective crates (`brynja-encoding` for JSON and `brynja-encoding-cbor` for CBOR) with usable no_std public APIs, checked caller-workspace bounds and mandatory secret-owned cleanup from first implementation.",
       "source_ids": [],
       "title": "Bounded JSON and CBOR codecs - Opt-in JSON canonicalization and CBOR protocol-profile adapters without silently canonicalizing signed input",
       "version": "0.462.3"
@@ -23405,7 +23405,7 @@
         "rationale": "The Bounded JSON and CBOR codecs expansion is planned, not admitted or implemented. Its exact authority, errata, rights, every parameter/operation and dependency must be mapped from docs/ROADMAP_EXPANSION_REGISTER.json into normative requirements before implementation; nearby algorithms or existing protocol authority do not confer coverage."
       },
       "requirement_ids": [],
-      "scope": "Close Bounded JSON and CBOR codecs private-state, temporary and typed-output ownership in `brynja-encoding` across success, rejection, cancellation, recoverable unwind and Drop; use the existing mandatory compiler-resistant sanitization boundary, sealed capabilities and explicit declassification without optional-feature cleanup.",
+      "scope": "Close Bounded JSON and CBOR codecs private-state, temporary and typed-output ownership in both `brynja-encoding` and `brynja-encoding-cbor` across success, rejection, cancellation, recoverable unwind and Drop; use the existing mandatory compiler-resistant sanitization boundary, sealed capabilities and explicit declassification without optional-feature cleanup.",
       "source_ids": [],
       "title": "Bounded JSON and CBOR codecs - Secret Lifecycle And Failure Closure",
       "version": "0.462.4"
@@ -23416,7 +23416,7 @@
         "rationale": "The Bounded JSON and CBOR codecs expansion is planned, not admitted or implemented. Its exact authority, errata, rights, every parameter/operation and dependency must be mapped from docs/ROADMAP_EXPANSION_REGISTER.json into normative requirements before implementation; nearby algorithms or existing protocol authority do not confer coverage."
       },
       "requirement_ids": [],
-      "scope": "Freeze runnable package-external Bounded JSON and CBOR codecs acceptance covering every admitted parameter, public operation direction and ordinary/hardened profile in `brynja-encoding` with independent known answers, not only self-round-trips; exercise independent codec vectors, invalid Unicode, duplicate keys, depth/item limits and canonical-versus-original byte attacks.",
+      "scope": "Freeze runnable package-external Bounded JSON and CBOR codecs acceptance covering every admitted parameter, public operation direction and ordinary/hardened profile in both standalone crates and verify that the opt-in `cbor` feature on `brynja` resolves `brynja-encoding-cbor` without the JSON crate; require independent known answers, not only self-round-trips; exercise independent codec vectors, invalid Unicode, duplicate keys, depth/item limits and canonical-versus-original byte attacks.",
       "source_ids": [],
       "title": "Bounded JSON and CBOR codecs - Portable Public API Acceptance",
       "version": "0.462.5"
@@ -23427,7 +23427,7 @@
         "rationale": "The Bounded JSON and CBOR codecs expansion is planned, not admitted or implemented. Its exact authority, errata, rights, every parameter/operation and dependency must be mapped from docs/ROADMAP_EXPANSION_REGISTER.json into normative requirements before implementation; nearby algorithms or existing protocol authority do not confer coverage."
       },
       "requirement_ids": [],
-      "scope": "Rerun the frozen Bounded JSON and CBOR codecs public fixture and complete exact-source correctness, cleanup, side-channel, resource and cross-target evidence for `brynja-encoding`; record scalar-only support or independently admitted acceleration honestly, close every promised operation and require exceptional pentest disposition before updating implementation status.",
+      "scope": "Rerun the frozen Bounded JSON and CBOR codecs public fixture and complete exact-source correctness, cleanup, side-channel, resource and cross-target evidence for both `brynja-encoding` and `brynja-encoding-cbor`; record scalar-only support or independently admitted acceleration honestly, close every promised operation and require exceptional pentest disposition before updating implementation status.",
       "source_ids": [],
       "title": "Bounded JSON and CBOR codecs - Final Evidence And Usability Closure",
       "version": "0.462.6"

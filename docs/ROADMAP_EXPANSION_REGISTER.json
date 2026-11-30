@@ -5515,6 +5515,7 @@
     {
       "name": "Bounded JSON and CBOR codecs",
       "package": "brynja-encoding",
+      "cbor_package": "brynja-encoding-cbor",
       "authority": "RFC 8259, RFC 8949 and RFC 8785",
       "operations": [
         "Implement caller-buffer JSON decode/encode with bounded nesting, duplicate-member rejection and exact signed-byte preservation",
@@ -5533,7 +5534,7 @@
           "version": "0.462.0",
           "title": "Bounded JSON and CBOR codecs - Authority And Public API Contract",
           "stage": "admission",
-          "scope_sha256": "af49b66b53d2e4989d010ff6e5cf5da97f8fda7049c38c7fa827f1d10f77f908"
+          "scope_sha256": "2f31ac65c12a193c36c07e16648b5f8976206f9de4939e12e87e7b21e6f7934c"
         },
         {
           "version": "0.462.1",
@@ -5545,31 +5546,31 @@
           "version": "0.462.2",
           "title": "Bounded JSON and CBOR codecs - CBOR decode/encode and deterministic profiles",
           "stage": "implementation",
-          "scope_sha256": "112f20aca00ffc7f0630dd3a86b8a0d66e68a8d2602da9ca024830f4b6f59fd5"
+          "scope_sha256": "b78b0e66ca420e51d5526863053fc0ced77b48765f2a2fe6bd620d6e7f009fd3"
         },
         {
           "version": "0.462.3",
           "title": "Bounded JSON and CBOR codecs - Opt-in JSON canonicalization and CBOR protocol-profile adapters without silently canonicalizing signed input",
           "stage": "implementation",
-          "scope_sha256": "356887eaf36916e39773f83004c2ed0e5b2d5ab87c8c9e0b602c5d74525b37c0"
+          "scope_sha256": "235a29cfb20e1e3fd6bd72a189b1359947bf9cc58275da96669fa197f58fbb0e"
         },
         {
           "version": "0.462.4",
           "title": "Bounded JSON and CBOR codecs - Secret Lifecycle And Failure Closure",
           "stage": "lifecycle",
-          "scope_sha256": "5477bc71b64e1da26a87f2b9e6af45cc938c666447c645afb3e6d2e7c1601c06"
+          "scope_sha256": "f7ec418a1b6b8016a941fdfdf3c5df438e0cd7e0233931a8dd259f2a581dd185"
         },
         {
           "version": "0.462.5",
           "title": "Bounded JSON and CBOR codecs - Portable Public API Acceptance",
           "stage": "portable-acceptance",
-          "scope_sha256": "3921e22e70836639ad5716723493d9ffe6239114a7ce790f0165bf3fef814351"
+          "scope_sha256": "f06a65069d0afe933f5f88d8250418990047a30de8451b26bcd07f02ecfde51c"
         },
         {
           "version": "0.462.6",
           "title": "Bounded JSON and CBOR codecs - Final Evidence And Usability Closure",
           "stage": "final-acceptance",
-          "scope_sha256": "d5be0131eab0dadc86d8b780f7a8adaaa10be1da4caf9a8023e233ee1e03f6c6"
+          "scope_sha256": "b6c4142338b7a46915ead48d829bc4c856c96b2927bdd4cb7843857c2be3e2e0"
         }
       ]
     },

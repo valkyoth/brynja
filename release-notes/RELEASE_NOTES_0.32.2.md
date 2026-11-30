@@ -129,7 +129,55 @@ The ELF and Mach-O owners had symbols. In the stripped Windows PE, the
 regions were identified by the four consecutive mask-barrier loops and
 their limb counts, not by source-level symbols.
 
-**What remains open:** table selection is not the complete linked operation.
-Exponent traversal, multiply/reduce, and output/cleanup still need linked
-review before milestone acceptance. These runs do not qualify timing or
-spill erasure and do not admit private RSA operations or publication.
+### Linked exponent traversal, arithmetic and output
+
+The [operation index](../assurance/fixed-limb/v0.32.2-operation.tsv)
+extends the table review to all three widths in the same ten tested
+`secret_power` binaries. Each row names eight **instruction addresses**,
+not ranges or counts of executed instructions. Look up the executable
+SHA-256 by target and Rust version in the platform record above. The
+disassembly was regenerated from the matching executables.
+
+- **Traversal:** at `exponent_load` the owner reads a byte at the current
+  position in the borrowed exponent. The byte position advances by one;
+  the window position, not the byte value, selects the shift.
+  `digit_shift` locates the variable shift feeding the four-row selection
+  reviewed above. For example, Linux x86-64 / 1.90.0 / 2048 compares the
+  byte index with 256 before the load at `0x3379a`; the shift at
+  `0x337c7` handles a window from that byte. A shift-count bounds check
+  is not a test of the exponent value.
+- **Arithmetic:** `product_mul` locates a limb product in the power loop
+  or its called product helper. `reduction_mul` is in the bounded
+  reducer used for the final decode. The surrounding instructions show
+  the multiply, accumulation and carry (integer multiply/add on x86
+  and RV64, widening multiply-add on ARM64). At
+  `reduction_mask_call` the reducer uses the word-mask barrier and
+  combines the candidate words rather than indexing by the borrow.
+  The arithmetic addresses can be outside the owner when the compiler
+  did not inline the helper.
+- **Output and lifetime:** `decode_call` is the call to the final
+  reducer; `output_copy_call` is the subsequent transfer of the
+  big-endian result into the destination. RV64 uses a call to
+  `memcpy`; the other builds call a byte-copy helper. `cleanup_call`
+  marks the first clear *after that transfer*, for temporary storage.
+  It does not clear the live result. Explicit clearing and dropping
+  the returned guard are covered separately by the functional tests.
+  In the Windows PE files, unwind ranges locate the owner; the copy
+  and clear callees were identified by their load/store loops, not by
+  assuming the PE retained Rust symbol names.
+
+To replay, first compare `sha256sum` of the executable with the platform
+record, then disassemble it as above with a range around the indexed
+address. For example, the Linux x86-64 / 1.100.0 / 2048 reducer's
+subtraction, mask construction and selection can be inspected with:
+
+```sh
+llvm-objdump -d -C --x86-asm-syntax=intel --start-address=0x31300 \
+  --stop-address=0x31390 ./1.100.0-secret_power
+```
+
+This completes the scoped linked-code inspection, **not** a timing
+qualification or exhaustive branch/address analysis. The observations
+are of normal paths in these test executables, not every unwind path,
+compiler spill, downstream binary or microarchitecture. They do not
+admit private RSA operations or registry publication.

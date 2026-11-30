@@ -6,9 +6,10 @@ owners and legacy HKDF. See the [official directory](../README.md#workspace) for
 registry links and the [feature guide](facade-features.md) for what to select.
 Publication is not independent verification or authorization to use an unfinished protocol.
 
-Development has started on [v0.32.2: modular exponentiation](../release-notes/RELEASE_NOTES_0.32.2.md).
-The unpublished leaf also has a default-off secret-exponent path for review;
-its base and modulus remain public and it is not timing-qualified. It builds on
+The [v0.32.2 modular exponentiation candidate](../release-notes/RELEASE_NOTES_0.32.2.md)
+has completed the five-platform functional runs and scoped linked-code review.
+Its default-off secret-exponent path takes a public base and modulus; it is
+not timing-qualified. It builds on
 [v0.32.1: multiplication and Montgomery arithmetic](../release-notes/RELEASE_NOTES_0.32.1.md), now internally tagged.
 The arithmetic leaf remains unpublished; this is not an RSA release.
 

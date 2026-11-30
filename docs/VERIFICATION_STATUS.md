@@ -20,7 +20,10 @@ foreign contexts and clearing guards. The method is absent in the default
 archive consumer. All three width suites ran on Linux x86-64/ARM64/RV64,
 Apple Silicon and Windows x64 (KVM) with both compilers. The [linked
 review and replay instructions](../release-notes/RELEASE_NOTES_0.32.2.md#native-execution-and-linked-table-selection)
-cover the four table scans on those binaries, not whole-operation timing.
+cover the four table scans. The [operation index](../assurance/fixed-limb/v0.32.2-operation.tsv)
+also identifies exponent traversal, limb multiply, Montgomery reduction,
+result transfer and temporary clearing for each tested width and build.
+These are linked-code observations, not whole-operation timing qualification.
 
 ## Fixed-limb multiplication and reduction (v0.32.1, internally tagged)
 

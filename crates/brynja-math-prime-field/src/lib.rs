@@ -4,6 +4,9 @@
 
 use brynja_core::{Choice, ConditionalSelect, ConstantTimeEq, clear_owned_region};
 
+#[cfg(kani)]
+mod proofs;
+
 /// An ordinary (not Montgomery-encoded) element of GF(2^255 - 19).
 /// The modulus is part of the type; no runtime modulus or RSA residue is accepted.
 /// The representation is canonical little-endian. No timing qualification.

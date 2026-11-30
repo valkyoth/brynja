@@ -192,7 +192,7 @@ mapping_rationale = "RFC 8439 section 2.5 defines the raw one-time MAC; section 
 id = "BRY-REQ-CRYPTO-0010"
 owner = "0.33.0"
 lifecycle = "planned"
-revision = 4
+revision = 5
 decision_ids = ["algorithm.elliptic-curve"]
 sources = [{ id = "nist:NIST.FIPS.186-5.pdf", authority_role = "current" }, { id = "nist:NIST.SP.800-186.pdf", authority_role = "current" }, { id = "nist:NIST.SP.800-56Ar3.pdf", authority_role = "current" }, { id = "rfc:5480", authority_role = "current" }, { id = "rfc:5758", authority_role = "current" }, { id = "rfc:6979", authority_role = "current" }, { id = "rfc:7748", authority_role = "current" }, { id = "rfc:8813", authority_role = "current" }]
 statement = "Elliptic-curve arithmetic, encodings, key agreement, and ECDSA inputs use admitted curves, canonical values, fixed schedules, and validated public points."
@@ -201,7 +201,7 @@ target = "crates/brynja-crypto/src/ecc.rs#FieldAndGroup"
 positive_test = "tests/requirements/crypto_ecc.rs#official_group_and_signature_vectors"
 negative_test = "tests/requirements/crypto_ecc.rs#invalid_points_scalars_and_shared_secrets"
 work_bound = "Field and group operations use fixed public widths and schedules with no attacker-selected allocation, limb count, or secret-dependent loop bound."
-evidence_gap = "Full-width arithmetic proofs, exceptional-input campaigns, lifecycle tests, emitted-code review, and side-channel evidence remain unresolved across v0.33.0 through v0.42.0."
+evidence_gap = "For Fp25519 only, the unpublished field leaf has full-width canonical import, addition and subtraction harnesses, Python differential vectors, and an isolated packaged consumer (release-notes/RELEASE_NOTES_0.33.0.md). This does not prove full-width multiplication or wide reduction, qualify timing, or implement any curve. Group exceptional inputs, key lifecycle and scheme-level evidence remain outstanding."
 residual = "Each concrete curve and operation still requires its own milestone evidence; this foundation does not itself admit P-521 or Ed448, which receive complete later v0.45 milestones, and arbitrary explicit curves remain excluded."
 mapping_rationale = "The elliptic-curve semantic surface directly cites the core EC, X25519, and NIST curve authorities; cross-document algorithm details remain versioned."
 

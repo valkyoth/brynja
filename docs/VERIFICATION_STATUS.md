@@ -7,8 +7,11 @@ crates at the v0.30.6 checkpoint did not expand any verification claim.
 ## Prime-field foundation (v0.33.0, in development)
 
 The [Fp25519 fixture](../crates/brynja-math-prime-field/tests/field.rs)
-checks strict decoding and arithmetic against Python integer answers. It
-does not establish target timing, curve correctness or private-key safety.
+checks strict decoding and arithmetic against Python integer answers. The
+[proof and package record](../release-notes/RELEASE_NOTES_0.33.0.md#what-the-arithmetic-proofs-cover)
+distinguishes full-width import, sum and difference proofs from the vector
+tests. The external archive consumer ran on both supported Rust endpoints.
+Neither establishes target timing, curve correctness or private-key safety.
 
 ## Fixed-limb exponentiation (v0.32.2, internally tagged)
 

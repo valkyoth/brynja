@@ -1,5 +1,10 @@
 # Permanent Evidence Index
 
+## Fp25519 arithmetic (v0.33.0, in development)
+
+The [proof scope and archive replay](../release-notes/RELEASE_NOTES_0.33.0.md#what-the-arithmetic-proofs-cover)
+cover the unpublished public-input field leaf, not X25519 or private keys.
+
 ## GHASH public API usability (v0.28.3 candidate)
 
 [Packaged fixture, replay commands and results](../assurance/ghash-runtime-consumer/README.md)

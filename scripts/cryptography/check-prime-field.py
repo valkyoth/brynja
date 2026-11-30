@@ -13,3 +13,5 @@ if __name__ == '__main__':
         leaf = ['--offline', '--locked', '-p', 'brynja-math-prime-field']
         for cmd in (['test'], ['test', '--release'], ['check', '--target', 'thumbv7em-none-eabi']):
             subprocess.run(run + cmd + leaf, cwd=root, check=True)
+    subprocess.run([sys.executable, str(root / 'scripts/cryptography/check-prime-field-package.py')],
+                   cwd=root, check=True)

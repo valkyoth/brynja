@@ -1,6 +1,6 @@
 {
   "closure_policy_sha256": "1244e222bc8dc2489b66c8bcca147136a973c12c97e8efa29c687a72ada22f5c",
-  "domain_policy_sha256": "907a4c2a3d0b0f4255b0f60713e055b1ef2d259228e3e5dc12106652c558bc65",
+  "domain_policy_sha256": "f0cbd3fccdeb56610ee0d70c8ef1f35377d338f2e3567e5fc2e375ec368a326e",
   "policy_sha256": "fab6df2ca04df3720c529fb1fa89325828d97cdd18302d3bd3f64b52780dbef0",
   "requirements": [
     {
@@ -1797,7 +1797,7 @@
       "deviation_rationale": null,
       "domain": "cryptography",
       "evidence": [],
-      "evidence_gap": "Full-width arithmetic proofs, exceptional-input campaigns, lifecycle tests, emitted-code review, and side-channel evidence remain unresolved across v0.33.0 through v0.42.0.",
+      "evidence_gap": "For Fp25519 only, the unpublished field leaf has full-width canonical import, addition and subtraction harnesses, Python differential vectors, and an isolated packaged consumer (release-notes/RELEASE_NOTES_0.33.0.md). This does not prove full-width multiplication or wide reduction, qualify timing, or implement any curve. Group exceptional inputs, key lifecycle and scheme-level evidence remain outstanding.",
       "id": "BRY-REQ-CRYPTO-0010",
       "invariants": [
         "canonical-encoding",
@@ -1814,7 +1814,7 @@
       "owner": "0.33.0",
       "profile": "crypto-encoding-pkix",
       "residual": "Each concrete curve and operation still requires its own milestone evidence; this foundation does not itself admit P-521 or Ed448, which receive complete later v0.45 milestones, and arbitrary explicit curves remain excluded.",
-      "revision": 4,
+      "revision": 5,
       "scope": "protocol",
       "sources": [
         {

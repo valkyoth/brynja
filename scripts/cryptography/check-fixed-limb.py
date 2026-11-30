@@ -6,6 +6,8 @@ import sys
 
 def main():
     root = Path(__file__).resolve().parents[2]
+    subprocess.run([sys.executable, str(root / 'scripts/cryptography/fixed_limb_moduli_vectors.py'),
+                    '--check'], check=True)
     for version in ('1.90.0', '1.100.0'):
         cargo = ['cargo', '+' + version]
         package = ['--locked', '--offline', '-p', 'brynja-math-fixed']

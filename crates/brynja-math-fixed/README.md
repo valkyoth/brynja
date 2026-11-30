@@ -72,13 +72,16 @@ are arithmetic; they do not validate RSA exponents or keys.
 If you need to screen public components, `ctx.meets_rsa_public_bounds(&e)`
 requires a modulus with its top bit set and an odd exponent in `3 <= e < n`.
 A true result does **not** validate an RSA key: there is no factorization,
-coprimality or scheme check. Ordinary modular arithmetic does not require
+coprimality or scheme check. It is not a FIPS key-generation or exponent-policy
+check; for example, it intentionally accepts 3. Ordinary modular arithmetic does not require
 this predicate to pass.
 
 With the leaf's `secret-exponent` feature, `ctx.pow_secret_be(&base, exponent, output)`
 borrows an exact-width big-endian exponent and returns a guard over the decoded,
 big-endian result. Read it with `expose()`; dropping or clearing the guard
-wipes the destination. You still own the exponent and any copies you make.
+wipes the destination. Forgetting the guard skips its destructor: in that
+case you must clear the destination yourself. You still own the exponent
+and any copies you make.
 A length or context error leaves the previous output unchanged. This path
 is for review: it does not admit secret moduli, implement RSA blinding or
 provide a target-wide constant-time guarantee.

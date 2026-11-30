@@ -67,10 +67,16 @@ The exponent is borrowed, not cleared by the crate. The ordinary big-endian
 result is held in a caller-backed clearing guard rather than an exportable
 public residue. Tests cover width and context rejection before mutation,
 zero and one exponents, dense Python known answers at all three widths,
-explicit clear, drop, and unwinding within the window loop. Both endpoint
-archive consumers run ten tests and check that the method compiles only
-with the opt-in. The existing nine bounded Kani harnesses pass; they do
-not prove end-to-end secrecy.
+explicit clear, drop, and unwinding within the window loop. The archive
+consumers also run the [varied-modulus regression](../crates/brynja-math-fixed/tests/moduli.rs):
+six public cases per width, including full-width odd composites with
+irregular limbs, shorter moduli and the all-ones boundary. The wide,
+short and guarded operations are checked against Python integer `pow`;
+run `python3 scripts/cryptography/fixed_limb_moduli_vectors.py --check`
+to reproduce all 18 fixtures. Both endpoint archive consumers now run
+13 host tests and check that the secret method compiles only with the opt-in.
+The original native records below predate these additional fixtures. The
+nine bounded Kani harnesses do not prove end-to-end secrecy.
 
 **One linked observation, not qualification:** on Linux x86-64, Rust
 1.100.0, the release `secret_power` test ELF (SHA-256

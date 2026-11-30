@@ -46,7 +46,8 @@ def main():
         # Take the cross-width expectations and tests from the archive, not from the checkout.
         archived = manifests[PACKAGES[0]].parent / 'tests'
         (consumer / 'tests/data').mkdir(parents=True)
-        for name in ('exponent.rs', 'data/public-powers.hex', 'rsa_bounds.rs', 'secret_power.rs'):
+        for name in ('exponent.rs', 'data/public-powers.hex', 'rsa_bounds.rs', 'secret_power.rs',
+                     'moduli.rs', 'data/moduli.txt'):
             shutil.copyfile(archived / name, consumer / 'tests' / name)
         flags = ['--offline', '--locked']
         for version in ENDPOINTS:
@@ -57,7 +58,7 @@ def main():
             require_archive_graph(info, manifests)
             secret = ['--features', 'secret-exponent']
             for opts, count in [(['--lib'], 1), (['--test', 'exponent'], 3), (['--test', 'rsa_bounds'], 3),
-                                (['--test', 'secret_power', *secret], 3)]:
+                                (['--test', 'secret_power', *secret], 3), (['--test', 'moduli', *secret], 3)]:
                 result = run(cargo + ['test', '--release', *flags, *opts], consumer, env)
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'unexpected external test count: {opts}')
@@ -73,7 +74,7 @@ def main():
                 raise ValueError('default package must not expose secret exponentiation')
             run(cmd + secret, consumer, env)
             probe.unlink()
-            print(f'Fixed-limb archive consumer {version}: 10 host tests, feature controls, Cortex-M compile: PASS')
+            print(f'Fixed-limb archive consumer {version}: 13 host tests, feature controls, Cortex-M compile: PASS')
 
 
 if __name__ == '__main__':

@@ -1,13 +1,22 @@
 # v0.33.1 — Prime-field inversion, square roots and scalar primitives (in development)
 
-The unpublished field leaf now provides conditional negation and inversion
+The unpublished field leaf now provides conditional negation, inversion and square roots
 modulo 2^255 − 19. Inversion uses a fixed addition chain for p − 2;
 zero returns no inverse. These are public-input APIs, not timing-qualified
 operations for private keys.
 
 The field tests compare inverses with Python's integer modular inverse and
 check multiplication back to one. The existing field proofs cover canonical
-import, addition, subtraction and one-byte accumulation, not inversion.
+import, addition, subtraction and one-byte accumulation, not inversion or square roots.
+
+For square roots, the implementation uses the candidate and correction for
+p = 5 mod 8 described in [RFC 8032 §5.1.1](https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1.1).
+It verifies the square before returning the even root, and returns `None` if
+neither candidate works. Tests construct squares from known roots and
+independently check the nonsquares with Euler's criterion.
+The same tests passed against unpacked archives on Rust 1.90.0 and 1.100.1.
+Separate scratch builds confirmed that removing the correction, the even-root
+selection, or the nonsquare rejection makes the boundary test fail.
 
 The full-check compiler advances to Rust 1.100.1; the MSRV remains 1.90.0.
 Historical platform observations retain their original compilers.
@@ -17,6 +26,6 @@ or transitive runtime packages. See the [admission review](../docs/sanitization-
 The [legacy SHA-1/MD5 consumer replay](../assurance/legacy-hash-public-api/current/README.md)
 records current results separately from the original v0.24.20 checksums.
 
-Still open: square roots and nonsquare rejection, scalar representation and
-reduction, batch and exceptional-input policy, and their proof, differential,
-package and platform evidence. There is no curve API or registry publication.
+Still open: scalar representation and reduction, batch and exceptional-input
+policy, and the remaining proof, differential, package and platform evidence.
+There is no curve API or registry publication.

@@ -9,7 +9,9 @@ crates at the v0.30.6 checkpoint did not expand any verification claim.
 The public-input inversion and conditional-negation tests pass for both the
 workspace and the unpacked field crate on Rust 1.90.0 and 1.100.1. Inversion
 is compared with a Python integer oracle, including rejection of zero.
-This is not a proof of inversion or a timing qualification.
+Square-root vectors cover the even-root convention, zero, full-width squares
+and nonsquares. These are functional tests, not proofs of inversion or square
+roots, or a timing qualification.
 
 ## Prime-field foundation (v0.33.0, internally tagged)
 

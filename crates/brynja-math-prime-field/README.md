@@ -32,13 +32,18 @@
 | --- | --- | --- |
 | Canonical little-endian Fp25519 import/export, add, subtract, multiply, square, wide reduction, equality and selection | ✅ Implemented | ❌ Not independently verified |
 | Conditional negation and fixed-schedule inversion of public field elements | ✅ Implemented | ❌ Not independently verified |
-| Square roots, scalar operations, curve operations and key exchange | ❌ Not provided | ❌ No |
+| Square root of a public field element, with canonical even root and nonsquare rejection | ✅ Implemented | ❌ Not independently verified |
+| Scalar operations, curve operations and key exchange | ❌ Not provided | ❌ No |
 
 `Fp25519` fixes the prime to 2^255 − 19. The type cannot be constructed
 with a caller-selected modulus. Its 32-byte decoder rejects the modulus,
 larger inputs and high-bit aliases. Use `reduce_wide_le` when an actual
 512-bit modular reduction is wanted. Neither operation is the X25519
 wire decoder. This unpublished API is for arithmetic with public inputs.
+
+`sqrt()` returns the root whose little-endian integer is even, not
+necessarily the smaller root. Zero returns zero; a nonsquare returns
+`None`. This does not decompress or validate a curve point.
 
 ```rust
 use brynja_math_prime_field::Fp25519;

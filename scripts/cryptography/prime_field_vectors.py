@@ -17,7 +17,13 @@ def corpus():
         result = ((a, 32), (b, 32), (wide, 64), ((a+b) % p, 32), ((a-b) % p, 32),
                   (a*b % p, 32), (a*a % p, 32), (wide % p, 32))
         inverse = pow(a, -1, p).to_bytes(32, 'little').hex() if a else '-'
-        yield ' '.join([*(x.to_bytes(n, 'little').hex() for x, n in result), inverse])
+        # Construct rather than extract roots: a^2 has exactly one even root,
+        # and 2*a^2 is a nonsquare for nonzero a (p = 5 mod 8).
+        even_root = p - a if a % 2 else a
+        nonsquare = 2*a*a % p if a else 2
+        assert pow(nonsquare, (p-1)//2, p) == p-1
+        yield ' '.join([*(x.to_bytes(n, 'little').hex() for x, n in result), inverse,
+                        even_root.to_bytes(32, 'little').hex(), nonsquare.to_bytes(32, 'little').hex()])
 
 
 if __name__ == '__main__':

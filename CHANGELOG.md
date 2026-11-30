@@ -2,7 +2,7 @@
 
 ## 0.33.1 field inversion, square roots and scalar primitives (in development)
 
-- Added fixed-schedule inversion and conditional negation for public Fp25519
+- Added square roots with nonsquare rejection, fixed-schedule inversion and conditional negation for public Fp25519
   inputs. Updated the default compiler to Rust 1.100.1 and the opt-in
   sanitization dependency to 2.2.1. [Scope and remaining work](release-notes/RELEASE_NOTES_0.33.1.md).
 

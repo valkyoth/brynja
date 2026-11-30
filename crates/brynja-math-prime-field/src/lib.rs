@@ -94,6 +94,33 @@ impl Fp25519 {
     /// All inputs follow the same exponentiation schedule before the zero check.
     /// This is not a machine-code timing guarantee.
     pub fn invert(&self) -> Option<Self> {
+        let (t250, x11) = self.power_chain();
+        // (2^250 - 1) * 32 + 11 = 2^255 - 21 = p - 2.
+        let inverse = t250.squares::<5>().multiply(&x11);
+        (!self.ct_eq(&Self::zero()).expose_public()).then_some(inverse)
+    }
+
+    /// Return the root with an even canonical encoding, or `None` for a nonsquare.
+    /// Zero has root zero. For public inputs only; no timing guarantee.
+    pub fn sqrt(&self) -> Option<Self> {
+        // 2^((p-1)/4) mod p, little-endian. Its square is -1.
+        const SQRT_M1: [u8; 32] = [
+            0xb0, 0xa0, 0x0e, 0x4a, 0x27, 0x1b, 0xee, 0xc4, 0x78, 0xe4, 0x2f, 0xad, 0x06, 0x18,
+            0x43, 0x2f, 0xa7, 0xd7, 0xfb, 0x3d, 0x99, 0x00, 0x4d, 0x2b, 0x0b, 0xdf, 0xc1, 0x4f,
+            0x80, 0x24, 0x83, 0x2b,
+        ];
+        let (t250, _) = self.power_chain();
+        // (p+3)/8 = 2^252 - 2. For a square x the candidate squares to x or -x.
+        let candidate = t250.squares::<2>().multiply(&self.square());
+        let adjusted = candidate.multiply(&Self(SQRT_M1));
+        let root = Self::select(&adjusted, &candidate, candidate.square().ct_eq(self));
+        let valid = root.square().ct_eq(self);
+        let even = root.conditional_negate(Choice::from_lsb(root.0[0]));
+        valid.expose_public().then_some(even)
+    }
+
+    // Shared fixed addition chain: return x^(2^250-1) and x^11.
+    fn power_chain(&self) -> (Self, Self) {
         let x2 = self.square();
         let x9 = x2.square().square().multiply(self);
         let x11 = x9.multiply(&x2);
@@ -106,9 +133,7 @@ impl Fp25519 {
         let t100 = t50.squares::<50>().multiply(&t50);
         let t200 = t100.squares::<100>().multiply(&t100);
         let t250 = t200.squares::<50>().multiply(&t50);
-        // (2^250 - 1) * 32 + 11 = 2^255 - 21 = p - 2.
-        let inverse = t250.squares::<5>().multiply(&x11);
-        (!self.ct_eq(&Self::zero()).expose_public()).then_some(inverse)
+        (t250, x11)
     }
 
     fn squares<const N: usize>(&self) -> Self {

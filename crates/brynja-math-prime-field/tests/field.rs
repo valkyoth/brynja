@@ -42,7 +42,20 @@ fn differential() -> Result<(), Error> {
     assert_eq!(fixture.lines().count(), 30);
     for row in fixture.lines() {
         let fields: Vec<_> = row.split_ascii_whitespace().collect();
-        let [a, b, w, sum, diff, prod, sq, red, inverse] = fields.as_slice() else {
+        let [
+            a,
+            b,
+            w,
+            sum,
+            diff,
+            prod,
+            sq,
+            red,
+            inverse,
+            even_root,
+            nonsquare,
+        ] = fields.as_slice()
+        else {
             return Err("bad field count".into());
         };
         let (x, y) = (hex(a)?, hex(b)?);
@@ -58,6 +71,12 @@ fn differential() -> Result<(), Error> {
             expected.as_ref()
         );
         assert_eq!(a.as_le_bytes(), &x);
+        let square = Fp25519::from_canonical_le(&hex(sq)?).ok_or("bad square")?;
+        let root = square.sqrt().ok_or("square rejected")?;
+        assert_eq!(root.as_le_bytes(), &hex(even_root)?);
+        assert_eq!(root.square().as_le_bytes(), square.as_le_bytes());
+        let nonsquare = Fp25519::from_canonical_le(&hex(nonsquare)?).ok_or("bad nonsquare")?;
+        assert!(nonsquare.sqrt().is_none());
         assert_eq!(a.ct_eq(&b).expose_public(), x == y);
         assert_eq!(Fp25519::select(&a, &b, Choice::FALSE).as_le_bytes(), &x);
         assert_eq!(Fp25519::select(&a, &b, Choice::TRUE).as_le_bytes(), &y);
@@ -76,6 +95,26 @@ fn differential() -> Result<(), Error> {
             assert_eq!(actual.as_le_bytes(), &hex(expected)?);
         }
     }
+    Ok(())
+}
+
+#[test]
+fn square_root_boundaries() -> Result<(), Error> {
+    let one = Fp25519::one();
+    let two = one.add(&one);
+    let minus_one = Fp25519::zero().sub(&one);
+    // Both signs are roots of one. The even canonical root is p-1, not 1.
+    assert_eq!(
+        one.sqrt().ok_or("one rejected")?.as_le_bytes(),
+        minus_one.as_le_bytes()
+    );
+    // For four, the initial exponent gives a candidate whose square is -4;
+    // only the sqrt(-1) correction produces the required root.
+    assert_eq!(
+        two.square().sqrt().ok_or("four rejected")?.as_le_bytes(),
+        two.as_le_bytes()
+    );
+    assert!(two.sqrt().is_none());
     Ok(())
 }
 

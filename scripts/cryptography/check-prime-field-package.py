@@ -22,7 +22,7 @@ def main():
             cargo = ['cargo', '+' + version, *patches]
             info = run(cargo + ['metadata', '--format-version=1', *flags], consumer, env)
             require_archive_graph(json.loads(info.stdout), manifests)
-            for target, count in [(['--lib'], 1), (['--test', 'field'], 3)]:
+            for target, count in [(['--lib'], 1), (['--test', 'field'], 4)]:
                 result = run(cargo + ['test', '--release', *target, *flags], consumer, env)
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'missing packaged field test result: {target}')

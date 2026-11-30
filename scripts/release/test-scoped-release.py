@@ -26,6 +26,21 @@ import scoped_release as scoped
 
 
 class LegacyFixtureRouting(unittest.TestCase):
+    def test_native_fixture_metadata_edits_still_require_review(self):
+        root = scoped.ROOT
+        policy = runpy.run_path(str(root / 'scripts/legacy-hash/legacy_final_acceptance.py'))
+        check, read = policy['validate_native'], policy['read']
+        check(root)
+        for family in ('sha1', 'md5'):
+            for name in ('Cargo.toml', 'Cargo.lock'):
+                path = f'assurance/{family}-cpu-public-api/{name}'
+                def changed(root, requested):
+                    data = read(root, requested)
+                    return data + '\n# unreviewed edit\n' if requested == path else data
+                with self.subTest(path=path), patch.dict(check.__globals__, read=changed):
+                    with self.assertRaisesRegex(ValueError, 'reopen evidence: ' + path):
+                        check(root)
+
     def test_version_bumps_leave_frozen_inputs_and_use_current_manifest(self):
         root = scoped.ROOT
         frozen = tomllib.loads((root / 'scripts/legacy-hash/frozen-v02420.toml').read_text())

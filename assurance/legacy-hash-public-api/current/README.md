@@ -32,3 +32,31 @@ done
 All eight historical files still match the [original checksums](../../../scripts/legacy-hash/frozen-v02420.toml).
 This is a current functional result, not a new native-backend qualification or
 approval to use these collision-broken algorithms for authentication.
+
+## Separate x86-64 CPU fixture replay — 2026-11-30
+
+On Linux x86-64, the locked release fixtures from `89fc3218a9e3dd5ac780d10fb1b5fd48eb189db9`
+ran on a CPU supporting SHA, SSE2 and AVX2. On **each** compiler (1.90.0 and
+1.100.1), SHA-1 passed 20 frozen cases and 529 NIST vectors using x86 SHA
+instructions; AVX2 MD5 passed 20 frozen cases, 936 batch comparisons and
+16 lane permutations. Without the evidence flags, both fixtures refused to
+start an accelerated session on 1.100.1, as expected.
+
+To reproduce on a host with those instructions, with no encoded rustflags set:
+
+```sh
+set -e
+for rust in 1.90.0 1.100.1; do
+    RUSTFLAGS='--cfg brynja_sha1_cpu_evidence -C target-feature=+sse2,+sha' \
+        cargo "+$rust" run --release --locked --offline --manifest-path assurance/sha1-cpu-public-api/Cargo.toml
+    RUSTFLAGS='--cfg brynja_md5_cpu_evidence -C target-feature=+avx2' \
+        cargo "+$rust" run --release --locked --offline --manifest-path assurance/md5-cpu-public-api/Cargo.toml
+done
+```
+
+The v0.30.6 publication commit (`3592d9e7`) changed only package versions
+in the affected fixture locks and manifests and the selected local crate
+manifests. Their previous bytes match the prior review pins. The SHA-1 and MD5
+operational inventories now bind the new bytes; the historical source snapshot
+and archived captures are unchanged. This replay is a functional result for
+this host, not admission of either backend or evidence for other platforms.

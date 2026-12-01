@@ -64,7 +64,7 @@
     "crates/brynja-tls13/Cargo.toml": "1d196734561d365da086ef1eac9b083130fe30d9508f342ce86f2536e106d0fa",
     "crates/brynja-universal-hash-ghash/Cargo.toml": "800a6369b807566b7d8bea8a7513a626a359f8767cb6ff48f458a27ba3475f6d",
     "crates/brynja-xtask/Cargo.toml": "d47051404a9ebc076f95068c90c6264c0f57ef9165b92c7dc0fe38decb9ed1ad",
-    "crates/brynja/Cargo.toml": "b2bb77f83e9643e03be3d748f23b5a30d7e42f22cafdca334af1b40d2f26b81e",
+    "crates/brynja/Cargo.toml": "0ffde8b4741678be1400ca4202e06c1b0a99566ac28de4a0c6ec2239a6f38633",
     "docs/KANI.md": "bd46291fd2b7f81fb07aef89fbb626024a20a12794ae637edf82387f2644628c",
     "docs/focused-assurance.md": "ae43edfc4ffcb962f4c7bce1836f0b0be59dcfa0682d17f04ad59778b0de8f85",
     "docs/unsafe-policy.md": "aa16df7cccaf3e6fb2e59396023fa863ed23155417179222adbb6835b3919330",

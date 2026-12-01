@@ -12,7 +12,8 @@ def main():
         run = helpers['run']
         archived = manifests[leaf].parent / 'tests'
         (consumer / 'tests/data').mkdir(parents=True)
-        for name in ('field.rs', 'data/fp25519.txt', 'scalar.rs', 'data/scalar25519.txt'):
+        for name in ('field.rs', 'data/fp25519.txt', 'scalar.rs', 'data/scalar25519.txt',
+                     'complete_formula.rs'):
             shutil.copyfile(archived / name, consumer / 'tests' / name)
         flags = ['--locked', '--offline']
         run(['cargo', '+' + ENDPOINTS[0], *patches, 'generate-lockfile', '--offline'], consumer, env)
@@ -22,7 +23,8 @@ def main():
             cargo = ['cargo', '+' + version, *patches]
             info = run(cargo + ['metadata', '--format-version=1', *flags], consumer, env)
             require_archive_graph(json.loads(info.stdout), manifests)
-            for target, count in [(['--lib'], 1), (['--test', 'field'], 6), (['--test', 'scalar'], 2)]:
+            for target, count in [(['--lib'], 1), (['--test', 'field'], 6), (['--test', 'scalar'], 2),
+                                  (['--test', 'complete_formula'], 2)]:
                 result = run(cargo + ['test', '--release', *target, *flags], consumer, env)
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'missing packaged field test result: {target}')
@@ -44,6 +46,7 @@ def main():
                         raise ValueError(f'field API control did not reject with {code}')
             probe.unlink()
             print(f'25519 archives {version}: 30 field and 44 scalar vectors, import and type controls, Cortex-M: PASS')
+            print(f'Packaged short-Weierstrass toy models {version}: 2 fields, all representative pairs: PASS')
 
 
 if __name__ == '__main__':

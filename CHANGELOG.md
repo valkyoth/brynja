@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.33.1 field inversion, square roots and scalar primitives (in development)
+## 0.33.2 ECC complete-formula foundation acceptance (in development)
+
+- Added packaged, exhaustive short-Weierstrass addition tests over two small
+  fields. [Evidence and limits](release-notes/RELEASE_NOTES_0.33.2.md).
+
+## 0.33.1 field inversion, square roots and scalar primitives (internally tagged)
 
 - Added square roots with nonsquare rejection, fixed-schedule inversion and conditional negation for public Fp25519
   inputs. Added a distinct public subgroup scalar with strict import and 512-bit reduction.

@@ -1,4 +1,4 @@
-# v0.33.1 — Prime-field inversion, square roots and scalar primitives (in development)
+# v0.33.1 — Prime-field inversion, square roots and scalar primitives (internally tagged)
 
 The unpublished field leaf now provides conditional negation, inversion and square roots
 modulo 2^255 − 19. Inversion uses a fixed addition chain for p − 2;

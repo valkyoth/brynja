@@ -4,7 +4,13 @@ For package availability, see the [official crate directory](../README.md#worksp
 The evidence below describes specific builds and milestones; publishing their
 crates at the v0.30.6 checkpoint did not expand any verification claim.
 
-## Prime-field operations (v0.33.1, in development)
+## Complete-formula foundation (v0.33.2, in development)
+
+The [test-only short-Weierstrass models](../release-notes/RELEASE_NOTES_0.33.2.md)
+compare complete addition with affine chord/tangent addition over two small
+fields. This is not a result about production curves or secret inputs.
+
+## Prime-field operations (v0.33.1, internally tagged)
 
 The public-input inversion and conditional-negation tests pass for both the
 workspace and the unpacked field crate on Rust 1.90.0 and 1.100.1. Inversion

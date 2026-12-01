@@ -7818,7 +7818,7 @@ Exit criteria:
 
 ### v0.33.1 - Prime-Field Inversion Square Roots And Scalar Primitives
 
-Status: in progress
+Status: released
 
 Plan scope: Complete fixed-schedule inversion, square-root and nonsquare handling, scalar representation and range validation, reduction, conditional negation, batch policy, exceptional inputs, cleanup, and proof harnesses needed by admitted curves without exposing a generic unsafe modulus API.
 
@@ -7857,7 +7857,7 @@ Exit criteria:
 
 ### v0.33.2 - ECC Complete-Formula Foundation Acceptance
 
-Status: planned
+Status: in progress
 
 Plan scope: Freeze the complete-formula and coordinate invariants shared by admitted curves, exercise identity, doubling, addition, negation, exceptional and canonicalization cases through concrete test fields, and package the arithmetic evidence required before X25519 or short-Weierstrass curve milestones begin.
 

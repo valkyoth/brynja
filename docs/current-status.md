@@ -6,7 +6,10 @@ owners and legacy HKDF. See the [official directory](../README.md#workspace) for
 registry links and the [feature guide](facade-features.md) for what to select.
 Publication is not independent verification or authorization to use an unfinished protocol.
 
-The [v0.33.1 milestone](../release-notes/RELEASE_NOTES_0.33.1.md) starts with
+The [v0.33.2 milestone](../release-notes/RELEASE_NOTES_0.33.2.md) is testing
+complete addition on small public test curves. It adds no production curve API.
+
+The [internally tagged v0.33.1 milestone](../release-notes/RELEASE_NOTES_0.33.1.md) provides
 public field inversion, conditional negation and square roots, plus strict import and
 wide reduction of public subgroup scalars. Rust 1.100.1 is the default
 and the opt-in sanitization adapter pins 2.2.1.

@@ -58,6 +58,8 @@ def validate(record, source, release):
         # original endpoints explicitly; native build and replay are unchanged.
         # This is NOT a native observation on 1.100.1.
         '0.33.1': 'b4923bd3e22acc8c3efddea2e7a75e23c656b516f6efa3442fdaa9089b0ea184',
+        # Only the facade version in the root lockfile changed, not the native graph.
+        '0.33.2': '79fc146160a8bc0f5c805c39cf16c77d02142ba59c00c7d913fa91c3265e04c2',
     }
     if release in carry_forward and source == carry_forward[release]:
         source = 'b23c9a46c3dfcdf8dee521f58fccd57a07539d1e5c868b1c2ed8d67fe15dc355'

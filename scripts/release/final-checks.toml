@@ -150,12 +150,12 @@ timeout_seconds = 60
 
 [[checks]]
 id = "aes-wide-api"
-command = ["python3","scripts/aes/check-aes-wide-api.py","1.100.1"]
+command = ["python3","scripts/aes/check-aes-wide-api.py"]
 timeout_seconds = 300
 
 [[checks]]
 id = "aes-provider-api"
-command = ["python3","scripts/aes/check-aes-provider-api.py","1.100.1"]
+command = ["python3","scripts/aes/check-aes-provider-api.py"]
 timeout_seconds = 300
 
 [[checks]]

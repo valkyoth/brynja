@@ -70,9 +70,21 @@ class ConsumerTests(unittest.TestCase):
         emit.assert_not_called()
 
     def test_matrix_and_endpoint_populations(self):
-        self.assertEqual(consumer.MATRIX, ('1.90.0', '1.91.0', '1.92.0', '1.93.0', '1.94.0', '1.95.0',
-                                          '1.96.0', '1.96.1', '1.97.0', '1.97.1', '1.98.0', '1.98.1', '1.99.0', '1.99.1', '1.100.0', '1.100.1'))
-        self.assertEqual(consumer.CURRENT_TOOLCHAINS, (consumer.MATRIX[0], consumer.MATRIX[-1]))
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'Cargo.toml').write_text('[workspace.package]\nrust-version="1.90"')
+            (root / 'rust-toolchain.toml').write_text('[toolchain]\nchannel="1.101.2"')
+            script = root / 'scripts/ci/check-rust-version-matrix.sh'
+            script.parent.mkdir(parents=True)
+            row = 'toolchains=(1.90.0 1.99.1 1.101.2)'
+            script.write_text(row)
+            self.assertEqual(consumer.compatibility_matrix(root), ('1.90.0', '1.99.1', '1.101.2'))
+            for bad in ('', row + '\n' + row, row.replace('1.101.2', 'nightly'),
+                        row.replace('1.101.2', '1.101.1'), row.replace('1.90.0', '1.91.0'),
+                        row.replace('1.99.1', '1.90.0'), row.replace('1.99.1', '1.102.0')):
+                script.write_text(bad)
+                with self.assertRaises(ValueError):
+                    consumer.compatibility_matrix(root)
 
     def test_middle_compilers_do_not_claim_target_checks(self):
         directory, metadata = self.metadata('direct')

@@ -4205,7 +4205,7 @@ unique_lines = ["AES_STATIC_PASS: arm-qemu 1.99.1","AES_EXECUTION_KAT_PASS: 128:
 
 # Optional external-key contracts. Mock adapters are not hardware qualification.
 [groups.aes-provider]
-paths = ["crates/brynja-cipher-aes/src/provider.rs", "crates/brynja-cipher-aes/src/aes/provider.rs", "crates/brynja-crypto/tests/aes128_provider.rs", "crates/brynja-crypto/tests/aes192_provider.rs", "crates/brynja-crypto/tests/aes256_provider.rs", "crates/brynja-crypto/tests/aes_provider_common", "crates/brynja-crypto/tests/aes128_provider_regressions", "scripts/aes/check-aes-provider-api.py", "scripts/aes/test-aes-provider-runner.py", "scripts/aes/check-aes-api.py", "scripts/aes/test-aes-runners.py", "scripts/repository/facade_workspace_policy.py"]
+paths = ["scripts/repository/rust_toolchains.py", "Cargo.toml", "rust-toolchain.toml", "crates/brynja-cipher-aes/src/provider.rs", "crates/brynja-cipher-aes/src/aes/provider.rs", "crates/brynja-crypto/tests/aes128_provider.rs", "crates/brynja-crypto/tests/aes192_provider.rs", "crates/brynja-crypto/tests/aes256_provider.rs", "crates/brynja-crypto/tests/aes_provider_common", "crates/brynja-crypto/tests/aes128_provider_regressions", "scripts/aes/check-aes-provider-api.py", "scripts/aes/test-aes-provider-runner.py", "scripts/aes/check-aes-api.py", "scripts/aes/test-aes-runners.py", "scripts/repository/facade_workspace_policy.py"]
 [[groups.aes-provider.tools]]
 program = "python3"
 
@@ -4556,7 +4556,7 @@ unique_lines = ["AES provider packaged: PASS; 8 host configurations; 408 lifecyc
 
 # v0.27.2 portable package acceptance: no release-gate coupling.
 [groups.aes-packaged]
-paths = ["Cargo.toml", "Cargo.lock", "assurance/aes-public-api/Cargo.toml", "assurance/aes-public-api/Cargo.lock", "assurance/aes-public-api/src/lib.rs", "assurance/aes-public-api/src/wide.rs", "assurance/aes-public-api/tests/consumer.rs", "assurance/aes-public-api/tests/wide/mod.rs", "assurance/aes-public-api/tests/roundtrip.rs", "scripts/aes/check-aes-packaged.py", "scripts/aes/test-aes-packaged.py", "scripts/aes/check-aes-consumer.py", "scripts/aes/check-aes-api.py", "scripts/aes/check-aes-wide-api.py", "scripts/hkdf/check-hkdf-public-api.py", "scripts/hmac/hmac_verifiers.py", "scripts/repository/facade_cargo_environment.py"]
+paths = ["scripts/repository/rust_toolchains.py", "rust-toolchain.toml", "scripts/ci/check-rust-version-matrix.sh", "Cargo.toml", "Cargo.lock", "assurance/aes-public-api/Cargo.toml", "assurance/aes-public-api/Cargo.lock", "assurance/aes-public-api/src/lib.rs", "assurance/aes-public-api/src/wide.rs", "assurance/aes-public-api/tests/consumer.rs", "assurance/aes-public-api/tests/wide/mod.rs", "assurance/aes-public-api/tests/roundtrip.rs", "scripts/aes/check-aes-packaged.py", "scripts/aes/test-aes-packaged.py", "scripts/aes/check-aes-consumer.py", "scripts/aes/check-aes-api.py", "scripts/aes/check-aes-wide-api.py", "scripts/hkdf/check-hkdf-public-api.py", "scripts/hmac/hmac_verifiers.py", "scripts/repository/facade_cargo_environment.py"]
 optional_paths = [".cargo/config", ".cargo/config.toml"]
 [[groups.aes-packaged.tools]]
 program = "python3"
@@ -4945,7 +4945,7 @@ exact_tests = 8
 unique_lines = ["AES differential executable identity: unchanged; shared libraries not measured","AES packaged differential: PASS; 1.99.1 facade; debug/release; all three widths; no upload","AES_PACKAGED_DIFFERENTIAL_PROFILE: 1.99.1 facade debug; 12288 cases; both owners; public encryption checked","AES_PACKAGED_DIFFERENTIAL_PROFILE: 1.99.1 facade release; 12288 cases; both owners; public encryption checked"]
 
 [groups.aes-consumer]
-paths = ["assurance/aes-public-api/Cargo.toml", "assurance/aes-public-api/Cargo.lock", "assurance/aes-public-api/src/lib.rs", "assurance/aes-public-api/tests/consumer.rs", "assurance/aes-public-api/tests/wide/mod.rs", "assurance/aes-public-api/tests/roundtrip.rs", "assurance/aes-public-api/src/wide.rs", "scripts/aes/check-aes-consumer.py", "scripts/aes/test-aes-consumer.py", "scripts/hmac/hmac_verifiers.py", "scripts/repository/facade_cargo_environment.py", "crates/brynja", "crates/brynja-cipher-chacha", "crates/brynja-mac-poly1305", "crates/brynja-aead-chacha20poly1305","crates/brynja-core", "crates/brynja-cipher-aes", "crates/brynja-universal-hash-ghash", "crates/brynja-aead-gcm", "crates/brynja-crypto", "crates/brynja-hash-core", "crates/brynja-hash-parallel", "crates/brynja-hash-sha2", "crates/brynja-hash-sha3", "crates/brynja-hash-tuple", "crates/brynja-mac-hmac", "crates/brynja-mac-kmac", "crates/brynja-pki", "crates/brynja-protocol", "crates/brynja-tls", "crates/brynja-tls12", "crates/brynja-tls13", "crates/brynja-tls13-handshake"]
+paths = ["scripts/repository/rust_toolchains.py", "Cargo.toml", "rust-toolchain.toml", "scripts/ci/check-rust-version-matrix.sh", "assurance/aes-public-api/Cargo.toml", "assurance/aes-public-api/Cargo.lock", "assurance/aes-public-api/src/lib.rs", "assurance/aes-public-api/tests/consumer.rs", "assurance/aes-public-api/tests/wide/mod.rs", "assurance/aes-public-api/tests/roundtrip.rs", "assurance/aes-public-api/src/wide.rs", "scripts/aes/check-aes-consumer.py", "scripts/aes/test-aes-consumer.py", "scripts/hmac/hmac_verifiers.py", "scripts/repository/facade_cargo_environment.py", "crates/brynja", "crates/brynja-cipher-chacha", "crates/brynja-mac-poly1305", "crates/brynja-aead-chacha20poly1305","crates/brynja-core", "crates/brynja-cipher-aes", "crates/brynja-universal-hash-ghash", "crates/brynja-aead-gcm", "crates/brynja-crypto", "crates/brynja-hash-core", "crates/brynja-hash-parallel", "crates/brynja-hash-sha2", "crates/brynja-hash-sha3", "crates/brynja-hash-tuple", "crates/brynja-mac-hmac", "crates/brynja-mac-kmac", "crates/brynja-pki", "crates/brynja-protocol", "crates/brynja-tls", "crates/brynja-tls12", "crates/brynja-tls13", "crates/brynja-tls13-handshake"]
 [[groups.aes-consumer.tools]]
 program = "python3"
 
@@ -5440,7 +5440,7 @@ exact_tests = 1
 
 # Exact downstream compiler diagnostics and narrow production proofs.
 [groups.aes-runner]
-paths = ["scripts/aes/check-aes-wide-api.py", "scripts/aes/check-aes-api.py", "scripts/aes/test-aes-runners.py", "scripts/hmac/hmac_verifiers.py", "scripts/repository/facade_cargo_environment.py"]
+paths = ["scripts/repository/rust_toolchains.py", "Cargo.toml", "rust-toolchain.toml", "scripts/aes/check-aes-wide-api.py", "scripts/aes/check-aes-api.py", "scripts/aes/test-aes-runners.py", "scripts/hmac/hmac_verifiers.py", "scripts/repository/facade_cargo_environment.py"]
 [[groups.aes-runner.tools]]
 program = "python3"
 

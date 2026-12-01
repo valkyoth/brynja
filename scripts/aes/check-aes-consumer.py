@@ -10,15 +10,17 @@ import sys
 import tomllib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'hmac'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'repository'))
 import hmac_verifiers as verifier
+from rust_toolchains import compatibility_matrix, endpoints
 
 ROOT = verifier.ROOT
 FIXTURE = ROOT / 'assurance/aes-public-api'
 NAME = 'brynja-aes-public-api-fixture'
+# Frozen package/native evidence, not the live checkout selector.
 TOOLCHAINS = ('1.90.0', '1.99.1')
-CURRENT_TOOLCHAINS = ('1.90.0', '1.100.1')
-MATRIX = ('1.90.0', '1.91.0', '1.92.0', '1.93.0', '1.94.0', '1.95.0',
-          '1.96.0', '1.96.1', '1.97.0', '1.97.1', '1.98.0', '1.98.1', '1.99.0', '1.99.1', '1.100.0', '1.100.1')
+CURRENT_TOOLCHAINS = endpoints(ROOT)
+MATRIX = compatibility_matrix(ROOT)
 ROUTES = ('direct', 'facade')
 BASE_TESTS = {'known_answer_both_directions', 'drop_clears_only_owned_regions',
          'explicit_clear_and_reuse', 'output_outlives_key',
@@ -34,7 +36,8 @@ FACADE = DIRECT | {'brynja', 'brynja-pki', 'brynja-protocol', 'brynja-tls',
 FILES = ('Cargo.toml', 'Cargo.lock', 'src/lib.rs', 'src/wide.rs', 'tests/consumer.rs', 'tests/wide/mod.rs',
          'tests/roundtrip.rs')
 MARKER = 'AES downstream: PASS; 8 host configurations; 4 Cortex-M compile checks; checkout sources only'
-MATRIX_MARKER = 'AES downstream matrix: PASS; 16 compilers; 64 host configurations; 4 Cortex-M compile checks; checkout sources only'
+MATRIX_MARKER = (f'AES downstream matrix: PASS; {len(MATRIX)} compilers; '
+                 f'{len(MATRIX) * len(ROUTES) * 2} host configurations; 4 Cortex-M compile checks; checkout sources only')
 FEATURE_MARKERS = [f'AES_FEATURE_GATE: {compiler} {route} absent with defaults on/off; explicit opt-in works'
                    for compiler in CURRENT_TOOLCHAINS for route in ROUTES]
 

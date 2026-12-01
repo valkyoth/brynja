@@ -139,5 +139,5 @@ def run(toolchain):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('toolchain', choices=api.TOOLCHAINS)
+    api.toolchain_argument(parser)
     run(parser.parse_args().toolchain)

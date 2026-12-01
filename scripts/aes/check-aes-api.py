@@ -8,10 +8,18 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'hmac'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'repository'))
 import hmac_verifiers as verifier
+from rust_toolchains import endpoints
 
-# Keep the prior endpoint selectable for explicitly registered historical checks.
-TOOLCHAINS = ('1.90.0', '1.99.1', '1.100.0')
+
+def toolchain_argument(parser, root=verifier.ROOT):
+    minimum, pinned = endpoints(root)
+    # Explicit historical replays must not silently run on a newer compiler.
+    choices = tuple(dict.fromkeys((minimum, '1.90.0', '1.99.1', '1.100.0', pinned)))
+    parser.add_argument('toolchain', nargs='?', choices=choices, default=pinned)
+
+
 PREFIX = 'use brynja_crypto::aes::{Aes128Key,SecretBlock,PublicCiphertext};\n'
 START = PREFIX + 'fn main() { let mut s=[0;16]; let key=Aes128Key::new(&[0;16],&mut s).unwrap(); '
 BLOCK = 'let mut out=[0;16]; let block=key.encrypt_block(&[0;16],&mut out).unwrap(); '
@@ -144,7 +152,7 @@ def run_probes(toolchain, directory, env, *, cases=None, features='hazmat-aes-bl
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('toolchain', choices=TOOLCHAINS)
+    toolchain_argument(parser)
     args = parser.parse_args()
     with verifier.cargo_environment.private_directory(verifier.ROOT) as temporary:
         directory = Path(temporary)

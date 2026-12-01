@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fail-closed AES runner regressions; fake compilers/verifiers, no crypto runs."""
-from contextlib import nullcontext, redirect_stdout
+import argparse
+from contextlib import nullcontext, redirect_stderr, redirect_stdout
 import importlib.util
 import io
 import json
@@ -81,6 +82,24 @@ def diagnostic(code='E0277', source='probe.rs', primary=True, status=1):
 
 
 class ApiTests(unittest.TestCase):
+    def test_api_selector_tracks_checkout_not_a_compiler_allowlist(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'Cargo.toml').write_text('[workspace.package]\nrust-version="1.91"')
+            pin = root / 'rust-toolchain.toml'
+            pin.write_text('[toolchain]\nchannel="1.101.2"')
+            parser = argparse.ArgumentParser()
+            api.toolchain_argument(parser, root)
+            self.assertEqual(parser.parse_args([]).toolchain, '1.101.2')
+            for v in ('1.91.0', '1.101.2', '1.90.0', '1.99.1', '1.100.0'):
+                self.assertEqual(parser.parse_args([v]).toolchain, v)
+            with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                parser.parse_args(['nightly'])
+            for v in ('stable', '1.101', '1.89.9'):
+                pin.write_text(f'[toolchain]\nchannel="{v}"')
+                with self.assertRaises(ValueError):
+                    api.toolchain_argument(argparse.ArgumentParser(), root)
+
     def test_population_and_nearby_controls(self):
         cases = api.probes()
         self.assertEqual(len(cases), 58)

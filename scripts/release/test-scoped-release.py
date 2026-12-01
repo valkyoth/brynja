@@ -305,7 +305,7 @@ class ScopedRelease(unittest.TestCase):
         self.assertEqual(lint[lint.index('--features') + 1], 'brynja-math-fixed/secret-exponent,' + commands['crypto-tests'][-1]
                          + ',brynja-cipher-chacha/chacha20-sse2,brynja-cipher-chacha/chacha20-neon')
         self.assertEqual(commands['aes-provider-api'],
-                         ['python3', 'scripts/aes/check-aes-provider-api.py', '1.100.1'])
+                         ['python3', 'scripts/aes/check-aes-provider-api.py'])
         registry = next(check for check in plan['checks'] if check['id'] == 'registry-tests')
         self.assertEqual(registry['command'],
                          ['python3', 'scripts/release/test-verification-registry.py'])
@@ -322,7 +322,7 @@ class ScopedRelease(unittest.TestCase):
         self.assertEqual(commands['aes-wide-owner-contract'],
                          ['python3', 'scripts/cryptography/test-aes-wide-owner-contract.py'])
         self.assertEqual(commands['aes-wide-api'],
-                         ['python3', 'scripts/aes/check-aes-wide-api.py', '1.100.1'])
+                         ['python3', 'scripts/aes/check-aes-wide-api.py'])
         self.assertEqual(commands['aes-dataflow-regressions'],
                          ['python3', 'scripts/aes/test-aes-dataflow.py'])
         self.assertEqual(commands['aes-downstream-endpoints'],

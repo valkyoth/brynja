@@ -1032,6 +1032,12 @@ class RegistryTests(unittest.TestCase):
             self.assertIn(name, paths)
 
     def test_aes_consumer_matrix_exact_compilers_and_population(self):
+        for group in ('aes-runner', 'aes-provider', 'aes-consumer', 'aes-packaged'):
+            paths = set(self.registry['groups'][group]['paths'])
+            self.assertTrue({'Cargo.toml', 'rust-toolchain.toml',
+                             'scripts/repository/rust_toolchains.py'} <= paths, group)
+            if group in ('aes-consumer', 'aes-packaged'):
+                self.assertIn('scripts/ci/check-rust-version-matrix.sh', paths)
         consumer = aes_consumer_tests.consumer
         check = next(c for c in self.registry['checks'] if c['component'] == 'aes' and c['id'] == 'downstream-matrix')
         self.assertEqual(check['command'], ['python3', 'scripts/aes/check-aes-consumer.py', '--matrix'])

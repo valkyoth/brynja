@@ -7,6 +7,16 @@ The repository checkout uses this compiler by default; Apple Silicon
 resident-profile observations retain their separately documented compiler.
 Historical native records and explicitly versioned evidence drivers retain their
 actual compiler identities; the default pin does not relabel those observations.
+
+For live AES checks, edit the existing sources, not the runners:
+`rust-toolchain.toml` selects the release compiler, `workspace.package.rust-version`
+in `Cargo.toml` selects the MSRV, and `scripts/ci/check-rust-version-matrix.sh`
+lists the full compatibility matrix. The three AES diagnostic runners default to
+the release compiler; passing an exact historical version replays that version.
+The AES consumer reads the same endpoints and matrix. Verification registry
+expectations and retained evidence record what was tested and are not rewritten
+automatically when the pin changes.
+
 Before every signed tag, `scripts/ci/check_latest_tools.sh` must query the official
 stable manifest, crates.io tool versions, and action tags. A stale pin fails
 closed and is updated in a dedicated reviewed change without raising the MSRV.

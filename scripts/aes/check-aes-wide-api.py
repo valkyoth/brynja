@@ -51,7 +51,7 @@ def probes():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('toolchain', choices=api.TOOLCHAINS)
+    api.toolchain_argument(parser)
     args = parser.parse_args()
     with api.verifier.cargo_environment.private_directory(api.verifier.ROOT) as temporary:
         directory = Path(temporary)

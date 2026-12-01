@@ -15,7 +15,8 @@ timeout_seconds = 300
 id = "fixed-limb-foundation"
 fresh_cargo_target = true
 command = ["python3","scripts/cryptography/check-fixed-limb.py"]
-timeout_seconds = 90
+# Includes two cold compiler builds and the packaged consumers in the same budget.
+timeout_seconds = 300
 
 [[checks]]
 id = "rfc8439-packaged-chain"

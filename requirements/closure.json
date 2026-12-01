@@ -1929,7 +1929,7 @@
     {
       "boundary": {
         "class": "internal-security-design",
-        "rationale": "These effects, memory, provider, integration, rotation, API, portability, proof, audit, and release milestones derive local invariants from already mapped protocol requirements and intentionally have no standalone normative source."
+        "rationale": "Test-only complete projective addition on two small odd prime-order short-Weierstrass groups and the RFC 7748 differential step on two toy Montgomery groups. The latter is checked only with a known finite, nonzero difference coordinate. Neither fixture admits a production curve, secret operation, or wire protocol."
       },
       "requirement_ids": [],
       "scope": "Freeze the complete-formula and coordinate invariants shared by admitted curves, exercise identity, doubling, addition, negation, exceptional and canonicalization cases through concrete test fields, and package the arithmetic evidence required before X25519 or short-Weierstrass curve milestones begin.",

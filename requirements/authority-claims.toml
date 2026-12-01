@@ -4,6 +4,11 @@ reviewed_at = "2026-07-30"
 
 [[plan_boundary]]
 class = "internal-security-design"
+versions = ["0.33.2"]
+rationale = "Test-only complete projective addition on two small odd prime-order short-Weierstrass groups and the RFC 7748 differential step on two toy Montgomery groups. The latter is checked only with a known finite, nonzero difference coordinate. Neither fixture admits a production curve, secret operation, or wire protocol."
+
+[[plan_boundary]]
+class = "internal-security-design"
 versions = ["0.31.2"]
 rationale = "The opt-in Poly1305 owners and compatible x86 and AArch64 AEAD pairs preserve the existing RFC 8439 contracts BRY-REQ-CRYPTO-0022 and BRY-REQ-CRYPTO-0009. RV64 Linux admits only the standalone vector MAC. Native correctness and throughput observations are not target-wide timing, erasure, or independent qualification."
 
@@ -42,7 +47,7 @@ versions = [
   "0.24.6", "0.24.7", "0.24.8", "0.24.9", "0.24.10", "0.24.11",
   "0.27.3", "0.27.4", "0.28.2",
   "0.30.1", "0.32.1", "0.32.2",
-  "0.33.1", "0.33.2", "0.36.2", "0.39.2", "0.42.2",
+  "0.33.1", "0.36.2", "0.39.2", "0.42.2",
   "0.46.2", "0.47.4", "0.48.5", "0.49.3", "0.51.1", "0.87.0",
   "0.87.1", "0.87.2", "0.88.0", "0.101.0", "0.102.0", "0.104.3",
   "0.104.4", "0.163.2", "0.163.4",

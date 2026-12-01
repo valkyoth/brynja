@@ -6,8 +6,10 @@ owners and legacy HKDF. See the [official directory](../README.md#workspace) for
 registry links and the [feature guide](facade-features.md) for what to select.
 Publication is not independent verification or authorization to use an unfinished protocol.
 
-The [v0.33.2 milestone](../release-notes/RELEASE_NOTES_0.33.2.md) is testing
-complete addition on small public test curves. It adds no production curve API.
+The [v0.33.2 milestone](../release-notes/RELEASE_NOTES_0.33.2.md) tested
+complete addition and a known-difference Montgomery step on small public
+curves across five hosted targets. Linux ARM64 and RV64 used QEMU. The
+fixtures add no production curve API.
 
 The [internally tagged v0.33.1 milestone](../release-notes/RELEASE_NOTES_0.33.1.md) provides
 public field inversion, conditional negation and square roots, plus strict import and

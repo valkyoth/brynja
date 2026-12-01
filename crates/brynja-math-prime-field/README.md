@@ -58,6 +58,11 @@ a 32-byte encoding: zero is valid, L is not. Use `Scalar25519::reduce_wide_le`
 only when reduction is intended: a 64-byte encoding of L reduces to zero.
 Neither operation clamps a private scalar or validates a signature.
 
+The packaged [curve fixtures](tests/complete_formula.rs) exercise formulas on
+small public fields, not on production keys or on `Fp25519`. Run them with
+`cargo test -p brynja-math-prime-field --test complete_formula`. They are not
+exported as library operations.
+
 ```rust
 use brynja_math_prime_field::Fp25519;
 

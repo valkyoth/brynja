@@ -49,5 +49,32 @@ by the inverse of Z. Both fields' tests failed in each mutated build.
 For Montgomery, changing (A−2)/4 to (A+2)/4, omitting the known-difference
 factor, or accepting a zero difference coordinate also failed both field tests.
 
-Still open: finish the milestone evidence and platform disposition.
-No X25519, signing, public façade feature or registry upload.
+### Platform evidence and handoff
+
+The [platform record](../assurance/prime-field/v0.33.2-platforms.tsv) binds
+each observed executable to its SHA-256. From the fixture sources at
+`50917921`, all four named tests passed with none skipped on all ten builds:
+
+| Target | Rust 1.90.0 and 1.100.1 | What ran |
+| --- | --- | --- |
+| Linux x86-64 | Pass | Native host |
+| Linux AArch64 (musl) | Pass | QEMU user-mode, not a native ARM run |
+| Linux RV64 (GNU) | Pass | QEMU user-mode, not a native RV64 run |
+| macOS AArch64 | Pass | Built and run on Apple Silicon |
+| Windows x64 (MSVC) | Pass | Ordinary processes in the dedicated host-CPU Brynja Windows VM; SMBIOS identity, VBS and Memory Integrity checked |
+
+To replay a row, build `crates/brynja-math-prime-field/tests/complete_formula.rs`
+with `rustc +<version> --edition=2024 --test -O --target <target>` and the
+target's linker/SDK. Keep its `complete_formula/` subdirectory alongside it.
+Run the resulting binary in the listed environment. These standalone fixture
+runs do **not** link the field library; the separate packaged-consumer check
+above covers archive contents and the existing public field API.
+
+No shipped arithmetic, dependency, dispatch or secret-handling path changed.
+The branchy affine oracle and exhaustive search are appropriate **only for
+public test data**. The earlier field proofs are not curve proofs. A future
+curve owner still needs its own parameter, representation, exceptional-input,
+encoding, and secret-operation review. Native Linux ARM/RV64, timing and
+fault-resistance claims are not inferred from emulation.
+
+Ready for scoped review; no X25519, signing, public façade feature or registry upload.

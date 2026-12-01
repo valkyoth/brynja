@@ -1,0 +1,11 @@
+target	execution	rust	suite	passed	executable_sha256
+x86_64-unknown-linux-gnu	native	1.90.0	complete_formula	4	e3d697acdd72f255b108736529111f7dd71ec5dde0292b975241e346ae220971
+x86_64-unknown-linux-gnu	native	1.100.1	complete_formula	4	b4d4e9ce3c30f40811eda3214adef6e6825635eb3d3aafea31eef1a26166bf0d
+aarch64-unknown-linux-musl	qemu-user	1.90.0	complete_formula	4	6ef32a57ec4e9c483aa90147bfd68dee383c923146e4ae7c2cc176f2a78bfa4c
+aarch64-unknown-linux-musl	qemu-user	1.100.1	complete_formula	4	1b35058536c29e16a4589aa5c147e2535121b6bcc206b7fb395ba4ef01daacb8
+riscv64gc-unknown-linux-gnu	qemu-user	1.90.0	complete_formula	4	7fcdf6584aa6f3670c9ba50e8727ac681191c4fc43995af24e1d937aaf3ce8f9
+riscv64gc-unknown-linux-gnu	qemu-user	1.100.1	complete_formula	4	ecddad8ca8396ab33eff9962ef93bbaa1932b6484e2c8f3d1467a75e946e8478
+aarch64-apple-darwin	native	1.90.0	complete_formula	4	8ea5170ebaa25719a39abe3001cbeefb669d9453a07fee17a74c0fac80cb6313
+aarch64-apple-darwin	native	1.100.1	complete_formula	4	70ac5a98eff5180fd299c2a8637b974d2f7074808ff82b9a58f964a1bfe3b007
+x86_64-pc-windows-msvc	host-cpu-kvm	1.90.0	complete_formula	4	8b3dacd68420aea53d7b0796a4c90a93d792ada982fd31cb98a4e7877a9b1532
+x86_64-pc-windows-msvc	host-cpu-kvm	1.100.1	complete_formula	4	1ea7fa2906060ea578f3c1aa4f85cd318623c45f2e6e9af3a3af4f4859d59401

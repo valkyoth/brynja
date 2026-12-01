@@ -20,7 +20,25 @@ the result before comparing its affine coordinates. Both curves are nonsingular
 and have odd prime order. This does not claim a complete law for arbitrary
 curve parameters, a general point decoder, subgroup validation, or constant time.
 
-Reproduce the two tests with
+The [Montgomery fixture](../crates/brynja-math-prime-field/tests/complete_formula/montgomery.rs)
+checks the differential addition and doubling step from [RFC 7748 §5](https://www.rfc-editor.org/rfc/rfc7748#section-5).
+Unlike complete point addition, this step needs a known difference: the fixture
+supplies the finite, nonzero u-coordinate of P−Q from a separate full-point
+oracle. It checks both outputs, u(2P) and u(P+Q), at every independent nonzero
+scale of P and Q. The u-line identifies P with −P; (0:1) is finite zero,
+(1:0) is infinity, and (0:0) is invalid.
+
+| Curve (B=1) | Points including infinity | Admitted, scaled steps |
+| --- | ---: | ---: |
+| v² = u³ + 3u² + u over F₇ | 12 | 4,320 |
+| v² = u³ + 4u² + u over F₁₁ | 8 | 4,800 |
+
+Pairs whose difference is infinity or has u=0 are tested for rejection, not
+counted as successful steps. This is a contract for this test model, not an
+input-rejection rule for X25519. The fixture does not test a scalar ladder,
+twist inputs, wire decoding, timing or protocol handling of all-zero output.
+
+Reproduce the four tests with
 `cargo test --locked -p brynja-math-prime-field --test complete_formula`.
 `python3 scripts/cryptography/check-prime-field-package.py` also runs them from
 the unpacked crate on the project's two compiler endpoints.
@@ -28,7 +46,8 @@ the unpacked crate on the project's two compiler endpoints.
 On Rust 1.100.1, three scratch builds changed one condition at a time: the
 sign of the X output's cross term, rejection of (0:0:0), and normalization
 by the inverse of Z. Both fields' tests failed in each mutated build.
+For Montgomery, changing (A−2)/4 to (A+2)/4, omitting the known-difference
+factor, or accepting a zero difference coordinate also failed both field tests.
 
-Still open: document and test the separate coordinate assumptions needed by
-the future Montgomery ladder, and finish the milestone evidence and platform
-disposition. No X25519, signing, public façade feature or registry upload.
+Still open: finish the milestone evidence and platform disposition.
+No X25519, signing, public façade feature or registry upload.

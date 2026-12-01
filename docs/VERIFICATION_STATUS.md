@@ -6,9 +6,11 @@ crates at the v0.30.6 checkpoint did not expand any verification claim.
 
 ## Complete-formula foundation (v0.33.2, in development)
 
-The [test-only short-Weierstrass models](../release-notes/RELEASE_NOTES_0.33.2.md)
-compare complete addition with affine chord/tangent addition over two small
-fields. This is not a result about production curves or secret inputs.
+The [packaged toy models](../release-notes/RELEASE_NOTES_0.33.2.md) compare
+34,984 short-Weierstrass addition cases and 9,120 Montgomery differential
+steps with separate affine group calculations. The latter require a known,
+finite, nonzero difference coordinate. Neither result qualifies a production
+curve, a full scalar ladder, or secret inputs.
 
 ## Prime-field operations (v0.33.1, internally tagged)
 

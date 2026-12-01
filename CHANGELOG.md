@@ -3,7 +3,8 @@
 ## 0.33.2 ECC complete-formula foundation acceptance (in development)
 
 - Added packaged, exhaustive short-Weierstrass addition tests over two small
-  fields. [Evidence and limits](release-notes/RELEASE_NOTES_0.33.2.md).
+  fields and separate Montgomery differential-step tests with a known
+  difference. [Evidence and limits](release-notes/RELEASE_NOTES_0.33.2.md).
 
 ## 0.33.1 field inversion, square roots and scalar primitives (internally tagged)
 

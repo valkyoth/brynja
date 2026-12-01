@@ -1,4 +1,7 @@
-//! Public, test-only short-Weierstrass model; not a production curve backend.
+//! Complete-formula acceptance on public toy fields; not a production curve backend.
+
+#[path = "complete_formula/montgomery.rs"]
+mod montgomery;
 
 // Only instantiated at 7 and 11. Products of two canonical residues fit i32.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

@@ -24,7 +24,7 @@ sha256 = "cbb469a0dbbb14dabb832789931cb63e787a21ff5ef948bc95c08977dc38e1fb"
 
 [[reviewed-source]]
 path = "scripts/cryptography/aes_owner_contract.py"
-sha256 = "60ae39216230e4e3e5cc42836cf3ae3a35a64ebd3d418165eb46b632f8237617"
+sha256 = "aab01de08544a504f33eb1f3d3ee03bc61645f32efc4412faf1961d6046fcf42"
 
 [[reviewed-source]]
 path = "scripts/cryptography/test-aes-owner-contract.py"
@@ -32,7 +32,11 @@ sha256 = "592b6267a758712719f51a951300c08e790ac7c998d6fb5c1b98804bb121cf0f"
 
 [[reviewed-source]]
 path = "scripts/aes/check-aes-api.py"
-sha256 = "82ef2ae1bd1e40400fe981931648163e2aaa041a66f529fcfbba84977227d93b"
+sha256 = "333633fae8ff8c63d8ef01a39052625c9199e4c91ed20529ad636487e5eef60b"
+
+[[reviewed-source]]
+path = "scripts/repository/rust_toolchains.py"
+sha256 = "941a555674ca965c9009ecbf8e133f21b2d9feed5afecc34539d3599d9d80cab"
 
 [[reviewed-source]]
 path = "scripts/aes/check-aes-owner-cleanup.py"
@@ -44,7 +48,7 @@ sha256 = "012c7a6e107c3796d936bac6259089f539c15dffdc8c4253b51e33b1ec775991"
 
 [[reviewed-source]]
 path = "scripts/aes/test-aes-runners.py"
-sha256 = "ebeb81a4fee415a8e7012843f8c62c7a3bb68de4cac6f454fc0bbabd50f17beb"
+sha256 = "838847634424f67bf956911a994969e8ad29b837c8954de5e7e21871d95e8dee"
 
 [[reviewed-source]]
 path = "assurance/aes-owner-cleanup/Cargo.toml"
@@ -3746,7 +3750,7 @@ sha256 = "22771bd5b3443cfbb6c631e391230c7512142cce1455172041ff2eda06e484ee"
 
 [[reviewed-source]]
 path = "scripts/aes/check-aes-wide-api.py"
-sha256 = "7489c43d7508cb8ce34614e5c3e6eda02079dd9c9f50609d0d9584278a62a504"
+sha256 = "ebce8a290530ce35bd4a737bda8e804ade0ae4e839bf27d805e840fb0bac99c5"
 
 [[reviewed-source]]
 path = "scripts/cryptography/aes_wide_owner_contract.py"

@@ -288,7 +288,9 @@ def validate_manifest_text(contents: str, tools: list[dict], label: str) -> None
     if label == "Cargo.toml":
         admitted_cfg = (
             "unexpected_cfgs = { level = \"warn\", "
-            "check-cfg = ['cfg(kani)', 'cfg(brynja_cpu_evidence)', 'cfg(brynja_fault_evidence)', "
+            "check-cfg = ['cfg(kani)', 'cfg(brynja_cpu_evidence)', 'cfg(brynja_ghash_pclmul_evidence)', "
+            "'cfg(brynja_ghash_pmull_evidence)', 'cfg(brynja_ghash_rv64_evidence)', "
+            "'cfg(brynja_ghash_deny_pmull)', 'cfg(brynja_fault_evidence)', "
             "'cfg(brynja_fault_primitives)', 'cfg(brynja_fault_profile_build)', 'cfg(brynja_fault_profile_research)', "
             "'cfg(brynja_sha1_cpu_evidence)', 'cfg(brynja_md5_cpu_evidence)'] }"
         )

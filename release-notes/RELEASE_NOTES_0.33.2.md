@@ -5,7 +5,8 @@ The [short-Weierstrass fixture](../crates/brynja-math-prime-field/tests/complete
 checks the [Renes–Costello–Batina projective addition law](https://www.hyperelliptic.org/EFD/g1p/auto-shortw-projective.html#addition-add-2015-rcb)
 against a separate affine chord/tangent oracle. The oracle branches on infinity,
 inverse pairs and doubling; the projective formula does not. Both operate only
-on public toy inputs. The fixture shares no production point arithmetic.
+on public toy inputs. The oracle uses a different group law calculation,
+but shares the toy field operations; it is not an independent field backend.
 
 | Curve | Points including infinity | Valid projective representatives | Ordered pairs |
 | --- | ---: | ---: | ---: |
@@ -19,8 +20,12 @@ triple over each field, independently scales **both** operands, and validates
 the result before comparing its affine coordinates. Both curves are nonsingular
 and have odd prime order. This does not claim a complete law for arbitrary
 curve parameters, a general point decoder, subgroup validation, or constant time.
+An even-order negative control on y² = x³ + x over F₇ adds infinity to
+the order-two point (0,0): the affine answer is (0,0), but the projective
+formula returns the invalid triple (0:0:0). Field elements are constructed
+canonically and only the two reviewed moduli can be instantiated.
 
-The [Montgomery fixture](../crates/brynja-math-prime-field/tests/complete_formula/montgomery.rs)
+The [Montgomery fixture](../crates/brynja-math-prime-field/tests/montgomery/mod.rs)
 checks the differential addition and doubling step from [RFC 7748 §5](https://www.rfc-editor.org/rfc/rfc7748#section-5).
 Unlike complete point addition, this step needs a known difference: the fixture
 supplies the finite, nonzero u-coordinate of P−Q from a separate full-point
@@ -35,10 +40,12 @@ scale of P and Q. The u-line identifies P with −P; (0:1) is finite zero,
 
 Pairs whose difference is infinity or has u=0 are tested for rejection, not
 counted as successful steps. This is a contract for this test model, not an
-input-rejection rule for X25519. The fixture does not test a scalar ladder,
+input-rejection rule for X25519. For all 1,232 scaled pairs with finite u(P−Q)=0,
+the unguarded formula still doubles P correctly, but its sum is (0:0), not
+the identity. This is a raw intermediate, not a wire output. The fixture does not test a scalar ladder,
 twist inputs, wire decoding, timing or protocol handling of all-zero output.
 
-Reproduce the four tests with
+Reproduce the six tests with
 `cargo test --locked -p brynja-math-prime-field --test complete_formula`.
 `python3 scripts/cryptography/check-prime-field-package.py` also runs them from
 the unpacked crate on the project's two compiler endpoints.
@@ -65,7 +72,8 @@ each observed executable to its SHA-256. From the fixture sources at
 
 To replay a row, build `crates/brynja-math-prime-field/tests/complete_formula.rs`
 with `rustc +<version> --edition=2024 --test -O --target <target>` and the
-target's linker/SDK. Keep its `complete_formula/` subdirectory alongside it.
+target's linker/SDK. Keep the module subdirectory from the same commit
+alongside the test root (`montgomery/` in the revised fixture).
 Run the resulting binary in the listed environment. These standalone fixture
 runs do **not** link the field library; the separate packaged-consumer check
 above covers archive contents and the existing public field API.
@@ -77,4 +85,6 @@ curve owner still needs its own parameter, representation, exceptional-input,
 encoding, and secret-operation review. Native Linux ARM/RV64, timing and
 fault-resistance claims are not inferred from emulation.
 
-Ready for scoped review; no X25519, signing, public façade feature or registry upload.
+The [pentest disposition](../security/pentest/v0.33.2.md) records the
+fixture-only follow-up. The ten historical platform digests above cover the
+original four tests, not the revised six-test executables.

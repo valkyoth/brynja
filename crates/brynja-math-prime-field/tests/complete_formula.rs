@@ -1,32 +1,35 @@
 //! Complete-formula acceptance on public toy fields; not a production curve backend.
 
-#[path = "complete_formula/montgomery.rs"]
 mod montgomery;
 
-// Only instantiated at 7 and 11. Products of two canonical residues fit i32.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-struct F<const P: i32>(i32);
-impl<const P: i32> F<P> {
-    fn new(n: i32) -> Self {
-        Self(n.rem_euclid(P))
-    }
+// Keep the raw representation private, including from the two formula models.
+mod field {
+    #[derive(Clone, Copy, PartialEq, Eq, Debug)]
+    pub(super) struct F<const P: i32>(i32);
+    impl<const P: i32> F<P> {
+        pub(super) fn new(n: i32) -> Self {
+            const { assert!(P == 7 || P == 11, "unreviewed toy field") };
+            Self(n.rem_euclid(P))
+        }
 
-    fn inverse(self) -> Option<Self> {
-        (1..P).map(Self).find(|&v| self.mul(v) == Self(1))
-    }
+        pub(super) fn inverse(self) -> Option<Self> {
+            (1..P).map(Self::new).find(|&v| self.mul(v) == Self::new(1))
+        }
 
-    fn add(self, rhs: Self) -> Self {
-        Self::new(self.0.wrapping_add(rhs.0))
-    }
+        pub(super) fn add(self, rhs: Self) -> Self {
+            Self::new(self.0.wrapping_add(rhs.0))
+        }
 
-    fn sub(self, rhs: Self) -> Self {
-        Self::new(self.0.wrapping_sub(rhs.0))
-    }
+        pub(super) fn sub(self, rhs: Self) -> Self {
+            Self::new(self.0.wrapping_sub(rhs.0))
+        }
 
-    fn mul(self, rhs: Self) -> Self {
-        Self::new(self.0.wrapping_mul(rhs.0))
+        pub(super) fn mul(self, rhs: Self) -> Self {
+            Self::new(self.0.wrapping_mul(rhs.0))
+        }
     }
 }
+use field::F;
 
 type Triple<const P: i32> = [F<P>; 3];
 type Affine<const P: i32> = Option<(F<P>, F<P>)>; // None is infinity.
@@ -38,8 +41,8 @@ fn normalize<const P: i32>(
     a: F<P>,
     b: F<P>,
 ) -> Result<Affine<P>, &'static str> {
-    if z == F(0) {
-        return if x == F(0) && y != F(0) {
+    if z == F::new(0) {
+        return if x == F::new(0) && y != F::new(0) {
             Ok(None)
         } else {
             Err("invalid infinity")
@@ -60,11 +63,11 @@ fn add<const P: i32>([x, y, z]: Triple<P>, [u, v, w]: Triple<P>, a: F<P>, b: F<P
     let xy = x.mul(v).add(y.mul(u));
     let xz = x.mul(w).add(z.mul(u));
     let yz = y.mul(w).add(z.mul(v));
-    let mid = a.mul(xz).add(F(3).mul(b).mul(zz));
+    let mid = a.mul(xz).add(F::new(3).mul(b).mul(zz));
     let lo = yy.sub(mid);
     let hi = yy.add(mid);
-    let m = F(3).mul(xx).add(a.mul(zz));
-    let n = F(3).mul(b).mul(xz).add(a.mul(xx.sub(a.mul(zz))));
+    let m = F::new(3).mul(xx).add(a.mul(zz));
+    let n = F::new(3).mul(b).mul(xz).add(a.mul(xx.sub(a.mul(zz))));
     [
         xy.mul(lo).sub(yz.mul(n)),
         lo.mul(hi).add(m.mul(n)),
@@ -77,11 +80,11 @@ fn oracle<const P: i32>(p: Affine<P>, q: Affine<P>, a: F<P>) -> Result<Affine<P>
     let (Some((x, y)), Some((u, v))) = (p, q) else {
         return Ok(p.or(q));
     };
-    if x == u && y.add(v) == F(0) {
+    if x == u && y.add(v) == F::new(0) {
         return Ok(None);
     }
     let (num, den) = if x == u {
-        (F(3).mul(x).mul(x).add(a), y.add(y))
+        (F::new(3).mul(x).mul(x).add(a), y.add(y))
     } else {
         (v.sub(y), u.sub(x))
     };
@@ -93,11 +96,11 @@ fn oracle<const P: i32>(p: Affine<P>, q: Affine<P>, a: F<P>) -> Result<Affine<P>
 fn exercise<const P: i32>(a: F<P>, b: F<P>, order: usize, reps: usize) -> Result<(), &'static str> {
     assert_ne!(
         F::new(4).mul(a).mul(a).mul(a).add(F::new(27).mul(b).mul(b)),
-        F(0)
+        F::new(0)
     );
     let mut points = vec![None];
-    for x in (0..P).map(F) {
-        for y in (0..P).map(F) {
+    for x in (0..P).map(F::new) {
+        for y in (0..P).map(F::new) {
             if y.mul(y) == x.mul(x).mul(x).add(a.mul(x)).add(b) {
                 points.push(Some((x, y)));
             }
@@ -106,13 +109,13 @@ fn exercise<const P: i32>(a: F<P>, b: F<P>, order: usize, reps: usize) -> Result
     assert_eq!(points.len(), order);
     let mut inputs = Vec::new();
     for &point in &points {
-        for s in (1..P).map(F) {
-            let triple = point.map_or([F(0), s, F(0)], |(x, y)| [s.mul(x), s.mul(y), s]);
+        for s in (1..P).map(F::new) {
+            let triple = point.map_or([F::new(0), s, F::new(0)], |(x, y)| [s.mul(x), s.mul(y), s]);
             assert_eq!(normalize(triple, a, b)?, point);
             let [x, y, z] = triple;
             assert_eq!(
-                normalize([x, F(0).sub(y), z], a, b)?,
-                point.map(|(x, y)| (x, F(0).sub(y)))
+                normalize([x, F::new(0).sub(y), z], a, b)?,
+                point.map(|(x, y)| (x, F::new(0).sub(y)))
             );
             inputs.push((point, triple));
         }
@@ -120,9 +123,9 @@ fn exercise<const P: i32>(a: F<P>, b: F<P>, order: usize, reps: usize) -> Result
     assert_eq!(inputs.len(), reps);
     // Enumerate the complete triple domain as a negative control for the decoder.
     let mut accepted = 0usize;
-    for x in (0..P).map(F) {
-        for y in (0..P).map(F) {
-            for z in (0..P).map(F) {
+    for x in (0..P).map(F::new) {
+        for y in (0..P).map(F::new) {
+            for z in (0..P).map(F::new) {
                 if normalize([x, y, z], a, b).is_ok() {
                     accepted = accepted.saturating_add(1);
                 }
@@ -140,10 +143,38 @@ fn exercise<const P: i32>(a: F<P>, b: F<P>, order: usize, reps: usize) -> Result
 
 #[test]
 fn all_representatives_over_f7() -> Result<(), &'static str> {
-    exercise::<7>(F(0), F(3), 13, 78)
+    exercise::<7>(F::new(0), F::new(3), 13, 78)
 }
 
 #[test]
 fn all_representatives_over_f11() -> Result<(), &'static str> {
-    exercise::<11>(F(8), F(1), 17, 170)
+    exercise::<11>(F::new(8), F::new(1), 17, 170)
+}
+
+#[test]
+fn canonical_toy_residues() {
+    fn check<const P: i32>() {
+        assert_eq!(F::<P>::new(P), F::new(0));
+        assert_eq!(F::<P>::new(-1), F::new(P - 1));
+        assert_eq!(F::<P>::new(P + 1), F::new(1));
+    }
+    check::<7>();
+    check::<11>();
+}
+
+#[test]
+fn even_order_is_not_complete() -> Result<(), &'static str> {
+    // On y²=x³+x over F7, (0,0) is a nonidentity point of order two.
+    let [zero, one] = [F::<7>::new(0), F::new(1)];
+    let identity = [zero, one, zero];
+    let torsion = [zero, zero, one];
+    let o = normalize(identity, one, zero)?;
+    let t = normalize(torsion, one, zero)?;
+    assert_eq!(t, Some((zero, zero)));
+    assert_eq!(oracle(t, t, one)?, None);
+    assert_eq!(oracle(o, t, one)?, t);
+    let result = add(identity, torsion, one, zero);
+    assert_eq!(result, [zero; 3]);
+    assert!(normalize(result, one, zero).is_err());
+    Ok(())
 }

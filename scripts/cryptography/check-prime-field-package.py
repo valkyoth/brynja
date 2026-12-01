@@ -12,9 +12,9 @@ def main():
         run = helpers['run']
         archived = manifests[leaf].parent / 'tests'
         (consumer / 'tests/data').mkdir(parents=True)
-        (consumer / 'tests/complete_formula').mkdir()
+        (consumer / 'tests/montgomery').mkdir()
         for name in ('field.rs', 'data/fp25519.txt', 'scalar.rs', 'data/scalar25519.txt',
-                     'complete_formula.rs', 'complete_formula/montgomery.rs'):
+                     'complete_formula.rs', 'montgomery/mod.rs'):
             shutil.copyfile(archived / name, consumer / 'tests' / name)
         flags = ['--locked', '--offline']
         run(['cargo', '+' + ENDPOINTS[0], *patches, 'generate-lockfile', '--offline'], consumer, env)
@@ -25,15 +25,16 @@ def main():
             info = run(cargo + ['metadata', '--format-version=1', *flags], consumer, env)
             require_archive_graph(json.loads(info.stdout), manifests)
             for target, count in [(['--lib'], 1), (['--test', 'field'], 6), (['--test', 'scalar'], 2),
-                                  (['--test', 'complete_formula'], 4)]:
+                                  (['--test', 'complete_formula'], 6)]:
                 result = run(cargo + ['test', '--release', *target, *flags], consumer, env)
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'missing packaged field test result: {target}')
                 if target == ['--test', 'complete_formula']:
-                    for field in ('f7', 'f11'):
-                        for prefix in ('all_representatives', 'montgomery::all_admitted_steps'):
-                            if f'test {prefix}_over_{field} ... ok' not in result.stdout.splitlines():
-                                raise ValueError(f'missing packaged formula result: {prefix}_over_{field}')
+                    names = {f'{prefix}_over_{field}' for field in ('f7', 'f11')
+                             for prefix in ('all_representatives', 'montgomery::all_admitted_steps')}
+                    for name in names | {'canonical_toy_residues', 'even_order_is_not_complete'}:
+                        if f'test {name} ... ok' not in result.stdout.splitlines():
+                            raise ValueError(f'missing packaged formula result: {name}')
             run(cargo + ['check', '--lib', '--target', 'thumbv7em-none-eabi', *flags], consumer, env)
             check = cargo + ['check', '--bin', 'probe', *flags, '--message-format=json']
             for expr, code in [('Fp25519::from_canonical_le(&[0; 32])', None),

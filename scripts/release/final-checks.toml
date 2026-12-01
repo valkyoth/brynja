@@ -8,7 +8,8 @@ ci_checks = ["prime-field-foundation","fixed-limb-foundation","rfc8439-packaged-
 id = "prime-field-foundation"
 fresh_cargo_target = true
 command = ["python3","scripts/cryptography/check-prime-field.py"]
-timeout_seconds = 90
+# Both compiler endpoints share this limit, including cold builds and package checks.
+timeout_seconds = 300
 
 [[checks]]
 id = "fixed-limb-foundation"

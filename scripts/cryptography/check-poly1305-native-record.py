@@ -65,6 +65,9 @@ def validate(record, source, release):
         # reader_contract.rs test. No Poly1305 code, isolated fixture lock,
         # native toolchain or recorded binary changed.
         '0.34.0': 'ae905d30d558c0be334730700c86d5ddf9bf126640a20a78f219469dd63c59ca',
+        # Only the facade version changed in the covered root lockfile.
+        # No Poly1305 source, replay fixture or native executable changed.
+        '0.34.1': '5e1837ae0296b771e20b3257f67c29246518091101625d3083295967d4cf010e',
     }
     if release in carry_forward and source == carry_forward[release]:
         source = 'b23c9a46c3dfcdf8dee521f58fccd57a07539d1e5c868b1c2ed8d67fe15dc355'

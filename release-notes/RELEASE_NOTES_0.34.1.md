@@ -45,5 +45,5 @@ The [scoped hostile-codec review](../security/pentest/v0.34.1.md) is in.
 The follow-up binds the nested reader budget to the measured plan, checks
 header subtraction, and ships five writer regression tests. Both Rust
 endpoints pass the standalone archive tests. The hosted matrix above was
-replayed for the hardened library. A scoped retest and the final gate remain;
-no publication is scheduled.
+replayed for the hardened library. The scoped retest passed at `c29dfe5c`;
+the final release gate is separate. No publication is scheduled.

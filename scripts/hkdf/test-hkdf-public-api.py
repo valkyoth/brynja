@@ -209,6 +209,27 @@ class PublicApiTests(unittest.TestCase):
                              {Path(p) for p in ('Cargo.toml', 'src/lib.rs', 'src/ignored.rs',
                                                'LICENSE-APACHE', 'LICENSE-MIT', 'README.md')})
 
+    def test_der_reader_contract_is_the_only_packaged_test(self):
+        test = 'tests/reader_contract.rs'
+        for change in ('valid', 'missing', 'glob', 'extra', 'omit', 'other-crate', 'symlink'):
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as tmp:
+                extra = {'glob': ['tests/**/*.rs'], 'extra': [test, 'tests/other.rs'], 'omit': []}.get(change, [test])
+                crate = self.package_fixture(Path(tmp) / 'source', [*api.PACKAGE_INPUTS, *extra])
+                manifest = crate / 'Cargo.toml'
+                if change != 'other-crate':
+                    manifest.write_text(manifest.read_text().replace('package-selection-fixture', 'brynja-encoding-der'))
+                (crate / 'tests').mkdir()
+                (crate / 'tests/other.rs').touch()
+                if change == 'symlink':
+                    (crate / test).symlink_to('other.rs')
+                elif change != 'missing':
+                    (crate / test).touch()
+                if change == 'valid':
+                    self.assertEqual({p for p in api.package_files(crate) if p.is_relative_to('tests')}, {Path(test)})
+                else:
+                    with self.assertRaises(ValueError):
+                        api.package_files(crate)
+
     def aes_package_fixture(self, root, *, wide=False):
         patterns = list(api.AES_FIXTURE_SETS) if wide else [api.AES_FIXTURE_PATTERN]
         crate = self.package_fixture(root, [*api.PACKAGE_INPUTS, 'tests/**/*.rs', *patterns])

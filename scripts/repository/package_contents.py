@@ -43,6 +43,15 @@ def validate(package, members, sources=()):
         tests = {name for name in members if name.startswith("tests/")}
         if package["name"] == "brynja-legacy-hkdf":
             tests -= {"tests/derivation.rs"}
+        elif package["name"] == "brynja-encoding-der":
+            contract = "tests/reader_contract.rs"
+            require(package.get("include") == [*SOURCE_INCLUDE, contract] and "exclude" not in package,
+                    "DER manifest must name the exact reader contract")
+            require(tests == {contract}, "DER archive must contain exactly the reader contract test")
+            require(all(name in METADATA or name == contract or (name.startswith("src/") and name.endswith(".rs"))
+                        for name in members), "unexpected DER archive member")
+            require(set(sources) <= set(members), "Rust source missing from DER archive")
+            tests = set()
         elif package["name"] == "brynja-mac-poly1305":
             require(tests == {"tests/vectors.rs", "tests/data/rfc8439.tsv"},
                     "Poly1305 archive must contain its reviewed vectors and regression tests")

@@ -202,6 +202,11 @@ def package_files(crate):
     package = tomllib.loads((crate / 'Cargo.toml').read_text())['package']
     includes = package.get('include')
     reviewed = [list(PACKAGE_INPUTS), [*PACKAGE_INPUTS, 'tests/**/*.rs']]
+    if package.get('name') == 'brynja-encoding-der':
+        contract = 'tests/reader_contract.rs'
+        reviewed = [[*PACKAGE_INPUTS, contract]]
+        if not (crate / contract).is_file() or 'exclude' in package:
+            raise ValueError('DER package must include the standalone reader contract')
     if package.get('name') == 'brynja-mac-poly1305':
         reviewed = [[*PACKAGE_INPUTS, 'tests/vectors.rs', 'tests/data/rfc8439.tsv']]
         if not all((crate / path).is_file() for path in reviewed[0][-2:]):

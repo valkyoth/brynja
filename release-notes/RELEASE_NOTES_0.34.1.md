@@ -22,10 +22,12 @@ the no_std consumer compiles for Cortex-M on both endpoints. These are
 writer results, not a carry-forward of the v0.34.0 reader matrix.
 
 The [platform record](../assurance/der-foundation/v0.34.1-platforms.tsv)
-records native Linux x86-64, ARM64 and RV64, and Apple Silicon runs: 56
-cases per compiler on each. The same ARM64 and RV64 binaries also passed
-under QEMU. Windows x86-64 cross-builds are recorded separately; a
-build-only row is not a test pass.
+records 56 cases per compiler on each of five hosted platforms: Linux
+x86-64, ARM64 and RV64, Apple Silicon, and Windows x64 MSVC. All ten
+Windows executables matched their staged SHA-256 digests and ran as ordinary
+processes in the dedicated host-CPU Brynja guest. Its SMBIOS UUID matched
+the launcher identity; VBS and Memory Integrity were running. This was not
+an enclave test. The same Linux ARM64 and RV64 binaries also passed under QEMU.
 
 Kani 0.68.0 verified both [writer harnesses](../crates/brynja-encoding-der/src/writer/proofs.rs)
 with `cargo kani -p brynja-encoding-der`. One checks exact header sizing or
@@ -39,5 +41,5 @@ the wrong size; omitting the outer work charge admitted an over-budget
 sequence; and writing the first header byte before checking children changed
 a rejected destination. None of those changes is in the crate.
 
-Still open: execute the packaged tests on Windows x86-64, complete the
-scoped hostile-codec review, and pass the final gate. No publication is scheduled.
+Still open: complete the scoped hostile-codec review and pass the final
+gate. No publication is scheduled.

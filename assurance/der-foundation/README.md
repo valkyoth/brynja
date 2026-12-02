@@ -96,3 +96,17 @@ Device Guard state per the release plan, and run them as ordinary processes.
 Use `certutil -hashfile FILE.exe SHA256` to match each staged digest, then
 `FILE.exe --test-threads=1` with the same count and exit checks. Neither
 PowerShell script execution nor an enclave is required.
+
+On the Brynja lab host, boot the existing Windows 11 VBS guest from the
+repository root:
+
+```sh
+python3 release-reports/windows11-local-vm/launch.py --no-clipboard
+```
+
+The launcher and disk are deliberately local: Git ignores `release-reports/`,
+and the launcher invokes QEMU directly, so an empty libvirt list is expected.
+Do not use `--install` or substitute another project's VM. If the launcher
+is missing, ask the maintainer for the existing lab guest. Before transferring
+binaries, verify the SSH host key, match the guest SMBIOS UUID to the launcher's
+saved identity, and confirm that VBS and Memory Integrity are running.

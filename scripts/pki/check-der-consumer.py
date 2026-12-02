@@ -1,14 +1,19 @@
 """Replay the v0.20/v0.21 corpora unchanged against the packaged compatibility API."""
+import argparse
 import json
 from pathlib import Path
 import shutil
 import sys
+import tarfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'cryptography'))
 from math_archive import ENDPOINTS, ROOT, archived_math, require_archive_graph
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--export', type=Path, metavar='NEW_TAR', help='export this verified offline consumer for hosted tests')
+    destination = parser.parse_args().export
     leaf = 'brynja-pki'
     fixture = ROOT / 'assurance/der-foundation/consumer'
     direct = 'brynja-encoding-der'
@@ -42,6 +47,18 @@ def main():
                     raise ValueError(f'missing packaged DER result: {version} {target}')
             run(cargo + ['check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
             print(f'DER archives {version}: framing 14 + values 9 per route, consumer boundaries 6; Cortex-M type identity PASS')
+        if destination is not None:
+            # Use paths relative to this external manifest, never back into the checkout.
+            with (consumer / 'Cargo.toml').open('a') as manifest:
+                manifest.write('\n[patch.crates-io]\n')
+                for name in (leaf, direct):
+                    manifest.write(f'{name} = {{ path = "vendor/{name}" }}\n')
+            with tarfile.open(destination, 'x:') as archive:
+                for item in ('Cargo.toml', 'Cargo.lock', 'src', 'tests'):
+                    archive.add(consumer / item, arcname=item)
+                for name in (leaf, direct):
+                    archive.add(manifests[name].parent, arcname=f'vendor/{name}')
+                archive.add(Path(__file__).with_name('der_hosted.py'), arcname='der_hosted.py')
 
 
 if __name__ == '__main__':

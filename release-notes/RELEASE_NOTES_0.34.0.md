@@ -49,13 +49,27 @@ universal tags, schema rules, reader limits and future operation owners. The
 packaged fixture checks the tag table against the public decoder and includes
 negative controls for a missing row and a false support claim.
 
+## Hosted package evidence
+
+The [platform record](../assurance/der-foundation/v0.34.0-platforms.tsv)
+binds each executable to its compiler, suite, execution environment and
+digest. All 52 cases passed on **both Rust 1.90.0 and 1.100.1** on each of
+the five hosted rows: native Linux x86-64, Linux ARM64, Linux RV64, Apple
+Silicon, and Windows x64 MSVC in the dedicated host-CPU Brynja guest.
+Windows VBS and Memory Integrity were running; the tests were ordinary
+processes, not enclave tests. Linux ARM64 and RV64 also passed under
+QEMU user-mode with the same ten executable hashes as their native rows.
+That is 520 hosted native/host-CPU test executions and 208 supplemental
+emulated executions, not 728 distinct cases. Cortex-M remains compile-only.
+See the [offline replay instructions](../assurance/der-foundation/README.md#replaying-the-packaged-platform-checks).
+
 ## Remaining for v0.34.0
 
 The standards ledger, requirement matrix and lifecycle register now distinguish
 X.680 type notation from the X.690 wire rules and their erratum.
 
-Check both public import paths on the hosted matrix, run the hostile-codec
-   review, and complete the release gate. No registry upload is planned.
+Run the scoped hostile-codec review and complete the release gate. No
+registry upload is planned.
 
 The first writer belongs to v0.34.1; complete DER acceptance and standalone
 BER have separate roadmap entries. A successful framing check is not a claim

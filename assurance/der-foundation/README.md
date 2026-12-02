@@ -65,3 +65,33 @@ Both local files matched `references/LOCAL_SHA256SUMS`; the erratum corrects
 Figure 4's high-tag identifier illustration. The inventory is project-authored.
 PDFs remain local-only: public download is not permission to redistribute
 the text or figures in Git or a crate.
+
+## Replaying the packaged platform checks
+
+Run `python3 scripts/pki/check-der-consumer.py --export /path/to/new-consumer.tar`.
+This first checks both archives, compiler endpoints and Cortex-M, then exports
+the unpacked archives, fixture, original test corpora and offline lockfile.
+The output must be a new file. Transfer that bundle over a trusted channel
+and extract it into a fresh private directory. No Rust checkout or registry
+access is needed on the test host; the toolchains must already be installed.
+
+From that directory run `python3 der_hosted.py` for the native target.
+The runner checks Cargo's resolved paths and all five optimized test
+executables: 14 framing and 9 typed-value cases on each of the leaf and PKI
+paths, plus 6 external-consumer boundary cases. It reports the SHA-256 of
+each executable alongside its compiler, target, suite and passing count.
+
+On the Linux builder, `--qemu aarch64-unknown-linux-musl` or
+`--qemu riscv64gc-unknown-linux-gnu` runs the same suites under user-mode
+emulation. Add `--keep-qemu-binaries NEW_DIR` to retain the ten tested ELFs.
+For native replay, check each hash on the destination and run each ELF with
+`--test-threads=1`; require the expected pass count, zero failed, ignored
+or filtered tests, and exit status zero.
+
+For Windows cross-linking on the configured Linux builder, use
+`--stage-windows NEW_DIR`. This prints **build-only** rows. Transfer the
+executables to the dedicated Brynja Windows guest, confirm its identity and
+Device Guard state per the release plan, and run them as ordinary processes.
+Use `certutil -hashfile FILE.exe SHA256` to match each staged digest, then
+`FILE.exe --test-threads=1` with the same count and exit checks. Neither
+PowerShell script execution nor an enclave is required.

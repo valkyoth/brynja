@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.34.0 DER ownership and type coverage (in development)
+## 0.34.1 Transactional DER framing writer (in development)
+
+- Added exact-size measurement and all-or-nothing writing of one public frame
+  to the standalone DER crate. [API, tests and limits](release-notes/RELEASE_NOTES_0.34.1.md).
+
+## 0.34.0 DER ownership and type coverage (internally tagged)
 
 - Added a downstream regression fixture for the existing DER framing and
   ASN.1 value API ahead of extraction, then ran it against both package paths.

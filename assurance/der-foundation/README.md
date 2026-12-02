@@ -18,7 +18,7 @@ authorize a writer, key decoder or certificate validator.
 | OPTIONAL and DEFAULT (8.9, 8.11; 11.5) | Framing cannot establish whether a missing field is allowed or an encoded field equals its default. | 0.34.4: enforce presence, defaults and omission when encoding. |
 | Type-specific canonical restrictions (11.1–11.4; 11.7–11.9) | Only the primitives marked in the inventory are recognized, subject to their existing bounds (e.g. OID subidentifiers fit in `u64`). | 0.34.2–3: independent positive and negative fixtures per type; other character registers or repertoires require their own authority. |
 
-The **public borrowed-input** profile is the only one implemented. Read the
+The **public borrowed-input** profile was the only one implemented at v0.34.0. Read the
 original `DerElement::encoded()` bytes when another layer needs the signed
 input; re-encoding is not a substitute. The **public output** profile starts
 at 0.34.1; **schema-aware** operations at 0.34.4; **secret serialization**
@@ -78,7 +78,8 @@ access is needed on the test host; the toolchains must already be installed.
 From that directory run `python3 der_hosted.py` for the native target.
 The runner checks Cargo's resolved paths and all five optimized test
 executables: 14 framing and 9 typed-value cases on each of the leaf and PKI
-paths, plus 6 external-consumer boundary cases. It reports the SHA-256 of
+paths, plus 6 external-consumer reader cases and, from v0.34.1, 4 writer cases.
+It reports the SHA-256 of
 each executable alongside its compiler, target, suite and passing count.
 
 On the Linux builder, `--qemu aarch64-unknown-linux-musl` or

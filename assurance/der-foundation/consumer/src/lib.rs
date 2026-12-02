@@ -4,6 +4,25 @@
 
 use brynja_pki::{DerElement, DerError, DerEvent, DerLimits, Reader};
 
+/// Compile the public framing writer as an external no_std consumer on Cortex-M too.
+pub fn write_sequence(
+    contents: &[u8],
+    output: &mut [u8],
+    limits: DerLimits,
+) -> Result<(), brynja_encoding_der::DerWriteError> {
+    brynja_encoding_der::DerFramePlan::<4>::measure(
+        brynja_pki::TagClass::Universal,
+        16,
+        true,
+        contents.len(),
+        limits,
+    )?
+    .write_exact(contents, output)
+}
+
+#[cfg(test)]
+mod writer;
+
 /// Cross the crate boundary in both input and output types, without conversion.
 pub fn from_direct_reader<'a>(
     reader: &mut brynja_encoding_der::Reader<'a, 4>,

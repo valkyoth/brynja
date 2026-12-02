@@ -7896,7 +7896,7 @@ Exit criteria:
 
 ### v0.34.0 - DER Ownership And Type-Coverage Foundation
 
-Status: in progress
+Status: released
 
 Plan scope: Extract the existing DER reader and ASN.1 values into one zero-external-dependency no_std brynja-encoding-der leaf with compatibility re-exports from brynja-pki; freeze an authenticated X.680/X.690 and errata type/rule inventory, public codec profiles, exact resource limits and paired-operation owners before any encoder or cryptographic consumer is added.
 
@@ -7924,7 +7924,7 @@ Exit criteria:
 
 ### v0.34.1 - Transactional DER Length And Framing Writer
 
-Status: planned
+Status: in progress
 
 Plan scope: Implement public checked DER encoded-length measurement and tag-length-value writing in brynja-encoding-der with all tag classes, high-tag numbers, minimal definite lengths, caller-owned buffers, exact completion and unchanged public output on failure; pair every emitted frame with the existing strict reader without yet claiming complete typed DER values.
 

@@ -1,4 +1,4 @@
-# v0.34.0 — DER ownership and type-coverage foundation (in development)
+# v0.34.0 — DER ownership and type-coverage foundation (internally tagged)
 
 The first checkpoint records what callers of `brynja-pki` can observe today,
 before moving any implementation. No production code, package version, or
@@ -63,7 +63,7 @@ That is 520 hosted native/host-CPU test executions and 208 supplemental
 emulated executions, not 728 distinct cases. Cortex-M remains compile-only.
 See the [offline replay instructions](../assurance/der-foundation/README.md#replaying-the-packaged-platform-checks).
 
-## Remaining for v0.34.0
+## Review disposition
 
 The standards ledger, requirement matrix and lifecycle register now distinguish
 X.680 type notation from the X.690 wire rules and their erratum.

@@ -8,7 +8,7 @@ import shutil
 import subprocess
 
 
-SUITES = {'der_foundation_consumer': 6, 'asn1': 9, 'der_reader': 14,
+SUITES = {'der_foundation_consumer': 10, 'asn1': 9, 'der_reader': 14,
           'direct_asn1': 9, 'direct_der_reader': 14}
 ARM = 'aarch64-unknown-linux-musl'
 RV = 'riscv64gc-unknown-linux-gnu'

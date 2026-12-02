@@ -152,6 +152,24 @@ impl<'input, const STACK: usize> Reader<'input, STACK> {
         })
     }
 
+    // The writer has already admitted and charged exactly one constructed
+    // root. Model the state just after its start event, with offsets relative
+    // to the borrowed contents. The normal event traversal checks every child.
+    pub(crate) fn inside_planned_root(
+        contents: &'input [u8],
+        limits: DerLimits,
+        encoded_len: usize,
+    ) -> Result<Self, DerError> {
+        let mut reader = Self::new(contents, limits)?;
+        let root = reader.frames.first_mut().ok_or(DerError::DepthLimit)?;
+        root.end = contents.len();
+        reader.depth = 1;
+        reader.root_children = 1;
+        reader.nodes = 1;
+        reader.work = encoded_len;
+        Ok(reader)
+    }
+
     /// Returns the next depth-first event, or `None` at the exact input end.
     pub fn next_event(&mut self) -> Result<Option<DerEvent<'input>>, DerError> {
         if self.depth > 0 {

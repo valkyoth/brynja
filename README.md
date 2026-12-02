@@ -310,7 +310,7 @@ Each package name links to its source README with features, examples and limitat
 | [`brynja-hash-core`](crates/brynja-hash-core/README.md) | Hash/XOF interfaces and canonical bit strings | [crates.io](https://crates.io/crates/brynja-hash-core) |
 | [`brynja-protocol`](crates/brynja-protocol/README.md) | TLS/DTLS record-envelope framing | [crates.io](https://crates.io/crates/brynja-protocol) |
 | [`brynja-pki`](crates/brynja-pki/README.md) | Borrowed ASN.1/DER building blocks | [crates.io](https://crates.io/crates/brynja-pki) |
-| [`brynja-encoding-der`](crates/brynja-encoding-der/README.md) | Dependency-free DER framing and canonical ASN.1 value readers; PKI re-exports these types | Unpublished |
+| [`brynja-encoding-der`](crates/brynja-encoding-der/README.md) | Dependency-free DER framing reader and transactional writer; PKI re-exports the reader and ASN.1 value types | Unpublished |
 | [`brynja-sanitization`](crates/brynja-sanitization/README.md) | Optional secret-storage adapter | [crates.io](https://crates.io/crates/brynja-sanitization) |
 
 ### Modern cryptography

@@ -4,7 +4,14 @@ For package availability, see the [official crate directory](../README.md#worksp
 The evidence below describes specific builds and milestones; publishing their
 crates at the v0.30.6 checkpoint did not expand any verification claim.
 
-## DER ownership baseline (v0.34.0, in development)
+## Transactional DER framing writer (v0.34.1, in development)
+
+The [writer fixture](../assurance/der-foundation/consumer/src/writer.rs) checks
+literal wire headers, shared resource ceilings and unchanged output on errors.
+It compares every two-byte constructed payload against a complete reader walk.
+This tests framing, not the validity of opaque primitive values or a schema.
+
+## DER ownership baseline (v0.34.0, internally tagged)
 
 The [packaged tests](../release-notes/RELEASE_NOTES_0.34.0.md) replay the
 same 23 framing and typed-value tests through both the standalone DER reader

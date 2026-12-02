@@ -1,0 +1,43 @@
+# v0.34.1 — Transactional DER framing writer (in development)
+
+`brynja_encoding_der::DerFramePlan` measures one public tag-length-value
+frame without reading its payload. The writer emits minimal definite lengths
+and supports all four tag classes and tag numbers through `u64::MAX`, except
+the prohibited universal end-of-contents tag. The caller supplies the limits,
+contents, and exact destination. Neither allocation nor backpatching is needed.
+
+Constructed contents are traversed before any output is changed. The outer
+frame and its children share one reader budget, including depth, node count
+and work. Primitive bytes are opaque: this is not a typed serializer, schema
+validator, or secret-output API. PKI's reader imports are unchanged.
+
+## Evidence so far
+
+The [external consumer](../assurance/der-foundation/consumer/src/writer.rs)
+checks literal X.690 framing examples and boundary encodings in both
+directions, drift between measured and actual sizes, rollback on malformed
+children, all eight resource ceilings, and all 65,536 two-byte child strings.
+The packaged checks pass on Linux x86-64 on Rust 1.90.0 and 1.100.1;
+the no_std consumer compiles for Cortex-M on both endpoints. These are
+writer results, not a carry-forward of the v0.34.0 reader matrix.
+
+The [platform record](../assurance/der-foundation/v0.34.1-platforms.tsv)
+records native Linux x86-64, ARM64 and RV64, and Apple Silicon runs: 56
+cases per compiler on each. The same ARM64 and RV64 binaries also passed
+under QEMU. Windows x86-64 cross-builds are recorded separately; a
+build-only row is not a test pass.
+
+Kani 0.68.0 verified both [writer harnesses](../crates/brynja-encoding-der/src/writer/proofs.rs)
+with `cargo kani -p brynja-encoding-der`. One checks exact header sizing or
+overflow for symbolic tag and payload length on the host. The other checks
+rollback and exact output for all three-byte constructed contents and all
+destination sizes up to five. It does not prove atomicity for arbitrary nested inputs.
+
+On Rust 1.100.1, three independent changes to an unpacked test copy were
+rejected by their intended assertions: encoding tag 31 in short form gave
+the wrong size; omitting the outer work charge admitted an over-budget
+sequence; and writing the first header byte before checking children changed
+a rejected destination. None of those changes is in the crate.
+
+Still open: execute the packaged tests on Windows x86-64, complete the
+scoped hostile-codec review, and pass the final gate. No publication is scheduled.

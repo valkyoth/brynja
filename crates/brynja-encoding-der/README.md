@@ -28,14 +28,15 @@
 > [Official Brynja crate directory](https://github.com/valkyoth/brynja#workspace) · [Modern façade on crates.io](https://crates.io/crates/brynja).
 > This standalone codec is unpublished. Existing applications can keep their `brynja_pki` imports.
 
-This dependency-free, allocation-free `no_std` leaf owns the existing DER
-reader. PKI re-exports these types; it does not implement a second parser.
+This dependency-free, allocation-free `no_std` leaf owns the DER reader and
+public framing writer. PKI re-exports the reader types; it does not implement a second parser.
 
 | Capability | Implemented | Independently verified |
 | --- | --- | --- |
 | Definite-length DER framing, borrowed original encoding and explicit reader limits | ✅ | ❌ |
 | Existing closed set of ASN.1 primitive readers and container checks | ✅ | ❌ |
-| DER writer, complete schema validation, BER and certificate verification | ❌ | ❌ |
+| Known-length transactional framing writer for public data | ✅ | ❌ |
+| Typed DER writers, complete schema validation, BER and certificate verification | ❌ | ❌ |
 
 Supply all eight limits explicitly using `DerLimits::builder()`: input bytes,
 depth, nodes, children, identifier octets, length octets, value bytes and work.
@@ -44,6 +45,17 @@ Use `DerElement::encoded()` for the original header **and** contents.
 Successfully framing a value is not proof its contents are canonical:
 call the appropriate typed decoder and apply the schema separately. A SET
 and a SET OF use the same universal tag but different ordering rules.
+
+## Writing one frame
+
+Use `DerFramePlan::<STACK>::measure` with the tag class, number, constructed
+bit, known contents length and limits. Pass an output slice of exactly
+`plan.encoded_len()` bytes to `plan.write_exact(contents, output)`. A short
+or long destination, a changed contents length, or a malformed constructed
+payload returns an error without changing the destination. The plan does not
+bind payload bytes: same-length primitive contents are opaque. Constructed
+contents must consist entirely of complete child frames and share resource
+limits with the outer frame. This API is for public data, not secret keys.
 
 ## What the reader guarantees
 
@@ -81,4 +93,4 @@ cargo test --locked -p brynja-encoding-der
 
 ## Hardware
 
-The reader is portable Rust. It requires no hardware acceleration or runtime CPU detection.
+The reader and writer are portable Rust. Neither requires hardware acceleration or runtime CPU detection.

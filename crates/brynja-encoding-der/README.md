@@ -45,6 +45,33 @@ Successfully framing a value is not proof its contents are canonical:
 call the appropriate typed decoder and apply the schema separately. A SET
 and a SET OF use the same universal tag but different ordering rules.
 
+## What the reader guarantees
+
+- **One traversal, one budget.** Work is the sum of the complete encoded
+  lengths of the nodes admitted by that reader. A five-byte SEQUENCE
+  containing a three-byte INTEGER costs eight units. Each container
+  `decode` starts a new reader over its contents: it does not draw from
+  the outer reader's allowance. For a request-wide ceiling, use one event
+  walk, or reserve a separate bounded allowance for every additional walk.
+- **A container is not a schema.** The `CanonicalSequence`, `CanonicalSet`
+  and `CanonicalSetOf` names refer to the outer form, nested framing and,
+  for the SET types, direct-child ordering. They do not establish that each
+  child's universal form or value is valid, or that it belongs in the
+  enclosing schema. Do not treat their `encoded()` bytes as validated
+  certificate data.
+- **A stream is not a single document.** For a single signed object,
+  require a first root of the expected type whose `encoded().len()`
+  equals the full input length. Then consume the entire reader, checking
+  every error and the schema, through `Ok(None)`. A matching length alone
+  does not validate the contents; reaching end alone allows multiple roots.
+- **Text is not an identifier.** IA5String admits ASCII NUL and controls;
+  `as_str()` preserves them. Validate the target protocol's name or URI
+  rules before using a value for identity, logging, or a C string.
+  `UtcTime::year()` interprets 50–99 as 1950–1999 and 00–49 as 2000–2049
+  ([RFC 5280 §4.1.2.5.1](https://www.rfc-editor.org/rfc/rfc5280#section-4.1.2.5.1)).
+  `as_bytes()` preserves the two original year digits. This reader admits
+  seconds 00–59, not a leap-second spelling of 60.
+
 To check the crate and its API examples in the workspace:
 
 ```sh

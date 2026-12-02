@@ -68,8 +68,10 @@ See the [offline replay instructions](../assurance/der-foundation/README.md#repl
 The standards ledger, requirement matrix and lifecycle register now distinguish
 X.680 type notation from the X.690 wire rules and their erratum.
 
-Run the scoped hostile-codec review and complete the release gate. No
-registry upload is planned.
+The [scoped hostile-codec review](../security/pentest/v0.34.0.md) is in.
+The leaf now ships regression tests, executed from its unpacked archive
+on both compilers. Only the test and documentation follow-up awaits a
+scoped retest before the release gate. No registry upload is planned.
 
 The first writer belongs to v0.34.1; complete DER acceptance and standalone
 BER have separate roadmap entries. A successful framing check is not a claim

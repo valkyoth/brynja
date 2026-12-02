@@ -31,6 +31,12 @@ def main():
             (tests / ('direct_' + suite)).write_text(
                 source[:imports] + 'use brynja_encoding_der as brynja_pki;\n' + source[imports:])
         run(['cargo', '+' + ENDPOINTS[0], *patches, 'generate-lockfile', '--offline'], consumer, env)
+        # Isolate direct crate tests from the enclosing checkout's workspace
+        # without modifying either unpacked package manifest.
+        standalone = manifests[direct].parent
+        (standalone.parent / 'Cargo.toml').write_text(
+            f'[workspace]\nmembers = ["{standalone.name}"]\nresolver = "3"\n')
+        shutil.copyfile(standalone / 'Cargo.lock', standalone.parent / 'Cargo.lock')
         for version in ENDPOINTS:
             cargo = ['cargo', '+' + version, *patches]
             flags = ['--locked', '--offline']
@@ -40,13 +46,22 @@ def main():
             packages = {p['name']: p for p in graph['packages']}
             if packages[direct]['dependencies'] or [d['name'] for d in packages[leaf]['dependencies']] != [direct]:
                 raise ValueError('DER leaf must be dependency-free and PKI must depend only on DER')
+            # Run the leaf's own test target in the unpacked crate, not from a
+            # checkout copy. A missing/ignored target must fail the same gate.
+            properties = run(['cargo', '+' + version, 'test', *flags, '--release', '--test', 'reader_contract'],
+                             manifests[direct].parent, env).stdout
+            for name in ('all_two_octet_inputs_and_structured_prefixes_are_transactional',
+                         'work_is_per_reader_and_framing_is_not_value_validation',
+                         'text_and_time_keep_profile_boundaries_visible'):
+                if f'test {name} ... ok' not in properties.splitlines():
+                    raise ValueError(f'missing standalone DER property: {version} {name}')
             for target, count in ((['--lib'], 6), (['--test', 'der_reader'], 14), (['--test', 'asn1'], 9),
                                   (['--test', 'direct_der_reader'], 14), (['--test', 'direct_asn1'], 9)):
                 result = run(cargo + ['test', *flags, '--release', *target], consumer, env)
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'missing packaged DER result: {version} {target}')
             run(cargo + ['check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
-            print(f'DER archives {version}: framing 14 + values 9 per route, consumer boundaries 6; Cortex-M type identity PASS')
+            print(f'DER archives {version}: framing 14 + values 9 per route, consumer boundaries 6; Cortex-M type identity PASS; standalone properties 3')
         if destination is not None:
             # Use paths relative to this external manifest, never back into the checkout.
             with (consumer / 'Cargo.toml').open('a') as manifest:

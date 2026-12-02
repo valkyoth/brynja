@@ -29,7 +29,7 @@ returns only the contents and loses the header.
 
 The workspace now has one dependency-free, allocation-free `no_std` codec
 owner: [brynja-encoding-der](../crates/brynja-encoding-der/README.md).
-PKI re-exports its exact types. The moved implementation files match their
+PKI re-exports its exact types. At extraction commit `362db455` the moved implementation files matched their
 pre-extraction bytes except for crate names in rustdoc examples. There is
 no encoder, new wire rule or certificate validator in this change.
 
@@ -38,6 +38,11 @@ path. It checks Cargo's resolved graph, rejects any dependencies declared
 by the DER leaf, and compiles cross-crate type identity on Cortex-M. These are local
 development archives: this internal milestone does not publish either crate
 or alter the existing registry PKI package.
+
+A separate follow-up replaced the BMPString and UniversalString readers'
+fixed-width slice conversions with typed two- and four-byte chunks. A third
+consumer test checks every two-byte code unit, four-byte scalar boundaries,
+and incomplete trailing units. The admitted characters and error are unchanged.
 
 ## Remaining for v0.34.0
 

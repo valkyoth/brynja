@@ -98,24 +98,18 @@ fn is_printable(octet: &u8) -> bool {
 }
 
 fn valid_bmp(bytes: &[u8]) -> bool {
-    let mut chunks = bytes.chunks_exact(2);
-    let valid = chunks.all(|chunk| {
-        let Ok(array) = <[u8; 2]>::try_from(chunk) else {
-            return false;
-        };
-        let scalar = u16::from_be_bytes(array);
-        !(0xd800..=0xdfff).contains(&scalar)
-    });
-    valid && chunks.remainder().is_empty()
+    let (units, tail) = bytes.as_chunks::<2>();
+    tail.is_empty()
+        && units.iter().all(|&array| {
+            let scalar = u16::from_be_bytes(array);
+            !(0xd800..=0xdfff).contains(&scalar)
+        })
 }
 
 fn valid_universal(bytes: &[u8]) -> bool {
-    let mut chunks = bytes.chunks_exact(4);
-    let valid = chunks.all(|chunk| {
-        let Ok(array) = <[u8; 4]>::try_from(chunk) else {
-            return false;
-        };
-        char::from_u32(u32::from_be_bytes(array)).is_some()
-    });
-    valid && chunks.remainder().is_empty()
+    let (units, tail) = bytes.as_chunks::<4>();
+    tail.is_empty()
+        && units
+            .iter()
+            .all(|&array| char::from_u32(u32::from_be_bytes(array)).is_some())
 }

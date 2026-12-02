@@ -96,6 +96,51 @@ mod tests {
     }
 
     #[test]
+    fn fixed_width_strings_validate_every_unit_and_reject_partial_tails() {
+        let limits = limits().unwrap();
+        let check = |bytes: &[u8], kind: S, accepted: bool| {
+            let element = first(bytes, limits).unwrap().unwrap();
+            let decoded = typed_via_leaf(element).map(|value| match value {
+                V::CharacterString(s) => (s.kind(), s.as_bytes()),
+                _ => panic!("expected character string"),
+            });
+            let expected = if accepted {
+                Ok((kind, &bytes[2..]))
+            } else {
+                Err(Asn1Error::InvalidCharacterString)
+            };
+            assert_eq!(decoded, expected);
+        };
+        for scalar in 0..=u16::MAX {
+            let [hi, lo] = scalar.to_be_bytes();
+            check(
+                &[30, 4, 0, 65, hi, lo],
+                S::Bmp,
+                char::from_u32(u32::from(scalar)).is_some(),
+            );
+        }
+        for (scalar, accepted) in [
+            (0u32, true),
+            (0xd7ff, true),
+            (0xd800, false),
+            (0xdfff, false),
+            (0xe000, true),
+            (0x10000, true),
+            (0x10ffff, true),
+            (0x110000, false),
+            (u32::MAX, false),
+        ] {
+            let [a, b, c, d] = scalar.to_be_bytes();
+            check(&[28, 8, 0, 0, 0, 65, a, b, c, d], S::Universal, accepted);
+        }
+        check(&[30, 3, 0, 65, 0], S::Bmp, false);
+        for size in 5u8..=7 {
+            let bytes = [28, size, 0, 0, 0, 65, 0, 0, 0];
+            check(&bytes[..2 + usize::from(size)], S::Universal, false);
+        }
+    }
+
+    #[test]
     fn framing_does_not_promote_opaque_contents() {
         let limits = limits().unwrap();
         // Valid outer framing, noncanonical inner BOOLEAN TRUE.

@@ -156,10 +156,9 @@ impl<'input, const STACK: usize> Reader<'input, STACK> {
     // root. Model the state just after its start event, with offsets relative
     // to the borrowed contents. The normal event traversal checks every child.
     pub(crate) fn inside_planned_root(
-        contents: &'input [u8],
-        limits: DerLimits,
-        encoded_len: usize,
+        children: crate::writer::PlannedChildren<'input, STACK>,
     ) -> Result<Self, DerError> {
+        let (contents, limits, encoded_len) = children.parts();
         let mut reader = Self::new(contents, limits)?;
         let root = reader.frames.first_mut().ok_or(DerError::DepthLimit)?;
         root.end = contents.len();

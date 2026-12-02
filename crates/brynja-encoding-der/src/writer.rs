@@ -4,6 +4,8 @@ use crate::{DerError, DerLimits, Reader, TagClass};
 
 #[cfg(kani)]
 mod proofs;
+#[cfg(test)]
+mod tests;
 
 // One identifier octet, up to ten base-128 groups for a u64, one length
 // octet and at most size_of::<usize>() big-endian length octets.
@@ -31,7 +33,9 @@ impl From<DerError> for DerWriteError {
 ///
 /// The plan binds the tag, form, contents length and limits, not the contents
 /// bytes. A primitive payload is opaque. Constructed payloads must be complete
-/// child frames; their universal types, ordering and schema are not checked.
+/// child frames. Neither the outer nor any child tag is checked for its
+/// type-specific form, value or ordering. For example, successful framing
+/// does not make a primitive SEQUENCE valid or sort a SET OF.
 /// No payload is buffered. This is not a typed DER or secret-key serializer.
 ///
 /// ```
@@ -87,7 +91,7 @@ impl<const STACK: usize> DerFramePlan<STACK> {
             return Err(DerError::IdentifierOctetsLimit.into());
         }
         header.length(contents_len)?;
-        if header.used.abs_diff(identifier_len) > limits.length_octets() {
+        if header.octets_since(identifier_len)? > limits.length_octets() {
             return Err(DerError::LengthOctetsLimit.into());
         }
         let encoded_len = header
@@ -144,8 +148,7 @@ impl<const STACK: usize> DerFramePlan<STACK> {
             return Err(DerWriteError::DestinationLength);
         }
         if self.constructed {
-            let mut reader =
-                Reader::<STACK>::inside_planned_root(contents, self.limits, self.encoded_len)?;
+            let mut reader = Reader::inside_planned_root(PlannedChildren(contents, self))?;
             while reader.next_event()?.is_some() {}
         }
         let header = self
@@ -167,12 +170,25 @@ impl<const STACK: usize> DerFramePlan<STACK> {
     }
 }
 
+// Only this module can pair checked contents with their measured outer frame.
+pub(crate) struct PlannedChildren<'a, const STACK: usize>(&'a [u8], &'a DerFramePlan<STACK>);
+
+impl<'a, const STACK: usize> PlannedChildren<'a, STACK> {
+    pub(crate) fn parts(self) -> (&'a [u8], DerLimits, usize) {
+        (self.0, self.1.limits, self.1.encoded_len)
+    }
+}
+
 struct Header {
     bytes: [u8; HEADER_CAPACITY],
     used: usize,
 }
 
 impl Header {
+    fn octets_since(&self, start: usize) -> Result<usize, DerError> {
+        self.used.checked_sub(start).ok_or(DerError::LengthOverflow)
+    }
+
     fn push(&mut self, byte: u8) -> Result<(), DerError> {
         *self
             .bytes

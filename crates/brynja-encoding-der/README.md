@@ -36,6 +36,7 @@ public framing writer. PKI re-exports the reader types; it does not implement a 
 | Definite-length DER framing, borrowed original encoding and explicit reader limits | ✅ | ❌ |
 | Existing closed set of ASN.1 primitive readers and container checks | ✅ | ❌ |
 | Known-length transactional framing writer for public data | ✅ | ❌ |
+| Writer validation of universal type/form, SET component order or SET OF element order | ❌ | ❌ |
 | Typed DER writers, complete schema validation, BER and certificate verification | ❌ | ❌ |
 
 Supply all eight limits explicitly using `DerLimits::builder()`: input bytes,
@@ -56,6 +57,13 @@ payload returns an error without changing the destination. The plan does not
 bind payload bytes: same-length primitive contents are opaque. Constructed
 contents must consist entirely of complete child frames and share resource
 limits with the outer frame. This API is for public data, not secret keys.
+
+Neither the outer tag nor its children are checked against the type's form
+or schema. For example, successful framing of universal 16 with the primitive
+bit does not make it a valid SEQUENCE. Do not sign or trust an object on
+the strength of framing alone. When assembling a tree bottom-up, each call
+traverses the supplied constructed contents again and has its own budget.
+Bound the aggregate work and staging buffers at the application level.
 
 ## What the reader guarantees
 

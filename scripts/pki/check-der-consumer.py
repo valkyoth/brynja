@@ -55,13 +55,21 @@ def main():
                          'text_and_time_keep_profile_boundaries_visible'):
                 if f'test {name} ... ok' not in properties.splitlines():
                     raise ValueError(f'missing standalone DER property: {version} {name}')
+            writer = run(['cargo', '+' + version, 'test', *flags, '--release', '--lib'],
+                         manifests[direct].parent, env).stdout.splitlines()
+            for name in ('literal_high_tag_and_long_length',
+                         'planned_root_shares_work_and_late_errors_preserve_output',
+                         'rejects_depth_larger_than_static_stack', 'header_cursor_cannot_move_backwards',
+                         'framing_does_not_choose_set_order'):
+                if f'test writer::tests::{name} ... ok' not in writer:
+                    raise ValueError(f'missing standalone DER writer test: {version} {name}')
             for target, count in ((['--lib'], 10), (['--test', 'der_reader'], 14), (['--test', 'asn1'], 9),
                                   (['--test', 'direct_der_reader'], 14), (['--test', 'direct_asn1'], 9)):
                 result = run(cargo + ['test', *flags, '--release', *target], consumer, env)
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'missing packaged DER result: {version} {target}')
             run(cargo + ['check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
-            print(f'DER archives {version}: framing 14 + values 9 per route, consumer boundaries 6 + writer 4; Cortex-M type identity and writer PASS; standalone properties 3')
+            print(f'DER archives {version}: framing 14 + values 9 per route, consumer boundaries 6 + writer 4; Cortex-M type identity and writer PASS; standalone reader 3 + writer 5')
         if destination is not None:
             # Use paths relative to this external manifest, never back into the checkout.
             with (consumer / 'Cargo.toml').open('a') as manifest:

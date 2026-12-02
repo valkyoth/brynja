@@ -41,5 +41,9 @@ the wrong size; omitting the outer work charge admitted an over-budget
 sequence; and writing the first header byte before checking children changed
 a rejected destination. None of those changes is in the crate.
 
-Still open: complete the scoped hostile-codec review and pass the final
-gate. No publication is scheduled.
+The [scoped hostile-codec review](../security/pentest/v0.34.1.md) is in.
+The follow-up binds the nested reader budget to the measured plan, checks
+header subtraction, and ships five writer regression tests. Both Rust
+endpoints pass the standalone archive tests. The hosted matrix above was
+replayed for the hardened library. A scoped retest and the final gate remain;
+no publication is scheduled.

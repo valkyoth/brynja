@@ -3,7 +3,7 @@ domain = "encoding"
 
 [[requirement]]
 id = "BRY-REQ-ENC-0001"
-revision = 4
+revision = 5
 owner = "0.20.0"
 lifecycle = "implemented"
 decision_ids = ["format.der.framing"]
@@ -20,11 +20,11 @@ mapping_rationale = "This reviewed cross-domain rule maps the foundational DER a
 
 [[requirement]]
 id = "BRY-REQ-ENC-0002"
-revision = 5
+revision = 6
 owner = "0.21.0"
 lifecycle = "implemented"
 decision_ids = ["format.asn1.values"]
-sources = [{ id = "itu:ITU-T.X.690-202102.pdf", authority_role = "current" }, { id = "itu:ITU-T.X.690-202109-Err1.pdf", authority_role = "current" }, { id = "rfc:5912", authority_role = "current" }]
+sources = [{ id = "itu:ITU-T.X.680-202102.pdf", authority_role = "current" }, { id = "itu:ITU-T.X.690-202102.pdf", authority_role = "current" }, { id = "itu:ITU-T.X.690-202109-Err1.pdf", authority_role = "current" }, { id = "rfc:5912", authority_role = "current" }]
 statement = "ASN.1 integers, bit and octet strings, identifiers, booleans, strings, sequences, sets, and times use canonical DER representations."
 invariants = ["canonical-encoding", "resource-bound", "validation", "work-bound"]
 target = "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue"
@@ -33,7 +33,7 @@ negative_test = "crates/brynja-pki/tests/asn1.rs#exhaustive_boolean_bit_padding_
 work_bound = "Every primitive decoder consumes a bounded slice once, rejects overflow before conversion, and shares the reader's depth, node, and work budgets."
 evidence_gap = "Canonical primitive, calendar, container-order, exhaustive small-domain, source-policy, and adversarial-fixture evidence is implemented; escape-bearing ISO/IEC 2022 string types, schema-specific DEFAULT omission, AlgorithmIdentifier policy, cross-implementation differentials, formal proofs, and independent review remain unresolved."
 residual = "RFC 5912 is downstream schema context only: its modules, open types, AlgorithmIdentifier rules, and certificate structures remain unimplemented; unsupported ASN.1 types cannot enter through generic open-type handling."
-mapping_rationale = "X.690 is the canonical-value authority. RFC 5912 sections are retained only as reviewed downstream PKIX schema context and do not make this value-layer requirement a module, AlgorithmIdentifier, certificate, or signature implementation claim."
+mapping_rationale = "X.680 tables 1 and 8 identify universal types in the coverage inventory, not additional implemented decoders. X.690 and Erratum 1 govern DER wire form. RFC 5912 is downstream PKIX schema context only; no module, AlgorithmIdentifier, certificate or signature support is inferred."
 
 [[requirement]]
 id = "BRY-REQ-ENC-0003"

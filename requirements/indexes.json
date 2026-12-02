@@ -2421,6 +2421,7 @@
         "0.21.0"
       ],
       "sources": [
+        "itu:ITU-T.X.680-202102.pdf",
         "itu:ITU-T.X.690-202102.pdf",
         "itu:ITU-T.X.690-202109-Err1.pdf",
         "rfc:5912"
@@ -10766,6 +10767,9 @@
       ],
       "iana:trans": [
         "BRY-REQ-CTREG-0059"
+      ],
+      "itu:ITU-T.X.680-202102.pdf": [
+        "BRY-REQ-ENC-0002"
       ],
       "itu:ITU-T.X.690-202102.pdf": [
         "BRY-REQ-ENC-0001",

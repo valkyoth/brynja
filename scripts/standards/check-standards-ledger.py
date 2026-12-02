@@ -76,6 +76,10 @@ def validate_policy(policy: dict, rfcs: dict, local: dict) -> None:
         if source["url"] != expected:
             fail(f"RFC {number} URL is not allowlisted")
     itu_sources = {
+        "ITU-T.X.680-202102.pdf": (
+            "https://www.itu.int/rec/dologin_pub.asp?"
+            "id=T-REC-X.680-202102-I%21%21PDF-E&lang=e&type=items"
+        ),
         "ITU-T.X.690-202102.pdf": (
             "https://www.itu.int/rec/dologin_pub.asp?"
             "id=T-REC-X.690-202102-I%21%21PDF-E&lang=e&type=items"

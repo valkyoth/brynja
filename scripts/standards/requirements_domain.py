@@ -17,6 +17,7 @@ POLICY_FILES = (
     POLICY_DIRECTORY / "ct.toml",
 )
 SOURCE_DOMAINS = {
+    "der-foundation",
     "ct",
     "key-containers",
     "legacy-md5",

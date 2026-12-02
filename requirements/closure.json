@@ -37,6 +37,11 @@
   ],
   "local_rights": [
     {
+      "authority": "itu:ITU-T.X.680-202102.pdf",
+      "distribution": "local-only",
+      "review": "The official English PDF is available for consultation. Track its metadata and digest only; do not redistribute its text, tables or figures in Git or packages."
+    },
+    {
       "authority": "itu:ITU-T.X.690-202102.pdf",
       "distribution": "local-only",
       "review": "Official ITU material is checksum pinned but excluded from Git, crates.io packages, and project-license coverage pending explicit redistribution review."
@@ -1938,13 +1943,14 @@
       "version": "0.33.2"
     },
     {
-      "boundary": {
-        "class": "planned-authority-admission",
-        "rationale": "These newly explicit DER universal/schema codecs, public key and PEM formats, P-521 signatures, BLAKE2b, AES-CMAC, PQ PKIX integrations and OpenPGP exports require exact authenticated standards, editions, errata, rights and per-direction requirements before implementation. Earlier protocol or family coverage never implicitly admits their full standalone surface."
-      },
+      "boundary": null,
       "requirement_ids": [],
       "scope": "Extract the existing DER reader and ASN.1 values into one zero-external-dependency no_std brynja-encoding-der leaf with compatibility re-exports from brynja-pki; freeze an authenticated X.680/X.690 and errata type/rule inventory, public codec profiles, exact resource limits and paired-operation owners before any encoder or cryptographic consumer is added.",
-      "source_ids": [],
+      "source_ids": [
+        "itu:ITU-T.X.680-202102.pdf",
+        "itu:ITU-T.X.690-202102.pdf",
+        "itu:ITU-T.X.690-202109-Err1.pdf"
+      ],
       "title": "DER Ownership And Type-Coverage Foundation",
       "version": "0.34.0"
     },
@@ -26934,6 +26940,7 @@
       "lifecycle": "implemented",
       "owner": "0.21.0",
       "source_ids": [
+        "itu:ITU-T.X.680-202102.pdf",
         "itu:ITU-T.X.690-202102.pdf",
         "itu:ITU-T.X.690-202109-Err1.pdf",
         "rfc:5912"
@@ -28628,10 +28635,21 @@
       "sha256": "c861d172ca324e939d2495f3ec03551ed3fbf9118cd791ada1da4a3c52566066"
     },
     {
+      "id": "itu:ITU-T.X.680-202102.pdf",
+      "milestones": [
+        "0.34.0"
+      ],
+      "requirement_ids": [
+        "BRY-REQ-ENC-0002"
+      ],
+      "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
+    },
+    {
       "id": "itu:ITU-T.X.690-202102.pdf",
       "milestones": [
         "0.20.0",
         "0.21.0",
+        "0.34.0",
         "0.89.0",
         "0.90.0",
         "0.91.0"
@@ -28647,6 +28665,7 @@
       "milestones": [
         "0.20.0",
         "0.21.0",
+        "0.34.0",
         "0.89.0",
         "0.90.0",
         "0.91.0"

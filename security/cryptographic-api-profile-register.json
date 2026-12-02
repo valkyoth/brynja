@@ -6629,6 +6629,7 @@
       ],
       "id": "format.asn1.values",
       "normative_sources": [
+        "itu:ITU-T.X.680-202102.pdf",
         "itu:ITU-T.X.690-202102.pdf",
         "itu:ITU-T.X.690-202109-Err1.pdf"
       ],
@@ -24949,7 +24950,7 @@
       ]
     }
   ],
-  "policy_sha256": "f5aa848d9e5868087b18ba4f9e6053485b0cf50ade53b2f35554fbaa5e20c9e4",
+  "policy_sha256": "a9ec562d81ef1eeae8553d127d363474d5b8131ccd06e97864cd41c8a911dfcb",
   "registered_secret_owners": [
     {
       "capability": "algorithm.hkdf",
@@ -25755,5 +25756,5 @@
     "physical-memory-remanence"
   ],
   "schema": 1,
-  "surface_register_sha256": "1140f99b7aa8a975b351da548dc7b65750c48271be3379c0a3545ae61a7dc2b1"
+  "surface_register_sha256": "d5883bcfb1834ea61b37efd128633b3298e14b8a97d647b06ee02a2155a2fc8c"
 }

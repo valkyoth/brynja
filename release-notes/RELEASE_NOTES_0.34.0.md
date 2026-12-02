@@ -51,9 +51,10 @@ negative controls for a missing row and a false support claim.
 
 ## Remaining for v0.34.0
 
-1. Integrate the independently reproduced X.680 pin into the central standards
-   ledger, requirements and lifecycle monitoring to complete authority admission.
-2. Check both public import paths on the hosted matrix, run the hostile-codec
+The standards ledger, requirement matrix and lifecycle register now distinguish
+X.680 type notation from the X.690 wire rules and their erratum.
+
+Check both public import paths on the hosted matrix, run the hostile-codec
    review, and complete the release gate. No registry upload is planned.
 
 The first writer belongs to v0.34.1; complete DER acceptance and standalone

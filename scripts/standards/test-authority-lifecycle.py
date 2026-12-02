@@ -154,7 +154,10 @@ def test() -> None:
     test_generated_mapping(register)
     model.validate_register(register, policy)
     reviews_policy.validate_reviews(model.load_json(model.REVIEWS))
-    assert len(register["authorities"]) == 131
+    assert len(register["authorities"]) == 132
+    notation = next(row for row in register["authorities"] if row["id"] == "itu:ITU-T.X.680-202102.pdf")
+    assert notation["last_successful_observation"] == "2026-12-02"
+    assert notation["affected_requirements"] == ["BRY-REQ-ENC-0002"]
     assert {row["id"].split(":", 1)[0] for row in register["authorities"]} == {
         "iana", "itu", "nist", "rfc", "riscv"
     }
@@ -163,7 +166,14 @@ def test() -> None:
 
     broken = copy.deepcopy(register)
     broken["authorities"].append(copy.deepcopy(broken["authorities"][0]))
-    rejects(lambda: model.validate_register(broken, policy), "131 unique ordered")
+    rejects(lambda: model.validate_register(broken, policy), "unique ordered authority inventory")
+    broken = copy.deepcopy(register)
+    altered = next(row for row in broken["authorities"] if row["id"] == notation["id"])
+    altered["id"] = "itu:ITU-T.X.681-202102.pdf"
+    rejects(lambda: model.validate_register(broken, policy), "unique ordered authority inventory")
+    altered["id"] = notation["id"]
+    altered["last_successful_observation"] = policy["monitor"]["baseline_observed_at"]
+    rejects(lambda: model.validate_register(broken, policy), "stale authority observation date")
     for field, value, message in (
         ("upstream_state", "invented", "invalid lifecycle state"),
         ("brynja_state", "automatic-modern", "invalid lifecycle state"),

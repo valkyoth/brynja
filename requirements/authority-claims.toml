@@ -181,7 +181,6 @@ rationale = "These operation-direction, shared ownership, portable and cross-bac
 [[plan_boundary]]
 class = "planned-authority-admission"
 versions = [
-  "0.34.0",
   "0.34.1",
   "0.34.2",
   "0.34.3",
@@ -197,6 +196,11 @@ versions = [
   "0.235.2",
 ]
 rationale = "These newly explicit DER universal/schema codecs, public key and PEM formats, P-521 signatures, BLAKE2b, AES-CMAC, PQ PKIX integrations and OpenPGP exports require exact authenticated standards, editions, errata, rights and per-direction requirements before implementation. Earlier protocol or family coverage never implicitly admits their full standalone surface."
+
+[[local_right]]
+authority = "itu:ITU-T.X.680-202102.pdf"
+distribution = "local-only"
+review = "The official English PDF is available for consultation. Track its metadata and digest only; do not redistribute its text, tables or figures in Git or packages."
 
 [[local_right]]
 authority = "itu:ITU-T.X.690-202102.pdf"

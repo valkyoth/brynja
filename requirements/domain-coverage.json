@@ -3,12 +3,29 @@
     {
       "authority_role": "current",
       "domains": [
+        "der-foundation"
+      ],
+      "id": "itu:ITU-T.X.680-202102.pdf",
+      "milestones": [
+        "0.34.0"
+      ],
+      "requirement_ids": [
+        "BRY-REQ-ENC-0002"
+      ],
+      "role": "asn1-notation",
+      "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
+    },
+    {
+      "authority_role": "current",
+      "domains": [
+        "der-foundation",
         "key-containers"
       ],
       "id": "itu:ITU-T.X.690-202102.pdf",
       "milestones": [
         "0.20.0",
         "0.21.0",
+        "0.34.0",
         "0.89.0",
         "0.90.0",
         "0.91.0"
@@ -23,12 +40,14 @@
     {
       "authority_role": "current",
       "domains": [
+        "der-foundation",
         "key-containers"
       ],
       "id": "itu:ITU-T.X.690-202109-Err1.pdf",
       "milestones": [
         "0.20.0",
         "0.21.0",
+        "0.34.0",
         "0.89.0",
         "0.90.0",
         "0.91.0"
@@ -5656,11 +5675,11 @@
       "sha256": "442a3ac8b63ad1ce34f9563d4ea85ee6d1115d129e0b458890937a1175a72973"
     }
   ],
-  "authority_count": 58,
+  "authority_count": 59,
   "excluded_normative_section_count": 12,
   "mapped_normative_section_count": 352,
   "normative_section_count": 364,
-  "policy_sha256": "822458b87818d2594bba7f1643976ba8115b0eaa79ce025c888f6f731a5de8ff",
+  "policy_sha256": "7c5494d2c06db8ca4de7cb116dc73e00433d3d733d85ee9adb8c2e3e637de776",
   "requirement_count": 43,
   "schema": 1,
   "surface_count": 3352,

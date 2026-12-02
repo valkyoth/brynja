@@ -212,6 +212,8 @@ def local_rows(ledger: dict, policy: dict, links: dict, pins: dict) -> list[dict
         )
         if item["id"].split(":", 1)[0] != prefix[item["publisher"]]:
             raise LifecycleError(f"publisher prefix mismatch: {item['id']}")
+        if "baseline_observed_at" in item:
+            row["last_successful_observation"] = item["baseline_observed_at"]
         rows.append(row)
     if set(metadata) != {row["id"] for row in rows}:
         raise LifecycleError("local lifecycle metadata differs from locked local authorities")
@@ -267,8 +269,14 @@ def validate_register(register: dict, policy: dict | None = None) -> None:
         raise LifecycleError("authority lifecycle register requires schema 1")
     rows = register.get("authorities", [])
     ids = [row.get("id") for row in rows]
-    if ids != sorted(ids) or len(ids) != len(set(ids)) or len(ids) != 131:
-        raise LifecycleError("authority lifecycle register requires 131 unique ordered authorities")
+    ledger = load_json(standards.LEDGER)
+    expected_ids = sorted([item["id"] for item in policy["local"]] +
+                          [f"rfc:{item['number']}" for item in ledger["rfcs"]] +
+                          [f"iana:{item['id']}" for item in ledger["registries"]])
+    if ids != expected_ids or len(ids) != len(set(ids)):
+        raise LifecycleError("authority lifecycle register must match the unique ordered authority inventory")
+    local_dates = {item["id"]: item["baseline_observed_at"] for item in policy["local"]
+                   if "baseline_observed_at" in item}
     upstream = set(policy["monitor"]["allowed_upstream_states"])
     brynja = set(policy["monitor"]["allowed_brynja_states"])
     dispositions = set(policy["monitor"]["allowed_dispositions"])
@@ -281,7 +289,7 @@ def validate_register(register: dict, policy: dict | None = None) -> None:
             raise LifecycleError(f"invalid lifecycle state: {row['id']}")
         if row["reviewed_disposition"] not in dispositions:
             raise LifecycleError(f"invalid review disposition: {row['id']}")
-        if row["last_successful_observation"] != policy["monitor"]["baseline_observed_at"]:
+        if row["last_successful_observation"] != local_dates.get(row["id"], policy["monitor"]["baseline_observed_at"]):
             raise LifecycleError(f"stale authority observation date: {row['id']}")
         if not row["reviewed_impact"].strip():
             raise LifecycleError(f"missing reviewed impact: {row['id']}")

@@ -1,7 +1,7 @@
 {
-  "policy_sha256": "ed8f3d184136babfded1085d156c2c035b0a4734efee9c03f7c371e242c185df",
+  "policy_sha256": "ace9affcc9b18c9b30ac14f858656a85fc41d7d71e13855cf83eb55e1d823fd9",
   "schema": 2,
-  "source_ledger_sha256": "038f88ec570d06e7b5f54a38fa9239dbbe7ea1e5a1dbfaa192dcd53833577ec8",
+  "source_ledger_sha256": "f5753e2989212db962bb106b02f9bdc91a7515ca0d38674b992805d8853b2fd8",
   "surfaces": [
     {
       "code_target": "crates/brynja-crypto/src/aes.rs",
@@ -627,6 +627,7 @@
       "id": "format.asn1.values",
       "kind": "semantic",
       "normative_sources": [
+        "itu:ITU-T.X.680-202102.pdf",
         "itu:ITU-T.X.690-202102.pdf",
         "itu:ITU-T.X.690-202109-Err1.pdf"
       ],

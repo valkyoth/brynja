@@ -1,7 +1,7 @@
 {
-  "closure_policy_sha256": "c6545cc24ba190e3a08b86882d6b3dbc721165dfa7f4256a85c6f74c9f5a1687",
-  "domain_policy_sha256": "822458b87818d2594bba7f1643976ba8115b0eaa79ce025c888f6f731a5de8ff",
-  "policy_sha256": "2ff5af555df9d76647b44e63393d2d1f2a2d2987b101b4aeee3b95287f2c9d73",
+  "closure_policy_sha256": "d88b5f11f913824cc0dc7603fe8a5eb8185d7a7afdc69e69e2bb6e9018041ad9",
+  "domain_policy_sha256": "7c5494d2c06db8ca4de7cb116dc73e00433d3d733d85ee9adb8c2e3e637de776",
+  "policy_sha256": "68afff76be505d9fe9a895a07304e87137c66c7e45edd716bd504dc499a6804e",
   "requirements": [
     {
       "applicability": "delegate",
@@ -9540,12 +9540,13 @@
       "owner": "0.20.0",
       "profile": "crypto-encoding-pkix",
       "residual": "The ITU publications remain local-only provenance inputs, and the implementation must retain the original signed bytes where PKIX requires them.",
-      "revision": 4,
+      "revision": 5,
       "scope": "protocol",
       "sources": [
         {
           "authority_role": "current",
           "domains": [
+            "der-foundation",
             "key-containers"
           ],
           "id": "itu:ITU-T.X.690-202102.pdf",
@@ -9553,6 +9554,7 @@
           "milestones": [
             "0.20.0",
             "0.21.0",
+            "0.34.0",
             "0.89.0",
             "0.90.0",
             "0.91.0"
@@ -9563,6 +9565,7 @@
         {
           "authority_role": "current",
           "domains": [
+            "der-foundation",
             "key-containers"
           ],
           "id": "itu:ITU-T.X.690-202109-Err1.pdf",
@@ -9570,6 +9573,7 @@
           "milestones": [
             "0.20.0",
             "0.21.0",
+            "0.34.0",
             "0.89.0",
             "0.90.0",
             "0.91.0"
@@ -9618,17 +9622,31 @@
         "work-bound"
       ],
       "lifecycle": "implemented",
-      "mapping_rationale": "X.690 is the canonical-value authority. RFC 5912 sections are retained only as reviewed downstream PKIX schema context and do not make this value-layer requirement a module, AlgorithmIdentifier, certificate, or signature implementation claim.",
+      "mapping_rationale": "X.680 tables 1 and 8 identify universal types in the coverage inventory, not additional implemented decoders. X.690 and Erratum 1 govern DER wire form. RFC 5912 is downstream PKIX schema context only; no module, AlgorithmIdentifier, certificate or signature support is inferred.",
       "mapping_scope": "reviewed-domain",
       "owner": "0.21.0",
       "profile": "crypto-encoding-pkix",
       "residual": "RFC 5912 is downstream schema context only: its modules, open types, AlgorithmIdentifier rules, and certificate structures remain unimplemented; unsupported ASN.1 types cannot enter through generic open-type handling.",
-      "revision": 7,
+      "revision": 8,
       "scope": "protocol",
       "sources": [
         {
           "authority_role": "current",
           "domains": [
+            "der-foundation"
+          ],
+          "id": "itu:ITU-T.X.680-202102.pdf",
+          "kind": "local",
+          "milestones": [
+            "0.34.0"
+          ],
+          "role": "asn1-notation",
+          "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
+        },
+        {
+          "authority_role": "current",
+          "domains": [
+            "der-foundation",
             "key-containers"
           ],
           "id": "itu:ITU-T.X.690-202102.pdf",
@@ -9636,6 +9654,7 @@
           "milestones": [
             "0.20.0",
             "0.21.0",
+            "0.34.0",
             "0.89.0",
             "0.90.0",
             "0.91.0"
@@ -9646,6 +9665,7 @@
         {
           "authority_role": "current",
           "domains": [
+            "der-foundation",
             "key-containers"
           ],
           "id": "itu:ITU-T.X.690-202109-Err1.pdf",
@@ -9653,6 +9673,7 @@
           "milestones": [
             "0.20.0",
             "0.21.0",
+            "0.34.0",
             "0.89.0",
             "0.90.0",
             "0.91.0"
@@ -31394,9 +31415,9 @@
       "work_bound": "Binder, certificate, signature, Finished, PSK lookup and provisional state use existing bounded handshake and pending-operation ceilings."
     }
   ],
-  "residual_policy_sha256": "6caffeeede1bcf5bd96a001081e5ba257a446e246a7bc516890b4207f79fb916",
+  "residual_policy_sha256": "7f4a12293787f03fce732c0d1fbff9c8fcf3947f3db070a6f9f9571636ae31b4",
   "schema": 5,
-  "source_ledger_sha256": "038f88ec570d06e7b5f54a38fa9239dbbe7ea1e5a1dbfaa192dcd53833577ec8",
-  "surface_register_sha256": "1140f99b7aa8a975b351da548dc7b65750c48271be3379c0a3545ae61a7dc2b1",
-  "transport_policy_sha256": "9e08788ef649e30537fb473b294991ff1f1b39cc70b644140047e50e8fdae2ef"
+  "source_ledger_sha256": "f5753e2989212db962bb106b02f9bdc91a7515ca0d38674b992805d8853b2fd8",
+  "surface_register_sha256": "d5883bcfb1834ea61b37efd128633b3298e14b8a97d647b06ee02a2155a2fc8c",
+  "transport_policy_sha256": "14ce7dea800f4f861ec5dd57656bdb0e609f1a05b58dd317e926e9add573a321"
 }

@@ -310,8 +310,40 @@
     {
       "affected_evidence": [],
       "affected_milestones": [
+        "0.34.0"
+      ],
+      "affected_requirements": [
+        "BRY-REQ-ENC-0002"
+      ],
+      "affected_symbols": [
+        "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue"
+      ],
+      "brynja_state": "current",
+      "content_sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14",
+      "content_url": "https://www.itu.int/rec/dologin_pub.asp?id=T-REC-X.680-202102-I%21%21PDF-E&lang=e&type=items",
+      "edition": "X.680 (02/2021)",
+      "id": "itu:ITU-T.X.680-202102.pdf",
+      "landing_channel": "bounded-page-sha256",
+      "landing_url": "https://www.itu.int/rec/T-REC-X.680",
+      "last_successful_observation": "2026-12-02",
+      "metadata": {
+        "landing_projection": "visible-text-v1",
+        "landing_sha256": "3bd5d7d03ca86f6e074a59388da11b3b12a95472c9991f40c9c4fdbd1ac77268",
+        "landing_size": 4998
+      },
+      "planning_notices": [],
+      "publisher": "ITU-T",
+      "replacements": [],
+      "reviewed_disposition": "baseline",
+      "reviewed_impact": "Initial final-publication baseline; observed metadata or byte drift requires human impact review and cannot authorize implementation.",
+      "upstream_state": "final"
+    },
+    {
+      "affected_evidence": [],
+      "affected_milestones": [
         "0.20.0",
         "0.21.0",
+        "0.34.0",
         "0.89.0",
         "0.90.0",
         "0.91.0"
@@ -321,8 +353,8 @@
         "BRY-REQ-ENC-0002"
       ],
       "affected_symbols": [
-        "crates/brynja-pki/src/asn1.rs#CanonicalValue",
-        "crates/brynja-pki/src/der.rs#Reader"
+        "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue",
+        "crates/brynja-encoding-der/src/der.rs#Reader"
       ],
       "brynja_state": "current",
       "content_sha256": "6ac799a2d1ebed36abe39c9eac3586185bfb7db679f801e737189d6fdb1bbd6c",
@@ -349,6 +381,7 @@
       "affected_milestones": [
         "0.20.0",
         "0.21.0",
+        "0.34.0",
         "0.89.0",
         "0.90.0",
         "0.91.0"
@@ -358,8 +391,8 @@
         "BRY-REQ-ENC-0002"
       ],
       "affected_symbols": [
-        "crates/brynja-pki/src/asn1.rs#CanonicalValue",
-        "crates/brynja-pki/src/der.rs#Reader"
+        "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue",
+        "crates/brynja-encoding-der/src/der.rs#Reader"
       ],
       "brynja_state": "current",
       "content_sha256": "bb1acaa66a0897f9e53569d3449ce8fbf0892243ddd0cc430c912ed3178d6835",
@@ -3019,7 +3052,7 @@
         "BRY-REQ-ENC-0002"
       ],
       "affected_symbols": [
-        "crates/brynja-pki/src/asn1.rs#CanonicalValue"
+        "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue"
       ],
       "brynja_state": "current",
       "content_sha256": "32d508e114363baf6df01a8085d7a6f0515c65776801b3cb728aeed0843b18fc",
@@ -7635,8 +7668,8 @@
     }
   ],
   "baseline_observed_at": "2026-08-31",
-  "policy_sha256": "40fbbf9915be2b5202f3c1a8311a76e7c389345164753d1ef3dc0d9eadd42d80",
+  "policy_sha256": "2fe31ee02727f6ffe5936e963c6e01d45dc71b0d19081c41130e1d78c0e457a7",
   "reviews_sha256": "47e2327e56be73e37fcbd935c7b97082a035cfb24aad02ef9dd937ae7eda1434",
   "schema": 1,
-  "source_ledger_sha256": "038f88ec570d06e7b5f54a38fa9239dbbe7ea1e5a1dbfaa192dcd53833577ec8"
+  "source_ledger_sha256": "f5753e2989212db962bb106b02f9bdc91a7515ca0d38674b992805d8853b2fd8"
 }

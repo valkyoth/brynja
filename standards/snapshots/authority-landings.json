@@ -80,6 +80,11 @@
       "sha256": "50b6d611bdfa3c673329332800cd48dafee590369809f0bdb102c80efef62bc6",
       "size": 77
     },
+    "https://www.itu.int/rec/T-REC-X.680": {
+      "projection": "visible-text-v1",
+      "sha256": "3bd5d7d03ca86f6e074a59388da11b3b12a95472c9991f40c9c4fdbd1ac77268",
+      "size": 4998
+    },
     "https://www.itu.int/rec/T-REC-X.690": {
       "projection": "visible-text-v1",
       "sha256": "093a1ba7a6791bfb5f72ed45e95baf2ae39e6f9505c0a901926a547804e7ace3",

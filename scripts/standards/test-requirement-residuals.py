@@ -168,7 +168,7 @@ def test_october_errata_statuses_keep_verified_held_and_rejected_distinct() -> N
 
 def test_current_bidirectional_closure() -> None:
     artifact = closure_build()
-    assert len(artifact["sources"]) == 131
+    assert len(artifact["sources"]) == 132
     assert len(artifact["plans"]) == 2169
     plans = {plan["version"]: plan for plan in artifact["plans"]}
     for version in ("0.34.7", "0.34.8", "0.34.9"):
@@ -199,7 +199,9 @@ def test_current_bidirectional_closure() -> None:
     assert plans["0.31.0"]["requirement_ids"] == ["BRY-REQ-CRYPTO-0022"]
     assert plans["0.31.1"]["requirement_ids"] == ["BRY-REQ-CRYPTO-0009"]
     assert plans["0.29.1"]["requirement_ids"] == ["BRY-REQ-CRYPTO-0021"]
-    assert len(artifact["local_rights"]) == 18
+    assert len(artifact["local_rights"]) == 19
+    assert set(plans["0.34.0"]["source_ids"]) == {
+        "itu:ITU-T.X.680-202102.pdf", "itu:ITU-T.X.690-202102.pdf", "itu:ITU-T.X.690-202109-Err1.pdf"}
     assert len(artifact["mutable_authorities"]) == 15
     assert len(artifact["blockers"]) == 3
     assert standards.json_bytes(artifact) == lib.CLOSURE.read_bytes()

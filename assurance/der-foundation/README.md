@@ -56,8 +56,9 @@ On 2026-12-02 two TLS downloads of the official English PDF agreed (2,088,934
 bytes; SHA-256 `b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14`).
 The second used an address resolved independently via DNS-over-HTTPS.
 The [ITU catalog](https://www.itu.int/rec/T-REC-X.680) listed no separate
-in-force erratum for that edition. This is the candidate pin for the project's
-central authority ledger, not a claim that the ledger already admits X.680.
+in-force erratum for that edition. The central standards ledger binds this
+edition to the v0.34.0 inventory and BRY-REQ-ENC-0002. Admission identifies
+the type names; it does not add decoders for them.
 
 The wire-rule references use the project's pinned [X.690 and Erratum 1](https://www.itu.int/rec/T-REC-X.690).
 Both local files matched `references/LOCAL_SHA256SUMS`; the erratum corrects

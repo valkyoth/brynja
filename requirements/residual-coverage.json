@@ -17,7 +17,7 @@
       "requirement_ids": [
         "BRY-REQ-DNS-0140"
       ],
-      "sha256": "f2530eea90d06899aac2b79a76f4fd6b74e16fb34de2d0ef6c5cdc8e2953af25"
+      "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856"
     },
     {
       "authority_role": "current",
@@ -133,7 +133,7 @@
         "BRY-REQ-RRCREG-0148",
         "BRY-REQ-TLS12EXT-0058"
       ],
-      "sha256": "4e56b6cca0af2c664c2879ae8b97987717b278183bd625dbdb7987680b3d975e"
+      "sha256": "c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791"
     },
     {
       "authority_role": "current",
@@ -2625,10 +2625,10 @@
   "authority_count": 33,
   "mapped_normative_section_count": 165,
   "normative_section_count": 182,
-  "policy_sha256": "7f4a12293787f03fce732c0d1fbff9c8fcf3947f3db070a6f9f9571636ae31b4",
+  "policy_sha256": "7fc13ee19a26eab3d899a6bf038778ea4c15c8e1f1f9fbad0e035b3f6f3547ca",
   "requirement_count": 51,
   "schema": 1,
-  "surface_count": 802,
+  "surface_count": 803,
   "surfaces": [
     {
       "coverage": "requirement",
@@ -5499,6 +5499,14 @@
       "disposition": "caller-owned",
       "domain": "dns",
       "id": "iana.dns-parameters.underscored-globally-scoped-dns-node-names",
+      "owner": "0.188.0",
+      "requirement_id": "BRY-REQ-DNS-0140"
+    },
+    {
+      "coverage": "requirement",
+      "disposition": "caller-owned",
+      "domain": "dns",
+      "id": "iana.dns-parameters.underscored-globally-scoped-dns-node-names.abiz.1",
       "owner": "0.188.0",
       "requirement_id": "BRY-REQ-DNS-0140"
     },

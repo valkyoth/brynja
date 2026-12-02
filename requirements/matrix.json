@@ -1,7 +1,7 @@
 {
   "closure_policy_sha256": "d88b5f11f913824cc0dc7603fe8a5eb8185d7a7afdc69e69e2bb6e9018041ad9",
-  "domain_policy_sha256": "7c5494d2c06db8ca4de7cb116dc73e00433d3d733d85ee9adb8c2e3e637de776",
-  "policy_sha256": "68afff76be505d9fe9a895a07304e87137c66c7e45edd716bd504dc499a6804e",
+  "domain_policy_sha256": "fcc42291c39eef14a81bde4ffe1c72e5f490d29fd6c6bf51c44b69f8accf01da",
+  "policy_sha256": "904e8abdbe4ebc2ed14180a76e1a1987182709004bc26eb6a97820943347f347",
   "requirements": [
     {
       "applicability": "delegate",
@@ -17,15 +17,15 @@
       "mapping_scope": "exact-source",
       "owner": "0.178.0",
       "residual": "Brynja owns bounded opaque transport and exact transcript binding but not the selected application's semantics.",
-      "revision": 7,
+      "revision": 8,
       "scope": "protocol",
       "source": {
         "collection": "tls-extensiontype-values",
         "disposition": "caller-owned",
         "kind": "iana",
-        "record_sha256": "4ef6a2a75dedd988a7ae7a3763a5bbd826d05f3fa0cd4f47ac6179f722c4de73",
+        "record_sha256": "43e737dfa3550f9b8fb7ede8e5511f60a5b1f86cd5704a5a2d07528b8d8d55e7",
         "registry": "alpn-protocol-ids",
-        "snapshot_sha256": "4e56b6cca0af2c664c2879ae8b97987717b278183bd625dbdb7987680b3d975e",
+        "snapshot_sha256": "c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791",
         "surface_id": "iana.tls-extensiontype-values.alpn-protocol-ids"
       },
       "statement": "ALPN protocol identifiers are transported opaquely and their application behavior remains caller-owned.",
@@ -124,7 +124,7 @@
       "owner": "0.178.0",
       "profile": "optional-legacy-residual",
       "residual": "No protocol implementation, interoperability, audit, source-rights, or production-readiness claim is made by this planning requirement.",
-      "revision": 7,
+      "revision": 8,
       "scope": "protocol",
       "sources": [
         {
@@ -144,7 +144,7 @@
             "0.3.4",
             "0.3.5"
           ],
-          "sha256": "4e56b6cca0af2c664c2879ae8b97987717b278183bd625dbdb7987680b3d975e"
+          "sha256": "c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791"
         },
         {
           "authority_role": "current",
@@ -253,7 +253,7 @@
       "owner": "0.194.0",
       "profile": "optional-legacy-residual",
       "residual": "No protocol implementation, interoperability, audit, source-rights, or production-readiness claim is made by this planning requirement.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -273,7 +273,7 @@
             "0.3.4",
             "0.3.5"
           ],
-          "sha256": "4e56b6cca0af2c664c2879ae8b97987717b278183bd625dbdb7987680b3d975e"
+          "sha256": "c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791"
         },
         {
           "authority_role": "current",
@@ -364,7 +364,7 @@
       "owner": "0.194.0",
       "profile": "optional-legacy-residual",
       "residual": "No protocol implementation, interoperability, audit, source-rights, or production-readiness claim is made by this planning requirement.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -384,7 +384,7 @@
             "0.3.4",
             "0.3.5"
           ],
-          "sha256": "4e56b6cca0af2c664c2879ae8b97987717b278183bd625dbdb7987680b3d975e"
+          "sha256": "c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791"
         },
         {
           "authority_role": "current",
@@ -564,7 +564,7 @@
       "owner": "0.196.0",
       "profile": "optional-legacy-residual",
       "residual": "No protocol implementation, interoperability, audit, source-rights, or production-readiness claim is made by this planning requirement.",
-      "revision": 10,
+      "revision": 11,
       "scope": "protocol",
       "sources": [
         {
@@ -584,7 +584,7 @@
             "0.3.4",
             "0.3.5"
           ],
-          "sha256": "4e56b6cca0af2c664c2879ae8b97987717b278183bd625dbdb7987680b3d975e"
+          "sha256": "c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791"
         },
         {
           "authority_role": "current",
@@ -716,7 +716,7 @@
       "owner": "0.196.2",
       "profile": "optional-legacy-residual",
       "residual": "No protocol implementation, interoperability, audit, source-rights, or production-readiness claim is made by this planning requirement.",
-      "revision": 8,
+      "revision": 9,
       "scope": "protocol",
       "sources": [
         {
@@ -736,7 +736,7 @@
             "0.3.4",
             "0.3.5"
           ],
-          "sha256": "4e56b6cca0af2c664c2879ae8b97987717b278183bd625dbdb7987680b3d975e"
+          "sha256": "c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791"
         }
       ],
       "statement": "Every authenticated Cached Information type receives complete bounded implementation and remains explicitly selected.",
@@ -4707,6 +4707,7 @@
         "iana.dns-parameters.server-cookie-methods.unnamed.6",
         "iana.dns-parameters.server-cookie-methods.unnamed.7",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names",
+        "iana.dns-parameters.underscored-globally-scoped-dns-node-names.abiz.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.acct.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.acme-challenge.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.client.1",
@@ -4817,7 +4818,7 @@
       "owner": "0.188.0",
       "profile": "optional-legacy-residual",
       "residual": "No protocol implementation, interoperability, audit, source-rights, or production-readiness claim is made by this planning requirement.",
-      "revision": 11,
+      "revision": 12,
       "scope": "protocol",
       "sources": [
         {
@@ -4834,7 +4835,7 @@
             "0.3.5",
             "0.188.0"
           ],
-          "sha256": "f2530eea90d06899aac2b79a76f4fd6b74e16fb34de2d0ef6c5cdc8e2953af25"
+          "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856"
         },
         {
           "authority_role": "caller-owned",
@@ -9336,7 +9337,7 @@
       "owner": "0.188.0",
       "profile": "optional-legacy-residual",
       "residual": "No protocol implementation, interoperability, audit, source-rights, or production-readiness claim is made by this planning requirement.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -9356,7 +9357,7 @@
             "0.3.4",
             "0.3.5"
           ],
-          "sha256": "4e56b6cca0af2c664c2879ae8b97987717b278183bd625dbdb7987680b3d975e"
+          "sha256": "c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791"
         },
         {
           "authority_role": "current",
@@ -11474,15 +11475,15 @@
       "mapping_scope": "exact-source",
       "owner": "0.178.0",
       "residual": "Brynja still validates ALPN wire bounds and negotiation context while application protocol semantics stay external.",
-      "revision": 8,
+      "revision": 9,
       "scope": "protocol",
       "source": {
         "collection": "tls-extensiontype-values",
         "disposition": "caller-owned",
         "kind": "iana",
-        "record_sha256": "4ef6a2a75dedd988a7ae7a3763a5bbd826d05f3fa0cd4f47ac6179f722c4de73",
+        "record_sha256": "43e737dfa3550f9b8fb7ede8e5511f60a5b1f86cd5704a5a2d07528b8d8d55e7",
         "registry": "alpn-protocol-ids",
-        "snapshot_sha256": "4e56b6cca0af2c664c2879ae8b97987717b278183bd625dbdb7987680b3d975e",
+        "snapshot_sha256": "c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791",
         "surface_id": "iana.tls-extensiontype-values.alpn-protocol-ids"
       },
       "statement": "Registered ALPN identifiers are transported opaquely while their application meaning remains outside Brynja's protocol ownership.",
@@ -11514,7 +11515,7 @@
       "mapping_scope": "exact-source",
       "owner": "0.196.0",
       "residual": "Private-use values never become interoperable defaults and must remain explicitly configured and collision-scoped.",
-      "revision": 8,
+      "revision": 9,
       "scope": "protocol",
       "source": {
         "collection": "tls-extensiontype-values",
@@ -11522,7 +11523,7 @@
         "kind": "iana",
         "record_sha256": "ab13d6b33840ce6c1644e009dc6f2e4aab234a42b6d996ce4ff2a70577e94c66",
         "registry": "tls-extensiontype-values-1",
-        "snapshot_sha256": "4e56b6cca0af2c664c2879ae8b97987717b278183bd625dbdb7987680b3d975e",
+        "snapshot_sha256": "c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791",
         "surface_id": "iana.tls-extensiontype-values.tls-extensiontype-values-1.reserved-for-private-use.1"
       },
       "statement": "Private-use registry values remain caller-owned and cannot satisfy public interoperability or standards admission.",
@@ -13731,7 +13732,7 @@
       "owner": "0.184.0",
       "profile": "optional-legacy-residual",
       "residual": "No protocol implementation, interoperability, audit, source-rights, or production-readiness claim is made by this planning requirement.",
-      "revision": 7,
+      "revision": 8,
       "scope": "protocol",
       "sources": [
         {
@@ -13751,7 +13752,7 @@
             "0.3.4",
             "0.3.5"
           ],
-          "sha256": "4e56b6cca0af2c664c2879ae8b97987717b278183bd625dbdb7987680b3d975e"
+          "sha256": "c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791"
         },
         {
           "authority_role": "current",
@@ -14036,7 +14037,7 @@
       "owner": "0.193.0",
       "profile": "optional-legacy-residual",
       "residual": "No protocol implementation, interoperability, audit, source-rights, or production-readiness claim is made by this planning requirement.",
-      "revision": 7,
+      "revision": 8,
       "scope": "protocol",
       "sources": [
         {
@@ -14056,7 +14057,7 @@
             "0.3.4",
             "0.3.5"
           ],
-          "sha256": "4e56b6cca0af2c664c2879ae8b97987717b278183bd625dbdb7987680b3d975e"
+          "sha256": "c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791"
         },
         {
           "authority_role": "current",
@@ -14146,7 +14147,7 @@
       "owner": "0.194.0",
       "profile": "optional-legacy-residual",
       "residual": "No protocol implementation, interoperability, audit, source-rights, or production-readiness claim is made by this planning requirement.",
-      "revision": 7,
+      "revision": 8,
       "scope": "protocol",
       "sources": [
         {
@@ -14166,7 +14167,7 @@
             "0.3.4",
             "0.3.5"
           ],
-          "sha256": "4e56b6cca0af2c664c2879ae8b97987717b278183bd625dbdb7987680b3d975e"
+          "sha256": "c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791"
         },
         {
           "authority_role": "current",
@@ -14256,7 +14257,7 @@
       "owner": "0.194.1",
       "profile": "optional-legacy-residual",
       "residual": "No protocol implementation, interoperability, audit, source-rights, or production-readiness claim is made by this planning requirement.",
-      "revision": 7,
+      "revision": 8,
       "scope": "protocol",
       "sources": [
         {
@@ -14276,7 +14277,7 @@
             "0.3.4",
             "0.3.5"
           ],
-          "sha256": "4e56b6cca0af2c664c2879ae8b97987717b278183bd625dbdb7987680b3d975e"
+          "sha256": "c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791"
         },
         {
           "authority_role": "current",
@@ -20922,7 +20923,7 @@
       "owner": "0.196.4",
       "profile": "optional-legacy-residual",
       "residual": "No protocol implementation, interoperability, audit, source-rights, or production-readiness claim is made by this planning requirement.",
-      "revision": 7,
+      "revision": 8,
       "scope": "protocol",
       "sources": [
         {
@@ -20942,7 +20943,7 @@
             "0.3.4",
             "0.3.5"
           ],
-          "sha256": "4e56b6cca0af2c664c2879ae8b97987717b278183bd625dbdb7987680b3d975e"
+          "sha256": "c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791"
         }
       ],
       "statement": "The authenticated legacy RFC 6066 facilities receive complete explicit configuration and protocol implementations.",
@@ -20993,7 +20994,7 @@
       "owner": "0.108.0",
       "profile": "optional-legacy-residual",
       "residual": "No protocol implementation, interoperability, audit, source-rights, or production-readiness claim is made by this planning requirement.",
-      "revision": 7,
+      "revision": 8,
       "scope": "protocol",
       "sources": [
         {
@@ -21013,7 +21014,7 @@
             "0.3.4",
             "0.3.5"
           ],
-          "sha256": "4e56b6cca0af2c664c2879ae8b97987717b278183bd625dbdb7987680b3d975e"
+          "sha256": "c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791"
         }
       ],
       "statement": "A server bounds this known unsupported ClientHello extension by the outer vector and ignores its opaque body without parsing, allocation, echo, negotiation, fetching, cryptography, or state changes.",
@@ -21067,7 +21068,7 @@
       "owner": "0.155.1",
       "profile": "optional-legacy-residual",
       "residual": "No protocol implementation, interoperability, audit, source-rights, or production-readiness claim is made by this planning requirement.",
-      "revision": 11,
+      "revision": 12,
       "scope": "protocol",
       "sources": [
         {
@@ -21087,7 +21088,7 @@
             "0.3.4",
             "0.3.5"
           ],
-          "sha256": "4e56b6cca0af2c664c2879ae8b97987717b278183bd625dbdb7987680b3d975e"
+          "sha256": "c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791"
         },
         {
           "authority_role": "current",
@@ -21702,7 +21703,7 @@
       "mapping_scope": "exact-source",
       "owner": "0.196.1",
       "residual": "Heartbeat remains disabled by default and cannot be treated as implicit application liveness; malformed, unsolicited, excessive, or unnegotiated messages remain rejected.",
-      "revision": 9,
+      "revision": 10,
       "scope": "protocol",
       "source": {
         "collection": "tls-extensiontype-values",
@@ -21710,7 +21711,7 @@
         "kind": "iana",
         "record_sha256": "4bc716f3aebdf0c14656d60d125f46a303adf4634c57a7b8a45cf5d70ef1d754",
         "registry": "tls-extensiontype-values-1",
-        "snapshot_sha256": "4e56b6cca0af2c664c2879ae8b97987717b278183bd625dbdb7987680b3d975e",
+        "snapshot_sha256": "c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791",
         "surface_id": "iana.tls-extensiontype-values.tls-extensiontype-values-1.heartbeat.1"
       },
       "statement": "The registered Heartbeat extension is completely implemented for every applicable TLS and DTLS role through explicit bounded opt-in policy.",
@@ -26479,7 +26480,7 @@
       "owner": "0.196.2",
       "profile": "optional-legacy-residual",
       "residual": "No protocol implementation, interoperability, audit, source-rights, or production-readiness claim is made by this planning requirement.",
-      "revision": 7,
+      "revision": 8,
       "scope": "protocol",
       "sources": [
         {
@@ -26499,7 +26500,7 @@
             "0.3.4",
             "0.3.5"
           ],
-          "sha256": "4e56b6cca0af2c664c2879ae8b97987717b278183bd625dbdb7987680b3d975e"
+          "sha256": "c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791"
         },
         {
           "authority_role": "compatibility",
@@ -31415,9 +31416,9 @@
       "work_bound": "Binder, certificate, signature, Finished, PSK lookup and provisional state use existing bounded handshake and pending-operation ceilings."
     }
   ],
-  "residual_policy_sha256": "7f4a12293787f03fce732c0d1fbff9c8fcf3947f3db070a6f9f9571636ae31b4",
+  "residual_policy_sha256": "7fc13ee19a26eab3d899a6bf038778ea4c15c8e1f1f9fbad0e035b3f6f3547ca",
   "schema": 5,
-  "source_ledger_sha256": "f5753e2989212db962bb106b02f9bdc91a7515ca0d38674b992805d8853b2fd8",
-  "surface_register_sha256": "d5883bcfb1834ea61b37efd128633b3298e14b8a97d647b06ee02a2155a2fc8c",
-  "transport_policy_sha256": "14ce7dea800f4f861ec5dd57656bdb0e609f1a05b58dd317e926e9add573a321"
+  "source_ledger_sha256": "74a9852fa64e47b2b7c0b938ac549e3faa35d4a83afbe6c360978bde5ce64767",
+  "surface_register_sha256": "7076694d10d58e228113b82b99be298ad123998bd57c779d71396c492cc1b575",
+  "transport_policy_sha256": "b39aadad137455d2801602b0f5ca2e4d46c775fd7f5b89c27fdd93c36fe252cc"
 }

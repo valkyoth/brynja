@@ -15,7 +15,7 @@
         "boundary:dns.0.188.0"
       ],
       "brynja_state": "current",
-      "content_sha256": "f2530eea90d06899aac2b79a76f4fd6b74e16fb34de2d0ef6c5cdc8e2953af25",
+      "content_sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
       "content_url": "https://www.iana.org/assignments/dns-parameters/dns-parameters.xml",
       "edition": "Domain Name System (DNS) Parameters",
       "id": "iana:dns-parameters",
@@ -24,7 +24,7 @@
       "last_successful_observation": "2026-08-31",
       "metadata": {
         "created": "",
-        "updated": "2026-11-18"
+        "updated": "2026-12-01"
       },
       "planning_notices": [],
       "publisher": "IANA",
@@ -213,7 +213,7 @@
         "crates/brynja-tls13/src/ech.rs"
       ],
       "brynja_state": "current",
-      "content_sha256": "4e56b6cca0af2c664c2879ae8b97987717b278183bd625dbdb7987680b3d975e",
+      "content_sha256": "c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791",
       "content_url": "https://www.iana.org/assignments/tls-extensiontype-values/tls-extensiontype-values.xml",
       "edition": "Transport Layer Security (TLS) Extensions",
       "id": "iana:tls-extensiontype-values",
@@ -222,7 +222,7 @@
       "last_successful_observation": "2026-08-31",
       "metadata": {
         "created": "2005-11-15",
-        "updated": "2026-11-18"
+        "updated": "2026-11-30"
       },
       "planning_notices": [],
       "publisher": "IANA",
@@ -7669,7 +7669,7 @@
   ],
   "baseline_observed_at": "2026-08-31",
   "policy_sha256": "2fe31ee02727f6ffe5936e963c6e01d45dc71b0d19081c41130e1d78c0e457a7",
-  "reviews_sha256": "47e2327e56be73e37fcbd935c7b97082a035cfb24aad02ef9dd937ae7eda1434",
+  "reviews_sha256": "049c38a26950c0ffe10ffd94c6617f5a41994543ab22da18a7e16f16c1bd4e41",
   "schema": 1,
-  "source_ledger_sha256": "f5753e2989212db962bb106b02f9bdc91a7515ca0d38674b992805d8853b2fd8"
+  "source_ledger_sha256": "74a9852fa64e47b2b7c0b938ac549e3faa35d4a83afbe6c360978bde5ce64767"
 }

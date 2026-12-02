@@ -3,6 +3,78 @@
     {
       "affected_evidence": [],
       "affected_milestones": [
+        "0.188.0",
+        "0.3.0",
+        "0.3.1",
+        "0.3.5"
+      ],
+      "affected_requirements": [
+        "BRY-REQ-DNS-0140"
+      ],
+      "affected_symbols": [
+        "boundary:dns.0.188.0"
+      ],
+      "authority": "iana:dns-parameters",
+      "detail": "content sha256 231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+      "effective_brynja_state": "current",
+      "id": "e5c8f9fed2a30489b3692d18",
+      "requested_action": "human-review",
+      "state": "changed"
+    },
+    {
+      "affected_evidence": [],
+      "affected_milestones": [
+        "0.3.0",
+        "0.3.1",
+        "0.3.4",
+        "0.3.5"
+      ],
+      "affected_requirements": [
+        "BRY-REQ-APP-0001",
+        "BRY-REQ-APPLICATION-0130",
+        "BRY-REQ-CERTEXT-0146",
+        "BRY-REQ-CERTREG-0146",
+        "BRY-REQ-COMPOSE-0148",
+        "BRY-REQ-COMPOSEX-0148",
+        "BRY-REQ-ECHEXT-0140",
+        "BRY-REQ-IANA-0002",
+        "BRY-REQ-IANA-0003",
+        "BRY-REQ-OPTIONAL-0136",
+        "BRY-REQ-OPTIONAL-0145",
+        "BRY-REQ-OPTIONAL-0146",
+        "BRY-REQ-OPTIONAL-1461",
+        "BRY-REQ-RFC6066CFG-0148",
+        "BRY-REQ-RFC6066X-0148",
+        "BRY-REQ-RRCREG-0148",
+        "BRY-REQ-TLS-0002",
+        "BRY-REQ-TLS12EXT-0058"
+      ],
+      "affected_symbols": [
+        "boundary:application-alpn-semantics",
+        "boundary:application.0.178.0",
+        "boundary:iana-designated-expert",
+        "boundary:private-use-codepoints",
+        "crates/brynja-dtls-core/src/routability.rs#RrcMessageType",
+        "crates/brynja-tls-core/src/extensions.rs#UnsupportedClientHelloExtension",
+        "crates/brynja-tls/src/cached_info.rs",
+        "crates/brynja-tls/src/certificate_compression.rs",
+        "crates/brynja-tls/src/configuration.rs#LegacyExtensionConfiguration",
+        "crates/brynja-tls/src/extensions.rs",
+        "crates/brynja-tls/src/heartbeat.rs#HeartbeatFacility",
+        "crates/brynja-tls/src/record_size_limit.rs",
+        "crates/brynja-tls12/src/extensions.rs",
+        "crates/brynja-tls13/src/ech.rs"
+      ],
+      "authority": "iana:tls-extensiontype-values",
+      "detail": "content sha256 c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791",
+      "effective_brynja_state": "current",
+      "id": "9270a8aecafbaa7fffbc92b9",
+      "requested_action": "human-review",
+      "state": "changed"
+    },
+    {
+      "affected_evidence": [],
+      "affected_milestones": [
         "0.24.12",
         "0.24.13",
         "0.24.14",
@@ -52,6 +124,74 @@
     }
   ],
   "reviews": [
+    {
+      "affected_evidence": [],
+      "affected_requirements": [
+        "BRY-REQ-DNS-0140"
+      ],
+      "affected_symbols": [
+        "boundary:dns.0.188.0"
+      ],
+      "authority": "iana:dns-parameters",
+      "corrective_milestone": null,
+      "disposition": "no-effect",
+      "evidence": [
+        "standards/review-2026-12-02.md"
+      ],
+      "observation_id": "e5c8f9fed2a30489b3692d18",
+      "pentest": "not-required",
+      "pentest_report": null,
+      "reviewed_impact": "A new caller-owned TXT node name (_abiz) cites a draft. No DNS behavior or draft is admitted."
+    },
+    {
+      "affected_evidence": [],
+      "affected_requirements": [
+        "BRY-REQ-APP-0001",
+        "BRY-REQ-APPLICATION-0130",
+        "BRY-REQ-CERTEXT-0146",
+        "BRY-REQ-CERTREG-0146",
+        "BRY-REQ-COMPOSE-0148",
+        "BRY-REQ-COMPOSEX-0148",
+        "BRY-REQ-ECHEXT-0140",
+        "BRY-REQ-IANA-0002",
+        "BRY-REQ-IANA-0003",
+        "BRY-REQ-OPTIONAL-0136",
+        "BRY-REQ-OPTIONAL-0145",
+        "BRY-REQ-OPTIONAL-0146",
+        "BRY-REQ-OPTIONAL-1461",
+        "BRY-REQ-RFC6066CFG-0148",
+        "BRY-REQ-RFC6066X-0148",
+        "BRY-REQ-RRCREG-0148",
+        "BRY-REQ-TLS-0002",
+        "BRY-REQ-TLS12EXT-0058"
+      ],
+      "affected_symbols": [
+        "boundary:application-alpn-semantics",
+        "boundary:application.0.178.0",
+        "boundary:iana-designated-expert",
+        "boundary:private-use-codepoints",
+        "crates/brynja-dtls-core/src/routability.rs#RrcMessageType",
+        "crates/brynja-tls-core/src/extensions.rs#UnsupportedClientHelloExtension",
+        "crates/brynja-tls/src/cached_info.rs",
+        "crates/brynja-tls/src/certificate_compression.rs",
+        "crates/brynja-tls/src/configuration.rs#LegacyExtensionConfiguration",
+        "crates/brynja-tls/src/extensions.rs",
+        "crates/brynja-tls/src/heartbeat.rs#HeartbeatFacility",
+        "crates/brynja-tls/src/record_size_limit.rs",
+        "crates/brynja-tls12/src/extensions.rs",
+        "crates/brynja-tls13/src/ech.rs"
+      ],
+      "authority": "iana:tls-extensiontype-values",
+      "corrective_milestone": null,
+      "disposition": "no-effect",
+      "evidence": [
+        "standards/review-2026-12-02.md"
+      ],
+      "observation_id": "9270a8aecafbaa7fffbc92b9",
+      "pentest": "not-required",
+      "pentest_report": null,
+      "reviewed_impact": "The existing RADIUS/1.0 ALPN identifier and wire bytes are unchanged. Only its reference changed to a draft-typed placeholder; protocol semantics remain caller-owned."
+    },
     {
       "affected_evidence": [],
       "affected_requirements": [

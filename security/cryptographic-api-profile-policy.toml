@@ -355,7 +355,7 @@ cleanup_bindings = ["crates/brynja-legacy-hmac-std/src/macos_resident/mod.rs#Buf
 [schema]
 version = 1
 milestone = "0.24.15"
-surface_register_sha256 = "d5883bcfb1834ea61b37efd128633b3298e14b8a97d647b06ee02a2155a2fc8c"
+surface_register_sha256 = "7076694d10d58e228113b82b99be298ad123998bd57c779d71396c492cc1b575"
 
 [api]
 dimensions = [

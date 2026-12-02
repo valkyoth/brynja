@@ -58,7 +58,15 @@ def bind(policy: dict, ledger: dict) -> None:
 def test_current_repository() -> None:
     register = checker.build_register()
     assert register["schema"] == 2
-    assert len(register["surfaces"]) == 4493
+    assert len(register["surfaces"]) == 4494
+    for suffix, owner, reference in (
+        ("underscored-globally-scoped-dns-node-names.abiz.1", "0.188.0", "draft-toco-abiz-dns-00"),
+        ("0x72-0x61-0x64-0x69-0x75-0x73-0x2f-0x31-0x2e-0x30-radius-1-0.1",
+         "0.178.0", "RFC-ietf-radext-radiusdtls-bis-18"),
+    ):
+        row, = (item for item in register["surfaces"] if item["id"].endswith(suffix))
+        assert row["owner"] == owner and row["disposition"] == "caller-owned"
+        assert row["record"]["references"] == [{"data": reference, "type": "draft"}]
     entry = next(s for s in register["surfaces"] if s["id"] == "iana.smi-numbers.smi-numbers-1.3.6.1.5.5.7.document-binding-type.1")
     assert entry["disposition"] == "caller-owned" and entry["record"]["fields"]["value"] == "26"
     implemented = {
@@ -226,7 +234,7 @@ def test_every_iana_record_is_projected() -> None:
         surface["kind"] in {"iana-entry", "iana-registry"}
         for surface in register["surfaces"]
     )
-    assert actual == expected == 4356
+    assert actual == expected == 4357
 
 
 def test_source_ledger_binding_drift_fails() -> None:

@@ -1,7 +1,7 @@
 schema = 1
 milestone = "0.3.5"
-source_ledger_sha256 = "f5753e2989212db962bb106b02f9bdc91a7515ca0d38674b992805d8853b2fd8"
-surface_register_sha256 = "d5883bcfb1834ea61b37efd128633b3298e14b8a97d647b06ee02a2155a2fc8c"
+source_ledger_sha256 = "74a9852fa64e47b2b7c0b938ac549e3faa35d4a83afbe6c360978bde5ce64767"
+surface_register_sha256 = "7076694d10d58e228113b82b99be298ad123998bd57c779d71396c492cc1b575"
 
 [[surface_group]]
 id = "BRY-REQ-APPLICATION-0130"
@@ -212,7 +212,7 @@ id = "BRY-REQ-RFC6066X-0148"
 domain = "tls"
 owner = "0.108.0"
 disposition = "safely-ignored"
-revision = 7
+revision = 8
 sources = ["iana:tls-extensiontype-values"]
 surface_ids = [
   "iana.tls-extensiontype-values.tls-extensiontype-values-1.client-certificate-url.1",
@@ -226,7 +226,7 @@ id = "BRY-REQ-RFC6066CFG-0148"
 domain = "tls"
 owner = "0.196.4"
 disposition = "future-work"
-revision = 7
+revision = 8
 sources = ["iana:tls-extensiontype-values"]
 surface_ids = [
   "facility.rfc6066-unsupported-configuration",
@@ -237,7 +237,7 @@ id = "BRY-REQ-COMPOSEX-0148"
 domain = "tls"
 owner = "0.196.2"
 disposition = "future-work"
-revision = 8
+revision = 9
 sources = ["iana:tls-extensiontype-values"]
 surface_ids = [
   "iana.tls-extensiontype-values.cachedinformationtype",
@@ -600,6 +600,7 @@ surface_ids = [
   "iana.dns-parameters.server-cookie-methods.unnamed.7",
   "iana.dns-parameters.underscored-globally-scoped-dns-node-names",
   "iana.dns-parameters.underscored-globally-scoped-dns-node-names.acct.1",
+  "iana.dns-parameters.underscored-globally-scoped-dns-node-names.abiz.1",
   "iana.dns-parameters.underscored-globally-scoped-dns-node-names.acme-challenge.1",
   "iana.dns-parameters.underscored-globally-scoped-dns-node-names.client.1",
   "iana.dns-parameters.underscored-globally-scoped-dns-node-names.dane.1",
@@ -1211,7 +1212,7 @@ domain = "dtls"
 owner = "0.155.1"
 disposition = "future-work"
 sources = ["iana:tls-extensiontype-values", "iana:tls-parameters"]
-revision = 11
+revision = 12
 surface_ids = [
   "iana.tls-extensiontype-values.tls-extensiontype-values-1.rrc.1",
   "iana.tls-parameters.tls-rrc-message-types",

@@ -1497,6 +1497,7 @@
         "iana.dns-parameters.server-cookie-methods.unnamed.6",
         "iana.dns-parameters.server-cookie-methods.unnamed.7",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names",
+        "iana.dns-parameters.underscored-globally-scoped-dns-node-names.abiz.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.acct.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.acme-challenge.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.client.1",
@@ -7729,6 +7730,9 @@
         "BRY-REQ-DNS-0140"
       ],
       "iana.dns-parameters.underscored-globally-scoped-dns-node-names": [
+        "BRY-REQ-DNS-0140"
+      ],
+      "iana.dns-parameters.underscored-globally-scoped-dns-node-names.abiz.1": [
         "BRY-REQ-DNS-0140"
       ],
       "iana.dns-parameters.underscored-globally-scoped-dns-node-names.acct.1": [

@@ -116,7 +116,7 @@ def test_current_residual_repository() -> None:
     assert coverage["authority_count"] == 33
     assert coverage["normative_section_count"] == 182
     assert coverage["mapped_normative_section_count"] == 165
-    assert coverage["surface_count"] == 802
+    assert coverage["surface_count"] == 803
     requirement_map = {item["id"]: item for item in requirements}
     assert all(
         item["id"] in requirement_map[item["requirement_id"]]["decision_ids"]
@@ -194,7 +194,7 @@ def test_current_bidirectional_closure() -> None:
     for minor in (*range(378, 392), 470):
         for patch in range(last_patches.get(minor, 7) + 1):
             assert plans[f"0.{minor}.{patch}"]["boundary"]["class"] == "planned-authority-admission"
-    assert len(artifact["surfaces"]) == 4493
+    assert len(artifact["surfaces"]) == 4494
     assert len(artifact["requirements"]) == 177
     assert plans["0.31.0"]["requirement_ids"] == ["BRY-REQ-CRYPTO-0022"]
     assert plans["0.31.1"]["requirement_ids"] == ["BRY-REQ-CRYPTO-0009"]

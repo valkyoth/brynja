@@ -26532,6 +26532,7 @@
         "iana.dns-parameters.server-cookie-methods.unnamed.6",
         "iana.dns-parameters.server-cookie-methods.unnamed.7",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names",
+        "iana.dns-parameters.underscored-globally-scoped-dns-node-names.abiz.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.acct.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.acme-challenge.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.client.1",
@@ -28516,7 +28517,7 @@
       "requirement_ids": [
         "BRY-REQ-DNS-0140"
       ],
-      "sha256": "f2530eea90d06899aac2b79a76f4fd6b74e16fb34de2d0ef6c5cdc8e2953af25"
+      "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856"
     },
     {
       "id": "iana:hpke",
@@ -28601,7 +28602,7 @@
         "BRY-REQ-TLS-0002",
         "BRY-REQ-TLS12EXT-0058"
       ],
-      "sha256": "4e56b6cca0af2c664c2879ae8b97987717b278183bd625dbdb7987680b3d975e"
+      "sha256": "c89820fe61cb5a7c3ab12a68724214e6bc1767c04ce755394a85b5e14d22c791"
     },
     {
       "id": "iana:tls-parameters",
@@ -33803,6 +33804,12 @@
     },
     {
       "id": "iana.dns-parameters.underscored-globally-scoped-dns-node-names",
+      "requirement_ids": [
+        "BRY-REQ-DNS-0140"
+      ]
+    },
+    {
+      "id": "iana.dns-parameters.underscored-globally-scoped-dns-node-names.abiz.1",
       "requirement_ids": [
         "BRY-REQ-DNS-0140"
       ]

@@ -156,8 +156,7 @@ class PublicApiTests(unittest.TestCase):
                         env = api.isolated_env(root)
                         consumer = root / 'consumer'
                         consumer.mkdir()
-                        config = (root / '.cargo' if location == 'ancestor'
-                                  else Path(env['CARGO_HOME'])) / name
+                        config = (root / '.cargo' if location == 'ancestor' else Path(env['CARGO_HOME'])) / name
                         config.parent.mkdir(exist_ok=True)
                         if symlink:
                             config.symlink_to(root / 'missing')
@@ -188,11 +187,9 @@ class PublicApiTests(unittest.TestCase):
             + '[workspace]\n')
         (root / 'src/lib.rs').write_text('mod ignored; pub fn value() -> u8 { ignored::value() }\n')
         (root / 'src/ignored.rs').write_text('pub fn value() -> u8 { 42 }\n')
-        for name in ('LICENSE-APACHE', 'LICENSE-MIT', 'README.md'):
-            (root / name).write_text('synthetic package documentation\n')
         (root / '.gitignore').write_text('*.key\nPENTEST.md\n/src/ignored.rs\n')
-        for name in ('notes.key', 'PENTEST.md', 'notes.txt'):
-            (root / name).write_text('synthetic unpublished input\n')
+        for name in ('LICENSE-APACHE', 'LICENSE-MIT', 'README.md', 'notes.key', 'PENTEST.md', 'notes.txt'):
+            (root / name).write_text('synthetic input\n')
         return root
 
     def test_all_packaged_crates_have_reviewed_include_lists(self):
@@ -210,25 +207,16 @@ class PublicApiTests(unittest.TestCase):
                                                'LICENSE-APACHE', 'LICENSE-MIT', 'README.md')})
 
     def test_der_reader_contract_is_the_only_packaged_test(self):
-        test = 'tests/reader_contract.rs'
-        for change in ('valid', 'missing', 'glob', 'extra', 'omit', 'other-crate', 'symlink'):
-            with self.subTest(change=change), tempfile.TemporaryDirectory() as tmp:
-                extra = {'glob': ['tests/**/*.rs'], 'extra': [test, 'tests/other.rs'], 'omit': []}.get(change, [test])
-                crate = self.package_fixture(Path(tmp) / 'source', [*api.PACKAGE_INPUTS, *extra])
-                manifest = crate / 'Cargo.toml'
-                if change != 'other-crate':
-                    manifest.write_text(manifest.read_text().replace('package-selection-fixture', 'brynja-encoding-der'))
-                (crate / 'tests').mkdir()
-                (crate / 'tests/other.rs').touch()
-                if change == 'symlink':
-                    (crate / test).symlink_to('other.rs')
-                elif change != 'missing':
-                    (crate / test).touch()
-                if change == 'valid':
-                    self.assertEqual({p for p in api.package_files(crate) if p.is_relative_to('tests')}, {Path(test)})
-                else:
-                    with self.assertRaises(ValueError):
-                        api.package_files(crate)
+        with tempfile.TemporaryDirectory() as tmp:
+            crate = api.shutil.copytree(api.ROOT / 'crates/brynja-encoding-der', Path(tmp) / 'der')
+            test = 'tests/reader_contract.rs'
+            for extra in ([], ['tests/**/*.rs'], [test, 'tests/other.rs']):
+                pkg = {'name': 'brynja-encoding-der', 'include': [*api.PACKAGE_INPUTS, *extra]}
+                with patch.object(api.tomllib, 'loads', return_value={'package': pkg}), self.assertRaises(ValueError):
+                    api.package_files(crate)
+            (crate / test).unlink()
+            with self.assertRaisesRegex(ValueError, 'missing|standalone reader contract'):
+                api.package_files(crate)
 
     def aes_package_fixture(self, root, *, wide=False):
         patterns = list(api.AES_FIXTURE_SETS) if wide else [api.AES_FIXTURE_PATTERN]

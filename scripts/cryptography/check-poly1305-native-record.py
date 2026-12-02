@@ -61,9 +61,10 @@ def validate(record, source, release):
         # Only the facade version in the root lockfile changed, not the native graph.
         '0.33.2': '79fc146160a8bc0f5c805c39cf16c77d02142ba59c00c7d913fa91c3265e04c2',
         # DER/PKI graph and facade version in the root manifest/lock; the HKDF
-        # archive helper adds DER to its facade list only. No Poly1305 input
-        # code, isolated fixture lock, native toolchain or binary was replaced.
-        '0.34.0': 'eceec6cef2d4e16406c491f43d57d9ea01a341741af6c23760df8373e5b75edd',
+        # archive helper adds DER to its facade list and requires the DER-only
+        # reader_contract.rs test. No Poly1305 code, isolated fixture lock,
+        # native toolchain or recorded binary changed.
+        '0.34.0': 'ae905d30d558c0be334730700c86d5ddf9bf126640a20a78f219469dd63c59ca',
     }
     if release in carry_forward and source == carry_forward[release]:
         source = 'b23c9a46c3dfcdf8dee521f58fccd57a07539d1e5c868b1c2ed8d67fe15dc355'

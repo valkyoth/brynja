@@ -411,10 +411,28 @@ def build_ledger() -> dict:
     }
 
 
+def check_local_fetch_inputs(sources: dict, hashes: dict, ledger: dict) -> None:
+    """Preflight even an empty or partial cache, without regenerating trust pins."""
+    expected = {row["filename"]: (row["url"], row["role"], row["sha256"])
+                for row in ledger["local_authorities"]}
+    if sources.keys() != hashes.keys() or {
+        name: (row["url"], row["role"], hashes[name]) for name, row in sources.items()
+    } != expected:
+        fail("local fetch inputs differ from the reviewed source ledger")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--write", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--write", action="store_true")
+    mode.add_argument("--local-fetch-inputs", action="store_true")
     args = parser.parse_args()
+    if args.local_fetch_inputs:
+        sources = lib.read_source_file(lib.LOCAL_SOURCES)
+        validate_policy(lib.read_policy(), lib.read_source_file(lib.RFC_SOURCES, int), sources)
+        check_local_fetch_inputs(sources, lib.read_hash_file(lib.LOCAL_HASHES),
+                                 json.loads(lib.LEDGER.read_bytes()))
+        return 0
     expected = lib.json_bytes(build_ledger())
     if args.write:
         lib.LEDGER.write_bytes(expected)

@@ -370,6 +370,20 @@ def test_redirect_downgrade_fails() -> None:
 
 
 def test_lock_scripts_cannot_generate_pins() -> None:
+    sources = lib.read_source_file(lib.LOCAL_SOURCES)
+    hashes = lib.read_hash_file(lib.LOCAL_HASHES)
+    ledger = json.loads(lib.LEDGER.read_bytes())
+    checker.check_local_fetch_inputs(sources, hashes, ledger)
+    name = "ITU-T.X.680-202102.pdf"
+    for changed in ({"url": sources["ITU-T.X.690-202102.pdf"]["url"]},
+                    {"role": "other"}):
+        broken = copy.deepcopy(sources)
+        broken[name].update(changed)
+        assert_fails("differ from the reviewed source ledger", checker.check_local_fetch_inputs,
+                     broken, hashes, ledger)
+    for pins in ({**hashes, name: "0" * 64}, {k: v for k, v in hashes.items() if k != name}):
+        assert_fails("differ from the reviewed source ledger", checker.check_local_fetch_inputs,
+                     sources, pins, ledger)
     for name in ("lock-rfcs.sh", "lock-local-references.sh"):
         text = (lib.ROOT / "scripts" / "standards" / name).read_text(
             encoding="utf-8"

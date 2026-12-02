@@ -7857,7 +7857,7 @@ Exit criteria:
 
 ### v0.33.2 - ECC Complete-Formula Foundation Acceptance
 
-Status: in progress
+Status: released
 
 Plan scope: Freeze the complete-formula and coordinate invariants shared by admitted curves, exercise identity, doubling, addition, negation, exceptional and canonicalization cases through concrete test fields, and package the arithmetic evidence required before X25519 or short-Weierstrass curve milestones begin.
 
@@ -7896,7 +7896,7 @@ Exit criteria:
 
 ### v0.34.0 - DER Ownership And Type-Coverage Foundation
 
-Status: planned
+Status: in progress
 
 Plan scope: Extract the existing DER reader and ASN.1 values into one zero-external-dependency no_std brynja-encoding-der leaf with compatibility re-exports from brynja-pki; freeze an authenticated X.680/X.690 and errata type/rule inventory, public codec profiles, exact resource limits and paired-operation owners before any encoder or cryptographic consumer is added.
 

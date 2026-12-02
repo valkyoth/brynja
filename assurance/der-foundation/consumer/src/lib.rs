@@ -1,0 +1,113 @@
+//! External compatibility probe for the public DER reader. Not a codec API.
+#![no_std]
+#![forbid(unsafe_code)]
+
+use brynja_pki::{DerElement, DerError, DerEvent, DerLimits, Reader};
+
+/// Return the first element, not a fully validated document or typed value.
+pub fn first(bytes: &[u8], limits: DerLimits) -> Result<Option<DerElement<'_>>, DerError> {
+    let mut reader = Reader::<4>::new(bytes, limits)?;
+    match reader.next_event()? {
+        Some(DerEvent::Primitive(element) | DerEvent::ConstructedStart(element)) => {
+            Ok(Some(element))
+        }
+        _ => Ok(None),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use brynja_pki::{
+        Asn1Error, CanonicalSequence, CanonicalSet, CanonicalSetOf, CanonicalValue as V,
+        CharacterStringKind as S, DerLimitBuildError,
+    };
+
+    fn limits() -> Result<DerLimits, DerLimitBuildError> {
+        DerLimits::builder()
+            .input_bytes(128)?
+            .depth(4)?
+            .nodes(16)?
+            .children(8)?
+            .identifier_octets(3)?
+            .length_octets(2)?
+            .value_bytes(64)?
+            .work(512)?
+            .build()
+    }
+
+    #[test]
+    fn primitive_dispatch_inventory() {
+        let limits = limits().unwrap();
+        // Empty contents distinguish unsupported tags from known but malformed values.
+        // 37 is the sentinel just beyond the named universal tags in this inventory.
+        for n in 0u8..=37 {
+            let short = [n, 0];
+            let high = [0x1f, n, 0];
+            let bytes: &[u8] = if n < 31 { &short } else { &high };
+            let frame = first(bytes, limits);
+            if n == 0 {
+                assert!(matches!(frame, Err(DerError::EndOfContents)));
+                continue;
+            }
+            let element = frame.unwrap().unwrap();
+            assert_eq!(element.tag().number(), u64::from(n));
+            assert_eq!(element.encoded(), bytes);
+            assert_eq!(element.encoded().as_ptr(), bytes.as_ptr());
+            let decoded = V::decode_primitive(element);
+            let expected = match n {
+                1 => Err(Asn1Error::InvalidBoolean),
+                2 => Err(Asn1Error::InvalidInteger),
+                3 => Err(Asn1Error::InvalidBitString),
+                4 => Ok(None),
+                6 => Err(Asn1Error::InvalidObjectIdentifier),
+                12 => Ok(Some(S::Utf8)),
+                18 => Ok(Some(S::Numeric)),
+                19 => Ok(Some(S::Printable)),
+                22 => Ok(Some(S::Ia5)),
+                23 | 24 => Err(Asn1Error::InvalidTime),
+                26 => Ok(Some(S::Visible)),
+                28 => Ok(Some(S::Universal)),
+                30 => Ok(Some(S::Bmp)),
+                _ => Err(Asn1Error::UnsupportedType),
+            };
+            let actual = decoded.map(|v| match v {
+                V::OctetString(_) => None,
+                V::CharacterString(s) => Some(s.kind()),
+                _ => panic!("unexpected typed result for universal tag {n}"),
+            });
+            assert_eq!(actual, expected, "universal tag {n}");
+        }
+    }
+
+    #[test]
+    fn framing_does_not_promote_opaque_contents() {
+        let limits = limits().unwrap();
+        // Valid outer framing, noncanonical inner BOOLEAN TRUE.
+        let bytes = [0x30, 3, 1, 1, 1];
+        let element = first(&bytes, limits).unwrap().unwrap();
+        let seq = CanonicalSequence::decode::<4>(element, limits).unwrap();
+        assert_eq!(seq.encoded(), bytes);
+        assert_eq!(seq.encoded().as_ptr(), bytes.as_ptr());
+        let child = first(seq.contents(), limits).unwrap().unwrap();
+        assert!(matches!(
+            V::decode_primitive(child),
+            Err(Asn1Error::InvalidBoolean)
+        ));
+        // Non-universal context framing does not authorize an implicit type.
+        let opaque = first(&[0x81, 1, 0xff], limits).unwrap().unwrap();
+        assert!(matches!(
+            V::decode_primitive(opaque),
+            Err(Asn1Error::NonUniversalTag)
+        ));
+        // The same tag encodes SET and SET OF: schema, not framing, picks the rule.
+        let repeated = first(&[0x31, 6, 2, 1, 1, 2, 1, 2], limits)
+            .unwrap()
+            .unwrap();
+        assert!(matches!(
+            CanonicalSet::decode::<4>(repeated, limits),
+            Err(Asn1Error::InvalidSetOrder)
+        ));
+        assert!(CanonicalSetOf::decode::<4>(repeated, limits).is_ok());
+    }
+}

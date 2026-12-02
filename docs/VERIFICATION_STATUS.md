@@ -4,7 +4,12 @@ For package availability, see the [official crate directory](../README.md#worksp
 The evidence below describes specific builds and milestones; publishing their
 crates at the v0.30.6 checkpoint did not expand any verification claim.
 
-## Complete-formula foundation (v0.33.2, in development)
+## DER ownership baseline (v0.34.0, in development)
+
+The [before-move package test](../release-notes/RELEASE_NOTES_0.34.0.md)
+exercises the existing PKI reader, not a standalone leaf or a writer.
+
+## Complete-formula foundation (v0.33.2, internally tagged)
 
 The [packaged toy models](../release-notes/RELEASE_NOTES_0.33.2.md) compare
 34,984 short-Weierstrass addition cases and 9,120 Montgomery differential

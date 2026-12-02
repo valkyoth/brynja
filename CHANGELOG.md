@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.33.2 ECC complete-formula foundation acceptance (in development)
+## 0.34.0 DER ownership and type coverage (in development)
+
+- Added a downstream regression fixture for the existing DER framing and
+  ASN.1 value API ahead of extraction. [Scope and checks](release-notes/RELEASE_NOTES_0.34.0.md).
+
+## 0.33.2 ECC complete-formula foundation acceptance (internally tagged)
 
 - Added packaged, exhaustive short-Weierstrass addition tests over two small
   fields and separate Montgomery differential-step tests with a known

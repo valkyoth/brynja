@@ -1,4 +1,4 @@
-# v0.33.2 — ECC complete-formula foundation acceptance (in development)
+# v0.33.2 — ECC complete-formula foundation acceptance (internally tagged)
 
 This internal milestone packages arithmetic tests, not a production point type.
 The [short-Weierstrass fixture](../crates/brynja-math-prime-field/tests/complete_formula.rs)

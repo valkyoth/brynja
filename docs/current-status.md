@@ -6,7 +6,11 @@ owners and legacy HKDF. See the [official directory](../README.md#workspace) for
 registry links and the [feature guide](facade-features.md) for what to select.
 Publication is not independent verification or authorization to use an unfinished protocol.
 
-The [v0.33.2 milestone](../release-notes/RELEASE_NOTES_0.33.2.md) tested
+The [v0.34.0 DER foundation](../release-notes/RELEASE_NOTES_0.34.0.md) is in
+development. Its external-consumer baseline tests the existing PKI reader
+before the move to a standalone DER crate; it adds no writer or new value type.
+
+The [internally tagged v0.33.2 milestone](../release-notes/RELEASE_NOTES_0.33.2.md) tested
 complete addition and a known-difference Montgomery step on small public
 curves across five hosted targets. Linux ARM64 and RV64 used QEMU. The
 fixtures add no production curve API.

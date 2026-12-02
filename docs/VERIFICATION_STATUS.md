@@ -6,8 +6,10 @@ crates at the v0.30.6 checkpoint did not expand any verification claim.
 
 ## DER ownership baseline (v0.34.0, in development)
 
-The [before-move package test](../release-notes/RELEASE_NOTES_0.34.0.md)
-exercises the existing PKI reader, not a standalone leaf or a writer.
+The [packaged tests](../release-notes/RELEASE_NOTES_0.34.0.md) replay the
+same 23 framing and typed-value tests through both the standalone DER reader
+and PKI. Both import paths share the same types on Linux x86-64 and compile
+on Cortex-M with Rust 1.90.0 and 1.100.1. This is not writer or full DER coverage.
 
 ## Complete-formula foundation (v0.33.2, internally tagged)
 

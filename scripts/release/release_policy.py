@@ -58,6 +58,7 @@ PUBLISH_ORDER = (
     "brynja-crypto",
     "brynja-hash-parallel-std",
     "brynja-strict",
+    "brynja-encoding-der",
     "brynja-pki",
     "brynja-protocol",
     "brynja-platform",

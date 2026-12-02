@@ -9,3 +9,4 @@ publish = false
 
 [dependencies]
 brynja-pki = { version = "=0.3.1", default-features = false }
+brynja-encoding-der = { version = "=0.1.0", default-features = false }

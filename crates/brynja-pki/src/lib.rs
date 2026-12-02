@@ -6,15 +6,12 @@
 
 #![no_std]
 
-mod asn1;
-mod der;
-
-pub use asn1::{
+pub use brynja_encoding_der::{
     Asn1Error, BitString, CanonicalInteger, CanonicalSequence, CanonicalSet, CanonicalSetOf,
     CanonicalValue, CharacterString, CharacterStringKind, GeneralizedTime, IntegerValueError,
     ObjectIdentifier, ObjectIdentifierArcs, OctetString, UtcTime,
 };
-pub use der::{
+pub use brynja_encoding_der::{
     DerElement, DerError, DerEvent, DerLimit, DerLimitBuildError, DerLimits, DerLimitsBuilder,
     Reader, Tag, TagClass,
 };

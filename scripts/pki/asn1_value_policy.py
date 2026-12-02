@@ -10,15 +10,15 @@ from pathlib import Path
 
 
 LIB = Path("crates/brynja-pki/src/lib.rs")
-ASN1 = Path("crates/brynja-pki/src/asn1.rs")
-BIT_STRING = Path("crates/brynja-pki/src/asn1/bit_string.rs")
-CONSTRUCTED = Path("crates/brynja-pki/src/asn1/constructed.rs")
-ERROR = Path("crates/brynja-pki/src/asn1/error.rs")
-INTEGER = Path("crates/brynja-pki/src/asn1/integer.rs")
-OID = Path("crates/brynja-pki/src/asn1/object_identifier.rs")
-STRING = Path("crates/brynja-pki/src/asn1/string.rs")
-TIME = Path("crates/brynja-pki/src/asn1/time.rs")
-VALUE = Path("crates/brynja-pki/src/asn1/value.rs")
+ASN1 = Path("crates/brynja-encoding-der/src/asn1.rs")
+BIT_STRING = Path("crates/brynja-encoding-der/src/asn1/bit_string.rs")
+CONSTRUCTED = Path("crates/brynja-encoding-der/src/asn1/constructed.rs")
+ERROR = Path("crates/brynja-encoding-der/src/asn1/error.rs")
+INTEGER = Path("crates/brynja-encoding-der/src/asn1/integer.rs")
+OID = Path("crates/brynja-encoding-der/src/asn1/object_identifier.rs")
+STRING = Path("crates/brynja-encoding-der/src/asn1/string.rs")
+TIME = Path("crates/brynja-encoding-der/src/asn1/time.rs")
+VALUE = Path("crates/brynja-encoding-der/src/asn1/value.rs")
 TEST = Path("crates/brynja-pki/tests/asn1.rs")
 MANIFEST = Path("crates/brynja-pki/Cargo.toml")
 PACKAGE_POLICY = Path("package-policy.toml")
@@ -35,16 +35,16 @@ SOURCES = (
     VALUE,
 )
 EXPECTED_SHA256 = {
-    LIB: "e20139511f8eaacd172318451582f46634aff0bb619e39dc4091b9dd18279855",
+    LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
     ASN1: "a24b4cecbba09c814b1aa90e1158f47cabb188f2ae6986d7c60b48f116e18d0c",
     BIT_STRING: "e8494a9c6462f0931da878f7c05060fb99a258ffef3684f4c9a3440f75dd6b09",
     CONSTRUCTED: "f8b65c3a8b8f6f8201af9ed0540cc765da9f090f37023ac7b371a307dd7904f8",
     ERROR: "56b02505428ff9dc17f6adb468ceaac037727b439f0f89ef63b0bfd88f9469b6",
-    INTEGER: "a34f8b0a80b02b72d8ec1c96a30b3965d7ac8fc471baf6ccc982a0c1710cdb31",
-    OID: "ca6dc69c89f84be0a329f438ab9bbc8ede09dc3ce2c7aea5068ba3f129e71d4b",
+    INTEGER: "013391231e970033c47f5be5180859b44cca6f79a0492afc352488d84d488f61",
+    OID: "7742cfe08e12fe89d0d18a3fb09386793d5c9e4aac2b702b3786ab682de8d501",
     STRING: "786311f63fb4888db1d3e868c04d3f76115a7694c24552a9c8946e213ffcb380",
     TIME: "3c6771201841718b92f9af5c92711ad0d524aab467276705220cfeb7214a9ac5",
-    VALUE: "2493facd71dded437313bee152292c641601a1e309018af67824d8f184c46467",
+    VALUE: "a12dc7f37e5156e06feb6a3b7f823d15c0095b1b60b627670ff63d92a1064326",
 }
 
 
@@ -221,15 +221,15 @@ def validate_tests(root: Path) -> None:
 
 def validate_package(root: Path) -> None:
     manifest = tomllib.loads((root / MANIFEST).read_text(encoding="utf-8"))
-    if set(manifest.get("dependencies", {})) != {"brynja-core"}:
-        fail("brynja-pki must depend only on brynja-core")
+    if set(manifest.get("dependencies", {})) != {"brynja-encoding-der"}:
+        fail("brynja-pki must depend only on brynja-encoding-der")
     if manifest.get("features") != {"default": []}:
         fail("brynja-pki features changed")
     policy = tomllib.loads((root / PACKAGE_POLICY).read_text(encoding="utf-8"))
     expected = {
         "class": "modern-shared",
         "publish": "crates-io",
-        "required": ["brynja-core"],
+        "required": ["brynja-encoding-der"],
         "optional": {},
     }
     if policy["packages"].get("brynja-pki") != expected:

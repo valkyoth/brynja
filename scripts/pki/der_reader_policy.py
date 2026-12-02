@@ -10,20 +10,20 @@ from pathlib import Path
 
 
 LIB = Path("crates/brynja-pki/src/lib.rs")
-DER = Path("crates/brynja-pki/src/der.rs")
-ERROR = Path("crates/brynja-pki/src/der/error.rs")
-LIMITS = Path("crates/brynja-pki/src/der/limits.rs")
-READER = Path("crates/brynja-pki/src/der/reader.rs")
-TAG = Path("crates/brynja-pki/src/der/tag.rs")
+DER = Path("crates/brynja-encoding-der/src/der.rs")
+ERROR = Path("crates/brynja-encoding-der/src/der/error.rs")
+LIMITS = Path("crates/brynja-encoding-der/src/der/limits.rs")
+READER = Path("crates/brynja-encoding-der/src/der/reader.rs")
+TAG = Path("crates/brynja-encoding-der/src/der/tag.rs")
 MANIFEST = Path("crates/brynja-pki/Cargo.toml")
 PACKAGE_POLICY = Path("package-policy.toml")
 SOURCES = (LIB, DER, ERROR, LIMITS, READER, TAG)
 EXPECTED_SHA256 = {
-    LIB: "e20139511f8eaacd172318451582f46634aff0bb619e39dc4091b9dd18279855",
+    LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
     DER: "9cdbade4dc46c56a0cb82e185b74f3991a53a8a817ef242e7ddbcbb2f0399c5a",
     ERROR: "e5a46237a5c3ad984ed9295b0f26da3bd8bee13d3488cf3b57f59413bfc566b9",
-    LIMITS: "3f096993234a72694cddea3fce988bd68029a8fd1d4fd34e20e56c7dc3215827",
-    READER: "4ba09fd1290d82e477233660c60c7c82dd0a3cec5d4585128a7d73d4145a94fc",
+    LIMITS: "ff94ef0439d57f4165aafac9d5082a2599158a98a6495b3dee48f8093e2b9612",
+    READER: "094c84b00f017b69a6bd1c9a176d9071721af387c2df673886604066dc5000ea",
     TAG: "44639647920a1a75bd5150a9d322b163828999d26024551fd4319b5f4fdfa0e4",
 }
 
@@ -158,15 +158,15 @@ def validate_structure(sources: dict[Path, tuple[str, str]]) -> None:
 
 def validate_package(root: Path) -> None:
     manifest = tomllib.loads((root / MANIFEST).read_text(encoding="utf-8"))
-    if set(manifest.get("dependencies", {})) != {"brynja-core"}:
-        fail("brynja-pki must depend only on brynja-core")
+    if set(manifest.get("dependencies", {})) != {"brynja-encoding-der"}:
+        fail("brynja-pki must depend only on brynja-encoding-der")
     if manifest.get("features") != {"default": []}:
         fail("brynja-pki features changed")
     policy = tomllib.loads((root / PACKAGE_POLICY).read_text(encoding="utf-8"))
     expected = {
         "class": "modern-shared",
         "publish": "crates-io",
-        "required": ["brynja-core"],
+        "required": ["brynja-encoding-der"],
         "optional": {},
     }
     if policy["packages"].get("brynja-pki") != expected:

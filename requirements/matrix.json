@@ -1,7 +1,7 @@
 {
   "closure_policy_sha256": "c6545cc24ba190e3a08b86882d6b3dbc721165dfa7f4256a85c6f74c9f5a1687",
-  "domain_policy_sha256": "e362028568226571f827e4ce18a7285b93b3426b25d5ee73d95638d9e3925e9b",
-  "policy_sha256": "3c4d4da15fdd99ee749c6840eaad76d84200fab401f8727323f90578fc3bfafa",
+  "domain_policy_sha256": "822458b87818d2594bba7f1643976ba8115b0eaa79ce025c888f6f731a5de8ff",
+  "policy_sha256": "2ff5af555df9d76647b44e63393d2d1f2a2d2987b101b4aeee3b95287f2c9d73",
   "requirements": [
     {
       "applicability": "delegate",
@@ -9540,7 +9540,7 @@
       "owner": "0.20.0",
       "profile": "crypto-encoding-pkix",
       "residual": "The ITU publications remain local-only provenance inputs, and the implementation must retain the original signed bytes where PKIX requires them.",
-      "revision": 3,
+      "revision": 4,
       "scope": "protocol",
       "sources": [
         {
@@ -9583,7 +9583,7 @@
       "targets": [
         {
           "kind": "actual-symbol",
-          "target": "crates/brynja-pki/src/der.rs#Reader"
+          "target": "crates/brynja-encoding-der/src/der.rs#Reader"
         }
       ],
       "tests": [
@@ -9623,7 +9623,7 @@
       "owner": "0.21.0",
       "profile": "crypto-encoding-pkix",
       "residual": "RFC 5912 is downstream schema context only: its modules, open types, AlgorithmIdentifier rules, and certificate structures remain unimplemented; unsupported ASN.1 types cannot enter through generic open-type handling.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -9777,7 +9777,7 @@
       "targets": [
         {
           "kind": "actual-symbol",
-          "target": "crates/brynja-pki/src/asn1.rs#CanonicalValue"
+          "target": "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue"
         }
       ],
       "tests": [
@@ -31394,9 +31394,9 @@
       "work_bound": "Binder, certificate, signature, Finished, PSK lookup and provisional state use existing bounded handshake and pending-operation ceilings."
     }
   ],
-  "residual_policy_sha256": "d1d7ab3a43f35262ecbab32c656be1c6d5ae791bdabe2b3ecb0a6be5dfea9f13",
+  "residual_policy_sha256": "6caffeeede1bcf5bd96a001081e5ba257a446e246a7bc516890b4207f79fb916",
   "schema": 5,
   "source_ledger_sha256": "038f88ec570d06e7b5f54a38fa9239dbbe7ea1e5a1dbfaa192dcd53833577ec8",
-  "surface_register_sha256": "b140f155e71989daf09a183278c098802ed5c4cbd0fb5c1835c03400aafc4ada",
-  "transport_policy_sha256": "b427f9a6ba6326a21d7d35e8fe7de2294b83db25e56cf8013fb850473348249e"
+  "surface_register_sha256": "1140f99b7aa8a975b351da548dc7b65750c48271be3379c0a3545ae61a7dc2b1",
+  "transport_policy_sha256": "9e08788ef649e30537fb473b294991ff1f1b39cc70b644140047e50e8fdae2ef"
 }

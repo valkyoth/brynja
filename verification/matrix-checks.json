@@ -1283,6 +1283,45 @@
         }
       ]
     },
+    "matrix-source-731d8671aa095f90-encoding-der": {
+      "paths": [
+        "crates/brynja-encoding-der/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-der/build.rs",
+        "crates/brynja-encoding-der/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-der/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-der"
+        ]
+      },
+      "locks": [
+        {
+          "path": "assurance/cshake-public-api/Cargo.lock",
+          "packages": [
+            "brynja-encoding-der"
+          ]
+        }
+      ]
+    },
     "matrix-source-731d8671aa095f90-hash-core": {
       "paths": [
         "crates/brynja-hash-core/src"
@@ -2683,6 +2722,45 @@
           "path": "assurance/sp800185-final/Cargo.lock",
           "packages": [
             "brynja-crypto-cpu"
+          ]
+        }
+      ]
+    },
+    "matrix-source-9495e4a5ffd1ed7d-encoding-der": {
+      "paths": [
+        "crates/brynja-encoding-der/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-der/build.rs",
+        "crates/brynja-encoding-der/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-der/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-der"
+        ]
+      },
+      "locks": [
+        {
+          "path": "assurance/sp800185-final/Cargo.lock",
+          "packages": [
+            "brynja-encoding-der"
           ]
         }
       ]
@@ -4647,6 +4725,45 @@
         }
       ]
     },
+    "matrix-source-1d270145aef4515c-encoding-der": {
+      "paths": [
+        "crates/brynja-encoding-der/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-der/build.rs",
+        "crates/brynja-encoding-der/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-der/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-der"
+        ]
+      },
+      "locks": [
+        {
+          "path": "assurance/sha2-public-api/Cargo.lock",
+          "packages": [
+            "brynja-encoding-der"
+          ]
+        }
+      ]
+    },
     "matrix-source-1d270145aef4515c-hash-core": {
       "paths": [
         "crates/brynja-hash-core/src"
@@ -5357,6 +5474,45 @@
           "path": "assurance/hash-final-acceptance/Cargo.lock",
           "packages": [
             "brynja-crypto-cpu"
+          ]
+        }
+      ]
+    },
+    "matrix-source-f2e6e53cbfc7514c-encoding-der": {
+      "paths": [
+        "crates/brynja-encoding-der/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-der/build.rs",
+        "crates/brynja-encoding-der/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-der/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-der"
+        ]
+      },
+      "locks": [
+        {
+          "path": "assurance/hash-final-acceptance/Cargo.lock",
+          "packages": [
+            "brynja-encoding-der"
           ]
         }
       ]
@@ -6679,6 +6835,45 @@
           "path": "assurance/sha3-public-api/Cargo.lock",
           "packages": [
             "brynja-crypto"
+          ]
+        }
+      ]
+    },
+    "matrix-source-bac7e7cfd51b98d4-encoding-der": {
+      "paths": [
+        "crates/brynja-encoding-der/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-der/build.rs",
+        "crates/brynja-encoding-der/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-der/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-der"
+        ]
+      },
+      "locks": [
+        {
+          "path": "assurance/sha3-public-api/Cargo.lock",
+          "packages": [
+            "brynja-encoding-der"
           ]
         }
       ]
@@ -8384,6 +8579,45 @@
         }
       ]
     },
+    "matrix-source-f5a3aad015c3c9df-encoding-der": {
+      "paths": [
+        "crates/brynja-encoding-der/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-der/build.rs",
+        "crates/brynja-encoding-der/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-der/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-der"
+        ]
+      },
+      "locks": [
+        {
+          "path": "assurance/sp800185-public-api/Cargo.lock",
+          "packages": [
+            "brynja-encoding-der"
+          ]
+        }
+      ]
+    },
     "matrix-source-f5a3aad015c3c9df-hash-core": {
       "paths": [
         "crates/brynja-hash-core/src"
@@ -9202,6 +9436,7 @@
         "matrix-source-731d8671aa095f90-brynja",
         "matrix-source-731d8671aa095f90-core",
         "matrix-source-731d8671aa095f90-crypto",
+        "matrix-source-731d8671aa095f90-encoding-der",
         "matrix-source-731d8671aa095f90-hash-core",
         "matrix-source-731d8671aa095f90-hash-parallel",
         "matrix-source-731d8671aa095f90-hash-sha2",
@@ -9511,6 +9746,7 @@
         "matrix-source-9495e4a5ffd1ed7d-core",
         "matrix-source-9495e4a5ffd1ed7d-crypto",
         "matrix-source-9495e4a5ffd1ed7d-crypto-cpu",
+        "matrix-source-9495e4a5ffd1ed7d-encoding-der",
         "matrix-source-9495e4a5ffd1ed7d-hash-core",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel-std",
@@ -9890,6 +10126,7 @@
         "matrix-source-1d270145aef4515c-core",
         "matrix-source-1d270145aef4515c-crypto",
         "matrix-source-1d270145aef4515c-crypto-cpu",
+        "matrix-source-1d270145aef4515c-encoding-der",
         "matrix-source-1d270145aef4515c-hash-core",
         "matrix-source-1d270145aef4515c-hash-parallel",
         "matrix-source-1d270145aef4515c-hash-sha2",
@@ -9962,6 +10199,7 @@
         "matrix-source-f2e6e53cbfc7514c-core",
         "matrix-source-f2e6e53cbfc7514c-crypto",
         "matrix-source-f2e6e53cbfc7514c-crypto-cpu",
+        "matrix-source-f2e6e53cbfc7514c-encoding-der",
         "matrix-source-f2e6e53cbfc7514c-hash-core",
         "matrix-source-f2e6e53cbfc7514c-hash-parallel",
         "matrix-source-f2e6e53cbfc7514c-hash-sha2",
@@ -10323,6 +10561,7 @@
         "matrix-source-bac7e7cfd51b98d4-brynja",
         "matrix-source-bac7e7cfd51b98d4-core",
         "matrix-source-bac7e7cfd51b98d4-crypto",
+        "matrix-source-bac7e7cfd51b98d4-encoding-der",
         "matrix-source-bac7e7cfd51b98d4-hash-core",
         "matrix-source-bac7e7cfd51b98d4-hash-parallel",
         "matrix-source-bac7e7cfd51b98d4-hash-sha2",
@@ -10629,6 +10868,7 @@
         "matrix-source-731d8671aa095f90-brynja",
         "matrix-source-731d8671aa095f90-core",
         "matrix-source-731d8671aa095f90-crypto",
+        "matrix-source-731d8671aa095f90-encoding-der",
         "matrix-source-731d8671aa095f90-hash-core",
         "matrix-source-731d8671aa095f90-hash-parallel",
         "matrix-source-731d8671aa095f90-hash-sha2",
@@ -12292,6 +12532,7 @@
         "matrix-source-1d270145aef4515c-core",
         "matrix-source-1d270145aef4515c-crypto",
         "matrix-source-1d270145aef4515c-crypto-cpu",
+        "matrix-source-1d270145aef4515c-encoding-der",
         "matrix-source-1d270145aef4515c-hash-core",
         "matrix-source-1d270145aef4515c-hash-parallel",
         "matrix-source-1d270145aef4515c-hash-sha2",
@@ -13326,6 +13567,7 @@
         "matrix-source-9495e4a5ffd1ed7d-core",
         "matrix-source-9495e4a5ffd1ed7d-crypto",
         "matrix-source-9495e4a5ffd1ed7d-crypto-cpu",
+        "matrix-source-9495e4a5ffd1ed7d-encoding-der",
         "matrix-source-9495e4a5ffd1ed7d-hash-core",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel-std",
@@ -13521,6 +13763,7 @@
         "matrix-source-731d8671aa095f90-brynja",
         "matrix-source-731d8671aa095f90-core",
         "matrix-source-731d8671aa095f90-crypto",
+        "matrix-source-731d8671aa095f90-encoding-der",
         "matrix-source-731d8671aa095f90-hash-core",
         "matrix-source-731d8671aa095f90-hash-parallel",
         "matrix-source-731d8671aa095f90-hash-sha2",
@@ -13592,6 +13835,7 @@
         "matrix-source-9495e4a5ffd1ed7d-core",
         "matrix-source-9495e4a5ffd1ed7d-crypto",
         "matrix-source-9495e4a5ffd1ed7d-crypto-cpu",
+        "matrix-source-9495e4a5ffd1ed7d-encoding-der",
         "matrix-source-9495e4a5ffd1ed7d-hash-core",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel-std",
@@ -13904,6 +14148,7 @@
         "matrix-source-731d8671aa095f90-brynja",
         "matrix-source-731d8671aa095f90-core",
         "matrix-source-731d8671aa095f90-crypto",
+        "matrix-source-731d8671aa095f90-encoding-der",
         "matrix-source-731d8671aa095f90-hash-core",
         "matrix-source-731d8671aa095f90-hash-parallel",
         "matrix-source-731d8671aa095f90-hash-sha2",
@@ -14150,6 +14395,7 @@
         "matrix-source-9495e4a5ffd1ed7d-core",
         "matrix-source-9495e4a5ffd1ed7d-crypto",
         "matrix-source-9495e4a5ffd1ed7d-crypto-cpu",
+        "matrix-source-9495e4a5ffd1ed7d-encoding-der",
         "matrix-source-9495e4a5ffd1ed7d-hash-core",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel-std",
@@ -14402,6 +14648,7 @@
         "matrix-source-bac7e7cfd51b98d4-brynja",
         "matrix-source-bac7e7cfd51b98d4-core",
         "matrix-source-bac7e7cfd51b98d4-crypto",
+        "matrix-source-bac7e7cfd51b98d4-encoding-der",
         "matrix-source-bac7e7cfd51b98d4-hash-core",
         "matrix-source-bac7e7cfd51b98d4-hash-parallel",
         "matrix-source-bac7e7cfd51b98d4-hash-sha2",
@@ -14534,6 +14781,7 @@
         "matrix-source-f2e6e53cbfc7514c-core",
         "matrix-source-f2e6e53cbfc7514c-crypto",
         "matrix-source-f2e6e53cbfc7514c-crypto-cpu",
+        "matrix-source-f2e6e53cbfc7514c-encoding-der",
         "matrix-source-f2e6e53cbfc7514c-hash-core",
         "matrix-source-f2e6e53cbfc7514c-hash-parallel",
         "matrix-source-f2e6e53cbfc7514c-hash-sha2",
@@ -14914,6 +15162,7 @@
         "matrix-source-9495e4a5ffd1ed7d-core",
         "matrix-source-9495e4a5ffd1ed7d-crypto",
         "matrix-source-9495e4a5ffd1ed7d-crypto-cpu",
+        "matrix-source-9495e4a5ffd1ed7d-encoding-der",
         "matrix-source-9495e4a5ffd1ed7d-hash-core",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel-std",
@@ -14987,6 +15236,7 @@
         "matrix-source-f5a3aad015c3c9df-brynja",
         "matrix-source-f5a3aad015c3c9df-core",
         "matrix-source-f5a3aad015c3c9df-crypto",
+        "matrix-source-f5a3aad015c3c9df-encoding-der",
         "matrix-source-f5a3aad015c3c9df-hash-core",
         "matrix-source-f5a3aad015c3c9df-hash-parallel",
         "matrix-source-f5a3aad015c3c9df-hash-sha2",
@@ -15115,6 +15365,7 @@
         "matrix-source-bac7e7cfd51b98d4-brynja",
         "matrix-source-bac7e7cfd51b98d4-core",
         "matrix-source-bac7e7cfd51b98d4-crypto",
+        "matrix-source-bac7e7cfd51b98d4-encoding-der",
         "matrix-source-bac7e7cfd51b98d4-hash-core",
         "matrix-source-bac7e7cfd51b98d4-hash-parallel",
         "matrix-source-bac7e7cfd51b98d4-hash-sha2",
@@ -15308,6 +15559,7 @@
         "matrix-source-1d270145aef4515c-core",
         "matrix-source-1d270145aef4515c-crypto",
         "matrix-source-1d270145aef4515c-crypto-cpu",
+        "matrix-source-1d270145aef4515c-encoding-der",
         "matrix-source-1d270145aef4515c-hash-core",
         "matrix-source-1d270145aef4515c-hash-parallel",
         "matrix-source-1d270145aef4515c-hash-sha2",
@@ -15561,6 +15813,7 @@
         "matrix-source-f2e6e53cbfc7514c-core",
         "matrix-source-f2e6e53cbfc7514c-crypto",
         "matrix-source-f2e6e53cbfc7514c-crypto-cpu",
+        "matrix-source-f2e6e53cbfc7514c-encoding-der",
         "matrix-source-f2e6e53cbfc7514c-hash-core",
         "matrix-source-f2e6e53cbfc7514c-hash-parallel",
         "matrix-source-f2e6e53cbfc7514c-hash-sha2",
@@ -15693,6 +15946,7 @@
         "matrix-source-f2e6e53cbfc7514c-core",
         "matrix-source-f2e6e53cbfc7514c-crypto",
         "matrix-source-f2e6e53cbfc7514c-crypto-cpu",
+        "matrix-source-f2e6e53cbfc7514c-encoding-der",
         "matrix-source-f2e6e53cbfc7514c-hash-core",
         "matrix-source-f2e6e53cbfc7514c-hash-parallel",
         "matrix-source-f2e6e53cbfc7514c-hash-sha2",
@@ -16075,6 +16329,7 @@
         "matrix-source-f5a3aad015c3c9df-brynja",
         "matrix-source-f5a3aad015c3c9df-core",
         "matrix-source-f5a3aad015c3c9df-crypto",
+        "matrix-source-f5a3aad015c3c9df-encoding-der",
         "matrix-source-f5a3aad015c3c9df-hash-core",
         "matrix-source-f5a3aad015c3c9df-hash-parallel",
         "matrix-source-f5a3aad015c3c9df-hash-sha2",
@@ -16268,6 +16523,7 @@
         "matrix-source-1d270145aef4515c-core",
         "matrix-source-1d270145aef4515c-crypto",
         "matrix-source-1d270145aef4515c-crypto-cpu",
+        "matrix-source-1d270145aef4515c-encoding-der",
         "matrix-source-1d270145aef4515c-hash-core",
         "matrix-source-1d270145aef4515c-hash-parallel",
         "matrix-source-1d270145aef4515c-hash-sha2",
@@ -16461,6 +16717,7 @@
         "matrix-source-1d270145aef4515c-core",
         "matrix-source-1d270145aef4515c-crypto",
         "matrix-source-1d270145aef4515c-crypto-cpu",
+        "matrix-source-1d270145aef4515c-encoding-der",
         "matrix-source-1d270145aef4515c-hash-core",
         "matrix-source-1d270145aef4515c-hash-parallel",
         "matrix-source-1d270145aef4515c-hash-sha2",
@@ -16884,6 +17141,7 @@
         "matrix-source-731d8671aa095f90-brynja",
         "matrix-source-731d8671aa095f90-core",
         "matrix-source-731d8671aa095f90-crypto",
+        "matrix-source-731d8671aa095f90-encoding-der",
         "matrix-source-731d8671aa095f90-hash-core",
         "matrix-source-731d8671aa095f90-hash-parallel",
         "matrix-source-731d8671aa095f90-hash-sha2",
@@ -17186,6 +17444,7 @@
         "matrix-source-bac7e7cfd51b98d4-brynja",
         "matrix-source-bac7e7cfd51b98d4-core",
         "matrix-source-bac7e7cfd51b98d4-crypto",
+        "matrix-source-bac7e7cfd51b98d4-encoding-der",
         "matrix-source-bac7e7cfd51b98d4-hash-core",
         "matrix-source-bac7e7cfd51b98d4-hash-parallel",
         "matrix-source-bac7e7cfd51b98d4-hash-sha2",
@@ -17257,6 +17516,7 @@
         "matrix-source-bac7e7cfd51b98d4-brynja",
         "matrix-source-bac7e7cfd51b98d4-core",
         "matrix-source-bac7e7cfd51b98d4-crypto",
+        "matrix-source-bac7e7cfd51b98d4-encoding-der",
         "matrix-source-bac7e7cfd51b98d4-hash-core",
         "matrix-source-bac7e7cfd51b98d4-hash-parallel",
         "matrix-source-bac7e7cfd51b98d4-hash-sha2",
@@ -17328,6 +17588,7 @@
         "matrix-source-731d8671aa095f90-brynja",
         "matrix-source-731d8671aa095f90-core",
         "matrix-source-731d8671aa095f90-crypto",
+        "matrix-source-731d8671aa095f90-encoding-der",
         "matrix-source-731d8671aa095f90-hash-core",
         "matrix-source-731d8671aa095f90-hash-parallel",
         "matrix-source-731d8671aa095f90-hash-sha2",
@@ -17398,6 +17659,7 @@
         "matrix-source-f5a3aad015c3c9df-brynja",
         "matrix-source-f5a3aad015c3c9df-core",
         "matrix-source-f5a3aad015c3c9df-crypto",
+        "matrix-source-f5a3aad015c3c9df-encoding-der",
         "matrix-source-f5a3aad015c3c9df-hash-core",
         "matrix-source-f5a3aad015c3c9df-hash-parallel",
         "matrix-source-f5a3aad015c3c9df-hash-sha2",
@@ -17590,6 +17852,7 @@
         "matrix-source-f5a3aad015c3c9df-brynja",
         "matrix-source-f5a3aad015c3c9df-core",
         "matrix-source-f5a3aad015c3c9df-crypto",
+        "matrix-source-f5a3aad015c3c9df-encoding-der",
         "matrix-source-f5a3aad015c3c9df-hash-core",
         "matrix-source-f5a3aad015c3c9df-hash-parallel",
         "matrix-source-f5a3aad015c3c9df-hash-sha2",
@@ -17662,6 +17925,7 @@
         "matrix-source-1d270145aef4515c-core",
         "matrix-source-1d270145aef4515c-crypto",
         "matrix-source-1d270145aef4515c-crypto-cpu",
+        "matrix-source-1d270145aef4515c-encoding-der",
         "matrix-source-1d270145aef4515c-hash-core",
         "matrix-source-1d270145aef4515c-hash-parallel",
         "matrix-source-1d270145aef4515c-hash-sha2",
@@ -17733,6 +17997,7 @@
         "matrix-source-f5a3aad015c3c9df-brynja",
         "matrix-source-f5a3aad015c3c9df-core",
         "matrix-source-f5a3aad015c3c9df-crypto",
+        "matrix-source-f5a3aad015c3c9df-encoding-der",
         "matrix-source-f5a3aad015c3c9df-hash-core",
         "matrix-source-f5a3aad015c3c9df-hash-parallel",
         "matrix-source-f5a3aad015c3c9df-hash-sha2",
@@ -18681,6 +18946,7 @@
         "matrix-source-1d270145aef4515c-core",
         "matrix-source-1d270145aef4515c-crypto",
         "matrix-source-1d270145aef4515c-crypto-cpu",
+        "matrix-source-1d270145aef4515c-encoding-der",
         "matrix-source-1d270145aef4515c-hash-core",
         "matrix-source-1d270145aef4515c-hash-parallel",
         "matrix-source-1d270145aef4515c-hash-sha2",
@@ -18805,6 +19071,7 @@
         "matrix-source-1d270145aef4515c-core",
         "matrix-source-1d270145aef4515c-crypto",
         "matrix-source-1d270145aef4515c-crypto-cpu",
+        "matrix-source-1d270145aef4515c-encoding-der",
         "matrix-source-1d270145aef4515c-hash-core",
         "matrix-source-1d270145aef4515c-hash-parallel",
         "matrix-source-1d270145aef4515c-hash-sha2",
@@ -19062,6 +19329,7 @@
         "matrix-source-f2e6e53cbfc7514c-core",
         "matrix-source-f2e6e53cbfc7514c-crypto",
         "matrix-source-f2e6e53cbfc7514c-crypto-cpu",
+        "matrix-source-f2e6e53cbfc7514c-encoding-der",
         "matrix-source-f2e6e53cbfc7514c-hash-core",
         "matrix-source-f2e6e53cbfc7514c-hash-parallel",
         "matrix-source-f2e6e53cbfc7514c-hash-sha2",
@@ -19444,6 +19712,7 @@
         "matrix-source-f2e6e53cbfc7514c-core",
         "matrix-source-f2e6e53cbfc7514c-crypto",
         "matrix-source-f2e6e53cbfc7514c-crypto-cpu",
+        "matrix-source-f2e6e53cbfc7514c-encoding-der",
         "matrix-source-f2e6e53cbfc7514c-hash-core",
         "matrix-source-f2e6e53cbfc7514c-hash-parallel",
         "matrix-source-f2e6e53cbfc7514c-hash-sha2",
@@ -19634,6 +19903,7 @@
         "matrix-source-bac7e7cfd51b98d4-brynja",
         "matrix-source-bac7e7cfd51b98d4-core",
         "matrix-source-bac7e7cfd51b98d4-crypto",
+        "matrix-source-bac7e7cfd51b98d4-encoding-der",
         "matrix-source-bac7e7cfd51b98d4-hash-core",
         "matrix-source-bac7e7cfd51b98d4-hash-parallel",
         "matrix-source-bac7e7cfd51b98d4-hash-sha2",
@@ -19706,6 +19976,7 @@
         "matrix-source-f2e6e53cbfc7514c-core",
         "matrix-source-f2e6e53cbfc7514c-crypto",
         "matrix-source-f2e6e53cbfc7514c-crypto-cpu",
+        "matrix-source-f2e6e53cbfc7514c-encoding-der",
         "matrix-source-f2e6e53cbfc7514c-hash-core",
         "matrix-source-f2e6e53cbfc7514c-hash-parallel",
         "matrix-source-f2e6e53cbfc7514c-hash-sha2",
@@ -20148,6 +20419,7 @@
         "matrix-source-f5a3aad015c3c9df-brynja",
         "matrix-source-f5a3aad015c3c9df-core",
         "matrix-source-f5a3aad015c3c9df-crypto",
+        "matrix-source-f5a3aad015c3c9df-encoding-der",
         "matrix-source-f5a3aad015c3c9df-hash-core",
         "matrix-source-f5a3aad015c3c9df-hash-parallel",
         "matrix-source-f5a3aad015c3c9df-hash-sha2",
@@ -20337,6 +20609,7 @@
         "matrix-source-f5a3aad015c3c9df-brynja",
         "matrix-source-f5a3aad015c3c9df-core",
         "matrix-source-f5a3aad015c3c9df-crypto",
+        "matrix-source-f5a3aad015c3c9df-encoding-der",
         "matrix-source-f5a3aad015c3c9df-hash-core",
         "matrix-source-f5a3aad015c3c9df-hash-parallel",
         "matrix-source-f5a3aad015c3c9df-hash-sha2",
@@ -20689,6 +20962,7 @@
         "matrix-source-bac7e7cfd51b98d4-brynja",
         "matrix-source-bac7e7cfd51b98d4-core",
         "matrix-source-bac7e7cfd51b98d4-crypto",
+        "matrix-source-bac7e7cfd51b98d4-encoding-der",
         "matrix-source-bac7e7cfd51b98d4-hash-core",
         "matrix-source-bac7e7cfd51b98d4-hash-parallel",
         "matrix-source-bac7e7cfd51b98d4-hash-sha2",
@@ -20761,6 +21035,7 @@
         "matrix-source-9495e4a5ffd1ed7d-core",
         "matrix-source-9495e4a5ffd1ed7d-crypto",
         "matrix-source-9495e4a5ffd1ed7d-crypto-cpu",
+        "matrix-source-9495e4a5ffd1ed7d-encoding-der",
         "matrix-source-9495e4a5ffd1ed7d-hash-core",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel-std",
@@ -20834,6 +21109,7 @@
         "matrix-source-731d8671aa095f90-brynja",
         "matrix-source-731d8671aa095f90-core",
         "matrix-source-731d8671aa095f90-crypto",
+        "matrix-source-731d8671aa095f90-encoding-der",
         "matrix-source-731d8671aa095f90-hash-core",
         "matrix-source-731d8671aa095f90-hash-parallel",
         "matrix-source-731d8671aa095f90-hash-sha2",
@@ -20904,6 +21180,7 @@
         "matrix-source-731d8671aa095f90-brynja",
         "matrix-source-731d8671aa095f90-core",
         "matrix-source-731d8671aa095f90-crypto",
+        "matrix-source-731d8671aa095f90-encoding-der",
         "matrix-source-731d8671aa095f90-hash-core",
         "matrix-source-731d8671aa095f90-hash-parallel",
         "matrix-source-731d8671aa095f90-hash-sha2",
@@ -21096,6 +21373,7 @@
         "matrix-source-9495e4a5ffd1ed7d-core",
         "matrix-source-9495e4a5ffd1ed7d-crypto",
         "matrix-source-9495e4a5ffd1ed7d-crypto-cpu",
+        "matrix-source-9495e4a5ffd1ed7d-encoding-der",
         "matrix-source-9495e4a5ffd1ed7d-hash-core",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel-std",
@@ -21294,6 +21572,7 @@
         "matrix-source-731d8671aa095f90-brynja",
         "matrix-source-731d8671aa095f90-core",
         "matrix-source-731d8671aa095f90-crypto",
+        "matrix-source-731d8671aa095f90-encoding-der",
         "matrix-source-731d8671aa095f90-hash-core",
         "matrix-source-731d8671aa095f90-hash-parallel",
         "matrix-source-731d8671aa095f90-hash-sha2",
@@ -21538,6 +21817,7 @@
         "matrix-source-f5a3aad015c3c9df-brynja",
         "matrix-source-f5a3aad015c3c9df-core",
         "matrix-source-f5a3aad015c3c9df-crypto",
+        "matrix-source-f5a3aad015c3c9df-encoding-der",
         "matrix-source-f5a3aad015c3c9df-hash-core",
         "matrix-source-f5a3aad015c3c9df-hash-parallel",
         "matrix-source-f5a3aad015c3c9df-hash-sha2",
@@ -21667,6 +21947,7 @@
         "matrix-source-f2e6e53cbfc7514c-core",
         "matrix-source-f2e6e53cbfc7514c-crypto",
         "matrix-source-f2e6e53cbfc7514c-crypto-cpu",
+        "matrix-source-f2e6e53cbfc7514c-encoding-der",
         "matrix-source-f2e6e53cbfc7514c-hash-core",
         "matrix-source-f2e6e53cbfc7514c-hash-parallel",
         "matrix-source-f2e6e53cbfc7514c-hash-sha2",
@@ -22058,6 +22339,7 @@
         "matrix-source-f2e6e53cbfc7514c-core",
         "matrix-source-f2e6e53cbfc7514c-crypto",
         "matrix-source-f2e6e53cbfc7514c-crypto-cpu",
+        "matrix-source-f2e6e53cbfc7514c-encoding-der",
         "matrix-source-f2e6e53cbfc7514c-hash-core",
         "matrix-source-f2e6e53cbfc7514c-hash-parallel",
         "matrix-source-f2e6e53cbfc7514c-hash-sha2",
@@ -22590,6 +22872,7 @@
         "matrix-source-f5a3aad015c3c9df-brynja",
         "matrix-source-f5a3aad015c3c9df-core",
         "matrix-source-f5a3aad015c3c9df-crypto",
+        "matrix-source-f5a3aad015c3c9df-encoding-der",
         "matrix-source-f5a3aad015c3c9df-hash-core",
         "matrix-source-f5a3aad015c3c9df-hash-parallel",
         "matrix-source-f5a3aad015c3c9df-hash-sha2",
@@ -23018,6 +23301,7 @@
         "matrix-source-f2e6e53cbfc7514c-core",
         "matrix-source-f2e6e53cbfc7514c-crypto",
         "matrix-source-f2e6e53cbfc7514c-crypto-cpu",
+        "matrix-source-f2e6e53cbfc7514c-encoding-der",
         "matrix-source-f2e6e53cbfc7514c-hash-core",
         "matrix-source-f2e6e53cbfc7514c-hash-parallel",
         "matrix-source-f2e6e53cbfc7514c-hash-sha2",
@@ -23093,6 +23377,7 @@
         "matrix-source-f2e6e53cbfc7514c-core",
         "matrix-source-f2e6e53cbfc7514c-crypto",
         "matrix-source-f2e6e53cbfc7514c-crypto-cpu",
+        "matrix-source-f2e6e53cbfc7514c-encoding-der",
         "matrix-source-f2e6e53cbfc7514c-hash-core",
         "matrix-source-f2e6e53cbfc7514c-hash-parallel",
         "matrix-source-f2e6e53cbfc7514c-hash-sha2",
@@ -23346,6 +23631,7 @@
         "matrix-source-1d270145aef4515c-core",
         "matrix-source-1d270145aef4515c-crypto",
         "matrix-source-1d270145aef4515c-crypto-cpu",
+        "matrix-source-1d270145aef4515c-encoding-der",
         "matrix-source-1d270145aef4515c-hash-core",
         "matrix-source-1d270145aef4515c-hash-parallel",
         "matrix-source-1d270145aef4515c-hash-sha2",
@@ -23769,6 +24055,7 @@
         "matrix-source-731d8671aa095f90-brynja",
         "matrix-source-731d8671aa095f90-core",
         "matrix-source-731d8671aa095f90-crypto",
+        "matrix-source-731d8671aa095f90-encoding-der",
         "matrix-source-731d8671aa095f90-hash-core",
         "matrix-source-731d8671aa095f90-hash-parallel",
         "matrix-source-731d8671aa095f90-hash-sha2",
@@ -23904,6 +24191,7 @@
         "matrix-source-9495e4a5ffd1ed7d-core",
         "matrix-source-9495e4a5ffd1ed7d-crypto",
         "matrix-source-9495e4a5ffd1ed7d-crypto-cpu",
+        "matrix-source-9495e4a5ffd1ed7d-encoding-der",
         "matrix-source-9495e4a5ffd1ed7d-hash-core",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel-std",
@@ -23977,6 +24265,7 @@
         "matrix-source-bac7e7cfd51b98d4-brynja",
         "matrix-source-bac7e7cfd51b98d4-core",
         "matrix-source-bac7e7cfd51b98d4-crypto",
+        "matrix-source-bac7e7cfd51b98d4-encoding-der",
         "matrix-source-bac7e7cfd51b98d4-hash-core",
         "matrix-source-bac7e7cfd51b98d4-hash-parallel",
         "matrix-source-bac7e7cfd51b98d4-hash-sha2",
@@ -24049,6 +24338,7 @@
         "matrix-source-f2e6e53cbfc7514c-core",
         "matrix-source-f2e6e53cbfc7514c-crypto",
         "matrix-source-f2e6e53cbfc7514c-crypto-cpu",
+        "matrix-source-f2e6e53cbfc7514c-encoding-der",
         "matrix-source-f2e6e53cbfc7514c-hash-core",
         "matrix-source-f2e6e53cbfc7514c-hash-parallel",
         "matrix-source-f2e6e53cbfc7514c-hash-sha2",
@@ -24123,6 +24413,7 @@
         "matrix-source-bac7e7cfd51b98d4-brynja",
         "matrix-source-bac7e7cfd51b98d4-core",
         "matrix-source-bac7e7cfd51b98d4-crypto",
+        "matrix-source-bac7e7cfd51b98d4-encoding-der",
         "matrix-source-bac7e7cfd51b98d4-hash-core",
         "matrix-source-bac7e7cfd51b98d4-hash-parallel",
         "matrix-source-bac7e7cfd51b98d4-hash-sha2",
@@ -24194,6 +24485,7 @@
         "matrix-source-731d8671aa095f90-brynja",
         "matrix-source-731d8671aa095f90-core",
         "matrix-source-731d8671aa095f90-crypto",
+        "matrix-source-731d8671aa095f90-encoding-der",
         "matrix-source-731d8671aa095f90-hash-core",
         "matrix-source-731d8671aa095f90-hash-parallel",
         "matrix-source-731d8671aa095f90-hash-sha2",
@@ -24264,6 +24556,7 @@
         "matrix-source-f5a3aad015c3c9df-brynja",
         "matrix-source-f5a3aad015c3c9df-core",
         "matrix-source-f5a3aad015c3c9df-crypto",
+        "matrix-source-f5a3aad015c3c9df-encoding-der",
         "matrix-source-f5a3aad015c3c9df-hash-core",
         "matrix-source-f5a3aad015c3c9df-hash-parallel",
         "matrix-source-f5a3aad015c3c9df-hash-sha2",
@@ -24456,6 +24749,7 @@
         "matrix-source-1d270145aef4515c-core",
         "matrix-source-1d270145aef4515c-crypto",
         "matrix-source-1d270145aef4515c-crypto-cpu",
+        "matrix-source-1d270145aef4515c-encoding-der",
         "matrix-source-1d270145aef4515c-hash-core",
         "matrix-source-1d270145aef4515c-hash-parallel",
         "matrix-source-1d270145aef4515c-hash-sha2",
@@ -24764,6 +25058,7 @@
         "matrix-source-bac7e7cfd51b98d4-brynja",
         "matrix-source-bac7e7cfd51b98d4-core",
         "matrix-source-bac7e7cfd51b98d4-crypto",
+        "matrix-source-bac7e7cfd51b98d4-encoding-der",
         "matrix-source-bac7e7cfd51b98d4-hash-core",
         "matrix-source-bac7e7cfd51b98d4-hash-parallel",
         "matrix-source-bac7e7cfd51b98d4-hash-sha2",
@@ -24894,6 +25189,7 @@
         "matrix-source-9495e4a5ffd1ed7d-core",
         "matrix-source-9495e4a5ffd1ed7d-crypto",
         "matrix-source-9495e4a5ffd1ed7d-crypto-cpu",
+        "matrix-source-9495e4a5ffd1ed7d-encoding-der",
         "matrix-source-9495e4a5ffd1ed7d-hash-core",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel-std",
@@ -25259,6 +25555,7 @@
         "matrix-source-731d8671aa095f90-brynja",
         "matrix-source-731d8671aa095f90-core",
         "matrix-source-731d8671aa095f90-crypto",
+        "matrix-source-731d8671aa095f90-encoding-der",
         "matrix-source-731d8671aa095f90-hash-core",
         "matrix-source-731d8671aa095f90-hash-parallel",
         "matrix-source-731d8671aa095f90-hash-sha2",
@@ -25450,6 +25747,7 @@
         "matrix-source-f5a3aad015c3c9df-brynja",
         "matrix-source-f5a3aad015c3c9df-core",
         "matrix-source-f5a3aad015c3c9df-crypto",
+        "matrix-source-f5a3aad015c3c9df-encoding-der",
         "matrix-source-f5a3aad015c3c9df-hash-core",
         "matrix-source-f5a3aad015c3c9df-hash-parallel",
         "matrix-source-f5a3aad015c3c9df-hash-sha2",
@@ -25870,6 +26168,7 @@
         "matrix-source-bac7e7cfd51b98d4-brynja",
         "matrix-source-bac7e7cfd51b98d4-core",
         "matrix-source-bac7e7cfd51b98d4-crypto",
+        "matrix-source-bac7e7cfd51b98d4-encoding-der",
         "matrix-source-bac7e7cfd51b98d4-hash-core",
         "matrix-source-bac7e7cfd51b98d4-hash-parallel",
         "matrix-source-bac7e7cfd51b98d4-hash-sha2",
@@ -26054,6 +26353,7 @@
         "matrix-source-9495e4a5ffd1ed7d-core",
         "matrix-source-9495e4a5ffd1ed7d-crypto",
         "matrix-source-9495e4a5ffd1ed7d-crypto-cpu",
+        "matrix-source-9495e4a5ffd1ed7d-encoding-der",
         "matrix-source-9495e4a5ffd1ed7d-hash-core",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel-std",
@@ -26187,6 +26487,7 @@
         "matrix-source-1d270145aef4515c-core",
         "matrix-source-1d270145aef4515c-crypto",
         "matrix-source-1d270145aef4515c-crypto-cpu",
+        "matrix-source-1d270145aef4515c-encoding-der",
         "matrix-source-1d270145aef4515c-hash-core",
         "matrix-source-1d270145aef4515c-hash-parallel",
         "matrix-source-1d270145aef4515c-hash-sha2",
@@ -26316,6 +26617,7 @@
         "matrix-source-1d270145aef4515c-core",
         "matrix-source-1d270145aef4515c-crypto",
         "matrix-source-1d270145aef4515c-crypto-cpu",
+        "matrix-source-1d270145aef4515c-encoding-der",
         "matrix-source-1d270145aef4515c-hash-core",
         "matrix-source-1d270145aef4515c-hash-parallel",
         "matrix-source-1d270145aef4515c-hash-sha2",
@@ -26387,6 +26689,7 @@
         "matrix-source-f5a3aad015c3c9df-brynja",
         "matrix-source-f5a3aad015c3c9df-core",
         "matrix-source-f5a3aad015c3c9df-crypto",
+        "matrix-source-f5a3aad015c3c9df-encoding-der",
         "matrix-source-f5a3aad015c3c9df-hash-core",
         "matrix-source-f5a3aad015c3c9df-hash-parallel",
         "matrix-source-f5a3aad015c3c9df-hash-sha2",
@@ -26459,6 +26762,7 @@
         "matrix-source-1d270145aef4515c-core",
         "matrix-source-1d270145aef4515c-crypto",
         "matrix-source-1d270145aef4515c-crypto-cpu",
+        "matrix-source-1d270145aef4515c-encoding-der",
         "matrix-source-1d270145aef4515c-hash-core",
         "matrix-source-1d270145aef4515c-hash-parallel",
         "matrix-source-1d270145aef4515c-hash-sha2",
@@ -26697,6 +27001,7 @@
         "matrix-source-f5a3aad015c3c9df-brynja",
         "matrix-source-f5a3aad015c3c9df-core",
         "matrix-source-f5a3aad015c3c9df-crypto",
+        "matrix-source-f5a3aad015c3c9df-encoding-der",
         "matrix-source-f5a3aad015c3c9df-hash-core",
         "matrix-source-f5a3aad015c3c9df-hash-parallel",
         "matrix-source-f5a3aad015c3c9df-hash-sha2",
@@ -27647,6 +27952,7 @@
         "matrix-source-bac7e7cfd51b98d4-brynja",
         "matrix-source-bac7e7cfd51b98d4-core",
         "matrix-source-bac7e7cfd51b98d4-crypto",
+        "matrix-source-bac7e7cfd51b98d4-encoding-der",
         "matrix-source-bac7e7cfd51b98d4-hash-core",
         "matrix-source-bac7e7cfd51b98d4-hash-parallel",
         "matrix-source-bac7e7cfd51b98d4-hash-sha2",
@@ -27718,6 +28024,7 @@
         "matrix-source-731d8671aa095f90-brynja",
         "matrix-source-731d8671aa095f90-core",
         "matrix-source-731d8671aa095f90-crypto",
+        "matrix-source-731d8671aa095f90-encoding-der",
         "matrix-source-731d8671aa095f90-hash-core",
         "matrix-source-731d8671aa095f90-hash-parallel",
         "matrix-source-731d8671aa095f90-hash-sha2",
@@ -28275,6 +28582,7 @@
         "matrix-source-9495e4a5ffd1ed7d-core",
         "matrix-source-9495e4a5ffd1ed7d-crypto",
         "matrix-source-9495e4a5ffd1ed7d-crypto-cpu",
+        "matrix-source-9495e4a5ffd1ed7d-encoding-der",
         "matrix-source-9495e4a5ffd1ed7d-hash-core",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel-std",
@@ -28348,6 +28656,7 @@
         "matrix-source-731d8671aa095f90-brynja",
         "matrix-source-731d8671aa095f90-core",
         "matrix-source-731d8671aa095f90-crypto",
+        "matrix-source-731d8671aa095f90-encoding-der",
         "matrix-source-731d8671aa095f90-hash-core",
         "matrix-source-731d8671aa095f90-hash-parallel",
         "matrix-source-731d8671aa095f90-hash-sha2",
@@ -28778,6 +29087,7 @@
         "matrix-source-9495e4a5ffd1ed7d-core",
         "matrix-source-9495e4a5ffd1ed7d-crypto",
         "matrix-source-9495e4a5ffd1ed7d-crypto-cpu",
+        "matrix-source-9495e4a5ffd1ed7d-encoding-der",
         "matrix-source-9495e4a5ffd1ed7d-hash-core",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel-std",
@@ -29095,6 +29405,7 @@
         "matrix-source-1d270145aef4515c-core",
         "matrix-source-1d270145aef4515c-crypto",
         "matrix-source-1d270145aef4515c-crypto-cpu",
+        "matrix-source-1d270145aef4515c-encoding-der",
         "matrix-source-1d270145aef4515c-hash-core",
         "matrix-source-1d270145aef4515c-hash-parallel",
         "matrix-source-1d270145aef4515c-hash-sha2",
@@ -29166,6 +29477,7 @@
         "matrix-source-f5a3aad015c3c9df-brynja",
         "matrix-source-f5a3aad015c3c9df-core",
         "matrix-source-f5a3aad015c3c9df-crypto",
+        "matrix-source-f5a3aad015c3c9df-encoding-der",
         "matrix-source-f5a3aad015c3c9df-hash-core",
         "matrix-source-f5a3aad015c3c9df-hash-parallel",
         "matrix-source-f5a3aad015c3c9df-hash-sha2",
@@ -29237,6 +29549,7 @@
         "matrix-source-bac7e7cfd51b98d4-brynja",
         "matrix-source-bac7e7cfd51b98d4-core",
         "matrix-source-bac7e7cfd51b98d4-crypto",
+        "matrix-source-bac7e7cfd51b98d4-encoding-der",
         "matrix-source-bac7e7cfd51b98d4-hash-core",
         "matrix-source-bac7e7cfd51b98d4-hash-parallel",
         "matrix-source-bac7e7cfd51b98d4-hash-sha2",
@@ -29601,6 +29914,7 @@
         "matrix-source-f2e6e53cbfc7514c-core",
         "matrix-source-f2e6e53cbfc7514c-crypto",
         "matrix-source-f2e6e53cbfc7514c-crypto-cpu",
+        "matrix-source-f2e6e53cbfc7514c-encoding-der",
         "matrix-source-f2e6e53cbfc7514c-hash-core",
         "matrix-source-f2e6e53cbfc7514c-hash-parallel",
         "matrix-source-f2e6e53cbfc7514c-hash-sha2",
@@ -29734,6 +30048,7 @@
         "matrix-source-bac7e7cfd51b98d4-brynja",
         "matrix-source-bac7e7cfd51b98d4-core",
         "matrix-source-bac7e7cfd51b98d4-crypto",
+        "matrix-source-bac7e7cfd51b98d4-encoding-der",
         "matrix-source-bac7e7cfd51b98d4-hash-core",
         "matrix-source-bac7e7cfd51b98d4-hash-parallel",
         "matrix-source-bac7e7cfd51b98d4-hash-sha2",
@@ -30222,6 +30537,7 @@
         "matrix-source-9495e4a5ffd1ed7d-core",
         "matrix-source-9495e4a5ffd1ed7d-crypto",
         "matrix-source-9495e4a5ffd1ed7d-crypto-cpu",
+        "matrix-source-9495e4a5ffd1ed7d-encoding-der",
         "matrix-source-9495e4a5ffd1ed7d-hash-core",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel-std",
@@ -30417,6 +30733,7 @@
         "matrix-source-9495e4a5ffd1ed7d-core",
         "matrix-source-9495e4a5ffd1ed7d-crypto",
         "matrix-source-9495e4a5ffd1ed7d-crypto-cpu",
+        "matrix-source-9495e4a5ffd1ed7d-encoding-der",
         "matrix-source-9495e4a5ffd1ed7d-hash-core",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel",
         "matrix-source-9495e4a5ffd1ed7d-hash-parallel-std",
@@ -30668,6 +30985,7 @@
         "matrix-source-f2e6e53cbfc7514c-core",
         "matrix-source-f2e6e53cbfc7514c-crypto",
         "matrix-source-f2e6e53cbfc7514c-crypto-cpu",
+        "matrix-source-f2e6e53cbfc7514c-encoding-der",
         "matrix-source-f2e6e53cbfc7514c-hash-core",
         "matrix-source-f2e6e53cbfc7514c-hash-parallel",
         "matrix-source-f2e6e53cbfc7514c-hash-sha2",

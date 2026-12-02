@@ -10,10 +10,10 @@ use crate::DerElement;
 ///
 /// ```compile_fail
 /// # let bytes = [0x02, 0x01, 0x01];
-/// # let limits: brynja_pki::DerLimits = todo!();
-/// # let mut reader = brynja_pki::Reader::<2>::new(&bytes, limits).unwrap();
-/// # let brynja_pki::DerEvent::Primitive(element) = reader.next_event().unwrap().unwrap() else { unreachable!() };
-/// let integer = brynja_pki::CanonicalInteger::decode(element).unwrap();
+/// # let limits: brynja_encoding_der::DerLimits = todo!();
+/// # let mut reader = brynja_encoding_der::Reader::<2>::new(&bytes, limits).unwrap();
+/// # let brynja_encoding_der::DerEvent::Primitive(element) = reader.next_event().unwrap().unwrap() else { unreachable!() };
+/// let integer = brynja_encoding_der::CanonicalInteger::decode(element).unwrap();
 /// println!("{integer:?}");
 /// ```
 #[derive(Clone, Copy, Eq, PartialEq)]

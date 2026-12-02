@@ -309,6 +309,7 @@ Callers must enforce their protocol's maximum candidate-tag length before KMAC v
 | `brynja-legacy-hkdf` | Explicit HKDF-SHA-1 compatibility; never selected by the modern facade |
 | `brynja-crypto` | Cryptographic policy, composition, modern HKDF, and compatibility imports |
 | `brynja-pki` | Implemented DER/ASN.1 foundations; X.509, path validation and revocation planned |
+| `brynja-encoding-der` | Standalone DER reader owner (unpublished); use the existing `brynja::pki` path through this façade |
 | `brynja-protocol` | Shared allocation-free TLS and DTLS record envelopes |
 | `brynja-tls12`, `brynja-tls13`, `brynja-dtls`, `brynja-quic-tls` | Planned modern protocol engines, not yet implemented |
 | `brynja-legacy-*` | Isolated obsolete protocol boundaries, SHA-1/MD5, legacy HMAC and explicit hosted companions |

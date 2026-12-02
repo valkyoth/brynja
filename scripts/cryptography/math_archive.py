@@ -20,7 +20,7 @@ def require_archive_graph(info, manifests):
 
 
 @contextlib.contextmanager
-def archived_math(leaf, fixture, consumer_name):
+def archived_math(leaf, fixture, consumer_name, *, companion='brynja-core'):
     helpers = runpy.run_path(str(ROOT / 'scripts/hkdf/check-hkdf-public-api.py'))
     run = helpers['run']
     with helpers['cargo_environment'].private_directory(ROOT) as temporary:
@@ -30,13 +30,13 @@ def archived_math(leaf, fixture, consumer_name):
         # consumer gets an initially empty Cargo home; only the archives resolve.
         packing = dict(env, CARGO_HOME=os.environ.get('CARGO_HOME', str(Path.home() / '.cargo')))
         run(['cargo', '+' + ENDPOINTS[-1], 'package', '--locked', '--offline', '--allow-dirty',
-             '--no-verify', '-p', leaf, '-p', 'brynja-core'], ROOT, packing)
+             '--no-verify', '-p', leaf, '-p', companion], ROOT, packing)
         consumer = root / 'consumer'
         shutil.copytree(fixture / 'src', consumer / 'src')
         shutil.copyfile(fixture / 'Cargo.toml', consumer / 'Cargo.toml')
         manifests = {consumer_name: consumer / 'Cargo.toml'}
         patches = []
-        for name in (leaf, 'brynja-core'):
+        for name in (leaf, companion):
             version = tomllib.loads((ROOT / 'crates' / name / 'Cargo.toml').read_text())['package']['version']
             prefix = f'{name}-{version}'
             helpers['unpack'](root / 'target/package' / (prefix + '.crate'), root / 'unpacked', prefix)

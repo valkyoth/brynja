@@ -1,7 +1,7 @@
 schema = 1
 milestone = "0.3.3"
 source_ledger_sha256 = "038f88ec570d06e7b5f54a38fa9239dbbe7ea1e5a1dbfaa192dcd53833577ec8"
-surface_register_sha256 = "b140f155e71989daf09a183278c098802ed5c4cbd0fb5c1835c03400aafc4ada"
+surface_register_sha256 = "1140f99b7aa8a975b351da548dc7b65750c48271be3379c0a3545ae61a7dc2b1"
 source_domains = ["ct", "key-containers", "legacy-md5", "ocsp", "pkix", "public-key", "riscv-acceleration", "sha3-derived", "symmetric"]
 surface_domains = ["cryptography", "ct", "ocsp", "pki", "pkix"]
 

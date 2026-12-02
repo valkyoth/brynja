@@ -79,8 +79,8 @@ pub enum DerEvent<'input> {
 ///
 /// ```compile_fail
 /// let bytes = [0x05, 0x00];
-/// let limits: brynja_pki::DerLimits = todo!();
-/// let reader = brynja_pki::Reader::<4>::new(&bytes, limits).unwrap();
+/// let limits: brynja_encoding_der::DerLimits = todo!();
+/// let reader = brynja_encoding_der::Reader::<4>::new(&bytes, limits).unwrap();
 /// println!("{reader:?}");
 /// ```
 pub struct Reader<'input, const STACK: usize> {

@@ -38,11 +38,11 @@ pub enum DerLimitBuildError {
 /// intentionally unavailable.
 ///
 /// ```compile_fail
-/// let _ = brynja_pki::DerLimits::new(1, 2, 3, 4, 5, 6, 7, 8);
+/// let _ = brynja_encoding_der::DerLimits::new(1, 2, 3, 4, 5, 6, 7, 8);
 /// ```
 ///
 /// ```compile_fail
-/// let _: brynja_pki::DerLimits = Default::default();
+/// let _: brynja_encoding_der::DerLimits = Default::default();
 /// ```
 #[derive(Clone, Copy, Eq, Hash, PartialEq)]
 pub struct DerLimits {

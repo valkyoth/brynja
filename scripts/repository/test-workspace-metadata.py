@@ -217,7 +217,7 @@ def test_dependency_contracts(baseline: dict) -> None:
         require_rejection(wrong, "all-features", "directly enables features on brynja-cipher-chacha",
                           "missing portable cipher or accidentally admitted acceleration")
     external = copy.deepcopy(baseline)
-    dependency(external, "brynja-pki", "brynja-core")["source"] = (
+    dependency(external, "brynja-pki", "brynja-encoding-der")["source"] = (
         "registry+https://github.com/rust-lang/crates.io-index"
     )
     require_rejection(
@@ -228,16 +228,16 @@ def test_dependency_contracts(baseline: dict) -> None:
     )
 
     wrong_pin = copy.deepcopy(baseline)
-    dependency(wrong_pin, "brynja-pki", "brynja-core")["req"] = "^0.1"
+    dependency(wrong_pin, "brynja-pki", "brynja-encoding-der")["req"] = "^0.1"
     require_rejection(
         wrong_pin,
         "all-features",
-        "must pin brynja-core",
+        "must pin brynja-encoding-der",
         "a non-exact workspace dependency",
     )
 
     default_features = copy.deepcopy(baseline)
-    dependency(default_features, "brynja-pki", "brynja-core")[
+    dependency(default_features, "brynja-pki", "brynja-encoding-der")[
         "uses_default_features"
     ] = False
     require_rejection(
@@ -258,7 +258,7 @@ def test_dependency_contracts(baseline: dict) -> None:
 
     legacy_dependency = copy.deepcopy(baseline)
     package(legacy_dependency, "brynja-legacy-ssl2")["dependencies"].append(
-        copy.deepcopy(dependency(legacy_dependency, "brynja-pki", "brynja-core"))
+        copy.deepcopy(dependency(legacy_dependency, "brynja-pki", "brynja-encoding-der"))
     )
     require_rejection(
         legacy_dependency,
@@ -530,7 +530,7 @@ def main() -> int:
     test_feature_contracts(all_features)
     test_resolved_isolation(all_features, no_default)
     test_keylog_isolation(all_features)
-    for modern in ("brynja", "brynja-crypto", "brynja-pki", "brynja-core"):
+    for modern in ("brynja", "brynja-crypto", "brynja-pki", "brynja-encoding-der"):
         for legacy in ("brynja-legacy-sha1", "brynja-legacy-md5", "brynja-legacy-hmac", "brynja-legacy-hkdf"):
             smuggled = copy.deepcopy(all_features)
             node(smuggled, modern)["deps"].append(

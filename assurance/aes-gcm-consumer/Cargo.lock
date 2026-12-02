@@ -12,7 +12,7 @@ dependencies = [
 
 [[package]]
 name = "brynja"
-version = "0.33.2"
+version = "0.34.0"
 dependencies = [
  "brynja-core",
  "brynja-crypto",
@@ -54,6 +54,10 @@ dependencies = [
  "brynja-mac-hmac",
  "brynja-mac-kmac",
 ]
+
+[[package]]
+name = "brynja-encoding-der"
+version = "0.1.0"
 
 [[package]]
 name = "brynja-hash-core"
@@ -112,7 +116,7 @@ dependencies = [
 name = "brynja-pki"
 version = "0.3.1"
 dependencies = [
- "brynja-core",
+ "brynja-encoding-der",
 ]
 
 [[package]]

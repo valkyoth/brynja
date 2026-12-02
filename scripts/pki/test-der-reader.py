@@ -65,7 +65,7 @@ def main() -> int:
     reject("platform length", lambda root: replace(root, policy.READER, "count > core::mem::size_of::<usize>()", "count == usize::MAX"))
     reject("short long-form", lambda root: replace(root, policy.READER, "length < 128", "length < 1"))
     reject("payload error", lambda root: replace(root, policy.ERROR, "Truncated,", "Truncated { offset: usize },"))
-    reject("dependency", lambda root: replace(root, policy.MANIFEST, "brynja-core = { workspace = true }", "brynja-core = { workspace = true }\nbrynja-crypto = { workspace = true }"))
+    reject("dependency", lambda root: replace(root, policy.MANIFEST, "brynja-encoding-der = { workspace = true }", "brynja-encoding-der = { workspace = true }\nbrynja-crypto = { workspace = true }"))
     reject("package class", lambda root: replace(root, policy.PACKAGE_POLICY, '[packages.brynja-pki]\nclass = "modern-shared"', '[packages.brynja-pki]\nclass = "modern-engine"'))
     reject("oversized source", lambda root: (root / policy.READER).write_text((root / policy.READER).read_text(encoding="utf-8") + "\n" * 501, encoding="utf-8"))
     reject("reviewed hash", lambda root: replace(root, policy.TAG, "Canonical DER tag identity", "DER tag identity"))

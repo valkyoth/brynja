@@ -12,7 +12,7 @@ use crate::{DerElement, TagClass};
 /// types. This enum intentionally omits diagnostic formatting.
 ///
 /// ```compile_fail
-/// let value: brynja_pki::CanonicalValue<'static> = todo!();
+/// let value: brynja_encoding_der::CanonicalValue<'static> = todo!();
 /// println!("{value:?}");
 /// ```
 #[derive(Clone, Copy, Eq, PartialEq)]

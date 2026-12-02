@@ -3,7 +3,9 @@
 ## 0.34.0 DER ownership and type coverage (in development)
 
 - Added a downstream regression fixture for the existing DER framing and
-  ASN.1 value API ahead of extraction. [Scope and checks](release-notes/RELEASE_NOTES_0.34.0.md).
+  ASN.1 value API ahead of extraction, then ran it against both package paths.
+- Moved the reader into the dependency-free `brynja-encoding-der` crate.
+  Existing `brynja-pki` imports remain valid. [Scope and checks](release-notes/RELEASE_NOTES_0.34.0.md).
 
 ## 0.33.2 ECC complete-formula foundation acceptance (internally tagged)
 

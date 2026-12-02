@@ -6,7 +6,7 @@ directory](../README.md#workspace) for exact registry links and unpublished
 workspace members. The [tagged selection](https://github.com/valkyoth/brynja/blob/v0.30.6/release-crates.toml)
 records the versions; publication does not include later checkout changes.
 
-The v0.33.2 checkout uses Rust **1.100.1** for full checks, with an MSRV of
+The v0.34.0 checkout uses Rust **1.100.1** for full checks, with an MSRV of
 **1.90.0**. Its unpublished adapter update selects `sanitization =2.2.1`;
 the published v0.30.6 packages have not been replaced. See the
 [current compiler table](../README.md#rust-version-support).

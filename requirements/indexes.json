@@ -2393,7 +2393,7 @@
         "itu:ITU-T.X.690-202109-Err1.pdf"
       ],
       "targets": [
-        "actual-symbol:crates/brynja-pki/src/der.rs#Reader"
+        "actual-symbol:crates/brynja-encoding-der/src/der.rs#Reader"
       ],
       "tests": [
         "planned:positive:crates/brynja-pki/tests/der_reader.rs#nested_constructed_values_emit_balanced_events",
@@ -2426,7 +2426,7 @@
         "rfc:5912"
       ],
       "targets": [
-        "actual-symbol:crates/brynja-pki/src/asn1.rs#CanonicalValue"
+        "actual-symbol:crates/brynja-encoding-der/src/asn1.rs#CanonicalValue"
       ],
       "tests": [
         "planned:positive:crates/brynja-pki/tests/asn1.rs#sequence_set_and_set_of_are_distinct_canonical_boundaries",
@@ -11327,6 +11327,12 @@
       "actual-symbol:crates/brynja-crypto/src/hkdf/derive.rs#Prk": [
         "BRY-REQ-CRYPTO-0004"
       ],
+      "actual-symbol:crates/brynja-encoding-der/src/asn1.rs#CanonicalValue": [
+        "BRY-REQ-ENC-0002"
+      ],
+      "actual-symbol:crates/brynja-encoding-der/src/der.rs#Reader": [
+        "BRY-REQ-ENC-0001"
+      ],
       "actual-symbol:crates/brynja-hash-parallel/src/lib.rs#PARALLEL_HASH_IMPLEMENTED": [
         "BRY-REQ-CRYPTO-0017"
       ],
@@ -11356,12 +11362,6 @@
       ],
       "actual-symbol:crates/brynja-mac-poly1305/src/lib.rs#Poly1305": [
         "BRY-REQ-CRYPTO-0022"
-      ],
-      "actual-symbol:crates/brynja-pki/src/asn1.rs#CanonicalValue": [
-        "BRY-REQ-ENC-0002"
-      ],
-      "actual-symbol:crates/brynja-pki/src/der.rs#Reader": [
-        "BRY-REQ-ENC-0001"
       ],
       "actual-symbol:crates/brynja-protocol/src/tls/content_type.rs#WirePolicy": [
         "BRY-REQ-TLS-0019"

@@ -1,0 +1,16 @@
+[package]
+name = "brynja-encoding-der"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Bounded, allocation-free DER framing and canonical ASN.1 value readers"
+publish = ["crates-io"]
+include = ["Cargo.toml", "LICENSE-APACHE", "LICENSE-MIT", "README.md", "src/**/*.rs"]
+
+[features]
+default = []
+
+[lints]
+workspace = true

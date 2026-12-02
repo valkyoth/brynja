@@ -4,6 +4,21 @@
 
 use brynja_pki::{DerElement, DerError, DerEvent, DerLimits, Reader};
 
+/// Cross the crate boundary in both input and output types, without conversion.
+pub fn from_direct_reader<'a>(
+    reader: &mut brynja_encoding_der::Reader<'a, 4>,
+) -> Result<Option<brynja_pki::DerEvent<'a>>, brynja_pki::DerError> {
+    let same_reader: &mut brynja_pki::Reader<'a, 4> = reader;
+    same_reader.next_event()
+}
+
+/// The typed value decoder accepts framed elements from the PKI compatibility path.
+pub fn typed_via_leaf(
+    element: brynja_pki::DerElement<'_>,
+) -> Result<brynja_pki::CanonicalValue<'_>, brynja_pki::Asn1Error> {
+    brynja_encoding_der::CanonicalValue::decode_primitive(element)
+}
+
 /// Return the first element, not a fully validated document or typed value.
 pub fn first(bytes: &[u8], limits: DerLimits) -> Result<Option<DerElement<'_>>, DerError> {
     let mut reader = Reader::<4>::new(bytes, limits)?;

@@ -83,7 +83,11 @@ def boundary_definitions():
         if package == 'brynja-protocol':
             fields += ['packages.' + engine + '.required' for engine in ('brynja-tls12', 'brynja-tls13', 'brynja-dtls')]
         for mode, marker in [('check', check_marker), ('test', test_marker)]:
-            paths = [f'scripts/{directory}/{policy}.py', *[f'crates/{package}/src/{s}' for s in sources], *extra]
+            paths = [f'scripts/{directory}/{policy}.py']
+            for source in sources:
+                owner = 'brynja-encoding-der' if package == 'brynja-pki' and source != 'lib.rs' else package
+                paths.append(f'crates/{owner}/src/{source}')
+            paths.extend(extra)
             group = {'paths': paths}
             if mode == 'test':
                 # These existing mutation scripts replace literal TOML text.

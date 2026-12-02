@@ -29,7 +29,10 @@
 > Use `brynja::pki` through the façade, or this crate directly for bounded ASN.1/DER operations. Parsing a value does not validate a certificate.
 
 Borrowed, allocation-free `no_std` DER traversal and canonical ASN.1 value
-decoding. This is a PKI foundation, not a certificate validator.
+decoding. In this workspace the implementation lives in
+`brynja-encoding-der`; existing `brynja_pki::Reader`, value types and
+errors are re-exports of the exact same types. This is a PKI foundation,
+not a certificate validator.
 
 ## Cryptography Verification Status
 

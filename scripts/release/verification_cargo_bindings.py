@@ -9,7 +9,7 @@ from verification_miri_bindings import BASE, CPU, HOST, SHA2, SHA3, source_group
 ROOT = Path(__file__).resolve().parents[2]
 MODERN = BASE | {SHA2, SHA3, 'brynja-mac-hmac', 'brynja-mac-kmac', 'brynja-hash-tuple', 'brynja-hash-parallel'}
 CRYPTO = MODERN | {'brynja-crypto'}
-FACADE = CRYPTO | {'brynja', 'brynja-pki', 'brynja-protocol', 'brynja-tls', 'brynja-tls12', 'brynja-tls13', 'brynja-tls13-handshake'}
+FACADE = CRYPTO | {'brynja', 'brynja-encoding-der', 'brynja-pki', 'brynja-protocol', 'brynja-tls', 'brynja-tls12', 'brynja-tls13', 'brynja-tls13-handshake'}
 LEGACY = BASE | {'brynja-legacy-md5', 'brynja-legacy-sha1'}
 FIXTURES = {
     'sha2-hardened-api': (BASE | {SHA2}, []),

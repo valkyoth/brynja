@@ -499,7 +499,7 @@
     },
     {
       "decision": {
-        "code_target": "crates/brynja-pki/src/der.rs",
+        "code_target": "crates/brynja-encoding-der/src/der.rs",
         "disposition": "implemented",
         "domain": "pkix",
         "owner": "0.20.0",
@@ -511,7 +511,7 @@
     },
     {
       "decision": {
-        "code_target": "crates/brynja-pki/src/asn1.rs#CanonicalValue",
+        "code_target": "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue",
         "disposition": "implemented",
         "domain": "pkix",
         "owner": "0.21.0",

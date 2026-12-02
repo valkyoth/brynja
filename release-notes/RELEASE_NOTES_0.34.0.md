@@ -4,11 +4,11 @@ The first checkpoint records what callers of `brynja-pki` can observe today,
 before moving any implementation. No production code, package version, or
 dependency changed in this checkpoint.
 
-Run `python3 scripts/pki/check-der-consumer.py` from the checkout. The runner
-packages PKI and core, then builds an isolated consumer offline. Cargo metadata
-must resolve both libraries to the unpacked archives. The original 14 framing
-and 9 typed-value tests are copied unmodified from the checkout: the PKI
-archive does not ship those tests. Two additional consumer tests establish:
+At baseline commit `33a6af04`, `python3 scripts/pki/check-der-consumer.py`
+packaged PKI and core, then built an isolated consumer offline. Cargo metadata
+had to resolve both libraries to the unpacked archives. The original 14 framing
+and 9 typed-value tests were copied unmodified from the checkout: the PKI
+archive does not ship those tests. Two additional consumer tests established:
 
 - The empty-content result for each primitive universal tag number 0–36
   plus 37 as an unassigned example. A framing error, malformed content for a
@@ -25,18 +25,29 @@ confirmed the new tests fail if unsupported tags become accepted, BOOLEAN
 TRUE accepts the noncanonical contents 01, or the encoded-byte accessor
 returns only the contents and loses the header.
 
+## Ownership extraction
+
+The workspace now has one dependency-free, allocation-free `no_std` codec
+owner: [brynja-encoding-der](../crates/brynja-encoding-der/README.md).
+PKI re-exports its exact types. The moved implementation files match their
+pre-extraction bytes except for crate names in rustdoc examples. There is
+no encoder, new wire rule or certificate validator in this change.
+
+The same package checker now replays all 23 original tests on each import
+path. It checks Cargo's resolved graph, rejects any dependencies declared
+by the DER leaf, and compiles cross-crate type identity on Cortex-M. These are local
+development archives: this internal milestone does not publish either crate
+or alter the existing registry PKI package.
+
 ## Remaining for v0.34.0
 
-1. Move the reader and typed values into `brynja-encoding-der`; re-export the
-   same types from PKI. Replay this fixture through both archive routes and
-   verify type identity and the dependency direction.
-2. Freeze the type/rule inventory, limits and codec profiles against admitted
+1. Freeze the type/rule inventory, limits and codec profiles against admitted
    authorities. The [ITU X.690 catalog](https://www.itu.int/rec/T-REC-X.690)
    identifies the February 2021 edition and September 2021 Erratum 1; both are
    already pinned by the project. The [ITU X.680 catalog](https://www.itu.int/rec/T-REC-X.680)
    identifies the basic notation edition. A catalog link is not a reviewed
    content pin or redistribution permission; X.680 admission remains open.
-3. Check both public import paths on the hosted matrix, run the hostile-codec
+2. Check both public import paths on the hosted matrix, run the hostile-codec
    review, and complete the release gate. No registry upload is planned.
 
 The first writer belongs to v0.34.1; complete DER acceptance and standalone

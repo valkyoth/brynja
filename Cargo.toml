@@ -57,6 +57,7 @@ brynja-legacy-sha1 = { path = "crates/brynja-legacy-sha1", version = "=0.1.1", d
 brynja-legacy-md5 = { path = "crates/brynja-legacy-md5", version = "=0.1.1", default-features = false }
 brynja-crypto-cpu = { path = "crates/brynja-crypto-cpu", version = "=0.3.0" }
 brynja-crypto-cpu-std = { path = "crates/brynja-crypto-cpu-std", version = "=0.3.0", default-features = false }
+brynja-encoding-der = { path = "crates/brynja-encoding-der", version = "=0.1.0" }
 brynja-pki = { path = "crates/brynja-pki", version = "=0.3.1" }
 brynja-protocol = { path = "crates/brynja-protocol", version = "=0.1.2" }
 brynja-tls = { path = "crates/brynja-tls", version = "=0.1.10" }

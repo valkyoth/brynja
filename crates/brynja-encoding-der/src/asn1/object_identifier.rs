@@ -9,7 +9,7 @@ use crate::DerElement;
 /// This type intentionally omits diagnostic formatting.
 ///
 /// ```compile_fail
-/// let _ = brynja_pki::ObjectIdentifier { contents: &[] };
+/// let _ = brynja_encoding_der::ObjectIdentifier { contents: &[] };
 /// ```
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub struct ObjectIdentifier<'input> {

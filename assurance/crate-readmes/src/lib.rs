@@ -28,6 +28,9 @@ pub struct BrynjaCrypto;
 #[doc = include_str!("../../../crates/brynja-dtls/README.md")]
 pub struct BrynjaDtls;
 
+#[doc = include_str!("../../../crates/brynja-encoding-der/README.md")]
+pub struct BrynjaEncodingDer;
+
 #[doc = include_str!("../../../crates/brynja-hash-core/README.md")]
 pub struct BrynjaHashCore;
 

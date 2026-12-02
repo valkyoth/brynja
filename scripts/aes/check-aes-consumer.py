@@ -31,7 +31,7 @@ OWNERS = ('Aes128Key', 'Aes128ExpandedKey', 'Aes192Key', 'Aes192ExpandedKey', 'A
 DIRECT = {'brynja-cipher-aes', 'brynja-core', 'brynja-crypto', 'brynja-hash-core', 'brynja-hash-parallel',
           'brynja-hash-sha2', 'brynja-hash-sha3', 'brynja-hash-tuple',
           'brynja-mac-hmac', 'brynja-mac-kmac'}
-FACADE = DIRECT | {'brynja', 'brynja-pki', 'brynja-protocol', 'brynja-tls',
+FACADE = DIRECT | {'brynja', 'brynja-encoding-der', 'brynja-pki', 'brynja-protocol', 'brynja-tls',
                    'brynja-tls12', 'brynja-tls13', 'brynja-tls13-handshake'}
 FILES = ('Cargo.toml', 'Cargo.lock', 'src/lib.rs', 'src/wide.rs', 'tests/consumer.rs', 'tests/wide/mod.rs',
          'tests/roundtrip.rs')

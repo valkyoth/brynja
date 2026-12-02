@@ -73,7 +73,7 @@ def main() -> int:
     reject("set-of order", lambda root: replace(root, policy.CONSTRUCTED, "== Ordering::Greater", "== Ordering::Less"))
     reject("nested DER", lambda root: replace(root, policy.CONSTRUCTED, "Reader::<STACK>::new", "Reader::<1>::new"))
     reject("payload error", lambda root: replace(root, policy.ERROR, "InvalidBoolean,", "InvalidBoolean { value: u8 },"))
-    reject("dependency", lambda root: replace(root, policy.MANIFEST, "brynja-core = { workspace = true }", "brynja-core = { workspace = true }\nbrynja-crypto = { workspace = true }"))
+    reject("dependency", lambda root: replace(root, policy.MANIFEST, "brynja-encoding-der = { workspace = true }", "brynja-encoding-der = { workspace = true }\nbrynja-crypto = { workspace = true }"))
     reject("package class", lambda root: replace(root, policy.PACKAGE_POLICY, '[packages.brynja-pki]\nclass = "modern-shared"', '[packages.brynja-pki]\nclass = "modern-engine"'))
     reject("test corpus", lambda root: replace(root, policy.TEST, "fn exhaustive_boolean_bit_padding_and_two_octet_oid_corpora", "fn removed_exhaustive_corpus"))
     reject("oversized", lambda root: (root / policy.TIME).write_text((root / policy.TIME).read_text(encoding="utf-8") + "\n" * 501, encoding="utf-8"))

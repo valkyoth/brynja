@@ -95,6 +95,118 @@ mod tests {
         }
     }
 
+    fn inventory_rows() -> impl Iterator<Item = &'static str> {
+        include_str!("universal-tags.md")
+            .lines()
+            .skip_while(|line| !line.starts_with("| Tag |"))
+            .skip(2)
+            .take_while(|line| !line.is_empty())
+    }
+
+    fn check_rows<'a>(mut rows: impl Iterator<Item = &'a str>) {
+        let limits = limits().unwrap();
+        for n in 0u8..=37 {
+            let mut cells = rows
+                .next()
+                .expect("universal tag omitted")
+                .strip_prefix('|')
+                .unwrap()
+                .strip_suffix('|')
+                .unwrap()
+                .split('|')
+                .map(str::trim);
+            let tag = cells.next().unwrap();
+            if n == 37 {
+                assert_eq!(tag, "37+");
+            } else {
+                assert_eq!(tag.parse::<u8>(), Ok(n), "missing or reordered tag");
+            }
+            assert!(!cells.next().unwrap().is_empty(), "missing ASN.1 type");
+            let status = cells.next().unwrap();
+            let owner = cells.next().unwrap();
+            let clauses = cells.next().unwrap();
+            assert!(cells.next().is_none());
+            assert_eq!(
+                owner,
+                match n {
+                    0 | 15 | 37 => "none",
+                    1..=6 | 10 | 13 => "0.34.2",
+                    8 | 11 | 16 | 17 | 29 => "0.34.4",
+                    _ => "0.34.3",
+                }
+            );
+            if matches!(n, 15 | 37) {
+                assert_eq!(clauses, "—");
+            } else {
+                assert!(clauses.split(", ").all(|clause| {
+                    clause
+                        .split('.')
+                        .all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit()))
+                }));
+            }
+            let short = [n, 0];
+            let high = [0x1f, n, 0];
+            let frame = first(if n < 31 { &short } else { &high }, limits);
+            if n == 0 {
+                assert!(matches!(frame, Err(DerError::EndOfContents)));
+                assert_eq!(status, "forbidden");
+                continue;
+            }
+            let decoded = typed_via_leaf(frame.unwrap().unwrap());
+            let observed = match decoded {
+                Err(Asn1Error::UnsupportedType) => match n {
+                    16 | 17 => {
+                        let bytes = [0x20 | n, 0];
+                        let element = first(&bytes, limits).unwrap().unwrap();
+                        if n == 16 {
+                            assert!(CanonicalSequence::decode::<4>(element, limits).is_ok());
+                        } else {
+                            assert!(CanonicalSet::decode::<4>(element, limits).is_ok());
+                            assert!(CanonicalSetOf::decode::<4>(element, limits).is_ok());
+                        }
+                        "container"
+                    }
+                    15 | 37 => "unassigned",
+                    _ => "unsupported",
+                },
+                Ok(_)
+                | Err(
+                    Asn1Error::InvalidBoolean
+                    | Asn1Error::InvalidInteger
+                    | Asn1Error::InvalidBitString
+                    | Asn1Error::InvalidObjectIdentifier
+                    | Asn1Error::InvalidTime,
+                ) => "primitive",
+                Err(other) => panic!("unexpected empty-value result for tag {n}: {other:?}"),
+            };
+            assert_eq!(observed, status, "universal tag {n}");
+        }
+        assert!(rows.next().is_none(), "unexpected extra inventory row");
+    }
+
+    #[test]
+    fn documented_inventory_matches_the_packaged_reader() {
+        check_rows(inventory_rows());
+    }
+
+    #[test]
+    #[should_panic(expected = "missing or reordered tag")]
+    fn inventory_rejects_an_omitted_reserved_tag() {
+        check_rows(inventory_rows().filter(|row| !row.starts_with("| 15 |")));
+    }
+
+    #[test]
+    #[should_panic(expected = "universal tag 5")]
+    fn inventory_rejects_claiming_an_unsupported_type() {
+        check_rows(inventory_rows().map(|row| {
+            if row.starts_with("| 5 |") {
+                "| 5 | NULL | primitive | 0.34.2 | 8.8 |"
+            } else {
+                row
+            }
+        }));
+    }
+
     #[test]
     fn fixed_width_strings_validate_every_unit_and_reject_partial_tails() {
         let limits = limits().unwrap();

@@ -44,14 +44,15 @@ fixed-width slice conversions with typed two- and four-byte chunks. A third
 consumer test checks every two-byte code unit, four-byte scalar boundaries,
 and incomplete trailing units. The admitted characters and error are unchanged.
 
+The [DER inventory](../assurance/der-foundation/README.md) now records the
+universal tags, schema rules, reader limits and future operation owners. The
+packaged fixture checks the tag table against the public decoder and includes
+negative controls for a missing row and a false support claim.
+
 ## Remaining for v0.34.0
 
-1. Freeze the type/rule inventory, limits and codec profiles against admitted
-   authorities. The [ITU X.690 catalog](https://www.itu.int/rec/T-REC-X.690)
-   identifies the February 2021 edition and September 2021 Erratum 1; both are
-   already pinned by the project. The [ITU X.680 catalog](https://www.itu.int/rec/T-REC-X.680)
-   identifies the basic notation edition. A catalog link is not a reviewed
-   content pin or redistribution permission; X.680 admission remains open.
+1. Integrate the independently reproduced X.680 pin into the central standards
+   ledger, requirements and lifecycle monitoring to complete authority admission.
 2. Check both public import paths on the hosted matrix, run the hostile-codec
    review, and complete the release gate. No registry upload is planned.
 

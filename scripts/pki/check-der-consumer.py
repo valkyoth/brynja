@@ -35,13 +35,13 @@ def main():
             packages = {p['name']: p for p in graph['packages']}
             if packages[direct]['dependencies'] or [d['name'] for d in packages[leaf]['dependencies']] != [direct]:
                 raise ValueError('DER leaf must be dependency-free and PKI must depend only on DER')
-            for target, count in ((['--lib'], 3), (['--test', 'der_reader'], 14), (['--test', 'asn1'], 9),
+            for target, count in ((['--lib'], 6), (['--test', 'der_reader'], 14), (['--test', 'asn1'], 9),
                                   (['--test', 'direct_der_reader'], 14), (['--test', 'direct_asn1'], 9)):
                 result = run(cargo + ['test', *flags, '--release', *target], consumer, env)
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'missing packaged DER result: {version} {target}')
             run(cargo + ['check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
-            print(f'DER archives {version}: framing 14 + values 9 per route, consumer boundaries 3; Cortex-M type identity PASS')
+            print(f'DER archives {version}: framing 14 + values 9 per route, consumer boundaries 6; Cortex-M type identity PASS')
 
 
 if __name__ == '__main__':

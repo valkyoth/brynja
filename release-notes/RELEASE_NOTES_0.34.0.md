@@ -70,8 +70,9 @@ X.680 type notation from the X.690 wire rules and their erratum.
 
 The [scoped hostile-codec review](../security/pentest/v0.34.0.md) is in.
 The leaf now ships regression tests, executed from its unpacked archive
-on both compilers. Only the test and documentation follow-up awaits a
-scoped retest before the release gate. No registry upload is planned.
+on both compilers. The scoped retest cleared that change. The container,
+text and time limits are now also visible in the API documentation, with a
+tested single-document example on the reader. No registry upload is planned.
 
 The first writer belongs to v0.34.1; complete DER acceptance and standalone
 BER have separate roadmap entries. A successful framing check is not a claim

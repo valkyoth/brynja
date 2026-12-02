@@ -9,6 +9,11 @@ use crate::{DerElement, DerEvent, DerLimits, Reader, Tag, TagClass};
 ///
 /// Schema-specific component order and DEFAULT omission remain the caller's
 /// later decoding responsibility. This type intentionally omits formatting.
+///
+/// # Security
+/// The outer tag and nested framing are checked, not each child's universal
+/// form or value. Validate children against their types and the expected
+/// schema before treating [`Self::encoded`] as a validated document.
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub struct CanonicalSequence<'input> {
     element: DerElement<'input>,
@@ -16,6 +21,8 @@ pub struct CanonicalSequence<'input> {
 
 impl<'input> CanonicalSequence<'input> {
     /// Validates the universal constructed SEQUENCE tag and all nested framing.
+    /// The walk over the contents has its own work, node and depth limits;
+    /// it does not consume any enclosing reader's budget or validate child values.
     pub fn decode<const STACK: usize>(
         element: DerElement<'input>,
         limits: DerLimits,
@@ -42,6 +49,10 @@ impl<'input> CanonicalSequence<'input> {
 ///
 /// This decoder applies SET component ordering. Homogeneous `SET OF` values
 /// must use [`CanonicalSetOf`] instead. This type omits formatting.
+///
+/// # Security
+/// Framing and direct tag order do not establish that the components have
+/// the forms, values or membership required by the schema.
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub struct CanonicalSet<'input> {
     element: DerElement<'input>,
@@ -49,6 +60,8 @@ pub struct CanonicalSet<'input> {
 
 impl<'input> CanonicalSet<'input> {
     /// Validates framing and strictly ascending direct-component tag order.
+    /// The contents are walked with fresh work, node and depth limits,
+    /// independent of the enclosing reader. Validate each component separately.
     pub fn decode<const STACK: usize>(
         element: DerElement<'input>,
         limits: DerLimits,
@@ -89,6 +102,10 @@ impl<'input> CanonicalSet<'input> {
 ///
 /// Comparisons follow X.690's trailing-zero padding rule. This type omits
 /// formatting.
+///
+/// # Security
+/// Ordering the direct encodings does not validate their universal forms or
+/// values, or establish that they all have the schema's element type.
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub struct CanonicalSetOf<'input> {
     element: DerElement<'input>,
@@ -96,6 +113,8 @@ pub struct CanonicalSetOf<'input> {
 
 impl<'input> CanonicalSetOf<'input> {
     /// Validates framing and ascending direct-child padded-octet order.
+    /// The contents are walked with fresh work, node and depth limits,
+    /// independent of the enclosing reader. Validate each element separately.
     pub fn decode<const STACK: usize>(
         element: DerElement<'input>,
         limits: DerLimits,

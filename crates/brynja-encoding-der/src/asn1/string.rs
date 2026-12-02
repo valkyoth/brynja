@@ -80,6 +80,10 @@ impl<'input> CharacterString<'input> {
     }
 
     /// Borrows UTF-8 text for the UTF-8 and admitted single-octet types.
+    ///
+    /// IA5String preserves ASCII NUL and other controls. This is not a DNS
+    /// name, URI or C-string validation step; apply the consumer's rules
+    /// before using the text as an identifier or passing it to another API.
     #[must_use]
     pub fn as_str(self) -> Option<&'input str> {
         match self.kind {

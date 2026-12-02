@@ -51,8 +51,9 @@ and a SET OF use the same universal tag but different ordering rules.
   lengths of the nodes admitted by that reader. A five-byte SEQUENCE
   containing a three-byte INTEGER costs eight units. Each container
   `decode` starts a new reader over its contents: it does not draw from
-  the outer reader's allowance. For a request-wide ceiling, use one event
-  walk, or reserve a separate bounded allowance for every additional walk.
+  the outer reader's work, node, or depth allowance. For a request-wide
+  ceiling, use one event walk, or reserve a separate bounded allowance for
+  every additional walk.
 - **A container is not a schema.** The `CanonicalSequence`, `CanonicalSet`
   and `CanonicalSetOf` names refer to the outer form, nested framing and,
   for the SET types, direct-child ordering. They do not establish that each

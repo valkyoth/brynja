@@ -60,7 +60,9 @@ impl<'input> UtcTime<'input> {
         self.encoded
     }
 
-    /// Returns the normalized four-digit year.
+    /// Returns the four-digit year using the RFC 5280 certificate convention:
+    /// 50–99 mean 1950–1999, and 00–49 mean 2000–2049. [`Self::as_bytes`]
+    /// retains the two original digits. This reader admits seconds 00–59 only.
     #[must_use]
     pub const fn year(self) -> u16 {
         self.fields.year

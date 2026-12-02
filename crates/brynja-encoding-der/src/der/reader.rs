@@ -77,6 +77,36 @@ pub enum DerEvent<'input> {
 /// failed call leaves position, depth, node, child, and work accounting
 /// unchanged.
 ///
+/// A reader accepts a stream of roots. For a single document, require a
+/// root of the expected form that spans the whole input, validate its
+/// children, and check for end of input. For example, this schema admits
+/// exactly one SEQUENCE with exactly one BOOLEAN:
+///
+/// ```
+/// use brynja_encoding_der::{CanonicalValue, DerEvent, DerLimits, Reader, TagClass};
+///
+/// fn single_flag(input: &[u8], limits: DerLimits) -> Option<bool> {
+///     let mut r = Reader::<4>::new(input, limits).ok()?;
+///     let DerEvent::ConstructedStart(root) = r.next_event().ok()?? else { return None };
+///     if root.tag().class() != TagClass::Universal || root.tag().number() != 16
+///         || root.encoded().len() != input.len() { return None; }
+///     let DerEvent::Primitive(child) = r.next_event().ok()?? else { return None };
+///     let CanonicalValue::Boolean(flag) = CanonicalValue::decode_primitive(child).ok()?
+///         else { return None };
+///     if !matches!(r.next_event(), Ok(Some(DerEvent::ConstructedEnd { depth: 0 })))
+///         || !matches!(r.next_event(), Ok(None)) { return None; }
+///     Some(flag)
+/// }
+/// # fn main() -> Result<(), brynja_encoding_der::DerLimitBuildError> {
+/// let limits = DerLimits::builder().input_bytes(32)?.depth(4)?.nodes(8)?.children(4)?
+///     .identifier_octets(2)?.length_octets(2)?.value_bytes(32)?.work(64)?.build()?;
+/// assert_eq!(single_flag(&[0x30, 3, 1, 1, 0xff], limits), Some(true));
+/// assert_eq!(single_flag(&[0x30, 3, 1, 1, 0xff, 5, 0], limits), None); // trailing root
+/// assert_eq!(single_flag(&[0x30, 3, 1, 1, 1], limits), None); // invalid BOOLEAN
+/// assert_eq!(single_flag(&[0x30, 5, 1, 1, 0xff, 5, 0], limits), None); // extra child
+/// # Ok(()) }
+/// ```
+///
 /// ```compile_fail
 /// let bytes = [0x05, 0x00];
 /// let limits: brynja_encoding_der::DerLimits = todo!();

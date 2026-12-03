@@ -24,8 +24,11 @@ No new dependency, schema checker, secret serializer or BER mode was added.
   This does not claim verification for arbitrary lengths.
 
 The [platform record](../assurance/der-foundation/v0.34.2-platforms.tsv)
-records 57 packaged cases per compiler on native Linux x86-64, Apple Silicon and under
-QEMU for Linux ARM64 and RV64. It also identifies the Windows x86-64 MSVC
-binaries by hash (build only). Native Windows and Linux
-ARM64 replay, the hostile-codec pentest and final release gate remain open.
+records 57 packaged cases per compiler on Linux x86-64, Apple Silicon,
+native Linux ARM64 and RV64, and the Windows x86-64 MSVC guest under KVM.
+Both Linux ARM64 and RV64 also passed under QEMU user-mode emulation.
+Both native replays used the same executable hashes as their emulated runs.
+The Windows runs matched the staged executable hashes; the dedicated guest's
+identity, running VBS and Memory Integrity were checked before the replay.
+The hostile-codec pentest and final release gate remain open.
 There is no tag or registry publication for this candidate.

@@ -1,21 +1,21 @@
 [release]
-version = "0.34.1"
-milestone = "0.34.1"
+version = "0.34.2"
+milestone = "0.34.2"
 baseline = "0.30.6"
-cumulative_milestones = ["0.31.0", "0.31.1", "0.31.2", "0.31.3", "0.32.0", "0.32.1", "0.32.2", "0.33.0", "0.33.1", "0.33.2", "0.34.0", "0.34.1"]
+cumulative_milestones = ["0.31.0", "0.31.1", "0.31.2", "0.31.3", "0.32.0", "0.32.1", "0.32.2", "0.33.0", "0.33.1", "0.33.2", "0.34.0", "0.34.1", "0.34.2"]
 policy = "independent"
 stage = "internal"
 # Legacy explicit runner default only; routine gates use final-checks.toml, not this selector.
 verification = "affected"
 exceptional = true
-exception_reason = "Hostile-input DER framing writer changes require scoped review before the internal tag."
+exception_reason = "Hostile-input DER basic value codec changes require scoped review before the internal tag."
 
 [crates."brynja"]
-previous_version = "0.34.0"
-version = "0.34.1"
+previous_version = "0.34.1"
+version = "0.34.2"
 change = "metadata"
 publish = false
-reason = "Internal transactional DER framing writer milestone; the PKI compatibility path is unchanged."
+reason = "Internal DER basic codec milestone; the PKI compatibility path is unchanged."
 
 [crates."brynja-math-prime-field"]
 previous_version = "unpublished"
@@ -197,7 +197,7 @@ previous_version = "unpublished"
 version = "0.1.0"
 change = "code"
 publish = false
-reason = "Dependency-free DER framing reader and transactional public writer; no registry upload selected."
+reason = "Dependency-free DER framing and canonical basic value codecs; no registry upload selected."
 
 [crates."brynja-pki"]
 previous_version = "0.3.1"

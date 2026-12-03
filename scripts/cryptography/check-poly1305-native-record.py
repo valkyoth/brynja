@@ -68,6 +68,9 @@ def validate(record, source, release):
         # Only the facade version changed in the covered root lockfile.
         # No Poly1305 source, replay fixture or native executable changed.
         '0.34.1': '5e1837ae0296b771e20b3257f67c29246518091101625d3083295967d4cf010e',
+        # DER basic codecs are outside this closure. Only the facade version
+        # in the root lockfile changed; these are retained, not new runs.
+        '0.34.2': 'f300961417ff63be0c8a50009d8df58c166b7cde65bfbaac5ecd75904f997365',
     }
     if release in carry_forward and source == carry_forward[release]:
         source = 'b23c9a46c3dfcdf8dee521f58fccd57a07539d1e5c868b1c2ed8d67fe15dc355'

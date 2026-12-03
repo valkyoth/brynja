@@ -4,6 +4,15 @@
 
 use brynja_pki::{DerElement, DerError, DerEvent, DerLimits, Reader};
 
+/// Validate exactly one public basic value using only the standalone API.
+pub fn decode_basic(
+    kind: brynja_encoding_der::BasicType,
+    wire: &[u8],
+    limits: DerLimits,
+) -> Result<brynja_encoding_der::BasicValue<'_>, brynja_encoding_der::BasicError> {
+    kind.decode_exact::<4>(wire, limits)
+}
+
 /// Compile the public framing writer as an external no_std consumer on Cortex-M too.
 pub fn write_sequence(
     contents: &[u8],
@@ -68,6 +77,34 @@ mod tests {
             .value_bytes(64)?
             .work(512)?
             .build()
+    }
+
+    #[test]
+    fn basic_codecs_preserve_type_and_exact_public_bytes() -> Result<(), &'static str> {
+        use brynja_encoding_der::BasicType::*;
+        let l = limits().map_err(|_| "limits")?;
+        for (kind, wire) in [
+            (Boolean, &[1, 1, 0xff][..]),
+            (Integer, &[2, 2, 0, 0x80]),
+            (Enumerated, &[10, 2, 0xff, 0x7f]),
+            (Null, &[5, 0]),
+            (BitString, &[3, 2, 2, 0xfc]),
+            (OctetString, &[4, 2, 0, 0]),
+            (ObjectIdentifier, &[6, 3, 0x88, 0x37, 3]),
+            (RelativeOid, &[13, 3, 0x81, 0, 0]),
+        ] {
+            let value = decode_basic(kind, wire, l).map_err(|_| "decode")?;
+            let other = if kind == Integer { Enumerated } else { Integer };
+            assert!(decode_basic(other, wire, l).is_err());
+            let plan = value.plan::<4>(l).map_err(|_| "plan")?;
+            let mut out = [0x55; 6];
+            assert!(plan.write_exact(&mut out).is_err());
+            assert_eq!(out, [0x55; 6]);
+            let target = out.get_mut(..wire.len()).ok_or("size")?;
+            plan.write_exact(target).map_err(|_| "write")?;
+            assert_eq!(target, wire);
+        }
+        Ok(())
     }
 
     #[test]

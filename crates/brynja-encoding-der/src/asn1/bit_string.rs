@@ -17,21 +17,7 @@ impl<'input> BitString<'input> {
     /// Validates the canonical unused-bit count and zero padding.
     pub fn decode(element: DerElement<'input>) -> Result<Self, Asn1Error> {
         require_primitive(element, 3)?;
-        let Some((&unused_bits, bytes)) = element.contents().split_first() else {
-            return Err(Asn1Error::InvalidBitString);
-        };
-        if unused_bits > 7 || (bytes.is_empty() && unused_bits != 0) {
-            return Err(Asn1Error::InvalidBitString);
-        }
-        if unused_bits != 0 {
-            let Some(last) = bytes.last().copied() else {
-                return Err(Asn1Error::InvalidBitString);
-            };
-            let mask = (1_u8 << unused_bits).wrapping_sub(1);
-            if last & mask != 0 {
-                return Err(Asn1Error::InvalidBitString);
-            }
-        }
+        let (unused_bits, bytes) = bit_contents(element.contents())?;
         let total = bytes.len().checked_mul(8).ok_or(Asn1Error::ValueOverflow)?;
         let bit_len = total
             .checked_sub(usize::from(unused_bits))
@@ -60,6 +46,25 @@ impl<'input> BitString<'input> {
     pub const fn bit_len(self) -> usize {
         self.bit_len
     }
+}
+
+pub(super) fn bit_contents(contents: &[u8]) -> Result<(u8, &[u8]), Asn1Error> {
+    let Some((&unused_bits, bytes)) = contents.split_first() else {
+        return Err(Asn1Error::InvalidBitString);
+    };
+    if unused_bits > 7 || (bytes.is_empty() && unused_bits != 0) {
+        return Err(Asn1Error::InvalidBitString);
+    }
+    if unused_bits != 0 {
+        let Some(last) = bytes.last().copied() else {
+            return Err(Asn1Error::InvalidBitString);
+        };
+        let mask = (1_u8 << unused_bits).wrapping_sub(1);
+        if last & mask != 0 {
+            return Err(Asn1Error::InvalidBitString);
+        }
+    }
+    Ok((unused_bits, bytes))
 }
 
 /// One borrowed primitive DER OCTET STRING.

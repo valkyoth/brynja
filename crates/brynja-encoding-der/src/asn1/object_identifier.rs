@@ -101,6 +101,35 @@ impl Iterator for ObjectIdentifierArcs<'_> {
 }
 
 fn decode_subidentifier(contents: &[u8], start: usize) -> Result<(u64, usize), Asn1Error> {
+    let mut value = 0_u64;
+    let next = scan_group(contents, start, |digit| {
+        value = value
+            .checked_mul(128)
+            .and_then(|current| current.checked_add(u64::from(digit)))
+            .ok_or(Asn1Error::InvalidObjectIdentifier)?;
+        Ok(())
+    })?;
+    Ok((value, next))
+}
+
+// Each group denotes a nonnegative integer. The first absolute group packs
+// the first two arcs: 0.x below 40, 1.x below 80, otherwise 2.x.
+pub(super) fn validate_groups(contents: &[u8]) -> Result<(), Asn1Error> {
+    if contents.is_empty() {
+        return Err(Asn1Error::InvalidObjectIdentifier);
+    }
+    let mut next = 0;
+    while next < contents.len() {
+        next = scan_group(contents, next, |_| Ok(()))?;
+    }
+    Ok(())
+}
+
+fn scan_group(
+    contents: &[u8],
+    start: usize,
+    mut digit: impl FnMut(u8) -> Result<(), Asn1Error>,
+) -> Result<usize, Asn1Error> {
     let first = contents
         .get(start)
         .copied()
@@ -109,19 +138,15 @@ fn decode_subidentifier(contents: &[u8], start: usize) -> Result<(u64, usize), A
         return Err(Asn1Error::InvalidObjectIdentifier);
     }
     let mut position = start;
-    let mut value = 0_u64;
     loop {
         let octet = contents
             .get(position)
             .copied()
             .ok_or(Asn1Error::InvalidObjectIdentifier)?;
-        value = value
-            .checked_mul(128)
-            .and_then(|current| current.checked_add(u64::from(octet & 0x7f)))
-            .ok_or(Asn1Error::InvalidObjectIdentifier)?;
+        digit(octet & 0x7f)?;
         position = position.checked_add(1).ok_or(Asn1Error::ValueOverflow)?;
         if octet & 0x80 == 0 {
-            return Ok((value, position));
+            return Ok(position);
         }
     }
 }

@@ -1,5 +1,6 @@
 //! Canonical ASN.1 values carried by bounded DER elements.
 
+pub(crate) mod basic;
 mod bit_string;
 mod constructed;
 mod error;

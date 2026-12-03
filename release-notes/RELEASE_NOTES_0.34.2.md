@@ -1,0 +1,31 @@
+# v0.34.2 — Canonical DER basic value codecs (in development)
+
+The standalone DER crate now reads and writes BOOLEAN, INTEGER, ENUMERATED,
+NULL, unnamed BIT STRING, OCTET STRING, OBJECT IDENTIFIER and RELATIVE-OID.
+The caller supplies limits, chooses the expected universal type and owns
+the exact destination. Reading rejects trailing data and noncanonical input.
+An explicit signed INTEGER constructor can remove redundant sign octets.
+OID groups may exceed 64 bits; the older PKI arc iterator keeps its bound.
+No new dependency, schema checker, secret serializer or BER mode was added.
+
+## Reproduce the checks
+
+- `python3 scripts/pki/check-der-consumer.py` tests the unpacked crate and
+  an external consumer on Rust 1.90.0 and 1.100.1, and compiles that consumer
+  for Cortex-M. Both passed on Linux x86-64.
+- The [shipped tests](../crates/brynja-encoding-der/src/asn1/basic/tests.rs)
+  use literal wire bytes in both directions, malformed encodings, exact
+  destination checks, a 71-bit OID group and all 65,536 two-byte contents.
+  Rules: X.690 §§8.2–8.8, 8.19–8.20 and §§10–11, using the
+  [pinned ITU editions](../assurance/der-foundation/README.md#reviewed-sources-and-rights).
+- `cargo kani -p brynja-encoding-der --harness two_octet_budget_and_normalization`
+  passed for every two-byte input and caller octet ceiling: signed normalization
+  preserves the value and RELATIVE-OID admission matches a separate two-byte rule.
+  This does not claim verification for arbitrary lengths.
+
+The [platform record](../assurance/der-foundation/v0.34.2-platforms.tsv)
+records 57 packaged cases per compiler on native Linux x86-64, Apple Silicon and under
+QEMU for Linux ARM64 and RV64. It also identifies the Windows x86-64 MSVC
+binaries by hash (build only). Native Windows and Linux
+ARM64 replay, the hostile-codec pentest and final release gate remain open.
+There is no tag or registry publication for this candidate.

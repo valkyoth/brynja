@@ -6,8 +6,12 @@ owners and legacy HKDF. See the [official directory](../README.md#workspace) for
 registry links and the [feature guide](facade-features.md) for what to select.
 Publication is not independent verification or authorization to use an unfinished protocol.
 
+The [v0.34.2 basic codecs](../release-notes/RELEASE_NOTES_0.34.2.md) are in
+development in the standalone DER crate. They check the requested universal
+type and its canonical contents before exposing a value or writing it.
+
 The [v0.34.1 DER frame writer](../release-notes/RELEASE_NOTES_0.34.1.md)
-is in development. It writes one known-length public frame into an exact
+is internally tagged. It writes one known-length public frame into an exact
 destination. It does not encode or validate typed ASN.1 values.
 
 The [v0.34.0 DER foundation](../release-notes/RELEASE_NOTES_0.34.0.md) is

@@ -7924,7 +7924,7 @@ Exit criteria:
 
 ### v0.34.1 - Transactional DER Length And Framing Writer
 
-Status: in progress
+Status: released
 
 Plan scope: Implement public checked DER encoded-length measurement and tag-length-value writing in brynja-encoding-der with all tag classes, high-tag numbers, minimal definite lengths, caller-owned buffers, exact completion and unchanged public output on failure; pair every emitted frame with the existing strict reader without yet claiming complete typed DER values.
 
@@ -7952,7 +7952,7 @@ Exit criteria:
 
 ### v0.34.2 - Canonical DER Basic Value Codecs
 
-Status: planned
+Status: in progress
 
 Plan scope: Complete paired public encoding and decoding for DER BOOLEAN, INTEGER, ENUMERATED, NULL, BIT STRING, OCTET STRING, OBJECT IDENTIFIER and RELATIVE-OID values using canonical byte representations, caller-owned buffers, checked lengths and exact type identity without machine-integer truncation.
 

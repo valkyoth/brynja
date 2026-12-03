@@ -85,7 +85,11 @@ impl<'input> CanonicalValue<'input> {
 
 fn decode_boolean(element: DerElement<'_>) -> Result<bool, Asn1Error> {
     super::require_primitive(element, 1)?;
-    match element.contents() {
+    boolean_contents(element.contents())
+}
+
+pub(super) fn boolean_contents(bytes: &[u8]) -> Result<bool, Asn1Error> {
+    match bytes {
         [0] => Ok(false),
         [0xff] => Ok(true),
         _ => Err(Asn1Error::InvalidBoolean),

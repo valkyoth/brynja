@@ -38,6 +38,8 @@ def reject(label: str, mutation) -> None:
 
 
 def main() -> int:
+    reject("basic exact consumption", lambda root: replace(root, policy.BASIC, "element.encoded().len() != wire.len()", "element.encoded().len() > wire.len()"))
+    reject("distinct ENUMERATED", lambda root: replace(root, policy.BASIC, "Self::Enumerated => 10", "Self::Enumerated => 2"))
     reject("unsafe", lambda root: replace(root, policy.INTEGER, "pub fn decode", "pub unsafe fn decode"))
     reject("ffi", lambda root: replace(root, policy.ASN1, "mod value;", 'extern "C" {}\nmod value;'))
     reject("std", lambda root: replace(root, policy.ERROR, "pub enum", "use std::vec::Vec;\npub enum"))
@@ -78,7 +80,7 @@ def main() -> int:
     reject("test corpus", lambda root: replace(root, policy.TEST, "fn exhaustive_boolean_bit_padding_and_two_octet_oid_corpora", "fn removed_exhaustive_corpus"))
     reject("oversized", lambda root: (root / policy.TIME).write_text((root / policy.TIME).read_text(encoding="utf-8") + "\n" * 501, encoding="utf-8"))
     reject("reviewed hash", lambda root: replace(root, policy.VALUE, "Closed dispatch", "Dispatch"))
-    print("ASN.1 value policy rejects forty allocation, canonicality, overflow, ordering, package, size, test, and hash regressions")
+    print("ASN.1 value policy rejects 42 allocation, canonicality, overflow, ordering, package, size, test, and hash regressions")
     return 0
 
 

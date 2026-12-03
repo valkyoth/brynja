@@ -7,6 +7,10 @@ the public API, and checks that deleting a reserved row or promoting NULL
 to an implemented primitive fails the comparison. The table does not
 authorize a writer, key decoder or certificate validator.
 
+This table tracks the original `CanonicalValue::decode_primitive` dispatch.
+The standalone `BasicType` API added in v0.34.2 is a separate strict
+codec, including for NULL, ENUMERATED and RELATIVE-OID.
+
 ## Rules without a unique universal tag
 
 | Rule (X.690) | Today | Owner of remaining work |
@@ -78,7 +82,8 @@ access is needed on the test host; the toolchains must already be installed.
 From that directory run `python3 der_hosted.py` for the native target.
 The runner checks Cargo's resolved paths and all five optimized test
 executables: 14 framing and 9 typed-value cases on each of the leaf and PKI
-paths, plus 6 external-consumer reader cases and, from v0.34.1, 4 writer cases.
+paths, plus 6 external-consumer reader cases, 4 framing writer cases and
+1 standalone basic value case.
 It reports the SHA-256 of
 each executable alongside its compiler, target, suite and passing count.
 

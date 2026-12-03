@@ -11,6 +11,7 @@ from pathlib import Path
 
 LIB = Path("crates/brynja-pki/src/lib.rs")
 ASN1 = Path("crates/brynja-encoding-der/src/asn1.rs")
+BASIC = Path("crates/brynja-encoding-der/src/asn1/basic.rs")
 BIT_STRING = Path("crates/brynja-encoding-der/src/asn1/bit_string.rs")
 CONSTRUCTED = Path("crates/brynja-encoding-der/src/asn1/constructed.rs")
 ERROR = Path("crates/brynja-encoding-der/src/asn1/error.rs")
@@ -25,6 +26,7 @@ PACKAGE_POLICY = Path("package-policy.toml")
 SOURCES = (
     LIB,
     ASN1,
+    BASIC,
     BIT_STRING,
     CONSTRUCTED,
     ERROR,
@@ -36,15 +38,16 @@ SOURCES = (
 )
 EXPECTED_SHA256 = {
     LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
-    ASN1: "a24b4cecbba09c814b1aa90e1158f47cabb188f2ae6986d7c60b48f116e18d0c",
-    BIT_STRING: "e8494a9c6462f0931da878f7c05060fb99a258ffef3684f4c9a3440f75dd6b09",
+    ASN1: "29ce934648d631ecda008fbe941fc372ce4a1603bda0f61a9b2e2740a8a0262b",
+    BASIC: "dfcdba7dcfd5d3cc62a31940d7073b12b8599ccfdad38fcc60db149f5b140140",
+    BIT_STRING: "bd06c8b24f3b9eeebea4cfc57a76c992c3861c80057ba3703e4f49cdffac3538",
     CONSTRUCTED: "2cb44f57ceb5404e3caacd92d76c5f2bd1ba22e285cb8e973aa2b7591a9075fc",
     ERROR: "56b02505428ff9dc17f6adb468ceaac037727b439f0f89ef63b0bfd88f9469b6",
-    INTEGER: "013391231e970033c47f5be5180859b44cca6f79a0492afc352488d84d488f61",
-    OID: "7742cfe08e12fe89d0d18a3fb09386793d5c9e4aac2b702b3786ab682de8d501",
+    INTEGER: "e096e93507953ce5da2cf8a2e6309b6dd9173e3152b093a648cd32ae55fb36c8",
+    OID: "6d38ad8b5c9d9bb5f369a7072cf1433984a13cbf7ff8485b0de49d7b39807253",
     STRING: "783d870980eeb3ffd669c8550b25c207c9f2ed70acb21e98af095f0440d8c985",
     TIME: "f55da0acbb25bbaec0a7629560e68106a77e3a7beb5ca9bf0c7a159226384fef",
-    VALUE: "a12dc7f37e5156e06feb6a3b7f823d15c0095b1b60b627670ff63d92a1064326",
+    VALUE: "4f7ccf770eb0b9ca2b729174a9a1bba8a52c1eb6b7807a893a2d2efd7b22f69d",
 }
 
 
@@ -112,6 +115,10 @@ def validate_structure(sources: dict[Path, tuple[str, str]]) -> None:
         "pub const IMPLEMENTED: bool = false;",
     ):
         require(library, token, "PKI package")
+
+    for token in ("element.encoded().len() != wire.len()", "Self::Enumerated => 10",
+                  "require_primitive(element, self.tag())", "contents.len() > max_octets"):
+        require(sources[BASIC][1], token, "typed basic codec")
 
     integer = sources[INTEGER][1]
     for token in (

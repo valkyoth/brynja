@@ -1,4 +1,4 @@
-# v0.34.1 — Transactional DER framing writer (in development)
+# v0.34.1 — Transactional DER framing writer (internally tagged)
 
 `brynja_encoding_der::DerFramePlan` measures one public tag-length-value
 frame without reading its payload. The writer emits minimal definite lengths
@@ -46,4 +46,4 @@ The follow-up binds the nested reader budget to the measured plan, checks
 header subtraction, and ships five writer regression tests. Both Rust
 endpoints pass the standalone archive tests. The hosted matrix above was
 replayed for the hardened library. The scoped retest passed at `c29dfe5c`;
-the final release gate is separate. No publication is scheduled.
+the internal release was tagged at `0cf84bd3`. No crates.io publication.

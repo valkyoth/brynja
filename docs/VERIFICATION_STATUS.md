@@ -4,7 +4,14 @@ For package availability, see the [official crate directory](../README.md#worksp
 The evidence below describes specific builds and milestones; publishing their
 crates at the v0.30.6 checkpoint did not expand any verification claim.
 
-## Transactional DER framing writer (v0.34.1, in development)
+## DER basic values (v0.34.2, in development)
+
+The [new packaged tests](../release-notes/RELEASE_NOTES_0.34.2.md) check
+literal encodings for eight public primitive types and compare all two-byte
+INTEGER, ENUMERATED and OID contents against separate acceptance rules.
+The new bounded proof covers two-byte inputs; it is not a general DER proof.
+
+## Transactional DER framing writer (v0.34.1, internally tagged)
 
 The [writer fixture](../assurance/der-foundation/consumer/src/writer.rs) checks
 literal wire headers, shared resource ceilings and unchanged output on errors.

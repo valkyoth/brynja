@@ -25,12 +25,15 @@ impl<'input> CanonicalInteger<'input> {
     /// Validates the universal primitive tag and minimal two's-complement form.
     pub fn decode(element: DerElement<'input>) -> Result<Self, Asn1Error> {
         require_primitive(element, 2)?;
-        let bytes = element.contents();
+        Self::from_contents(element.contents())
+    }
+
+    pub(super) fn from_contents(bytes: &'input [u8]) -> Result<Self, Asn1Error> {
         let Some((&first, rest)) = bytes.split_first() else {
             return Err(Asn1Error::InvalidInteger);
         };
         if let Some(&second) = rest.first()
-            && ((first == 0 && second & 0x80 == 0) || (first == 0xff && second & 0x80 != 0))
+            && redundant_sign(first, second)
         {
             return Err(Asn1Error::InvalidInteger);
         }
@@ -86,6 +89,10 @@ impl<'input> CanonicalInteger<'input> {
         copy_to_end(bytes, &mut output)?;
         Ok(u64::from_be_bytes(output))
     }
+}
+
+pub(super) fn redundant_sign(first: u8, second: u8) -> bool {
+    (first == 0 && second & 0x80 == 0) || (first == 0xff && second & 0x80 != 0)
 }
 
 fn copy_to_end<const N: usize>(

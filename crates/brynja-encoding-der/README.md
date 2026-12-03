@@ -29,15 +29,25 @@
 > This standalone codec is unpublished. Existing applications can keep their `brynja_pki` imports.
 
 This dependency-free, allocation-free `no_std` leaf owns the DER reader and
-public framing writer. PKI re-exports the reader types; it does not implement a second parser.
+public framing writer and basic value codecs. PKI re-exports the original reader types; it does not implement a second parser.
 
 | Capability | Implemented | Independently verified |
 | --- | --- | --- |
 | Definite-length DER framing, borrowed original encoding and explicit reader limits | ✅ | ❌ |
 | Existing closed set of ASN.1 primitive readers and container checks | ✅ | ❌ |
 | Known-length transactional framing writer for public data | ✅ | ❌ |
-| Writer validation of universal type/form, SET component order or SET OF element order | ❌ | ❌ |
-| Typed DER writers, complete schema validation, BER and certificate verification | ❌ | ❌ |
+| Typed read/write: BOOLEAN, INTEGER, ENUMERATED, NULL, unnamed BIT STRING, OCTET STRING, OBJECT IDENTIFIER and RELATIVE-OID | ✅ | ❌ |
+| Schema-aware writer, including SET / SET OF ordering, named bits and enumerator membership | ❌ | ❌ |
+| BER and certificate verification | ❌ | ❌ |
+
+Use `BasicType::decode_exact` when you expect one of those eight types and
+want trailing input rejected. To encode, start from canonical contents with
+`BasicType::from_contents`, then call `plan` and `write_exact`. The output is
+unchanged on error. For a signed INTEGER with redundant sign extension, call
+`BasicValue::normalize_integer` explicitly; wire decoding never normalizes.
+OID contents are sequences of minimal base-128 groups, not dotted text.
+Unlike the original `ObjectIdentifier::arcs()` interface, this byte-oriented
+API does not require each group to fit in a machine integer.
 
 Supply all eight limits explicitly using `DerLimits::builder()`: input bytes,
 depth, nodes, children, identifier octets, length octets, value bytes and work.

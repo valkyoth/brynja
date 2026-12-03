@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.34.1 Transactional DER framing writer (in development)
+## 0.34.2 Canonical DER basic value codecs (in development)
+
+- Added strict reading and transactional writing for eight public primitive
+  types in the standalone DER crate. [Scope and checks](release-notes/RELEASE_NOTES_0.34.2.md).
+
+## 0.34.1 Transactional DER framing writer (internally tagged)
 
 - Added exact-size measurement and all-or-nothing writing of one public frame
   to the standalone DER crate. [API, tests and limits](release-notes/RELEASE_NOTES_0.34.1.md).

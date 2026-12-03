@@ -5,6 +5,28 @@ execution_semantics = 1
 catalog = "verification/catalog.json"
 includes = ["verification/miri-checks.json", "verification/kani-checks.json", "verification/matrix-checks.json", "verification/extra-checks.json"]
 
+[groups.der-basic-codecs]
+paths = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "crates/brynja-encoding-der"]
+optional_paths = [".cargo/config", ".cargo/config.toml"]
+
+[[checks]]
+component = "der"
+id = "basic-normalization-proofs"
+category = "kani"
+name = "Bounded DER basic value constructors"
+establishes = "Two-byte signed normalization and relative-OID admission under all octet ceilings; three-byte signed and unsigned normalization against numeric ranges. Not an unbounded DER or PKI proof."
+command = ["cargo", "+1.90.0", "kani", "-p", "brynja-encoding-der", "--output-format", "terse", "--exact", "--harness", "asn1::basic::proofs::two_octet_budget_and_normalization", "--harness", "asn1::basic::proofs::three_octet_signed_and_unsigned_normalization"]
+cwd = "."
+platform = "linux-x86_64"
+inputs = ["kani-tools", "der-basic-codecs"]
+reject_environment = ["RUSTFLAGS","CARGO_ENCODED_RUSTFLAGS","RUSTC","RUSTC_WRAPPER","RUSTC_WORKSPACE_WRAPPER","CARGO_BUILD_TARGET","RUSTUP_TOOLCHAIN","KANIFLAGS"]
+timeout_seconds = 300
+[checks.environment]
+CARGO_NET_OFFLINE = "true"
+[checks.success]
+unique_lines = ["Complete - 2 successfully verified harnesses, 0 failures, 2 total."]
+contains = ["asn1::basic::proofs::two_octet_budget_and_normalization", "asn1::basic::proofs::three_octet_signed_and_unsigned_normalization", "VERIFICATION:- SUCCESSFUL"]
+
 [groups.chacha20poly1305-portable]
 paths = ["Cargo.toml", "Cargo.lock", "crates/brynja-aead-chacha20poly1305/Cargo.toml", "crates/brynja-aead-chacha20poly1305/src", "crates/brynja-cipher-chacha/Cargo.toml", "crates/brynja-cipher-chacha/src", "crates/brynja-mac-poly1305/Cargo.toml", "crates/brynja-mac-poly1305/src", "crates/brynja-core/Cargo.toml", "crates/brynja-core/src"]
 

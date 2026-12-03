@@ -83,6 +83,17 @@ mod tests {
     fn basic_codecs_preserve_type_and_exact_public_bytes() -> Result<(), &'static str> {
         use brynja_encoding_der::BasicType::*;
         let l = limits().map_err(|_| "limits")?;
+        let mut staging = [0; 4];
+        let positive =
+            brynja_encoding_der::BasicValue::unsigned_integer(&[0xc3, 0x11, 0x22], 4, &mut staging)
+                .map_err(|_| "unsigned INTEGER")?;
+        let mut wire = [0; 6];
+        positive
+            .plan::<4>(l)
+            .map_err(|_| "measure unsigned")?
+            .write_exact(&mut wire)
+            .map_err(|_| "write unsigned")?;
+        assert_eq!(wire, [2, 4, 0, 0xc3, 0x11, 0x22]);
         for (kind, wire) in [
             (Boolean, &[1, 1, 0xff][..]),
             (Integer, &[2, 2, 0, 0x80]),

@@ -267,6 +267,25 @@ class ScopedRelease(unittest.TestCase):
         with patch.object(subprocess, 'run', side_effect=reject_source), self.assertRaises(subprocess.CalledProcessError):
             runpy.run_path(str(gate), run_name='__main__')
 
+    def test_der_archive_requires_proof_sources_and_registers_both_exact_harnesses(self):
+        root = scoped.ROOT
+        registry = tomllib.loads((root / 'verification/checks.toml').read_text())
+        row, = (c for c in registry['checks'] if c['component'] == 'der' and c['id'] == 'basic-normalization-proofs')
+        names = ['asn1::basic::proofs::two_octet_budget_and_normalization',
+                 'asn1::basic::proofs::three_octet_signed_and_unsigned_normalization']
+        self.assertEqual(row['command'], ['cargo', '+1.90.0', 'kani', '-p', 'brynja-encoding-der',
+                                         '--output-format', 'terse', '--exact',
+                                         '--harness', names[0], '--harness', names[1]])
+        self.assertEqual(row['success']['unique_lines'], ['Complete - 2 successfully verified harnesses, 0 failures, 2 total.'])
+        self.assertTrue(set(names) <= set(row['success']['contains']))
+        gate = root / 'scripts/pki/check-der-consumer.py'
+        with patch.object(sys, 'path', [str(gate.parent), *sys.path]), patch.object(sys, 'argv', [str(gate)]):
+            import asn1_value_policy
+            with patch.object(asn1_value_policy, 'validate', side_effect=ValueError('proof changed')) as check:
+                with self.assertRaisesRegex(ValueError, 'proof changed'):
+                    runpy.run_path(str(gate), run_name='__main__')
+                check.assert_called_once_with(root)
+
     def test_fixed_limb_internal_milestone_is_scoped_and_does_not_publish(self):
         plan = scoped.load('0.34.2')
         commands = {check['id']: check['command'] for check in plan['checks']}

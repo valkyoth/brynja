@@ -45,9 +45,18 @@ want trailing input rejected. To encode, start from canonical contents with
 `BasicType::from_contents`, then call `plan` and `write_exact`. The output is
 unchanged on error. For a signed INTEGER with redundant sign extension, call
 `BasicValue::normalize_integer` explicitly; wire decoding never normalizes.
+That constructor interprets `[0x80]` as −128. For an unsigned modulus,
+serial or signature component, use `BasicValue::unsigned_integer` with
+public caller workspace: the same input produces contents `00 80` (+128).
+The octet ceiling must cover both the input and any required sign octet.
+This constructor does not check a protocol's permitted integer range.
 OID contents are sequences of minimal base-128 groups, not dotted text.
 Unlike the original `ObjectIdentifier::arcs()` interface, this byte-oriented
 API does not require each group to fit in a machine integer.
+If the next layer needs numeric `u64` arcs, admit the framed element with
+`ObjectIdentifier::decode` at that boundary, including the packed first
+group. Do not treat byte-oriented acceptance as success for the numeric API
+or retry a rejected OID under a different profile.
 
 Supply all eight limits explicitly using `DerLimits::builder()`: input bytes,
 depth, nodes, children, identifier octets, length octets, value bytes and work.

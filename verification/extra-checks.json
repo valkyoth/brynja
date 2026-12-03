@@ -16189,6 +16189,7 @@
         "crates/brynja-pki/src/lib.rs",
         "crates/brynja-encoding-der/src/asn1.rs",
         "crates/brynja-encoding-der/src/asn1/basic.rs",
+        "crates/brynja-encoding-der/src/asn1/basic/proofs.rs",
         "crates/brynja-encoding-der/src/asn1/bit_string.rs",
         "crates/brynja-encoding-der/src/asn1/constructed.rs",
         "crates/brynja-encoding-der/src/asn1/error.rs",
@@ -16518,6 +16519,7 @@
         "crates/brynja-pki/src/lib.rs",
         "crates/brynja-encoding-der/src/asn1.rs",
         "crates/brynja-encoding-der/src/asn1/basic.rs",
+        "crates/brynja-encoding-der/src/asn1/basic/proofs.rs",
         "crates/brynja-encoding-der/src/asn1/bit_string.rs",
         "crates/brynja-encoding-der/src/asn1/constructed.rs",
         "crates/brynja-encoding-der/src/asn1/error.rs",
@@ -82528,10 +82530,10 @@
       ],
       "success": {
         "contains": [
-          "ASN.1 value policy rejects 42 allocation, canonicality, overflow, ordering, package, size, test, and hash regressions"
+          "ASN.1 value policy rejects 44 allocation, canonicality, overflow, ordering, package, size, test, and hash regressions"
         ],
         "unique_lines": [
-          "ASN.1 value policy rejects 42 allocation, canonicality, overflow, ordering, package, size, test, and hash regressions"
+          "ASN.1 value policy rejects 44 allocation, canonicality, overflow, ordering, package, size, test, and hash regressions"
         ]
       },
       "timeout_seconds": 120,

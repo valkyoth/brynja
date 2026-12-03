@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import sys
 import tarfile
+import asn1_value_policy
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'cryptography'))
 from math_archive import ENDPOINTS, ROOT, archived_math, require_archive_graph
@@ -14,6 +15,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--export', type=Path, metavar='NEW_TAR', help='export this verified offline consumer for hosted tests')
     destination = parser.parse_args().export
+    # Source check on ordinary CI; the named registry check executes the solver.
+    asn1_value_policy.validate(ROOT)
     leaf = 'brynja-pki'
     fixture = ROOT / 'assurance/der-foundation/consumer'
     direct = 'brynja-encoding-der'
@@ -64,7 +67,9 @@ def main():
                 if f'test writer::tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing standalone DER writer test: {version} {name}')
             for name in ('x690_literal_answers_both_directions', 'strict_type_form_and_canonical_contents',
-                         'wide_values_and_explicit_integer_normalization', 'all_two_octet_integer_and_oid_contents'):
+                         'wide_values_and_explicit_integer_normalization', 'all_two_octet_integer_and_oid_contents',
+                         'unsigned_magnitudes_preserve_value_and_workspace_on_error',
+                         'oid_profiles_agree_until_packed_group_exceeds_u64'):
                 if f'test asn1::basic::tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing standalone DER basic test: {version} {name}')
             run(['cargo', '+' + version, 'test', *flags, '--doc'], manifests[direct].parent, env)
@@ -74,7 +79,7 @@ def main():
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'missing packaged DER result: {version} {target}')
             run(cargo + ['check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
-            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 4; doctests PASS')
+            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6; doctests PASS')
         if destination is not None:
             # Use paths relative to this external manifest, never back into the checkout.
             with (consumer / 'Cargo.toml').open('a') as manifest:

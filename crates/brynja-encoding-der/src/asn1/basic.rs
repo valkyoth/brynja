@@ -11,6 +11,7 @@ mod tests;
 /// Universal primitive identity. ENUMERATED membership and named-bit-list
 /// shortening depend on the ASN.1 schema and are not inferred here.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
 pub enum BasicType {
     /// BOOLEAN.
     Boolean,
@@ -36,6 +37,10 @@ pub enum BasicType {
 pub enum BasicError {
     /// Framing or resource ceiling failure while reading.
     Framing(DerError),
+    /// Input or normalized contents exceed the constructor's explicit octet ceiling.
+    ContentsLimit,
+    /// The caller's public staging buffer cannot hold the canonical contents.
+    WorkspaceTooSmall,
     /// The input contains bytes beyond the requested single value.
     TrailingData,
     /// No value is present.
@@ -68,7 +73,7 @@ impl BasicType {
         max_octets: usize,
     ) -> Result<BasicValue<'_>, BasicError> {
         if contents.len() > max_octets {
-            return Err(BasicError::Framing(DerError::ValueLimit));
+            return Err(BasicError::ContentsLimit);
         }
         match self {
             Self::Boolean => value::boolean_contents(contents).map(|_| ()),
@@ -148,11 +153,14 @@ impl<'a> BasicValue<'a> {
         }
     }
 
-    /// Strips only redundant signed extension octets from a nonempty integer.
+    /// Strips only redundant sign extension from a nonempty, signed big-endian
+    /// two's-complement INTEGER. For instance, `[0x80]` means −128, not +128.
+    /// For an unsigned modulus, serial or signature component, use
+    /// [`Self::unsigned_integer`]; this function never supplies a positive sign.
     /// The ceiling applies to the original input, not just the shortened result.
     pub fn normalize_integer(mut signed: &'a [u8], max_octets: usize) -> Result<Self, BasicError> {
         if signed.len() > max_octets {
-            return Err(BasicError::Framing(DerError::ValueLimit));
+            return Err(BasicError::ContentsLimit);
         }
         while let Some((&first, rest)) = signed.split_first() {
             if !rest
@@ -164,6 +172,50 @@ impl<'a> BasicValue<'a> {
             signed = rest;
         }
         BasicType::Integer.from_contents(signed, max_octets)
+    }
+
+    /// Constructs a nonnegative INTEGER from a nonempty unsigned big-endian
+    /// magnitude. Removes leading zeroes, preserving one octet for zero, and
+    /// supplies a zero sign octet when the first significant bit is set.
+    /// Both the original and canonical contents must fit `max_octets`.
+    /// Uses only the necessary prefix of public caller workspace. On error
+    /// the entire workspace is unchanged. No PKI range or positivity check.
+    pub fn unsigned_integer(
+        mut magnitude: &[u8],
+        max_octets: usize,
+        workspace: &'a mut [u8],
+    ) -> Result<Self, BasicError> {
+        if magnitude.len() > max_octets {
+            return Err(BasicError::ContentsLimit);
+        }
+        while let [0, rest @ ..] = magnitude {
+            if rest.is_empty() {
+                break;
+            }
+            magnitude = rest;
+        }
+        let first = magnitude
+            .first()
+            .ok_or(BasicError::Value(Asn1Error::InvalidInteger))?;
+        let pad = usize::from(first & 0x80 != 0);
+        let len = magnitude
+            .len()
+            .checked_add(pad)
+            .filter(|&n| n <= max_octets)
+            .ok_or(BasicError::ContentsLimit)?;
+        let contents = workspace
+            .get_mut(..len)
+            .ok_or(BasicError::WorkspaceTooSmall)?;
+        let (prefix, payload) = contents
+            .split_at_mut_checked(pad)
+            .ok_or(BasicError::WorkspaceTooSmall)?;
+        // len = pad + magnitude.len(); both borrows and all checks precede writing.
+        prefix.fill(0);
+        payload.copy_from_slice(magnitude);
+        Ok(Self {
+            kind: BasicType::Integer,
+            contents,
+        })
     }
 
     /// The validated type (never inferred from contents alone).

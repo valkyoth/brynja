@@ -38,6 +38,8 @@ def reject(label: str, mutation) -> None:
 
 
 def main() -> int:
+    reject("missing bounded proof", lambda root: (root / policy.BASIC_PROOFS).unlink())
+    reject("weakened unsigned proof", lambda root: replace(root, policy.BASIC_PROOFS, "Ok(unsigned)", "Ok(&[])"))
     reject("basic exact consumption", lambda root: replace(root, policy.BASIC, "element.encoded().len() != wire.len()", "element.encoded().len() > wire.len()"))
     reject("distinct ENUMERATED", lambda root: replace(root, policy.BASIC, "Self::Enumerated => 10", "Self::Enumerated => 2"))
     reject("unsafe", lambda root: replace(root, policy.INTEGER, "pub fn decode", "pub unsafe fn decode"))
@@ -80,7 +82,7 @@ def main() -> int:
     reject("test corpus", lambda root: replace(root, policy.TEST, "fn exhaustive_boolean_bit_padding_and_two_octet_oid_corpora", "fn removed_exhaustive_corpus"))
     reject("oversized", lambda root: (root / policy.TIME).write_text((root / policy.TIME).read_text(encoding="utf-8") + "\n" * 501, encoding="utf-8"))
     reject("reviewed hash", lambda root: replace(root, policy.VALUE, "Closed dispatch", "Dispatch"))
-    print("ASN.1 value policy rejects 42 allocation, canonicality, overflow, ordering, package, size, test, and hash regressions")
+    print("ASN.1 value policy rejects 44 allocation, canonicality, overflow, ordering, package, size, test, and hash regressions")
     return 0
 
 

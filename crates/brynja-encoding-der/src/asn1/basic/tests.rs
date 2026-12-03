@@ -8,7 +8,7 @@ fn limits() -> Result<DerLimits, DerLimitBuildError> {
         .nodes(1)?
         .children(1)?
         .identifier_octets(1)?
-        .length_octets(1)?
+        .length_octets(2)?
         .value_bytes(62)?
         .work(64)?
         .build()
@@ -91,20 +91,34 @@ fn strict_type_form_and_canonical_contents() -> Result<(), &'static str> {
             Some(BasicError::Value(Asn1Error::NonUniversalTag))
         );
     }
-    for (kind, wire) in [
-        (Boolean, &[1, 1, 1][..]),
-        (Integer, &[2, 2, 0, 1]),
-        (Enumerated, &[10, 0]),
-        (Enumerated, &[10, 2, 0xff, 0x80]),
-        (Null, &[5, 1, 0]),
-        (BitString, &[3, 2, 1, 1]),
-        (BitString, &[3, 1, 1]),
-        (RelativeOid, &[13, 0]),
-        (RelativeOid, &[13, 2, 0, 0x81]),
-        (ObjectIdentifier, &[6, 2, 0x80, 0]),
-        (OctetString, &[4, 0x81, 0x01, 0]),
+    use Asn1Error::{InvalidBitString, InvalidBoolean, InvalidInteger, InvalidObjectIdentifier};
+    use BasicError::Value;
+    for (kind, wire, expected) in [
+        (Boolean, &[1, 1, 1][..], Value(InvalidBoolean)),
+        (Integer, &[2, 2, 0, 1], Value(InvalidInteger)),
+        (Enumerated, &[10, 0], Value(InvalidInteger)),
+        (Enumerated, &[10, 2, 0xff, 0x80], Value(InvalidInteger)),
+        (Null, &[5, 1, 0], BasicError::InvalidNull),
+        (BitString, &[3, 2, 1, 1], Value(InvalidBitString)),
+        (BitString, &[3, 1, 1], Value(InvalidBitString)),
+        (RelativeOid, &[13, 0], Value(InvalidObjectIdentifier)),
+        (
+            RelativeOid,
+            &[13, 2, 0, 0x81],
+            Value(InvalidObjectIdentifier),
+        ),
+        (
+            ObjectIdentifier,
+            &[6, 2, 0x80, 0],
+            Value(InvalidObjectIdentifier),
+        ),
+        (
+            OctetString,
+            &[4, 0x81, 0x01, 0],
+            BasicError::Framing(DerError::NonMinimalLength),
+        ),
     ] {
-        assert!(kind.decode_exact::<1>(wire, l).is_err());
+        assert_eq!(kind.decode_exact::<1>(wire, l).err(), Some(expected));
     }
     assert_eq!(
         Null.decode_exact::<1>(&[5, 0, 5, 0], l).err(),
@@ -187,6 +201,117 @@ fn all_two_octet_integer_and_oid_contents() -> Result<(), &'static str> {
                 kind.from_contents(&bytes, 2).is_ok(),
                 first != 128 && last < 128
             );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn unsigned_magnitudes_preserve_value_and_workspace_on_error() -> Result<(), &'static str> {
+    let l = limits().map_err(|_| "limits")?;
+    for (magnitude, canonical) in [
+        (&[0][..], &[0][..]),
+        (&[0, 0, 0], &[0]),
+        (&[0, 0x7f], &[0x7f]),
+        (&[0x80], &[0, 0x80]),
+        (&[0, 0, 0xff], &[0, 0xff]),
+        (&[0xc3, 0x11, 0x22], &[0, 0xc3, 0x11, 0x22]),
+        (
+            &[0xff; 9],
+            &[0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff],
+        ),
+    ] {
+        let mut stage = [0xa5; 12];
+        let value =
+            BasicValue::unsigned_integer(magnitude, 12, &mut stage).map_err(|_| "unsigned")?;
+        assert_eq!(
+            (value.kind(), value.contents()),
+            (BasicType::Integer, canonical)
+        );
+        let plan = value.plan::<1>(l).map_err(|_| "plan")?;
+        let mut out = [0xa5; 12];
+        let wire = out.get_mut(..plan.encoded_len()).ok_or("size")?;
+        plan.write_exact(wire).map_err(|_| "write")?;
+        assert_eq!(wire.first(), Some(&2));
+        assert_eq!(wire.get(1).copied().map(usize::from), Some(canonical.len()));
+        assert_eq!(wire.get(2..), Some(canonical));
+        assert!(
+            stage
+                .get(canonical.len()..)
+                .ok_or("suffix")?
+                .iter()
+                .all(|&b| b == 0xa5)
+        );
+    }
+    for (input, ceiling, capacity, error) in [
+        (&[][..], 0, 2, BasicError::Value(Asn1Error::InvalidInteger)),
+        (&[0, 0, 1], 2, 2, BasicError::ContentsLimit),
+        (&[0x80], 1, 2, BasicError::ContentsLimit),
+        (&[0x80], 2, 1, BasicError::WorkspaceTooSmall),
+        (&[0], 1, 0, BasicError::WorkspaceTooSmall),
+    ] {
+        let mut sentinel = [0xa5; 2];
+        assert_eq!(
+            BasicValue::unsigned_integer(
+                input,
+                ceiling,
+                sentinel.get_mut(..capacity).ok_or("capacity")?
+            )
+            .err(),
+            Some(error)
+        );
+        assert_eq!(sentinel, [0xa5; 2]);
+    }
+    assert_eq!(
+        BasicValue::normalize_integer(&[0x80], 1)
+            .map_err(|_| "signed")?
+            .contents(),
+        &[0x80]
+    );
+    assert_eq!(
+        BasicValue::normalize_integer(&[0], 0).err(),
+        Some(BasicError::ContentsLimit)
+    );
+    assert_eq!(
+        BasicType::OctetString.from_contents(&[1], 0).err(),
+        Some(BasicError::ContentsLimit)
+    );
+    Ok(())
+}
+
+#[test]
+fn oid_profiles_agree_until_packed_group_exceeds_u64() -> Result<(), &'static str> {
+    let l = limits().map_err(|_| "limits")?;
+    for (wire, broad, bounded) in [
+        (&[6, 1, 0][..], true, true),
+        (&[6, 3, 0x88, 0x37, 3], true, true),
+        // A subsequent group equal to u64::MAX and then one equal to u64::MAX + 1.
+        (
+            &[
+                6, 11, 42, 0x81, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x7f,
+            ],
+            true,
+            true,
+        ),
+        (
+            &[
+                6, 11, 42, 0x82, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0,
+            ],
+            true,
+            false,
+        ),
+        (&[6, 2, 0x80, 0], false, false),
+        (&[6, 1, 0x81], false, false),
+    ] {
+        let wide = BasicType::ObjectIdentifier.decode_exact::<1>(wire, l);
+        let mut reader = Reader::<1>::new(wire, l).map_err(|_| "reader")?;
+        let Some(DerEvent::Primitive(element)) = reader.next_event().map_err(|_| "frame")? else {
+            return Err("primitive");
+        };
+        let numeric = ObjectIdentifier::decode(element);
+        assert_eq!((wide.is_ok(), numeric.is_ok()), (broad, bounded));
+        if let (Ok(w), Ok(n)) = (wide, numeric) {
+            assert_eq!(w.contents(), n.as_bytes());
         }
     }
     Ok(())

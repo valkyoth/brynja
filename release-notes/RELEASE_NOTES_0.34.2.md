@@ -5,6 +5,9 @@ NULL, unnamed BIT STRING, OCTET STRING, OBJECT IDENTIFIER and RELATIVE-OID.
 The caller supplies limits, chooses the expected universal type and owns
 the exact destination. Reading rejects trailing data and noncanonical input.
 An explicit signed INTEGER constructor can remove redundant sign octets.
+The unsigned constructor accepts a nonempty big-endian magnitude, applying
+the required positive sign in public caller workspace. On error it leaves
+that workspace untouched; neither constructor validates a PKI schema.
 OID groups may exceed 64 bits; the older PKI arc iterator keeps its bound.
 No new dependency, schema checker, secret serializer or BER mode was added.
 
@@ -21,14 +24,21 @@ No new dependency, schema checker, secret serializer or BER mode was added.
 - `cargo kani -p brynja-encoding-der --harness two_octet_budget_and_normalization`
   passed for every two-byte input and caller octet ceiling: signed normalization
   preserves the value and RELATIVE-OID admission matches a separate two-byte rule.
-  This does not claim verification for arbitrary lengths.
+  The registered `der/basic-normalization-proofs` check also covers every
+  three-byte signed and unsigned normalization against independent numeric ranges.
+  These proofs do not cover arbitrary lengths. The ordinary package gate
+  checks the proof source pins; it does not run the solver on every push.
 
 The [platform record](../assurance/der-foundation/v0.34.2-platforms.tsv)
-records 57 packaged cases per compiler on Linux x86-64, Apple Silicon,
+records the **pre-pentest** candidate at `772bfacc`: 57 packaged cases per
+compiler on Linux x86-64, Apple Silicon,
 native Linux ARM64 and RV64, and the Windows x86-64 MSVC guest under KVM.
 Both Linux ARM64 and RV64 also passed under QEMU user-mode emulation.
 Both native replays used the same executable hashes as their emulated runs.
 The Windows runs matched the staged executable hashes; the dedicated guest's
 identity, running VBS and Memory Integrity were checked before the replay.
-The hostile-codec pentest and final release gate remain open.
+See the [pentest disposition](../security/pentest/v0.34.2.md) for what was
+retested after the unsigned constructor was added. Those earlier binary
+hashes are not evidence for the changed code. The scoped external retest
+and final release gate remain open.
 There is no tag or registry publication for this candidate.

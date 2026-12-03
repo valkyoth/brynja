@@ -12,6 +12,7 @@ from pathlib import Path
 LIB = Path("crates/brynja-pki/src/lib.rs")
 ASN1 = Path("crates/brynja-encoding-der/src/asn1.rs")
 BASIC = Path("crates/brynja-encoding-der/src/asn1/basic.rs")
+BASIC_PROOFS = Path("crates/brynja-encoding-der/src/asn1/basic/proofs.rs")
 BIT_STRING = Path("crates/brynja-encoding-der/src/asn1/bit_string.rs")
 CONSTRUCTED = Path("crates/brynja-encoding-der/src/asn1/constructed.rs")
 ERROR = Path("crates/brynja-encoding-der/src/asn1/error.rs")
@@ -27,6 +28,7 @@ SOURCES = (
     LIB,
     ASN1,
     BASIC,
+    BASIC_PROOFS,
     BIT_STRING,
     CONSTRUCTED,
     ERROR,
@@ -39,7 +41,8 @@ SOURCES = (
 EXPECTED_SHA256 = {
     LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
     ASN1: "29ce934648d631ecda008fbe941fc372ce4a1603bda0f61a9b2e2740a8a0262b",
-    BASIC: "dfcdba7dcfd5d3cc62a31940d7073b12b8599ccfdad38fcc60db149f5b140140",
+    BASIC: "e74fa51a9b17174162fb562f0a4f4b56d86539c48429a79b9d830978e2466f13",
+    BASIC_PROOFS: "da7465d50a5ce4a0b8eec6a8d1420c1c9b8ef3fe3699d5d70e859e144e9c07b1",
     BIT_STRING: "bd06c8b24f3b9eeebea4cfc57a76c992c3861c80057ba3703e4f49cdffac3538",
     CONSTRUCTED: "2cb44f57ceb5404e3caacd92d76c5f2bd1ba22e285cb8e973aa2b7591a9075fc",
     ERROR: "56b02505428ff9dc17f6adb468ceaac037727b439f0f89ef63b0bfd88f9469b6",

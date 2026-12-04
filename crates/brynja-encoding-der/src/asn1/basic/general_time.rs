@@ -2,6 +2,7 @@
 
 use super::{Asn1Error, duration};
 
+mod date;
 #[cfg(test)]
 mod tests;
 
@@ -9,7 +10,14 @@ pub(super) fn validate(bytes: &[u8]) -> Result<(), Asn1Error> {
     if let Some(body) = bytes.strip_prefix(b"P") {
         return duration::validate(body);
     }
-    clock(bytes).then_some(()).ok_or(Asn1Error::InvalidTime)
+    let valid = if let Some(at) = bytes.iter().position(|&b| b == b'T') {
+        let (prefix, tail) = bytes.split_at(at);
+        date::parse(prefix).is_some_and(date::Form::identifies_day)
+            && tail.strip_prefix(b"T").is_some_and(clock)
+    } else {
+        clock(bytes) || date::parse(bytes).is_some()
+    };
+    valid.then_some(()).ok_or(Asn1Error::InvalidTime)
 }
 
 fn pair(tens: u8, units: u8) -> Option<u8> {

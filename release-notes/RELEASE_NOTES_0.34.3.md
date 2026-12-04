@@ -78,7 +78,16 @@ informative Annex J.2.11 gives a different upper bound. The
 check literal encodings and all 20,200 two-digit signed hour and hour:minute
 spellings, including invalid minutes and noncanonical whole-hour offsets.
 
-Still open: TIME dates, date-times, intervals with endpoints and recurrences;
+General TIME dates retain their extended spelling (X.680 Tables 6–7 and
+Annex G.3). Calendar, ordinal and ISO week dates that identify a day may
+be followed by a clock. A century, year, month or week without a day is
+valid on its own. Year zero uses the proleptic Gregorian calendar; signed
+expanded years are bounded by the caller's octet limit, not a machine
+integer. Tests compare February 29, ordinal day 366 and ISO week 53 over
+four equivalent 400-year cycles against a reference derived from Python
+`datetime` over years 2000–2399. The compact DATE profile is unchanged.
+
+Still open: TIME intervals with endpoints and recurrences;
 ObjectDescriptor and register-based string repertoires.
 Edition-specific rules, independent fixtures and platform/review evidence
 remain prerequisites for milestone completion. No release tag or publication.

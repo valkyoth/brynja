@@ -7986,7 +7986,7 @@ The [implementation to date](../release-notes/RELEASE_NOTES_0.34.3.md)
 pairs the seven existing string repertoires and the two existing time readers
 with typed writers, and adds exact REAL, lexical OID-IRI/RELATIVE-OID-IRI,
 and DATE, TIME-OF-DAY, DATE-TIME and DURATION codecs. General TIME now
-admits clocks and duration-only intervals. The rest of TIME, remaining
+admits dates, clocks, date-times and duration-only intervals. The rest of TIME, remaining
 universal types and final acceptance are open.
 
 Plan scope: Complete the remaining authenticated DER universal value codecs, including REAL, character-string families, object descriptors, time/date/duration and IRI forms where defined by the admitted ASN.1 edition, with matching strict decoders and canonical writers; close the full type inventory without substituting unchecked bytes or platform floating-point approximations.

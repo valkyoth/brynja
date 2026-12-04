@@ -41,7 +41,7 @@ public framing writer and basic value codecs. PKI re-exports the original reader
 | Exact REAL: base 2, base 10, signed zeros, infinities and NOT-A-NUMBER | ✅ | ❌ |
 | DATE, TIME-OF-DAY and DATE-TIME: basic calendar years and local whole-second clock values | ✅ | ❌ |
 | DURATION: canonical component encoding with exact final-unit precision | ✅ | ❌ |
-| TIME (partial): standalone clocks and duration-only intervals | ✅ | ❌ |
+| TIME (partial): dates, clocks, date-times and duration-only intervals | ✅ | ❌ |
 | OID-IRI and RELATIVE-OID-IRI: typed lexical read/write in the pinned character repertoire | ✅ | ❌ |
 | Schema-aware writer, including SET / SET OF ordering, named bits and enumerator membership | ❌ | ❌ |
 | BER and certificate verification | ❌ | ❌ |
@@ -91,8 +91,11 @@ alike. The codec does not convert months to days or minutes to seconds.
 `P1D` is a one-day duration. Supply canonical contents to the writer:
 `15:28+01:00` and decimal commas are rejected rather than repaired.
 Local time, UTC (`Z`) and local time with an explicit zero offset (`+00`)
-are not interchangeable. This profile does not yet accept dates,
-date-times, intervals with endpoints or recurrences.
+are not interchangeable. Dates can specify a century, year, month, day of
+year, calendar date, ISO week or ISO week date. Only a date identifying a
+specific day can be paired with a clock: `1985-W15-5T12Z` is valid,
+`1985-W15T12Z` is not. Signed expanded years need not fit a machine
+integer. Intervals with endpoints and recurrences are not yet supported.
 
 Use `BasicType::Real.decode_exact` followed by `real_parts()` to inspect a
 REAL without rounding or evaluating its exponent. For example, decimal 0.375

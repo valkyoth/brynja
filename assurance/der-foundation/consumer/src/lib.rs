@@ -128,6 +128,7 @@ mod tests {
             (Duration, b"\x1f\x22\x0929MT0.00M"),
             (Time, b"\x0e\x0815:28+01"),
             (Time, b"\x0e\x03P1D"),
+            (Time, b"\x0e\x0b-0004-W01-1"),
         ] {
             let value = decode_basic(kind, wire, l).map_err(|_| "decode")?;
             let other = if kind == Integer { Enumerated } else { Integer };

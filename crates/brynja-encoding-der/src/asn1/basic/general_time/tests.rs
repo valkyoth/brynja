@@ -25,6 +25,15 @@ fn clock_and_duration_wire_examples() -> Result<(), &'static str> {
         (b"\x0e\x0b15:27:46-05", b"15:27:46-05"),
         (b"\x0e\x0b24:00.00+00", b"24:00.00+00"),
         (b"\x0e\x0aP29MT0.00M", b"P29MT0.00M"),
+        (b"\x0e\x0319C", b"19C"),
+        (b"\x0e\x041528", b"1528"), // A proleptic year, not a compact clock.
+        (b"\x0e\x071985-04", b"1985-04"),
+        (b"\x0e\x081985-W15", b"1985-W15"),
+        (b"\x0e\x0c+11985-04-12", b"+11985-04-12"),
+        (b"\x0e\x0b-0002-04-12", b"-0002-04-12"),
+        (b"\x0e\x121985-102T23:50:30Z", b"1985-102T23:50:30Z"),
+        (b"\x0e\x131985-W14-5T23:50:30", b"1985-W14-5T23:50:30"),
+        (b"\x0e\x102000-02-29T24:00", b"2000-02-29T24:00"),
     ] {
         let value = Time.decode_exact::<1>(wire, limits).map_err(|_| "decode")?;
         assert_eq!(value.contents(), contents);
@@ -45,6 +54,106 @@ fn clock_and_duration_wire_examples() -> Result<(), &'static str> {
         let out = dest.get_mut(..wire.len()).ok_or("size")?;
         plan.write_exact(out).map_err(|_| "write")?;
         assert_eq!(out, wire);
+    }
+    Ok(())
+}
+
+#[test]
+fn date_precision_signs_and_calendar_boundaries() {
+    for ok in [
+        &b"00C"[..],
+        b"-01C",
+        b"+100C",
+        b"-100C",
+        b"0000-02-29",
+        b"-0004-366",
+        b"2004-W53-7",
+        b"2020-W53",
+        b"2019-W01",
+        b"9999-365",
+        b"2020-001T23.0Z",
+        b"-0001-12-31T12-00:30",
+        b"+10000000000000000000000000000000000400-366",
+    ] {
+        assert!(Time.from_contents(ok, ok.len()).is_ok(), "{ok:?}");
+    }
+    for bad in [
+        &b"1C"[..],
+        b"100C",
+        b"+00C",
+        b"-00C",
+        b"+010C",
+        b"00000",
+        b"+00001",
+        b"-0000",
+        b"+2000",
+        b"-00000",
+        b"10000-12-31",
+        b"+12x45-01",
+        b"2021-W53",
+        b"2020-W00",
+        b"2020-W54-1",
+        b"2020-W53-0",
+        b"2020-W53-8",
+        b"1900-366",
+        b"2000-367",
+        b"2000-000",
+        b"2000-00",
+        b"2000-13",
+        b"2000-04-31",
+        b"1900-02-29",
+        b"2000-W1",
+        b"2000-1-01",
+        b"19CT12",
+        b"2000T12",
+        b"2000-02T12",
+        b"2000-W01T12",
+        b"2000-001T",
+        b"2000-001TT12",
+        b"2000-001T24:01",
+        b"2000-001Z",
+        b"2000-001/2000-002",
+    ] {
+        assert!(Time.from_contents(bad, bad.len()).is_err(), "{bad:?}");
+    }
+}
+
+#[test]
+fn gregorian_cycle_matches_independent_reference() -> Result<(), &'static str> {
+    // Same 400 residues in four year notations. The expected signature is from
+    // Python datetime for 2000..2400: December 31 ordinal and December 28 ISO week.
+    for (prefix, width, base, negative) in [
+        (&b""[..], 4, 0u16, false),
+        (&b"-"[..], 4, 400, true),
+        (&b"+"[..], 5, 10000, false),
+        (&b"-"[..], 5, 10400, true),
+    ] {
+        let mut signature = 0xcbf29ce484222325u64;
+        for r in 0..400 {
+            let mut n = if negative { base - r } else { base + r };
+            let mut buf = [0; 16];
+            let (sign, rest) = buf.split_at_mut(prefix.len());
+            sign.copy_from_slice(prefix);
+            let (digits, _) = rest.split_at_mut(width);
+            for b in digits.iter_mut().rev() {
+                *b = b'0' + u8::try_from(n % 10).map_err(|_| "digit")?;
+                n /= 10;
+            }
+            let mut accepts = |suffix: &[u8]| -> Result<bool, &'static str> {
+                let end = width + prefix.len();
+                buf.get_mut(end..end + suffix.len())
+                    .ok_or("space")?
+                    .copy_from_slice(suffix);
+                Ok(Time
+                    .from_contents(buf.get(..end + suffix.len()).ok_or("prefix")?, 16)
+                    .is_ok())
+            };
+            let leap = accepts(b"-366")?;
+            assert_eq!(leap, accepts(b"-02-29")?);
+            let flag = u64::from(leap) * 2 + u64::from(accepts(b"-W53-7")?);
+            signature = (signature ^ flag).wrapping_mul(0x100000001b3);
+        }
+        assert_eq!(signature, 0xe09f9a2553111da4);
     }
     Ok(())
 }
@@ -74,7 +183,7 @@ fn precision_and_noncanonical_spellings() {
     for bad in [
         &b""[..],
         b"T15:28",
-        b"1528",
+        b"152800",
         b"1",
         b"25",
         b"24.001",

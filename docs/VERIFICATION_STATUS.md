@@ -16,6 +16,9 @@ notation from wire input, check final-unit precision and cover all 728
 nonempty combinations of absent, zero and nonzero calendar and clock units.
 General TIME clock and duration-only fixtures check tag 14 separately from
 the compact types, and exercise 20,200 signed offset spellings.
+General TIME date fixtures cover all seven date forms, precision when
+combining a date with a clock, and a 400-year leap-day and ISO-week reference
+checked in unsigned, negative and expanded-year notation.
 No native evidence from
 v0.34.2 is carried forward for the new writers.
 

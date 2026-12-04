@@ -14,6 +14,7 @@ ASN1 = Path("crates/brynja-encoding-der/src/asn1.rs")
 BASIC = Path("crates/brynja-encoding-der/src/asn1/basic.rs")
 DURATION = BASIC.parent / "basic/duration.rs"
 GENERAL_TIME = BASIC.parent / "basic/general_time.rs"
+GENERAL_DATE = BASIC.parent / "basic/general_time/date.rs"
 BASIC_PROOFS = Path("crates/brynja-encoding-der/src/asn1/basic/proofs.rs")
 REAL = Path("crates/brynja-encoding-der/src/asn1/basic/real.rs")
 IRI = Path("crates/brynja-encoding-der/src/asn1/basic/iri.rs")
@@ -36,6 +37,7 @@ SOURCES = (
     BASIC,
     DURATION,
     GENERAL_TIME,
+    GENERAL_DATE,
     BASIC_PROOFS,
     REAL,
     IRI,
@@ -53,8 +55,9 @@ SOURCES = (
 EXPECTED_SHA256 = {
     LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
     ASN1: "29ce934648d631ecda008fbe941fc372ce4a1603bda0f61a9b2e2740a8a0262b",
-    BASIC: "ac82759fa084a0ad8a4effcfbc659ee51035ec0930b50e6a23d5273a7a97f8f3",
-    GENERAL_TIME: "4306828a926bde485c1e5431378a0ece1295e255e6eb9dff747371b2b531e67e",
+    BASIC: "c467dffe8a354c9ddcd80cab7765d5475cac0eb940a8476c1abb5c41542bbff5",
+    GENERAL_TIME: "e2ea10b4295df132020b1d8e7e341fc5fa83462f138df1e7f62ae5e42a05f054",
+    GENERAL_DATE: "87f9a15c6260aaf05e3a30aea503925b26243285694f8c9ca485f8248d9f6cb4",
     DURATION: "a1060f3ac3bca8fc68929d2d26badf8cfc7520b33c3205ff5334fb883db0b576",
     IRI: "9fabc2f69e4793d7306f6d4cb190ba1a8c70004bc1c02f408f712d27a7f068cb",
     IRI_TABLE: "a42559bacaa23921587d1802fb1be6d2a80c74882d2db2e22d2d93bd830ebe64",
@@ -66,7 +69,7 @@ EXPECTED_SHA256 = {
     INTEGER: "e096e93507953ce5da2cf8a2e6309b6dd9173e3152b093a648cd32ae55fb36c8",
     OID: "6d38ad8b5c9d9bb5f369a7072cf1433984a13cbf7ff8485b0de49d7b39807253",
     STRING: "45f25537bed77dda3c239008045c8970c7f20ef817372faf73cb09fedf8286f9",
-    TIME: "d85e42b960ff87fa50619f9b7f1ec6e43d6f2f0f5fd5ac245b4eeea53e12a9d6",
+    TIME: "bb0de4a337596f7c8bbbbdaf41c85adf54bdf3d3f7e067a73a448b3c23f03539",
     USEFUL_TIME: "4a16c7445f6fd7ec67054a78796831933d11bf277c721138adcfd22fc7ede0cf",
     VALUE: "4f7ccf770eb0b9ca2b729174a9a1bba8a52c1eb6b7807a893a2d2efd7b22f69d",
 }

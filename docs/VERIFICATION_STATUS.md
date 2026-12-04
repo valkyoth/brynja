@@ -28,8 +28,11 @@ current G0 set. The packaged tests check each of the 13 diacritics against
 52 Latin letters and SPACE, and verify exact output for an underlined
 accented letter with an intervening control. Katakana tests cover every
 first octet after designation under all five tags; Videotex fixtures check
-that display attributes leave the graphic set unchanged and do not admit
-CSI. The GeneralString C1 tests check all 256 candidate bytes at first
+that display attributes leave the graphic set unchanged. The CSI tests check
+all 65,536 parameter/final byte pairs under initial and designated IR 73,
+plus scrolling-row lengths, ordering, truncation and interrupted graphics.
+Two fixtures also matched independent pyasn1 DER framing, not control semantics.
+The GeneralString C1 tests check all 256 candidate bytes at first
 use of IR 73, redundant selection, and that a new value starts without it.
 IR 72, 89 and 128 tests check every graphic cell both immediately
 after designation and after another graphic in that set. IR 128 tests also

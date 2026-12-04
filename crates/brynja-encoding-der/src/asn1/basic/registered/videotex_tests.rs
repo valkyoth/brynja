@@ -151,3 +151,97 @@ fn ir73_c1_designation_is_local_to_general_string() {
     let mixed = b"\x1b(I!\x1b-L\x1b~\xb0\x1b\x22A\x80_\xb1\x9f";
     assert!(GeneralString.from_contents(mixed, mixed.len()).is_ok());
 }
+
+#[test]
+fn csi_parameter_and_final_matrix_is_scoped_to_ir73() {
+    // ETS 300 072 Part 1 pp. 89–92, listed by final byte.
+    let commands: &[(u8, &[u8])] = &[
+        (0x40, b"0123"),
+        (0x41, b"0123456"),
+        (0x50, b"012"),
+        (0x51, b"012"),
+        (0x52, b"2"),
+        (0x53, b"012"),
+        (0x54, b"012"),
+        (0x60, b"0123"),
+    ];
+    let mut count = 0;
+    for param in 0..=u8::MAX {
+        for end in 0..=u8::MAX {
+            let expected = commands
+                .iter()
+                .any(|(f, p)| *f == end && p.contains(&param));
+            let implicit = [155, param, end];
+            let first = [27, b'"', b'A', 155, param, end];
+            let later = [27, b'"', b'A', 128, 155, param, end];
+            assert_eq!(VideotexString.from_contents(&implicit, 3).is_ok(), expected);
+            assert_eq!(GeneralString.from_contents(&first, 6).is_ok(), expected);
+            assert_eq!(GeneralString.from_contents(&later, 7).is_ok(), expected);
+            if expected {
+                count += 1;
+                for kind in [
+                    GraphicString,
+                    ObjectDescriptor,
+                    GeneralString,
+                    TeletexString,
+                ] {
+                    assert!(kind.from_contents(&implicit, 3).is_err());
+                }
+            }
+        }
+    }
+    assert_eq!(count, 28);
+}
+
+#[test]
+fn csi_scrolling_rows_and_stream_boundaries() {
+    for body in [
+        &b"\x9b1;1U"[..],
+        b"\x9b1;99V",
+        b"\x9b10;100U",
+        b"\x9b99;100V",
+        b"\x9b999;999U",
+        b"\x9b7;24V\x9b0A",
+        b"\x1b(I!\x1b-L\x1b~\xb0\x9b3@_\xb1",
+        b"\x9b2P\x9b2R",
+    ] {
+        assert!(VideotexString.from_contents(body, body.len()).is_ok());
+    }
+    for bad in [
+        &b"\x9b"[..],
+        b"\x9b6",
+        b"\x9bB",
+        b"\x1b[0A",
+        b"\x9b00A",
+        b"\x9b2;24",
+        b"\x9b;24U",
+        b"\x9b1;U",
+        b"\x9b0;1U",
+        b"\x9b02;24U",
+        b"\x9b2;024V",
+        b"\x9b10;9U",
+        b"\x9b100;99V",
+        b"\x9b1;24W",
+        b"\x9b1;24;30U",
+        b"\x9b1000;999U",
+        b"\x9b1;1000V",
+        b"\x9b1;2\x813U",
+        b"\x1b(I!\x9b0Aa",
+        b"\x1b(|B\x9b1A\x1b(ue",
+        b"\x1b$B!\x9b1A!",
+    ] {
+        assert!(VideotexString.from_contents(bad, bad.len()).is_err());
+    }
+    let wire = b"\x9b123;456V";
+    let mut prefix = wire.as_slice();
+    while let Some((_, shorter)) = prefix.split_last() {
+        if !shorter.is_empty() {
+            assert!(
+                VideotexString
+                    .from_contents(shorter, shorter.len())
+                    .is_err()
+            );
+        }
+        prefix = shorter;
+    }
+}

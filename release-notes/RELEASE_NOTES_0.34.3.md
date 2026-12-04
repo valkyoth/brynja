@@ -160,7 +160,7 @@ For initial controls, GeneralString and VideotexString admit the six IR 1
 format effectors (08–0D hex). TeletexString admits BS, LF, FF, CR and SUB
 from IR 106 and PLD/PLU from IR 107. These are carried as octets, not
 executed. Apart from the IR 73 designation below, explicit control-set
-designations remain unsupported; CSI sequences are not parsed.
+designations remain unsupported.
 
 VideotexString starts with IR 73 already designated as C1. The codec
 preserves its 31 single-octet display attributes (80–9A and 9C–9F hex);
@@ -168,9 +168,24 @@ preserves its 31 single-octet display attributes (80–9A and 9C–9F hex);
 renders the attributes nor checks whether they suit a particular screen.
 GeneralString starts without a C1 set. To use IR 73, designate it with
 `ESC 2/2 4/1` immediately before the first attribute. Designation also
-invokes C1 (ECMA-35 §8.5.2); subsequent attributes use single bytes.
+invokes C1 (ECMA-35 §8.5.2); no further designation is needed.
 An unused or repeated designation is rejected. This does not admit IR 73
 for GraphicString, ObjectDescriptor or TeletexString.
+
+With IR 73 active, the reader and writer accept the 8-bit CSI introducer
+(9B hex) only with a reviewed parallel Videotex function. [ETS 300 072,
+Part 1](https://www.etsi.org/deliver/etsi_i_ets/300001_300099/300072/01_60/ets_300072e01p.pdf)
+§3.3.2 identifies the parallel set by its designation; §§3.5.3–3.6.2
+give the wire forms. The 28 single-digit forms select a colour table,
+flash mode, marking, protection or scrolling action. For create/delete
+scrolling area the profile admits `CSI upper;lower U/V` (no spaces), with
+explicit decimal rows 1–999, no leading zeros, and upper ≤ lower. ETS permits
+leading zeros; rejecting them is a profile restriction, not a claim that ETS
+forbids them. Verifying the rows fit a particular screen is not part of DER.
+The longest admitted CSI consumes nine octets including the introducer.
+Serial-only stop conceal (`CSI B`), seven-bit aliases and arbitrary terminal
+sequences are not admitted. No control changes the active graphic registers.
+
 For IR 13 Katakana, designate G0 with `ESC ( I` and use positions 21–5F
 hex. VideotexString, GraphicString, ObjectDescriptor and GeneralString
 admit that set; TeletexString does not. Unlike IR 102, the Katakana set
@@ -262,6 +277,7 @@ matched pyasn1's DER framing; that comparison does not validate shift rules.
 | [IR 128](https://itscj.ipsj.or.jp/ir/128.pdf), sheets 3.405–410 | `a629988ff419cc356bda9e5159dcbf66ca4eb4dca3f13e0b5a9a5f2a0a91b762` |
 | [IR 13](https://itscj.ipsj.or.jp/ir/013.pdf), sheets 3.56–60 | `b2cc1da46271d83cfe16fe246117d69194c2bd2f72efb1c86f3ebcb7b2c4d638` |
 | [IR 73](https://itscj.ipsj.or.jp/ir/073.pdf), Videotex attribute control set | `0fe49cc55e6605de82620af286009162bd8597cfb82b4700faf0a8e01072add2` |
+| ETS 300 072 (Nov. 1990), Part 1 §§3.3.2, 3.5–3.6 | `ed84fa56a75a201e21c758470c0a5e5ba8a4bd22f124ae48224cae54043d46ec` |
 | T.61 (11/1988), §§3.2.2, 3.2.3.8, 4.1.3.1, 4.2.4 and Figs. 2, B-1 | `968bcf0d70b7119a72371ac6963c0bb4f554650a1012b91e5825aa95a0492d40` |
 | IR 103, sheets 3.340–345 | `2ff7c375803a8956ce1f17cba575d7ec1690173ec55388987a251e1501fa3622` |
 | [IR 1](https://itscj.ipsj.or.jp/ir/001.pdf) | `1d6398070b774ae474e1fc5c35500f0026e96827ba23b96ba954e2b5ea2e67f8` |

@@ -79,8 +79,10 @@ identity. ObjectDescriptor, GraphicString and GeneralString begin in ISO-IR
 6; TeletexString and VideotexString begin in ISO-IR 102. VideotexString
 cannot switch to IR 6 or IR 103. For Videotex Katakana, use the IR 13
 designation: `b"\x1b(I1"` represents the half-width letter ｱ. Videotex
-display attributes are preserved as bytes, not executed; CSI sequences
-are not supported. Videotex also admits IR 72 mosaics, IR 89 Arabic
+display controls are preserved as bytes, not executed. For example,
+`b"\x9b6A"` encodes decrement flash and `b"\x9b1;24U"` defines a scrolling
+area from row 1 through row 24. A bare CSI byte or an ANSI terminal colour
+sequence is not accepted. Videotex also admits IR 72 mosaics, IR 89 Arabic
 (for example, `b"\x1b(kG"` for alef), and IR 128 supplementary graphics.
 For example, `b"\x1b(|B\x1b(ue"` selects the acute accent and its Latin
 base to encode “é”; `b"\x1b(|@ "` uses SPACE to encode a vector overbar.

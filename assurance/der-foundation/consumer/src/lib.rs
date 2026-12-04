@@ -140,6 +140,8 @@ mod tests {
             (VideotexString, b"\x15\x02A "),
             (VideotexString, b"\x15\x0a\x1b(|@ B\x1b(ue"),
             (GeneralString, b"\x1b\x06\x1b\x22A\x81X\x89"),
+            (GeneralString, b"\x1b\x07\x1b\x22A\x9b6AX"),
+            (VideotexString, b"\x15\x09\x9b1;24U\x9b2R"),
             (VideotexString, b"\x15\x0b\x1b-}\x1b~\xa0A\x1b-L\xff"),
             (VideotexString, b"\x15\x0c\x1b(d@\x1b(kG\x1b(|e"),
             (VideotexString, b"\x15\x0c\x81\x1b(I1\x89_\x1b(ua\x9f"),

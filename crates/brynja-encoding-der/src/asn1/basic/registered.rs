@@ -2,6 +2,7 @@
 
 use super::{Asn1Error, BasicError, BasicType};
 mod g1;
+mod ir73;
 mod multibyte;
 
 #[cfg(test)]
@@ -155,10 +156,6 @@ impl Pending {
     }
 }
 
-fn standalone_ir73(octet: u8) -> bool {
-    matches!(octet, 0x80..=0x9a | 0x9c..=0x9f)
-}
-
 pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicError> {
     use BasicType::{
         GeneralString, GraphicString, ObjectDescriptor, TeletexString, VideotexString,
@@ -190,10 +187,11 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
             0x08..=0x0d if matches!(kind, GeneralString | VideotexString) => pending.control()?,
             // IR 73's CSI is not a standalone attribute. Do not let a
             // display control separate a diacritic from its base.
-            b if ir73 && standalone_ir73(b) => {
+            0x80..=0x9f if ir73 => {
                 if pending != Pending::None {
                     return Err(BasicError::UnsupportedRepertoire);
                 }
+                bytes = ir73::consume(octet, rest)?;
             }
             0x08 | 0x0a | 0x0c | 0x0d | 0x1a | 0x8b | 0x8c if kind == TeletexString => {
                 pending.control()?
@@ -213,16 +211,9 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                         return Err(BasicError::UnsupportedRepertoire);
                     }
                     let (&first, remaining) = rest.split_first().ok_or(INVALID)?;
-                    if !standalone_ir73(first) {
-                        return Err(if first == 0x9b {
-                            BasicError::UnsupportedRepertoire
-                        } else {
-                            INVALID
-                        });
-                    }
                     // ECMA-35 §8.5.2: designating C1 also invokes it.
                     ir73 = true;
-                    bytes = remaining;
+                    bytes = ir73::consume(first, remaining)?;
                     continue;
                 }
                 if intermediate == b'-' {

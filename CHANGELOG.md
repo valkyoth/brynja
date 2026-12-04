@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added checked parallel Videotex CSI sequences to DER VideotexString and IR 73 GeneralString, including bounded scrolling areas.
 - Added IR 128 Latin accents and spacing marks to the DER string codecs, and explicit IR 73 attribute selection to GeneralString.
 - Added Chinese IR 165 graphics to the DER string codecs, including charted positions without a glibc Unicode mapping.
 - Added Japanese IR 87 and IR 168 graphics to the DER string codecs, with edition-specific byte-pair validation.

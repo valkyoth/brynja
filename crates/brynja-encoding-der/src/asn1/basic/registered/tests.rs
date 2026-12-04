@@ -39,6 +39,7 @@ fn graphic_profiles_keep_tag_state_and_output_boundaries() -> Result<(), &'stati
         (VideotexString, b"\x15\x0c\x81\x1b(I1\x89_\x1b(ua\x9f"),
         (GraphicString, b"\x19\x05\x1b(I!_"),
         (GraphicString, b"\x19\x09\x1b-R\x1b~\xc2g\xd5\xff"),
+        (GraphicString, b"\x19\x0d\x1b$B$\x22\x1b&@\x1b$Bt%"),
         (GraphicString, b"\x19\x0c\x1b(!@A\x1b-S\x1b~\xe0\xfa"),
         (TeletexString, b"\x14\x09\x1b(vB\x1b(!@a"),
         (VideotexString, b"\x15\x0b\x1b-}\x1b~\xa0A\x1b-L\xff"),
@@ -280,7 +281,7 @@ fn escapes_are_scoped_and_never_treated_as_text() {
     assert_eq!(VideotexString.from_contents(b"\x1b(B~", 4).err(), bad);
     for body in [
         &b"\x1b(J\\"[..],
-        b"\x1b$B!!",
+        b"\x1b$@!!",
         b"\x1b(u$",
         b"\x1b(u#",
         b"\xc3\xa9",
@@ -292,4 +293,78 @@ fn escapes_are_scoped_and_never_treated_as_text() {
     }
     assert!(GraphicString.from_contents(b"\x1b(ua", 4).is_ok());
     assert!(GraphicString.from_contents(b"~", 1).is_ok()); // New value starts in IR 6.
+}
+
+#[test]
+fn japanese_cells_distinguish_editions() {
+    // Independent EUC-JP decoder bitmap for the 1990 chart, low bit = cell 1.
+    // The registration notice identifies exactly two additions to IR 87.
+    for kind in KINDS {
+        let mut totals = [0; 2];
+        for row in 0x21..=0x7e {
+            let mask: u128 = match row {
+                0x21 | 0x30..=0x4e | 0x50..=0x73 => (1 << 94) - 1,
+                0x22 => 0x21fe_03ff_f800_fe01_fe00_3fff,
+                0x23 => 0x03ff_ffff_03ff_ffff_01ff_8000,
+                0x24 => (1 << 83) - 1,
+                0x25 => (1 << 86) - 1,
+                0x26 => 0x00ff_ffff_00ff_ffff,
+                0x27 => 0x0001_ffff_ffff_0001_ffff_ffff,
+                0x28 => 0xffff_ffff,
+                0x4f => (1 << 51) - 1,
+                0x74 => 0x3f,
+                _ => 0,
+            };
+            for col in 0x21..=0x7e {
+                let new = mask & (1 << (col - 0x21)) != 0;
+                let old = new && !(row == 0x74 && col >= 0x25);
+                let body = [27, b'&', b'@', 27, b'$', b'B', row, col];
+                assert_eq!(kind.from_contents(&body, 8).is_ok(), new);
+                assert_eq!(kind.from_contents(&body[3..], 5).is_ok(), old);
+                totals[0] += usize::from(old);
+                totals[1] += usize::from(new);
+            }
+        }
+        assert_eq!(totals, [6877, 6879]);
+    }
+}
+
+#[test]
+fn japanese_designation_and_pair_boundaries() {
+    for kind in KINDS {
+        let first = b"\x1b&@\x1b$Bt&";
+        let mut prefix = first.as_slice();
+        while let Some((_, shorter)) = prefix.split_last() {
+            if !shorter.is_empty() {
+                assert!(kind.from_contents(shorter, shorter.len()).is_err());
+            }
+            prefix = shorter;
+        }
+        for bad in [
+            &b"\x1b$B!"[..],
+            b"\x1b$B!!$",
+            b"\x1b$B! ",
+            b"\x1b$B!\x7f",
+            b"\x1b$B!\x1b(uA",
+            b"\x1b$B!\xff",
+            b"\x1b$B!!\x1b$B!!",
+            b"\x1b&@\x1b$Bt%\x1b&@\x1b$Bt&",
+            b"\x1b$(B!!",
+            b"\x1b$)B!!",
+            b"\x1b&@\x1b(B!!",
+            b"\x1b$B t",
+            b"\x1b&@\x1b$Bt%\x1b$Bt%",
+            b"\x1b(vL\x1b$B!!",
+            b"\x1b(vB\x1b$B!!",
+        ] {
+            assert!(kind.from_contents(bad, bad.len()).is_err());
+        }
+        for good in [
+            &b"\x1b$B!! !!\x1b(uA"[..],
+            b"\x1b-L\x1b~\xb0\x1b$B!!\xb1!!",
+            b"\x1b&@\x1b$Bt%\x1b$Bt$",
+        ] {
+            assert!(kind.from_contents(good, good.len()).is_ok());
+        }
+    }
 }

@@ -7992,7 +7992,8 @@ including IR 103 spacing characters, accented letters and underlining where allo
 control subsets are type-specific. The codec also accepts IR 13 Katakana
 where permitted and the standalone attributes of Videotex's initial IR 73
 set. Videotex G0 coverage includes IR 72 mosaics, IR 89 Arabic and IR 128
-spacing graphics. All five types admit IR 150 Greek primary graphics.
+spacing graphics. All five types admit IR 150 Greek primary graphics and
+the two Japanese multibyte registrations (IR 87 and IR 168).
 G1 right-half coverage includes IR 126, 129, 144, 153, 156 and 164
 where the string type admits them. Wider register coverage and final acceptance remain open.
 

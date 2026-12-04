@@ -104,11 +104,19 @@ ObjectDescriptor is an implicitly tagged GraphicString, not an identifier
 7, 20, 21, 25 and 27 using X.680 Table 8 and X.690 §§8.23.5, 8.25 and 11.4.
 Every value starts in its type's designated G0 set. The reviewed wire
 profile admits SPACE, the applicable graphic positions of ISO-IR 6, 13, 72,
-89, 102, 103, 128 and 150 in G0, and the G1 graphics listed below. DELETE is
+87, 89, 102, 103, 128, 150 and 168 in G0, and the G1 graphics listed below. DELETE is
 admitted only for TeletexString, VideotexString and GeneralString.
 It admits G0 designation immediately before the first graphic using
 the new set, never for a redundant designation or an unused reset.
 VideotexString does not admit IR 6 or 103. The original PKI reader is unchanged.
+
+All five types admit two Japanese editions. IR 87 designates G0 with
+`ESC $ B`; IR 168 requires `ESC & @ ESC $ B`. Each graphic occupies two
+GL bytes. A control, shift or new designation cannot interrupt a pair.
+The 1983 chart has 6,877 assigned positions; the 1990 chart adds row 84,
+positions 5 and 6. The packaged matrix uses bitmaps derived from Python's
+EUC-JP decoder for cell membership, not for DER escape syntax. It subtracts
+those two positions for IR 87, as specified by the later registration.
 
 Register charts reviewed: [ISO-IR 6](https://itscj.ipsj.or.jp/ir/006.pdf)
 (SHA-256 `216b009364866e7b26715af1a201826976a045a229c81c3a599ce0365f73252a`)
@@ -202,6 +210,8 @@ matched pyasn1's DER framing; that comparison does not validate shift rules.
 | Reviewed authority | SHA-256 of PDF |
 | --- | --- |
 | [IR 156](https://itscj.ipsj.or.jp/ir/156.pdf), sheets 3.515–519 | `9caa48885c537b64fa81247094ed2b1185b67d4a48af69c61d9aa09eb88bf8a2` |
+| [IR 87](https://itscj.ipsj.or.jp/ir/087.pdf), JIS C 6226-1983 | `6fe5fc6a4812c0561600f95a9e153ae78eeb439df5766b45436982532220d6db` |
+| [IR 168](https://itscj.ipsj.or.jp/ir/168.pdf), JIS X 0208-1990 | `d7ac0c3919d4052c925b7dc0e4cbc64318fe6bf6445668d58368c4524d6adcdb` |
 | [ISO/IEC 6937:1994](https://www.unicode.org/L2/Historical/EdHart-X3L2-Arch-2004-02-12/Iso06937/ISOIEC6937-1994.pdf), §8.3 and Table 4 | `83341bf4408cbd5b1c0a58a10cb8222b4575dc3e0ee6f234b1a46af9f1258b2f` |
 | [IR 150](https://itscj.ipsj.or.jp/ir/150.pdf), sheets 3.484–489 | `e4376786764aee5a1d0d4f18acbec2c58b41bdec5c70eac01438390588eba25e` |
 | [IR 164](https://itscj.ipsj.or.jp/ir/164.pdf), Hebrew supplementary set | `26ae725a3fcf4d2c18cb7073c17749b1734685510f25ebd4eec554247948ca11` |
@@ -223,7 +233,7 @@ matched pyasn1's DER framing; that comparison does not validate shift rules.
 
 The [packaged tests](../crates/brynja-encoding-der/src/asn1/basic/registered/tests.rs)
 check every initial octet under each tag, each possible first graphic after
-the eight G0 designation sequences, and exact output and failure boundaries.
+the eight single-byte G0 designations, and exact output and failure boundaries.
 The mixed Greek/Hebrew and Greek acute fixtures matched pyasn1's DER framing.
 The 27 Hebrew letter positions also agreed with Python's ISO-8859-8
 mapping; this compares the letters, not the rest of ISO-8859-8 or its shifts.

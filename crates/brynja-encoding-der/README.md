@@ -83,6 +83,10 @@ display attributes are preserved as bytes, not executed; CSI sequences
 are not supported. Videotex also admits IR 72 mosaics, IR 89 Arabic
 (for example, `b"\x1b(kG"` for alef), and the spacing graphics of IR 128.
 These three designations are not valid in TeletexString.
+All five registered string types accept Japanese graphics in two-byte pairs.
+For example, `b"\x1b$B$\x22"` designates IR 87 and encodes hiragana あ.
+IR 168 starts with `b"\x1b&@\x1b$B"`; only this edition admits the last
+two characters in row 84. A missing second byte is an error.
 All five registered string types can select Greek primary (IR 150):
 `b"\x1b(!@S"` encodes capital sigma. The receive-only alias at position
 5/2 is not accepted by this symmetric reader/writer.

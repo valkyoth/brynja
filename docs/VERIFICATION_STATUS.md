@@ -22,7 +22,7 @@ checked in unsigned, negative and expanded-year notation.
 Interval fixtures check the four interval forms, compatible endpoint precision,
 recurrence boundaries and numeric offset inheritance. No schedule is expanded.
 Registered-string fixtures test all initial octets and all first cells after
-the eight reviewed G0 designations separately for five tags. They distinguish
+the eight reviewed single-byte G0 designations separately for five tags. They distinguish
 single-octet controls from code extension and check that controls preserve the
 current G0 set. The packaged tests check each of the 13 diacritics against
 52 Latin letters and SPACE, and verify exact output for an underlined
@@ -37,7 +37,9 @@ or redundant shifts and the independence of the two graphic areas. IR 150
 tests distinguish the Greek sigma sending form from its receive alias and check
 the Greek acute/diaeresis combinations against T.61 Figure E-2. The IR 156
 matrix checks all 13 accent positions against 52 Latin letters and SPACE,
-including the three spacing accents that require their single-byte IR 6 forms. This is
+including the three spacing accents that require their single-byte IR 6 forms.
+The Japanese matrix checks all 94 × 94 positions in each of IR 87 and IR 168
+under all five tags, including both edition-specific additions. This is
 not full ISO 2022 coverage.
 No native evidence from
 v0.34.2 is carried forward for the new writers.

@@ -18,6 +18,7 @@ GENERAL_DATE = BASIC.parent / "basic/general_time/date.rs"
 INTERVAL = BASIC.parent / "basic/general_time/interval.rs"
 REGISTERED = BASIC.parent / "basic/registered.rs"
 G1 = REGISTERED.parent / "registered/g1.rs"
+JAPANESE = REGISTERED.parent / "registered/japanese.rs"
 BASIC_PROOFS = Path("crates/brynja-encoding-der/src/asn1/basic/proofs.rs")
 REAL = Path("crates/brynja-encoding-der/src/asn1/basic/real.rs")
 IRI = Path("crates/brynja-encoding-der/src/asn1/basic/iri.rs")
@@ -44,6 +45,7 @@ SOURCES = (
     INTERVAL,
     REGISTERED,
     G1,
+    JAPANESE,
     BASIC_PROOFS,
     REAL,
     IRI,
@@ -61,8 +63,9 @@ SOURCES = (
 EXPECTED_SHA256 = {
     LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
     ASN1: "29ce934648d631ecda008fbe941fc372ce4a1603bda0f61a9b2e2740a8a0262b",
-    BASIC: "24ad882b2f3abfd7b9a99151e909fa212f4d1e724a20e37d0e8874f1084764c5",
-    REGISTERED: "6940e13abb66e37c75d2bb094f871544f0c04e97d3385c19ad74083e1dfe10b3",
+    BASIC: "fbb68a33ae10693a8aa29d7ffb697f774857a4561e4b56158c3881e6c065a644",
+    REGISTERED: "879747462f117d73118648813884b4d0201f29b9c0d11de1dc851fdbe56440dc",
+    JAPANESE: "5438202dac8f9c175293727a6ac150d7441703c866ebbb483412c6f8d01eb0dd",
     G1: "40af28168c93f18a8e8e1ecbc0f0c525efec5321b3ebfc7522f5b22f3a01876d",
     GENERAL_TIME: "b43133229ac29efe586c17ae9ce20964ca4cf82784ab67e6fe856a7a7e6edaf2",
     GENERAL_DATE: "7054c8135c541c37e7712ddd762e9d001ede009c64aed8551a8c67527fae99fe",

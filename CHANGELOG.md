@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added Japanese IR 87 and IR 168 graphics to the DER string codecs, with edition-specific byte-pair validation.
 - Added IR 156 supplementary Latin graphics and their ISO 6937 accent rules to the DER string codecs.
 - Added Greek primary graphics (IR 150) and supplementary Hebrew letters (IR 164) to the DER string codecs.
 - Added Teletex supplementary spacing graphics, accent and underline sequences, and type-specific initial control characters to the DER string codecs.

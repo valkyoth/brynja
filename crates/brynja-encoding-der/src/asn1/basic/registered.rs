@@ -2,6 +2,7 @@
 
 use super::{Asn1Error, BasicError, BasicType};
 mod g1;
+mod japanese;
 
 #[cfg(test)]
 mod marks_tests;
@@ -14,6 +15,7 @@ const INVALID: BasicError = BasicError::Value(Asn1Error::InvalidCharacterString)
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum G0 {
+    Japanese(japanese::Edition),
     Ir6,
     Ir13,
     Ir72,
@@ -117,6 +119,21 @@ impl Pending {
         }
     }
 
+    fn consume(self, set: G0, first: u8, rest: &[u8]) -> Result<(Self, &[u8]), BasicError> {
+        if let G0::Japanese(edition) = set {
+            let (&second, remaining) = rest.split_first().ok_or(INVALID)?;
+            if !edition.assigned(first, second) {
+                return Err(INVALID);
+            }
+            if self != Self::None {
+                return Err(BasicError::UnsupportedRepertoire);
+            }
+            Ok((Self::None, remaining))
+        } else {
+            Ok((self.graphic(set, first)?, rest))
+        }
+    }
+
     fn control(self) -> Result<(), BasicError> {
         match self {
             Self::Accent(_) | Self::Ir156Accent(_) => Err(INVALID),
@@ -172,29 +189,31 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                     bytes = remaining;
                     continue;
                 }
-                if intermediate != b'(' {
-                    return Err(BasicError::UnsupportedRepertoire);
-                }
-                let (&selector, rest) = rest.split_first().ok_or(INVALID)?;
-                let (next, rest) = match selector {
-                    b'!' => {
-                        let (&final_byte, rest) = rest.split_first().ok_or(INVALID)?;
-                        if final_byte != b'@' {
-                            return Err(BasicError::UnsupportedRepertoire);
+                let (next, rest) = if intermediate == b'(' {
+                    let (&selector, rest) = rest.split_first().ok_or(INVALID)?;
+                    match selector {
+                        b'!' => {
+                            let (&final_byte, rest) = rest.split_first().ok_or(INVALID)?;
+                            if final_byte != b'@' {
+                                return Err(BasicError::UnsupportedRepertoire);
+                            }
+                            (G0::Ir150, rest)
                         }
-                        (G0::Ir150, rest)
+                        b'B' if admits_ir6 => (G0::Ir6, rest),
+                        b'B' => return Err(INVALID),
+                        b'I' if kind != TeletexString => (G0::Ir13, rest),
+                        b'd' if kind != TeletexString => (G0::Ir72, rest),
+                        b'k' if kind != TeletexString => (G0::Ir89, rest),
+                        b'|' if kind != TeletexString => (G0::Ir128, rest),
+                        b'I' | b'd' | b'k' | b'|' => return Err(INVALID),
+                        b'u' => (G0::Ir102, rest),
+                        b'v' if kind != VideotexString => (G0::Ir103, rest),
+                        b'v' => return Err(INVALID),
+                        _ => return Err(BasicError::UnsupportedRepertoire),
                     }
-                    b'B' if admits_ir6 => (G0::Ir6, rest),
-                    b'B' => return Err(INVALID),
-                    b'I' if kind != TeletexString => (G0::Ir13, rest),
-                    b'd' if kind != TeletexString => (G0::Ir72, rest),
-                    b'k' if kind != TeletexString => (G0::Ir89, rest),
-                    b'|' if kind != TeletexString => (G0::Ir128, rest),
-                    b'I' | b'd' | b'k' | b'|' => return Err(INVALID),
-                    b'u' => (G0::Ir102, rest),
-                    b'v' if kind != VideotexString => (G0::Ir103, rest),
-                    b'v' => return Err(INVALID),
-                    _ => return Err(BasicError::UnsupportedRepertoire),
+                } else {
+                    let (edition, rest) = japanese::designation(intermediate, rest)?;
+                    (G0::Japanese(edition), rest)
                 };
                 // G0 is already invoked in GL. Designate only for an actual
                 // graphic in the new set. SPACE and DELETE need no designation.
@@ -202,11 +221,10 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                     return Err(INVALID);
                 }
                 let (&first, remaining) = rest.split_first().ok_or(INVALID)?;
-                pending = pending.graphic(next, first)?;
+                (pending, bytes) = pending.consume(next, first, remaining)?;
                 current = next;
-                bytes = remaining;
             }
-            0x21..=0x7e => pending = pending.graphic(current, octet)?,
+            0x21..=0x7e => (pending, bytes) = pending.consume(current, octet, rest)?,
             0x7f => return Err(INVALID),
             0xa0..=0xff => {
                 let set = right.ok_or(BasicError::UnsupportedRepertoire)?;

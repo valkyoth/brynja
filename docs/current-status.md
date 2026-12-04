@@ -6,8 +6,10 @@ owners and legacy HKDF. See the [official directory](../README.md#workspace) for
 registry links and the [feature guide](facade-features.md) for what to select.
 Publication is not independent verification or authorization to use an unfinished protocol.
 
-The [v0.34.2 basic codecs](../release-notes/RELEASE_NOTES_0.34.2.md) are in
-development in the standalone DER crate. They check the requested universal
+Work on [v0.34.3](../release-notes/RELEASE_NOTES_0.34.3.md) starts with
+typed writers for the character strings and times already admitted by the reader.
+The [v0.34.2 basic codecs](../release-notes/RELEASE_NOTES_0.34.2.md) are
+internally tagged. They check the requested universal
 type and its canonical contents before exposing a value or writing it.
 
 The [v0.34.1 DER frame writer](../release-notes/RELEASE_NOTES_0.34.1.md)

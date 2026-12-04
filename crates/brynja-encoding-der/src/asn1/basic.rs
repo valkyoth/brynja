@@ -1,12 +1,17 @@
 //! Strict, public universal primitive codecs. No schema or key semantics.
 
-use super::{Asn1Error, CanonicalInteger, bit_string, integer, object_identifier, value};
+use super::{
+    Asn1Error, CanonicalInteger, CharacterString, CharacterStringKind, bit_string, integer,
+    object_identifier, time, value,
+};
 use crate::{DerError, DerEvent, DerFramePlan, DerLimits, DerWriteError, Reader, TagClass};
 
 #[cfg(kani)]
 mod proofs;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod text_tests;
 
 /// Universal primitive identity. ENUMERATED membership and named-bit-list
 /// shortening depend on the ASN.1 schema and are not inferred here.
@@ -29,6 +34,13 @@ pub enum BasicType {
     Enumerated,
     /// RELATIVE-OID with no packed first pair.
     RelativeOid,
+    /// One of the seven admitted character repertoires, in its canonical contents encoding.
+    CharacterString(CharacterStringKind),
+    /// UTCTime with seconds and Z; the admitted profile excludes leap seconds.
+    UtcTime,
+    /// UTC GeneralizedTime with seconds and optional minimal fractional seconds.
+    /// The admitted profile excludes leap seconds.
+    GeneralizedTime,
 }
 
 /// Payload-free failure for a public primitive.
@@ -62,6 +74,9 @@ impl BasicType {
             Self::ObjectIdentifier => 6,
             Self::Enumerated => 10,
             Self::RelativeOid => 13,
+            Self::CharacterString(kind) => kind.tag(),
+            Self::UtcTime => 23,
+            Self::GeneralizedTime => 24,
         }
     }
 
@@ -86,6 +101,11 @@ impl BasicType {
             Self::ObjectIdentifier | Self::RelativeOid => {
                 object_identifier::validate_groups(contents)
             }
+            Self::CharacterString(kind) => {
+                CharacterString::from_contents(kind, contents).map(|_| ())
+            }
+            Self::UtcTime => time::UtcTime::from_contents(contents).map(|_| ()),
+            Self::GeneralizedTime => time::GeneralizedTime::from_contents(contents).map(|_| ()),
         }
         .map_err(BasicError::Value)?;
         Ok(BasicValue {

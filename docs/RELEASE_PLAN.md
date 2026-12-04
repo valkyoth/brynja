@@ -7952,7 +7952,7 @@ Exit criteria:
 
 ### v0.34.2 - Canonical DER Basic Value Codecs
 
-Status: in progress
+Status: released
 
 Plan scope: Complete paired public encoding and decoding for DER BOOLEAN, INTEGER, ENUMERATED, NULL, BIT STRING, OCTET STRING, OBJECT IDENTIFIER and RELATIVE-OID values using canonical byte representations, caller-owned buffers, checked lengths and exact type identity without machine-integer truncation.
 
@@ -7980,7 +7980,11 @@ Exit criteria:
 
 ### v0.34.3 - Canonical DER Extended Value Codecs
 
-Status: planned
+Status: in progress
+
+The [first implementation pass](../release-notes/RELEASE_NOTES_0.34.3.md)
+pairs the seven existing string repertoires and the two existing time readers
+with typed writers. The remaining universal types and final acceptance are open.
 
 Plan scope: Complete the remaining authenticated DER universal value codecs, including REAL, character-string families, object descriptors, time/date/duration and IRI forms where defined by the admitted ASN.1 edition, with matching strict decoders and canonical writers; close the full type inventory without substituting unchecked bytes or platform floating-point approximations.
 

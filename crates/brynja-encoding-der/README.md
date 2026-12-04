@@ -37,10 +37,11 @@ public framing writer and basic value codecs. PKI re-exports the original reader
 | Existing closed set of ASN.1 primitive readers and container checks | ✅ | ❌ |
 | Known-length transactional framing writer for public data | ✅ | ❌ |
 | Typed read/write: BOOLEAN, INTEGER, ENUMERATED, NULL, unnamed BIT STRING, OCTET STRING, OBJECT IDENTIFIER and RELATIVE-OID | ✅ | ❌ |
+| Typed read/write: UTF8String, NumericString, PrintableString, IA5String, VisibleString, UniversalString, BMPString, UTCTime and GeneralizedTime within the existing reader profiles | ✅ | ❌ |
 | Schema-aware writer, including SET / SET OF ordering, named bits and enumerator membership | ❌ | ❌ |
 | BER and certificate verification | ❌ | ❌ |
 
-Use `BasicType::decode_exact` when you expect one of those eight types and
+Use `BasicType::decode_exact` when you expect one of the listed primitive types and
 want trailing input rejected. To encode, start from canonical contents with
 `BasicType::from_contents`, then call `plan` and `write_exact`. The output is
 unchanged on error. For a signed INTEGER with redundant sign extension, call
@@ -57,6 +58,14 @@ If the next layer needs numeric `u64` arcs, admit the framed element with
 `ObjectIdentifier::decode` at that boundary, including the packed first
 group. Do not treat byte-oriented acceptance as success for the numeric API
 or retry a rejected OID under a different profile.
+
+For text, select `BasicType::CharacterString(CharacterStringKind::…)`:
+the constructor takes contents octets in that repertoire, not text to
+transcode. For example, “€” is `20 AC` in BMPString, not its UTF-8 bytes.
+`BasicType::UtcTime` and `BasicType::GeneralizedTime` take canonical UTC
+contents with seconds and a final `Z`. The admitted profile rejects leap
+seconds; fractions are allowed only on GeneralizedTime with no trailing zero.
+Invalid input is rejected, not normalized. No ISO 2022 repertoire is inferred.
 
 Supply all eight limits explicitly using `DerLimits::builder()`: input bytes,
 depth, nodes, children, identifier octets, length octets, value bytes and work.

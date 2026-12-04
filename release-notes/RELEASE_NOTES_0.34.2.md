@@ -1,4 +1,4 @@
-# v0.34.2 — Canonical DER basic value codecs (in development)
+# v0.34.2 — Canonical DER basic value codecs (internally tagged)
 
 The standalone DER crate now reads and writes BOOLEAN, INTEGER, ENUMERATED,
 NULL, unnamed BIT STRING, OCTET STRING, OBJECT IDENTIFIER and RELATIVE-OID.
@@ -39,6 +39,5 @@ The Windows runs matched the staged executable hashes; the dedicated guest's
 identity, running VBS and Memory Integrity were checked before the replay.
 See the [pentest disposition](../security/pentest/v0.34.2.md) for what was
 retested after the unsigned constructor was added. Those earlier binary
-hashes are not evidence for the changed code. The scoped external retest
-and final release gate remain open.
-There is no tag or registry publication for this candidate.
+hashes are not evidence for the changed code. The scoped retest and release
+gate passed. The signed internal tag points to `5326b6fa`; no registry publication.

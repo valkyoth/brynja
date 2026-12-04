@@ -23,6 +23,20 @@ pub enum CharacterStringKind {
     Bmp,
 }
 
+impl CharacterStringKind {
+    pub(super) const fn tag(self) -> u64 {
+        match self {
+            Self::Utf8 => 12,
+            Self::Numeric => 18,
+            Self::Printable => 19,
+            Self::Ia5 => 22,
+            Self::Visible => 26,
+            Self::Universal => 28,
+            Self::Bmp => 30,
+        }
+    }
+}
+
 /// One borrowed canonical DER character string.
 ///
 /// Escape-bearing ISO/IEC 2022 types remain rejected because their character
@@ -49,7 +63,13 @@ impl<'input> CharacterString<'input> {
             _ => return Err(Asn1Error::UnsupportedType),
         };
         require_primitive(element, number)?;
-        let bytes = element.contents();
+        Self::from_contents(kind, element.contents())
+    }
+
+    pub(super) fn from_contents(
+        kind: CharacterStringKind,
+        bytes: &'input [u8],
+    ) -> Result<Self, Asn1Error> {
         let valid = match kind {
             CharacterStringKind::Utf8 => core::str::from_utf8(bytes).is_ok(),
             CharacterStringKind::Numeric => bytes

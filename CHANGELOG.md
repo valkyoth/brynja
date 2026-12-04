@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.34.2 Canonical DER basic value codecs (in development)
+## 0.34.3 Canonical DER extended value codecs (in development)
+
+- Added typed writing for the seven existing string repertoires and the
+  UTCTime and GeneralizedTime profiles. [Scope and checks](release-notes/RELEASE_NOTES_0.34.3.md).
+
+## 0.34.2 Canonical DER basic value codecs (internally tagged)
 
 - Added strict reading and transactional writing for eight public primitive
   types in the standalone DER crate. [Scope and checks](release-notes/RELEASE_NOTES_0.34.2.md).

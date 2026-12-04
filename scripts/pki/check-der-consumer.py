@@ -72,6 +72,9 @@ def main():
                          'oid_profiles_agree_until_packed_group_exceeds_u64'):
                 if f'test asn1::basic::tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing standalone DER basic test: {version} {name}')
+            for name in ('text_and_time_pairs_match_literal_encodings', 'malformed_text_and_times_are_never_repaired'):
+                if f'test asn1::basic::text_tests::{name} ... ok' not in writer:
+                    raise ValueError(f'missing packaged DER text/time test: {version} {name}')
             run(['cargo', '+' + version, 'test', *flags, '--doc'], manifests[direct].parent, env)
             for target, count in ((['--lib'], 11), (['--test', 'der_reader'], 14), (['--test', 'asn1'], 9),
                                   (['--test', 'direct_der_reader'], 14), (['--test', 'direct_asn1'], 9)):
@@ -79,7 +82,7 @@ def main():
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'missing packaged DER result: {version} {target}')
             run(cargo + ['check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
-            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6; doctests PASS')
+            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6 + text/time 2; doctests PASS')
         if destination is not None:
             # Use paths relative to this external manifest, never back into the checkout.
             with (consumer / 'Cargo.toml').open('a') as manifest:

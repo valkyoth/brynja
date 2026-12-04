@@ -103,14 +103,23 @@ mod tests {
             (OctetString, &[4, 2, 0, 0]),
             (ObjectIdentifier, &[6, 3, 0x88, 0x37, 3]),
             (RelativeOid, &[13, 3, 0x81, 0, 0]),
+            (CharacterString(S::Utf8), b"\x0c\x02\xc2\xa3"),
+            (CharacterString(S::Numeric), b"\x12\x01 "),
+            (CharacterString(S::Printable), b"\x13\x01?"),
+            (CharacterString(S::Ia5), b"\x16\x01\x7f"),
+            (CharacterString(S::Visible), b"\x1a\x01~"),
+            (CharacterString(S::Universal), b"\x1c\x04\x00\x10\xff\xff"),
+            (CharacterString(S::Bmp), b"\x1e\x02\x00A"),
+            (UtcTime, b"\x17\x0d491231235959Z"),
+            (GeneralizedTime, b"\x18\x1120000229000000.1Z"),
         ] {
             let value = decode_basic(kind, wire, l).map_err(|_| "decode")?;
             let other = if kind == Integer { Enumerated } else { Integer };
             assert!(decode_basic(other, wire, l).is_err());
             let plan = value.plan::<4>(l).map_err(|_| "plan")?;
-            let mut out = [0x55; 6];
+            let mut out = [0x55; 32];
             assert!(plan.write_exact(&mut out).is_err());
-            assert_eq!(out, [0x55; 6]);
+            assert_eq!(out, [0x55; 32]);
             let target = out.get_mut(..wire.len()).ok_or("size")?;
             plan.write_exact(target).map_err(|_| "write")?;
             assert_eq!(target, wire);

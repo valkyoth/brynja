@@ -36,7 +36,10 @@ impl<'input> UtcTime<'input> {
     /// Validates the exact DER UTCTime form and Gregorian calendar date.
     pub fn decode(element: DerElement<'input>) -> Result<Self, Asn1Error> {
         require_primitive(element, 23)?;
-        let encoded = element.contents();
+        Self::from_contents(element.contents())
+    }
+
+    pub(super) fn from_contents(encoded: &'input [u8]) -> Result<Self, Asn1Error> {
         if encoded.len() != 13 || encoded.last().copied() != Some(b'Z') {
             return Err(Asn1Error::InvalidTime);
         }
@@ -79,7 +82,10 @@ impl<'input> GeneralizedTime<'input> {
     /// Validates DER UTC termination, seconds, fraction, and calendar rules.
     pub fn decode(element: DerElement<'input>) -> Result<Self, Asn1Error> {
         require_primitive(element, 24)?;
-        let encoded = element.contents();
+        Self::from_contents(element.contents())
+    }
+
+    pub(super) fn from_contents(encoded: &'input [u8]) -> Result<Self, Asn1Error> {
         if encoded.len() < 15 || encoded.last().copied() != Some(b'Z') {
             return Err(Asn1Error::InvalidTime);
         }

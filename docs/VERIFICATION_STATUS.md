@@ -4,7 +4,13 @@ For package availability, see the [official crate directory](../README.md#worksp
 The evidence below describes specific builds and milestones; publishing their
 crates at the v0.30.6 checkpoint did not expand any verification claim.
 
-## DER basic values (v0.34.2, in development)
+## DER extended values (v0.34.3, in development)
+
+The [packaged tests](../release-notes/RELEASE_NOTES_0.34.3.md) cover the nine
+existing string and time profiles in both directions. No native evidence from
+v0.34.2 is carried forward for the new writers.
+
+## DER basic values (v0.34.2, internally tagged)
 
 The [new packaged tests](../release-notes/RELEASE_NOTES_0.34.2.md) check
 literal encodings for eight public primitive types and compare all two-byte

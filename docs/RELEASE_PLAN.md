@@ -7997,7 +7997,9 @@ can explicitly select IR 73. Both routes admit its standalone attributes and rev
 parallel CSI sequences, including bounded scrolling areas. All five types admit IR 150 Greek primary graphics and
 three multibyte registrations: Japanese IR 87 and IR 168, and Chinese IR 165.
 G1 right-half coverage includes IR 126, 129, 144, 153, 156 and 164
-where the string type admits them. Wider register coverage and final acceptance remain open.
+where the string type admits them. The [coverage table](../release-notes/RELEASE_NOTES_0.34.3.md#coverage-and-remaining-work)
+distinguishes a working pair for each primitive tag from full repertoire
+coverage. IR 108, wider register coverage and final acceptance remain open.
 
 Plan scope: Complete the remaining authenticated DER universal value codecs, including REAL, character-string families, object descriptors, time/date/duration and IRI forms where defined by the admitted ASN.1 edition, with matching strict decoders and canonical writers; close the full type inventory without substituting unchecked bytes or platform floating-point approximations.
 

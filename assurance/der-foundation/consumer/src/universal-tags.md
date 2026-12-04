@@ -1,12 +1,15 @@
 # DER universal-tag inventory
 
-Read this as a map of this checkout, not a claim of full DER support.
-The tag labels follow X.680 (02/2021), tables 1 and 8. The last column
-indexes X.690 (02/2021), read with Erratum 1. The milestone names the stop
-responsible for **both** reading and writing the indicated type. No writer
-is implemented here.
+The read column describes the PKI-compatible `CanonicalValue::decode_primitive`
+and its separate container readers. For example, “unsupported” for NULL means
+that dispatcher does not decode it; the standalone `BasicType::Null` *does*
+read and write it. The paired milestone names the stop responsible for the
+standalone codec, not a claim of complete repertoire support. See the
+[standalone coverage and remaining work](../../../../release-notes/RELEASE_NOTES_0.34.3.md#coverage-and-remaining-work).
+The tag labels follow X.680 (02/2021), Tables 1 and 8. The last column
+indexes X.690 (02/2021), read with Erratum 1.
 
-| Tag | ASN.1 type or role | Current typed read | Paired milestone | X.690 clauses |
+| Tag | ASN.1 type or role | Compatibility read | Paired milestone | X.690 clauses |
 | --- | --- | --- | --- | --- |
 | 0 | End-of-contents | forbidden | none | 8.1.5, 10.1 |
 | 1 | BOOLEAN | primitive | 0.34.2 | 8.2, 11.1 |

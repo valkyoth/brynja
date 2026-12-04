@@ -8,8 +8,11 @@ to an implemented primitive fails the comparison. The table does not
 authorize a writer, key decoder or certificate validator.
 
 This table tracks the original `CanonicalValue::decode_primitive` dispatch.
-The standalone `BasicType` API added in v0.34.2 is a separate strict
-codec, including for NULL, ENUMERATED and RELATIVE-OID.
+The standalone `BasicType` API is a separate codec. The external fixture
+compares the tags it successfully constructs, decodes and writes against the
+two primitive milestones in the same table. This proves at least one exact
+wire example per tag, not every permitted value. See the
+[repertoire limits and next gates](../../release-notes/RELEASE_NOTES_0.34.3.md#coverage-and-remaining-work).
 
 ## Rules without a unique universal tag
 

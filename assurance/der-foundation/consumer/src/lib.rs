@@ -1,4 +1,4 @@
-//! External compatibility probe for the public DER reader. Not a codec API.
+//! External probe for the compatibility reader and standalone DER codecs. Not a codec API.
 #![no_std]
 #![forbid(unsafe_code)]
 
@@ -99,6 +99,7 @@ mod tests {
             brynja_encoding_der::BasicValue::duration_from_notation(b"P0DT0,50H", 9, &mut staging)
                 .map_err(|_| "DURATION notation")?;
         assert_eq!(duration.contents(), b"T0.50H");
+        let mut exercised = [false; 37];
         for (kind, wire) in [
             (Boolean, &[1, 1, 0xff][..]),
             (Integer, &[2, 2, 0, 0x80]),
@@ -150,15 +151,63 @@ mod tests {
             (Time, b"\x0e\x0b-0004-W01-1"),
         ] {
             let value = decode_basic(kind, wire, l).map_err(|_| "decode")?;
+            let element = first(wire, l).map_err(|_| "framing")?.ok_or("element")?;
+            let tag = usize::try_from(element.tag().number()).map_err(|_| "tag")?;
             let other = if kind == Integer { Enumerated } else { Integer };
             assert!(decode_basic(other, wire, l).is_err());
-            let plan = value.plan::<4>(l).map_err(|_| "plan")?;
-            let mut out = [0x55; 32];
-            assert!(plan.write_exact(&mut out).is_err());
-            assert_eq!(out, [0x55; 32]);
-            let target = out.get_mut(..wire.len()).ok_or("size")?;
-            plan.write_exact(target).map_err(|_| "write")?;
-            assert_eq!(target, wire);
+            assert_eq!(value.contents(), element.contents());
+            let constructed = kind
+                .from_contents(element.contents(), element.contents().len())
+                .map_err(|_| "construct")?;
+            for input in [value, constructed] {
+                let plan = input.plan::<4>(l).map_err(|_| "plan")?;
+                let mut out = [0x55; 32];
+                assert!(plan.write_exact(&mut out).is_err());
+                assert_eq!(out, [0x55; 32]);
+                let target = out.get_mut(..wire.len()).ok_or("size")?;
+                plan.write_exact(target).map_err(|_| "write")?;
+                assert_eq!(target, wire);
+            }
+            *exercised.get_mut(tag).ok_or("unexpected tag")? = true;
+        }
+        // Compare successful public pairs with milestone ownership, not the
+        // narrower compatibility decoder's "primitive" column.
+        for row in inventory_rows() {
+            let mut cells = row.trim_matches('|').split('|').map(str::trim);
+            let label = cells.next().ok_or("inventory tag")?;
+            if label == "37+" {
+                continue;
+            }
+            let tag = label.parse::<usize>().map_err(|_| "inventory number")?;
+            let owner = cells.nth(2).ok_or("inventory milestone")?;
+            assert_eq!(
+                exercised.get(tag),
+                Some(&matches!(owner, "0.34.2" | "0.34.3")),
+                "paired fixture for universal tag {tag}"
+            );
+        }
+        // These are framed strings, not validated values. In particular,
+        // locating the IR 108 return switch does not validate its payload.
+        for (kind, wire) in [
+            (VideotexString, &b"\x15\x03\x1b%A"[..]),
+            (VideotexString, b"\x15\x08X\x1b%AA\x1b%@"),
+            (ObjectDescriptor, b"\x07\x04\x1b(J\\"),
+            (GraphicString, b"\x19\x04\x1b(J\\"),
+            (GeneralString, b"\x1b\x04\x1b(J\\"),
+            (GeneralString, b"\x1b\x02A\x07"),
+        ] {
+            use brynja_encoding_der::BasicError::UnsupportedRepertoire;
+            let element = first(wire, l).map_err(|_| "framing")?.ok_or("element")?;
+            assert_eq!(element.encoded(), wire);
+            assert_eq!(
+                decode_basic(kind, wire, l).err(),
+                Some(UnsupportedRepertoire)
+            );
+            assert_eq!(
+                kind.from_contents(element.contents(), element.contents().len())
+                    .err(),
+                Some(UnsupportedRepertoire)
+            );
         }
         Ok(())
     }

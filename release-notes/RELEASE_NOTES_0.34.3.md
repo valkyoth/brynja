@@ -311,7 +311,25 @@ T.61 lists lowercase g with acute rather than cedilla, and permits grave,
 circumflex and tilde with SPACE. The packaged tests follow T.61 at those
 positions. The converter was not used as an oracle for ISO 2022 designation.
 
-Still open: further registered graphic and
-control sets, and their ISO 2022 designation and invocation rules.
-Edition-specific rules, independent fixtures and platform/review evidence
-remain prerequisites for milestone completion. No release tag or publication.
+### Coverage and remaining work
+
+The [external consumer](../assurance/der-foundation/consumer/src/lib.rs) checks
+one or more literal encodings for every primitive tag assigned to v0.34.2
+(8 tags) and v0.34.3 (22 tags). For each it decodes the wire, constructs from
+contents, and writes both results back to the exact expected bytes. This
+answers “is there a working read/write pair for this tag?”, not “are all
+values of this type supported?”.
+
+| Registered-string family | Current coverage against X.680 Table 8 | What is still open |
+| --- | --- | --- |
+| TeletexString (20) | Each of the 14 named registrations has at least one admitted form. | Controls and combinations remain restricted; recognizing a registration is not validating its entire repertoire. |
+| VideotexString (21) | 16 of the 17 named registrations have an admitted form. | IR 108 switches to NAPLPS. The switch is rejected even if a return switch follows; its contents must not be accepted as opaque bytes. The other registrations also retain the profile limits above. |
+| GraphicString (25) and ObjectDescriptor (7) | A reviewed subset of graphic sets; ObjectDescriptor uses GraphicString contents. | The standard says **all G sets** for GraphicString. The implemented designations and invocations are not that full set. |
+| GeneralString (27) | Reviewed graphic sets, a subset of IR 1 controls and explicit IR 73. | The standard says **all G and all C sets**. Unsupported controls are not passed through. |
+
+These are implementation gaps under the current plan; the passing tag inventory
+does not defer them. Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4
+schema milestone. Before tagging v0.34.3, settle the remaining registered-string
+scope, freeze the package, run the target matrix on both compiler endpoints,
+and complete the hostile-codec pentest and normal release gate. Full DER
+acceptance remains a separate v0.34.6 decision.

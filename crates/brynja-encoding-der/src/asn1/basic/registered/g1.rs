@@ -11,6 +11,7 @@ pub(super) enum G1 {
     Ir129,
     Ir144,
     Ir153,
+    Ir164,
 }
 
 impl G1 {
@@ -23,6 +24,7 @@ impl G1 {
             Self::Ir129 => matches!(octet, 0xa0..=0xbf | 0xdf..=0xff),
             Self::Ir144 => octet >= 0xa0,
             Self::Ir153 => matches!(octet, 0xa0 | 0xa1 | 0xad | 0xb0..=0xef | 0xf1),
+            Self::Ir164 => matches!(octet, 0xe0..=0xfa),
         };
         if assigned { Ok(()) } else { Err(INVALID) }
     }
@@ -40,6 +42,7 @@ pub(super) fn designate(
         b'}' => return Err(INVALID),
         b'L' => G1::Ir144,
         b'O' => G1::Ir153,
+        b'S' => G1::Ir164,
         _ => return Err(BasicError::UnsupportedRepertoire),
     };
     if active == Some(set) {

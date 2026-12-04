@@ -104,7 +104,7 @@ ObjectDescriptor is an implicitly tagged GraphicString, not an identifier
 7, 20, 21, 25 and 27 using X.680 Table 8 and X.690 §§8.23.5, 8.25 and 11.4.
 Every value starts in its type's designated G0 set. The reviewed wire
 profile admits SPACE, the applicable graphic positions of ISO-IR 6, 13, 72,
-89, 102, 103 and 128 in G0, and the G1 graphics listed below. DELETE is
+89, 102, 103, 128 and 150 in G0, and the G1 graphics listed below. DELETE is
 admitted only for TeletexString, VideotexString and GeneralString.
 It admits G0 designation immediately before the first graphic using
 the new set, never for a redundant designation or an unused reset.
@@ -157,9 +157,17 @@ GraphicString, ObjectDescriptor and GeneralString, not TeletexString.
 IR 128 column 4 consists of nonspacing marks. Their composition rules
 are not assumed to be the same as Teletex's.
 
+All five types also admit IR 150 Greek primary, designated by `ESC ( ! @`.
+The 90 sending positions are 21–7E hex except 52, 5A, 60 and 7A.
+For capital sigma, use 53; sheet 3.489 note 2 describes 52 as a receive
+compatibility spelling, not a sending form. Where IR 103 is admitted, its
+acute and diaeresis may precede the Greek letters listed in T.61 Figure
+E-2. The figure's combined diaeresis-with-acute uses a service-specific
+position absent from IR 103; it is not admitted by this profile.
+
 **G1 in the right half of the code table.** X.690 Table 3 initializes G0
 in the left half (GL), but specifies no initial right-half (GR) invocation.
-For these four registrations, G1 is the lowest available register. On first
+For these five registrations, G1 is the lowest available register. On first
 use, this profile accepts `ESC - Fbyte`, then LS1R (`ESC ~`), then the
 first assigned high byte. On replacement, the new designation immediately
 takes effect: no second LS1R. Neither a G0 change nor a C0/C1 control resets
@@ -173,15 +181,18 @@ See [ECMA-35 §§7.3, 8.3 and 14.3](https://www.ecma-international.org/wp-conten
 | IR 129, supplementary mosaics | } | A0–BF and DF–FF |
 | IR 144, Cyrillic | L | A0–FF |
 | IR 153, basic Cyrillic | O | A0, A1, AD, B0–EF, F1 |
+| IR 164, Hebrew supplementary | S | E0–FA (27 letters) |
 
 TeletexString excludes IR 129; the other four reviewed string types admit it.
-All five admit IR 126, 144 and 153. Tests check all candidate first octets
+All five admit IR 126, 144, 153 and 164. Tests check all candidate first octets
 and replacements against the registry charts, G0/G1 coexistence and a new
 value's initial state. The mixed-register Videotex fixture independently
 matched pyasn1's DER framing; that comparison does not validate shift rules.
 
 | Reviewed authority | SHA-256 of PDF |
 | --- | --- |
+| [IR 150](https://itscj.ipsj.or.jp/ir/150.pdf), sheets 3.484–489 | `e4376786764aee5a1d0d4f18acbec2c58b41bdec5c70eac01438390588eba25e` |
+| [IR 164](https://itscj.ipsj.or.jp/ir/164.pdf), Hebrew supplementary set | `26ae725a3fcf4d2c18cb7073c17749b1734685510f25ebd4eec554247948ca11` |
 | ECMA-35, 6th edition | `cd812a506f93bf44e0e6058fe423144c4dea8a64fbc96589cf99bcbe32fc1bf4` |
 | [IR 126](https://itscj.ipsj.or.jp/ir/126.pdf) | `5441b45d25a2cf4a9d929336dc8f3c7f314800af7aed175930c7c6e57f895f76` |
 | [IR 129](https://itscj.ipsj.or.jp/ir/129.pdf) | `fe65b23482cace6a79ec2cc737021219f54b901e07565d193e69a44a14008dae` |
@@ -200,7 +211,10 @@ matched pyasn1's DER framing; that comparison does not validate shift rules.
 
 The [packaged tests](../crates/brynja-encoding-der/src/asn1/basic/registered/tests.rs)
 check every initial octet under each tag, each possible first graphic after
-the seven G0 designation sequences, and exact output and failure boundaries.
+the eight G0 designation sequences, and exact output and failure boundaries.
+The mixed Greek/Hebrew and Greek acute fixtures matched pyasn1's DER framing.
+The 27 Hebrew letter positions also agreed with Python's ISO-8859-8
+mapping; this compares the letters, not the rest of ISO-8859-8 or its shifts.
 For IR 89, iconv's ISO-IR-89 decoder independently agreed on all 94 candidate
 graphic cells. A mixed IR 72/89/128 VideotexString wire fixture also matched
 pyasn1's DER framing byte for byte.

@@ -38,6 +38,8 @@ fn graphic_profiles_keep_tag_state_and_output_boundaries() -> Result<(), &'stati
         (VideotexString, b"\x15\x03A\x0bB"),
         (VideotexString, b"\x15\x0c\x81\x1b(I1\x89_\x1b(ua\x9f"),
         (GraphicString, b"\x19\x05\x1b(I!_"),
+        (GraphicString, b"\x19\x0c\x1b(!@A\x1b-S\x1b~\xe0\xfa"),
+        (TeletexString, b"\x14\x09\x1b(vB\x1b(!@a"),
         (VideotexString, b"\x15\x0b\x1b-}\x1b~\xa0A\x1b-L\xff"),
         (VideotexString, b"\x15\x0c\x1b(d@\x1b(kG\x1b(|e"),
     ] {
@@ -65,6 +67,48 @@ fn graphic_profiles_keep_tag_state_and_output_boundaries() -> Result<(), &'stati
         );
     }
     Ok(())
+}
+
+#[test]
+fn greek_primary_cells_and_extended_designation() {
+    let columns = [0xfffeu16, 0xffff, 0xffff, 0xfbfb, 0xfffe, 0x7bff];
+    for kind in KINDS {
+        for byte in 0..=u8::MAX {
+            let assigned = usize::from(byte / 16)
+                .checked_sub(2)
+                .and_then(|col| columns.get(col))
+                .is_some_and(|mask| mask & (1 << (byte % 16)) != 0);
+            let first = [27, b'(', b'!', b'@', byte];
+            assert_eq!(kind.from_contents(&first, first.len()).is_ok(), assigned);
+            if (0x21..=0x7e).contains(&byte) {
+                let later = [27, b'(', b'!', b'@', b'A', byte];
+                assert_eq!(kind.from_contents(&later, later.len()).is_ok(), assigned);
+            }
+        }
+        for final_byte in 0..=u8::MAX {
+            let wire = [27, b'(', b'!', final_byte, b'A'];
+            assert_eq!(
+                kind.from_contents(&wire, wire.len()).is_ok(),
+                final_byte == b'@'
+            );
+        }
+        for bad in [
+            &b"\x1b(!"[..],
+            b"\x1b(!@",
+            b"\x1b(!@A\x1b(!@A",
+            b"\x1b)!@A",
+            b"\x1b(!@\x1b(uA",
+            b"\x1b(!@ ",
+            b"\x1b(!@\x7f",
+        ] {
+            assert!(kind.from_contents(bad, bad.len()).is_err());
+        }
+        assert_eq!(
+            kind.from_contents(b"\x1b(!@R", 5).err(),
+            Some(BasicError::UnsupportedRepertoire)
+        );
+        assert!(kind.from_contents(b"\x1b(!@S\x1b(uR", 9).is_ok());
+    }
 }
 
 #[test]

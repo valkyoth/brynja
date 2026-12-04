@@ -43,6 +43,48 @@ fn all_latin_letter_and_spacing_accent_pairs() {
 }
 
 #[test]
+fn greek_primary_accent_pairs_follow_t61_figure_e2() {
+    // Column-by-column from the figure: these are letter positions in IR 150.
+    for kind in [
+        TeletexString,
+        GeneralString,
+        GraphicString,
+        ObjectDescriptor,
+        VideotexString,
+    ] {
+        for mark in (0x41..=0x48).chain([0x4a, 0x4b, 0x4d, 0x4e, 0x4f]) {
+            for byte in 0x21..=0x7e {
+                let acute = matches!(
+                    byte,
+                    0x41 | 0x45
+                        | 0x47
+                        | 0x49
+                        | 0x4f
+                        | 0x55
+                        | 0x59
+                        | 0x61
+                        | 0x65
+                        | 0x67
+                        | 0x69
+                        | 0x6f
+                        | 0x75
+                        | 0x79
+                );
+                let diaeresis = matches!(byte, 0x49 | 0x55 | 0x69 | 0x75);
+                let wire = [27, b'(', b'v', mark, 27, b'(', b'!', b'@', byte];
+                assert_eq!(
+                    kind.from_contents(&wire, wire.len()).is_ok(),
+                    kind != VideotexString
+                        && ((mark == 0x42 && acute) || (mark == 0x48 && diaeresis))
+                );
+            }
+        }
+    }
+    assert!(TeletexString.from_contents(b"\x1b(vLB\x1b(!@i", 10).is_ok());
+    assert!(TeletexString.from_contents(b"\x1b(v@\x1b(!@i", 9).is_err());
+}
+
+#[test]
 fn underline_and_accent_require_a_complete_graphic() {
     for input in [
         &b"\x1b(vL "[..],

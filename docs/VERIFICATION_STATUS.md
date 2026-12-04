@@ -22,7 +22,7 @@ checked in unsigned, negative and expanded-year notation.
 Interval fixtures check the four interval forms, compatible endpoint precision,
 recurrence boundaries and numeric offset inheritance. No schedule is expanded.
 Registered-string fixtures test all initial octets and all first cells after
-the seven reviewed G0 designations separately for five tags. They distinguish
+the eight reviewed G0 designations separately for five tags. They distinguish
 single-octet controls from code extension and check that controls preserve the
 current G0 set. The packaged tests check each of the 13 diacritics against
 52 Latin letters and SPACE, and verify exact output for an underlined
@@ -32,8 +32,10 @@ that display attributes leave the graphic set unchanged and do not admit
 CSI. IR 72, 89 and 128 tests check every graphic cell both immediately
 after designation and after another graphic in that set. IR 128 nonspacing
 marks remain unsupported. Separate G1 tests cover every initial and replacement
-set pair for IR 126, 129, 144 and 153 under all five tags, including missing
-or redundant shifts and the independence of the two graphic areas. This is
+set pair for IR 126, 129, 144, 153 and 164 under all five tags, including missing
+or redundant shifts and the independence of the two graphic areas. IR 150
+tests distinguish the Greek sigma sending form from its receive alias and check
+the Greek acute/diaeresis combinations against T.61 Figure E-2. This is
 not full ISO 2022 coverage.
 No native evidence from
 v0.34.2 is carried forward for the new writers.

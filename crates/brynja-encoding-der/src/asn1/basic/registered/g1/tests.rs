@@ -3,11 +3,12 @@ use crate::BasicType::{
 };
 
 // Each register chart transcribed by column (bit zero = first row).
-const CHARTS: [(u8, [u16; 6]); 4] = [
+const CHARTS: [(u8, [u16; 6]); 5] = [
     (b'F', [0xbbcf, 0xffff, 0xffff, 0xfffb, 0xffff, 0x7fff]),
     (b'}', [0xffff, 0xffff, 0, 0x8000, 0xffff, 0xffff]),
     (b'L', [0xffff; 6]),
     (b'O', [0x2003, 0xffff, 0xffff, 0xffff, 0xffff, 0x0002]),
+    (b'S', [0, 0, 0, 0, 0xffff, 0x07ff]),
 ];
 
 #[test]
@@ -32,13 +33,14 @@ fn all_g1_graphics_at_first_use_and_after_replacement() {
                     allowed && bit
                 );
                 for (prev, _) in CHARTS {
-                    let other = [27, b'-', prev, 27, b'~', 0xa0, 27, b'-', next, byte];
+                    // E0 is assigned in every one of these charts.
+                    let other = [27, b'-', prev, 27, b'~', 0xe0, 27, b'-', next, byte];
                     let ok =
                         allowed && bit && prev != next && (kind != TeletexString || prev != b'}');
                     assert_eq!(kind.from_contents(&other, other.len()).is_ok(), ok);
                 }
                 if byte >= 0xa0 {
-                    let still_active = [27, b'-', next, 27, b'~', 0xa0, b'A', byte];
+                    let still_active = [27, b'-', next, 27, b'~', 0xe0, b'A', byte];
                     assert_eq!(
                         kind.from_contents(&still_active, still_active.len())
                             .is_ok(),

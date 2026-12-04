@@ -39,15 +39,15 @@ pub enum BasicType {
     /// ObjectDescriptor: descriptive text, not an identifier (GraphicString with tag 7).
     /// Admits the same reviewed graphics as GraphicString.
     ObjectDescriptor,
-    /// TeletexString (T61String): reviewed ISO-IR 102/6/103 graphics and
-    /// G1 Greek and Cyrillic graphics (IR 126/144/153) and single-octet IR 106/107 controls, not Latin-1.
+    /// TeletexString (T61String): reviewed G0 graphics (IR 102/6/103/150),
+    /// G1 graphics (IR 126/144/153/164) and single-octet IR 106/107 controls, not Latin-1.
     TeletexString,
-    /// VideotexString: reviewed ISO-IR 13/72/89/102/128 graphics, IR 1 format effectors,
-    /// G1 graphics (IR 126/129/144/153) and standalone IR 73 display attributes.
+    /// VideotexString: reviewed G0 graphics (IR 13/72/89/102/128/150), IR 1 format effectors,
+    /// G1 graphics (IR 126/129/144/153/164) and standalone IR 73 display attributes.
     /// Does not interpret a display frame.
     VideotexString,
-    /// GraphicString: reviewed G0 graphics (IR 6/13/72/89/102/103/128),
-    /// G1 graphics (IR 126/129/144/153) and SPACE.
+    /// GraphicString: reviewed G0 graphics (IR 6/13/72/89/102/103/128/150),
+    /// G1 graphics (IR 126/129/144/153/164) and SPACE.
     GraphicString,
     /// GeneralString: the reviewed GraphicString graphics, SPACE, DELETE and IR 1 format effectors.
     GeneralString,

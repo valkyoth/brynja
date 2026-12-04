@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added Greek primary graphics (IR 150) and supplementary Hebrew letters (IR 164) to the DER string codecs.
 - Added Teletex supplementary spacing graphics, accent and underline sequences, and type-specific initial control characters to the DER string codecs.
 - Added registered Katakana graphics and standalone Videotex display attributes to the DER string codecs.
 - Added Videotex mosaics (IR 72), Arabic (IR 89), and supplementary spacing graphics (IR 128).

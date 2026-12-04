@@ -21,6 +21,7 @@ enum G0 {
     Ir102,
     Ir103,
     Ir128,
+    Ir150,
 }
 
 fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
@@ -33,6 +34,9 @@ fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
         // IR 128 sheets 3.407–410. Column 4 needs separate composition rules.
         (G0::Ir128, 0x21..=0x3f | 0x50..=0x7e) => Ok(()),
         (G0::Ir128, 0x40..=0x4f) => Err(BasicError::UnsupportedRepertoire),
+        // IR 150 sheet 3.489 note 2: 5/2 is receive-only sigma; send 5/3.
+        (G0::Ir150, 0x52) => Err(BasicError::UnsupportedRepertoire),
+        (G0::Ir150, 0x5a | 0x60 | 0x7a) => Err(INVALID),
         // T.61 Fig. 2 note 4 gives receive aliases; this symmetric profile
         // accepts the supplementary sending forms, not the primary aliases.
         (G0::Ir102, 0x23 | 0x24) => Err(BasicError::UnsupportedRepertoire),
@@ -41,7 +45,7 @@ fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
         (G0::Ir103, 0x21..=0x28 | 0x2b | 0x30..=0x38 | 0x3b..=0x3f | 0x60..=0x64 | 0x66..=0x7e) => {
             Ok(())
         }
-        (G0::Ir6 | G0::Ir102, 0x21..=0x7e) => Ok(()),
+        (G0::Ir6 | G0::Ir102 | G0::Ir150, 0x21..=0x7e) => Ok(()),
         _ => Err(INVALID),
     }
 }
@@ -77,7 +81,17 @@ enum Pending {
 impl Pending {
     fn graphic(self, set: G0, octet: u8) -> Result<Self, BasicError> {
         if let Self::Accent(mark) = self {
-            return if matches!(set, G0::Ir6 | G0::Ir102) && accented(mark, octet) {
+            let allowed = match set {
+                G0::Ir6 | G0::Ir102 => accented(mark, octet),
+                // T.61 fig. E-2. The octets are IR 150 letters, not ASCII.
+                G0::Ir150 => match mark {
+                    0x42 => b"AEGIOUY".contains(&octet.to_ascii_uppercase()),
+                    0x48 => b"IU".contains(&octet.to_ascii_uppercase()),
+                    _ => false,
+                },
+                _ => false,
+            };
+            return if allowed {
                 Ok(Self::None)
             } else {
                 Err(INVALID)
@@ -145,17 +159,24 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 if intermediate != b'(' {
                     return Err(BasicError::UnsupportedRepertoire);
                 }
-                let (&final_byte, rest) = rest.split_first().ok_or(INVALID)?;
-                let next = match final_byte {
-                    b'B' if admits_ir6 => G0::Ir6,
+                let (&selector, rest) = rest.split_first().ok_or(INVALID)?;
+                let (next, rest) = match selector {
+                    b'!' => {
+                        let (&final_byte, rest) = rest.split_first().ok_or(INVALID)?;
+                        if final_byte != b'@' {
+                            return Err(BasicError::UnsupportedRepertoire);
+                        }
+                        (G0::Ir150, rest)
+                    }
+                    b'B' if admits_ir6 => (G0::Ir6, rest),
                     b'B' => return Err(INVALID),
-                    b'I' if kind != TeletexString => G0::Ir13,
-                    b'd' if kind != TeletexString => G0::Ir72,
-                    b'k' if kind != TeletexString => G0::Ir89,
-                    b'|' if kind != TeletexString => G0::Ir128,
+                    b'I' if kind != TeletexString => (G0::Ir13, rest),
+                    b'd' if kind != TeletexString => (G0::Ir72, rest),
+                    b'k' if kind != TeletexString => (G0::Ir89, rest),
+                    b'|' if kind != TeletexString => (G0::Ir128, rest),
                     b'I' | b'd' | b'k' | b'|' => return Err(INVALID),
-                    b'u' => G0::Ir102,
-                    b'v' if kind != VideotexString => G0::Ir103,
+                    b'u' => (G0::Ir102, rest),
+                    b'v' if kind != VideotexString => (G0::Ir103, rest),
                     b'v' => return Err(INVALID),
                     _ => return Err(BasicError::UnsupportedRepertoire),
                 };

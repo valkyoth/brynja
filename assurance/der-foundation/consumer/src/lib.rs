@@ -130,6 +130,7 @@ mod tests {
             (Time, b"\x0e\x03P1D"),
             (ObjectDescriptor, b"\x07\x05Jones"),
             (GraphicString, b"\x19\x04\x1b(u!"),
+            (GraphicString, b"\x19\x0c\x1b(!@A\x1b-S\x1b~\xe0\xfa"),
             (TeletexString, b"\x14\x04\x1b(B~"),
             (TeletexString, b"\x14\x07\x1b(v\x26\x28\x0d\x8c"),
             (TeletexString, b"\x14\x0a\x1b(vL\x8bB\x1b(ue"),

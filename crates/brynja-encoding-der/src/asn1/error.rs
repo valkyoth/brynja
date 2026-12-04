@@ -16,6 +16,8 @@ pub enum Asn1Error {
     InvalidBoolean,
     /// An INTEGER has empty or non-minimal two's-complement contents.
     InvalidInteger,
+    /// A REAL has a reserved form or noncanonical mantissa or exponent.
+    InvalidReal,
     /// A BIT STRING has an invalid unused-bit count or nonzero unused bit.
     InvalidBitString,
     /// An OBJECT IDENTIFIER is empty, truncated, non-minimal, or too large.

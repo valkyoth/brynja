@@ -8,6 +8,8 @@ use crate::{DerError, DerEvent, DerFramePlan, DerLimits, DerWriteError, Reader, 
 
 #[cfg(kani)]
 mod proofs;
+mod real;
+pub use real::RealParts;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
@@ -30,6 +32,8 @@ pub enum BasicType {
     Null,
     /// Absolute OBJECT IDENTIFIER with a packed first pair of arcs.
     ObjectIdentifier,
+    /// Exact binary, decimal, zero or special REAL; never converted to a host float.
+    Real,
     /// ENUMERATED, carrying its associated signed integer, not its schema name.
     Enumerated,
     /// RELATIVE-OID with no packed first pair.
@@ -72,6 +76,7 @@ impl BasicType {
             Self::OctetString => 4,
             Self::Null => 5,
             Self::ObjectIdentifier => 6,
+            Self::Real => 9,
             Self::Enumerated => 10,
             Self::RelativeOid => 13,
             Self::CharacterString(kind) => kind.tag(),
@@ -96,6 +101,7 @@ impl BasicType {
                 CanonicalInteger::from_contents(contents).map(|_| ())
             }
             Self::BitString => bit_string::bit_contents(contents).map(|_| ()),
+            Self::Real => real::parse(contents).map(|_| ()),
             Self::Null if !contents.is_empty() => return Err(BasicError::InvalidNull),
             Self::OctetString | Self::Null => Ok(()),
             Self::ObjectIdentifier | Self::RelativeOid => {

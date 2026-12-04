@@ -7,7 +7,8 @@ crates at the v0.30.6 checkpoint did not expand any verification claim.
 ## DER extended values (v0.34.3, in development)
 
 The [packaged tests](../release-notes/RELEASE_NOTES_0.34.3.md) cover the nine
-existing string and time profiles in both directions. No native evidence from
+existing string and time profiles and the exact binary, decimal and special
+REAL encodings in both directions. No native evidence from
 v0.34.2 is carried forward for the new writers.
 
 ## DER basic values (v0.34.2, internally tagged)

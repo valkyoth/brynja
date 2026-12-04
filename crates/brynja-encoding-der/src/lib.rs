@@ -8,7 +8,7 @@ mod asn1;
 mod der;
 mod writer;
 
-pub use asn1::basic::{BasicError, BasicType, BasicValue, BasicWritePlan};
+pub use asn1::basic::{BasicError, BasicType, BasicValue, BasicWritePlan, RealParts};
 pub use writer::{DerFramePlan, DerWriteError};
 
 pub use asn1::{

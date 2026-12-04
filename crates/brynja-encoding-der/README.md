@@ -38,6 +38,7 @@ public framing writer and basic value codecs. PKI re-exports the original reader
 | Known-length transactional framing writer for public data | ✅ | ❌ |
 | Typed read/write: BOOLEAN, INTEGER, ENUMERATED, NULL, unnamed BIT STRING, OCTET STRING, OBJECT IDENTIFIER and RELATIVE-OID | ✅ | ❌ |
 | Typed read/write: UTF8String, NumericString, PrintableString, IA5String, VisibleString, UniversalString, BMPString, UTCTime and GeneralizedTime within the existing reader profiles | ✅ | ❌ |
+| Exact REAL: base 2, base 10, signed zeros, infinities and NOT-A-NUMBER | ✅ | ❌ |
 | Schema-aware writer, including SET / SET OF ordering, named bits and enumerator membership | ❌ | ❌ |
 | BER and certificate verification | ❌ | ❌ |
 
@@ -66,6 +67,15 @@ transcode. For example, “€” is `20 AC` in BMPString, not its UTF-8 bytes.
 contents with seconds and a final `Z`. The admitted profile rejects leap
 seconds; fractions are allowed only on GeneralizedTime with no trailing zero.
 Invalid input is rejected, not normalized. No ISO 2022 repertoire is inferred.
+
+Use `BasicType::Real.decode_exact` followed by `real_parts()` to inspect a
+REAL without rounding or evaluating its exponent. For example, decimal 0.375
+has coefficient `b"375"` and exponent `b"-3"`; the binary representation is
+an odd magnitude of 3 and a signed exponent of −3. The two bases are
+preserved, not converted. To write, pass normalized `RealParts` to
+`encode` with public staging memory and an octet ceiling, then use the
+returned value’s `plan` and `write_exact`. Binary exponents can occupy
+1–255 octets; decimal exponents are bounded by the caller's octet limit.
 
 Supply all eight limits explicitly using `DerLimits::builder()`: input bytes,
 depth, nodes, children, identifier octets, length octets, value bytes and work.

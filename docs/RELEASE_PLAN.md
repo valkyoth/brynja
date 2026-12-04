@@ -7982,9 +7982,10 @@ Exit criteria:
 
 Status: in progress
 
-The [first implementation pass](../release-notes/RELEASE_NOTES_0.34.3.md)
+The [implementation to date](../release-notes/RELEASE_NOTES_0.34.3.md)
 pairs the seven existing string repertoires and the two existing time readers
-with typed writers. The remaining universal types and final acceptance are open.
+with typed writers, and adds exact binary and decimal REAL codecs. The
+remaining universal types and final acceptance are open.
 
 Plan scope: Complete the remaining authenticated DER universal value codecs, including REAL, character-string families, object descriptors, time/date/duration and IRI forms where defined by the admitted ASN.1 edition, with matching strict decoders and canonical writers; close the full type inventory without substituting unchecked bytes or platform floating-point approximations.
 

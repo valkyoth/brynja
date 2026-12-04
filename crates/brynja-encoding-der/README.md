@@ -81,8 +81,13 @@ cannot switch to IR 6 or IR 103. For Videotex Katakana, use the IR 13
 designation: `b"\x1b(I1"` represents the half-width letter ｱ. Videotex
 display attributes are preserved as bytes, not executed; CSI sequences
 are not supported. Videotex also admits IR 72 mosaics, IR 89 Arabic
-(for example, `b"\x1b(kG"` for alef), and the spacing graphics of IR 128.
+(for example, `b"\x1b(kG"` for alef), and IR 128 supplementary graphics.
+For example, `b"\x1b(|B\x1b(ue"` selects the acute accent and its Latin
+base to encode “é”; `b"\x1b(|@ "` uses SPACE to encode a vector overbar.
 These three designations are not valid in TeletexString.
+GeneralString has no initial C1 set. Use `b"\x1b\x22A\x81"` for its first
+IR 73 red-foreground attribute. In VideotexString the same attribute is just
+`b"\x81"`: selecting the already active set again is rejected.
 All five registered string types accept Japanese graphics in two-byte pairs.
 For example, `b"\x1b$B$\x22"` designates IR 87 and encodes hiragana あ.
 IR 168 starts with `b"\x1b&@\x1b$B"`; only this edition admits the last

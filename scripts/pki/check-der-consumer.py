@@ -114,7 +114,8 @@ def main():
                          'ir156_pending_mark_cannot_be_dropped_or_completed_in_the_wrong_set'):
                 if f'test asn1::basic::registered::marks_tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER Teletex modifier test: {version} {name}')
-            for name in ('mosaic_arabic_and_supplementary_cells_match_register_charts', 'videotex_designations_preserve_boundaries'):
+            for name in ('mosaic_arabic_and_supplementary_cells_match_register_charts', 'videotex_designations_preserve_boundaries',
+                         'videotex_marks_require_a_complete_repertoire_character', 'ir73_c1_designation_is_local_to_general_string'):
                 if f'test asn1::basic::registered::videotex_tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER Videotex graphics test: {version} {name}')
             for name in ('all_g1_graphics_at_first_use_and_after_replacement', 'gl_and_gr_are_independent_and_reset_per_value'):
@@ -127,7 +128,7 @@ def main():
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'missing packaged DER result: {version} {target}')
             run(cargo + ['check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
-            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6 + text/time 2 + REAL 4 + IRI 3 + useful time 3 + duration 3 + general TIME 7 + registered strings 18; doctests PASS')
+            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6 + text/time 2 + REAL 4 + IRI 3 + useful time 3 + duration 3 + general TIME 7 + registered strings 20; doctests PASS')
         if destination is not None:
             # Use paths relative to this external manifest, never back into the checkout.
             with (consumer / 'Cargo.toml').open('a') as manifest:

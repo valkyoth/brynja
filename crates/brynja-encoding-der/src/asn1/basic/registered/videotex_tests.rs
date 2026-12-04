@@ -53,7 +53,7 @@ fn videotex_designations_preserve_boundaries() {
             assert!(GraphicString.from_contents(&body, body.len()).is_err());
         }
     }
-    for byte in 0x40..=0x4f {
+    for byte in [0x40, 0x49, 0x4c] {
         let body = [27, b'(', b'|', byte, 27, b'(', b'u', b'a'];
         assert_eq!(
             VideotexString.from_contents(&body, body.len()).err(),
@@ -78,4 +78,76 @@ fn videotex_designations_preserve_boundaries() {
     ] {
         assert!(VideotexString.from_contents(body, body.len()).is_err());
     }
+}
+
+#[test]
+fn videotex_marks_require_a_complete_repertoire_character() {
+    for mark in 0x40..=0x4f {
+        let space = [27, b'(', b'|', mark, b' '];
+        for kind in [
+            VideotexString,
+            GeneralString,
+            GraphicString,
+            ObjectDescriptor,
+            TeletexString,
+        ] {
+            assert_eq!(kind.from_contents(&space, 5).is_ok(), kind != TeletexString);
+        }
+        for interrupt in [8, 13, 0x7f, 0x80, 0x9b, 0x9f, 0xa0] {
+            let interrupted = [27, b'(', b'|', mark, interrupt, b' '];
+            assert!(VideotexString.from_contents(&interrupted, 6).is_err());
+        }
+    }
+    for bad in [
+        &b"\x1b(|B"[..],
+        b"\x1b(|BB ",
+        b"\x1b(|B\x1b(kA",
+        b"\x1b(|B\x1b$B!!",
+        b"\x1b(|B\x1b-}\x1b~\xa0",
+        b"\x1b(|B\x1b(u!",
+        b"\x1b(|@B ",
+        b"\x1b%Adata\x1b%@",
+    ] {
+        assert!(VideotexString.from_contents(bad, bad.len()).is_err());
+    }
+}
+
+#[test]
+fn ir73_c1_designation_is_local_to_general_string() {
+    for byte in 0..=u8::MAX {
+        let first = [27, b'"', b'A', byte];
+        let assigned = byte >> 5 == 4 && byte != 155;
+        for kind in [
+            GeneralString,
+            VideotexString,
+            GraphicString,
+            ObjectDescriptor,
+            TeletexString,
+        ] {
+            assert_eq!(
+                kind.from_contents(&first, 4).is_ok(),
+                kind == GeneralString && assigned
+            );
+        }
+        if (128..160).contains(&byte) {
+            let next = [27, b'"', b'A', 128, byte];
+            assert_eq!(GeneralString.from_contents(&next, 5).is_ok(), assigned);
+            assert!(GeneralString.from_contents(&[byte], 1).is_err());
+        }
+    }
+    for bad in [
+        &b"\x1b\x22"[..],
+        b"\x1b\x22A",
+        b"\x1b\x22A\x80\x1b\x22A\x81",
+        b"\x1b\x22A\x80\x9b31m",
+        b"\x1b\x22A\x1bA",
+        b"\x1b\x22B\x81",
+        b"\x1b(|B\x1b\x22A\x81\x1b(ue",
+        b"\x1b\x22A\x80\x1b(|B\x81\x1b(ue",
+        b"\x1b(I!\x1b\x22A\x80a",
+    ] {
+        assert!(GeneralString.from_contents(bad, bad.len()).is_err());
+    }
+    let mixed = b"\x1b(I!\x1b-L\x1b~\xb0\x1b\x22A\x80_\xb1\x9f";
+    assert!(GeneralString.from_contents(mixed, mixed.len()).is_ok());
 }

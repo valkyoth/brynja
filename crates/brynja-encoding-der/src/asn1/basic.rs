@@ -49,7 +49,8 @@ pub enum BasicType {
     /// GraphicString: reviewed G0 graphics (IR 6/13/72/87/89/102/103/128/150/165/168),
     /// G1 graphics (IR 126/129/144/153/156/164) and SPACE.
     GraphicString,
-    /// GeneralString: the reviewed GraphicString graphics, SPACE, DELETE and IR 1 format effectors.
+    /// GeneralString: the reviewed GraphicString graphics, SPACE, DELETE, IR 1 format
+    /// effectors and explicitly designated IR 73 single-octet attributes.
     GeneralString,
     /// Exact binary, decimal, zero or special REAL; never converted to a host float.
     Real,

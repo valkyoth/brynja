@@ -29,9 +29,12 @@ current G0 set. The packaged tests check each of the 13 diacritics against
 accented letter with an intervening control. Katakana tests cover every
 first octet after designation under all five tags; Videotex fixtures check
 that display attributes leave the graphic set unchanged and do not admit
-CSI. IR 72, 89 and 128 tests check every graphic cell both immediately
-after designation and after another graphic in that set. IR 128 nonspacing
-marks remain unsupported. Separate G1 tests cover every initial and replacement
+CSI. The GeneralString C1 tests check all 256 candidate bytes at first
+use of IR 73, redundant selection, and that a new value starts without it.
+IR 72, 89 and 128 tests check every graphic cell both immediately
+after designation and after another graphic in that set. IR 128 tests also
+cover its 13 accent positions against both Latin letter cases and all 16
+marks followed by SPACE. Separate G1 tests cover every initial and replacement
 set pair for IR 126, 129, 144, 153, 156 and 164 under all five tags, including missing
 or redundant shifts and the independence of the two graphic areas. IR 150
 tests distinguish the Greek sigma sending form from its receive alias and check

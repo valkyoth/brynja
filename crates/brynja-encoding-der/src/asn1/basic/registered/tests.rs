@@ -37,6 +37,8 @@ fn graphic_profiles_keep_tag_state_and_output_boundaries() -> Result<(), &'stati
         (ObjectDescriptor, b"\x07\x05\x1b(v\x26\x28"),
         (GeneralString, b"\x1b\x04A\x09\x0aB"),
         (VideotexString, b"\x15\x03A\x0bB"),
+        (VideotexString, b"\x15\x0a\x1b(|@ B\x1b(ue"),
+        (GeneralString, b"\x1b\x06\x1b\x22A\x81X\x89"),
         (VideotexString, b"\x15\x0c\x81\x1b(I1\x89_\x1b(ua\x9f"),
         (GraphicString, b"\x19\x05\x1b(I!_"),
         (GraphicString, b"\x19\x09\x1b-R\x1b~\xc2g\xd5\xff"),

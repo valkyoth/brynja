@@ -48,6 +48,15 @@ fn all_latin_letter_and_spacing_accent_pairs() {
                         supported && bits & (1 << (mark - 0x41)) != 0
                     );
                     for designator in *b"uB" {
+                        // IR 128 Table 18 Latin combinations; IR 102 and IR 6
+                        // have the same letter cells, but different tag scopes.
+                        let input = [27, b'(', b'|', mark, 27, b'(', designator, base];
+                        assert_eq!(
+                            kind.from_contents(&input, input.len()).is_ok(),
+                            kind != TeletexString
+                                && (designator != b'B' || kind != VideotexString)
+                                && bits & (1 << (mark - 0x41)) != 0
+                        );
                         let input = [27, b'(', b'v', mark, 27, b'(', designator, base];
                         assert_eq!(
                             kind.from_contents(&input, input.len()).is_ok(),

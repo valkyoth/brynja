@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added IR 128 Latin accents and spacing marks to the DER string codecs, and explicit IR 73 attribute selection to GeneralString.
 - Added Chinese IR 165 graphics to the DER string codecs, including charted positions without a glibc Unicode mapping.
 - Added Japanese IR 87 and IR 168 graphics to the DER string codecs, with edition-specific byte-pair validation.
 - Added IR 156 supplementary Latin graphics and their ISO 6937 accent rules to the DER string codecs.

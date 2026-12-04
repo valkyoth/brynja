@@ -33,9 +33,8 @@ fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
         // IR 72 sheets 3.245–247 (mosaics); IR 89 sheets 3.284–286 (Arabic).
         (G0::Ir72, 0x40..=0x5e | 0x60..=0x6d | 0x70..=0x7d) => Ok(()),
         (G0::Ir89, 0x21..=0x72 | 0x7b..=0x7e) => Ok(()),
-        // IR 128 sheets 3.407–410. Column 4 needs separate composition rules.
+        // IR 128 spacing graphics, sheets 3.407–410.
         (G0::Ir128, 0x21..=0x3f | 0x50..=0x7e) => Ok(()),
-        (G0::Ir128, 0x40..=0x4f) => Err(BasicError::UnsupportedRepertoire),
         // IR 150 sheet 3.489 note 2: 5/2 is receive-only sigma; send 5/3.
         (G0::Ir150, 0x52) => Err(BasicError::UnsupportedRepertoire),
         (G0::Ir150, 0x5a | 0x60 | 0x7a) => Err(INVALID),
@@ -52,8 +51,8 @@ fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
     }
 }
 
-// Latin pairs from T.61 Figure B-1 and ISO/IEC 6937:1994 Table 4.
-// Both use the acute position with lowercase g, regardless of its name.
+// Latin pairs from T.61 Figure B-1, ISO/IEC 6937:1994 Table 4 and
+// ANSI X3.110-1983 Table 18. All use the acute position with lowercase g.
 fn accented(mark: u8, letter: u8) -> bool {
     let letters: &[u8] = match mark {
         0x41 | 0x45 => b"AEIOU",
@@ -79,10 +78,23 @@ enum Pending {
     Underline,
     Accent(u8),
     Ir156Accent(u8),
+    Ir128Mark(u8),
 }
 
 impl Pending {
     fn graphic(self, set: G0, octet: u8) -> Result<Self, BasicError> {
+        if let Self::Ir128Mark(mark) = self {
+            // Table 27 overlays on non-SPACE graphics are presentation
+            // combinations, not additional Table 18 repertoire characters.
+            if matches!(mark, 0x40 | 0x49 | 0x4c) || !matches!(set, G0::Ir6 | G0::Ir102) {
+                return Err(BasicError::UnsupportedRepertoire);
+            }
+            return if accented(mark, octet) {
+                Ok(Self::None)
+            } else {
+                Err(INVALID)
+            };
+        }
         if let Self::Ir156Accent(mark) = self {
             return if set == G0::Ir6 && accented(mark, octet) {
                 Ok(Self::None)
@@ -108,6 +120,7 @@ impl Pending {
             };
         }
         match (set, octet) {
+            (G0::Ir128, 0x40..=0x4f) if self == Self::None => Ok(Self::Ir128Mark(octet)),
             // T.61 defines underline only over its own reviewed repertoire.
             (G0::Ir13 | G0::Ir72 | G0::Ir89 | G0::Ir128, _) if self == Self::Underline => {
                 Err(BasicError::UnsupportedRepertoire)
@@ -136,10 +149,14 @@ impl Pending {
 
     fn control(self) -> Result<(), BasicError> {
         match self {
-            Self::Accent(_) | Self::Ir156Accent(_) => Err(INVALID),
+            Self::Accent(_) | Self::Ir156Accent(_) | Self::Ir128Mark(_) => Err(INVALID),
             Self::None | Self::Underline => Ok(()),
         }
     }
+}
+
+fn standalone_ir73(octet: u8) -> bool {
+    matches!(octet, 0x80..=0x9a | 0x9c..=0x9f)
 }
 
 pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicError> {
@@ -155,6 +172,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
     };
     let mut pending = Pending::None;
     let mut right = None;
+    let mut ir73 = kind == VideotexString;
     while let Some((&octet, rest)) = bytes.split_first() {
         bytes = rest;
         match octet {
@@ -170,15 +188,43 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
             }
             // These controls do not change ISO 2022 designation or invocation.
             0x08..=0x0d if matches!(kind, GeneralString | VideotexString) => pending.control()?,
-            // IR 73 is already invoked for Videotex. 9B is CSI, not a
-            // complete attribute; do not admit it without a sequence parser.
-            0x80..=0x9a | 0x9c..=0x9f if kind == VideotexString => (),
+            // IR 73's CSI is not a standalone attribute. Do not let a
+            // display control separate a diacritic from its base.
+            b if ir73 && standalone_ir73(b) => {
+                if pending != Pending::None {
+                    return Err(BasicError::UnsupportedRepertoire);
+                }
+            }
             0x08 | 0x0a | 0x0c | 0x0d | 0x1a | 0x8b | 0x8c if kind == TeletexString => {
                 pending.control()?
             }
             0x7f if has_delete && pending == Pending::None => (),
             0x1b => {
                 let (&intermediate, rest) = rest.split_first().ok_or(INVALID)?;
+                if intermediate == b'"' {
+                    let (&selector, rest) = rest.split_first().ok_or(INVALID)?;
+                    if selector != b'A' {
+                        return Err(BasicError::UnsupportedRepertoire);
+                    }
+                    if kind != GeneralString || ir73 {
+                        return Err(INVALID);
+                    }
+                    if pending != Pending::None {
+                        return Err(BasicError::UnsupportedRepertoire);
+                    }
+                    let (&first, remaining) = rest.split_first().ok_or(INVALID)?;
+                    if !standalone_ir73(first) {
+                        return Err(if first == 0x9b {
+                            BasicError::UnsupportedRepertoire
+                        } else {
+                            INVALID
+                        });
+                    }
+                    // ECMA-35 §8.5.2: designating C1 also invokes it.
+                    ir73 = true;
+                    bytes = remaining;
+                    continue;
+                }
                 if intermediate == b'-' {
                     if pending != Pending::None {
                         return Err(BasicError::UnsupportedRepertoire);

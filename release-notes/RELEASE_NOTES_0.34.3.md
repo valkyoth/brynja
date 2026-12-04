@@ -159,12 +159,18 @@ the codec cannot validate that input, **not** that it is valid elsewhere.
 For initial controls, GeneralString and VideotexString admit the six IR 1
 format effectors (08–0D hex). TeletexString admits BS, LF, FF, CR and SUB
 from IR 106 and PLD/PLU from IR 107. These are carried as octets, not
-executed. Control designations and CSI sequences remain unsupported.
+executed. Apart from the IR 73 designation below, explicit control-set
+designations remain unsupported; CSI sequences are not parsed.
 
 VideotexString starts with IR 73 already designated as C1. The codec
 preserves its 31 single-octet display attributes (80–9A and 9C–9F hex);
 9B is a sequence introducer, not a standalone attribute. The codec neither
 renders the attributes nor checks whether they suit a particular screen.
+GeneralString starts without a C1 set. To use IR 73, designate it with
+`ESC 2/2 4/1` immediately before the first attribute. Designation also
+invokes C1 (ECMA-35 §8.5.2); subsequent attributes use single bytes.
+An unused or repeated designation is rejected. This does not admit IR 73
+for GraphicString, ObjectDescriptor or TeletexString.
 For IR 13 Katakana, designate G0 with `ESC ( I` and use positions 21–5F
 hex. VideotexString, GraphicString, ObjectDescriptor and GeneralString
 admit that set; TeletexString does not. Unlike IR 102, the Katakana set
@@ -177,10 +183,23 @@ GraphicString, ObjectDescriptor and GeneralString, not TeletexString.
 | --- | --- | --- |
 | IR 72, mosaics | `ESC ( d` | 40–5E, 60–6D, 70–7D (59) |
 | IR 89, Arabic | `ESC ( k` | 21–72, 7B–7E (86) |
-| IR 128, supplementary | `ESC ( 7/12` (final octet 7C) | 21–3F, 50–7E (78 spacing graphics) |
+| IR 128, supplementary | `ESC ( 7/12` (final octet 7C) | 21–3F, 50–7E (78 spacing graphics); 40–4F only in the combinations below |
 
-IR 128 column 4 consists of nonspacing marks. Their composition rules
-are not assumed to be the same as Teletex's.
+IR 128 column 4 uses the Data Syntax III repertoire. The codec admits the
+13 diacritics on the Latin letters listed in Table 18 of ANSI X3.110-1983
+(reproduced in [FIPS PUB 121](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf),
+§7). Select the base letter from IR 102 or, for tags that admit it, IR 6.
+All 16 marks also form repertoire characters with SPACE (Tables 26–27).
+Those include grave, circumflex and tilde, unlike the IR 156 spacing rules.
+The three Table 27 marks (vector overbar, slant, underline) on a non-SPACE base
+are display combinations outside the enumerated repertoire (§7.1); the
+codec does not admit them. No display attribute or format effector may
+interrupt an IR 128 mark before its base. The accent/overbar and GeneralString C1 fixtures also matched
+pyasn1's DER framing; pyasn1 was not used to validate the repertoire.
+
+[IR 108](https://itscj.ipsj.or.jp/ir/108.pdf) is a switch to an entire
+alternative coding system (NAPLPS), not another control or graphic set.
+Neither switch nor opaque NAPLPS contents are admitted by this increment.
 
 All five types also admit IR 150 Greek primary, designated by `ESC ( ! @`.
 The 90 sending positions are 21–7E hex except 52, 5A, 60 and 7A.
@@ -248,6 +267,8 @@ matched pyasn1's DER framing; that comparison does not validate shift rules.
 | [IR 1](https://itscj.ipsj.or.jp/ir/001.pdf) | `1d6398070b774ae474e1fc5c35500f0026e96827ba23b96ba954e2b5ea2e67f8` |
 | [IR 106](https://itscj.ipsj.or.jp/ir/106.pdf) | `931c1af754d534f789ffab071da5f8e68490918ede9b5b653bafcd744a8324f8` |
 | [IR 107](https://itscj.ipsj.or.jp/ir/107.pdf) | `307deeb539d0bdb3cd2b3f3fb2c88a8584a7d4ca309961a7e6649db21bc8ec93` |
+| FIPS PUB 121, ANSI X3.110-1983 §7, Tables 18, 26–27 | `e5699eec8e4d7588692b2b28f1d5264ec95a95e8e8601aa0559f70dea1812ad3` |
+| IR 108, NAPLPS (scope boundary) | `a8cddba2f023f29976b8521ff8c38db89fc588a3666558cc4eec34d75f567533` |
 
 The [packaged tests](../crates/brynja-encoding-der/src/asn1/basic/registered/tests.rs)
 check every initial octet under each tag, each possible first graphic after

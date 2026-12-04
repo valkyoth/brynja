@@ -77,7 +77,10 @@ For `BasicType::ObjectDescriptor`, pass descriptive text in the admitted
 wire repertoire, such as `b"Signing key"`. It is **not** an OID or proof of
 identity. ObjectDescriptor, GraphicString and GeneralString begin in ISO-IR
 6; TeletexString and VideotexString begin in ISO-IR 102. VideotexString
-cannot switch to IR 6 or IR 103. For the Teletex supplementary number and
+cannot switch to IR 6 or IR 103. For Videotex Katakana, use the IR 13
+designation: `b"\x1b(I1"` represents the half-width letter ｱ. Videotex
+display attributes are preserved as bytes, not executed; CSI sequences
+are not supported. For the Teletex supplementary number and
 currency signs, use the IR 103 G0 designation followed by cells 2/6 and 2/8
 (`b"\x1b(v\x26\x28"` for both). Control bytes such as CR and LF are
 accepted in the applicable string types, never as ObjectDescriptor text.

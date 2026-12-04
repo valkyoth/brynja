@@ -12,12 +12,16 @@ const INVALID: BasicError = BasicError::Value(Asn1Error::InvalidCharacterString)
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum G0 {
     Ir6,
+    Ir13,
     Ir102,
     Ir103,
 }
 
 fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
     match (set, octet) {
+        // JIS C 6220 Katakana, ISO-IR 13 sheets 3.57–60.
+        (G0::Ir13, 0x21..=0x5f) => Ok(()),
+        (G0::Ir13, _) => Err(INVALID),
         // T.61 Fig. 2 note 4 gives receive aliases; this symmetric profile
         // accepts the supplementary sending forms, not the primary aliases.
         (G0::Ir102, 0x23 | 0x24) => Err(BasicError::UnsupportedRepertoire),
@@ -63,13 +67,15 @@ enum Pending {
 impl Pending {
     fn graphic(self, set: G0, octet: u8) -> Result<Self, BasicError> {
         if let Self::Accent(mark) = self {
-            return if set != G0::Ir103 && accented(mark, octet) {
+            return if matches!(set, G0::Ir6 | G0::Ir102) && accented(mark, octet) {
                 Ok(Self::None)
             } else {
                 Err(INVALID)
             };
         }
         match (set, octet) {
+            // T.61 defines underline over its own repertoire, not Katakana.
+            (G0::Ir13, _) if self == Self::Underline => Err(BasicError::UnsupportedRepertoire),
             (G0::Ir103, 0x4c) if self == Self::None => Ok(Self::Underline),
             // An accent can itself be underlined. Its base completes both.
             (G0::Ir103, 0x41..=0x48 | 0x4a..=0x4b | 0x4d..=0x4f) => Ok(Self::Accent(octet)),
@@ -105,6 +111,9 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
             0x20 => pending = Pending::None,
             // These controls do not change ISO 2022 designation or invocation.
             0x08..=0x0d if matches!(kind, GeneralString | VideotexString) => pending.control()?,
+            // IR 73 is already invoked for Videotex. 9B is CSI, not a
+            // complete attribute; do not admit it without a sequence parser.
+            0x80..=0x9a | 0x9c..=0x9f if kind == VideotexString => (),
             0x08 | 0x0a | 0x0c | 0x0d | 0x1a | 0x8b | 0x8c if kind == TeletexString => {
                 pending.control()?
             }
@@ -118,6 +127,8 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 let next = match final_byte {
                     b'B' if admits_ir6 => G0::Ir6,
                     b'B' => return Err(INVALID),
+                    b'I' if kind != TeletexString => G0::Ir13,
+                    b'I' => return Err(INVALID),
                     b'u' => G0::Ir102,
                     b'v' if kind != VideotexString => G0::Ir103,
                     b'v' => return Err(INVALID),

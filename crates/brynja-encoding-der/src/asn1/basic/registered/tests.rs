@@ -36,6 +36,8 @@ fn graphic_profiles_keep_tag_state_and_output_boundaries() -> Result<(), &'stati
         (ObjectDescriptor, b"\x07\x05\x1b(v\x26\x28"),
         (GeneralString, b"\x1b\x04A\x09\x0aB"),
         (VideotexString, b"\x15\x03A\x0bB"),
+        (VideotexString, b"\x15\x0c\x81\x1b(I1\x89_\x1b(ua\x9f"),
+        (GraphicString, b"\x19\x05\x1b(I!_"),
     ] {
         let contents = wire.get(2..).ok_or("contents")?;
         let decoded = kind.decode_exact::<1>(wire, l).map_err(|_| "decode")?;
@@ -81,7 +83,8 @@ fn all_initial_octets_and_designated_graphic_cells() {
                 || (b == 0x7f && matches!(kind, TeletexString | VideotexString | GeneralString));
             let control = match kind {
                 TeletexString => [8, 10, 12, 13, 26, 139, 140].contains(&b),
-                GeneralString | VideotexString => [8, 9, 10, 11, 12, 13].contains(&b),
+                VideotexString => matches!(b, 8..=13 | 128..=154 | 156..=159),
+                GeneralString => [8, 9, 10, 11, 12, 13].contains(&b),
                 _ => false,
             };
             assert_eq!(
@@ -97,6 +100,57 @@ fn all_initial_octets_and_designated_graphic_cells() {
                 kind == TeletexString && graphic
             );
         }
+    }
+}
+
+#[test]
+fn katakana_cells_and_videotex_attributes_are_set_scoped() {
+    for kind in KINDS {
+        for cell in 0..=u8::MAX {
+            let input = [27, b'(', b'I', cell];
+            // The JIS X 0201 half-width chart starts at U+FF61 and ends at
+            // U+FF9F, one consecutive character per GL cell starting at 2/1.
+            let expected = (0xff61..=0xff9f).contains(&(0xff40 + u32::from(cell)));
+            assert_eq!(
+                kind.from_contents(&input, 4).is_ok(),
+                expected && kind != TeletexString
+            );
+        }
+    }
+    // Both the C1 attributes and the initial C0 effectors preserve Katakana
+    // G0. 6/1 is not a Katakana graphic, but is valid after restoring IR 102.
+    for control in (0x80..=0x9f).chain(8..=13) {
+        let expected = control != 0x9b;
+        let body = [27, b'(', b'I', b'!', control, b'_'];
+        assert_eq!(
+            VideotexString.from_contents(&body, body.len()).is_ok(),
+            expected
+        );
+        let invalid = [27, b'(', b'I', b'!', control, b'a'];
+        assert!(
+            VideotexString
+                .from_contents(&invalid, invalid.len())
+                .is_err()
+        );
+    }
+    for bad in [
+        &b"\x1b(I"[..],
+        b"\x1b(I ",
+        b"\x1b(I\x81",
+        b"\x1b(I!\x1b(I!",
+        b"\x1b)I\x0e!",
+        b"\x1b\x22A\x81",
+        b"\x9b31m",
+        b"\xb1",
+    ] {
+        assert!(
+            VideotexString.from_contents(bad, bad.len()).is_err(),
+            "{bad:?}"
+        );
+    }
+    // ASCII-shaped cells in Katakana cannot complete a T.61 modifier.
+    for bad in [&b"\x1b(vB\x1b(IA"[..], b"\x1b(vL\x1b(IA"] {
+        assert!(GraphicString.from_contents(bad, bad.len()).is_err());
     }
 }
 

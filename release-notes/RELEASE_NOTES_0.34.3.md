@@ -103,7 +103,7 @@ ObjectDescriptor is an implicitly tagged GraphicString, not an identifier
 (X.680 §48). The standalone codec checks the five distinct universal tags
 7, 20, 21, 25 and 27 using X.680 Table 8 and X.690 §§8.23.5, 8.25 and 11.4.
 Every value starts in its type's designated G0 set. The reviewed wire
-profile admits SPACE, the applicable graphic positions of ISO-IR 6, 102
+profile admits SPACE, the applicable graphic positions of ISO-IR 6, 13, 102
 and 103, and DELETE only for TeletexString, VideotexString and GeneralString.
 It admits G0 designation immediately before the first graphic using
 the new set, never for a redundant designation or an unused reset.
@@ -135,8 +135,19 @@ format effectors (08–0D hex). TeletexString admits BS, LF, FF, CR and SUB
 from IR 106 and PLD/PLU from IR 107. These are carried as octets, not
 executed. No new shifts, control designations or CSI sequences are enabled.
 
+VideotexString starts with IR 73 already designated as C1. The codec
+preserves its 31 single-octet display attributes (80–9A and 9C–9F hex);
+9B is a sequence introducer, not a standalone attribute. The codec neither
+renders the attributes nor checks whether they suit a particular screen.
+For IR 13 Katakana, designate G0 with `ESC ( I` and use positions 21–5F
+hex. VideotexString, GraphicString, ObjectDescriptor and GeneralString
+admit that set; TeletexString does not. Unlike IR 102, the Katakana set
+has no graphic at 61 hex, even after an intervening display attribute.
+
 | Reviewed authority | SHA-256 of PDF |
 | --- | --- |
+| [IR 13](https://itscj.ipsj.or.jp/ir/013.pdf), sheets 3.56–60 | `b2cc1da46271d83cfe16fe246117d69194c2bd2f72efb1c86f3ebcb7b2c4d638` |
+| [IR 73](https://itscj.ipsj.or.jp/ir/073.pdf), Videotex attribute control set | `0fe49cc55e6605de82620af286009162bd8597cfb82b4700faf0a8e01072add2` |
 | T.61 (11/1988), §§3.2.2, 3.2.3.8, 4.1.3.1, 4.2.4 and Figs. 2, B-1 | `968bcf0d70b7119a72371ac6963c0bb4f554650a1012b91e5825aa95a0492d40` |
 | IR 103, sheets 3.340–345 | `2ff7c375803a8956ce1f17cba575d7ec1690173ec55388987a251e1501fa3622` |
 | [IR 1](https://itscj.ipsj.or.jp/ir/001.pdf) | `1d6398070b774ae474e1fc5c35500f0026e96827ba23b96ba954e2b5ea2e67f8` |
@@ -145,7 +156,11 @@ executed. No new shifts, control designations or CSI sequences are enabled.
 
 The [packaged tests](../crates/brynja-encoding-der/src/asn1/basic/registered/tests.rs)
 check every initial octet under each tag, each possible first graphic after
-the three designation sequences, and exact output and failure boundaries.
+the four G0 designation sequences, and exact output and failure boundaries.
+The 94 candidate Katakana cells also agreed with Python's Shift_JIS
+single-byte mapping after adding the high bit (63 assigned). The independent
+pyasn1 DER encoder reproduced the Katakana GraphicString and mixed
+attribute/Katakana VideotexString fixtures; it does not validate repertoire.
 Five wire fixtures agreed with the independent pyasn1 DER encoder; that
 comparison checks framing and byte preservation, not repertoire validity.
 Four further control/supplementary fixtures matched pyasn1 framing; separately,

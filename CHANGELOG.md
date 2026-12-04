@@ -3,6 +3,7 @@
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
 - Added Teletex supplementary spacing graphics, accent and underline sequences, and type-specific initial control characters to the DER string codecs.
+- Added registered Katakana graphics and standalone Videotex display attributes to the DER string codecs.
 - Added a bounded ISO 2022 graphic subset for ObjectDescriptor and four registered string types, without changing PKI reader dispatch.
 - Added general TIME interval and recurrence notation with strict endpoint precision and offset checks.
 - Added calendar, ordinal and ISO week dates and date-times to general TIME, including signed expanded years.

@@ -87,6 +87,8 @@ All five registered string types accept Japanese graphics in two-byte pairs.
 For example, `b"\x1b$B$\x22"` designates IR 87 and encodes hiragana あ.
 IR 168 starts with `b"\x1b&@\x1b$B"`; only this edition admits the last
 two characters in row 84. A missing second byte is an error.
+For Chinese IR 165, `b"\x1b$(EVP"` designates the set and encodes 中.
+Use these DER bytes, not UTF-8 or the G1 shift sequence used in ISO-2022-CN-EXT.
 All five registered string types can select Greek primary (IR 150):
 `b"\x1b(!@S"` encodes capital sigma. The receive-only alias at position
 5/2 is not accepted by this symmetric reader/writer.

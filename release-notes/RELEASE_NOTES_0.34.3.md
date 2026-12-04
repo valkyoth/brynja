@@ -104,7 +104,7 @@ ObjectDescriptor is an implicitly tagged GraphicString, not an identifier
 7, 20, 21, 25 and 27 using X.680 Table 8 and X.690 §§8.23.5, 8.25 and 11.4.
 Every value starts in its type's designated G0 set. The reviewed wire
 profile admits SPACE, the applicable graphic positions of ISO-IR 6, 13, 72,
-87, 89, 102, 103, 128, 150 and 168 in G0, and the G1 graphics listed below. DELETE is
+87, 89, 102, 103, 128, 150, 165 and 168 in G0, and the G1 graphics listed below. DELETE is
 admitted only for TeletexString, VideotexString and GeneralString.
 It admits G0 designation immediately before the first graphic using
 the new set, never for a redundant designation or an unused reset.
@@ -117,6 +117,23 @@ The 1983 chart has 6,877 assigned positions; the 1990 chart adds row 84,
 positions 5 and 6. The packaged matrix uses bitmaps derived from Python's
 EUC-JP decoder for cell membership, not for DER escape syntax. It subtracts
 those two positions for IR 87, as specified by the later registration.
+
+All five types also admit Chinese IR 165. DER designates it in G0 with
+`ESC $ ( E`. The corrected register's cover states 8,446 characters;
+the codec admits the 8,443 positions identified in its charts, not three
+additional positions inferred from the cover. Rows 88 and 89 are reserved
+for correspondence information and are not graphics.
+
+For comparison, GNU libc 2.44 iconv mapped 8,388 of the 8,836 pairs to
+single Unicode scalars. Each pair was tested separately with ISO-2022-CN-EXT
+input (`ESC $ ) E SO` followed by the pair) and UTF-32BE output. This
+compares cell membership, not DER designation. The remaining 55 charted
+positions are row 6 cells 60–81 (background patterns), row 8 cell 31,
+row 10 cell 71, and row 11 cells 1–31. These are decimal row/cell numbers
+starting at 1. The TeletexString fixture containing 中 and the first background
+pattern also matched pyasn1's DER framing byte for byte; this comparison does
+not validate repertoire membership. No Unicode conversion or platform dependency
+is used at runtime.
 
 Register charts reviewed: [ISO-IR 6](https://itscj.ipsj.or.jp/ir/006.pdf)
 (SHA-256 `216b009364866e7b26715af1a201826976a045a229c81c3a599ce0365f73252a`)
@@ -211,6 +228,7 @@ matched pyasn1's DER framing; that comparison does not validate shift rules.
 | --- | --- |
 | [IR 156](https://itscj.ipsj.or.jp/ir/156.pdf), sheets 3.515–519 | `9caa48885c537b64fa81247094ed2b1185b67d4a48af69c61d9aa09eb88bf8a2` |
 | [IR 87](https://itscj.ipsj.or.jp/ir/087.pdf), JIS C 6226-1983 | `6fe5fc6a4812c0561600f95a9e153ae78eeb439df5766b45436982532220d6db` |
+| [IR 165](https://itscj.ipsj.or.jp/ir/165.pdf), CCITT Chinese, corrected 1994 | `b9d78988933ad38e47758b5b2b9eb52c339a881a39b9fda1ec5adce303b6c0ac` |
 | [IR 168](https://itscj.ipsj.or.jp/ir/168.pdf), JIS X 0208-1990 | `d7ac0c3919d4052c925b7dc0e4cbc64318fe6bf6445668d58368c4524d6adcdb` |
 | [ISO/IEC 6937:1994](https://www.unicode.org/L2/Historical/EdHart-X3L2-Arch-2004-02-12/Iso06937/ISOIEC6937-1994.pdf), §8.3 and Table 4 | `83341bf4408cbd5b1c0a58a10cb8222b4575dc3e0ee6f234b1a46af9f1258b2f` |
 | [IR 150](https://itscj.ipsj.or.jp/ir/150.pdf), sheets 3.484–489 | `e4376786764aee5a1d0d4f18acbec2c58b41bdec5c70eac01438390588eba25e` |

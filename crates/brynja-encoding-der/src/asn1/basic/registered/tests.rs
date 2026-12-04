@@ -1,5 +1,6 @@
 use crate::{Asn1Error, BasicError, BasicType, DerLimits};
 use BasicType::{GeneralString, GraphicString, ObjectDescriptor, TeletexString, VideotexString};
+mod chinese;
 
 const KINDS: [BasicType; 5] = [
     ObjectDescriptor,
@@ -40,6 +41,7 @@ fn graphic_profiles_keep_tag_state_and_output_boundaries() -> Result<(), &'stati
         (GraphicString, b"\x19\x05\x1b(I!_"),
         (GraphicString, b"\x19\x09\x1b-R\x1b~\xc2g\xd5\xff"),
         (GraphicString, b"\x19\x0d\x1b$B$\x22\x1b&@\x1b$Bt%"),
+        (TeletexString, b"\x14\x08\x1b$(EVP&\\"),
         (GraphicString, b"\x19\x0c\x1b(!@A\x1b-S\x1b~\xe0\xfa"),
         (TeletexString, b"\x14\x09\x1b(vB\x1b(!@a"),
         (VideotexString, b"\x15\x0b\x1b-}\x1b~\xa0A\x1b-L\xff"),

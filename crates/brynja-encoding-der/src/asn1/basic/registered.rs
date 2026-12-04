@@ -2,7 +2,7 @@
 
 use super::{Asn1Error, BasicError, BasicType};
 mod g1;
-mod japanese;
+mod multibyte;
 
 #[cfg(test)]
 mod marks_tests;
@@ -15,7 +15,7 @@ const INVALID: BasicError = BasicError::Value(Asn1Error::InvalidCharacterString)
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum G0 {
-    Japanese(japanese::Edition),
+    Multibyte(multibyte::Set),
     Ir6,
     Ir13,
     Ir72,
@@ -120,9 +120,9 @@ impl Pending {
     }
 
     fn consume(self, set: G0, first: u8, rest: &[u8]) -> Result<(Self, &[u8]), BasicError> {
-        if let G0::Japanese(edition) = set {
+        if let G0::Multibyte(set) = set {
             let (&second, remaining) = rest.split_first().ok_or(INVALID)?;
-            if !edition.assigned(first, second) {
+            if !set.assigned(first, second) {
                 return Err(INVALID);
             }
             if self != Self::None {
@@ -212,8 +212,8 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                         _ => return Err(BasicError::UnsupportedRepertoire),
                     }
                 } else {
-                    let (edition, rest) = japanese::designation(intermediate, rest)?;
-                    (G0::Japanese(edition), rest)
+                    let (set, rest) = multibyte::designation(intermediate, rest)?;
+                    (G0::Multibyte(set), rest)
                 };
                 // G0 is already invoked in GL. Designate only for an actual
                 // graphic in the new set. SPACE and DELETE need no designation.

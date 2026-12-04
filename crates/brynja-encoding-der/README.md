@@ -42,6 +42,7 @@ public framing writer and basic value codecs. PKI re-exports the original reader
 | DATE, TIME-OF-DAY and DATE-TIME: basic calendar years and local whole-second clock values | ✅ | ❌ |
 | DURATION: canonical component encoding with exact final-unit precision | ✅ | ❌ |
 | TIME notation: dates, clocks, date-times, intervals and recurrences | ✅ | ❌ |
+| ObjectDescriptor, GraphicString, GeneralString, TeletexString and VideotexString: reviewed G0 graphics only (not the full ISO 2022 registry) | ✅ | ❌ |
 | OID-IRI and RELATIVE-OID-IRI: typed lexical read/write in the pinned character repertoire | ✅ | ❌ |
 | Schema-aware writer, including SET / SET OF ordering, named bits and enumerator membership | ❌ | ❌ |
 | BER and certificate verification | ❌ | ❌ |
@@ -71,6 +72,15 @@ transcode. For example, “€” is `20 AC` in BMPString, not its UTF-8 bytes.
 contents with seconds and a final `Z`. The admitted profile rejects leap
 seconds; fractions are allowed only on GeneralizedTime with no trailing zero.
 Invalid input is rejected, not normalized. No ISO 2022 repertoire is inferred.
+
+For `BasicType::ObjectDescriptor`, pass descriptive text in the admitted
+wire repertoire, such as `b"Signing key"`. It is **not** an OID or proof of
+identity. ObjectDescriptor, GraphicString and GeneralString begin in ISO-IR
+6; TeletexString and VideotexString begin in ISO-IR 102. VideotexString
+cannot switch to IR 6. These APIs keep the canonical octets, including an
+admitted change of character set; do not interpret them as UTF-8 or Latin-1.
+Unreviewed repertoire operations fail closed. See the
+[exact profile](https://github.com/valkyoth/brynja/blob/main/release-notes/RELEASE_NOTES_0.34.3.md#registered-graphic-strings).
 
 `BasicType::Date`, `TimeOfDay` and `DateTime` take the **wire contents**:
 for example, April 12, 1985 at 10:15:30 local is `b"19850412101530"`

@@ -97,6 +97,33 @@ include 75 combinations of zone spellings and recurrence prefixes, plus
 malformed and mixed-precision intervals. This is notation validation, not
 chronological ordering, time-zone conversion or scheduling.
 
-Still open: ObjectDescriptor and register-based string repertoires.
+### Registered graphic strings
+
+ObjectDescriptor is an implicitly tagged GraphicString, not an identifier
+(X.680 §48). The standalone codec checks the five distinct universal tags
+7, 20, 21, 25 and 27 using X.680 Table 8 and X.690 §§8.23.5, 8.25 and 11.4.
+Every value starts in its type's designated G0 set. The reviewed wire
+profile admits SPACE, the applicable graphic positions of ISO-IR 6 and
+102, and DELETE only for TeletexString, VideotexString and GeneralString.
+It admits G0 designation immediately before the first graphic using
+the new set, never for a redundant designation or an unused reset.
+VideotexString does not admit IR 6. The original PKI reader is unchanged.
+
+Register charts reviewed: [ISO-IR 6](https://itscj.ipsj.or.jp/ir/006.pdf)
+(SHA-256 `216b009364866e7b26715af1a201826976a045a229c81c3a599ce0365f73252a`)
+and [ISO-IR 102](https://itscj.ipsj.or.jp/ir/102.pdf)
+(`a1848d1dab7fed4cf8e4c05561566b6b9d5aeac6be91e3b21e022f0d5f66f6ad`).
+The six prohibited graphic positions of IR 102 are rejected. Its conditional
+positions 2/3 and 2/4 are not admitted yet. `UnsupportedRepertoire` means
+the codec cannot validate that input, **not** that it is valid elsewhere.
+
+The [packaged tests](../crates/brynja-encoding-der/src/asn1/basic/registered/tests.rs)
+check every initial octet under each tag, each possible first graphic after
+the two designation sequences, and exact output and failure boundaries.
+Five wire fixtures agreed with the independent pyasn1 DER encoder; that
+comparison checks framing and byte preservation, not repertoire validity.
+
+Still open: further registered graphic and control sets, the IR 102
+conditional cells, and their ISO 2022 designation and invocation rules.
 Edition-specific rules, independent fixtures and platform/review evidence
 remain prerequisites for milestone completion. No release tag or publication.

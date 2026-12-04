@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added a bounded ISO 2022 graphic subset for ObjectDescriptor and four registered string types, without changing PKI reader dispatch.
 - Added general TIME interval and recurrence notation with strict endpoint precision and offset checks.
 - Added calendar, ordinal and ISO week dates and date-times to general TIME, including signed expanded years.
 - Added general TIME (tag 14) reading and writing for clocks and duration-only intervals.

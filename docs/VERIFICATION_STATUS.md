@@ -21,6 +21,8 @@ combining a date with a clock, and a 400-year leap-day and ISO-week reference
 checked in unsigned, negative and expanded-year notation.
 Interval fixtures check the four interval forms, compatible endpoint precision,
 recurrence boundaries and numeric offset inheritance. No schedule is expanded.
+Registered-string fixtures test all initial octets and both reviewed G0
+designations separately for five tags. This is not full ISO 2022 coverage.
 No native evidence from
 v0.34.2 is carried forward for the new writers.
 

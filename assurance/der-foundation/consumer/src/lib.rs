@@ -128,6 +128,11 @@ mod tests {
             (Duration, b"\x1f\x22\x0929MT0.00M"),
             (Time, b"\x0e\x0815:28+01"),
             (Time, b"\x0e\x03P1D"),
+            (ObjectDescriptor, b"\x07\x05Jones"),
+            (GraphicString, b"\x19\x04\x1b(u!"),
+            (TeletexString, b"\x14\x04\x1b(B~"),
+            (VideotexString, b"\x15\x02A "),
+            (GeneralString, b"\x1b\x02A\x7f"),
             (Time, b"\x0e\x0bR2/12+02/13"),
             (Time, b"\x0e\x0b-0004-W01-1"),
         ] {

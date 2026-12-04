@@ -12,6 +12,7 @@ mod iri;
 #[cfg(kani)]
 mod proofs;
 mod real;
+mod registered;
 pub use real::RealParts;
 #[cfg(test)]
 mod tests;
@@ -35,6 +36,18 @@ pub enum BasicType {
     Null,
     /// Absolute OBJECT IDENTIFIER with a packed first pair of arcs.
     ObjectIdentifier,
+    /// ObjectDescriptor: descriptive text, not an identifier (GraphicString with tag 7).
+    /// Admits only the reviewed ISO-IR 6/102 graphic profile.
+    ObjectDescriptor,
+    /// TeletexString (T61String): reviewed ISO-IR 102/6 graphic profile, not Latin-1.
+    TeletexString,
+    /// VideotexString: reviewed ISO-IR 102 graphics. ISO-IR 6 is not in this type.
+    VideotexString,
+    /// GraphicString: reviewed ISO-IR 6/102 graphics and SPACE.
+    GraphicString,
+    /// GeneralString: reviewed ISO-IR 6/102 graphics, SPACE and DELETE.
+    /// Control repertoires are not yet admitted.
+    GeneralString,
     /// Exact binary, decimal, zero or special REAL; never converted to a host float.
     Real,
     /// ENUMERATED, carrying its associated signed integer, not its schema name.
@@ -82,6 +95,9 @@ pub enum BasicError {
     MissingValue,
     /// NULL must have empty contents.
     InvalidNull,
+    /// An ISO 2022 operation or repertoire is outside this codec's profile.
+    /// This does not establish that the input is valid under a broader profile.
+    UnsupportedRepertoire,
     /// Tag, form, or canonical contents do not match the requested type.
     Value(Asn1Error),
 }
@@ -95,6 +111,11 @@ impl BasicType {
             Self::OctetString => 4,
             Self::Null => 5,
             Self::ObjectIdentifier => 6,
+            Self::ObjectDescriptor => 7,
+            Self::TeletexString => 20,
+            Self::VideotexString => 21,
+            Self::GraphicString => 25,
+            Self::GeneralString => 27,
             Self::Real => 9,
             Self::Enumerated => 10,
             Self::RelativeOid => 13,
@@ -129,6 +150,14 @@ impl BasicType {
             Self::BitString => bit_string::bit_contents(contents).map(|_| ()),
             Self::OidIri | Self::RelativeOidIri => iri::validate(contents, self == Self::OidIri),
             Self::Real => real::parse(contents).map(|_| ()),
+            Self::GraphicString
+            | Self::ObjectDescriptor
+            | Self::GeneralString
+            | Self::TeletexString
+            | Self::VideotexString => {
+                registered::validate(self, contents)?;
+                Ok(())
+            }
             Self::Null if !contents.is_empty() => return Err(BasicError::InvalidNull),
             Self::OctetString | Self::Null => Ok(()),
             Self::ObjectIdentifier | Self::RelativeOid => {

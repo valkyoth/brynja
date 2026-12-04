@@ -81,7 +81,10 @@ cannot switch to IR 6 or IR 103. For the Teletex supplementary number and
 currency signs, use the IR 103 G0 designation followed by cells 2/6 and 2/8
 (`b"\x1b(v\x26\x28"` for both). Control bytes such as CR and LF are
 accepted in the applicable string types, never as ObjectDescriptor text.
-These APIs keep the canonical octets, including an
+For accented letters, both the accent and its base must belong to the
+reviewed repertoire. For example, `b"\x1b(vB\x1b(ue"` selects the acute
+accent and then the base letter `e` to represent “é”. A trailing accent
+or underline is incomplete. These APIs keep the canonical octets, including an
 admitted change of character set; do not interpret them as UTF-8 or Latin-1.
 Unreviewed repertoire operations fail closed. See the
 [exact profile](https://github.com/valkyoth/brynja/blob/main/release-notes/RELEASE_NOTES_0.34.3.md#registered-graphic-strings).

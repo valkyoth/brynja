@@ -3,6 +3,8 @@
 use super::{Asn1Error, BasicError, BasicType};
 
 #[cfg(test)]
+mod marks_tests;
+#[cfg(test)]
 mod tests;
 
 const INVALID: BasicError = BasicError::Value(Asn1Error::InvalidCharacterString);
@@ -20,15 +22,66 @@ fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
         // accepts the supplementary sending forms, not the primary aliases.
         (G0::Ir102, 0x23 | 0x24) => Err(BasicError::UnsupportedRepertoire),
         (G0::Ir102, 0x5c | 0x5e | 0x60 | 0x7b | 0x7d | 0x7e) => Err(INVALID),
-        // IR 103 sheets 3.342–345. Nonspacing marks need a following
-        // character under their own rules; do not admit them as singletons.
+        // IR 103 spacing graphics, sheets 3.342–345.
         (G0::Ir103, 0x21..=0x28 | 0x2b | 0x30..=0x38 | 0x3b..=0x3f | 0x60..=0x64 | 0x66..=0x7e) => {
             Ok(())
         }
-        (G0::Ir103, 0x41..=0x48 | 0x4a..=0x4f) => Err(BasicError::UnsupportedRepertoire),
         (G0::Ir103, _) => Err(INVALID),
         (_, 0x21..=0x7e) => Ok(()),
         _ => Err(INVALID),
+    }
+}
+
+// T.61 Figure B-1 and §3.2.2. Only a Latin basic letter in the primary
+// or substitute primary set can complete an accented letter.
+fn accented(mark: u8, letter: u8) -> bool {
+    let letters: &[u8] = match mark {
+        0x41 | 0x45 => b"AEIOU",
+        0x42 => return letter == b'g' || b"ACEILNORSUYZ".contains(&letter.to_ascii_uppercase()),
+        0x43 => b"ACEGHIJOSUWY",
+        0x44 => b"AINOU",
+        0x46 => b"AGU",
+        0x47 => return letter == b'I' || b"CEGZ".contains(&letter.to_ascii_uppercase()),
+        0x48 => b"AEIOUY",
+        0x4a => b"AU",
+        0x4b => return letter == b'G' || b"CKLNRST".contains(&letter.to_ascii_uppercase()),
+        0x4d => b"OU",
+        0x4e => b"AEIU",
+        0x4f => b"CDELNRSTZ",
+        _ => return false,
+    };
+    letters.contains(&letter.to_ascii_uppercase())
+}
+
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum Pending {
+    None,
+    Underline,
+    Accent(u8),
+}
+
+impl Pending {
+    fn graphic(self, set: G0, octet: u8) -> Result<Self, BasicError> {
+        if let Self::Accent(mark) = self {
+            return if set != G0::Ir103 && accented(mark, octet) {
+                Ok(Self::None)
+            } else {
+                Err(INVALID)
+            };
+        }
+        match (set, octet) {
+            (G0::Ir103, 0x4c) if self == Self::None => Ok(Self::Underline),
+            // An accent can itself be underlined. Its base completes both.
+            (G0::Ir103, 0x41..=0x48 | 0x4a..=0x4b | 0x4d..=0x4f) => Ok(Self::Accent(octet)),
+            _ => graphic(set, octet).map(|()| Self::None),
+        }
+    }
+
+    fn control(self) -> Result<(), BasicError> {
+        match self {
+            Self::Accent(_) => Err(INVALID),
+            Self::None | Self::Underline => Ok(()),
+        }
     }
 }
 
@@ -43,14 +96,19 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
         VideotexString => (G0::Ir102, true, false),
         _ => return Err(INVALID),
     };
+    let mut pending = Pending::None;
     while let Some((&octet, rest)) = bytes.split_first() {
         bytes = rest;
         match octet {
-            0x20 => (),
+            // SPACE is independent of G0: it can be underlined or turn a
+            // pending diacritic into its separate graphic (T.61 §4.1.3.1).
+            0x20 => pending = Pending::None,
             // These controls do not change ISO 2022 designation or invocation.
-            0x08..=0x0d if matches!(kind, GeneralString | VideotexString) => (),
-            0x08 | 0x0a | 0x0c | 0x0d | 0x1a | 0x8b | 0x8c if kind == TeletexString => (),
-            0x7f if has_delete => (),
+            0x08..=0x0d if matches!(kind, GeneralString | VideotexString) => pending.control()?,
+            0x08 | 0x0a | 0x0c | 0x0d | 0x1a | 0x8b | 0x8c if kind == TeletexString => {
+                pending.control()?
+            }
+            0x7f if has_delete && pending == Pending::None => (),
             0x1b => {
                 let (&intermediate, rest) = rest.split_first().ok_or(INVALID)?;
                 if intermediate != b'(' {
@@ -71,15 +129,19 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                     return Err(INVALID);
                 }
                 let (&first, remaining) = rest.split_first().ok_or(INVALID)?;
-                graphic(next, first)?;
+                pending = pending.graphic(next, first)?;
                 current = next;
                 bytes = remaining;
             }
-            0x21..=0x7e => graphic(current, octet)?,
+            0x21..=0x7e => pending = pending.graphic(current, octet)?,
             0x7f => return Err(INVALID),
             // Unreviewed controls, invocation mechanisms and high-half graphics.
             _ => return Err(BasicError::UnsupportedRepertoire),
         }
     }
-    Ok(())
+    if pending == Pending::None {
+        Ok(())
+    } else {
+        Err(INVALID)
+    }
 }

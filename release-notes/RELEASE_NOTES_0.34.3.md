@@ -121,7 +121,12 @@ the Teletex service's high-half encoding. DER uses X.690's initial state and
 lowest eligible register instead: [IR 103](https://itscj.ipsj.or.jp/ir/103.pdf)
 permits G0, so `ESC ( v` followed by 2/6 and 2/8 represents the number sign
 and currency sign. A bare A6 or A8 is not a substitute. The codec admits
-the 53 spacing graphics, not nonspacing accent or underline sequences.
+the 53 spacing graphics and the 13 diacritics followed by a basic Latin
+letter from T.61 Figure B-1 or by SPACE for the corresponding separate mark.
+An underline must precede a graphic, which can itself be accented or SPACE.
+An admitted control such as PLD may intervene after underline, but not between
+an accent and its base. Changing G0 to select the base letter is supported.
+DELETE is not accepted while a graphic is incomplete.
 `UnsupportedRepertoire` means
 the codec cannot validate that input, **not** that it is valid elsewhere.
 
@@ -132,7 +137,7 @@ executed. No new shifts, control designations or CSI sequences are enabled.
 
 | Reviewed authority | SHA-256 of PDF |
 | --- | --- |
-| T.61 (11/1988), Fig. 2 note 4 and §4.2.4 | `968bcf0d70b7119a72371ac6963c0bb4f554650a1012b91e5825aa95a0492d40` |
+| T.61 (11/1988), §§3.2.2, 3.2.3.8, 4.1.3.1, 4.2.4 and Figs. 2, B-1 | `968bcf0d70b7119a72371ac6963c0bb4f554650a1012b91e5825aa95a0492d40` |
 | IR 103, sheets 3.340–345 | `2ff7c375803a8956ce1f17cba575d7ec1690173ec55388987a251e1501fa3622` |
 | [IR 1](https://itscj.ipsj.or.jp/ir/001.pdf) | `1d6398070b774ae474e1fc5c35500f0026e96827ba23b96ba954e2b5ea2e67f8` |
 | [IR 106](https://itscj.ipsj.or.jp/ir/106.pdf) | `931c1af754d534f789ffab071da5f8e68490918ede9b5b653bafcd744a8324f8` |
@@ -147,7 +152,13 @@ Four further control/supplementary fixtures matched pyasn1 framing; separately,
 iconv's T.61 decoder mapped the two service code positions A6/A8 to U+0023
 and U+00A4. This does not test DER escape placement.
 
-Still open: nonspacing IR 103 sequences, further registered graphic and
+An independent iconv T.61 comparison covered 689 service-form pairs (13
+diacritics × 52 letters and SPACE). Acceptance agreed except for five pairs:
+T.61 lists lowercase g with acute rather than cedilla, and permits grave,
+circumflex and tilde with SPACE. The packaged tests follow T.61 at those
+positions. The converter was not used as an oracle for ISO 2022 designation.
+
+Still open: further registered graphic and
 control sets, and their ISO 2022 designation and invocation rules.
 Edition-specific rules, independent fixtures and platform/review evidence
 remain prerequisites for milestone completion. No release tag or publication.

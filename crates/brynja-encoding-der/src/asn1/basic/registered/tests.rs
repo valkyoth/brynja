@@ -32,6 +32,7 @@ fn graphic_profiles_keep_tag_state_and_output_boundaries() -> Result<(), &'stati
         (GraphicString, b"\x19\x04\x1b(u!"),
         (GeneralString, b"\x1b\x05\x1b(u!\x7f"),
         (TeletexString, b"\x14\x08\x1b(v\x26\x28\x0d\x8b\x8c"),
+        (TeletexString, b"\x14\x0a\x1b(vL\x8bB\x1b(ue"),
         (ObjectDescriptor, b"\x07\x05\x1b(v\x26\x28"),
         (GeneralString, b"\x1b\x04A\x09\x0aB"),
         (VideotexString, b"\x15\x03A\x0bB"),
@@ -126,11 +127,10 @@ fn supplementary_positions_controls_and_g0_switches() {
             unsupported
         );
     }
-    for bad in [&b"\x1b(vA"[..], b"\x1b(vB"] {
-        assert_eq!(TeletexString.from_contents(bad, 8).err(), unsupported);
-    }
     for bad in [
         &b"\x1b(v\x26\x1b(v\x28"[..],
+        b"\x1b(vA",
+        b"\x1b(vB",
         b"\x1b(v ",
         b"\x1b(v\x0a!",
         b"\x1b(v)",

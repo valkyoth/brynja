@@ -1,0 +1,82 @@
+use crate::BasicType::{
+    GeneralString, GraphicString, ObjectDescriptor, TeletexString, VideotexString,
+};
+
+#[test]
+fn all_latin_letter_and_spacing_accent_pairs() {
+    // Independent per-letter masks (bit zero = grave). Checked against
+    // iconv's T.61 service encoding with the documented T.61 exceptions.
+    let uppercase = [
+        0x22bfu16, 0, 0x4446, 0x4000, 0x60d7, 0, 0x0464, 4, 0x20df, 4, 0x0400, 0x4402, 0, 0x440a,
+        0x109f, 0, 0, 0x4402, 0x4406, 0x4400, 0x32bf, 0, 4, 0, 0x0086, 0x4042,
+    ];
+    for kind in [
+        TeletexString,
+        ObjectDescriptor,
+        GraphicString,
+        GeneralString,
+        VideotexString,
+    ] {
+        let supported = kind != VideotexString;
+        for mark in (0x41..=0x48).chain([0x4a, 0x4b, 0x4d, 0x4e, 0x4f]) {
+            let space = [27, b'(', b'v', mark, b' '];
+            assert_eq!(kind.from_contents(&space, space.len()).is_ok(), supported);
+            for (upper, mask) in (b'A'..=b'Z').zip(uppercase) {
+                let lower_mask = match upper {
+                    b'G' => 0x0066,
+                    b'I' => 0x209f,
+                    _ => mask,
+                };
+                for (base, bits) in [(upper, mask), (upper.to_ascii_lowercase(), lower_mask)] {
+                    for designator in *b"uB" {
+                        let input = [27, b'(', b'v', mark, 27, b'(', designator, base];
+                        assert_eq!(
+                            kind.from_contents(&input, input.len()).is_ok(),
+                            supported && bits & (1 << (mark - 0x41)) != 0,
+                            "{kind:?} {mark:x} {designator:x} {base:x}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn underline_and_accent_require_a_complete_graphic() {
+    for input in [
+        &b"\x1b(vL "[..],
+        b"\x1b(vL!",
+        b"\x1b(vLB ",
+        b"\x1b(vL\x8b\x8c\x1b(uA",
+        b"\x1b(vL\x8bB\x1b(ue",
+        b"\x1b(vB\x1b(ue\x0d",
+        b"\x1b(vB B ",
+    ] {
+        assert!(
+            TeletexString.from_contents(input, input.len()).is_ok(),
+            "{input:?}"
+        );
+    }
+    for input in [
+        &b"\x1b(vL"[..],
+        b"\x1b(vL\x8b",
+        b"\x1b(vLB",
+        b"\x1b(vLL ",
+        b"\x1b(vLB\x1b(u",
+        b"\x1b(vBL ",
+        b"\x1b(vBB ",
+        b"\x1b(vB!",
+        b"\x1b(vBg",
+        b"\x1b(vB\x1b(u!",
+        b"\x1b(vB\x8b\x1b(ue",
+        b"\x1b(vB\x7f ",
+        b"\x1b(vL\x7f ",
+        b"\x1b(vB\x1b(u ",
+    ] {
+        assert!(
+            TeletexString.from_contents(input, input.len()).is_err(),
+            "{input:?}"
+        );
+    }
+}

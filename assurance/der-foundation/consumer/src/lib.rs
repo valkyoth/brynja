@@ -132,6 +132,7 @@ mod tests {
             (GraphicString, b"\x19\x04\x1b(u!"),
             (TeletexString, b"\x14\x04\x1b(B~"),
             (TeletexString, b"\x14\x07\x1b(v\x26\x28\x0d\x8c"),
+            (TeletexString, b"\x14\x0a\x1b(vL\x8bB\x1b(ue"),
             (VideotexString, b"\x15\x02A "),
             (GeneralString, b"\x1b\x02A\x7f"),
             (Time, b"\x0e\x0bR2/12+02/13"),

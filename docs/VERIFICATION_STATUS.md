@@ -24,7 +24,9 @@ recurrence boundaries and numeric offset inheritance. No schedule is expanded.
 Registered-string fixtures test all initial octets and all first cells after
 the three reviewed G0 designations separately for five tags. They distinguish
 single-octet controls from code extension and check that controls preserve the
-current G0 set. This is not full ISO 2022 coverage.
+current G0 set. The packaged tests check each of the 13 diacritics against
+52 Latin letters and SPACE, and verify exact output for an underlined
+accented letter with an intervening control. This is not full ISO 2022 coverage.
 No native evidence from
 v0.34.2 is carried forward for the new writers.
 

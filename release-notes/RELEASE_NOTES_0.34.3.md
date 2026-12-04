@@ -167,7 +167,7 @@ position absent from IR 103; it is not admitted by this profile.
 
 **G1 in the right half of the code table.** X.690 Table 3 initializes G0
 in the left half (GL), but specifies no initial right-half (GR) invocation.
-For these five registrations, G1 is the lowest available register. On first
+For these six registrations, G1 is the lowest available register. On first
 use, this profile accepts `ESC - Fbyte`, then LS1R (`ESC ~`), then the
 first assigned high byte. On replacement, the new designation immediately
 takes effect: no second LS1R. Neither a G0 change nor a C0/C1 control resets
@@ -181,9 +181,19 @@ See [ECMA-35 §§7.3, 8.3 and 14.3](https://www.ecma-international.org/wp-conten
 | IR 129, supplementary mosaics | } | A0–BF and DF–FF |
 | IR 144, Cyrillic | L | A0–FF |
 | IR 153, basic Cyrillic | O | A0, A1, AD, B0–EF, F1 |
+| IR 156, supplementary Latin | R | A0–FF except A4, A6, C0, C9, CC, D8–DB, E5; assigned column C entries are nonspacing |
 | IR 164, Hebrew supplementary | S | E0–FA (27 letters) |
 
 TeletexString excludes IR 129; the other four reviewed string types admit it.
+VideotexString excludes IR 156; the other four admit it. The IR 156 chart
+has 73 standalone graphics and 13 nonspacing marks. A mark needs a permitted
+IR 6 base letter or, for ten marks, SPACE. To encode a spacing grave accent,
+circumflex or tilde, use its single IR 6 byte, not a two-byte composite.
+IR 156 has no nonspacing underline. ISO 6937 Table 4 retains C2 67 for
+lowercase g with cedilla, rather than CB 67. Across 689 letter/SPACE
+pairs, iconv's ISO_6937 decoder agreed on acceptance except for those two
+lowercase-g encodings; the codec follows Table 4. A mixed IR 156 fixture
+matched pyasn1 byte for byte for DER framing.
 All five admit IR 126, 144, 153 and 164. Tests check all candidate first octets
 and replacements against the registry charts, G0/G1 coexistence and a new
 value's initial state. The mixed-register Videotex fixture independently
@@ -191,6 +201,8 @@ matched pyasn1's DER framing; that comparison does not validate shift rules.
 
 | Reviewed authority | SHA-256 of PDF |
 | --- | --- |
+| [IR 156](https://itscj.ipsj.or.jp/ir/156.pdf), sheets 3.515–519 | `9caa48885c537b64fa81247094ed2b1185b67d4a48af69c61d9aa09eb88bf8a2` |
+| [ISO/IEC 6937:1994](https://www.unicode.org/L2/Historical/EdHart-X3L2-Arch-2004-02-12/Iso06937/ISOIEC6937-1994.pdf), §8.3 and Table 4 | `83341bf4408cbd5b1c0a58a10cb8222b4575dc3e0ee6f234b1a46af9f1258b2f` |
 | [IR 150](https://itscj.ipsj.or.jp/ir/150.pdf), sheets 3.484–489 | `e4376786764aee5a1d0d4f18acbec2c58b41bdec5c70eac01438390588eba25e` |
 | [IR 164](https://itscj.ipsj.or.jp/ir/164.pdf), Hebrew supplementary set | `26ae725a3fcf4d2c18cb7073c17749b1734685510f25ebd4eec554247948ca11` |
 | ECMA-35, 6th edition | `cd812a506f93bf44e0e6058fe423144c4dea8a64fbc96589cf99bcbe32fc1bf4` |

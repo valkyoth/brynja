@@ -32,10 +32,12 @@ that display attributes leave the graphic set unchanged and do not admit
 CSI. IR 72, 89 and 128 tests check every graphic cell both immediately
 after designation and after another graphic in that set. IR 128 nonspacing
 marks remain unsupported. Separate G1 tests cover every initial and replacement
-set pair for IR 126, 129, 144, 153 and 164 under all five tags, including missing
+set pair for IR 126, 129, 144, 153, 156 and 164 under all five tags, including missing
 or redundant shifts and the independence of the two graphic areas. IR 150
 tests distinguish the Greek sigma sending form from its receive alias and check
-the Greek acute/diaeresis combinations against T.61 Figure E-2. This is
+the Greek acute/diaeresis combinations against T.61 Figure E-2. The IR 156
+matrix checks all 13 accent positions against 52 Latin letters and SPACE,
+including the three spacing accents that require their single-byte IR 6 forms. This is
 not full ISO 2022 coverage.
 No native evidence from
 v0.34.2 is carried forward for the new writers.

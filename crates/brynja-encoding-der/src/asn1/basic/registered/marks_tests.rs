@@ -21,6 +21,12 @@ fn all_latin_letter_and_spacing_accent_pairs() {
         for mark in (0x41..=0x48).chain([0x4a, 0x4b, 0x4d, 0x4e, 0x4f]) {
             let space = [27, b'(', b'v', mark, b' '];
             assert_eq!(kind.from_contents(&space, space.len()).is_ok(), supported);
+            let high_mark = mark + 0x80;
+            let space = [27, b'-', b'R', 27, b'~', high_mark, b' '];
+            assert_eq!(
+                kind.from_contents(&space, space.len()).is_ok(),
+                supported && !matches!(high_mark, 0xc1 | 0xc3 | 0xc4)
+            );
             for (upper, mask) in (b'A'..=b'Z').zip(uppercase) {
                 let lower_mask = match upper {
                     b'G' => 0x0066,
@@ -28,6 +34,19 @@ fn all_latin_letter_and_spacing_accent_pairs() {
                     _ => mask,
                 };
                 for (base, bits) in [(upper, mask), (upper.to_ascii_lowercase(), lower_mask)] {
+                    // IR 156 takes its letter from IR 6, not IR 102. Teletex
+                    // starts in IR 102 and must select IR 6 to use the letter.
+                    let explicit = [27, b'-', b'R', 27, b'~', high_mark, 27, b'(', b'B', base];
+                    let implicit = [27, b'-', b'R', 27, b'~', high_mark, base];
+                    let input: &[u8] = if kind == TeletexString {
+                        &explicit
+                    } else {
+                        &implicit
+                    };
+                    assert_eq!(
+                        kind.from_contents(input, input.len()).is_ok(),
+                        supported && bits & (1 << (mark - 0x41)) != 0
+                    );
                     for designator in *b"uB" {
                         let input = [27, b'(', b'v', mark, 27, b'(', designator, base];
                         assert_eq!(
@@ -39,6 +58,43 @@ fn all_latin_letter_and_spacing_accent_pairs() {
                 }
             }
         }
+    }
+}
+
+#[test]
+fn ir156_pending_mark_cannot_be_dropped_or_completed_in_the_wrong_set() {
+    for bad in [
+        &b"\x1b-R\x1b~\xc2"[..],
+        b"\x1b-R\x1b~\xa1\xc2",
+        b"\x1b-R\x1b~\xc2\xa1",
+        b"\x1b-R\x1b~\xc2\xc2e",
+        b"\x1b-R\x1b~\xc2\x1b(uA",
+        b"\x1b-R\x1b~\xc2\x1b(!@A",
+        b"\x1b-R\x1b~\xc2\x1b-L\xff",
+        b"\x1b-R\x1b~\xc2\x0de",
+        b"\x1b-R\x1b~\xc2\x7fe",
+        b"\x1b-R\x1b~\xa1\xc4 ",
+        b"\x1b-L\x1b~\xff\x1b-R\xc2",
+        b"\x1b-R\x1b~\xcc ",
+    ] {
+        assert!(
+            GeneralString.from_contents(bad, bad.len()).is_err(),
+            "{bad:?}"
+        );
+    }
+    let default_teletex = b"\x1b-R\x1b~\xc2e";
+    assert!(
+        TeletexString
+            .from_contents(default_teletex, default_teletex.len())
+            .is_err()
+    );
+    for good in [
+        &b"\x1b-R\x1b~\xc2g"[..],
+        b"\x1b-R\x1b~\xa1\xc2g\xff",
+        b"\x1b-L\x1b~\xff\x1b-R\xc2g",
+        b"\x1b-R\x1b~\xc2 \xc5 ",
+    ] {
+        assert!(GraphicString.from_contents(good, good.len()).is_ok());
     }
 }
 

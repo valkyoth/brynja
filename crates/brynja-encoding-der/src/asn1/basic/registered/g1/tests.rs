@@ -3,11 +3,13 @@ use crate::BasicType::{
 };
 
 // Each register chart transcribed by column (bit zero = first row).
-const CHARTS: [(u8, [u16; 6]); 5] = [
+const CHARTS: [(u8, [u16; 6]); 6] = [
     (b'F', [0xbbcf, 0xffff, 0xffff, 0xfffb, 0xffff, 0x7fff]),
     (b'}', [0xffff, 0xffff, 0, 0x8000, 0xffff, 0xffff]),
     (b'L', [0xffff; 6]),
     (b'O', [0x2003, 0xffff, 0xffff, 0xffff, 0xffff, 0x0002]),
+    // IR 156 spacing cells only; a nonspacing mark alone must fail.
+    (b'R', [0xffaf, 0xffff, 0, 0xf0ff, 0xffdf, 0xffff]),
     (b'S', [0, 0, 0, 0, 0xffff, 0x07ff]),
 ];
 
@@ -26,7 +28,9 @@ fn all_g1_graphics_at_first_use_and_after_replacement() {
                     .checked_sub(10)
                     .and_then(|col| masks.get(col))
                     .is_some_and(|mask| mask & (1 << (byte % 16)) != 0);
-                let allowed = kind != TeletexString || next != b'}';
+                let admits =
+                    |set| !matches!((kind, set), (TeletexString, b'}') | (VideotexString, b'R'));
+                let allowed = admits(next);
                 let first = [27, b'-', next, 27, b'~', byte];
                 assert_eq!(
                     kind.from_contents(&first, first.len()).is_ok(),
@@ -35,8 +39,7 @@ fn all_g1_graphics_at_first_use_and_after_replacement() {
                 for (prev, _) in CHARTS {
                     // E0 is assigned in every one of these charts.
                     let other = [27, b'-', prev, 27, b'~', 0xe0, 27, b'-', next, byte];
-                    let ok =
-                        allowed && bit && prev != next && (kind != TeletexString || prev != b'}');
+                    let ok = allowed && bit && prev != next && admits(prev);
                     assert_eq!(kind.from_contents(&other, other.len()).is_ok(), ok);
                 }
                 if byte >= 0xa0 {

@@ -7993,7 +7993,7 @@ control subsets are type-specific. The codec also accepts IR 13 Katakana
 where permitted and the standalone attributes of Videotex's initial IR 73
 set. Videotex G0 coverage includes IR 72 mosaics, IR 89 Arabic and IR 128
 spacing graphics. All five types admit IR 150 Greek primary graphics.
-G1 right-half coverage includes IR 126, 129, 144, 153 and 164
+G1 right-half coverage includes IR 126, 129, 144, 153, 156 and 164
 where the string type admits them. Wider register coverage and final acceptance remain open.
 
 Plan scope: Complete the remaining authenticated DER universal value codecs, including REAL, character-string families, object descriptors, time/date/duration and IRI forms where defined by the admitted ASN.1 edition, with matching strict decoders and canonical writers; close the full type inventory without substituting unchecked bytes or platform floating-point approximations.

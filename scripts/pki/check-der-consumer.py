@@ -108,7 +108,8 @@ def main():
                 if f'test asn1::basic::registered::tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER registered string test: {version} {name}')
             for name in ('all_latin_letter_and_spacing_accent_pairs', 'underline_and_accent_require_a_complete_graphic',
-                         'greek_primary_accent_pairs_follow_t61_figure_e2'):
+                         'greek_primary_accent_pairs_follow_t61_figure_e2',
+                         'ir156_pending_mark_cannot_be_dropped_or_completed_in_the_wrong_set'):
                 if f'test asn1::basic::registered::marks_tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER Teletex modifier test: {version} {name}')
             for name in ('mosaic_arabic_and_supplementary_cells_match_register_charts', 'videotex_designations_preserve_boundaries'):
@@ -124,7 +125,7 @@ def main():
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'missing packaged DER result: {version} {target}')
             run(cargo + ['check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
-            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6 + text/time 2 + REAL 4 + IRI 3 + useful time 3 + duration 3 + general TIME 7 + registered strings 13; doctests PASS')
+            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6 + text/time 2 + REAL 4 + IRI 3 + useful time 3 + duration 3 + general TIME 7 + registered strings 14; doctests PASS')
         if destination is not None:
             # Use paths relative to this external manifest, never back into the checkout.
             with (consumer / 'Cargo.toml').open('a') as manifest:

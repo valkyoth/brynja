@@ -50,8 +50,8 @@ fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
     }
 }
 
-// T.61 Figure B-1 and §3.2.2. Only a Latin basic letter in the primary
-// or substitute primary set can complete an accented letter.
+// Latin pairs from T.61 Figure B-1 and ISO/IEC 6937:1994 Table 4.
+// Both use the acute position with lowercase g, regardless of its name.
 fn accented(mark: u8, letter: u8) -> bool {
     let letters: &[u8] = match mark {
         0x41 | 0x45 => b"AEIOU",
@@ -76,10 +76,18 @@ enum Pending {
     None,
     Underline,
     Accent(u8),
+    Ir156Accent(u8),
 }
 
 impl Pending {
     fn graphic(self, set: G0, octet: u8) -> Result<Self, BasicError> {
+        if let Self::Ir156Accent(mark) = self {
+            return if set == G0::Ir6 && accented(mark, octet) {
+                Ok(Self::None)
+            } else {
+                Err(INVALID)
+            };
+        }
         if let Self::Accent(mark) = self {
             let allowed = match set {
                 G0::Ir6 | G0::Ir102 => accented(mark, octet),
@@ -111,7 +119,7 @@ impl Pending {
 
     fn control(self) -> Result<(), BasicError> {
         match self {
-            Self::Accent(_) => Err(INVALID),
+            Self::Accent(_) | Self::Ir156Accent(_) => Err(INVALID),
             Self::None | Self::Underline => Ok(()),
         }
     }
@@ -135,7 +143,14 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
         match octet {
             // SPACE is independent of G0: it can be underlined or turn a
             // pending diacritic into its separate graphic (T.61 §4.1.3.1).
-            0x20 => pending = Pending::None,
+            0x20 => {
+                // ISO 6937 §8.3(b): these three spacing accents already
+                // have single-byte IR 6 forms, unlike in T.61.
+                if matches!(pending, Pending::Ir156Accent(0x41 | 0x43 | 0x44)) {
+                    return Err(INVALID);
+                }
+                pending = Pending::None;
+            }
             // These controls do not change ISO 2022 designation or invocation.
             0x08..=0x0d if matches!(kind, GeneralString | VideotexString) => pending.control()?,
             // IR 73 is already invoked for Videotex. 9B is CSI, not a
@@ -151,8 +166,9 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                     if pending != Pending::None {
                         return Err(BasicError::UnsupportedRepertoire);
                     }
-                    let (set, remaining) = g1::designate(kind, right, rest)?;
+                    let (set, first, remaining) = g1::designate(kind, right, rest)?;
                     right = Some(set);
+                    pending = first;
                     bytes = remaining;
                     continue;
                 }
@@ -197,7 +213,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 if pending != Pending::None {
                     return Err(BasicError::UnsupportedRepertoire);
                 }
-                set.graphic(octet)?;
+                pending = set.graphic(octet)?;
             }
             // Unreviewed controls and invocation mechanisms.
             _ => return Err(BasicError::UnsupportedRepertoire),

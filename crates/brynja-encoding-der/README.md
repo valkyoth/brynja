@@ -41,6 +41,7 @@ public framing writer and basic value codecs. PKI re-exports the original reader
 | Exact REAL: base 2, base 10, signed zeros, infinities and NOT-A-NUMBER | ✅ | ❌ |
 | DATE, TIME-OF-DAY and DATE-TIME: basic calendar years and local whole-second clock values | ✅ | ❌ |
 | DURATION: canonical component encoding with exact final-unit precision | ✅ | ❌ |
+| TIME (partial): standalone clocks and duration-only intervals | ✅ | ❌ |
 | OID-IRI and RELATIVE-OID-IRI: typed lexical read/write in the pinned character repertoire | ✅ | ❌ |
 | Schema-aware writer, including SET / SET OF ordering, named bits and enumerator membership | ❌ | ❌ |
 | BER and certificate verification | ❌ | ❌ |
@@ -84,6 +85,14 @@ For DURATION, use `BasicValue::duration_from_notation` for ASN.1 text and
 `P0Y29MT0,00M` produces the contents `29MT0.00M`. The two fractional
 digits matter. So does the final unit: `P29M` and `P29M0D` do not encode
 alike. The codec does not convert months to days or minutes to seconds.
+
+`BasicType::Time` uses a different tag (14) and retains the notation:
+`15:28+01` is a clock with minute precision and a one-hour offset;
+`P1D` is a one-day duration. Supply canonical contents to the writer:
+`15:28+01:00` and decimal commas are rejected rather than repaired.
+Local time, UTC (`Z`) and local time with an explicit zero offset (`+00`)
+are not interchangeable. This profile does not yet accept dates,
+date-times, intervals with endpoints or recurrences.
 
 Use `BasicType::Real.decode_exact` followed by `real_parts()` to inspect a
 REAL without rounding or evaluating its exponent. For example, decimal 0.375

@@ -68,6 +68,17 @@ on error and all 728 nonempty absent/zero/nonzero layouts of the six calendar
 and clock units. OpenSSL implicit-tagged IA5String generation matched the
 framing for five examples; it did not validate the DURATION grammar.
 
-Still open: ObjectDescriptor, register-based string repertoires and general TIME.
+General TIME (universal tag 14) now accepts standalone clocks at hour, minute
+or second precision, with optional decimal fractions, and duration-only
+intervals with their leading P. Unlike the compact useful types, TIME keeps
+separators (X.690 §§8.26.1 and 11.9). Local, UTC and explicit offsets remain
+distinct. The offset range follows X.680 Table 6 (−15 to +15 hours); the
+informative Annex J.2.11 gives a different upper bound. The
+[packaged tests](../crates/brynja-encoding-der/src/asn1/basic/general_time/tests.rs)
+check literal encodings and all 20,200 two-digit signed hour and hour:minute
+spellings, including invalid minutes and noncanonical whole-hour offsets.
+
+Still open: TIME dates, date-times, intervals with endpoints and recurrences;
+ObjectDescriptor and register-based string repertoires.
 Edition-specific rules, independent fixtures and platform/review evidence
 remain prerequisites for milestone completion. No release tag or publication.

@@ -14,6 +14,8 @@ TIME-OF-DAY and DATE-TIME have paired wire fixtures, plus a calendar-cycle
 and exhaustive six-digit clock spelling check. DURATION tests distinguish
 notation from wire input, check final-unit precision and cover all 728
 nonempty combinations of absent, zero and nonzero calendar and clock units.
+General TIME clock and duration-only fixtures check tag 14 separately from
+the compact types, and exercise 20,200 signed offset spellings.
 No native evidence from
 v0.34.2 is carried forward for the new writers.
 

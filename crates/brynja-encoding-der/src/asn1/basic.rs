@@ -7,6 +7,7 @@ use super::{
 use crate::{DerError, DerEvent, DerFramePlan, DerLimits, DerWriteError, Reader, TagClass};
 
 mod duration;
+mod general_time;
 mod iri;
 #[cfg(kani)]
 mod proofs;
@@ -40,6 +41,9 @@ pub enum BasicType {
     Enumerated,
     /// RELATIVE-OID with no packed first pair.
     RelativeOid,
+    /// TIME, universal 14. Currently admits standalone clocks and duration-only
+    /// intervals in canonical value notation. Other TIME forms are rejected.
+    Time,
     /// Absolute slash-prefixed OID-IRI. Validates spelling, not arc registration.
     OidIri,
     /// Relative OID-IRI. The caller supplies the starting node when resolving it.
@@ -94,6 +98,7 @@ impl BasicType {
             Self::Real => 9,
             Self::Enumerated => 10,
             Self::RelativeOid => 13,
+            Self::Time => 14,
             Self::OidIri => 35,
             Self::RelativeOidIri => 36,
             Self::CharacterString(kind) => kind.tag(),
@@ -138,6 +143,7 @@ impl BasicType {
             Self::TimeOfDay => time::useful::time_of_day(contents),
             Self::DateTime => time::useful::date_time(contents),
             Self::Duration => duration::validate(contents),
+            Self::Time => general_time::validate(contents),
         }
         .map_err(BasicError::Value)?;
         Ok(BasicValue {

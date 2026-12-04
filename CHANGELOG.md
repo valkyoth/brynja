@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added general TIME (tag 14) reading and writing for clocks and duration-only intervals.
 - Added a strict DURATION codec and a separate ASN.1 notation constructor that preserves final-unit precision.
 - Added compact DATE, TIME-OF-DAY and DATE-TIME codecs that preserve local midnight distinctions.
 - Added bounded OID-IRI and RELATIVE-OID-IRI reading and writing without registry lookup.

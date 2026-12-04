@@ -11,7 +11,9 @@ existing string and time profiles and the exact binary, decimal and special
 REAL encodings in both directions. OID-IRI fixtures cover both high tags,
 path boundaries, and a repertoire check over all non-ASCII scalars. DATE,
 TIME-OF-DAY and DATE-TIME have paired wire fixtures, plus a calendar-cycle
-and exhaustive six-digit clock spelling check.
+and exhaustive six-digit clock spelling check. DURATION tests distinguish
+notation from wire input, check final-unit precision and cover all 728
+nonempty combinations of absent, zero and nonzero calendar and clock units.
 No native evidence from
 v0.34.2 is carried forward for the new writers.
 

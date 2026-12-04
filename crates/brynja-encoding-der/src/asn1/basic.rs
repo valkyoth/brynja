@@ -6,6 +6,7 @@ use super::{
 };
 use crate::{DerError, DerEvent, DerFramePlan, DerLimits, DerWriteError, Reader, TagClass};
 
+mod duration;
 mod iri;
 #[cfg(kani)]
 mod proofs;
@@ -57,6 +58,8 @@ pub enum BasicType {
     TimeOfDay,
     /// Local DATE-TIME: DATE followed immediately by TIME-OF-DAY, without a zone.
     DateTime,
+    /// DURATION: canonical component designations without the notation's leading P.
+    Duration,
 }
 
 /// Payload-free failure for a public primitive.
@@ -99,6 +102,7 @@ impl BasicType {
             Self::Date => 31,
             Self::TimeOfDay => 32,
             Self::DateTime => 33,
+            Self::Duration => 34,
         }
     }
 
@@ -133,6 +137,7 @@ impl BasicType {
             Self::Date => time::useful::date(contents),
             Self::TimeOfDay => time::useful::time_of_day(contents),
             Self::DateTime => time::useful::date_time(contents),
+            Self::Duration => duration::validate(contents),
         }
         .map_err(BasicError::Value)?;
         Ok(BasicValue {

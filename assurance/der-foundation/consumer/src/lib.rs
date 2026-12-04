@@ -94,6 +94,11 @@ mod tests {
             .write_exact(&mut wire)
             .map_err(|_| "write unsigned")?;
         assert_eq!(wire, [2, 4, 0, 0xc3, 0x11, 0x22]);
+        let mut staging = [0; 6];
+        let duration =
+            brynja_encoding_der::BasicValue::duration_from_notation(b"P0DT0,50H", 9, &mut staging)
+                .map_err(|_| "DURATION notation")?;
+        assert_eq!(duration.contents(), b"T0.50H");
         for (kind, wire) in [
             (Boolean, &[1, 1, 0xff][..]),
             (Integer, &[2, 2, 0, 0x80]),
@@ -120,6 +125,7 @@ mod tests {
             (Date, b"\x1f\x1f\x0820000229"),
             (TimeOfDay, b"\x1f\x20\x06240000"),
             (DateTime, b"\x1f\x21\x0e19850412101530"),
+            (Duration, b"\x1f\x22\x0929MT0.00M"),
         ] {
             let value = decode_basic(kind, wire, l).map_err(|_| "decode")?;
             let other = if kind == Integer { Enumerated } else { Integer };

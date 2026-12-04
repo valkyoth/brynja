@@ -40,6 +40,7 @@ public framing writer and basic value codecs. PKI re-exports the original reader
 | Typed read/write: UTF8String, NumericString, PrintableString, IA5String, VisibleString, UniversalString, BMPString, UTCTime and GeneralizedTime within the existing reader profiles | ✅ | ❌ |
 | Exact REAL: base 2, base 10, signed zeros, infinities and NOT-A-NUMBER | ✅ | ❌ |
 | DATE, TIME-OF-DAY and DATE-TIME: basic calendar years and local whole-second clock values | ✅ | ❌ |
+| DURATION: canonical component encoding with exact final-unit precision | ✅ | ❌ |
 | OID-IRI and RELATIVE-OID-IRI: typed lexical read/write in the pinned character repertoire | ✅ | ❌ |
 | Schema-aware writer, including SET / SET OF ordering, named bits and enumerator membership | ❌ | ❌ |
 | BER and certificate verification | ❌ | ❌ |
@@ -77,6 +78,12 @@ DATE years are 1582–9999. `240000` means midnight at the end of the given
 day; it is not rewritten as the next day. A seconds field of 60 is accepted
 as a leap-second spelling, not proof of an actual insertion. Converting a
 local value to an instant requires context outside this codec.
+
+For DURATION, use `BasicValue::duration_from_notation` for ASN.1 text and
+`BasicType::Duration.decode_exact` for a complete DER element. For example,
+`P0Y29MT0,00M` produces the contents `29MT0.00M`. The two fractional
+digits matter. So does the final unit: `P29M` and `P29M0D` do not encode
+alike. The codec does not convert months to days or minutes to seconds.
 
 Use `BasicType::Real.decode_exact` followed by `real_parts()` to inspect a
 REAL without rounding or evaluating its exponent. For example, decimal 0.375

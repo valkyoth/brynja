@@ -12,6 +12,7 @@ from pathlib import Path
 LIB = Path("crates/brynja-pki/src/lib.rs")
 ASN1 = Path("crates/brynja-encoding-der/src/asn1.rs")
 BASIC = Path("crates/brynja-encoding-der/src/asn1/basic.rs")
+DURATION = BASIC.parent / "basic/duration.rs"
 BASIC_PROOFS = Path("crates/brynja-encoding-der/src/asn1/basic/proofs.rs")
 REAL = Path("crates/brynja-encoding-der/src/asn1/basic/real.rs")
 IRI = Path("crates/brynja-encoding-der/src/asn1/basic/iri.rs")
@@ -32,6 +33,7 @@ SOURCES = (
     LIB,
     ASN1,
     BASIC,
+    DURATION,
     BASIC_PROOFS,
     REAL,
     IRI,
@@ -49,7 +51,8 @@ SOURCES = (
 EXPECTED_SHA256 = {
     LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
     ASN1: "29ce934648d631ecda008fbe941fc372ce4a1603bda0f61a9b2e2740a8a0262b",
-    BASIC: "10e00b7bd7dc23963c68d12386f91997f04d11505f1c994fa79aa757b5b604e1",
+    BASIC: "c0bcfdc981dfe0e5e59b6184c90e178459196e415fd021c42237b9e74577083c",
+    DURATION: "a1060f3ac3bca8fc68929d2d26badf8cfc7520b33c3205ff5334fb883db0b576",
     IRI: "9fabc2f69e4793d7306f6d4cb190ba1a8c70004bc1c02f408f712d27a7f068cb",
     IRI_TABLE: "a42559bacaa23921587d1802fb1be6d2a80c74882d2db2e22d2d93bd830ebe64",
     REAL: "cf25e147b92e57224bc5be8267d36b7f15b57ce16a24e5d2658bdf4dc6c3dce2",

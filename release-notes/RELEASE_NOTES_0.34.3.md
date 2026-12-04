@@ -59,7 +59,15 @@ capacity failure before output. A 400-year date census matches Python
 datetime's Gregorian ordinal sequence; all one million six-digit clock
 strings are checked against the reference set's count and fingerprint.
 
-Still open: ObjectDescriptor and register-based string repertoires;
-the general TIME type and DURATION.
+DURATION (universal tag 34) has a strict wire decoder and a separate constructor
+for ASN.1 notation. The constructor omits the initial P and nonfinal zero units,
+uses a decimal point and preserves the final unit and its fractional precision.
+The [packaged tests](../crates/brynja-encoding-der/src/asn1/basic/duration/tests.rs)
+check literal encodings, standalone weeks, out-of-order units, unchanged buffers
+on error and all 728 nonempty absent/zero/nonzero layouts of the six calendar
+and clock units. OpenSSL implicit-tagged IA5String generation matched the
+framing for five examples; it did not validate the DURATION grammar.
+
+Still open: ObjectDescriptor, register-based string repertoires and general TIME.
 Edition-specific rules, independent fixtures and platform/review evidence
 remain prerequisites for milestone completion. No release tag or publication.

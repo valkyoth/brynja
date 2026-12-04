@@ -31,6 +31,10 @@ fn graphic_profiles_keep_tag_state_and_output_boundaries() -> Result<(), &'stati
         (VideotexString, b"\x15\x03A \x7f"),
         (GraphicString, b"\x19\x04\x1b(u!"),
         (GeneralString, b"\x1b\x05\x1b(u!\x7f"),
+        (TeletexString, b"\x14\x08\x1b(v\x26\x28\x0d\x8b\x8c"),
+        (ObjectDescriptor, b"\x07\x05\x1b(v\x26\x28"),
+        (GeneralString, b"\x1b\x04A\x09\x0aB"),
+        (VideotexString, b"\x15\x03A\x0bB"),
     ] {
         let contents = wire.get(2..).ok_or("contents")?;
         let decoded = kind.decode_exact::<1>(wire, l).map_err(|_| "decode")?;
@@ -74,9 +78,14 @@ fn all_initial_octets_and_designated_graphic_cells() {
             let starts_102 = matches!(kind, TeletexString | VideotexString);
             let fixed = b == 0x20
                 || (b == 0x7f && matches!(kind, TeletexString | VideotexString | GeneralString));
+            let control = match kind {
+                TeletexString => [8, 10, 12, 13, 26, 139, 140].contains(&b),
+                GeneralString | VideotexString => [8, 9, 10, 11, 12, 13].contains(&b),
+                _ => false,
+            };
             assert_eq!(
                 kind.from_contents(&[b], 1).is_ok(),
-                fixed || if starts_102 { admitted_102 } else { graphic }
+                fixed || control || if starts_102 { admitted_102 } else { graphic }
             );
             assert_eq!(
                 kind.from_contents(&[27, b'(', b'u', b], 4).is_ok(),
@@ -87,6 +96,62 @@ fn all_initial_octets_and_designated_graphic_cells() {
                 kind == TeletexString && graphic
             );
         }
+    }
+}
+
+#[test]
+fn supplementary_positions_controls_and_g0_switches() {
+    // Independent masks transcribed from the IR 103 chart; nonspacing
+    // positions in column 4 cannot be admitted as standalone graphics.
+    let rows = [0x09feu16, 0xf9ff, 0, 0, 0xffdf, 0x7fff];
+    for kind in KINDS {
+        for b in 0..=u8::MAX {
+            let assigned = (0x21..=0x7e).contains(&b)
+                && rows
+                    .get(usize::from(b / 16) - 2)
+                    .is_some_and(|mask| mask & (1 << (b % 16)) != 0);
+            assert_eq!(
+                kind.from_contents(&[27, b'(', b'v', b], 4).is_ok(),
+                assigned && kind != VideotexString
+            );
+        }
+    }
+    let unsupported = Some(BasicError::UnsupportedRepertoire);
+    for alias in [0x23, 0x24] {
+        assert_eq!(TeletexString.from_contents(&[alias], 1).err(), unsupported);
+        assert_eq!(
+            GraphicString
+                .from_contents(&[27, b'(', b'u', alias], 4)
+                .err(),
+            unsupported
+        );
+    }
+    for bad in [&b"\x1b(vA"[..], b"\x1b(vB"] {
+        assert_eq!(TeletexString.from_contents(bad, 8).err(), unsupported);
+    }
+    for bad in [
+        &b"\x1b(v\x26\x1b(v\x28"[..],
+        b"\x1b(v ",
+        b"\x1b(v\x0a!",
+        b"\x1b(v)",
+    ] {
+        assert_eq!(
+            TeletexString.from_contents(bad, 16).err(),
+            Some(BasicError::Value(Asn1Error::InvalidCharacterString))
+        );
+    }
+    // Controls do not reset G0. 0x29 is graphic in IR 102, unassigned in IR 103.
+    assert!(TeletexString.from_contents(b"\x1b(v!\x0a)", 16).is_err());
+    assert!(
+        TeletexString
+            .from_contents(b"\x1b(v!\x0a\x1b(u)", 16)
+            .is_ok()
+    );
+    for b in [14, 15, 25, 27, 29, 155] {
+        assert!(TeletexString.from_contents(&[b], 1).is_err());
+    }
+    for b in [9, 11, 139, 140] {
+        assert!(GraphicString.from_contents(&[b], 1).is_err());
     }
 }
 

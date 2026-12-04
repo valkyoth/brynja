@@ -103,27 +103,51 @@ ObjectDescriptor is an implicitly tagged GraphicString, not an identifier
 (X.680 §48). The standalone codec checks the five distinct universal tags
 7, 20, 21, 25 and 27 using X.680 Table 8 and X.690 §§8.23.5, 8.25 and 11.4.
 Every value starts in its type's designated G0 set. The reviewed wire
-profile admits SPACE, the applicable graphic positions of ISO-IR 6 and
-102, and DELETE only for TeletexString, VideotexString and GeneralString.
+profile admits SPACE, the applicable graphic positions of ISO-IR 6, 102
+and 103, and DELETE only for TeletexString, VideotexString and GeneralString.
 It admits G0 designation immediately before the first graphic using
 the new set, never for a redundant designation or an unused reset.
-VideotexString does not admit IR 6. The original PKI reader is unchanged.
+VideotexString does not admit IR 6 or 103. The original PKI reader is unchanged.
 
 Register charts reviewed: [ISO-IR 6](https://itscj.ipsj.or.jp/ir/006.pdf)
 (SHA-256 `216b009364866e7b26715af1a201826976a045a229c81c3a599ce0365f73252a`)
 and [ISO-IR 102](https://itscj.ipsj.or.jp/ir/102.pdf)
 (`a1848d1dab7fed4cf8e4c05561566b6b9d5aeac6be91e3b21e022f0d5f66f6ad`).
 The six prohibited graphic positions of IR 102 are rejected. Its conditional
-positions 2/3 and 2/4 are not admitted yet. `UnsupportedRepertoire` means
+positions 2/3 and 2/4 remain receive aliases outside the read/write profile:
+[T.61 (11/1988)](https://www.itu.int/rec/T-REC-T.61-198811-S/en) Figure 2
+note 4 recommends the supplementary sending forms. The chart there shows
+the Teletex service's high-half encoding. DER uses X.690's initial state and
+lowest eligible register instead: [IR 103](https://itscj.ipsj.or.jp/ir/103.pdf)
+permits G0, so `ESC ( v` followed by 2/6 and 2/8 represents the number sign
+and currency sign. A bare A6 or A8 is not a substitute. The codec admits
+the 53 spacing graphics, not nonspacing accent or underline sequences.
+`UnsupportedRepertoire` means
 the codec cannot validate that input, **not** that it is valid elsewhere.
+
+For initial controls, GeneralString and VideotexString admit the six IR 1
+format effectors (08–0D hex). TeletexString admits BS, LF, FF, CR and SUB
+from IR 106 and PLD/PLU from IR 107. These are carried as octets, not
+executed. No new shifts, control designations or CSI sequences are enabled.
+
+| Reviewed authority | SHA-256 of PDF |
+| --- | --- |
+| T.61 (11/1988), Fig. 2 note 4 and §4.2.4 | `968bcf0d70b7119a72371ac6963c0bb4f554650a1012b91e5825aa95a0492d40` |
+| IR 103, sheets 3.340–345 | `2ff7c375803a8956ce1f17cba575d7ec1690173ec55388987a251e1501fa3622` |
+| [IR 1](https://itscj.ipsj.or.jp/ir/001.pdf) | `1d6398070b774ae474e1fc5c35500f0026e96827ba23b96ba954e2b5ea2e67f8` |
+| [IR 106](https://itscj.ipsj.or.jp/ir/106.pdf) | `931c1af754d534f789ffab071da5f8e68490918ede9b5b653bafcd744a8324f8` |
+| [IR 107](https://itscj.ipsj.or.jp/ir/107.pdf) | `307deeb539d0bdb3cd2b3f3fb2c88a8584a7d4ca309961a7e6649db21bc8ec93` |
 
 The [packaged tests](../crates/brynja-encoding-der/src/asn1/basic/registered/tests.rs)
 check every initial octet under each tag, each possible first graphic after
-the two designation sequences, and exact output and failure boundaries.
+the three designation sequences, and exact output and failure boundaries.
 Five wire fixtures agreed with the independent pyasn1 DER encoder; that
 comparison checks framing and byte preservation, not repertoire validity.
+Four further control/supplementary fixtures matched pyasn1 framing; separately,
+iconv's T.61 decoder mapped the two service code positions A6/A8 to U+0023
+and U+00A4. This does not test DER escape placement.
 
-Still open: further registered graphic and control sets, the IR 102
-conditional cells, and their ISO 2022 designation and invocation rules.
+Still open: nonspacing IR 103 sequences, further registered graphic and
+control sets, and their ISO 2022 designation and invocation rules.
 Edition-specific rules, independent fixtures and platform/review evidence
 remain prerequisites for milestone completion. No release tag or publication.

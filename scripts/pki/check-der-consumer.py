@@ -103,7 +103,7 @@ def main():
                 if f'test asn1::basic::general_time::interval::tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER TIME interval test: {version} {name}')
             for name in ('graphic_profiles_keep_tag_state_and_output_boundaries', 'all_initial_octets_and_designated_graphic_cells',
-                         'escapes_are_scoped_and_never_treated_as_text'):
+                         'escapes_are_scoped_and_never_treated_as_text', 'supplementary_positions_controls_and_g0_switches'):
                 if f'test asn1::basic::registered::tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER registered string test: {version} {name}')
             run(['cargo', '+' + version, 'test', *flags, '--doc'], manifests[direct].parent, env)
@@ -113,7 +113,7 @@ def main():
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'missing packaged DER result: {version} {target}')
             run(cargo + ['check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
-            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6 + text/time 2 + REAL 4 + IRI 3 + useful time 3 + duration 3 + general TIME 7 + registered strings 3; doctests PASS')
+            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6 + text/time 2 + REAL 4 + IRI 3 + useful time 3 + duration 3 + general TIME 7 + registered strings 4; doctests PASS')
         if destination is not None:
             # Use paths relative to this external manifest, never back into the checkout.
             with (consumer / 'Cargo.toml').open('a') as manifest:

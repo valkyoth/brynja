@@ -42,7 +42,7 @@ public framing writer and basic value codecs. PKI re-exports the original reader
 | DATE, TIME-OF-DAY and DATE-TIME: basic calendar years and local whole-second clock values | ✅ | ❌ |
 | DURATION: canonical component encoding with exact final-unit precision | ✅ | ❌ |
 | TIME notation: dates, clocks, date-times, intervals and recurrences | ✅ | ❌ |
-| ObjectDescriptor, GraphicString, GeneralString, TeletexString and VideotexString: reviewed G0 graphics only (not the full ISO 2022 registry) | ✅ | ❌ |
+| ObjectDescriptor, GraphicString, GeneralString, TeletexString and VideotexString: reviewed G0 graphics and type-specific controls (not the full ISO 2022 registry) | ✅ | ❌ |
 | OID-IRI and RELATIVE-OID-IRI: typed lexical read/write in the pinned character repertoire | ✅ | ❌ |
 | Schema-aware writer, including SET / SET OF ordering, named bits and enumerator membership | ❌ | ❌ |
 | BER and certificate verification | ❌ | ❌ |
@@ -77,7 +77,11 @@ For `BasicType::ObjectDescriptor`, pass descriptive text in the admitted
 wire repertoire, such as `b"Signing key"`. It is **not** an OID or proof of
 identity. ObjectDescriptor, GraphicString and GeneralString begin in ISO-IR
 6; TeletexString and VideotexString begin in ISO-IR 102. VideotexString
-cannot switch to IR 6. These APIs keep the canonical octets, including an
+cannot switch to IR 6 or IR 103. For the Teletex supplementary number and
+currency signs, use the IR 103 G0 designation followed by cells 2/6 and 2/8
+(`b"\x1b(v\x26\x28"` for both). Control bytes such as CR and LF are
+accepted in the applicable string types, never as ObjectDescriptor text.
+These APIs keep the canonical octets, including an
 admitted change of character set; do not interpret them as UTF-8 or Latin-1.
 Unreviewed repertoire operations fail closed. See the
 [exact profile](https://github.com/valkyoth/brynja/blob/main/release-notes/RELEASE_NOTES_0.34.3.md#registered-graphic-strings).

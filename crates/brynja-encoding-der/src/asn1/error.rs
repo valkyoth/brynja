@@ -22,6 +22,8 @@ pub enum Asn1Error {
     InvalidBitString,
     /// An OBJECT IDENTIFIER is empty, truncated, non-minimal, or too large.
     InvalidObjectIdentifier,
+    /// OID-IRI contents violate the admitted UTF-8, label, separator or numeric-root rules.
+    InvalidOidIri,
     /// A character string is malformed for its declared universal type.
     InvalidCharacterString,
     /// A time is lexically, calendrically, or canonically invalid.

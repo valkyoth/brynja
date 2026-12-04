@@ -89,15 +89,16 @@ class ContentsTests(unittest.TestCase):
 
     def test_der_contract_requires_exact_manifest_and_members(self):
         test = "tests/reader_contract.rs"
-        crate = {"name": "brynja-encoding-der", "include": [*contents.SOURCE_INCLUDE, test]}
-        contents.validate(crate, self.members + [test])
-        for members in ([], ["tests/other.rs"], [test, "tests/other.rs"], [test, "build.rs"]):
+        notice = "LICENSE-UNICODE"
+        crate = {"name": "brynja-encoding-der", "include": [*contents.SOURCE_INCLUDE, notice, test]}
+        contents.validate(crate, self.members + [notice, test])
+        for members in ([test], [notice], [notice, "tests/other.rs"], [notice, test, "tests/other.rs"], [notice, test, "build.rs"]):
             with self.subTest(members=members), self.assertRaises(ValueError):
                 contents.validate(crate, self.members + members)
-        for change in ({"include": contents.SOURCE_INCLUDE}, {"include": [*contents.SOURCE_INCLUDE, "tests/**/*.rs"]},
+        for change in ({"include": [*contents.SOURCE_INCLUDE, test]}, {"include": [*contents.SOURCE_INCLUDE, notice, "tests/**/*.rs"]},
                        {"exclude": [test]}, {"name": "future-crate"}):
             with self.subTest(change=change), self.assertRaises(ValueError):
-                contents.validate({**crate, **change}, self.members + [test])
+                contents.validate({**crate, **change}, self.members + [notice, test])
 
 
 if __name__ == "__main__":

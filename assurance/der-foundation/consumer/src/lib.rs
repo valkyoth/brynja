@@ -103,6 +103,8 @@ mod tests {
             (OctetString, &[4, 2, 0, 0]),
             (ObjectIdentifier, &[6, 3, 0x88, 0x37, 3]),
             (RelativeOid, &[13, 3, 0x81, 0, 0]),
+            (OidIri, b"\x1f\x23\x05/2/42"),
+            (RelativeOidIri, b"\x1f\x24\x04\xe6\x97\xa5A"),
             (Real, b"\x09\x03\x80\xff\x01"),
             (Real, b"\x09\x08\x03375.E-3"),
             (Real, b"\x09\x01\x43"),

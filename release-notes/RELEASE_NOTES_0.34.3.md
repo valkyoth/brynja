@@ -30,7 +30,25 @@ independently with Python Decimal. These are development checks, not project
 dependencies. The decimal wire comparison uses X.690 §11.3.2 directly:
 pyasn1 omitted the required full stop in the decimal examples tested.
 
+The standalone OID-IRI and RELATIVE-OID-IRI codecs implement the lexical
+wire forms in X.680 §§12.26–27, 34–35 and X.690 §§8.21–22. They check
+[X.660 (07/2011) §§7.3–7.6](https://www.itu.int/rec/T-REC-X.660-201107-I/en)
+including hyphen positions in characters, not bytes, and numeric bounds
+for an explicitly numbered absolute root. They preserve original UTF-8;
+assignment, alias comparison and relative resolution need a registry/context.
+No Unicode library or network lookup is part of the codec.
+
+For reproducibility, the table intersects the X.660 non-ASCII ranges with
+assigned characters in ISO/IEC 10646:2011. [Unicode Appendix C](https://www.unicode.org/versions/Unicode16.0.0/core-spec/appendix-c/)
+documents the U+20B9 difference from Unicode 6.0. To check the table, run
+`python3 scripts/pki/der_iri_repertoire.py UnicodeData.txt --age DerivedAge.txt`
+with the two [Unicode 6.0 data files](https://www.unicode.org/Public/6.0.0/ucd/).
+The script pins both digests. The shipped public-constructor test visits every
+non-ASCII scalar and compares the count and fingerprint against DerivedAge;
+the archive must include the Unicode license. OpenSSL implicit-tagged UTF8String
+generation matched absolute and relative wire fixtures (framing only).
+
 Still open: ObjectDescriptor and register-based string repertoires;
-TIME, DATE, TIME-OF-DAY, DATE-TIME and DURATION; OID-IRI and RELATIVE-OID-IRI.
+TIME, DATE, TIME-OF-DAY, DATE-TIME and DURATION.
 Edition-specific rules, independent fixtures and platform/review evidence
 remain prerequisites for milestone completion. No release tag or publication.

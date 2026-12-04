@@ -37,6 +37,8 @@ def main():
         # Isolate direct crate tests from the enclosing checkout's workspace
         # without modifying either unpacked package manifest.
         standalone = manifests[direct].parent
+        if (standalone / 'LICENSE-UNICODE').read_bytes() != (ROOT / 'crates' / direct / 'LICENSE-UNICODE').read_bytes():
+            raise ValueError('missing or changed Unicode data license in DER archive')
         (standalone.parent / 'Cargo.toml').write_text(
             f'[workspace]\nmembers = ["{standalone.name}"]\nresolver = "3"\n')
         shutil.copyfile(standalone / 'Cargo.lock', standalone.parent / 'Cargo.lock')
@@ -79,6 +81,10 @@ def main():
                          'exponent_width_and_magnitude_are_not_machine_limited', 'all_short_binary_headers_and_magnitudes'):
                 if f'test asn1::basic::real::tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER REAL test: {version} {name}')
+            for name in ('iri_wire_types_preserve_spelling', 'labels_and_root_bounds_are_context_sensitive',
+                         'all_non_ascii_scalars_through_public_constructor'):
+                if f'test asn1::basic::iri::tests::{name} ... ok' not in writer:
+                    raise ValueError(f'missing packaged DER OID-IRI test: {version} {name}')
             run(['cargo', '+' + version, 'test', *flags, '--doc'], manifests[direct].parent, env)
             for target, count in ((['--lib'], 11), (['--test', 'der_reader'], 14), (['--test', 'asn1'], 9),
                                   (['--test', 'direct_der_reader'], 14), (['--test', 'direct_asn1'], 9)):
@@ -86,7 +92,7 @@ def main():
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'missing packaged DER result: {version} {target}')
             run(cargo + ['check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
-            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6 + text/time 2 + REAL 4; doctests PASS')
+            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6 + text/time 2 + REAL 4 + IRI 3; doctests PASS')
         if destination is not None:
             # Use paths relative to this external manifest, never back into the checkout.
             with (consumer / 'Cargo.toml').open('a') as manifest:

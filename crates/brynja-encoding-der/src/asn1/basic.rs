@@ -6,6 +6,7 @@ use super::{
 };
 use crate::{DerError, DerEvent, DerFramePlan, DerLimits, DerWriteError, Reader, TagClass};
 
+mod iri;
 #[cfg(kani)]
 mod proofs;
 mod real;
@@ -38,6 +39,10 @@ pub enum BasicType {
     Enumerated,
     /// RELATIVE-OID with no packed first pair.
     RelativeOid,
+    /// Absolute slash-prefixed OID-IRI. Validates spelling, not arc registration.
+    OidIri,
+    /// Relative OID-IRI. The caller supplies the starting node when resolving it.
+    RelativeOidIri,
     /// One of the seven admitted character repertoires, in its canonical contents encoding.
     CharacterString(CharacterStringKind),
     /// UTCTime with seconds and Z; the admitted profile excludes leap seconds.
@@ -79,6 +84,8 @@ impl BasicType {
             Self::Real => 9,
             Self::Enumerated => 10,
             Self::RelativeOid => 13,
+            Self::OidIri => 35,
+            Self::RelativeOidIri => 36,
             Self::CharacterString(kind) => kind.tag(),
             Self::UtcTime => 23,
             Self::GeneralizedTime => 24,
@@ -101,6 +108,7 @@ impl BasicType {
                 CanonicalInteger::from_contents(contents).map(|_| ())
             }
             Self::BitString => bit_string::bit_contents(contents).map(|_| ()),
+            Self::OidIri | Self::RelativeOidIri => iri::validate(contents, self == Self::OidIri),
             Self::Real => real::parse(contents).map(|_| ()),
             Self::Null if !contents.is_empty() => return Err(BasicError::InvalidNull),
             Self::OctetString | Self::Null => Ok(()),

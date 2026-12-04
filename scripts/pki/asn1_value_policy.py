@@ -14,6 +14,8 @@ ASN1 = Path("crates/brynja-encoding-der/src/asn1.rs")
 BASIC = Path("crates/brynja-encoding-der/src/asn1/basic.rs")
 BASIC_PROOFS = Path("crates/brynja-encoding-der/src/asn1/basic/proofs.rs")
 REAL = Path("crates/brynja-encoding-der/src/asn1/basic/real.rs")
+IRI = Path("crates/brynja-encoding-der/src/asn1/basic/iri.rs")
+IRI_TABLE = IRI.parent / "iri/repertoire.rs"
 BIT_STRING = Path("crates/brynja-encoding-der/src/asn1/bit_string.rs")
 CONSTRUCTED = Path("crates/brynja-encoding-der/src/asn1/constructed.rs")
 ERROR = Path("crates/brynja-encoding-der/src/asn1/error.rs")
@@ -31,6 +33,8 @@ SOURCES = (
     BASIC,
     BASIC_PROOFS,
     REAL,
+    IRI,
+    IRI_TABLE,
     BIT_STRING,
     CONSTRUCTED,
     ERROR,
@@ -43,12 +47,14 @@ SOURCES = (
 EXPECTED_SHA256 = {
     LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
     ASN1: "29ce934648d631ecda008fbe941fc372ce4a1603bda0f61a9b2e2740a8a0262b",
-    BASIC: "113b6695f3e62fb8c5e7f625f1885406921b6cff151424a2c1705b2c6c1d7963",
+    BASIC: "bd26c9956b06881c600b762816b313eed4d861efc38259adf04a81a7d1ddbdb8",
+    IRI: "9fabc2f69e4793d7306f6d4cb190ba1a8c70004bc1c02f408f712d27a7f068cb",
+    IRI_TABLE: "a42559bacaa23921587d1802fb1be6d2a80c74882d2db2e22d2d93bd830ebe64",
     REAL: "cf25e147b92e57224bc5be8267d36b7f15b57ce16a24e5d2658bdf4dc6c3dce2",
     BASIC_PROOFS: "da7465d50a5ce4a0b8eec6a8d1420c1c9b8ef3fe3699d5d70e859e144e9c07b1",
     BIT_STRING: "bd06c8b24f3b9eeebea4cfc57a76c992c3861c80057ba3703e4f49cdffac3538",
     CONSTRUCTED: "2cb44f57ceb5404e3caacd92d76c5f2bd1ba22e285cb8e973aa2b7591a9075fc",
-    ERROR: "58006b8ecd31266a083b8c117849b87f32b713b82ea75c69a09eb6d54db941ac",
+    ERROR: "2264d4ad77fc29ac8c81e144ada54fe7de306abb744d4f5fb6198676c8a55340",
     INTEGER: "e096e93507953ce5da2cf8a2e6309b6dd9173e3152b093a648cd32ae55fb36c8",
     OID: "6d38ad8b5c9d9bb5f369a7072cf1433984a13cbf7ff8485b0de49d7b39807253",
     STRING: "45f25537bed77dda3c239008045c8970c7f20ef817372faf73cb09fedf8286f9",

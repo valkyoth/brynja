@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added bounded OID-IRI and RELATIVE-OID-IRI reading and writing without registry lookup.
 - Added exact REAL component decoding and transactional encoding without floating point.
 - Added typed writing for the seven existing string repertoires and the
   UTCTime and GeneralizedTime profiles. [Scope and checks](release-notes/RELEASE_NOTES_0.34.3.md).

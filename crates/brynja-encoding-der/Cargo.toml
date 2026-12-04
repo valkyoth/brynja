@@ -7,7 +7,7 @@ license.workspace = true
 repository.workspace = true
 description = "Bounded, allocation-free DER framing and canonical ASN.1 value readers"
 publish = ["crates-io"]
-include = ["Cargo.toml", "LICENSE-APACHE", "LICENSE-MIT", "README.md", "src/**/*.rs", "tests/reader_contract.rs"]
+include = ["Cargo.toml", "LICENSE-APACHE", "LICENSE-MIT", "README.md", "src/**/*.rs", "LICENSE-UNICODE", "tests/reader_contract.rs"]
 
 [features]
 default = []

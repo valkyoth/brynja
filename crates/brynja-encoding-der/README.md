@@ -39,6 +39,7 @@ public framing writer and basic value codecs. PKI re-exports the original reader
 | Typed read/write: BOOLEAN, INTEGER, ENUMERATED, NULL, unnamed BIT STRING, OCTET STRING, OBJECT IDENTIFIER and RELATIVE-OID | ✅ | ❌ |
 | Typed read/write: UTF8String, NumericString, PrintableString, IA5String, VisibleString, UniversalString, BMPString, UTCTime and GeneralizedTime within the existing reader profiles | ✅ | ❌ |
 | Exact REAL: base 2, base 10, signed zeros, infinities and NOT-A-NUMBER | ✅ | ❌ |
+| OID-IRI and RELATIVE-OID-IRI: typed lexical read/write in the pinned character repertoire | ✅ | ❌ |
 | Schema-aware writer, including SET / SET OF ordering, named bits and enumerator membership | ❌ | ❌ |
 | BER and certificate verification | ❌ | ❌ |
 
@@ -76,6 +77,17 @@ preserved, not converted. To write, pass normalized `RealParts` to
 `encode` with public staging memory and an octet ceiling, then use the
 returned value’s `plan` and `write_exact`. Binary exponents can occupy
 1–255 octets; decimal exponents are bounded by the caller's octet limit.
+
+Use `BasicType::OidIri` for absolute text such as `/2/16` and
+`BasicType::RelativeOidIri` for relative text such as `16`. These are
+UTF-8 label paths, not dotted OIDs, URLs or filesystem paths. Both preserve
+the exact bytes, without case folding, percent decoding or dot-segment
+removal. Numeric labels need not fit a machine word. The non-ASCII
+repertoire is pinned to assigned characters of ISO/IEC 10646:2011 within
+the X.660 label ranges; see the packaged LICENSE-UNICODE for the data notice.
+Successful decoding does not resolve a named arc, prove registration, or
+establish that two spellings name different objects. Resolve relative paths
+against the application's trusted starting node.
 
 Supply all eight limits explicitly using `DerLimits::builder()`: input bytes,
 depth, nodes, children, identifier octets, length octets, value bytes and work.

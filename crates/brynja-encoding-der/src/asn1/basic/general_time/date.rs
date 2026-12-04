@@ -3,6 +3,7 @@
 use super::pair;
 use crate::asn1::time::days_in_month;
 
+#[derive(Clone, Copy, Eq, PartialEq)]
 pub(super) enum Form {
     Century,
     Year,
@@ -11,6 +12,32 @@ pub(super) enum Form {
     OrdinalDay,
     Week,
     WeekDay,
+}
+
+#[derive(Eq, PartialEq)]
+enum Year {
+    Basic,
+    Proleptic,
+    Negative,
+    Large(usize),
+}
+
+#[derive(Eq, PartialEq)]
+pub(super) struct Date {
+    pub(super) form: Form,
+    year: Year,
+}
+
+fn settings(digits: &[u8], sign: Option<u8>, minimum: &[u8]) -> Year {
+    if digits.len() > minimum.len() {
+        Year::Large(digits.len())
+    } else if sign == Some(b'-') {
+        Year::Negative
+    } else if digits < minimum {
+        Year::Proleptic
+    } else {
+        Year::Basic
+    }
 }
 
 impl Form {
@@ -57,18 +84,22 @@ fn weeks(r: u16) -> Option<u8> {
     })
 }
 
-pub(super) fn parse(bytes: &[u8]) -> Option<Form> {
+pub(super) fn parse(bytes: &[u8]) -> Option<Date> {
     let (sign, body) = match bytes.split_first()? {
         (&s @ (b'-' | b'+'), rest) => (Some(s), rest),
         _ => (None, bytes),
     };
     if let Some(digits) = body.strip_suffix(b"C") {
-        return cycle(digits, sign, 2).map(|_| Form::Century);
+        cycle(digits, sign, 2)?;
+        return Some(Date {
+            form: Form::Century,
+            year: settings(digits, sign, b"15"),
+        });
     }
     let at = body.iter().position(|&b| b == b'-').unwrap_or(body.len());
     let (digits, suffix) = body.split_at(at);
     let r = cycle(digits, sign, 4)?;
-    match *suffix {
+    let form = match *suffix {
         [] => Some(Form::Year),
         [b'-', a, b] if (1..=12).contains(&pair(a, b)?) => Some(Form::Month),
         [b'-', a, b, b'-', c, d] if (1..=days_in_month(r, pair(a, b)?)).contains(&pair(c, d)?) => {
@@ -86,5 +117,9 @@ pub(super) fn parse(bytes: &[u8]) -> Option<Form> {
             Some(Form::WeekDay)
         }
         _ => None,
-    }
+    }?;
+    Some(Date {
+        form,
+        year: settings(digits, sign, b"1582"),
+    })
 }

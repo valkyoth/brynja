@@ -34,6 +34,11 @@ fn clock_and_duration_wire_examples() -> Result<(), &'static str> {
         (b"\x0e\x121985-102T23:50:30Z", b"1985-102T23:50:30Z"),
         (b"\x0e\x131985-W14-5T23:50:30", b"1985-W14-5T23:50:30"),
         (b"\x0e\x102000-02-29T24:00", b"2000-02-29T24:00"),
+        (b"\x0e\x0512/13", b"12/13"),
+        (b"\x0e\x0612/P1D", b"12/P1D"),
+        (b"\x0e\x06P1D/12", b"P1D/12"),
+        (b"\x0e\x05R/P1D", b"R/P1D"),
+        (b"\x0e\x0aR12/12/P1D", b"R12/12/P1D"),
     ] {
         let value = Time.decode_exact::<1>(wire, limits).map_err(|_| "decode")?;
         assert_eq!(value.contents(), contents);
@@ -112,7 +117,7 @@ fn date_precision_signs_and_calendar_boundaries() {
         b"2000-001TT12",
         b"2000-001T24:01",
         b"2000-001Z",
-        b"2000-001/2000-002",
+        b"2000-001/2000-02",
     ] {
         assert!(Time.from_contents(bad, bad.len()).is_err(), "{bad:?}");
     }
@@ -212,8 +217,8 @@ fn precision_and_noncanonical_spellings() {
         b"29MT0.00M",
         b"P0Y1D",
         b"PT0,5S",
-        b"P1D/12",
-        b"R/P1D",
+        b"P1D/P1D",
+        b"R/P1D/",
     ] {
         assert!(Time.from_contents(bad, bad.len()).is_err(), "{bad:?}");
     }

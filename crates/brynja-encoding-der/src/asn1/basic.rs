@@ -41,8 +41,8 @@ pub enum BasicType {
     Enumerated,
     /// RELATIVE-OID with no packed first pair.
     RelativeOid,
-    /// TIME, universal 14. Accepts dates, clocks, day-precision dates with a
-    /// clock and duration-only intervals. Recurrences and other intervals are rejected.
+    /// TIME, universal 14. Validates canonical notation for dates, clocks,
+    /// date-times, intervals and recurrences. Does not resolve instants or expand a schedule.
     Time,
     /// Absolute slash-prefixed OID-IRI. Validates spelling, not arc registration.
     OidIri,

@@ -19,6 +19,8 @@ the compact types, and exercise 20,200 signed offset spellings.
 General TIME date fixtures cover all seven date forms, precision when
 combining a date with a clock, and a 400-year leap-day and ISO-week reference
 checked in unsigned, negative and expanded-year notation.
+Interval fixtures check the four interval forms, compatible endpoint precision,
+recurrence boundaries and numeric offset inheritance. No schedule is expanded.
 No native evidence from
 v0.34.2 is carried forward for the new writers.
 

@@ -41,7 +41,7 @@ public framing writer and basic value codecs. PKI re-exports the original reader
 | Exact REAL: base 2, base 10, signed zeros, infinities and NOT-A-NUMBER | ✅ | ❌ |
 | DATE, TIME-OF-DAY and DATE-TIME: basic calendar years and local whole-second clock values | ✅ | ❌ |
 | DURATION: canonical component encoding with exact final-unit precision | ✅ | ❌ |
-| TIME (partial): dates, clocks, date-times and duration-only intervals | ✅ | ❌ |
+| TIME notation: dates, clocks, date-times, intervals and recurrences | ✅ | ❌ |
 | OID-IRI and RELATIVE-OID-IRI: typed lexical read/write in the pinned character repertoire | ✅ | ❌ |
 | Schema-aware writer, including SET / SET OF ordering, named bits and enumerator membership | ❌ | ❌ |
 | BER and certificate verification | ❌ | ❌ |
@@ -95,7 +95,15 @@ are not interchangeable. Dates can specify a century, year, month, day of
 year, calendar date, ISO week or ISO week date. Only a date identifying a
 specific day can be paired with a clock: `1985-W15-5T12Z` is valid,
 `1985-W15T12Z` is not. Signed expanded years need not fit a machine
-integer. Intervals with endpoints and recurrences are not yet supported.
+integer.
+
+An interval can specify a duration, two endpoints, or a duration and one
+endpoint. For example, `R2/12:30+02/13:30` retains the start's offset for
+the end. Repeating `+02` at the end is not canonical DER; a different numeric
+offset must be written explicitly. The endpoints must agree on precision.
+`R/P1D` expresses unbounded recurrence but takes no more work to decode
+than its input length implies. The codec validates notation: it does not
+compare instants, compute elapsed time or execute a schedule.
 
 Use `BasicType::Real.decode_exact` followed by `real_parts()` to inspect a
 REAL without rounding or evaluating its exponent. For example, decimal 0.375

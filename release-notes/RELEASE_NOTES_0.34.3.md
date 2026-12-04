@@ -87,7 +87,16 @@ integer. Tests compare February 29, ordinal day 366 and ISO week 53 over
 four equivalent 400-year cycles against a reference derived from Python
 `datetime` over years 2000–2399. The compact DATE profile is unchanged.
 
-Still open: TIME intervals with endpoints and recurrences;
-ObjectDescriptor and register-based string repertoires.
+General TIME also accepts the four interval forms in X.680 Tables 6–7,
+with or without a recurrence prefix. Endpoint pairs must have compatible
+date, year, clock accuracy and zone settings. X.690 §11.9 requires the end
+to omit a repeated numeric offset; a `Z` endpoint is not such an offset.
+Counts are checked as decimal text under the input ceiling, never used as
+an iteration bound. The [interval tests](../crates/brynja-encoding-der/src/asn1/basic/general_time/interval/tests.rs)
+include 75 combinations of zone spellings and recurrence prefixes, plus
+malformed and mixed-precision intervals. This is notation validation, not
+chronological ordering, time-zone conversion or scheduling.
+
+Still open: ObjectDescriptor and register-based string repertoires.
 Edition-specific rules, independent fixtures and platform/review evidence
 remain prerequisites for milestone completion. No release tag or publication.

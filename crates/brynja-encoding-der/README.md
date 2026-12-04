@@ -80,7 +80,10 @@ identity. ObjectDescriptor, GraphicString and GeneralString begin in ISO-IR
 cannot switch to IR 6 or IR 103. For Videotex Katakana, use the IR 13
 designation: `b"\x1b(I1"` represents the half-width letter ｱ. Videotex
 display attributes are preserved as bytes, not executed; CSI sequences
-are not supported. For the Teletex supplementary number and
+are not supported. Videotex also admits IR 72 mosaics, IR 89 Arabic
+(for example, `b"\x1b(kG"` for alef), and the spacing graphics of IR 128.
+These three designations are not valid in TeletexString.
+For the Teletex supplementary number and
 currency signs, use the IR 103 G0 designation followed by cells 2/6 and 2/8
 (`b"\x1b(v\x26\x28"` for both). Control bytes such as CR and LF are
 accepted in the applicable string types, never as ObjectDescriptor text.

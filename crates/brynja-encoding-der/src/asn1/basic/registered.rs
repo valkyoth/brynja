@@ -6,6 +6,8 @@ use super::{Asn1Error, BasicError, BasicType};
 mod marks_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod videotex_tests;
 
 const INVALID: BasicError = BasicError::Value(Asn1Error::InvalidCharacterString);
 
@@ -13,15 +15,23 @@ const INVALID: BasicError = BasicError::Value(Asn1Error::InvalidCharacterString)
 enum G0 {
     Ir6,
     Ir13,
+    Ir72,
+    Ir89,
     Ir102,
     Ir103,
+    Ir128,
 }
 
 fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
     match (set, octet) {
         // JIS C 6220 Katakana, ISO-IR 13 sheets 3.57–60.
         (G0::Ir13, 0x21..=0x5f) => Ok(()),
-        (G0::Ir13, _) => Err(INVALID),
+        // IR 72 sheets 3.245–247 (mosaics); IR 89 sheets 3.284–286 (Arabic).
+        (G0::Ir72, 0x40..=0x5e | 0x60..=0x6d | 0x70..=0x7d) => Ok(()),
+        (G0::Ir89, 0x21..=0x72 | 0x7b..=0x7e) => Ok(()),
+        // IR 128 sheets 3.407–410. Column 4 needs separate composition rules.
+        (G0::Ir128, 0x21..=0x3f | 0x50..=0x7e) => Ok(()),
+        (G0::Ir128, 0x40..=0x4f) => Err(BasicError::UnsupportedRepertoire),
         // T.61 Fig. 2 note 4 gives receive aliases; this symmetric profile
         // accepts the supplementary sending forms, not the primary aliases.
         (G0::Ir102, 0x23 | 0x24) => Err(BasicError::UnsupportedRepertoire),
@@ -30,8 +40,7 @@ fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
         (G0::Ir103, 0x21..=0x28 | 0x2b | 0x30..=0x38 | 0x3b..=0x3f | 0x60..=0x64 | 0x66..=0x7e) => {
             Ok(())
         }
-        (G0::Ir103, _) => Err(INVALID),
-        (_, 0x21..=0x7e) => Ok(()),
+        (G0::Ir6 | G0::Ir102, 0x21..=0x7e) => Ok(()),
         _ => Err(INVALID),
     }
 }
@@ -74,8 +83,10 @@ impl Pending {
             };
         }
         match (set, octet) {
-            // T.61 defines underline over its own repertoire, not Katakana.
-            (G0::Ir13, _) if self == Self::Underline => Err(BasicError::UnsupportedRepertoire),
+            // T.61 defines underline only over its own reviewed repertoire.
+            (G0::Ir13 | G0::Ir72 | G0::Ir89 | G0::Ir128, _) if self == Self::Underline => {
+                Err(BasicError::UnsupportedRepertoire)
+            }
             (G0::Ir103, 0x4c) if self == Self::None => Ok(Self::Underline),
             // An accent can itself be underlined. Its base completes both.
             (G0::Ir103, 0x41..=0x48 | 0x4a..=0x4b | 0x4d..=0x4f) => Ok(Self::Accent(octet)),
@@ -128,7 +139,10 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                     b'B' if admits_ir6 => G0::Ir6,
                     b'B' => return Err(INVALID),
                     b'I' if kind != TeletexString => G0::Ir13,
-                    b'I' => return Err(INVALID),
+                    b'd' if kind != TeletexString => G0::Ir72,
+                    b'k' if kind != TeletexString => G0::Ir89,
+                    b'|' if kind != TeletexString => G0::Ir128,
+                    b'I' | b'd' | b'k' | b'|' => return Err(INVALID),
                     b'u' => G0::Ir102,
                     b'v' if kind != VideotexString => G0::Ir103,
                     b'v' => return Err(INVALID),

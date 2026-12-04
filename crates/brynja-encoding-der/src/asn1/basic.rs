@@ -37,17 +37,17 @@ pub enum BasicType {
     /// Absolute OBJECT IDENTIFIER with a packed first pair of arcs.
     ObjectIdentifier,
     /// ObjectDescriptor: descriptive text, not an identifier (GraphicString with tag 7).
-    /// Admits only the reviewed ISO-IR 6/13/102/103 graphic profile.
+    /// Admits the same reviewed graphics as GraphicString.
     ObjectDescriptor,
     /// TeletexString (T61String): reviewed ISO-IR 102/6/103 graphics and
     /// single-octet IR 106/107 controls, not Latin-1.
     TeletexString,
-    /// VideotexString: reviewed ISO-IR 102/13 graphics, IR 1 format effectors,
+    /// VideotexString: reviewed ISO-IR 13/72/89/102/128 graphics, IR 1 format effectors,
     /// and standalone IR 73 display attributes. Does not interpret a display frame.
     VideotexString,
-    /// GraphicString: reviewed ISO-IR 6/13/102/103 graphics and SPACE.
+    /// GraphicString: reviewed ISO-IR 6/13/72/89/102/103/128 graphics and SPACE.
     GraphicString,
-    /// GeneralString: reviewed ISO-IR 6/13/102/103 graphics, SPACE, DELETE and IR 1 format effectors.
+    /// GeneralString: the reviewed GraphicString graphics, SPACE, DELETE and IR 1 format effectors.
     GeneralString,
     /// Exact binary, decimal, zero or special REAL; never converted to a host float.
     Real,

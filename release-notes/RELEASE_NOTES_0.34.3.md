@@ -103,8 +103,8 @@ ObjectDescriptor is an implicitly tagged GraphicString, not an identifier
 (X.680 §48). The standalone codec checks the five distinct universal tags
 7, 20, 21, 25 and 27 using X.680 Table 8 and X.690 §§8.23.5, 8.25 and 11.4.
 Every value starts in its type's designated G0 set. The reviewed wire
-profile admits SPACE, the applicable graphic positions of ISO-IR 6, 13, 102
-and 103, and DELETE only for TeletexString, VideotexString and GeneralString.
+profile admits SPACE, the applicable graphic positions of ISO-IR 6, 13, 72,
+89, 102, 103 and 128, and DELETE only for TeletexString, VideotexString and GeneralString.
 It admits G0 designation immediately before the first graphic using
 the new set, never for a redundant designation or an unused reset.
 VideotexString does not admit IR 6 or 103. The original PKI reader is unchanged.
@@ -144,8 +144,24 @@ hex. VideotexString, GraphicString, ObjectDescriptor and GeneralString
 admit that set; TeletexString does not. Unlike IR 102, the Katakana set
 has no graphic at 61 hex, even after an intervening display attribute.
 
+The following sets also permit G0. They are admitted for VideotexString,
+GraphicString, ObjectDescriptor and GeneralString, not TeletexString.
+
+| Set | G0 designation | Graphics admitted (hex) |
+| --- | --- | --- |
+| IR 72, mosaics | `ESC ( d` | 40–5E, 60–6D, 70–7D (59) |
+| IR 89, Arabic | `ESC ( k` | 21–72, 7B–7E (86) |
+| IR 128, supplementary | `ESC ( 7/12` (final octet 7C) | 21–3F, 50–7E (78 spacing graphics) |
+
+IR 128 column 4 consists of nonspacing marks. Their composition rules
+are not assumed to be the same as Teletex's. IR 129 is a different
+mosaic set with no G0 designation and is not enabled by these changes.
+
 | Reviewed authority | SHA-256 of PDF |
 | --- | --- |
+| [IR 72](https://itscj.ipsj.or.jp/ir/072.pdf), sheets 3.243–247 | `c43170614d715948be0e54fa54ec155aa450089c80a18a8e8a8aba82d5c549f6` |
+| [IR 89](https://itscj.ipsj.or.jp/ir/089.pdf), sheets 3.282–286 | `8b43137d704287f1dfbb402897aaa5f1d64961eac041ae3da3230c25f94ef4ca` |
+| [IR 128](https://itscj.ipsj.or.jp/ir/128.pdf), sheets 3.405–410 | `a629988ff419cc356bda9e5159dcbf66ca4eb4dca3f13e0b5a9a5f2a0a91b762` |
 | [IR 13](https://itscj.ipsj.or.jp/ir/013.pdf), sheets 3.56–60 | `b2cc1da46271d83cfe16fe246117d69194c2bd2f72efb1c86f3ebcb7b2c4d638` |
 | [IR 73](https://itscj.ipsj.or.jp/ir/073.pdf), Videotex attribute control set | `0fe49cc55e6605de82620af286009162bd8597cfb82b4700faf0a8e01072add2` |
 | T.61 (11/1988), §§3.2.2, 3.2.3.8, 4.1.3.1, 4.2.4 and Figs. 2, B-1 | `968bcf0d70b7119a72371ac6963c0bb4f554650a1012b91e5825aa95a0492d40` |
@@ -156,7 +172,10 @@ has no graphic at 61 hex, even after an intervening display attribute.
 
 The [packaged tests](../crates/brynja-encoding-der/src/asn1/basic/registered/tests.rs)
 check every initial octet under each tag, each possible first graphic after
-the four G0 designation sequences, and exact output and failure boundaries.
+the seven G0 designation sequences, and exact output and failure boundaries.
+For IR 89, iconv's ISO-IR-89 decoder independently agreed on all 94 candidate
+graphic cells. A mixed IR 72/89/128 VideotexString wire fixture also matched
+pyasn1's DER framing byte for byte.
 The 94 candidate Katakana cells also agreed with Python's Shift_JIS
 single-byte mapping after adding the high bit (63 assigned). The independent
 pyasn1 DER encoder reproduced the Katakana GraphicString and mixed

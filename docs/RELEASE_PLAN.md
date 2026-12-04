@@ -7991,7 +7991,8 @@ ObjectDescriptor and four registered string types admit reviewed G0 graphics,
 including IR 103 spacing characters, accented letters and underlining where allowed. Initial IR 1, 106 and 107
 control subsets are type-specific. The codec also accepts IR 13 Katakana
 where permitted and the standalone attributes of Videotex's initial IR 73
-set. Wider register coverage and final acceptance remain open.
+set. Videotex G0 coverage includes IR 72 mosaics, IR 89 Arabic and IR 128
+spacing graphics. Wider register coverage and final acceptance remain open.
 
 Plan scope: Complete the remaining authenticated DER universal value codecs, including REAL, character-string families, object descriptors, time/date/duration and IRI forms where defined by the admitted ASN.1 edition, with matching strict decoders and canonical writers; close the full type inventory without substituting unchecked bytes or platform floating-point approximations.
 

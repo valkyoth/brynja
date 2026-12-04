@@ -4,6 +4,7 @@
 
 - Added Teletex supplementary spacing graphics, accent and underline sequences, and type-specific initial control characters to the DER string codecs.
 - Added registered Katakana graphics and standalone Videotex display attributes to the DER string codecs.
+- Added Videotex mosaics (IR 72), Arabic (IR 89), and supplementary spacing graphics (IR 128).
 - Added a bounded ISO 2022 graphic subset for ObjectDescriptor and four registered string types, without changing PKI reader dispatch.
 - Added general TIME interval and recurrence notation with strict endpoint precision and offset checks.
 - Added calendar, ordinal and ISO week dates and date-times to general TIME, including signed expanded years.

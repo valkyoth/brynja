@@ -68,7 +68,7 @@ def boundary_definitions():
          'DER-reader policy rejects thirty-three allocation, recursion, canonicality, bound, package, size, and hash regressions'),
         ('pki', 'asn1-values', 'asn1_value_policy', 'brynja-pki',
          ['lib.rs', 'asn1.rs', *['asn1/' + name + '.rs' for name in
-          ('basic', 'basic/proofs', 'basic/real', 'basic/iri', 'basic/iri/repertoire', 'bit_string', 'constructed', 'error', 'integer', 'object_identifier', 'string', 'time', 'value')]],
+          ('basic', 'basic/proofs', 'basic/real', 'basic/iri', 'basic/iri/repertoire', 'bit_string', 'constructed', 'error', 'integer', 'object_identifier', 'string', 'time', 'time/useful', 'value')]],
          ['crates/brynja-pki/tests/asn1.rs'],
          'canonical ASN.1 value source policy: PASS',
          'ASN.1 value policy rejects 44 allocation, canonicality, overflow, ordering, package, size, test, and hash regressions'),

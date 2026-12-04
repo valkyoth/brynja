@@ -16200,6 +16200,7 @@
         "crates/brynja-encoding-der/src/asn1/object_identifier.rs",
         "crates/brynja-encoding-der/src/asn1/string.rs",
         "crates/brynja-encoding-der/src/asn1/time.rs",
+        "crates/brynja-encoding-der/src/asn1/time/useful.rs",
         "crates/brynja-encoding-der/src/asn1/value.rs",
         "crates/brynja-pki/tests/asn1.rs"
       ],
@@ -16533,6 +16534,7 @@
         "crates/brynja-encoding-der/src/asn1/object_identifier.rs",
         "crates/brynja-encoding-der/src/asn1/string.rs",
         "crates/brynja-encoding-der/src/asn1/time.rs",
+        "crates/brynja-encoding-der/src/asn1/time/useful.rs",
         "crates/brynja-encoding-der/src/asn1/value.rs",
         "crates/brynja-pki/tests/asn1.rs",
         "crates/brynja-pki/Cargo.toml",

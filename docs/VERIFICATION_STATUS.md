@@ -9,7 +9,9 @@ crates at the v0.30.6 checkpoint did not expand any verification claim.
 The [packaged tests](../release-notes/RELEASE_NOTES_0.34.3.md) cover the nine
 existing string and time profiles and the exact binary, decimal and special
 REAL encodings in both directions. OID-IRI fixtures cover both high tags,
-path boundaries, and a repertoire check over all non-ASCII scalars.
+path boundaries, and a repertoire check over all non-ASCII scalars. DATE,
+TIME-OF-DAY and DATE-TIME have paired wire fixtures, plus a calendar-cycle
+and exhaustive six-digit clock spelling check.
 No native evidence from
 v0.34.2 is carried forward for the new writers.
 

@@ -85,6 +85,10 @@ def main():
                          'all_non_ascii_scalars_through_public_constructor'):
                 if f'test asn1::basic::iri::tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER OID-IRI test: {version} {name}')
+            for name in ('x680_examples_and_midnights_match_wire', 'rejects_text_notation_and_keeps_old_profiles_separate',
+                         'calendar_cycle_and_every_six_digit_clock'):
+                if f'test asn1::time::useful::tests::{name} ... ok' not in writer:
+                    raise ValueError(f'missing packaged DER useful time test: {version} {name}')
             run(['cargo', '+' + version, 'test', *flags, '--doc'], manifests[direct].parent, env)
             for target, count in ((['--lib'], 11), (['--test', 'der_reader'], 14), (['--test', 'asn1'], 9),
                                   (['--test', 'direct_der_reader'], 14), (['--test', 'direct_asn1'], 9)):
@@ -92,7 +96,7 @@ def main():
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'missing packaged DER result: {version} {target}')
             run(cargo + ['check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
-            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6 + text/time 2 + REAL 4 + IRI 3; doctests PASS')
+            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6 + text/time 2 + REAL 4 + IRI 3 + useful time 3; doctests PASS')
         if destination is not None:
             # Use paths relative to this external manifest, never back into the checkout.
             with (consumer / 'Cargo.toml').open('a') as manifest:

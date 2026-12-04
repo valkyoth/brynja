@@ -39,6 +39,7 @@ public framing writer and basic value codecs. PKI re-exports the original reader
 | Typed read/write: BOOLEAN, INTEGER, ENUMERATED, NULL, unnamed BIT STRING, OCTET STRING, OBJECT IDENTIFIER and RELATIVE-OID | ✅ | ❌ |
 | Typed read/write: UTF8String, NumericString, PrintableString, IA5String, VisibleString, UniversalString, BMPString, UTCTime and GeneralizedTime within the existing reader profiles | ✅ | ❌ |
 | Exact REAL: base 2, base 10, signed zeros, infinities and NOT-A-NUMBER | ✅ | ❌ |
+| DATE, TIME-OF-DAY and DATE-TIME: basic calendar years and local whole-second clock values | ✅ | ❌ |
 | OID-IRI and RELATIVE-OID-IRI: typed lexical read/write in the pinned character repertoire | ✅ | ❌ |
 | Schema-aware writer, including SET / SET OF ordering, named bits and enumerator membership | ❌ | ❌ |
 | BER and certificate verification | ❌ | ❌ |
@@ -68,6 +69,14 @@ transcode. For example, “€” is `20 AC` in BMPString, not its UTF-8 bytes.
 contents with seconds and a final `Z`. The admitted profile rejects leap
 seconds; fractions are allowed only on GeneralizedTime with no trailing zero.
 Invalid input is rejected, not normalized. No ISO 2022 repertoire is inferred.
+
+`BasicType::Date`, `TimeOfDay` and `DateTime` take the **wire contents**:
+for example, April 12, 1985 at 10:15:30 local is `b"19850412101530"`
+for DATE-TIME. Do not insert separators, a fractional part, or a zone.
+DATE years are 1582–9999. `240000` means midnight at the end of the given
+day; it is not rewritten as the next day. A seconds field of 60 is accepted
+as a leap-second spelling, not proof of an actual insertion. Converting a
+local value to an instant requires context outside this codec.
 
 Use `BasicType::Real.decode_exact` followed by `real_parts()` to inspect a
 REAL without rounding or evaluating its exponent. For example, decimal 0.375

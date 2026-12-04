@@ -3,6 +3,8 @@
 use super::{Asn1Error, require_primitive};
 use crate::DerElement;
 
+pub(super) mod useful;
+
 /// One validated DER UTCTime in exact `YYMMDDHHMMSSZ` form.
 ///
 /// This type intentionally omits diagnostic formatting.

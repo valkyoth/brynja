@@ -48,7 +48,18 @@ non-ASCII scalar and compares the count and fingerprint against DerivedAge;
 the archive must include the Unicode license. OpenSSL implicit-tagged UTF8String
 generation matched absolute and relative wire fixtures (framing only).
 
+DATE, TIME-OF-DAY and DATE-TIME use primitive tags 31–33 and exactly 8, 6
+and 14 ASCII digits respectively (X.680 Table 6 and §§38.4.1–3; X.690
+§§8.26.2–4 and 11.9). Local end-of-day midnight is preserved and does not
+cause date arithmetic. Decoding validates the calendar and clock spelling,
+not the local zone, leap-second history or a PKI validity interval.
+The [shipped fixtures](../crates/brynja-encoding-der/src/asn1/time/useful/tests.rs)
+check the X.680 examples, rejection without repair, both midnights and
+capacity failure before output. A 400-year date census matches Python
+datetime's Gregorian ordinal sequence; all one million six-digit clock
+strings are checked against the reference set's count and fingerprint.
+
 Still open: ObjectDescriptor and register-based string repertoires;
-TIME, DATE, TIME-OF-DAY, DATE-TIME and DURATION.
+the general TIME type and DURATION.
 Edition-specific rules, independent fixtures and platform/review evidence
 remain prerequisites for milestone completion. No release tag or publication.

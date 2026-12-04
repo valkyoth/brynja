@@ -23,6 +23,7 @@ INTEGER = Path("crates/brynja-encoding-der/src/asn1/integer.rs")
 OID = Path("crates/brynja-encoding-der/src/asn1/object_identifier.rs")
 STRING = Path("crates/brynja-encoding-der/src/asn1/string.rs")
 TIME = Path("crates/brynja-encoding-der/src/asn1/time.rs")
+USEFUL_TIME = TIME.parent / "time/useful.rs"
 VALUE = Path("crates/brynja-encoding-der/src/asn1/value.rs")
 TEST = Path("crates/brynja-pki/tests/asn1.rs")
 MANIFEST = Path("crates/brynja-pki/Cargo.toml")
@@ -42,12 +43,13 @@ SOURCES = (
     OID,
     STRING,
     TIME,
+    USEFUL_TIME,
     VALUE,
 )
 EXPECTED_SHA256 = {
     LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
     ASN1: "29ce934648d631ecda008fbe941fc372ce4a1603bda0f61a9b2e2740a8a0262b",
-    BASIC: "bd26c9956b06881c600b762816b313eed4d861efc38259adf04a81a7d1ddbdb8",
+    BASIC: "10e00b7bd7dc23963c68d12386f91997f04d11505f1c994fa79aa757b5b604e1",
     IRI: "9fabc2f69e4793d7306f6d4cb190ba1a8c70004bc1c02f408f712d27a7f068cb",
     IRI_TABLE: "a42559bacaa23921587d1802fb1be6d2a80c74882d2db2e22d2d93bd830ebe64",
     REAL: "cf25e147b92e57224bc5be8267d36b7f15b57ce16a24e5d2658bdf4dc6c3dce2",
@@ -58,7 +60,8 @@ EXPECTED_SHA256 = {
     INTEGER: "e096e93507953ce5da2cf8a2e6309b6dd9173e3152b093a648cd32ae55fb36c8",
     OID: "6d38ad8b5c9d9bb5f369a7072cf1433984a13cbf7ff8485b0de49d7b39807253",
     STRING: "45f25537bed77dda3c239008045c8970c7f20ef817372faf73cb09fedf8286f9",
-    TIME: "394ce668839584b564793bb4d82eb8de77d3693cccac2c1d2231914d220519c4",
+    TIME: "d85e42b960ff87fa50619f9b7f1ec6e43d6f2f0f5fd5ac245b4eeea53e12a9d6",
+    USEFUL_TIME: "4a16c7445f6fd7ec67054a78796831933d11bf277c721138adcfd22fc7ede0cf",
     VALUE: "4f7ccf770eb0b9ca2b729174a9a1bba8a52c1eb6b7807a893a2d2efd7b22f69d",
 }
 

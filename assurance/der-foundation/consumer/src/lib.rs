@@ -117,6 +117,9 @@ mod tests {
             (CharacterString(S::Bmp), b"\x1e\x02\x00A"),
             (UtcTime, b"\x17\x0d491231235959Z"),
             (GeneralizedTime, b"\x18\x1120000229000000.1Z"),
+            (Date, b"\x1f\x1f\x0820000229"),
+            (TimeOfDay, b"\x1f\x20\x06240000"),
+            (DateTime, b"\x1f\x21\x0e19850412101530"),
         ] {
             let value = decode_basic(kind, wire, l).map_err(|_| "decode")?;
             let other = if kind == Integer { Enumerated } else { Integer };

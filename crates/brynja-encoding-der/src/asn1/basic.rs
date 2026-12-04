@@ -50,6 +50,13 @@ pub enum BasicType {
     /// UTC GeneralizedTime with seconds and optional minimal fractional seconds.
     /// The admitted profile excludes leap seconds.
     GeneralizedTime,
+    /// Calendar DATE: eight ASCII digits YYYYMMDD, with a basic year (1582–9999).
+    Date,
+    /// Local TIME-OF-DAY: six ASCII digits hhmmss; 240000 denotes end of day.
+    /// Second 60 is a lexical marker, not a verified leap-second event.
+    TimeOfDay,
+    /// Local DATE-TIME: DATE followed immediately by TIME-OF-DAY, without a zone.
+    DateTime,
 }
 
 /// Payload-free failure for a public primitive.
@@ -89,6 +96,9 @@ impl BasicType {
             Self::CharacterString(kind) => kind.tag(),
             Self::UtcTime => 23,
             Self::GeneralizedTime => 24,
+            Self::Date => 31,
+            Self::TimeOfDay => 32,
+            Self::DateTime => 33,
         }
     }
 
@@ -120,6 +130,9 @@ impl BasicType {
             }
             Self::UtcTime => time::UtcTime::from_contents(contents).map(|_| ()),
             Self::GeneralizedTime => time::GeneralizedTime::from_contents(contents).map(|_| ()),
+            Self::Date => time::useful::date(contents),
+            Self::TimeOfDay => time::useful::time_of_day(contents),
+            Self::DateTime => time::useful::date_time(contents),
         }
         .map_err(BasicError::Value)?;
         Ok(BasicValue {

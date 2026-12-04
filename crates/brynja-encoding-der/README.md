@@ -83,6 +83,10 @@ display attributes are preserved as bytes, not executed; CSI sequences
 are not supported. Videotex also admits IR 72 mosaics, IR 89 Arabic
 (for example, `b"\x1b(kG"` for alef), and the spacing graphics of IR 128.
 These three designations are not valid in TeletexString.
+Some sets use G1 instead. For example, `b"\x1b-L\x1b~\xb0"` selects
+IR 144, invokes it for high bytes, and encodes Cyrillic capital А. Low
+bytes still use the current G0 set. Each new string starts afresh; a bare
+`B0` hex in the next string is not a Cyrillic character.
 For the Teletex supplementary number and
 currency signs, use the IR 103 G0 designation followed by cells 2/6 and 2/8
 (`b"\x1b(v\x26\x28"` for both). Control bytes such as CR and LF are

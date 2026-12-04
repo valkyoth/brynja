@@ -31,7 +31,10 @@ first octet after designation under all five tags; Videotex fixtures check
 that display attributes leave the graphic set unchanged and do not admit
 CSI. IR 72, 89 and 128 tests check every graphic cell both immediately
 after designation and after another graphic in that set. IR 128 nonspacing
-marks remain unsupported. This is not full ISO 2022 coverage.
+marks remain unsupported. Separate G1 tests cover every initial and replacement
+set pair for IR 126, 129, 144 and 153 under all five tags, including missing
+or redundant shifts and the independence of the two graphic areas. This is
+not full ISO 2022 coverage.
 No native evidence from
 v0.34.2 is carried forward for the new writers.
 

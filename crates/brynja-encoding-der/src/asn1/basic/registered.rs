@@ -1,6 +1,7 @@
 //! Reviewed ISO 2022 graphics and initial controls, X.680 Table 8 / §48 and X.690 Table 3 / §11.4.
 
 use super::{Asn1Error, BasicError, BasicType};
+mod g1;
 
 #[cfg(test)]
 mod marks_tests;
@@ -114,6 +115,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
         _ => return Err(INVALID),
     };
     let mut pending = Pending::None;
+    let mut right = None;
     while let Some((&octet, rest)) = bytes.split_first() {
         bytes = rest;
         match octet {
@@ -131,6 +133,15 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
             0x7f if has_delete && pending == Pending::None => (),
             0x1b => {
                 let (&intermediate, rest) = rest.split_first().ok_or(INVALID)?;
+                if intermediate == b'-' {
+                    if pending != Pending::None {
+                        return Err(BasicError::UnsupportedRepertoire);
+                    }
+                    let (set, remaining) = g1::designate(kind, right, rest)?;
+                    right = Some(set);
+                    bytes = remaining;
+                    continue;
+                }
                 if intermediate != b'(' {
                     return Err(BasicError::UnsupportedRepertoire);
                 }
@@ -160,7 +171,14 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
             }
             0x21..=0x7e => pending = pending.graphic(current, octet)?,
             0x7f => return Err(INVALID),
-            // Unreviewed controls, invocation mechanisms and high-half graphics.
+            0xa0..=0xff => {
+                let set = right.ok_or(BasicError::UnsupportedRepertoire)?;
+                if pending != Pending::None {
+                    return Err(BasicError::UnsupportedRepertoire);
+                }
+                set.graphic(octet)?;
+            }
+            // Unreviewed controls and invocation mechanisms.
             _ => return Err(BasicError::UnsupportedRepertoire),
         }
     }

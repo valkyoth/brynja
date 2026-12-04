@@ -104,7 +104,8 @@ ObjectDescriptor is an implicitly tagged GraphicString, not an identifier
 7, 20, 21, 25 and 27 using X.680 Table 8 and X.690 §§8.23.5, 8.25 and 11.4.
 Every value starts in its type's designated G0 set. The reviewed wire
 profile admits SPACE, the applicable graphic positions of ISO-IR 6, 13, 72,
-89, 102, 103 and 128, and DELETE only for TeletexString, VideotexString and GeneralString.
+89, 102, 103 and 128 in G0, and the G1 graphics listed below. DELETE is
+admitted only for TeletexString, VideotexString and GeneralString.
 It admits G0 designation immediately before the first graphic using
 the new set, never for a redundant designation or an unused reset.
 VideotexString does not admit IR 6 or 103. The original PKI reader is unchanged.
@@ -133,7 +134,7 @@ the codec cannot validate that input, **not** that it is valid elsewhere.
 For initial controls, GeneralString and VideotexString admit the six IR 1
 format effectors (08–0D hex). TeletexString admits BS, LF, FF, CR and SUB
 from IR 106 and PLD/PLU from IR 107. These are carried as octets, not
-executed. No new shifts, control designations or CSI sequences are enabled.
+executed. Control designations and CSI sequences remain unsupported.
 
 VideotexString starts with IR 73 already designated as C1. The codec
 preserves its 31 single-octet display attributes (80–9A and 9C–9F hex);
@@ -154,11 +155,38 @@ GraphicString, ObjectDescriptor and GeneralString, not TeletexString.
 | IR 128, supplementary | `ESC ( 7/12` (final octet 7C) | 21–3F, 50–7E (78 spacing graphics) |
 
 IR 128 column 4 consists of nonspacing marks. Their composition rules
-are not assumed to be the same as Teletex's. IR 129 is a different
-mosaic set with no G0 designation and is not enabled by these changes.
+are not assumed to be the same as Teletex's.
+
+**G1 in the right half of the code table.** X.690 Table 3 initializes G0
+in the left half (GL), but specifies no initial right-half (GR) invocation.
+For these four registrations, G1 is the lowest available register. On first
+use, this profile accepts `ESC - Fbyte`, then LS1R (`ESC ~`), then the
+first assigned high byte. On replacement, the new designation immediately
+takes effect: no second LS1R. Neither a G0 change nor a C0/C1 control resets
+G1. A new string inherits neither register from its predecessor. This is the
+explicit right-half path, not a general implementation of GL locking shifts.
+See [ECMA-35 §§7.3, 8.3 and 14.3](https://www.ecma-international.org/wp-content/uploads/ECMA-35_6th_edition_december_1994.pdf).
+
+| Set | Final designation byte | Assigned GR octets (hex) |
+| --- | --- | --- |
+| IR 126, Greek (1986, not IR 227) | F | A0–FF except A4, A5, AA, AE, D2, FF |
+| IR 129, supplementary mosaics | } | A0–BF and DF–FF |
+| IR 144, Cyrillic | L | A0–FF |
+| IR 153, basic Cyrillic | O | A0, A1, AD, B0–EF, F1 |
+
+TeletexString excludes IR 129; the other four reviewed string types admit it.
+All five admit IR 126, 144 and 153. Tests check all candidate first octets
+and replacements against the registry charts, G0/G1 coexistence and a new
+value's initial state. The mixed-register Videotex fixture independently
+matched pyasn1's DER framing; that comparison does not validate shift rules.
 
 | Reviewed authority | SHA-256 of PDF |
 | --- | --- |
+| ECMA-35, 6th edition | `cd812a506f93bf44e0e6058fe423144c4dea8a64fbc96589cf99bcbe32fc1bf4` |
+| [IR 126](https://itscj.ipsj.or.jp/ir/126.pdf) | `5441b45d25a2cf4a9d929336dc8f3c7f314800af7aed175930c7c6e57f895f76` |
+| [IR 129](https://itscj.ipsj.or.jp/ir/129.pdf) | `fe65b23482cace6a79ec2cc737021219f54b901e07565d193e69a44a14008dae` |
+| [IR 144](https://itscj.ipsj.or.jp/ir/144.pdf) | `74b1bc5e54c560be793465ff2da2ea990adf235b34c776b754c72d0a4bb26af4` |
+| [IR 153](https://itscj.ipsj.or.jp/ir/153.pdf) | `a25d2580e049b1df4f253ac4c91c38479f1bbed786268f41a665dc7fcd831a16` |
 | [IR 72](https://itscj.ipsj.or.jp/ir/072.pdf), sheets 3.243–247 | `c43170614d715948be0e54fa54ec155aa450089c80a18a8e8a8aba82d5c549f6` |
 | [IR 89](https://itscj.ipsj.or.jp/ir/089.pdf), sheets 3.282–286 | `8b43137d704287f1dfbb402897aaa5f1d64961eac041ae3da3230c25f94ef4ca` |
 | [IR 128](https://itscj.ipsj.or.jp/ir/128.pdf), sheets 3.405–410 | `a629988ff419cc356bda9e5159dcbf66ca4eb4dca3f13e0b5a9a5f2a0a91b762` |

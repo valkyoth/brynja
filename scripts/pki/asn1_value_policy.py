@@ -17,6 +17,7 @@ GENERAL_TIME = BASIC.parent / "basic/general_time.rs"
 GENERAL_DATE = BASIC.parent / "basic/general_time/date.rs"
 INTERVAL = BASIC.parent / "basic/general_time/interval.rs"
 REGISTERED = BASIC.parent / "basic/registered.rs"
+G1 = REGISTERED.parent / "registered/g1.rs"
 BASIC_PROOFS = Path("crates/brynja-encoding-der/src/asn1/basic/proofs.rs")
 REAL = Path("crates/brynja-encoding-der/src/asn1/basic/real.rs")
 IRI = Path("crates/brynja-encoding-der/src/asn1/basic/iri.rs")
@@ -42,6 +43,7 @@ SOURCES = (
     GENERAL_DATE,
     INTERVAL,
     REGISTERED,
+    G1,
     BASIC_PROOFS,
     REAL,
     IRI,
@@ -59,8 +61,9 @@ SOURCES = (
 EXPECTED_SHA256 = {
     LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
     ASN1: "29ce934648d631ecda008fbe941fc372ce4a1603bda0f61a9b2e2740a8a0262b",
-    BASIC: "a701e163556caa1a7cdae063c9702f58800ac7e696259aca80215c139136973a",
-    REGISTERED: "fdd590045848f13c2f0afbf1893192914b57e01e9136338765cfe5b20d11fa34",
+    BASIC: "c5797f65b4a30c21390b71a3955da59bcbd03a3915354e0d6f1519cd0f1f5921",
+    REGISTERED: "2fe19559b9874d8425aec70b0183fe6dc0efa4977036df66214f307d14ca9fa3",
+    G1: "ffde38b278b7ead8e97a09011ea2e5df39b640655c58515fd518636010880717",
     GENERAL_TIME: "b43133229ac29efe586c17ae9ce20964ca4cf82784ab67e6fe856a7a7e6edaf2",
     GENERAL_DATE: "7054c8135c541c37e7712ddd762e9d001ede009c64aed8551a8c67527fae99fe",
     INTERVAL: "bf5875f11ca6794d5ceecf5c6756a31498e892bf138e31a01c68dd84bbc075cf",

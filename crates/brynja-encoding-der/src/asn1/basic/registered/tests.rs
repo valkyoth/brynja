@@ -38,6 +38,7 @@ fn graphic_profiles_keep_tag_state_and_output_boundaries() -> Result<(), &'stati
         (VideotexString, b"\x15\x03A\x0bB"),
         (VideotexString, b"\x15\x0c\x81\x1b(I1\x89_\x1b(ua\x9f"),
         (GraphicString, b"\x19\x05\x1b(I!_"),
+        (VideotexString, b"\x15\x0b\x1b-}\x1b~\xa0A\x1b-L\xff"),
         (VideotexString, b"\x15\x0c\x1b(d@\x1b(kG\x1b(|e"),
     ] {
         let contents = wire.get(2..).ok_or("contents")?;

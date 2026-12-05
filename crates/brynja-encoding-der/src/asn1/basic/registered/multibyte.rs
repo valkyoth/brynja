@@ -4,9 +4,11 @@ use super::{BasicError, BasicType, INVALID};
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(super) enum Set {
+    Ir42,
     Ir58,
     Ir87,
     Ir149,
+    Ir159,
     Ir165,
     Ir168,
 }
@@ -17,16 +19,18 @@ pub(super) fn designation(
     rest: &[u8],
 ) -> Result<(Set, &[u8]), BasicError> {
     let (set, tail) = match (intermediate, rest) {
+        (b'$', [b'@', tail @ ..]) => (Set::Ir42, tail),
         (b'$', [b'A', tail @ ..]) => (Set::Ir58, tail),
         (b'$', [b'B', tail @ ..]) => (Set::Ir87, tail),
         (b'$', [b'(', b'C', tail @ ..]) => (Set::Ir149, tail),
+        (b'$', [b'(', b'D', tail @ ..]) => (Set::Ir159, tail),
         (b'$', [b'(', b'E', tail @ ..]) => (Set::Ir165, tail),
         (b'&', [b'@', 0x1b, b'$', b'B', tail @ ..]) => (Set::Ir168, tail),
         (b'$', [] | [b'(']) => return Err(INVALID),
         (b'&', prefix) if b"@\x1b$B".starts_with(prefix) => return Err(INVALID),
         _ => return Err(BasicError::UnsupportedRepertoire),
     };
-    if matches!(set, Set::Ir58 | Set::Ir149)
+    if matches!(set, Set::Ir42 | Set::Ir58 | Set::Ir149 | Set::Ir159)
         && !matches!(
             kind,
             BasicType::GraphicString | BasicType::GeneralString | BasicType::ObjectDescriptor
@@ -43,10 +47,12 @@ impl Set {
             Self::Ir58 => return gb2312(row, col),
             Self::Ir165 => return gb2312(row, col) || ir165_additions(row, col),
             Self::Ir149 => return korean(row, col),
-            Self::Ir87 | Self::Ir168 => (),
+            Self::Ir159 => return japanese_supplement(row, col),
+            Self::Ir42 | Self::Ir87 | Self::Ir168 => (),
         }
         match row {
             0x21 | 0x30..=0x4e | 0x50..=0x73 => (0x21..=0x7e).contains(&col),
+            0x22 if self == Self::Ir42 => (0x21..=0x2e).contains(&col),
             0x22 => {
                 matches!(col, 0x21..=0x2e | 0x3a..=0x41 | 0x4a..=0x50 | 0x5c..=0x6a | 0x72..=0x79 | 0x7e)
             }
@@ -55,14 +61,31 @@ impl Set {
             0x25 => (0x21..=0x76).contains(&col),
             0x26 => matches!(col, 0x21..=0x38 | 0x41..=0x58),
             0x27 => matches!(col, 0x21..=0x41 | 0x51..=0x71),
-            0x28 => (0x21..=0x40).contains(&col),
+            0x28 if self != Self::Ir42 => (0x21..=0x40).contains(&col),
             0x4f => (0x21..=0x53).contains(&col),
             // IR 168 adds section 84, positions 05 and 06 to IR 87.
-            0x74 => {
+            0x74 if self != Self::Ir42 => {
                 matches!(col, 0x21..=0x24) || (self == Self::Ir168 && matches!(col, 0x25 | 0x26))
             }
             _ => false,
         }
+    }
+}
+
+// IR 159 (JIS X 0212-1990) is a separate repertoire, not a revision of IR 87.
+fn japanese_supplement(row: u8, col: u8) -> bool {
+    match row {
+        0x22 => matches!(col, 0x2f..=0x39 | 0x42..=0x44 | 0x6b..=0x71),
+        0x26 => matches!(col, 0x61..=0x65 | 0x67 | 0x69..=0x6a | 0x6c | 0x71..=0x7c),
+        0x27 => matches!(col, 0x42..=0x4e | 0x72..=0x7e),
+        0x29 => {
+            matches!(col, 0x21..=0x22 | 0x24 | 0x26 | 0x28..=0x29 | 0x2b..=0x2d | 0x2f..=0x30 | 0x41..=0x50)
+        }
+        0x2a => matches!(col, 0x21..=0x38 | 0x3a..=0x77),
+        0x2b => matches!(col, 0x21..=0x3b | 0x3d..=0x43 | 0x45..=0x77),
+        0x30..=0x6c => (0x21..=0x7e).contains(&col),
+        0x6d => (0x21..=0x63).contains(&col),
+        _ => false,
     }
 }
 

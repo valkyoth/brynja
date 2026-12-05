@@ -137,6 +137,17 @@ positions 5 and 6. The packaged matrix uses bitmaps derived from Python's
 EUC-JP decoder for cell membership, not for DER escape syntax. It subtracts
 those two positions for IR 87, as specified by the later registration.
 
+GraphicString, GeneralString and ObjectDescriptor also admit IR 42 (1978,
+`ESC $ @`) and IR 159 (supplementary, `ESC $ ( D`). TeletexString and
+VideotexString admit neither. The public constructor was compared over
+all 8,836 cells per set. Python's `iso2022_jp` accepts 77 later additions
+under the 1978 designation: 39 extra symbols in row 2, 32 ruled lines in
+row 8 and six kanji in row 84. IR 42 leaves those positions empty and
+assigns 6,802 cells. IR 159 agreed with the supplementary plane of Python's
+`euc_jp` on all cells (6,067 assigned). These checks concern occupied
+positions, not glyph equivalence. pyasn1 independently matched the DER
+framing of the three package-external examples.
+
 All five types also admit Chinese IR 165. DER designates it in G0 with
 `ESC $ ( E`. The corrected register's cover states 8,446 characters;
 the codec admits the 8,443 positions identified in its charts, not three
@@ -401,6 +412,8 @@ The three new literal fixtures independently matched pyasn1 DER framing.
 | Reviewed authority | SHA-256 of PDF |
 | --- | --- |
 | [IR 58](https://itscj.ipsj.or.jp/ir/058.pdf), GB 2312-80 | `77b1bcace2e51efa8bb4d72e5318fe34df1705e3ca73ed5d7b2eea14445f19d8` |
+| [IR 42](https://itscj.ipsj.or.jp/ir/042.pdf), JIS C 6226-1978 | `f3ef6fd4f2c126b3477e0763a713dcff14373fc7d3ee121c397b3283380ff2d3` |
+| [IR 159](https://itscj.ipsj.or.jp/ir/159.pdf), JIS X 0212-1990 | `3b3516c5f03a04bebc1188ce133849d9f40d1022176086b5dabac44b26b8d28e` |
 | [IR 149](https://itscj.ipsj.or.jp/ir/149.pdf), KS C 5601-1987 | `42bd9c7c09367c956ba79d2c1768c85947693500fdf437b9a77346885618f03b` |
 | [IR 156](https://itscj.ipsj.or.jp/ir/156.pdf), sheets 3.515–519 | `9caa48885c537b64fa81247094ed2b1185b67d4a48af69c61d9aa09eb88bf8a2` |
 | [IR 87](https://itscj.ipsj.or.jp/ir/087.pdf), JIS C 6226-1983 | `6fe5fc6a4812c0561600f95a9e153ae78eeb439df5766b45436982532220d6db` |

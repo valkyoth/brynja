@@ -63,7 +63,9 @@ the Greek acute/diaeresis combinations against T.61 Figure E-2. The IR 156
 matrix checks all 13 accent positions against 52 Latin letters and SPACE,
 including the three spacing accents that require their single-byte IR 6 forms.
 The Japanese matrix checks all 94 × 94 positions in each of IR 87 and IR 168
-under all five tags, including both edition-specific additions. The Chinese
+under all five tags, including both edition-specific additions. The same
+grid check covers the 1978 edition (IR 42) and the separate IR 159 supplement,
+which only three of the five tags admit. The Chinese
 IR 165 matrix checks every position both immediately after designation and
 later in the string. It distinguishes 8,388 converter-mapped positions from
 55 additional positions shown on the registration charts. Tests for Chinese

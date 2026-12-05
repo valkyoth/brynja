@@ -2,6 +2,7 @@ use crate::{Asn1Error, BasicError, BasicType, DerLimits};
 use BasicType::{GeneralString, GraphicString, ObjectDescriptor, TeletexString, VideotexString};
 mod chinese;
 mod controls;
+mod japanese;
 mod national;
 mod regional;
 
@@ -288,7 +289,7 @@ fn escapes_are_scoped_and_never_treated_as_text() {
         );
     }
     assert_eq!(VideotexString.from_contents(b"\x1b(B~", 4).err(), bad);
-    for body in [&b"\x1b$@!!"[..], b"\x1b(u$", b"\x1b(u#", b"\xc3\xa9"] {
+    for body in [&b"\x1b$(P!!"[..], b"\x1b(u$", b"\x1b(u#", b"\xc3\xa9"] {
         assert_eq!(
             GraphicString.from_contents(body, 32).err(),
             Some(BasicError::UnsupportedRepertoire)
@@ -303,7 +304,7 @@ fn japanese_cells_distinguish_editions() {
     // Independent EUC-JP decoder bitmap for the 1990 chart, low bit = cell 1.
     // The registration notice identifies exactly two additions to IR 87.
     for kind in KINDS {
-        let mut totals = [0; 2];
+        let mut totals = [0; 3];
         for row in 0x21..=0x7e {
             let mask: u128 = match row {
                 0x21 | 0x30..=0x4e | 0x50..=0x73 => (1 << 94) - 1,
@@ -321,14 +322,23 @@ fn japanese_cells_distinguish_editions() {
             for col in 0x21..=0x7e {
                 let new = mask & (1 << (col - 0x21)) != 0;
                 let old = new && !(row == 0x74 && col >= 0x25);
+                // IR 42 predates the added symbols, ruled lines and row 84.
+                let earliest = old && !(row == 0x22 && col > 0x2e || matches!(row, 0x28 | 0x74));
+                let allowed = earliest && !matches!(kind, TeletexString | VideotexString);
+                let first = [27, b'$', b'@', row, col];
+                let later = [27, b'$', b'@', b'!', b'!', row, col];
+                for wire in [&first[..], &later] {
+                    assert_eq!(kind.from_contents(wire, wire.len()).is_ok(), allowed);
+                }
                 let body = [27, b'&', b'@', 27, b'$', b'B', row, col];
                 assert_eq!(kind.from_contents(&body, 8).is_ok(), new);
                 assert_eq!(kind.from_contents(&body[3..], 5).is_ok(), old);
                 totals[0] += usize::from(old);
                 totals[1] += usize::from(new);
+                totals[2] += usize::from(earliest);
             }
         }
-        assert_eq!(totals, [6877, 6879]);
+        assert_eq!(totals, [6877, 6879, 6802]);
     }
 }
 

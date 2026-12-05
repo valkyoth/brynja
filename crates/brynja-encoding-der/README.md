@@ -128,6 +128,10 @@ GB 2312-80 (`b"\x1b$AVP"`) and 가 with KS C 5601-1987
 (`b"\x1b$(C0!"`). Neither registration belongs to TeletexString or
 VideotexString. The Korean repertoire excludes local-use rows and later
 additions such as the euro sign.
+Those same three types accept the original Japanese 1978 set with
+`b"\x1b$@"` and the separate JIS X 0212 supplementary set with
+`b"\x1b$(D"`. Supply two graphic bytes per character: for example,
+`b"\x1b$(D0!"` is assigned, but `b"\x1b$(D!!"` is not.
 All five registered string types can select Greek primary (IR 150):
 `b"\x1b(!@S"` encodes capital sigma. The receive-only alias at position
 5/2 is not accepted by this symmetric reader/writer.

@@ -38,7 +38,10 @@ The IR 108 tests cover every byte in the first and subsequent positions of
 a default primary-text segment and verify that the outer registers survive
 the return switch. For SS2 and SS3 they check every operand byte at first
 and subsequent use under all five tags, and every possible byte following
-each of the 16 supplementary marks. They do not qualify NAPLPS drawing or macro commands.
+each of the 16 supplementary marks. The two right-hand locks are tested
+against the same charts, including first use, persistence across primary
+text and single shifts, replacement, all 4,096 mark/base byte pairs, and
+restoration of outer graphics. These checks do not qualify drawing or macros.
 For primary controls the packaged tests check all 256 first-use bytes after
 IR 106 selection and IR 1 restoration under all five tags. A mixed GeneralString
 fixture keeps Katakana G0, Hebrew G1 and IR 73 C1 active across a C0 change.

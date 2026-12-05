@@ -159,6 +159,10 @@ mod tests {
             (GeneralString, b"\x1b\x09A\x1b!E\x1a\x1b!@\x07"),
             (VideotexString, b"\x15\x09X\x1b%A~\\\x1b%@"),
             (VideotexString, b"\x15\x0c\x1b%A\x19He\x1d\x7f@\x1b%@"),
+            (
+                VideotexString,
+                b"\x15\x0f\x1b%A\x1b}\xc8e\xa1\x1b|\xffA\x1b%@",
+            ),
             (VideotexString, b"\x15\x0a\x1b(|@ B\x1b(ue"),
             (GeneralString, b"\x1b\x06\x1b\x22A\x81X\x89"),
             (GeneralString, b"\x1b\x07\x1b\x22A\x9b6AX"),

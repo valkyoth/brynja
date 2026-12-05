@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added the NAPLPS right-hand locking shifts for supplementary and mosaic graphics inside DER VideotexString. Drawing and macro commands remain unsupported.
 - DER GeneralString, TeletexString and VideotexString can replace an inactive graphic set and use it immediately, without emitting a character from the old set first.
 - Added five registered graphic sets to DER GraphicString, GeneralString and ObjectDescriptor: Arabic IR 127, Hebrew IR 138 and 198, Thai IR 166 and Greek IR 227. Older Hebrew and Greek designations retain their original unassigned positions.
 - Added the 1978 Japanese graphic set (IR 42) and the separate JIS X 0212 supplementary set (IR 159) to DER GraphicString, GeneralString and ObjectDescriptor.

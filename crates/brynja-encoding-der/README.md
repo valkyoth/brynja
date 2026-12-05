@@ -91,9 +91,13 @@ VideotexString can also carry one IR 108 segment using its default graphic sets.
 For example, `b"\x1b%A~\\\x1b%@"` carries a tilde and backslash, then
 returns to the preceding Videotex repertoire. Within the segment,
 `b"\x19He"` encodes “ë” and `b"\x1d\x7f"` encodes a solid block mosaic.
-Each shift affects just one character; the next unshifted graphic uses
-primary text again. A plain SPACE cannot start the segment. Drawing
-commands, locking shifts and macros within IR 108 remain unsupported.
+Those are single shifts. To keep supplementary graphics active for high
+bytes, use `ESC }`; for mosaics use `ESC |`. For example,
+`b"\x1b}\xc8e"` encodes “ë” inside the segment: the mark comes from the
+supplementary set, but the base letter still comes from primary text.
+Each locking shift must introduce a graphic from the new set. A plain
+SPACE cannot start the segment. Drawing, macros and other locking shifts
+within IR 108 remain unsupported.
 
 GeneralString and VideotexString accept the IR 1 bell and file, group,
 record and unit separators as data, not actions. Only GeneralString can

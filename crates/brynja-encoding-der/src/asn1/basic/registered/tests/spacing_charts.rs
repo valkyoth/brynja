@@ -66,6 +66,64 @@ fn nats_primary_and_additional_charts_keep_separate_designations() {
 }
 
 #[test]
+fn greek_charts_keep_their_own_assignments() {
+    let olivetti = [0xfffe, 0xffff, 0xffff, 0xffff, 0xffff, 0x7ffd];
+    let greek = [
+        (b'[', 0x41, 93, olivetti),
+        (b'\\', 0x61, 93, olivetti),
+        (b'U', 0x40, 94, FULL),
+        (b'X', 0x59, 58, [0, 0, 0xfffe, 0x3fff, 0xfffe, 0x3fff]),
+        (b'S', 0x3b, 64, [0, 0x880f, 0xfff6, 0x7f7f, 0xfffe, 0x7fff]),
+        (
+            b'j',
+            0x77,
+            91,
+            [0xfffe, 0xffff, 0xfbff, 0xff7f, 0xfbff, 0x7fff],
+        ),
+    ];
+    check_cells(&greek);
+    check_transitions(&greek);
+}
+
+#[test]
+fn bibliographic_greek_marks_are_not_unassigned_cells() {
+    use super::{Asn1Error, BasicError};
+    for (selector, contextual, holes) in [
+        (
+            b'X',
+            &[0xfffeu16, 0x79e0, 0, 0xc000, 0, 0][..],
+            &[0x30, 0x39, 0x40, 0x60, 0x7e][..],
+        ),
+        (
+            b'S',
+            &[0x00fe, 0x0030, 0, 0, 0, 0][..],
+            &[0x28, 0x36, 0x43, 0x57, 0x60][..],
+        ),
+    ] {
+        for kind in [GraphicString, GeneralString, ObjectDescriptor] {
+            for byte in 0x21u8..=0x7e {
+                let expected = if contextual
+                    .get(usize::from(byte / 16 - 2))
+                    .is_some_and(|mask| mask & (1 << (byte % 16)) != 0)
+                {
+                    BasicError::UnsupportedRepertoire
+                } else if holes.contains(&byte) {
+                    BasicError::Value(Asn1Error::InvalidCharacterString)
+                } else {
+                    continue;
+                };
+                for text in [
+                    [27, b'(', selector, byte, 0x41],
+                    [27, b'(', selector, 0x41, byte],
+                ] {
+                    assert_eq!(kind.from_contents(&text, text.len()).err(), Some(expected));
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn machine_readable_charts_at_first_and_subsequent_use() {
     check_cells(&OCR);
 }

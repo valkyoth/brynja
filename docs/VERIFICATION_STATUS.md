@@ -40,6 +40,9 @@ is assigned. Independent iconv decoding agrees on all cells of IR 37 and 54.
 For NATS, chart tests cover every first-use byte, subsequent GL positions
 and all transitions among the four sets. GNU iconv also accepts all 94
 graphic positions in each primary set; the secondary sets use the ISO charts.
+The six Greek charts have packaged byte and designation-transition tests.
+The bibliographic tests distinguish unsupported marks/primes from unassigned
+positions both on designation and after a letter.
 The sixteen national ISO 646 sets are tested for all 256 pairwise transitions
 under each of the five tags, including rejection when the second designation
 repeats the first. Tests cover every first-use octet and every graphic position

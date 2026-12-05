@@ -163,6 +163,12 @@ The four Nordic newspaper (NATS) sets are distinct too. For example,
 `b"\x1b(D["` encodes Æ in the Finnish/Swedish additional set, while
 `b"\x1b(F["` encodes Ä in the Danish/Norwegian additional set.
 Both additional sets reject ordinary digits; the primary sets accept them.
+In the Greek and mixed Latin/Greek sets (IR 18, 19, 27 and 88), a letter
+need not occupy the same byte as in another Greek set. In IR 18, for
+example, `b"\x1b([A"` encodes lowercase alpha; in IR 19 the same
+graphic byte is a Latin capital A. For bibliographic Greek (IR 31 and
+55), contextual diacritics and numeric primes return `UnsupportedRepertoire`;
+this subset does not validate accented Greek text in those encodings.
 These same three string types accept the Cuban, ISO 646 invariant, Irish
 Gaelic and two Turkmen sets (IR 151, 170, 207, 230 and 232), plus the
 spacing characters of bibliographic ANSEL (IR 231). For example,

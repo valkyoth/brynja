@@ -43,6 +43,23 @@ enum G0 {
 
 fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
     match (set, octet) {
+        // IR 18 and 19 leave 7/1 empty. The withdrawn ELOT chart (IR 88)
+        // has three different holes; its successor IR 126 is a different set.
+        (G0::SpacingChart(b'[' | b'\\'), 0x21..=0x70 | 0x72..=0x7e)
+        | (G0::SpacingChart(b'U'), 0x21..=0x7e)
+        | (G0::SpacingChart(b'j'), 0x21..=0x49 | 0x4b..=0x56 | 0x58..=0x69 | 0x6b..=0x7e) => Ok(()),
+        // Bibliographic Greek: the two editions put diacritics and numeric
+        // primes at different positions. Do not treat them as standalone
+        // graphics until their contextual forms are validated.
+        (G0::SpacingChart(b'X'), 0x21..=0x2f | 0x35..=0x38 | 0x3b..=0x3e | 0x5e..=0x5f)
+        | (G0::SpacingChart(b'S'), 0x21..=0x27 | 0x34..=0x35) => {
+            Err(BasicError::UnsupportedRepertoire)
+        }
+        (G0::SpacingChart(b'X'), 0x41..=0x5d | 0x61..=0x7d)
+        | (
+            G0::SpacingChart(b'S'),
+            0x30..=0x33 | 0x3b | 0x3f | 0x41..=0x42 | 0x44..=0x56 | 0x58..=0x5e | 0x61..=0x7e,
+        ) => Ok(()),
         // NATS main sets fill all 94 cells, including the two fixed unit spaces.
         // Their additional sets share 14 positions, not all the same letters.
         (G0::SpacingChart(b'C' | b'E'), 0x21..=0x7e)
@@ -345,9 +362,12 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                         id @ (b'C'..=b'F'
                         | b'N'
                         | b'Q'
-                        | b'W'
-                        | b']'
+                        | b'S'
+                        | b'U'
+                        | b'W'..=b'X'
+                        | b'['..=b']'
                         | b'^'
+                        | b'j'
                         | b'm'..=b's'
                         | b'{'
                         | b'}') => {

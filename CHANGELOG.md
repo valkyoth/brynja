@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added six Greek G0 designations to the broad DER string types. The two bibliographic sets support a spacing subset; their contextual marks and numeric primes remain unsupported.
 - Added the Finnish/Swedish and Danish/Norwegian NATS primary and additional character sets to DER GraphicString, GeneralString and ObjectDescriptor.
 - Added DER registered-string support for basic and extended bibliographic Cyrillic (ISO-IR 37 and 54) and the Serbocroatian and Macedonian Cyrillic sets (ISO-IR 146 and 147).
 - Added the three INIS graphic sets (ISO-IR 49–51) to DER GraphicString, GeneralString and ObjectDescriptor, preserving registered bytes and rejecting unassigned positions.

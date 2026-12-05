@@ -192,6 +192,27 @@ GNU iconv independently agreed on the occupied cells across the three charts.
 The external package fixture round-trips IR 49 vertical line, IR 50 small
 alpha and IR 51 Cyrillic small yu in each of the three permitted tags.
 
+Six Greek registrations use G0 in GraphicString, GeneralString and
+ObjectDescriptor. The two Olivetti charts both leave 71 hex empty. Unlike
+IR 150, the ELOT IR 88 chart leaves 4A, 57 and 6A empty. IR 88 is the
+withdrawn encoding, not an alias for its successor IR 126.
+
+| ISO sheet | G0 final (hex) | Packaged graphic (hex) | Registration PDF SHA-256 |
+| --- | --- | --- | --- |
+| [IR 18, Olivetti Greek](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/018.pdf) | 5B | 41 = small alpha | `7060f246172057e09ff55c744ae5710f172497741005b5cde76d8a71a32f9cbe` |
+| [IR 19, Olivetti Latin/Greek](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/019.pdf) | 5C | 61 = capital alpha | `7ca839b9e8eeaeaae4a72a1a3ccfc288eed814a28bef077da494d1ec6db6d2bc` |
+| [IR 27, Honeywell-Bull Latin/Greek](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/027.pdf) | 55 | 40 = capital delta | `6a084b2d426c8a614738b7f5129e34f3f2b72887d3c33d7db5ee298f14c8bda5` |
+| [IR 31, bibliographic Greek](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/031.pdf) | 58 | 59 = raised period (colon) | `2006784a60655960304cc9ceeb05599355242d83352e0ebbe2aff4fb8eef14f2` |
+| [IR 55, bibliographic Greek](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/055.pdf) | 53 | 3B = middle dot (colon) | `bc4821880ec53b4bf2c30ef6cfeb2de55ff8ac75125733f64da0934f7c105523` |
+| [IR 88, ELOT Greek](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/088.pdf) | 6A | 77 = terminal sigma | `0bcae39e969ce89ad4b926cc0b0cc7c838a6720e99461f19460c9d9d2e7d815c` |
+
+IR 31 and 55 are spacing subsets. IR 31's diacritics at 21–2F, 35–38
+and 3B–3E hex and its numeric primes at 5E–5F remain unsupported. In IR
+55 the corresponding ranges are 21–27 and 34–35. The tests distinguish
+these assigned positions from chart holes; they do not prove composition
+or validate Greek orthography. GNU iconv was available for IR 18, 19, 27,
+55 and 88, but not IR 31; the registration sheets govern the byte checks.
+
 The four NATS newspaper registrations use G0 in GraphicString, GeneralString
 and ObjectDescriptor. The primary sets assign fixed-width unit spaces A and B
 at 40 and 60 hex: those bytes are graphics, not aliases for 20 hex. Widths
@@ -825,7 +846,7 @@ values of this type supported?”.
 These are implementation gaps under the current plan; the passing tag inventory
 does not defer them. The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)
 accounts for each of the 155 G/C set entries in the archived index. At this
-checkpoint, 132 have a package-external witness and 23 remain open.
+checkpoint, 138 have a package-external witness and 17 remain open.
 Finishing a witnessed set's repertoire or a named Videotex coding system is
 separate work: neither adds a new G/C set to this count.
 Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4

@@ -48,6 +48,9 @@ consumer checks a mixed-area round trip and rejection of a base letter in
 the wrong set. For cursor addressing, the package tests all 65,536 ordered
 operand byte pairs under all five string tags. External fixtures check exact
 round-trip bytes and reject a return switch where a column byte is missing.
+Repeat tests cover all 256 count bytes after each of 15 prefixes, including
+spacing graphics, controls and cursor coordinates. The external consumer
+round-trips both repeat commands and rejects a repeat after a cursor address.
 These checks do not qualify display behaviour, drawing or macros.
 For primary controls the packaged tests check all 256 first-use bytes after
 IR 106 selection and IR 1 restoration under all five tags. A mixed GeneralString

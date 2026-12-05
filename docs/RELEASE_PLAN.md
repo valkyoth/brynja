@@ -8016,7 +8016,8 @@ distinguishes a working pair for each primitive tag from full repertoire
 coverage. Videotex admits one IR 108 segment with primary text, supplementary
 characters and mosaics via single shifts or independent locking shifts
 (LS2/LS3 and LS2R/LS3R), SI to restore primary text, the eight X3.110
-§6.1.2 format effectors, and standard return.
+§6.1.2 format effectors, the Figure 65 text and blink controls (including
+unexpanded repeats), and standard return.
 The three types admitting all graphic sets also support five reviewed
 national ISO 646 repertoires. Wider NAPLPS and register coverage and final acceptance remain open.
 

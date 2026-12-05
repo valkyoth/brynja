@@ -104,7 +104,11 @@ SPACE cannot start the segment. The segment may start with a cursor or
 screen-format control. For example, `b"\x1c\x36\xff"` sets the cursor
 address to row 22, column 95 inside IR 108. The codec checks the two
 address bytes and preserves them; it does not operate a display or check
-the dimensions of a particular screen. Drawing, macros and shifts to the
+the dimensions of a particular screen. Text and blink controls are preserved
+too. For example, the bytes `41 86 43` (hex) encode a primary A followed by
+a repeat count of three; the codec returns those bytes, not an expanded string.
+Both repeat commands require a preceding spacing graphic or SPACE. A cursor
+coordinate does not count as one. Drawing, macros and shifts to the
 picture-instruction set remain unsupported.
 
 GeneralString and VideotexString accept the IR 1 bell and file, group,

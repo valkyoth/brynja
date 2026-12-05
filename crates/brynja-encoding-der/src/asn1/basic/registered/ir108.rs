@@ -1,4 +1,4 @@
-//! ISO-IR 108; ANSI X3.110-1983 §§4.3–4.4, 5.1–5.2, 5.4, 6.1.2. Syntax only.
+//! ISO-IR 108; ANSI X3.110-1983 §§4.3–4.4, 5.1–5.2, 5.4, 6.1.2, 6.2.7–8. Syntax only.
 
 use super::BasicError;
 
@@ -58,30 +58,55 @@ impl Chart {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Previous {
+    Start,
+    Graphic,
+    Control,
+}
+
+fn after_control(body: &[u8], previous: Previous) -> Option<&[u8]> {
+    match body {
+        // §6.1.2 format effectors and Figure 65 standalone text/blink controls.
+        [0x08..=0x0d | 0x1e | 0x88..=0x8f | 0x95..=0x9e, tail @ ..] => Some(tail),
+        // APS coordinates are numbers independent of either graphic chart.
+        [
+            0x1c,
+            0x20..=0x7f | 0xa0..=0xff,
+            0x20..=0x7f | 0xa0..=0xff,
+            tail @ ..,
+        ] => Some(tail),
+        // Ignore bit 8 of the repeat count. Only consume it; never expand it.
+        [0x86, 0x40..=0x7f | 0xc0..=0xff, tail @ ..] | [0x87, tail @ ..]
+            if previous == Previous::Graphic =>
+        {
+            Some(tail)
+        }
+        _ => None,
+    }
+}
+
 /// Consume one segment. Return is recognized only between complete items:
 /// never inside a graphic or a format effector's operands.
 pub(super) fn segment(bytes: &[u8]) -> Result<&[u8], BasicError> {
     let mut body = bytes
         .strip_prefix(b"A")
         .ok_or(BasicError::UnsupportedRepertoire)?;
-    let mut started = false;
+    let mut previous = Previous::Start;
     // None in GL is primary G0; None in GR is the unimplemented G1 PDI set.
     let mut left: Option<Chart> = None;
     let mut right: Option<Chart> = None;
     loop {
+        if let Some(tail) = after_control(body, previous) {
+            previous = Previous::Control;
+            body = tail;
+            continue;
+        }
+        // All graphic arms finish on a spacing character, including a base
+        // consumed together with its nonspacing mark. Control operands do not.
         body = match body {
-            [0x1b, b'%', b'@', tail @ ..] if started => return Ok(tail),
-            // §6.1.2: APB/APF/APD/APU, CS, APR and APH have no operands.
-            [0x08..=0x0d | 0x1e, tail @ ..] => tail,
-            // APS row and column are numeric operands, not graphics or shifts.
-            // Each may occupy columns 2–7 or 10–15, regardless of GL and GR.
-            [
-                0x1c,
-                0x20..=0x7f | 0xa0..=0xff,
-                0x20..=0x7f | 0xa0..=0xff,
-                tail @ ..,
-            ] => tail,
-            [b' ', tail @ ..] if started && left != Some(Chart::Mosaic) => tail,
+            [0x1b, b'%', b'@', tail @ ..] if previous != Previous::Start => return Ok(tail),
+            [b' ', tail @ ..] if previous != Previous::Start && left != Some(Chart::Mosaic) => tail,
             [cell @ 0x20..=0x7f, tail @ ..] => match left {
                 Some(chart) => chart.consume(*cell, tail, &mut left)?,
                 None if (0x21..=0x7e).contains(cell) => tail,
@@ -135,6 +160,6 @@ pub(super) fn segment(bytes: &[u8]) -> Result<&[u8], BasicError> {
                 .consume(cell & 0x7f, tail, &mut left)?,
             _ => return Err(BasicError::UnsupportedRepertoire),
         };
-        started = true;
+        previous = Previous::Graphic;
     }
 }

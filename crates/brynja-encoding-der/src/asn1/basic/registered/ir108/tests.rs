@@ -1,6 +1,62 @@
 use crate::BasicType::*;
 
 #[test]
+fn repeats_require_a_spacing_predecessor_and_never_expand_it() {
+    // Fig. 65: REPEAT=8/6, REPEAT TO EOL=8/7. Count is a column
+    // 4–7 value after discarding bit 8 (§6.2.7.2).
+    for (before, spacing) in [
+        (&b""[..], false),
+        (b"A", true),
+        (b"A ", true),
+        (b"\x19!", true),
+        (b"\x1d\x7f", true),
+        (b"\x19He", true),
+        (b"\x1bnH ", true),
+        (b"\x1bo!\x0fA", true),
+        (b"\x1b|\xff", true),
+        (b"\x1b}\xc8e", true),
+        (b"A\x08", false),
+        (b"A\x1c@@", false),
+        (b"A\x88", false),
+        (b"A\x86@", false),
+        (b"A\x87", false),
+    ] {
+        for count in 0..=u8::MAX {
+            let body = [&b"\x1b%A"[..], before, &[0x86, count], b"\x1b%@"].concat();
+            assert_eq!(
+                VideotexString.from_contents(&body, body.len()).is_ok(),
+                spacing && (count & 0x7f) >= 64,
+                "{before:?} {count}"
+            );
+        }
+        let body = [&b"\x1b%A"[..], before, b"\x87\x1b%@"].concat();
+        assert_eq!(
+            VideotexString.from_contents(&body, body.len()).is_ok(),
+            spacing
+        );
+    }
+    // Controls leave both graphic charts alone. No macro, reserved device
+    // control, interrupted graphic, or truncated count is accepted.
+    let mixed = b"\x1b%A\x1bo!\x1b}\xa1\x99\x7f\x86\xff\xa1\x87\x9e\x1b%@";
+    assert!(VideotexString.from_contents(mixed, mixed.len()).is_ok());
+    for bad in [
+        &b"\x1b%AA\x86\x1b%@"[..],
+        b"\x1b%AA\x86\x08\x1b%@",
+        b"\x1b%A\x19H\x8ae\x1b%@",
+        b"\x1b%A\x1d\x9a\x1b%@",
+        b"\x1b%A\x1c \x95\x1b%@",
+        b"\x1b%AA\x80\x1b%@",
+        b"\x1b%AA\x94\x1b%@",
+        b"\x1b%AA\x1bH\x1b%@",
+    ] {
+        assert!(
+            VideotexString.from_contents(bad, bad.len()).is_err(),
+            "{bad:?}"
+        );
+    }
+}
+
+#[test]
 fn active_position_set_consumes_exactly_two_address_bytes() {
     // X3.110 §6.1.2.4: clear bit 8, subtract 32; each address must be 0..=95.
     let address = |byte: u8| (byte & 0x7f).checked_sub(32).is_some_and(|n| n <= 95);

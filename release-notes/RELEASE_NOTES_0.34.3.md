@@ -349,6 +349,13 @@ rejects an interrupted address instead of applying a terminal's error
 recovery. It never interprets either operand as a new control or executes
 a cursor movement, screen clear or other display action.
 
+The direct eight-bit text and blink controls in Figure 65 (§§6.2.7–8) are
+also accepted. REPEAT (86 hex) takes one count byte in 40–7F or C0–FF;
+REPEAT TO EOL (87) has no operand. Both must immediately follow a spacing
+graphic or SPACE. Neither a cursor coordinate nor a previous repeat can
+supply that graphic. The standalone controls at 88–8F and 95–9E preserve
+the graphic selections. No repetition or display operation is performed.
+
 The one-segment, nonempty-content and explicit-return requirements are limits
 of this profile. Other locking shifts, drawing instructions, macros and arbitrary payloads
 are not validated or executed. The packaged tests check all 256 octets both
@@ -531,7 +538,7 @@ values of this type supported?”.
 | Registered-string family | Current coverage against X.680 Table 8 | What is still open |
 | --- | --- | --- |
 | TeletexString (20) | Each of the 14 named registrations has at least one admitted form. | Controls and combinations remain restricted; recognizing a registration is not validating its entire repertoire. |
-| VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers primary text, supplementary and mosaic graphics via single and locking shifts, and all eight §6.1.2 format effectors. | Other NAPLPS functions, including drawing and macros, are unsupported; the other registrations also retain the profile limits above. |
+| VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers primary text, supplementary and mosaic graphics via single and locking shifts, the eight §6.1.2 format effectors, and Figure 65 text and blink controls. | Other NAPLPS functions, including drawing and macros, are unsupported; the other registrations also retain the profile limits above. |
 | GraphicString (25) and ObjectDescriptor (7) | A reviewed subset of graphic sets; ObjectDescriptor uses GraphicString contents. | The standard says **all G sets** for GraphicString. The implemented designations and invocations are not that full set. |
 | GeneralString (27) | Reviewed graphic sets, IR 1 and IR 106 primary control subsets, and explicit IR 73 and IR 107 supplementary control subsets. | The standard says **all G and all C sets**. Unsupported controls are not passed through. |
 

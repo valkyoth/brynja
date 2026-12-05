@@ -137,7 +137,8 @@ def main():
                          'supplementary_accents_and_mosaics_do_not_leak_shift_state',
                          'right_locking_shifts_use_the_selected_chart_until_replaced',
                          'left_locks_select_only_the_left_area_and_si_restores_primary',
-                         'active_position_set_consumes_exactly_two_address_bytes'):
+                         'active_position_set_consumes_exactly_two_address_bytes',
+                         'repeats_require_a_spacing_predecessor_and_never_expand_it'):
                 if f'test asn1::basic::registered::ir108::tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER IR 108 test: {version} {name}')
             run(['cargo', '+' + version, 'test', *flags, '--doc'], manifests[direct].parent, env)
@@ -147,7 +148,7 @@ def main():
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'missing packaged DER result: {version} {target}')
             run(cargo + ['check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
-            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6 + text/time 2 + REAL 4 + IRI 3 + useful time 3 + duration 3 + general TIME 7 + registered strings 39; doctests PASS')
+            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6 + text/time 2 + REAL 4 + IRI 3 + useful time 3 + duration 3 + general TIME 7 + registered strings 40; doctests PASS')
         if destination is not None:
             # Use paths relative to this external manifest, never back into the checkout.
             with (consumer / 'Cargo.toml').open('a') as manifest:

@@ -159,6 +159,10 @@ mod tests {
             (GeneralString, b"\x1b\x09A\x1b!E\x1a\x1b!@\x07"),
             (VideotexString, b"\x15\x09X\x1b%A~\\\x1b%@"),
             (VideotexString, b"\x15\x0b\x1b%A\x0c\x1c\x36\xff\x1e\x1b%@"),
+            (
+                VideotexString,
+                b"\x15\x0f\x1b%A\x88A\x86\xffB\x87\x99\x8e\x9e\x1b%@",
+            ),
             (VideotexString, b"\x15\x0c\x1b%A\x19He\x1d\x7f@\x1b%@"),
             (
                 VideotexString,
@@ -226,6 +230,7 @@ mod tests {
         for (kind, wire) in [
             (VideotexString, &b"\x15\x03\x1b%A"[..]),
             (VideotexString, b"\x15\x08\x1b%A\x1c\x36\x1b%@"),
+            (VideotexString, b"\x15\x0b\x1b%A\x1c@@\x86@\x1b%@"),
             (VideotexString, b"\x15\x09X\x1b%AA\x0e\x1b%@"),
             (VideotexString, b"\x15\x08\x1b%A\x1d@\x1b%@"),
             (VideotexString, b"\x15\x0a\x1b%A\x1bnHe\x1b%@"),

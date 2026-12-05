@@ -66,8 +66,11 @@ impl G1 {
                     || (self == Self::Ir234 && matches!(octet, 0xd9..=0xda))
             }
             Self::Ir142 => match octet {
-                // Sheet 3.443: prefix diacritics and underline need a base.
-                0xc1..=0xc8 | 0xca..=0xcf => return Err(BasicError::UnsupportedRepertoire),
+                // Sheet 3.443, notes 3–4: underline is not a letter accent.
+                0xc1..=0xc8 | 0xca | 0xcb | 0xcd..=0xcf => {
+                    return Ok(Pending::Ir142Accent(octet & 0x7f));
+                }
+                0xcc => return Err(BasicError::UnsupportedRepertoire),
                 _ => {
                     matches!(octet, 0xa0..=0xa5 | 0xa7 | 0xa9..=0xbf | 0xd0..=0xd7 | 0xdc..=0xe4 | 0xe6..=0xff)
                 }

@@ -144,6 +144,7 @@ def main():
                     raise ValueError(f'missing packaged DER registered string test: {version} {name}')
             for name in ('all_latin_letter_and_spacing_accent_pairs', 'underline_and_accent_require_a_complete_graphic',
                          'greek_primary_accent_pairs_follow_t61_figure_e2',
+                         'ir142_accent_requires_its_base_across_invocations',
                          'ir156_pending_mark_cannot_be_dropped_or_completed_in_the_wrong_set'):
                 if f'test asn1::basic::registered::marks_tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER Teletex modifier test: {version} {name}')

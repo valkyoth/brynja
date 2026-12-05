@@ -80,13 +80,7 @@ fn unknown_finals_marks_and_holes_stay_distinct() {
         );
     }
     for (selector, marks, holes) in [
-        (
-            b'J',
-            &[
-                0xc1, 0xc2, 0xc3, 0xc4, 0xc5, 0xc6, 0xc7, 0xc8, 0xca, 0xcb, 0xcc, 0xcd, 0xce, 0xcf,
-            ][..],
-            &[0xc0, 0xc9][..],
-        ),
+        (b'J', &[0xcc][..], &[0xc0, 0xc9][..]),
         (b'X', &[0xa0, 0xb0], &[0xa1]),
         (
             b'U',

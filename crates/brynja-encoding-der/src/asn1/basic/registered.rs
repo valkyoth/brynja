@@ -70,6 +70,7 @@ enum Pending {
     None,
     Underline,
     Accent(u8),
+    Ir142Accent(u8),
     Ir156Accent(u8),
     Ir128Mark(u8),
 }
@@ -88,8 +89,10 @@ impl Pending {
                 Err(INVALID)
             };
         }
-        if let Self::Ir156Accent(mark) = self {
-            return if set == G0::Ir6 && accented(mark, octet) {
+        if let Self::Ir142Accent(mark) | Self::Ir156Accent(mark) = self {
+            let basic_latin = set == G0::Ir6
+                || (matches!(self, Self::Ir142Accent(_)) && set == G0::National646(b'@'));
+            return if basic_latin && accented(mark, octet) {
                 Ok(Self::None)
             } else {
                 Err(INVALID)
@@ -143,17 +146,20 @@ impl Pending {
 
     fn control(self) -> Result<(), BasicError> {
         match self {
-            Self::Accent(_) | Self::Ir156Accent(_) | Self::Ir128Mark(_) => Err(INVALID),
             Self::None | Self::Underline => Ok(()),
+            Self::Accent(_) | Self::Ir142Accent(_) | Self::Ir156Accent(_) | Self::Ir128Mark(_) => {
+                Err(INVALID)
+            }
         }
     }
 
     fn space(self) -> Result<Self, BasicError> {
-        // ISO 6937 §8.3(b): these spacing accents have single-byte IR 6 forms.
-        if matches!(self, Self::Ir156Accent(0x41 | 0x43 | 0x44)) {
-            Err(INVALID)
-        } else {
-            Ok(Self::None)
+        match self {
+            // ISO 6937-2:1983 permits but deprecates the two-byte alternatives.
+            Self::Ir142Accent(0x41 | 0x43 | 0x44) => Err(BasicError::UnsupportedRepertoire),
+            // ISO 6937:1994 §8.3(b) specifies the single-byte IR 6 forms instead.
+            Self::Ir156Accent(0x41 | 0x43 | 0x44) => Err(INVALID),
+            _ => Ok(Self::None),
         }
     }
 }

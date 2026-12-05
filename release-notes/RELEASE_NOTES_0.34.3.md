@@ -873,7 +873,17 @@ They do not expand TeletexString or VideotexString.
 | [IR 209](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/209.pdf) | Sami supplementary Latin 2 | `68` | `69b94409bb5a733b3674e573d37f76a12dfe850a685f6bb8646096aaeda827e8` |
 | [IR 234](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/234.pdf) | Latin/Hebrew | `6a` | `3f39ec74580d025aa81979ab67812632fa10916fda6338c8ecede623a34b2b84` |
 
-The IR 142 prefix marks and underline, IR 158 accent and high ogonek, IR 167
+IR 142's 13 accent prefixes accept their assigned basic Latin letter pairs
+with IR 2 or the same letters in IR 6. Ten also accept SPACE. Under
+[ISO 6937-2:1983](https://cdn.standards.iteh.ai/samples/13467/bc4b11f99ffb4f11a07d28e4969d7689/ISO-6937-2-1983.pdf),
+the two-byte spacing grave, circumflex and tilde are deprecated alternatives;
+this profile returns `UnsupportedRepertoire` for them. The 1983 Table 4
+codes small g with the acute prefix (C2 67), not CB 67. Across 689 letter and
+SPACE pairs, system iconv (`ISO_6937-2:1983`) differed on those two g pairs
+and accepted the deprecated tilde plus SPACE. The codec preserves encodings
+without converting them to Unicode.
+
+The IR 142 underline, IR 158 accent and high ogonek, IR 167
 vocalization marks, IR 180 combining tones, and IR 234 embedding, override
 and pop controls return `UnsupportedRepertoire`. Unassigned cells remain
 invalid. A following graphic does not turn an unsupported byte into an

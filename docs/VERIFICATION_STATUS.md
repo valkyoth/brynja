@@ -102,6 +102,10 @@ octets under all five tags and subsequent C1 octets. Bibliographic spans are
 tested with every candidate body and end byte; shifted G1 and non-IR-6 G0
 cannot bypass the span's graphic checks. IR 67 and its separately designated
 revision IR 124 do not inherit each other's control state.
+For IR 142, packaged tests exercise all 13 accent prefixes against both
+cases of every basic Latin letter under IR 2 and IR 6, plus SPACE, for all
+five string tags. The external fixture reads and writes exact bytes for
+right-hand invocation and for a left-hand accent followed by a shift to its base.
 For IR 105, the package-external consumer checks the lower-register form of
 each of the 132 positive graphic examples and rejects both single shifts
 after each through the decoder and value constructor. The packaged unit test

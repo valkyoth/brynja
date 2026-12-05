@@ -22,6 +22,12 @@ fn all_latin_letter_and_spacing_accent_pairs() {
             let space = [27, b'(', b'v', mark, b' '];
             assert_eq!(kind.from_contents(&space, space.len()).is_ok(), supported);
             let high_mark = mark + 0x80;
+            let broad = matches!(kind, GraphicString | ObjectDescriptor | GeneralString);
+            let ir142 = [27, b'-', b'J', 27, b'~', high_mark, b' '];
+            assert_eq!(
+                kind.from_contents(&ir142, ir142.len()).is_ok(),
+                broad && !matches!(mark, 0x41 | 0x43 | 0x44)
+            );
             let space = [27, b'-', b'R', 27, b'~', high_mark, b' '];
             assert_eq!(
                 kind.from_contents(&space, space.len()).is_ok(),
@@ -34,6 +40,15 @@ fn all_latin_letter_and_spacing_accent_pairs() {
                     _ => mask,
                 };
                 for (base, bits) in [(upper, mask), (upper.to_ascii_lowercase(), lower_mask)] {
+                    // IR 142 supplements IR 2. Initial IR 6 has the same basic Latin letters.
+                    let default = [27, b'-', b'J', 27, b'~', high_mark, base];
+                    let ir2 = [27, b'-', b'J', 27, b'~', high_mark, 27, b'(', b'@', base];
+                    for pair in [&default[..], &ir2] {
+                        assert_eq!(
+                            kind.from_contents(pair, pair.len()).is_ok(),
+                            broad && bits & (1 << (mark - 0x41)) != 0
+                        );
+                    }
                     // IR 156 takes its letter from IR 6, not IR 102. Teletex
                     // starts in IR 102 and must select IR 6 to use the letter.
                     let explicit = [27, b'-', b'R', 27, b'~', high_mark, 27, b'(', b'B', base];
@@ -67,6 +82,29 @@ fn all_latin_letter_and_spacing_accent_pairs() {
                 }
             }
         }
+    }
+}
+
+#[test]
+fn ir142_accent_requires_its_base_across_invocations() {
+    let shifted = b"\x1b-J\x0eB\x0fe";
+    assert!(GeneralString.from_contents(shifted, shifted.len()).is_ok());
+    for bad in [
+        &b"\x1b-J\x1b~\xc2"[..],
+        b"\x1b-J\x1b~\xc2\x0de",
+        b"\x1b-J\x1b~\xc2\xc2e",
+        b"\x1b-J\x1b~\xc2\x1b(!@A",
+        b"\x1b-J\x0eBe",
+        b"\x1b-J\x1b~\xc2!",
+    ] {
+        assert!(GeneralString.from_contents(bad, bad.len()).is_err());
+    }
+    for mark in [0xc1, 0xc3, 0xc4] {
+        let spacing = [27, b'-', b'J', 27, b'~', mark, b' '];
+        assert_eq!(
+            GeneralString.from_contents(&spacing, spacing.len()).err(),
+            Some(super::BasicError::UnsupportedRepertoire)
+        );
     }
 }
 

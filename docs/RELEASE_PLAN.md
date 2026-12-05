@@ -8019,7 +8019,9 @@ characters and mosaics via single shifts (low- or high-byte operands) or indepen
 §6.1.2 format effectors, the Figure 65 text and blink controls (including
 unexpanded repeats), and standard return.
 The three types admitting all graphic sets also support five reviewed
-national ISO 646 repertoires. Wider NAPLPS and register coverage and final acceptance remain open.
+national ISO 646 repertoires. Track the broad types against the
+[fixed six-section register inventory](../assurance/der-foundation/consumer/src/registered-sets.md),
+distinct from the list of universal tags. Wider NAPLPS and register coverage and final acceptance remain open.
 
 Plan scope: Complete the remaining authenticated DER universal value codecs, including REAL, character-string families, object descriptors, time/date/duration and IRI forms where defined by the admitted ASN.1 edition, with matching strict decoders and canonical writers; close the full type inventory without substituting unchecked bytes or platform floating-point approximations.
 

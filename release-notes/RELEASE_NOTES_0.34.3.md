@@ -545,7 +545,12 @@ values of this type supported?”.
 | GeneralString (27) | Reviewed graphic sets, IR 1 and IR 106 primary control subsets, and explicit IR 73 and IR 107 supplementary control subsets. | The standard says **all G and all C sets**. Unsupported controls are not passed through. |
 
 These are implementation gaps under the current plan; the passing tag inventory
-does not defer them. Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4
+does not defer them. The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)
+accounts for each of the 155 G/C set entries in the archived index. At this
+checkpoint, 45 have a package-external witness and 110 remain open.
+Finishing a witnessed set's repertoire or a named Videotex coding system is
+separate work: neither adds a new G/C set to this count.
+Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4
 schema milestone. Before tagging v0.34.3, settle the remaining registered-string
 scope, freeze the package, run the target matrix on both compiler endpoints,
 and complete the hostile-codec pentest and normal release gate. Full DER

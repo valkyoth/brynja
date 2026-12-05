@@ -30,6 +30,8 @@ pub fn write_sequence(
 }
 
 #[cfg(test)]
+mod registered_inventory;
+#[cfg(test)]
 mod writer;
 
 /// Cross the crate boundary in both input and output types, without conversion.
@@ -83,6 +85,7 @@ mod tests {
     fn basic_codecs_preserve_type_and_exact_public_bytes() -> Result<(), &'static str> {
         use brynja_encoding_der::BasicType::*;
         let l = limits().map_err(|_| "limits")?;
+        super::registered_inventory::check(l);
         let mut staging = [0; 4];
         let positive =
             brynja_encoding_der::BasicValue::unsigned_integer(&[0xc3, 0x11, 0x22], 4, &mut staging)

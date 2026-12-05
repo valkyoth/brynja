@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added ten registered Latin graphic sets to DER GraphicString, GeneralString and ObjectDescriptor, preserving their distinct designations and rejecting Latin-3’s seven unassigned positions.
 - Added single-shift supplementary characters, accented letters and block mosaics inside DER VideotexString’s IR 108 segment.
 - Added G1 left-half locking shifts to DER GeneralString, TeletexString and VideotexString. Shifting back restores the previously selected G0 repertoire.
 - Added GeneralString switching between Teletex and Videotex supplementary controls, and paired DER reading and writing of nine basic Teletex presentation command forms.

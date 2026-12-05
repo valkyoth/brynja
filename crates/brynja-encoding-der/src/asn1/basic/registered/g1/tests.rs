@@ -1,9 +1,20 @@
+use crate::BasicType;
 use crate::BasicType::{
     GeneralString, GraphicString, ObjectDescriptor, TeletexString, VideotexString,
 };
 
 // Each register chart transcribed by column (bit zero = first row).
-const CHARTS: [(u8, [u16; 6]); 6] = [
+const CHARTS: [(u8, [u16; 6]); 16] = [
+    (b'A', [0xffff; 6]),
+    (b'B', [0xffff; 6]),
+    (b'C', [0xbfdf, 0xbfff, 0xfff7, 0xfffe, 0xfff7, 0xfffe]),
+    (b'D', [0xffff; 6]),
+    (b'M', [0xffff; 6]),
+    (b'V', [0xffff; 6]),
+    (b'Y', [0xffff; 6]),
+    (b'_', [0xffff; 6]),
+    (b'b', [0xffff; 6]),
+    (b'f', [0xffff; 6]),
     (b'F', [0xbbcf, 0xffff, 0xffff, 0xfffb, 0xffff, 0x7fff]),
     (b'}', [0xffff, 0xffff, 0, 0x8000, 0xffff, 0xffff]),
     (b'L', [0xffff; 6]),
@@ -12,6 +23,15 @@ const CHARTS: [(u8, [u16; 6]); 6] = [
     (b'R', [0xffaf, 0xffff, 0, 0xf0ff, 0xffdf, 0xffff]),
     (b'S', [0, 0, 0, 0, 0xffff, 0x07ff]),
 ];
+
+// X.680 Table 8 gives finite lists for these two tags, not "all G sets".
+fn admits(kind: BasicType, selector: u8) -> bool {
+    match kind {
+        TeletexString => b"FLORS".contains(&selector),
+        VideotexString => b"F}LOS".contains(&selector),
+        _ => true,
+    }
+}
 
 #[test]
 fn all_g1_graphics_at_first_use_and_after_replacement() {
@@ -28,9 +48,7 @@ fn all_g1_graphics_at_first_use_and_after_replacement() {
                     .checked_sub(10)
                     .and_then(|col| masks.get(col))
                     .is_some_and(|mask| mask & (1 << (byte % 16)) != 0);
-                let admits =
-                    |set| !matches!((kind, set), (TeletexString, b'}') | (VideotexString, b'R'));
-                let allowed = admits(next);
+                let allowed = admits(kind, next);
                 let first = [27, b'-', next, 27, b'~', byte];
                 assert_eq!(
                     kind.from_contents(&first, first.len()).is_ok(),
@@ -39,7 +57,7 @@ fn all_g1_graphics_at_first_use_and_after_replacement() {
                 for (prev, _) in CHARTS {
                     // E0 is assigned in every one of these charts.
                     let other = [27, b'-', prev, 27, b'~', 0xe0, 27, b'-', next, byte];
-                    let ok = allowed && bit && prev != next && admits(prev);
+                    let ok = allowed && bit && prev != next && admits(kind, prev);
                     assert_eq!(kind.from_contents(&other, other.len()).is_ok(), ok);
                 }
                 if byte >= 0xa0 {
@@ -106,10 +124,7 @@ fn locking_shift_uses_the_designated_chart_in_gl() {
             for byte in 0x20u8..=0x7f {
                 let contents = [27, b'-', selector, 14, byte];
                 let allowed = !matches!(kind, GraphicString | ObjectDescriptor)
-                    && !matches!(
-                        (kind, selector),
-                        (TeletexString, b'}') | (VideotexString, b'R')
-                    )
+                    && admits(kind, selector)
                     && masks
                         .get(usize::from(byte / 16 - 2))
                         .is_some_and(|mask| mask & (1 << (byte % 16)) != 0);

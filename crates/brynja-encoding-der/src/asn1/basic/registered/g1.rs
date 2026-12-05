@@ -7,6 +7,8 @@ mod tests;
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(super) enum G1 {
+    // Keep distinct registrations distinct even where their occupied cells coincide.
+    Latin(u8),
     Ir126,
     Ir129,
     Ir144,
@@ -26,6 +28,12 @@ impl G1 {
 
     pub(super) fn graphic(self, octet: u8) -> Result<Pending, BasicError> {
         let assigned = match self {
+            // IR 109 (Latin-3) leaves seven cells empty. The other admitted
+            // Latin charts have 96 assigned spacing characters.
+            Self::Latin(b'C') => {
+                octet >= 0xa0 && !matches!(octet, 0xa5 | 0xae | 0xbe | 0xc3 | 0xd0 | 0xe3 | 0xf0)
+            }
+            Self::Latin(_) => octet >= 0xa0,
             // IR 126 is the 1986 registration, not the later IR 227 superset.
             Self::Ir126 => {
                 octet >= 0xa0 && !matches!(octet, 0xa4 | 0xa5 | 0xaa | 0xae | 0xd2 | 0xff)
@@ -66,6 +74,15 @@ pub(super) fn designate(
 ) -> Result<(State, Pending, &[u8]), BasicError> {
     let (&final_byte, rest) = bytes.split_first().ok_or(INVALID)?;
     let set = match final_byte {
+        id @ (b'A'..=b'D' | b'M' | b'V' | b'Y' | b'_' | b'b' | b'f') => {
+            if !matches!(
+                kind,
+                BasicType::GraphicString | BasicType::GeneralString | BasicType::ObjectDescriptor
+            ) {
+                return Err(INVALID);
+            }
+            G1::Latin(id)
+        }
         b'F' => G1::Ir126,
         b'}' if kind != BasicType::TeletexString => G1::Ir129,
         b'}' => return Err(INVALID),

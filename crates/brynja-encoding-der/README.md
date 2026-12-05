@@ -127,6 +127,11 @@ IR 144, invokes it for high bytes, and encodes Cyrillic capital А. Low
 bytes still use the current G0 set. Each new string starts afresh; a bare
 `B0` hex in the next string is not a Cyrillic character. For Hebrew alef
 in IR 164, the corresponding first-use sequence is `b"\x1b-S\x1b~\xe0"`.
+GraphicString, GeneralString and ObjectDescriptor also accept ten Latin
+registrations. For example, `b"\x1b-A\x1b~\xa4\x1b-b\xa4"` encodes
+the currency sign (Latin-1) followed by the euro sign (Latin-9). The same
+byte means a different character after the switch; the codec preserves
+both designations. TeletexString and VideotexString do not admit these sets.
 GeneralString, TeletexString and VideotexString can instead invoke G1 for
 low bytes. For example, `b"\x1b-L\x0e0\x0fA"` encodes Cyrillic capital А
 followed by Latin capital A. While G1 is active there, even `0x20` and `0x7f`

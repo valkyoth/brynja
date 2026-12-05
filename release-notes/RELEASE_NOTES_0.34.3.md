@@ -304,7 +304,7 @@ position absent from IR 103; it is not admitted by this profile.
 
 **G1 in the two halves of the code table.** X.690 Table 3 initializes G0
 in the left half (GL), but specifies no initial right-half (GR) invocation.
-For these six registrations, G1 is the lowest available register. On first
+For the following registrations, G1 is the lowest available register. On first
 use in GR, this profile accepts `ESC - Fbyte`, then LS1R (`ESC ~`), then the
 first assigned high byte. On replacement, the new designation immediately
 takes effect: no second LS1R. Neither a G0 change nor a C0/C1 control resets
@@ -345,6 +345,32 @@ All five admit IR 126, 144, 153 and 164. Tests check all candidate first octets
 and replacements against the registry charts, G0/G1 coexistence and a new
 value's initial state. The mixed-register Videotex fixture independently
 matched pyasn1's DER framing; that comparison does not validate shift rules.
+
+GraphicString, ObjectDescriptor and GeneralString also accept the following
+ten G1 registrations. Neither TeletexString nor VideotexString lists them
+in X.680 Table 8. All cells A0–FF are assigned except in IR 109, where
+A5, AE, BE, C3, D0, E3 and F0 are unassigned. Equal sets of occupied cells
+do not make two designations interchangeable: for instance, A4 in IR 100
+is a currency sign but A4 in IR 203 is a euro sign.
+
+| Reviewed registration and chart | G1 final | SHA-256 of PDF |
+| --- | --- | --- |
+| [IR 100, Latin-1](https://itscj.ipsj.or.jp/ir/100.pdf) | A | `1d164454ddee76421e301f31f7731eb276ef45082985ec889bce056ae294e8d0` |
+| [IR 101, Latin-2](https://itscj.ipsj.or.jp/ir/101.pdf) | B | `4dc235ba18e97f8b38de3d2f597c02d213d0747ce8dae79784f495f3c8c4b962` |
+| [IR 109, Latin-3](https://itscj.ipsj.or.jp/ir/109.pdf) | C | `d6f075f7d88f9651e0e4389546afbb41033707f84f195cad3df2fef51be2e8aa` |
+| [IR 110, Latin-4](https://itscj.ipsj.or.jp/ir/110.pdf) | D | `f9a3caf8c0166f6a7d268534d26de23c3b56b44b34da445a62309d6b8f08ea52` |
+| [IR 148, Latin-5](https://itscj.ipsj.or.jp/ir/148.pdf) | M | `17198c7995edf0e91be0a909a951b1ea11d2cc300b42db4d27f5cbb4989aeae4` |
+| [IR 157, Latin-6](https://itscj.ipsj.or.jp/ir/157.pdf) | V | `83c4be0aff8d90df226201c4ecb3e875cddce05555d1c5c269a8517b8d0b2cc6` |
+| [IR 179, Baltic Rim](https://itscj.ipsj.or.jp/ir/179.pdf) | Y | `24a6acdc01137324ed2e259137d1c021161e23bb78c6054ae0e1eee8fa33842c` |
+| [IR 199, Celtic](https://itscj.ipsj.or.jp/ir/199.pdf) | _ | `5387c92766e35be8a243966778ebe08a55301b3119ed13044da5ad4879002f36` |
+| [IR 203, Latin-9](https://itscj.ipsj.or.jp/ir/203.pdf) | b | `1b3f6d2186d06192e35262481d691b5631e38005b3a109eacadd876747b66144` |
+| [IR 226, Romanian](https://itscj.ipsj.or.jp/ir/226.pdf) | f | `3c58952af9299a239c844e3412a1f4204d883a149157922faed6d54dce831ea5` |
+
+The package tests exercise all 16 × 16 first/replacement combinations
+for every byte and string tag. All 960 chart cells for the ten Latin sets
+also agree on occupancy with Python's ISO-8859 parts 1–4, 9–10 and 13–16.
+This compares assignments, not Unicode conversion or ISO 2022 shift rules.
+The three new literal fixtures independently matched pyasn1 DER framing.
 
 | Reviewed authority | SHA-256 of PDF |
 | --- | --- |

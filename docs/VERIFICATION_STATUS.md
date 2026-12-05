@@ -51,8 +51,10 @@ IR 72, 89 and 128 tests check every graphic cell both immediately
 after designation and after another graphic in that set. IR 128 tests also
 cover its 13 accent positions against both Latin letter cases and all 16
 marks followed by SPACE. Separate G1 tests cover every initial and replacement
-set pair for IR 126, 129, 144, 153, 156 and 164 under all five tags, including missing
-or redundant shifts and the independence of the two graphic areas. IR 150
+set pair for the six earlier registrations and ten Latin registrations under all five tags, including missing
+or redundant shifts and the independence of the two graphic areas. For the
+ten Latin sets, all 960 occupied/unassigned decisions were also compared
+with Python’s corresponding ISO-8859 codecs, independently of DER framing. IR 150
 tests distinguish the Greek sigma sending form from its receive alias and check
 the Greek acute/diaeresis combinations against T.61 Figure E-2. The IR 156
 matrix checks all 13 accent positions against 52 Latin letters and SPACE,

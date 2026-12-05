@@ -1,6 +1,7 @@
 use crate::{Asn1Error, BasicError, BasicType, DerLimits};
 use BasicType::{GeneralString, GraphicString, ObjectDescriptor, TeletexString, VideotexString};
 mod chinese;
+mod national;
 
 const KINDS: [BasicType; 5] = [
     ObjectDescriptor,
@@ -285,13 +286,7 @@ fn escapes_are_scoped_and_never_treated_as_text() {
         );
     }
     assert_eq!(VideotexString.from_contents(b"\x1b(B~", 4).err(), bad);
-    for body in [
-        &b"\x1b(J\\"[..],
-        b"\x1b$@!!",
-        b"\x1b(u$",
-        b"\x1b(u#",
-        b"\xc3\xa9",
-    ] {
+    for body in [&b"\x1b$@!!"[..], b"\x1b(u$", b"\x1b(u#", b"\xc3\xa9"] {
         assert_eq!(
             GraphicString.from_contents(body, 32).err(),
             Some(BasicError::UnsupportedRepertoire)

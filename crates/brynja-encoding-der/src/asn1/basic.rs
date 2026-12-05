@@ -44,9 +44,9 @@ pub enum BasicType {
     TeletexString,
     /// VideotexString: reviewed G0 graphics (IR 13/72/87/89/102/128/150/165/168), IR 1 format effectors,
     /// G1 graphics (IR 126/129/144/153/164), IR 73 attributes and reviewed parallel control sequences.
-    /// Does not interpret a display frame.
+    /// Also admits one bounded IR 108 primary-text segment. Does not interpret a display frame.
     VideotexString,
-    /// GraphicString: reviewed G0 graphics (IR 6/13/72/87/89/102/103/128/150/165/168),
+    /// GraphicString: reviewed G0 graphics (IR 4/6/13/14/15/21/69/72/87/89/102/103/128/150/165/168),
     /// G1 graphics (IR 126/129/144/153/156/164) and SPACE.
     GraphicString,
     /// GeneralString: the reviewed GraphicString graphics, SPACE, DELETE, IR 1 format

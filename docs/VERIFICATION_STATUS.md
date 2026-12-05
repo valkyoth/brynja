@@ -22,7 +22,9 @@ checked in unsigned, negative and expanded-year notation.
 Interval fixtures check the four interval forms, compatible endpoint precision,
 recurrence boundaries and numeric offset inheritance. No schedule is expanded.
 Registered-string fixtures test all initial octets and all first cells after
-the eight reviewed single-byte G0 designations separately for five tags. They distinguish
+the thirteen reviewed single-byte G0 designations separately for five tags.
+The five national ISO 646 sets are tested for all 25 pairwise transitions,
+including rejection when the second designation repeats the first. The tests distinguish
 single-octet controls from code extension and check that controls preserve the
 current G0 set. The packaged tests check each of the 13 diacritics against
 52 Latin letters and SPACE, and verify exact output for an underlined

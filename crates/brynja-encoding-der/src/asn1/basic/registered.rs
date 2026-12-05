@@ -18,6 +18,9 @@ const INVALID: BasicError = BasicError::Value(Asn1Error::InvalidCharacterString)
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum G0 {
     Multibyte(multibyte::Set),
+    // The five reviewed national ISO 646 sets have the same occupied cells,
+    // but different identities: switching between two of them is meaningful.
+    National646(u8),
     Ir6,
     Ir13,
     Ir72,
@@ -48,7 +51,7 @@ fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
         (G0::Ir103, 0x21..=0x28 | 0x2b | 0x30..=0x38 | 0x3b..=0x3f | 0x60..=0x64 | 0x66..=0x7e) => {
             Ok(())
         }
-        (G0::Ir6 | G0::Ir102 | G0::Ir150, 0x21..=0x7e) => Ok(()),
+        (G0::Ir6 | G0::National646(_) | G0::Ir102 | G0::Ir150, 0x21..=0x7e) => Ok(()),
         _ => Err(INVALID),
     }
 }
@@ -124,7 +127,9 @@ impl Pending {
         match (set, octet) {
             (G0::Ir128, 0x40..=0x4f) if self == Self::None => Ok(Self::Ir128Mark(octet)),
             // T.61 defines underline only over its own reviewed repertoire.
-            (G0::Ir13 | G0::Ir72 | G0::Ir89 | G0::Ir128, _) if self == Self::Underline => {
+            (G0::National646(_) | G0::Ir13 | G0::Ir72 | G0::Ir89 | G0::Ir128, _)
+                if self == Self::Underline =>
+            {
                 Err(BasicError::UnsupportedRepertoire)
             }
             (G0::Ir103, 0x4c) if self == Self::None => Ok(Self::Underline),
@@ -250,6 +255,15 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                         }
                         b'B' if admits_ir6 => (G0::Ir6, rest),
                         b'B' => return Err(INVALID),
+                        // IR 4 (British), 14 (Japanese Roman), 15 (Italian),
+                        // 21 (German), 69 (French). Not in the finite
+                        // VideotexString or TeletexString lists of X.680 Table 8.
+                        id @ (b'A' | b'J' | b'Y' | b'K' | b'f') => {
+                            if !matches!(kind, GraphicString | ObjectDescriptor | GeneralString) {
+                                return Err(INVALID);
+                            }
+                            (G0::National646(id), rest)
+                        }
                         b'I' if kind != TeletexString => (G0::Ir13, rest),
                         b'd' if kind != TeletexString => (G0::Ir72, rest),
                         b'k' if kind != TeletexString => (G0::Ir89, rest),

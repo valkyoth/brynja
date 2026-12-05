@@ -95,6 +95,11 @@ commands, shifts and macros are not supported.
 GeneralString has no initial C1 set. Use `b"\x1b\x22A\x81"` for its first
 IR 73 red-foreground attribute. In VideotexString the same attribute is just
 `b"\x81"`: selecting the already active set again is rejected.
+GraphicString, ObjectDescriptor and GeneralString accept the
+British, Japanese Roman, Italian, German and French national ISO 646 sets.
+For example, `b"\x1b(J\\"` carries a yen sign in Japanese Roman (IR 14);
+the same byte without that designation is a backslash in the initial IR 6.
+The codec preserves those bytes rather than converting them to Unicode.
 All five registered string types accept Japanese graphics in two-byte pairs.
 For example, `b"\x1b$B$\x22"` designates IR 87 and encodes hiragana あ.
 IR 168 starts with `b"\x1b&@\x1b$B"`; only this edition admits the last

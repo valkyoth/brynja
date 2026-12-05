@@ -110,6 +110,25 @@ It admits G0 designation immediately before the first graphic using
 the new set, never for a redundant designation or an unused reset.
 VideotexString does not admit IR 6 or 103. The original PKI reader is unchanged.
 
+GraphicString, ObjectDescriptor and GeneralString also accept five national
+ISO 646 sets in G0. They have 94 graphic positions (21–7E hex) apiece but
+different assignments. For example, 5C hex is a yen sign in Japanese Roman
+and an Ö in German. The wire retains the designation; there is no Unicode
+conversion. These sets cannot be used to complete a pending T.61 modifier,
+and none belongs to the TeletexString or VideotexString lists in X.680 Table 8.
+
+| Register entry | G0 designation | SHA-256 of registration PDF |
+| --- | --- | --- |
+| [IR 4, British](https://itscj.ipsj.or.jp/ir/004.pdf) | `ESC ( A` | `f8004a89a6f81ee6c5305c0a9047264298a29b5404f1cb9d870b6e3174381fc0` |
+| [IR 14, Japanese Roman](https://itscj.ipsj.or.jp/ir/014.pdf) | `ESC ( J` | `eeefd6990c98dcb078582455406f6194855b9373116cdc02926936dc851db325` |
+| [IR 15, Italian](https://itscj.ipsj.or.jp/ir/015.pdf) | `ESC ( Y` | `11d086551caf2b4d02ce535fcaab06b667469dcdfe7d21dd3b246c3c18ec4bcf` |
+| [IR 21, German](https://itscj.ipsj.or.jp/ir/021.pdf) | `ESC ( K` | `6e94da49c61da7c0a48e90a9d3d85d11f3b9646c0634e31b71844e3f93309dbc` |
+| [IR 69, French (1982)](https://itscj.ipsj.or.jp/ir/069.pdf) | `ESC ( f` | `4952863550083af6e991bc73e33ff95e00d3a781acd69cd6378ffd162bc17baa` |
+
+GNU iconv converted all 470 graphic positions via the five ISO-IR encodings.
+This checks cell membership and the example assignments, not DER escape rules.
+The three package-external wire examples independently matched pyasn1 framing.
+
 All five types admit two Japanese editions. IR 87 designates G0 with
 `ESC $ B`; IR 168 requires `ESC & @ ESC $ B`. Each graphic occupies two
 GL bytes. A control, shift or new designation cannot interrupt a pair.
@@ -304,7 +323,7 @@ matched pyasn1's DER framing; that comparison does not validate shift rules.
 
 The [packaged tests](../crates/brynja-encoding-der/src/asn1/basic/registered/tests.rs)
 check every initial octet under each tag, each possible first graphic after
-the eight single-byte G0 designations, and exact output and failure boundaries.
+the thirteen single-byte G0 designations, and exact output and failure boundaries.
 The mixed Greek/Hebrew and Greek acute fixtures matched pyasn1's DER framing.
 The 27 Hebrew letter positions also agreed with Python's ISO-8859-8
 mapping; this compares the letters, not the rest of ISO-8859-8 or its shifts.

@@ -130,6 +130,9 @@ mod tests {
             (Time, b"\x0e\x0815:28+01"),
             (Time, b"\x0e\x03P1D"),
             (ObjectDescriptor, b"\x07\x05Jones"),
+            (ObjectDescriptor, b"\x07\x04\x1b(A#"),
+            (GraphicString, b"\x19\x08\x1b(J\\\x1b(K["),
+            (GeneralString, b"\x1b\x08\x1b(Y]\x1b(f{"),
             (GraphicString, b"\x19\x04\x1b(u!"),
             (GraphicString, b"\x19\x09\x1b-R\x1b~\xc2g\xd5\xff"),
             (GraphicString, b"\x19\x0d\x1b$B$\x22\x1b&@\x1b$Bt%"),
@@ -192,9 +195,9 @@ mod tests {
         for (kind, wire) in [
             (VideotexString, &b"\x15\x03\x1b%A"[..]),
             (VideotexString, b"\x15\x09X\x1b%AA\x0e\x1b%@"),
-            (ObjectDescriptor, b"\x07\x04\x1b(J\\"),
-            (GraphicString, b"\x19\x04\x1b(J\\"),
-            (GeneralString, b"\x1b\x04\x1b(J\\"),
+            (ObjectDescriptor, b"\x07\x05\x1b$@!!"),
+            (GraphicString, b"\x19\x05\x1b$@!!"),
+            (GeneralString, b"\x1b\x05\x1b$@!!"),
             (GeneralString, b"\x1b\x02A\x07"),
         ] {
             use brynja_encoding_der::BasicError::UnsupportedRepertoire;

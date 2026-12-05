@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added Arabic CODAR-U spacing characters (IR 59) and APL workspace interchange graphics (IR 68) to the broad DER string types. CODAR-U vocalization signs remain unsupported.
 - Added the African-language bibliographic chart (IR 39) and spacing characters from IR 38, 53 and 90 to the broad DER string types.
 - Added six teletext and mosaic registrations for the broad DER string types. VideotexString keeps the original IR 72 repertoire; IR 70 and 99 non-spacing marks remain unsupported.
 - Added six Greek G0 designations to the broad DER string types. The two bibliographic sets support a spacing subset; their contextual marks and numeric primes remain unsupported.

@@ -173,6 +173,9 @@ characters of IR 38, 53 and 90. For example, `b"\x1b(M~"` encodes a
 lateral click in IR 39. In IR 38 and 53, the halves of a ligature sign
 are assigned marks, but their use across letters is not yet validated:
 they return `UnsupportedRepertoire`, not an unassigned-character error.
+For Arabic CODAR-U, `b"\x1b(__"` encodes alif (IR 59). Its 19 vocalization
+signs are assigned but not yet supported. In APL workspace interchange,
+`b"\x1b(eL"` encodes quad (IR 68). The codec does not render overstrikes.
 In the Greek and mixed Latin/Greek sets (IR 18, 19, 27 and 88), a letter
 need not occupy the same byte as in another Greek set. In IR 18, for
 example, `b"\x1b([A"` encodes lowercase alpha; in IR 19 the same

@@ -867,6 +867,16 @@ framing and byte preservation, not repertoire. For the six new registrations
 with matching system iconv names (111, 139, 143, 155, 197 and 209), all
 576 high-byte assignment decisions agreed with iconv.
 
+For the three broad string types, the [IR 59 CODAR-U chart](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/059.pdf)
+(SHA-256 `fcbf4dfa7d522a9332ef6cd1cb73c7ab2531fdccbbd1b330dca2bd7e47d23862`)
+assigns all 94 graphic positions. The spacing subset admits 75 of them:
+21–40 and 54–7E hex. The 19 vocalization signs at 41–53 return
+`UnsupportedRepertoire`, even after a letter. The [IR 68 APL chart](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/068.pdf)
+(SHA-256 `c07da20254a648cdfc79e15a0ed4757163a6766943e375f16b2f1893228fb1f4`)
+admits all 94 individually encoded graphics. Its printing notes describe
+overstriking symbols; the codec preserves bytes, not a rendered APL glyph.
+Neither designation extends TeletexString or VideotexString.
+
 ### Coverage and remaining work
 
 The [external consumer](../assurance/der-foundation/consumer/src/lib.rs) checks
@@ -886,7 +896,7 @@ values of this type supported?”.
 These are implementation gaps under the current plan; the passing tag inventory
 does not defer them. The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)
 accounts for each of the 155 G/C set entries in the archived index. At this
-checkpoint, 148 have a package-external witness and 7 remain open.
+checkpoint, 150 have a package-external witness and 5 remain open.
 Finishing a witnessed set's repertoire or a named Videotex coding system is
 separate work: neither adds a new G/C set to this count.
 Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4

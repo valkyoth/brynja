@@ -204,6 +204,31 @@ fn bibliographic_nonspacing_marks_are_not_chart_holes() {
 }
 
 #[test]
+fn codar_and_apl_graphics_follow_their_own_charts() {
+    let charts = [
+        (
+            b'_',
+            0x5f,
+            75,
+            [0xfffe, 0xffff, 0x0001, 0xfff0, 0xffff, 0x7fff],
+        ),
+        (b'e', 0x4c, 94, FULL),
+    ];
+    check_cells(&charts);
+    check_transitions(&charts);
+    for kind in [GraphicString, GeneralString, ObjectDescriptor] {
+        for mark in 0x41..=0x53 {
+            for wire in [&[27, b'(', b'_', mark][..], &[27, b'(', b'_', 0x5f, mark]] {
+                assert_eq!(
+                    kind.from_contents(wire, wire.len()).err(),
+                    Some(super::BasicError::UnsupportedRepertoire)
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn machine_readable_charts_at_first_and_subsequent_use() {
     check_cells(&OCR);
 }

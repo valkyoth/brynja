@@ -49,6 +49,9 @@ unassigned positions both on designation and after a letter.
 The IR 38, 39, 53 and 90 tests use the published chart columns to check
 all first bytes, subsequent graphic positions and switches among the four.
 Separate cases distinguish non-spacing marks from unassigned cells.
+The CODAR-U and APL tests check all first bytes and subsequent graphic
+positions. They also check all 19 unsupported CODAR-U vocalization signs
+both on designation and after alif.
 The sixteen national ISO 646 sets are tested for all 256 pairwise transitions
 under each of the five tags, including rejection when the second designation
 repeats the first. Tests cover every first-use octet and every graphic position

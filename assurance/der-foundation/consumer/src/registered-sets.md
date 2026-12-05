@@ -11,10 +11,10 @@ this table and round-trips the literal contents under GeneralString, and also
 under GraphicString and ObjectDescriptor for graphic sets. IR 6 and IR 1 use
 their initial state, so those witnesses need no designation. A witness shows
 one usable encoding, **not** complete repertoire, canonicality or invocation
-coverage. “Open” means no separately reviewed route for that registration;
-it does not assert that every corresponding byte sequence is rejected.
+coverage. All 155 registrations are accounted for: 154 have positive
+witnesses and one is not applicable to canonical GeneralString.
 
-| ISO section | Witnesses | Open registrations |
+| ISO section | Witnesses | Not applicable to canonical GeneralString |
 | --- | --- | --- |
 | 2.1 | 2:1b284024 4:1b284123 6:41 8-1:1b284340 8-2:1b28445b 9-1:1b284560 9-2:1b28465b 10:1b28475c 11:1b284840 13:1b284931 14:1b284a5c 15:1b28595d 16:1b284c40 17:1b285a5d 18:1b285b41 19:1b285c61 21:1b284b5b 25:1b285223 27:1b285540 31:1b285859 37:1b284e5f 38:1b284f34 39:1b284d7e 47:1b28565f 49:1b28577c 50:1b285d3a 51:1b285e40 53:1b285066 54:1b28515f 55:1b28533b 57:1b285424 59:1b285f5f 60:1b286023 61:1b286123 68:1b28654c 69:1b28667b 70:1b28625c 71:1b28634f 72:1b286440 84:1b286740 85:1b28685d 86:1b28697e 88:1b286a77 89:1b286b47 90:1b286c60 91:1b286d5d 92:1b286e5c 93:1b286f25 94:1b28707c 95:1b287125 96:1b287231 98:1b28733d 99:1b287465 102:1b287541 103:1b287621 121:1b28775e 122:1b28785e 128:1b287c21 137:1b287921 141:1b287a5b 146:1b287b5c 147:1b287d5c 173:1b286421 |  |
 | 2.2 | 150:1b28214041 151:1b2821415c 170:1b2821425f 207:1b28214340 230:1b28214460 231:1b28214521 232:1b28214631 |  |
@@ -71,11 +71,11 @@ its partial-line controls from the older IR 67.
 This is a conclusion about canonical **GeneralString in the pinned register**,
 not about every ISO 2022 profile, BER, or single shifts inside the separate
 Videotex IR 108 coding system. Reopen it if the register or the normative rule
-changes. Proposed disposition: retain IR 105 in the denominator, with no
-positive witness; explicit scope acceptance is pending. A rejected input is
-regression evidence, not a 155th successful round trip.
+changes. **Accepted for v0.34.3:** retain IR 105 in the denominator, with no
+positive witness. A rejected input is regression evidence, not a 155th
+successful round trip. This decision does not waive any repertoire gaps.
 
-For each open entry, review the registration sheet, permitted tags, designation,
+For any new entry, review the registration sheet, permitted tags, designation,
 invocation, unassigned cells and revision history before moving it to the
 witness column. Add tests for invalid and interrupted forms as well. If an
 entry needs an exclusion or a later milestone, record the reason and obtain

@@ -27,7 +27,7 @@ pub(super) fn check(limits: DerLimits) {
     let mut rows = include_str!("registered-sets.md")
         .lines()
         .filter(|line| line.starts_with("| 2."));
-    for (section, total, minimum_witnesses, graphic) in [
+    for (section, total, witnesses, graphic) in [
         ("2.1", 63, 63, true),
         ("2.2", 7, 7, true),
         ("2.3", 43, 43, true),
@@ -95,12 +95,23 @@ pub(super) fn check(limits: DerLimits) {
                 }
             }
         }
-        assert!(
-            ids.len() - before >= minimum_witnesses,
-            "lost witnesses in {section}"
+        assert_eq!(
+            ids.len() - before,
+            witnesses,
+            "positive witnesses in {section}"
         );
-        for id in cells.next().unwrap().split_ascii_whitespace() {
-            assert!(ids.insert(id), "duplicate IR {id}");
+        let not_applicable = cells.next().unwrap().trim();
+        if section == "2.6" {
+            assert_eq!(not_applicable, "105");
+            assert!(
+                ids.insert(not_applicable),
+                "IR 105 is not a positive witness"
+            );
+        } else {
+            assert!(
+                not_applicable.is_empty(),
+                "unexpected exclusion in {section}"
+            );
         }
         assert!(cells.next().is_none());
         assert_eq!(ids.len() - before, total, "incomplete section {section}");

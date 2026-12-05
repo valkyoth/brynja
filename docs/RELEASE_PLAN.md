@@ -7997,8 +7997,8 @@ has read/write witnesses for all 13 primary control sets in ISO-IR §2.5
 (subsets, not complete terminal profiles) and can independently
 select nine of ten supplementary control sets. IR 105 has no canonical
 G2/G3 operand in the pinned GeneralString inventory (89 G0 and 43 G1
-graphic entries). Acceptance of that no-witness disposition is pending;
-an isolated shift does not qualify. TeletexString and IR 107
+graphic entries). The accepted inventory is 154 witnessed registrations and
+one not applicable; this closes the count, not the repertoire gaps. TeletexString and IR 107
 GeneralString admit seven T.61 presentation commands with defaults and
 bounded rendition lists; this covers wire syntax, not terminal capabilities. VideotexString
 and IR 73 GeneralString admit IR 73's standalone attributes and reviewed

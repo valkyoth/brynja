@@ -520,7 +520,7 @@ nested spans and other graphic sets are not swallowed as text. IR 105 is
 still unsupported: both of its controls require an appropriately designated
 G2/G3 operand. The [inventory analysis](../assurance/der-foundation/consumer/src/registered-sets.md#why-ir-105-has-no-positive-generalstring-example)
 finds that every graphic entry in the pinned register has a lower designation;
-no operand can reach G2/G3 canonically in GeneralString. The proposed
+no operand can reach G2/G3 canonically in GeneralString. The accepted
 disposition is not a positive example or a change to the decoder.
 
 GeneralString can instead designate IR 107 with `ESC 2/2 4/8`, or switch
@@ -907,14 +907,14 @@ values of this type supported?”.
 | --- | --- | --- |
 | TeletexString (20) | Each of the 14 named registrations has at least one admitted form. | Controls and combinations remain restricted; recognizing a registration is not validating its entire repertoire. |
 | VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers primary text, supplementary and mosaic graphics via single and locking shifts, the eight §6.1.2 format effectors, and Figure 65 text and blink controls. | Other NAPLPS functions, including drawing and macros, are unsupported; the other registrations also retain the profile limits above. |
-| GraphicString (25) and ObjectDescriptor (7) | A reviewed subset of graphic sets; ObjectDescriptor uses GraphicString contents. | The standard says **all G sets** for GraphicString. The implemented designations and invocations are not that full set. |
-| GeneralString (27) | Reviewed graphic sets and witnessed subsets of all 13 primary and nine of ten supplementary control sets. | The standard says **all G and all C sets**. IR 105 remains open; unsupported controls are not passed through. |
+| GraphicString (25) and ObjectDescriptor (7) | All 132 graphic registrations have a working example; ObjectDescriptor uses GraphicString contents. | Not every character combination or invocation in those sets is supported. |
+| GeneralString (27) | All 132 graphic sets, all 13 primary control sets and nine supplementary control sets have working examples. IR 105 is not applicable to canonical GeneralString. | The examples do not cover every graphic combination or control; unsupported forms are not passed through. |
 
 These are implementation gaps under the current plan; the passing tag inventory
 does not defer them. The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)
 accounts for each of the 155 G/C set entries in the archived index. At this
-checkpoint, 154 have a package-external witness; only the IR 105 control set
-still lacks one. All 132 graphic registrations have a witness.
+checkpoint, the registration inventory is closed: 154 have a package-external
+witness and IR 105 is recorded as not applicable, not as a successful test.
 Finishing a witnessed set's repertoire or a named Videotex coding system is
 separate work: neither adds a new G/C set to this count.
 Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4

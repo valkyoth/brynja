@@ -111,6 +111,8 @@ def main():
                          'japanese::x0213_registered_grids_and_pair_boundaries',
                          'national::national_graphics_and_replacement_are_type_scoped',
                          'national::extended_g0_charts_and_designations_are_type_scoped',
+                         'ocr::machine_readable_charts_at_first_and_subsequent_use',
+                         'ocr::machine_readable_designations_keep_identity_and_require_a_graphic',
                          'controls::primary_controls_follow_the_current_registration',
                          'controls::primary_registration_charts_and_immediate_use',
                          'controls::locking_shifts_belong_to_the_active_primary_set',

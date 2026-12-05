@@ -156,6 +156,27 @@ framing for all 33 witnesses (eleven sets × three tags); it did not validate
 the ISO 646 assignments. IR 2, 25, 121 and 122 remain open: their sheets describe punctuation
 that changes meaning next to BACKSPACE, not just a set of occupied positions.
 
+The six JIS C 6229 OCR sets and the E13B magnetic-ink set also designate G0
+with `ESC (`. Only the following graphic positions may follow designation;
+an alternate printed shape does not introduce another byte. For example, IR
+95 has a reverse solidus at 25 hex and no digits, whereas IR 98 has the
+digits followed by four symbols. Neither set is ASCII with a different font.
+
+| ISO sheet | Final | Graphic octets (hex) | Cells | Registration PDF SHA-256 |
+| --- | --- | --- | ---: | --- |
+| [IR 91](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/091.pdf), Japanese OCR-A | `m` | 22–3F, 41–5A, 5C–5D, 7C | 59 | `4a3c57ffd272b1974793b3c2e534e29428ceb32ef36d1e39e09df05943498cb3` |
+| [IR 92](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/092.pdf), Japanese OCR-B basic | `n` | 21–5F, 61–7D | 92 | `bd5756d2cd92b216d7b2349e0b09affa4104e12b84c9cad413114bbb42af6aba` |
+| [IR 93](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/093.pdf), OCR-B additional | `o` | 23–25, 27 | 4 | `35401b625e1feb90134b55a918d663356818035dcd6c95fe957b22a51b536eae` |
+| [IR 94](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/094.pdf), Basic hand-printed | `p` | 21–5F, 7C | 64 | `2417e42914ef07ef7e444126efc01b7717c28daf02f3844ba17cbe202338836e` |
+| [IR 95](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/095.pdf), Additional hand-printed | `q` | 25 | 1 | `86e9a0d07348a64a4d600591e50a1b05ecba73686881d890122d17251300ecf5` |
+| [IR 96](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/096.pdf), Hand-printed Katakana | `r` | 22–23, 26, 30–5F | 51 | `04f7b1566d0292be448791f3b0d9b5e0c3854221ba6b6032a90475e8d532a5ef` |
+| [IR 98](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/098.pdf), E13B (magnetic ink) | `s` | 30–3D | 14 | `f7979e8446f4d2bee73878e3a0f80ce24187f54d5680f89b85c5cea3214b8571` |
+
+The tests distinguish a first graphic from SPACE or DELETE, whose later
+use follows the ASN.1 string type. GNU iconv independently confirmed the
+occupied cells of IR 92 and IR 98; pyasn1 checked DER framing for all seven
+sets under the three permitted tags, not the OCR character assignments.
+
 In register section 2.2, the six designations following IR 150 use
 `ESC ( !` and finals A–F. They are available only in the three broad
 graphic-string types. The codec keeps each registration distinct even when
@@ -758,7 +779,7 @@ values of this type supported?”.
 These are implementation gaps under the current plan; the passing tag inventory
 does not defer them. The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)
 accounts for each of the 155 G/C set entries in the archived index. At this
-checkpoint, 114 have a package-external witness and 41 remain open.
+checkpoint, 121 have a package-external witness and 34 remain open.
 Finishing a witnessed set's repertoire or a named Videotex coding system is
 separate work: neither adds a new G/C set to this count.
 Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4

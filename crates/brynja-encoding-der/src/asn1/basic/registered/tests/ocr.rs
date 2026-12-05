@@ -1,0 +1,75 @@
+use super::{GeneralString, GraphicString, KINDS, ObjectDescriptor};
+
+// Independent column masks from the seven registration charts, columns 2–7;
+// column 2 row 0 (SPACE) and column 7 row 15 (DELETE) are not graphic cells.
+const CHARTS: [(u8, u8, u32, [u16; 6]); 7] = [
+    (b'm', 0x5d, 59, [0xfffc, 0xffff, 0xfffe, 0x37ff, 0, 0x1000]),
+    (
+        b'n',
+        0x5c,
+        92,
+        [0xfffe, 0xffff, 0xffff, 0xffff, 0xfffe, 0x3fff],
+    ),
+    (b'o', 0x25, 4, [0x00b8, 0, 0, 0, 0, 0]),
+    (b'p', 0x7c, 64, [0xfffe, 0xffff, 0xffff, 0xffff, 0, 0x1000]),
+    (b'q', 0x25, 1, [0x0020, 0, 0, 0, 0, 0]),
+    (b'r', 0x31, 51, [0x004c, 0xffff, 0xffff, 0xffff, 0, 0]),
+    (b's', 0x3d, 14, [0, 0x3fff, 0, 0, 0, 0]),
+];
+
+#[test]
+fn machine_readable_charts_at_first_and_subsequent_use() {
+    for (selector, witness, count, masks) in CHARTS {
+        assert_eq!(masks.iter().map(|m| m.count_ones()).sum::<u32>(), count);
+        for kind in KINDS {
+            let broad = matches!(kind, GraphicString | GeneralString | ObjectDescriptor);
+            for byte in 0..=u8::MAX {
+                let assigned = usize::from(byte / 16)
+                    .checked_sub(2)
+                    .and_then(|i| masks.get(i))
+                    .is_some_and(|m| m & (1 << (byte % 16)) != 0);
+                let first = [27, b'(', selector, byte];
+                assert_eq!(
+                    kind.from_contents(&first, first.len()).is_ok(),
+                    broad && assigned,
+                    "{kind:?} {first:?}"
+                );
+                if (0x20..=0x7f).contains(&byte) {
+                    let later = [27, b'(', selector, witness, byte];
+                    let independent = byte == 0x20 || (byte == 0x7f && kind == GeneralString);
+                    assert_eq!(
+                        kind.from_contents(&later, later.len()).is_ok(),
+                        broad && (assigned || independent),
+                        "{kind:?} {later:?}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn machine_readable_designations_keep_identity_and_require_a_graphic() {
+    for kind in KINDS {
+        let broad = matches!(kind, GraphicString | GeneralString | ObjectDescriptor);
+        for (selector, first, ..) in CHARTS {
+            for (other, second, ..) in CHARTS {
+                let pair = [27, b'(', selector, first, 27, b'(', other, second];
+                assert_eq!(
+                    kind.from_contents(&pair, pair.len()).is_ok(),
+                    broad && selector != other
+                );
+            }
+            let unused = [27, b'(', selector];
+            assert!(kind.from_contents(&unused, unused.len()).is_err());
+            for slot in *b")*+" {
+                let higher = [27, slot, selector, first];
+                assert!(kind.from_contents(&higher, higher.len()).is_err());
+            }
+            for mark in *b"LB" {
+                let interrupted = [27, b'(', b'v', mark, 27, b'(', selector, first];
+                assert!(kind.from_contents(&interrupted, interrupted.len()).is_err());
+            }
+        }
+    }
+}

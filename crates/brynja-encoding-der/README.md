@@ -147,6 +147,9 @@ versions 1 and 2, and the Olivetti and IBM Portuguese and Spanish variants.
 For example, `b"\x1b(J\\"` carries a yen sign in Japanese Roman (IR 14);
 the same byte without that designation is a backslash in the initial IR 6.
 The codec preserves those bytes rather than converting them to Unicode.
+They also accept the Japanese OCR sets and the E13B magnetic-ink alphabet.
+For example, `b"\x1b(q%"` encodes a reverse solidus: byte 25 hex is the only
+graphic in IR 95. This is a byte codec, not a recognizer for scanned text.
 These same three string types accept the Cuban, ISO 646 invariant, Irish
 Gaelic and two Turkmen sets (IR 151, 170, 207, 230 and 232), plus the
 spacing characters of bibliographic ANSEL (IR 231). For example,

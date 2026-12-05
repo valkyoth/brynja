@@ -21,6 +21,7 @@ const INVALID: BasicError = BasicError::Value(Asn1Error::InvalidCharacterString)
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum G0 {
     Multibyte(multibyte::Set),
+    MachineReadable(u8), // G0 final m–s: IR 91–96 and 98, respectively.
     // The reviewed national ISO 646 sets have the same occupied cells,
     // but different identities: switching between two of them is meaningful.
     National646(u8),
@@ -42,6 +43,15 @@ enum G0 {
 
 fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
     match (set, octet) {
+        // JIS C 6229 OCR and ISO 2033 E13B. Printed shape variants have
+        // no separate wire position. In IR 95 even a digit is unassigned.
+        (G0::MachineReadable(b'm'), 0x22..=0x3f | 0x41..=0x5a | 0x5c..=0x5d | 0x7c)
+        | (G0::MachineReadable(b'n'), 0x21..=0x5f | 0x61..=0x7d)
+        | (G0::MachineReadable(b'o'), 0x23..=0x25 | 0x27)
+        | (G0::MachineReadable(b'p'), 0x21..=0x5f | 0x7c)
+        | (G0::MachineReadable(b'q'), 0x25)
+        | (G0::MachineReadable(b'r'), 0x22..=0x23 | 0x26 | 0x30..=0x5f)
+        | (G0::MachineReadable(b's'), 0x30..=0x3d) => Ok(()),
         // JIS C 6220 Katakana, ISO-IR 13 sheets 3.57–60.
         (G0::Ir13, 0x21..=0x5f) => Ok(()),
         // IR 72 sheets 3.245–247 (mosaics); IR 89 sheets 3.284–286 (Arabic).
@@ -305,6 +315,12 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                         }
                         b'B' if admits_ir6 => (G0::Ir6, rest),
                         b'B' => return Err(INVALID),
+                        id @ b'm'..=b's' => {
+                            if !matches!(kind, GraphicString | ObjectDescriptor | GeneralString) {
+                                return Err(INVALID);
+                            }
+                            (G0::MachineReadable(id), rest)
+                        }
                         // Fully occupied ISO 646 variants. Retain the final
                         // byte: even two editions for the same language can
                         // assign different characters to the same position.

@@ -6,6 +6,7 @@ mod cns;
 mod controls;
 mod japanese;
 mod national;
+mod ocr;
 mod regional;
 mod supplementary;
 

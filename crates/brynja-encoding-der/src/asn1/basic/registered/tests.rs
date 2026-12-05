@@ -1,5 +1,6 @@
 use crate::{Asn1Error, BasicError, BasicType, DerLimits};
 use BasicType::{GeneralString, GraphicString, ObjectDescriptor, TeletexString, VideotexString};
+mod bliss_kps;
 mod chinese;
 mod cns;
 mod controls;

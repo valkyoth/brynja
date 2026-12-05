@@ -160,9 +160,7 @@ impl Pending {
     fn consume(self, set: G0, first: u8, rest: &[u8]) -> Result<(Self, &[u8]), BasicError> {
         if let G0::Multibyte(set) = set {
             let (&second, remaining) = rest.split_first().ok_or(INVALID)?;
-            if !set.assigned(first, second) {
-                return Err(INVALID);
-            }
+            set.check_pair(first, second)?;
             if self != Self::None {
                 return Err(BasicError::UnsupportedRepertoire);
             }

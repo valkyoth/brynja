@@ -1,4 +1,4 @@
-//! Assigned GL pairs for the registered Japanese, Chinese and Korean graphic sets.
+//! Registered multibyte graphic sets invoked in GL.
 
 use super::{BasicError, BasicType, INVALID};
 
@@ -11,6 +11,7 @@ pub(super) enum Set {
     Ir159,
     Ir165,
     Ir168,
+    Ir169,
     Ir171,
     Ir172,
     Ir183,
@@ -18,6 +19,7 @@ pub(super) enum Set {
     Ir185,
     Ir186,
     Ir187,
+    Ir202,
     Ir228,
     Ir229,
     Ir233,
@@ -35,6 +37,7 @@ pub(super) fn designation(
         (b'$', [b'(', b'C', tail @ ..]) => (Set::Ir149, tail),
         (b'$', [b'(', b'D', tail @ ..]) => (Set::Ir159, tail),
         (b'$', [b'(', b'E', tail @ ..]) => (Set::Ir165, tail),
+        (b'$', [b'(', b'F', tail @ ..]) => (Set::Ir169, tail),
         (b'$', [b'(', b'G', tail @ ..]) => (Set::Ir171, tail),
         (b'$', [b'(', b'H', tail @ ..]) => (Set::Ir172, tail),
         (b'$', [b'(', b'I', tail @ ..]) => (Set::Ir183, tail),
@@ -42,6 +45,7 @@ pub(super) fn designation(
         (b'$', [b'(', b'K', tail @ ..]) => (Set::Ir185, tail),
         (b'$', [b'(', b'L', tail @ ..]) => (Set::Ir186, tail),
         (b'$', [b'(', b'M', tail @ ..]) => (Set::Ir187, tail),
+        (b'$', [b'(', b'N', tail @ ..]) => (Set::Ir202, tail),
         (b'$', [b'(', b'O', tail @ ..]) => (Set::Ir228, tail),
         (b'$', [b'(', b'P', tail @ ..]) => (Set::Ir229, tail),
         (b'$', [b'(', b'Q', tail @ ..]) => (Set::Ir233, tail),
@@ -62,12 +66,34 @@ pub(super) fn designation(
 }
 
 impl Set {
-    pub(super) fn assigned(self, row: u8, col: u8) -> bool {
+    pub(super) fn check_pair(self, row: u8, col: u8) -> Result<(), BasicError> {
+        // IR 169 sheet 3.729: indicator combinations depend on the base
+        // symbol's notes. Recognizing their cells is not sequence validation.
+        if self == Self::Ir169 && row == 0x23 && (0x21..=0x33).contains(&col) {
+            return Err(BasicError::UnsupportedRepertoire);
+        }
+        if self.direct_graphic(row, col) {
+            Ok(())
+        } else {
+            Err(INVALID)
+        }
+    }
+
+    fn direct_graphic(self, row: u8, col: u8) -> bool {
         match self {
             Self::Ir58 => return gb2312(row, col),
             Self::Ir165 => return gb2312(row, col) || ir165_additions(row, col),
             Self::Ir149 => return korean(row, col),
             Self::Ir159 => return japanese_supplement(row, col),
+            Self::Ir169 => {
+                return match row {
+                    0x21 => matches!(col, 0x21..=0x28 | 0x30..=0x39),
+                    0x30..=0x47 => (0x21..=0x7e).contains(&col),
+                    0x48 => (0x21..=0x2b).contains(&col),
+                    _ => false,
+                };
+            }
+            Self::Ir202 => return kps_1997(row, col),
             Self::Ir171 => return cns_first(row, col),
             Self::Ir172 => return cns_through(row, col, (0x72, 0x44)),
             Self::Ir183 => return cns_through(row, col, (0x62, 0x46)),
@@ -106,6 +132,29 @@ impl Set {
             }
             _ => false,
         }
+    }
+}
+
+// One-based coordinates as printed in IR 202, pages 4–15 (KPS 9566-97).
+// Its local-use cells are expressly excluded from information interchange.
+fn kps_1997(row: u8, col: u8) -> bool {
+    let (Some(row @ 1..=94), Some(col @ 1..=94)) = (row.checked_sub(32), col.checked_sub(32))
+    else {
+        return false;
+    };
+    match row {
+        1 | 10 => col <= 83,
+        2 | 8 | 16..=43 | 45..=93 => true,
+        3 => matches!(col,16..=25 | 33..=58 | 65..=90),
+        4 => matches!(col,1..=65 | 72..=77),
+        5 => matches!(col,1..=33 | 49..=81),
+        6 => matches!(col,1..=24 | 33..=56 | 65..=74 | 81..=90),
+        7 => matches!(col,1..=30 | 33..=46 | 49..=62 | 64..=78 | 80..=94),
+        9 => col <= 68,
+        11 => col <= 86,
+        12 => col <= 64,
+        44 | 94 => col <= 47,
+        _ => false,
     }
 }
 

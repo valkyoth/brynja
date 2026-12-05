@@ -211,6 +211,28 @@ The packaged tests also check every position after an earlier graphic,
 and verify that new designations cannot interrupt a pair. The mixed Chinese
 and Korean fixture and the filler fixture matched pyasn1 DER framing.
 
+The final two multibyte registrations in the inventory apply to GraphicString,
+GeneralString and ObjectDescriptor, not TeletexString or VideotexString:
+
+- [Blissymbol IR 169](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/169.pdf)
+  (`ESC $ ( F`, PDF SHA-256 `4c3383874ef94677111b025ca9a56ddeee282fcad9b03d9cbf3fc3d73167a75e`):
+  the name list on sheets 3.627–628 and 3.728 bounds the 18 general characters
+  and digits and the 2,267 directly encoded base symbols. The 19 indicators
+  are assigned but unsupported: sheet 3.729 restricts combinations by base
+  symbol, including combinations already represented by a single code.
+- [Korean IR 202](https://itscj.ipsj.or.jp/ir/202.pdf)
+  (`ESC $ ( N`, PDF SHA-256 of the ISO archive copy
+  `a3a7ac70e9098fdc0e7974849149f61855cb93bf93449580e2b35e9ae7db3c98`):
+  the printed KPS 9566-97 chart assigns 8,259 cells. It excludes 188 local-use
+  cells (row 15 and the second halves of rows 44 and 94) and 389 empty cells.
+  The independent [ecma35lib 1997 mapping](https://github.com/harjitmoe/ecma35lib/blob/ea3289899cc69f8a2b9102d3d1262a1dc8a29317/ecma35/data/multibyte/mbmapscache.d/KPS_1997.json)
+  agrees on occupancy except for row 12, cell 65: it maps ®, but page 6 of
+  the registration leaves that cell blank.
+
+The package tests cover every cell under all five tags, immediately after
+designation and after an admitted pair. They check truncated pairs, bad
+shifts and the error distinction between unsupported and unassigned cells.
+
 The seven CNS registrations belong to the same three broad types. Use
 `ESC $ (`, the final below and two GL bytes per graphic. Plane one separates
 symbols, radicals, control pictures and ideographs with unassigned rows;
@@ -648,7 +670,7 @@ values of this type supported?”.
 These are implementation gaps under the current plan; the passing tag inventory
 does not defer them. The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)
 accounts for each of the 155 G/C set entries in the archived index. At this
-checkpoint, 83 have a package-external witness and 72 remain open.
+checkpoint, 85 have a package-external witness and 70 remain open.
 Finishing a witnessed set's repertoire or a named Videotex coding system is
 separate work: neither adds a new G/C set to this count.
 Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4

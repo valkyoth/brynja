@@ -106,6 +106,10 @@ only the two later Korean allocations absent from IR 149. This is
 not full ISO 2022 coverage. For the seven registered CNS planes, the packaged
 tests exercise all 61,852 positions under each tag at first use and after a
 graphic. The historical charts, not EUC-TW conversion, determine acceptance.
+The same checks cover the 17,672 positions of Blissymbol IR 169 and Korean
+IR 202. For IR 169, tests distinguish unsupported indicators from unassigned
+cells. For IR 202, the registered chart takes precedence over a later
+conversion table at row 12, cell 65.
 No native evidence from
 v0.34.2 is carried forward for the new writers.
 

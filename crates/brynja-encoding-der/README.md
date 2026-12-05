@@ -157,6 +157,11 @@ For the seven registered Chinese CNS planes, these three types use
 bytes per character. For example, `b"\x1b$(HrD"` encodes the last
 registered character of plane 2; replacing `D` with `E` is invalid.
 These are not EUC-TW bytes. No transcoding or display is performed.
+The same three types admit KPS 9566-97 with `ESC $ ( N`. Its local-use
+positions are invalid for interchange. For Blissymbols, `b"\x1b$(FH+"`
+encodes the directly assigned zoo symbol (row 40, cell 11). The 19
+indicators that modify base symbols return `UnsupportedRepertoire`;
+the codec does not silently drop them or guess their combinations.
 Those same three types accept the original Japanese 1978 set with
 `b"\x1b$@"` and the separate JIS X 0212 supplementary set with
 `b"\x1b$(D"`. Supply two graphic bytes per character: for example,

@@ -124,13 +124,15 @@ fn ir108_primary_text_and_standard_return() {
         for byte in 0..=u8::MAX {
             let first = [27, 37, 65, byte, 27, 37, 64];
             let next = [27, 37, 65, b'~', byte, 27, 37, 64];
+            // Seven one-byte format effectors; APS needs two operands.
+            let standalone = matches!(byte, 0x08..=0x0d | 0x1e);
             assert_eq!(
                 kind.from_contents(&first, first.len()).is_ok(),
-                kind == VideotexString && (0x21..=0x7e).contains(&byte)
+                kind == VideotexString && (standalone || (0x21..=0x7e).contains(&byte))
             );
             assert_eq!(
                 kind.from_contents(&next, next.len()).is_ok(),
-                kind == VideotexString && (0x20..=0x7e).contains(&byte)
+                kind == VideotexString && (standalone || (0x20..=0x7e).contains(&byte))
             );
         }
     }

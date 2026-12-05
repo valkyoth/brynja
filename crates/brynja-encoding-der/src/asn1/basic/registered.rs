@@ -248,7 +248,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                     }
                     // This is a whole coding system, not a G0 replacement.
                     // On standard return the outer G0, G1 and C1 stay intact.
-                    bytes = ir108::graphics(rest)?;
+                    bytes = ir108::segment(rest)?;
                     used_ir108 = true;
                     continue;
                 }

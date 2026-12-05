@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- DER VideotexString now validates the eight NAPLPS cursor and screen-format controls, including the two address bytes for cursor positioning. The codec preserves these controls without executing them.
 - Added NAPLPS left-hand supplementary and mosaic shifts and return to primary text inside DER VideotexString; switching low bytes does not change the high-byte set.
 - Added the NAPLPS right-hand locking shifts for supplementary and mosaic graphics inside DER VideotexString. Drawing and macro commands remain unsupported.
 - DER GeneralString, TeletexString and VideotexString can replace an inactive graphic set and use it immediately, without emitting a character from the old set first.

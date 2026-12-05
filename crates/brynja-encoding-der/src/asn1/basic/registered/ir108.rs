@@ -1,4 +1,4 @@
-//! ISO-IR 108; ANSI X3.110-1983 §§4.3–4.4, 5.1–5.2, 5.4. No presentation commands.
+//! ISO-IR 108; ANSI X3.110-1983 §§4.3–4.4, 5.1–5.2, 5.4, 6.1.2. Syntax only.
 
 use super::BasicError;
 
@@ -58,9 +58,9 @@ impl Chart {
     }
 }
 
-/// Consume complete graphics in the default register configuration. The return
-/// switch is recognized only between graphics, never inside a shifted operand.
-pub(super) fn graphics(bytes: &[u8]) -> Result<&[u8], BasicError> {
+/// Consume one segment. Return is recognized only between complete items:
+/// never inside a graphic or a format effector's operands.
+pub(super) fn segment(bytes: &[u8]) -> Result<&[u8], BasicError> {
     let mut body = bytes
         .strip_prefix(b"A")
         .ok_or(BasicError::UnsupportedRepertoire)?;
@@ -71,6 +71,16 @@ pub(super) fn graphics(bytes: &[u8]) -> Result<&[u8], BasicError> {
     loop {
         body = match body {
             [0x1b, b'%', b'@', tail @ ..] if started => return Ok(tail),
+            // §6.1.2: APB/APF/APD/APU, CS, APR and APH have no operands.
+            [0x08..=0x0d | 0x1e, tail @ ..] => tail,
+            // APS row and column are numeric operands, not graphics or shifts.
+            // Each may occupy columns 2–7 or 10–15, regardless of GL and GR.
+            [
+                0x1c,
+                0x20..=0x7f | 0xa0..=0xff,
+                0x20..=0x7f | 0xa0..=0xff,
+                tail @ ..,
+            ] => tail,
             [b' ', tail @ ..] if started && left != Some(Chart::Mosaic) => tail,
             [cell @ 0x20..=0x7f, tail @ ..] => match left {
                 Some(chart) => chart.consume(*cell, tail, &mut left)?,

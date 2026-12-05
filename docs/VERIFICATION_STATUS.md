@@ -45,7 +45,10 @@ restoration of outer graphics. The left-hand locks also check all 256 first
 operands under all five types, persistence across right-hand and single shifts,
 and all 4,096 mark/base byte pairs on return to primary text. The external
 consumer checks a mixed-area round trip and rejection of a base letter in
-the wrong set. These checks do not qualify drawing or macros.
+the wrong set. For cursor addressing, the package tests all 65,536 ordered
+operand byte pairs under all five string tags. External fixtures check exact
+round-trip bytes and reject a return switch where a column byte is missing.
+These checks do not qualify display behaviour, drawing or macros.
 For primary controls the packaged tests check all 256 first-use bytes after
 IR 106 selection and IR 1 restoration under all five tags. A mixed GeneralString
 fixture keeps Katakana G0, Hebrew G1 and IR 73 C1 active across a C0 change.

@@ -100,7 +100,11 @@ graphics. Use SI (0F hex) to return to primary text. For example,
 `b"\x1bnH\x0fe"` also encodes “ë”: SI makes the final `e` a primary letter.
 The low-byte selection does not change how high bytes are read.
 Each locking shift must introduce a graphic from the new set. A plain
-SPACE cannot start the segment. Drawing, macros and shifts to the
+SPACE cannot start the segment. The segment may start with a cursor or
+screen-format control. For example, `b"\x1c\x36\xff"` sets the cursor
+address to row 22, column 95 inside IR 108. The codec checks the two
+address bytes and preserves them; it does not operate a display or check
+the dimensions of a particular screen. Drawing, macros and shifts to the
 picture-instruction set remain unsupported.
 
 GeneralString and VideotexString accept the IR 1 bell and file, group,

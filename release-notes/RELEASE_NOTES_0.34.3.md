@@ -309,8 +309,8 @@ its escape sequence. The entry does not designate a G or C slot. Within
 the switch, [ANSI X3.110-1983](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf)
 §§4.3–4.4 and 5.1–5.4 define the default primary, supplementary and mosaic
 graphics. The paired codec accepts one segment per value: `ESC % A`,
-one or more complete graphics, then `ESC % @`. Ordinary primary text is
-21–7E hex; unshifted SPACE may follow the first graphic. The return restores the outer designation and invocation
+one or more complete graphics or format effectors, then `ESC % @`. Ordinary primary text is
+21–7E hex; unshifted SPACE may follow the first item. The return restores the outer designation and invocation
 state ([ECMA-35](https://ecma-international.org/publications-and-standards/standards/ecma-35/),
 §15.4.2). No switch may interrupt a pending accent.
 
@@ -341,7 +341,15 @@ base. Under LS3, position 2/0 is the blank mosaic and cannot serve as SPACE.
 Under LS2, SPACE already has its ordinary meaning (§4.4); this profile does
 not accept a redundant SI just to encode a spacing mark.
 
-The one-segment, first-graphic and explicit-return requirements are limits
+All eight format effectors from ANSI X3.110 §6.1.2 are accepted as data.
+APB, APF, APD, APU, CS and APR (08–0D hex), and APH (1E) are single
+octets. APS (1C) requires a row and a column byte, each in 20–7F or A0–FF.
+They encode coordinates 0–95 independently of the graphic sets. The decoder
+rejects an interrupted address instead of applying a terminal's error
+recovery. It never interprets either operand as a new control or executes
+a cursor movement, screen clear or other display action.
+
+The one-segment, nonempty-content and explicit-return requirements are limits
 of this profile. Other locking shifts, drawing instructions, macros and arbitrary payloads
 are not validated or executed. The packaged tests check all 256 octets both
 as first and subsequent text under each of the five registered string tags,
@@ -484,7 +492,7 @@ three package-external Arabic, Hebrew and Thai/Greek fixtures byte for byte
 | [IR 106](https://itscj.ipsj.or.jp/ir/106.pdf) | `931c1af754d534f789ffab071da5f8e68490918ede9b5b653bafcd744a8324f8` |
 | [IR 107](https://itscj.ipsj.or.jp/ir/107.pdf) | `307deeb539d0bdb3cd2b3f3fb2c88a8584a7d4ca309961a7e6649db21bc8ec93` |
 | FIPS PUB 121, ANSI X3.110-1983 §7, Tables 18, 26–27 | `e5699eec8e4d7588692b2b28f1d5264ec95a95e8e8601aa0559f70dea1812ad3` |
-| IR 108, NAPLPS (default graphics subset) | `a8cddba2f023f29976b8521ff8c38db89fc588a3666558cc4eec34d75f567533` |
+| IR 108, NAPLPS (graphic and format-effector subset) | `a8cddba2f023f29976b8521ff8c38db89fc588a3666558cc4eec34d75f567533` |
 
 The [packaged tests](../crates/brynja-encoding-der/src/asn1/basic/registered/tests.rs)
 check every initial octet under each tag, each possible first graphic after
@@ -523,7 +531,7 @@ values of this type supported?”.
 | Registered-string family | Current coverage against X.680 Table 8 | What is still open |
 | --- | --- | --- |
 | TeletexString (20) | Each of the 14 named registrations has at least one admitted form. | Controls and combinations remain restricted; recognizing a registration is not validating its entire repertoire. |
-| VideotexString (21) | All 17 named registrations have at least one admitted form, including IR 108 primary text and supplementary and mosaic graphics via single shifts and independent left- and right-hand locking shifts. | NAPLPS outside this graphic subset is unsupported; the other registrations also retain the profile limits above. |
+| VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers primary text, supplementary and mosaic graphics via single and locking shifts, and all eight §6.1.2 format effectors. | Other NAPLPS functions, including drawing and macros, are unsupported; the other registrations also retain the profile limits above. |
 | GraphicString (25) and ObjectDescriptor (7) | A reviewed subset of graphic sets; ObjectDescriptor uses GraphicString contents. | The standard says **all G sets** for GraphicString. The implemented designations and invocations are not that full set. |
 | GeneralString (27) | Reviewed graphic sets, IR 1 and IR 106 primary control subsets, and explicit IR 73 and IR 107 supplementary control subsets. | The standard says **all G and all C sets**. Unsupported controls are not passed through. |
 

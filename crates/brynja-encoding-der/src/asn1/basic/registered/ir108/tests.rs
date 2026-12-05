@@ -1,6 +1,50 @@
 use crate::BasicType::*;
 
 #[test]
+fn active_position_set_consumes_exactly_two_address_bytes() {
+    // X3.110 §6.1.2.4: clear bit 8, subtract 32; each address must be 0..=95.
+    let address = |byte: u8| (byte & 0x7f).checked_sub(32).is_some_and(|n| n <= 95);
+    for row in 0..=u8::MAX {
+        for col in 0..=u8::MAX {
+            let wire = [27, b'%', b'A', 28, row, col, 27, b'%', b'@'];
+            let valid = address(row) && address(col);
+            for kind in [
+                VideotexString,
+                TeletexString,
+                GeneralString,
+                GraphicString,
+                ObjectDescriptor,
+            ] {
+                assert_eq!(
+                    kind.from_contents(&wire, wire.len()).is_ok(),
+                    kind == VideotexString && valid,
+                    "{kind:?} row={row} col={col}"
+                );
+            }
+        }
+    }
+    // The address bytes need not be graphics in the active GL/GR charts.
+    // CS (0C), APH (1E) and APS do not change either graphic invocation.
+    let mixed = b"\x1b%A\x1bo!\x1b}\xa1\x0c\x1e\x1c@\xff\x7f\xa1\x1b%@";
+    assert!(VideotexString.from_contents(mixed, mixed.len()).is_ok());
+    for bad in [
+        &b"\x1b%A\x1c\x1b%@"[..],
+        b"\x1b%A\x1c \x1b%@",
+        b"\x1b%A\x1c \x9b\x1b%@",
+        b"\x1b%A\x1c\x08  \x1b%@",
+        b"\x1b%A\x19H\x1c!!e\x1b%@",
+        b"\x1b%A\x1bo\x1e!\x1b%@",
+        b"\x1b%A\x1c!!\xa1\x1b%@",
+        b"\x1b%A\x1c!!",
+    ] {
+        assert!(
+            VideotexString.from_contents(bad, bad.len()).is_err(),
+            "{bad:?}"
+        );
+    }
+}
+
+#[test]
 fn left_locks_select_only_the_left_area_and_si_restores_primary() {
     for (selector, masks) in [
         (b'n', [0xfffe_u16, 0xffff, 0, 0xffff, 0xffff, 0x7fff]),

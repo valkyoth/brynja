@@ -69,7 +69,7 @@ fn gl_and_gr_are_independent_and_reset_per_value() -> Result<(), &'static str> {
         &b"\xff"[..],
         b"\x1b~\xff",
         b"\x1b-}\xff",
-        b"\x1b-}\x0e\x7f",
+        b"\x1b-}\x0e\x40",
         b"\x1b.}\x1b}\xff",
         b"\x1b/}\x1b|\xff",
         b"\x1b-}\x1b~\x9f",
@@ -91,4 +91,72 @@ fn gl_and_gr_are_independent_and_reset_per_value() -> Result<(), &'static str> {
         assert!(GraphicString.from_contents(&after, after.len()).is_err());
     }
     Ok(())
+}
+
+#[test]
+fn locking_shift_uses_the_designated_chart_in_gl() {
+    for kind in [
+        GraphicString,
+        GeneralString,
+        ObjectDescriptor,
+        TeletexString,
+        VideotexString,
+    ] {
+        for (selector, masks) in CHARTS {
+            for byte in 0x20u8..=0x7f {
+                let contents = [27, b'-', selector, 14, byte];
+                let allowed = !matches!(kind, GraphicString | ObjectDescriptor)
+                    && !matches!(
+                        (kind, selector),
+                        (TeletexString, b'}') | (VideotexString, b'R')
+                    )
+                    && masks
+                        .get(usize::from(byte / 16 - 2))
+                        .is_some_and(|mask| mask & (1 << (byte % 16)) != 0);
+                assert_eq!(
+                    kind.from_contents(&contents, contents.len()).is_ok(),
+                    allowed,
+                    "{kind:?} {contents:?}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn locking_shifts_restore_g0_and_require_a_real_graphic() {
+    for (kind, good) in [
+        (VideotexString, &b"\x1b(d@\x1b-}\x0e\x7f\x0f@\x0e \x0f@"[..]),
+        (TeletexString, b"\x1b-L\x0e0\x9b4m1\x1b-S\x60\x0f!"),
+        (GeneralString, b"\x1b-L\x0e0\x0fa\x1b-S\x0e\x60"),
+        (GeneralString, b"\x1b-R\x0eB\x0fe"),
+        (GeneralString, b"\x1b-R\x0eB\x0f "),
+        (GeneralString, b"\x1b$B$\x22\x1b-L\x0e0\x0f$\x22"),
+    ] {
+        assert!(kind.from_contents(good, good.len()).is_ok(), "{good:?}");
+    }
+    for bad in [
+        &b"\x0e0"[..],
+        b"\x0fA",
+        b"\x1b-L\x0e",
+        b"\x1b-L\x0e0\x0f",
+        b"\x1b-L\x0e0\x0e1",
+        b"\x1b-L\x0e0\x0fA\x0fB",
+        b"\x1b-L\x0e0\xb0",
+        b"\x1b-L\x1b~\xb0\x0e0",
+        b"\x1b-L\x0e0\x1b-L1",
+        b"\x1b-L\x0e0\x0fA\x1b-S\x60",
+        b"\x1b-R\x0eB\x0f!",
+        b"\x1b-R\x0eA\x0f ",
+        b"\x1b-R\x0eB ",
+        b"\x1b-S\x0e\x60 ",
+        b"\x1b-S\x0e\x60\x7f",
+        b"\x1b(d@\x1b-L\x0e0\x0f!",
+        b"\x1b$B$\x22\x1b-L\x0e0\x0f$",
+    ] {
+        assert!(
+            GeneralString.from_contents(bad, bad.len()).is_err(),
+            "{bad:?}"
+        );
+    }
 }

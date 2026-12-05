@@ -150,6 +150,8 @@ mod tests {
             (GeneralString, b"\x1b\x07\x1b\x22A\x9b6AX"),
             (GeneralString, b"\x1b\x0d\x1b\x22H\x8b2\x8c\x1b\x22A\x9b6AX"),
             (TeletexString, b"\x14\x08\x9b4mA\x9b2 L"),
+            (TeletexString, b"\x14\x07\x1b-L\x0e0\x0f!"),
+            (VideotexString, b"\x15\x09\x1b-}\x0e\x7f\x0fA\x0e "),
             (VideotexString, b"\x15\x09\x9b1;24U\x9b2R"),
             (VideotexString, b"\x15\x0b\x1b-}\x1b~\xa0A\x1b-L\xff"),
             (VideotexString, b"\x15\x0c\x1b(d@\x1b(kG\x1b(|e"),

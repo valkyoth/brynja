@@ -125,6 +125,11 @@ IR 144, invokes it for high bytes, and encodes Cyrillic capital А. Low
 bytes still use the current G0 set. Each new string starts afresh; a bare
 `B0` hex in the next string is not a Cyrillic character. For Hebrew alef
 in IR 164, the corresponding first-use sequence is `b"\x1b-S\x1b~\xe0"`.
+GeneralString, TeletexString and VideotexString can instead invoke G1 for
+low bytes. For example, `b"\x1b-L\x0e0\x0fA"` encodes Cyrillic capital А
+followed by Latin capital A. While G1 is active there, even `0x20` and `0x7f`
+refer to its chart; they are not SPACE and DELETE. The profile does not
+mix left- and right-half invocation of G1 in one string.
 GraphicString can encode “é” using IR 156: `b"\x1b-R\x1b~\xc2e"`.
 The base letter comes from IR 6, GraphicString's initial G0. TeletexString
 must select IR 6 for that letter; VideotexString does not admit IR 156.

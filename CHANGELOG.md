@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added G1 left-half locking shifts to DER GeneralString, TeletexString and VideotexString. Shifting back restores the previously selected G0 repertoire.
 - Added GeneralString switching between Teletex and Videotex supplementary controls, and paired DER reading and writing of nine basic Teletex presentation command forms.
 - Added IR 1 bell and information separators in DER GeneralString and VideotexString, plus explicit GeneralString selection and restoration of primary control sets.
 - Added five national ISO 646 repertoires to DER GraphicString, GeneralString and ObjectDescriptor; TeletexString and VideotexString are unchanged.

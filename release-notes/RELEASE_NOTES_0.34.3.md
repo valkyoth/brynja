@@ -293,14 +293,24 @@ acute and diaeresis may precede the Greek letters listed in T.61 Figure
 E-2. The figure's combined diaeresis-with-acute uses a service-specific
 position absent from IR 103; it is not admitted by this profile.
 
-**G1 in the right half of the code table.** X.690 Table 3 initializes G0
+**G1 in the two halves of the code table.** X.690 Table 3 initializes G0
 in the left half (GL), but specifies no initial right-half (GR) invocation.
 For these six registrations, G1 is the lowest available register. On first
-use, this profile accepts `ESC - Fbyte`, then LS1R (`ESC ~`), then the
+use in GR, this profile accepts `ESC - Fbyte`, then LS1R (`ESC ~`), then the
 first assigned high byte. On replacement, the new designation immediately
 takes effect: no second LS1R. Neither a G0 change nor a C0/C1 control resets
-G1. A new string inherits neither register from its predecessor. This is the
-explicit right-half path, not a general implementation of GL locking shifts.
+G1. A new string inherits neither register from its predecessor.
+
+Alternatively, GeneralString, TeletexString and VideotexString have primary
+control sets that support LS1 (0E) and LS0 (0F). After designation, LS1
+invokes G1 into GL. The GR chart below then applies at octets 80 hex lower,
+including the cells normally occupied by SPACE and DELETE. LS0 restores
+the previous G0; a later LS1 reuses G1 without another designation.
+Each shift must be followed by a character it makes available. Designating
+a different G1 while it is active needs no shift; if G0 has been restored,
+the new G1 needs LS1. The profile does not invoke G1 in both areas in the
+same value or replace an inactive G0. GraphicString and ObjectDescriptor
+have no primary control set for explicit LS0/LS1.
 See [ECMA-35 §§7.3, 8.3 and 14.3](https://www.ecma-international.org/wp-content/uploads/ECMA-35_6th_edition_december_1994.pdf).
 
 | Set | Final designation byte | Assigned GR octets (hex) |

@@ -162,6 +162,15 @@ impl Pending {
             Self::None | Self::Underline => Ok(()),
         }
     }
+
+    fn space(self) -> Result<Self, BasicError> {
+        // ISO 6937 §8.3(b): these spacing accents have single-byte IR 6 forms.
+        if matches!(self, Self::Ir156Accent(0x41 | 0x43 | 0x44)) {
+            Err(INVALID)
+        } else {
+            Ok(Self::None)
+        }
+    }
 }
 
 pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicError> {
@@ -177,24 +186,50 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
     };
     let mut pending = Pending::None;
     let mut primary = c0::Set::initial(kind);
-    let mut right = None;
+    use g1::State;
+    let mut g1 = State::Empty;
     let mut supplementary = c1::Set::initial(kind);
     let mut used_ir108 = false;
     while let Some((&octet, rest)) = bytes.split_first() {
         bytes = rest;
+        if let (State::Left(set), 0x20..=0x7f) = (g1, octet) {
+            if pending != Pending::None {
+                return Err(INVALID);
+            }
+            pending = set.left_graphic(octet)?;
+            continue;
+        }
         match octet {
             // SPACE is independent of G0: it can be underlined or turn a
             // pending diacritic into its separate graphic (T.61 §4.1.3.1).
-            0x20 => {
-                // ISO 6937 §8.3(b): these three spacing accents already
-                // have single-byte IR 6 forms, unlike in T.61.
-                if matches!(pending, Pending::Ir156Accent(0x41 | 0x43 | 0x44)) {
+            0x20 => pending = pending.space()?,
+            0x0e => {
+                let State::Saved(set) = g1 else {
+                    return Err(BasicError::UnsupportedRepertoire);
+                };
+                if pending != Pending::None {
                     return Err(INVALID);
                 }
-                pending = Pending::None;
+                let (&first, remaining) = rest.split_first().ok_or(INVALID)?;
+                pending = set.left_graphic(first)?;
+                bytes = remaining;
+                g1 = State::Left(set);
+            }
+            0x0f => {
+                let State::Left(set) = g1 else {
+                    return Err(BasicError::UnsupportedRepertoire);
+                };
+                let (&first, remaining) = rest.split_first().ok_or(INVALID)?;
+                (pending, bytes) = match first {
+                    0x20 => (pending.space()?, remaining),
+                    0x21..=0x7e => pending.consume(current, first, remaining)?,
+                    0x7f if has_delete && pending == Pending::None => (Pending::None, remaining),
+                    _ => return Err(INVALID),
+                };
+                g1 = State::Saved(set);
             }
             // ESC has its own parser below, even when no C0 set is designated.
-            0x00..=0x1a | 0x1c..=0x1f => primary.consume(octet, pending)?,
+            0x00..=0x0d | 0x10..=0x1a | 0x1c..=0x1f => primary.consume(octet, pending)?,
             0x80..=0x9f => bytes = supplementary.consume(octet, rest, pending)?,
             0x7f if has_delete && pending == Pending::None => (),
             0x1b => {
@@ -224,11 +259,13 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                     if pending != Pending::None {
                         return Err(BasicError::UnsupportedRepertoire);
                     }
-                    let (set, first, remaining) = g1::designate(kind, right, rest)?;
-                    right = Some(set);
-                    pending = first;
-                    bytes = remaining;
+                    (g1, pending, bytes) =
+                        g1::designate(kind, g1, primary != c0::Set::Absent, rest)?;
                     continue;
+                }
+                if matches!(g1, State::Left(_)) {
+                    // This profile requires use of G0 before replacing it.
+                    return Err(BasicError::UnsupportedRepertoire);
                 }
                 let (next, rest) = if intermediate == b'(' {
                     let (&selector, rest) = rest.split_first().ok_or(INVALID)?;
@@ -277,7 +314,9 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
             0x21..=0x7e => (pending, bytes) = pending.consume(current, octet, rest)?,
             0x7f => return Err(INVALID),
             0xa0..=0xff => {
-                let set = right.ok_or(BasicError::UnsupportedRepertoire)?;
+                let State::Right(set) = g1 else {
+                    return Err(BasicError::UnsupportedRepertoire);
+                };
                 if pending != Pending::None {
                     return Err(BasicError::UnsupportedRepertoire);
                 }

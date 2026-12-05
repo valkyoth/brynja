@@ -1,4 +1,4 @@
-//! Reviewed 96-position G1 sets invoked in GR; G0 stays invoked in GL.
+//! Reviewed 96-position G1 sets; one invocation area per string.
 
 use super::{BasicError, BasicType, INVALID, Pending};
 
@@ -16,6 +16,14 @@ pub(super) enum G1 {
 }
 
 impl G1 {
+    pub(super) fn left_graphic(self, octet: u8) -> Result<Pending, BasicError> {
+        // ECMA-35 §8.3.1: both edge cells belong to a 96-position set.
+        if !(0x20..=0x7f).contains(&octet) {
+            return Err(INVALID);
+        }
+        self.graphic(octet | 0x80)
+    }
+
     pub(super) fn graphic(self, octet: u8) -> Result<Pending, BasicError> {
         let assigned = match self {
             // IR 126 is the 1986 registration, not the later IR 227 superset.
@@ -42,11 +50,20 @@ impl G1 {
     }
 }
 
+#[derive(Clone, Copy)]
+pub(super) enum State {
+    Empty,
+    Right(G1),
+    Left(G1),
+    Saved(G1), // Still designated, but LS0 restored G0 to GL.
+}
+
 pub(super) fn designate(
     kind: BasicType,
-    active: Option<G1>,
+    active: State,
+    has_shifts: bool,
     bytes: &[u8],
-) -> Result<(G1, Pending, &[u8]), BasicError> {
+) -> Result<(State, Pending, &[u8]), BasicError> {
     let (&final_byte, rest) = bytes.split_first().ok_or(INVALID)?;
     let set = match final_byte {
         b'F' => G1::Ir126,
@@ -59,16 +76,22 @@ pub(super) fn designate(
         b'S' => G1::Ir164,
         _ => return Err(BasicError::UnsupportedRepertoire),
     };
-    if active == Some(set) {
+    if matches!(active, State::Right(old) | State::Left(old) | State::Saved(old) if old == set) {
         return Err(INVALID);
     }
     // X.690 Table 3 initializes GL, not GR. ECMA-35 §7.3: once G1
     // has shift status, designating a replacement invokes it immediately.
-    let rest = if active.is_none() {
-        rest.strip_prefix(b"\x1b~").ok_or(INVALID)?
-    } else {
-        rest
+    let (left, rest) = match (active, rest) {
+        (State::Empty, [0x1b, b'~', tail @ ..]) => (false, tail),
+        (State::Empty | State::Saved(_), [0x0e, tail @ ..]) if has_shifts => (true, tail),
+        (State::Right(_), _) => (false, rest),
+        (State::Left(_), _) => (true, rest),
+        _ => return Err(INVALID),
     };
     let (&first, remaining) = rest.split_first().ok_or(INVALID)?;
-    Ok((set, set.graphic(first)?, remaining))
+    if left {
+        Ok((State::Left(set), set.left_graphic(first)?, remaining))
+    } else {
+        Ok((State::Right(set), set.graphic(first)?, remaining))
+    }
 }

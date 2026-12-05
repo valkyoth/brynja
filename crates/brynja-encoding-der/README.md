@@ -102,6 +102,10 @@ control from the selected set; a new value starts again in its initial set.
 GeneralString has no initial C1 set. Use `b"\x1b\x22A\x81"` for its first
 IR 73 red-foreground attribute. In VideotexString the same attribute is just
 `b"\x81"`: selecting the already active set again is rejected.
+GeneralString can select IR 107 instead: `b"\x1b\x22H\x9b4m"` requests
+underlining. TeletexString starts in IR 107, so the same command there is
+just `b"\x9b4m"`. The codec preserves these bytes; it does not render text.
+The IR 107 and Videotex CSI command sets are not interchangeable.
 GraphicString, ObjectDescriptor and GeneralString accept the
 British, Japanese Roman, Italian, German and French national ISO 646 sets.
 For example, `b"\x1b(J\\"` carries a yen sign in Japanese Roman (IR 14);

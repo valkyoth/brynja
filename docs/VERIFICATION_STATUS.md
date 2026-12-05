@@ -42,6 +42,9 @@ IR 106 selection and IR 1 restoration under all five tags. A mixed GeneralString
 fixture keeps Katakana G0, Hebrew G1 and IR 73 C1 active across a C0 change.
 The GeneralString C1 tests check all 256 candidate bytes at first
 use of IR 73, redundant selection, and that a new value starts without it.
+For IR 107, the packaged tests exercise all 5,120 digit/spacing/final
+combinations per route (initial TeletexString and explicitly designated
+GeneralString), plus wrong-set rejection and switches in both directions.
 IR 72, 89 and 128 tests check every graphic cell both immediately
 after designation and after another graphic in that set. IR 128 tests also
 cover its 13 accent positions against both Latin letter cases and all 16

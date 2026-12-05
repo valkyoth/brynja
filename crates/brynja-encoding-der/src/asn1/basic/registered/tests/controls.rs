@@ -1,4 +1,72 @@
-use super::{GeneralString, KINDS, VideotexString};
+use super::{GeneralString, KINDS, TeletexString, VideotexString};
+
+#[test]
+fn supplementary_controls_follow_the_current_registration() {
+    for kind in KINDS {
+        for b in 0..=u8::MAX {
+            let first = [27, b'"', b'H', b];
+            assert_eq!(
+                kind.from_contents(&first, first.len()).is_ok(),
+                kind == GeneralString && [139, 140].contains(&b)
+            );
+        }
+    }
+    // Both initial and explicitly selected IR 107 must parse the same CSI.
+    // Each tuple gives the final, whether SP precedes it and the permitted digits.
+    for digit in b'0'..=b'9' {
+        for end in 0..=u8::MAX {
+            for space in [false, true] {
+                let accepted = [
+                    (b'm', false, &b"04"[..]),
+                    (b'J', true, b"01"),
+                    (b'K', true, b"0"),
+                    (b'L', true, b"0123"),
+                ]
+                .iter()
+                .any(|&(f, s, digits)| f == end && s == space && digits.contains(&digit));
+                let short = [155, digit, end];
+                let long = [155, digit, b' ', end];
+                let wire: &[u8] = if space { &long } else { &short };
+                let tagged_short = [27, b'"', b'H', 155, digit, end];
+                let tagged_long = [27, b'"', b'H', 155, digit, b' ', end];
+                let tagged: &[u8] = if space { &tagged_long } else { &tagged_short };
+                assert_eq!(
+                    TeletexString.from_contents(wire, wire.len()).is_ok(),
+                    accepted
+                );
+                assert_eq!(
+                    GeneralString.from_contents(tagged, tagged.len()).is_ok(),
+                    accepted
+                );
+            }
+        }
+    }
+    for bad in [
+        &b"\x1b\x22H"[..],
+        b"\x1b\x22H\x9b",
+        b"\x1b\x22H\x9b4",
+        b"\x1b\x22H\x9b0 ",
+        b"\x1b\x22H\x9b04m",
+        b"\x1b\x22H\x9bm",
+        b"\x1b\x22H\x9b L",
+        b"\x1b\x22H\x9b4m\x81",
+        b"\x1b\x22H\x9b31m",
+        b"\x1b\x22H\x9b0;4m",
+        b"\x1b\x22H\x8b\x1b\x22H\x8c",
+        b"\x1b\x22A\x81\x1b\x22H\x8b\x81",
+        b"\x1b\x22H\x8b\x1b\x22A\x9b4m",
+        b"\x1b\x22H\x9b6A",
+        b"\x1b(vB\x1b\x22H\x8b\x1b(ue",
+        b"\x1b\x22H\x8b\x1b(vB\x8c\x1b(ue",
+    ] {
+        assert!(GeneralString.from_contents(bad, bad.len()).is_err());
+    }
+    // C0, G0 and G1 retain their meanings when C1 changes twice.
+    let mixed =
+        b"\x1b!E\x1a\x1b(I!\x1b-S\x1b~\xe0\x1b\x22A\x81\x1b\x22H\x8b_\x8c\x1b\x22A\x9b6A\xe1\x1a";
+    assert!(GeneralString.from_contents(mixed, mixed.len()).is_ok());
+    assert!(GeneralString.from_contents(b"\x8b", 1).is_err());
+}
 
 #[test]
 fn primary_controls_follow_the_current_registration() {

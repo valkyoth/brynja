@@ -2,6 +2,7 @@
 
 use super::{Asn1Error, BasicError, BasicType};
 mod c0;
+mod c1;
 mod g1;
 mod ir108;
 mod ir73;
@@ -177,7 +178,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
     let mut pending = Pending::None;
     let mut primary = c0::Set::initial(kind);
     let mut right = None;
-    let mut ir73 = kind == VideotexString;
+    let mut supplementary = c1::Set::initial(kind);
     let mut used_ir108 = false;
     while let Some((&octet, rest)) = bytes.split_first() {
         bytes = rest;
@@ -194,15 +195,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
             }
             // ESC has its own parser below, even when no C0 set is designated.
             0x00..=0x1a | 0x1c..=0x1f => primary.consume(octet, pending)?,
-            // IR 73's CSI is not a standalone attribute. Do not let a
-            // display control separate a diacritic from its base.
-            0x80..=0x9f if ir73 => {
-                if pending != Pending::None {
-                    return Err(BasicError::UnsupportedRepertoire);
-                }
-                bytes = ir73::consume(octet, rest)?;
-            }
-            0x8b | 0x8c if kind == TeletexString => pending.control()?,
+            0x80..=0x9f => bytes = supplementary.consume(octet, rest, pending)?,
             0x7f if has_delete && pending == Pending::None => (),
             0x1b => {
                 let (&intermediate, rest) = rest.split_first().ok_or(INVALID)?;
@@ -224,20 +217,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                     continue;
                 }
                 if intermediate == b'"' {
-                    let (&selector, rest) = rest.split_first().ok_or(INVALID)?;
-                    if selector != b'A' {
-                        return Err(BasicError::UnsupportedRepertoire);
-                    }
-                    if kind != GeneralString || ir73 {
-                        return Err(INVALID);
-                    }
-                    if pending != Pending::None {
-                        return Err(BasicError::UnsupportedRepertoire);
-                    }
-                    let (&first, remaining) = rest.split_first().ok_or(INVALID)?;
-                    // ECMA-35 §8.5.2: designating C1 also invokes it.
-                    ir73 = true;
-                    bytes = ir73::consume(first, remaining)?;
+                    (supplementary, bytes) = supplementary.replace(rest, kind, pending)?;
                     continue;
                 }
                 if intermediate == b'-' {
@@ -303,8 +283,6 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 }
                 pending = set.graphic(octet)?;
             }
-            // Unreviewed controls and invocation mechanisms.
-            _ => return Err(BasicError::UnsupportedRepertoire),
         }
     }
     if pending == Pending::None {

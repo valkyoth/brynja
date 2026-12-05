@@ -203,6 +203,28 @@ invokes C1 (ECMA-35 §8.5.2); no further designation is needed.
 An unused or repeated designation is rejected. This does not admit IR 73
 for GraphicString, ObjectDescriptor or TeletexString.
 
+GeneralString can instead designate IR 107 with `ESC 2/2 4/8`, or switch
+between IR 107 and IR 73. TeletexString starts in IR 107. Besides the
+single-octet partial-line controls, IR 107 defines CSI (9B hex); its suffix
+is interpreted under [T.61](https://www.itu.int/rec/T-REC-T.61-198811-S/en),
+not under Videotex. The following basic forms use one explicit ASCII digit;
+`SP` is one space octet, not optional whitespace (§§3.3.3.4, 4.2.4.2).
+
+| Function | Bytes after CSI | Admitted digits |
+| --- | --- | --- |
+| Page format | digit, SP, J | 0, 1 |
+| Graphic rendition | digit, m | 0, 4 |
+| Horizontal spacing | digit, SP, K | 0 |
+| Vertical spacing | digit, SP, L | 0, 1, 2, 3 |
+
+This checks command syntax and preserves the bytes. It neither renders a
+page nor enforces terminal-layout rules such as placing page-format controls
+before a page break. Omitted defaults, parameter lists and optional service
+extensions are outside this profile, not necessarily invalid T.61. The tests
+try every digit, every final byte, with and without SP, in both the initial
+and explicitly designated IR 107 set. Two external fixtures independently
+matched pyasn1 DER framing; that comparison does not validate T.61 syntax.
+
 With IR 73 active, the reader and writer accept the 8-bit CSI introducer
 (9B hex) only with a reviewed parallel Videotex function. [ETS 300 072,
 Part 1](https://www.etsi.org/deliver/etsi_i_ets/300001_300099/300072/01_60/ets_300072e01p.pdf)
@@ -372,7 +394,7 @@ values of this type supported?”.
 | TeletexString (20) | Each of the 14 named registrations has at least one admitted form. | Controls and combinations remain restricted; recognizing a registration is not validating its entire repertoire. |
 | VideotexString (21) | All 17 named registrations have at least one admitted form, including IR 108 default primary text. | NAPLPS beyond the bounded text segment is unsupported; the other registrations also retain the profile limits above. |
 | GraphicString (25) and ObjectDescriptor (7) | A reviewed subset of graphic sets; ObjectDescriptor uses GraphicString contents. | The standard says **all G sets** for GraphicString. The implemented designations and invocations are not that full set. |
-| GeneralString (27) | Reviewed graphic sets, IR 1 and IR 106 primary control subsets, and explicit IR 73. | The standard says **all G and all C sets**. Unsupported controls are not passed through. |
+| GeneralString (27) | Reviewed graphic sets, IR 1 and IR 106 primary control subsets, and explicit IR 73 and IR 107 supplementary control subsets. | The standard says **all G and all C sets**. Unsupported controls are not passed through. |
 
 These are implementation gaps under the current plan; the passing tag inventory
 does not defer them. Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4

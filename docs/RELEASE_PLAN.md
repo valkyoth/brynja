@@ -8019,7 +8019,8 @@ characters and mosaics via single shifts (low- or high-byte operands) or indepen
 §6.1.2 format effectors, the Figure 65 text and blink controls (including
 unexpanded repeats), and standard return.
 The three types admitting all graphic sets also support five reviewed
-national ISO 646 repertoires. Track the broad types against the
+national ISO 646 repertoires. All seven section 2.2 registrations now have
+packaged examples; ANSEL combining sequences remain open. Track the broad types against the
 [fixed six-section register inventory](../assurance/der-foundation/consumer/src/registered-sets.md),
 distinct from the list of universal tags. Wider NAPLPS and register coverage and final acceptance remain open.
 

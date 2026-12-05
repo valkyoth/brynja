@@ -102,6 +102,8 @@ fn greek_primary_cells_and_extended_designation() {
             assert_eq!(
                 kind.from_contents(&wire, wire.len()).is_ok(),
                 final_byte == b'@'
+                    || (matches!(kind, GraphicString | GeneralString | ObjectDescriptor)
+                        && (b'A'..=b'F').contains(&final_byte))
             );
         }
         for bad in [

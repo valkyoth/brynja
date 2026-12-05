@@ -21,8 +21,13 @@ combining a date with a clock, and a 400-year leap-day and ISO-week reference
 checked in unsigned, negative and expanded-year notation.
 Interval fixtures check the four interval forms, compatible endpoint precision,
 recurrence boundaries and numeric offset inheritance. No schedule is expanded.
-Registered-string fixtures test all initial octets and all first cells after
-the thirteen reviewed single-byte G0 designations separately for five tags.
+Registered-string fixtures test all initial octets and first cells after
+reviewed G0 designations separately for five tags. For the six additional
+section 2.2 sets, this includes 7,680 first-cell cases, transitions between
+sets, and rejection of unvalidated ANSEL combining marks. All 18 new wire
+witnesses (six sets × three tags) also matched pyasn1 DER framing. GNU iconv
+accepted all 94 Cuban graphic cells; the IR 232 mapping independently
+confirmed its 61 assigned cells. Neither check validates designation syntax.
 The five national ISO 646 sets are tested for all 25 pairwise transitions,
 including rejection when the second designation repeats the first. The tests distinguish
 single-octet controls from code extension and check that controls preserve the

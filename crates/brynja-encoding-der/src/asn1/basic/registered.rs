@@ -32,6 +32,12 @@ enum G0 {
     Ir103,
     Ir128,
     Ir150,
+    Ir151,
+    Ir170,
+    Ir207,
+    Ir230,
+    Ir231,
+    Ir232,
 }
 
 fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
@@ -46,6 +52,14 @@ fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
         // IR 150 sheet 3.489 note 2: 5/2 is receive-only sigma; send 5/3.
         (G0::Ir150, 0x52) => Err(BasicError::UnsupportedRepertoire),
         (G0::Ir150, 0x5a | 0x60 | 0x7a) => Err(INVALID),
+        // ISO-IR 170 excludes the twelve national-variant positions.
+        (G0::Ir170, 0x21..=0x22 | 0x25..=0x3f | 0x41..=0x5a | 0x5f | 0x61..=0x7a) => Ok(()),
+        // ANSEL: these nonspacing positions are assigned, not malformed.
+        // Do not admit them without checking the complete combining sequence.
+        (G0::Ir231, 0x60..=0x7b | 0x7e) => Err(BasicError::UnsupportedRepertoire),
+        (G0::Ir231, 0x21..=0x2e | 0x30..=0x3a | 0x3c..=0x3d | 0x40..=0x46) => Ok(()),
+        (G0::Ir232, 0x31..=0x4e | 0x50..=0x6e) => Ok(()),
+        (G0::Ir151 | G0::Ir207 | G0::Ir230, 0x21..=0x7e) => Ok(()),
         // T.61 Fig. 2 note 4 gives receive aliases; this symmetric profile
         // accepts the supplementary sending forms, not the primary aliases.
         (G0::Ir102, 0x23 | 0x24) => Err(BasicError::UnsupportedRepertoire),
@@ -130,8 +144,9 @@ impl Pending {
         match (set, octet) {
             (G0::Ir128, 0x40..=0x4f) if self == Self::None => Ok(Self::Ir128Mark(octet)),
             // T.61 defines underline only over its own reviewed repertoire.
-            (G0::National646(_) | G0::Ir13 | G0::Ir72 | G0::Ir89 | G0::Ir128, _)
-                if self == Self::Underline =>
+            (_, _)
+                if self == Self::Underline
+                    && !matches!(set, G0::Ir6 | G0::Ir102 | G0::Ir103 | G0::Ir150) =>
             {
                 Err(BasicError::UnsupportedRepertoire)
             }
@@ -269,10 +284,25 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                     match selector {
                         b'!' => {
                             let (&final_byte, rest) = rest.split_first().ok_or(INVALID)?;
-                            if final_byte != b'@' {
-                                return Err(BasicError::UnsupportedRepertoire);
-                            }
-                            (G0::Ir150, rest)
+                            let next = match final_byte {
+                                b'@' => G0::Ir150,
+                                b'A'..=b'F'
+                                    if !matches!(
+                                        kind,
+                                        GraphicString | ObjectDescriptor | GeneralString
+                                    ) =>
+                                {
+                                    return Err(INVALID);
+                                }
+                                b'A' => G0::Ir151,
+                                b'B' => G0::Ir170,
+                                b'C' => G0::Ir207,
+                                b'D' => G0::Ir230,
+                                b'E' => G0::Ir231,
+                                b'F' => G0::Ir232,
+                                _ => return Err(BasicError::UnsupportedRepertoire),
+                            };
+                            (next, rest)
                         }
                         b'B' if admits_ir6 => (G0::Ir6, rest),
                         b'B' => return Err(INVALID),

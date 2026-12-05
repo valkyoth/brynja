@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added six registered G0 graphic sets to DER GraphicString, GeneralString and ObjectDescriptor, including the ISO 646 invariant subset and both Turkmen registrations. ANSEL spacing characters are supported; combining sequences are not.
 - DER VideotexString now accepts both low- and high-byte spellings for single-shift supplementary and mosaic graphics inside NAPLPS segments. It preserves the input spelling.
 - DER VideotexString accepts NAPLPS text and blink controls, including repeats after a spacing graphic. Reading and writing preserve the encoded commands without expanding them.
 - DER VideotexString now validates the eight NAPLPS cursor and screen-format controls, including the two address bytes for cursor positioning. The codec preserves these controls without executing them.

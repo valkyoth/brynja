@@ -136,6 +136,11 @@ British, Japanese Roman, Italian, German and French national ISO 646 sets.
 For example, `b"\x1b(J\\"` carries a yen sign in Japanese Roman (IR 14);
 the same byte without that designation is a backslash in the initial IR 6.
 The codec preserves those bytes rather than converting them to Unicode.
+These same three string types accept the Cuban, ISO 646 invariant, Irish
+Gaelic and two Turkmen sets (IR 151, 170, 207, 230 and 232), plus the
+spacing characters of bibliographic ANSEL (IR 231). For example,
+`ESC ( ! B` selects the invariant set: an underscore is valid there,
+but a dollar sign is not. ANSEL combining marks return `UnsupportedRepertoire`.
 All five registered string types accept Japanese graphics in two-byte pairs.
 For example, `b"\x1b$B$\x22"` designates IR 87 and encodes hiragana あ.
 IR 168 starts with `b"\x1b&@\x1b$B"`; only this edition admits the last

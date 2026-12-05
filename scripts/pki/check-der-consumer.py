@@ -109,6 +109,7 @@ def main():
                          'japanese::supplementary_japanese_grid_matches_euc_jp_plane_two',
                          'japanese::japanese_designations_preserve_pair_boundaries',
                          'national::national_graphics_and_replacement_are_type_scoped',
+                         'national::extended_g0_charts_and_designations_are_type_scoped',
                          'controls::primary_controls_follow_the_current_registration',
                          'controls::supplementary_controls_follow_the_current_registration',
                          'controls::teletex_defaults_lists_and_optional_page_commands',
@@ -148,7 +149,7 @@ def main():
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'missing packaged DER result: {version} {target}')
             run(cargo + ['check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
-            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6 + text/time 2 + REAL 4 + IRI 3 + useful time 3 + duration 3 + general TIME 7 + registered strings 40; doctests PASS')
+            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6 + text/time 2 + REAL 4 + IRI 3 + useful time 3 + duration 3 + general TIME 7 + registered strings 41; doctests PASS')
         if destination is not None:
             # Use paths relative to this external manifest, never back into the checkout.
             with (consumer / 'Cargo.toml').open('a') as manifest:

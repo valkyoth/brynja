@@ -129,6 +129,22 @@ GNU iconv converted all 470 graphic positions via the five ISO-IR encodings.
 This checks cell membership and the example assignments, not DER escape rules.
 The three package-external wire examples independently matched pyasn1 framing.
 
+In register section 2.2, the six designations following IR 150 use
+`ESC ( !` and finals A–F. They are available only in the three broad
+graphic-string types. The codec keeps each registration distinct even when
+two sets occupy the same positions. In IR 232, use the registered G0 row
+and column (e.g. 31 hex); do not copy the high byte (B1) from the 8-bit
+Turkmen mapping into GL.
+
+| ISO sheet | Final | Admitted graphic positions | SHA-256 of sheet |
+| --- | --- | --- | --- |
+| [IR 151, Cuba](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/151.pdf) | A | All 94 | `e21c54cc0543a830a7d0a64c97fe383459bafaba70e15b00926308335af9f91e` |
+| [IR 170, ISO 646 invariant](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/170.pdf) | B | 82; the 12 national-variant positions are unassigned | `adec2e68fcebbf8cf5ab0d2d03eb40b6c93f6b58115c7dda9273d47d4c2be141` |
+| [IR 207, Irish Gaelic](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/207.pdf) | C | All 94 | `8effad11912b5d87cee9c810b62c0efbde1cafdb784eee26202f53d59426db33` |
+| [IR 230, Turkmen](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/230.pdf) | D | All 94 | `e9c8cf8100d674356c57d53ba27d80ae9c5ff734213f7f1f675610b708f9fa6b` |
+| [IR 231, ANSEL](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/231.pdf) | E | 34 spacing; 29 combining marks are assigned but unsupported pending sequence validation | `7252158c8a632b7b2cd9ce8fbe40eeb7cba0aca48ee058a00538b10f9f101649` |
+| [IR 232, Turkmen](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/232.pdf) | F | 61; 31–4E and 50–6E hex | `5ae8f275e4031a410fec13f780f68b190ccd8ef12887b0d291b521143d11e272` |
+
 All five types admit two Japanese editions. IR 87 designates G0 with
 `ESC $ B`; IR 168 requires `ESC & @ ESC $ B`. Each graphic occupies two
 GL bytes. A control, shift or new designation cannot interrupt a pair.
@@ -547,7 +563,7 @@ values of this type supported?”.
 These are implementation gaps under the current plan; the passing tag inventory
 does not defer them. The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)
 accounts for each of the 155 G/C set entries in the archived index. At this
-checkpoint, 45 have a package-external witness and 110 remain open.
+checkpoint, 51 have a package-external witness and 104 remain open.
 Finishing a witnessed set's repertoire or a named Videotex coding system is
 separate work: neither adds a new G/C set to this count.
 Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4

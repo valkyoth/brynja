@@ -213,6 +213,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
             pending = set.left_graphic(octet)?;
             continue;
         }
+        let ir6_in_gl = current == G0::Ir6 && !matches!(g1, State::Left(_));
         match octet {
             // SPACE is independent of G0: it can be underlined or turn a
             // pending diacritic into its separate graphic (T.61 §4.1.3.1).
@@ -244,7 +245,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
             }
             // ESC has its own parser below, even when no C0 set is designated.
             0x00..=0x1a | 0x1c..=0x1f => primary.consume(octet, pending)?,
-            0x80..=0x9f => bytes = supplementary.consume(octet, rest, pending)?,
+            0x80..=0x9f => bytes = supplementary.consume(octet, rest, pending, ir6_in_gl)?,
             0x7f if has_delete && pending == Pending::None => (),
             0x1b => {
                 let (&intermediate, rest) = rest.split_first().ok_or(INVALID)?;
@@ -265,8 +266,9 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                     used_ir108 = true;
                     continue;
                 }
-                if intermediate == b'"' {
-                    (supplementary, bytes) = supplementary.replace(rest, kind, pending)?;
+                if let Some((next, tail)) = c1::Set::designation(intermediate, rest)? {
+                    (supplementary, bytes) =
+                        supplementary.replace(next, tail, kind, pending, ir6_in_gl)?;
                     continue;
                 }
                 if intermediate == b'-' {

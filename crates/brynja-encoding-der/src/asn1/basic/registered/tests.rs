@@ -7,6 +7,7 @@ mod controls;
 mod japanese;
 mod national;
 mod regional;
+mod supplementary;
 
 const KINDS: [BasicType; 5] = [
     ObjectDescriptor,

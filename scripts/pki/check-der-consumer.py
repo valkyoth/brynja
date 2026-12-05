@@ -115,6 +115,8 @@ def main():
                          'controls::primary_registration_charts_and_immediate_use',
                          'controls::locking_shifts_belong_to_the_active_primary_set',
                          'controls::supplementary_controls_follow_the_current_registration',
+                         'supplementary::c1_charts_are_scoped_at_first_and_subsequent_use',
+                         'supplementary::bibliographic_spans_and_revisions_do_not_bypass_graphic_validation',
                          'controls::teletex_defaults_lists_and_optional_page_commands',
                          'chinese::chinese_cells_match_converter_and_chart', 'chinese::chinese_pairs_and_designations_are_indivisible',
                          'regional::gb2312_and_korean_registered_cells_are_type_scoped',

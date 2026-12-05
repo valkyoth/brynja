@@ -136,6 +136,11 @@ and the parameterless command requests the default rendition. The codec
 validates and preserves the bytes; it does not render text or negotiate
 a terminal’s optional page formats.
 The IR 107 and Videotex CSI command sets are not interchangeable.
+GeneralString also supports selected bibliographic and terminal controls.
+For example, `b"\x1b\"B\x88The\x89"` marks “The” as non-sorting text
+in IR 67. The bytes are preserved; the crate does not sort records or
+execute display commands. The supported bibliographic spans contain nonempty
+printable IR 6 text and must end with their matching delimiter.
 GraphicString, ObjectDescriptor and GeneralString accept the
 British, Japanese Roman, Italian, German and French national ISO 646 sets.
 For example, `b"\x1b(J\\"` carries a yen sign in Japanese Roman (IR 14);

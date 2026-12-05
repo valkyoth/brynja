@@ -330,6 +330,27 @@ invokes C1 (ECMA-35 §8.5.2); no further designation is needed.
 An unused or repeated designation is rejected. This does not admit IR 73
 for GraphicString, ObjectDescriptor or TeletexString.
 
+GeneralString also accepts the following C1 subsets. Hex ranges list
+standalone controls, not parameters. The codec preserves the octets; it
+does not render a videotex page or apply bibliographic sorting rules.
+
+| ISO-IR | Designation | Standalone octets (hex) | Other accepted forms |
+| --- | --- | --- | --- |
+| 40 (DIN 31626) | `ESC " E` | 8A (fill character) | Non-sorting, annotation, item specification and keyword spans |
+| 56 (UK videotex) | `ESC " @` | 88–89, 8C–8F, 98–9A, 9C–9D | No implicit switch to a mosaic repertoire |
+| 67 (ISO 6630) | `ESC " B` | None in this subset | Non-sorting, annotation, sorting interpolation, secondary sorting and keyword spans |
+| 77 (ISO 6429) | `ESC " C` | 84–85, 88–8D | No control strings or uninterpreted CSI parameters |
+| 124 (revised ISO 6630) | `ESC & @ ESC " B` | 8B–8C | The same spans as IR 67; the original edition does not have these partial-line controls |
+| 133 (T.101 I) | `ESC " D` | 80–8A, 8E–8F, 99–9A, 9E–9F | No parameter-bearing size/colour, repeat or macro command |
+| 136 (T.101 III) | `ESC " F` | 88–8F, 95–9E | No macro definition, field command or repeat |
+
+A span must contain at least one printable IR 6 byte (20–7E) while IR 6
+is active on the left. Its matching end byte must follow. Controls, shifts,
+nested spans and other graphic sets are not swallowed as text. IR 105 is
+still unsupported: both of its controls require an appropriately designated
+G2/G3 operand. No tested encoding meets that prerequisite and X.690 §11.4's
+lowest-register requirement here.
+
 GeneralString can instead designate IR 107 with `ESC 2/2 4/8`, or switch
 between IR 107 and IR 73. TeletexString starts in IR 107. Besides the
 single-octet partial-line controls, IR 107 defines CSI (9B hex); its suffix
@@ -611,6 +632,14 @@ three package-external Arabic, Hebrew and Thai/Greek fixtures byte for byte
 | [IR 140](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/140.pdf) | `bc19a99982ae3e7b68f19dfe8890bc5e8e61fa3a0c388cf3d2e4cc819a21c1b7` |
 | [IR 106](https://itscj.ipsj.or.jp/ir/106.pdf) | `931c1af754d534f789ffab071da5f8e68490918ede9b5b653bafcd744a8324f8` |
 | [IR 107](https://itscj.ipsj.or.jp/ir/107.pdf) | `307deeb539d0bdb3cd2b3f3fb2c88a8584a7d4ca309961a7e6649db21bc8ec93` |
+| [IR 40](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/040.pdf) | `e00af8cbf8d79fdbf0a09e0311377ecad43192b804f7d1e5725633a64b7100d1` |
+| [IR 56](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/056.pdf) | `8b74f65d59243b77fde777e332eacdd013189b0df8c772cd793115b298bc588a` |
+| [IR 67](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/067.pdf) | `32873dbbd5abbb1b897797d8238002504603f3f23153cf6a994b5600e720001e` |
+| [IR 77](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/077.pdf) | `5c50b3cd3558272fdb6a7ca2c4a639890e6c87fac3c3e69ea0ce5db24caab1df` |
+| [IR 105](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/105.pdf) | `4ada65cca9ae4353b3d4f20fc45c5b0a559943ada8271a6aaef6ebb9cc0b760c` |
+| [IR 124](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/124.pdf) | `f55f11ade65fc9987147b73d532927c2daa516f94ee393bb88cf42ac3e5000ba` |
+| [IR 133](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/133.pdf) | `a828af34a6d0fa3b218b279c74510da561e73e80b96237f9792a0d95059faec7` |
+| [IR 136](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/136.pdf) | `679ff8c97f43da25b76911c2db981e5a19d2273cc3553e1fdd0a18a98c826c81` |
 | FIPS PUB 121, ANSI X3.110-1983 §7, Tables 18, 26–27 | `e5699eec8e4d7588692b2b28f1d5264ec95a95e8e8601aa0559f70dea1812ad3` |
 | IR 108, NAPLPS (graphic and format-effector subset) | `a8cddba2f023f29976b8521ff8c38db89fc588a3666558cc4eec34d75f567533` |
 
@@ -697,12 +726,12 @@ values of this type supported?”.
 | TeletexString (20) | Each of the 14 named registrations has at least one admitted form. | Controls and combinations remain restricted; recognizing a registration is not validating its entire repertoire. |
 | VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers primary text, supplementary and mosaic graphics via single and locking shifts, the eight §6.1.2 format effectors, and Figure 65 text and blink controls. | Other NAPLPS functions, including drawing and macros, are unsupported; the other registrations also retain the profile limits above. |
 | GraphicString (25) and ObjectDescriptor (7) | A reviewed subset of graphic sets; ObjectDescriptor uses GraphicString contents. | The standard says **all G sets** for GraphicString. The implemented designations and invocations are not that full set. |
-| GeneralString (27) | Reviewed graphic sets, a witnessed subset of each primary control set, and explicit IR 73 and IR 107 supplementary control subsets. | The standard says **all G and all C sets**. Unsupported controls are not passed through. |
+| GeneralString (27) | Reviewed graphic sets and witnessed subsets of all 13 primary and nine of ten supplementary control sets. | The standard says **all G and all C sets**. IR 105 remains open; unsupported controls are not passed through. |
 
 These are implementation gaps under the current plan; the passing tag inventory
 does not defer them. The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)
 accounts for each of the 155 G/C set entries in the archived index. At this
-checkpoint, 96 have a package-external witness and 59 remain open.
+checkpoint, 103 have a package-external witness and 52 remain open.
 Finishing a witnessed set's repertoire or a named Videotex coding system is
 separate work: neither adds a new G/C set to this count.
 Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4

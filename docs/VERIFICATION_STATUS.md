@@ -68,6 +68,11 @@ G0/G1 paths affected by locking shifts. The external reader/writer round-trips
 a literal for every §2.5 entry, including an actual ESC use for IR 104.
 The GeneralString C1 tests check all 256 candidate bytes at first
 use of IR 73, redundant selection, and that a new value starts without it.
+For seven additional C1 registrations, packaged tests enumerate first-use
+octets under all five tags and subsequent C1 octets. Bibliographic spans are
+tested with every candidate body and end byte; shifted G1 and non-IR-6 G0
+cannot bypass the span's graphic checks. IR 67 and its separately designated
+revision IR 124 do not inherit each other's control state.
 For IR 107, the packaged tests exercise all 5,120 digit/spacing/final
 combinations per route (initial TeletexString and explicitly designated
 GeneralString), plus wrong-set rejection and switches in both directions.

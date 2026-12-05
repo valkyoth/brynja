@@ -7995,7 +7995,8 @@ set. Videotex G0 coverage includes IR 72 mosaics, IR 89 Arabic and IR 128
 spacing graphics, Latin accent pairs and mark-plus-SPACE forms. GeneralString
 has read/write witnesses for all 13 primary control sets in ISO-IR §2.5
 (subsets, not complete terminal profiles) and can independently
-select IR 73 or IR 107 for supplementary controls. TeletexString and IR 107
+select nine of ten supplementary control sets. IR 105 still needs a
+canonical G2/G3 operand; an isolated shift does not qualify. TeletexString and IR 107
 GeneralString admit seven T.61 presentation commands with defaults and
 bounded rendition lists; this covers wire syntax, not terminal capabilities. VideotexString
 and IR 73 GeneralString admit IR 73's standalone attributes and reviewed

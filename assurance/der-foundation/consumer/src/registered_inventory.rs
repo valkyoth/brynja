@@ -17,7 +17,7 @@ pub(super) fn check(limits: DerLimits) {
         ("2.3", 43, 43, true),
         ("2.4", 19, 19, true),
         ("2.5", 13, 13, false),
-        ("2.6", 10, 2, false),
+        ("2.6", 10, 9, false),
     ] {
         let line = rows.next().expect("missing ISO-IR section");
         let mut cells = line.trim_matches('|').split('|').map(str::trim);

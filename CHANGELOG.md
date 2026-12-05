@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added GeneralString read/write support for selected controls from seven more supplementary sets, including delimited bibliographic text. The ISO 6630 revision requires its own designation; bare single shifts remain unsupported.
 - Added GeneralString read/write examples for all 13 registered primary control sets. Graphic locking shifts now follow the selected control set; unsupported terminal commands are still rejected.
 - Added the registered KPS 9566-97 Korean repertoire and directly encoded Blissymbol characters to DER GraphicString, GeneralString and ObjectDescriptor. Blissymbol indicator combinations remain unsupported.
 - Added the seven registered Chinese CNS graphic planes to DER GraphicString, GeneralString and ObjectDescriptor. The codec preserves registered bytes, including characters not mapped by EUC-TW converters.

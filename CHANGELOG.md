@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added six teletext and mosaic registrations for the broad DER string types. VideotexString keeps the original IR 72 repertoire; IR 70 and 99 non-spacing marks remain unsupported.
 - Added six Greek G0 designations to the broad DER string types. The two bibliographic sets support a spacing subset; their contextual marks and numeric primes remain unsupported.
 - Added the Finnish/Swedish and Danish/Norwegian NATS primary and additional character sets to DER GraphicString, GeneralString and ObjectDescriptor.
 - Added DER registered-string support for basic and extended bibliographic Cyrillic (ISO-IR 37 and 54) and the Serbocroatian and Macedonian Cyrillic sets (ISO-IR 146 and 147).

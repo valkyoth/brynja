@@ -118,6 +118,8 @@ def main():
                          'spacing_charts::cyrillic_charts_preserve_assignments_and_designation_identity',
                          'spacing_charts::nats_primary_and_additional_charts_keep_separate_designations',
                          'spacing_charts::greek_charts_keep_their_own_assignments',
+                         'spacing_charts::teletext_and_mosaic_spacing_cells_follow_each_chart',
+                         'spacing_charts::supplementary_teletext_marks_are_distinct_from_holes',
                          'spacing_charts::bibliographic_greek_marks_are_not_unassigned_cells',
                          'controls::primary_controls_follow_the_current_registration',
                          'controls::primary_registration_charts_and_immediate_use',

@@ -124,6 +124,41 @@ fn bibliographic_greek_marks_are_not_unassigned_cells() {
 }
 
 #[test]
+fn teletext_and_mosaic_spacing_cells_follow_each_chart() {
+    let charts = [
+        (b'V', 0x5f, 94, FULL), // IR 47: square, not underline.
+        (b'b', 0x5c, 71, [0xfffe, 0xffff, 0, 0xf03f, 0xffdf, 0x7fff]),
+        (b'c', 0x4f, 94, FULL),
+        (b't', 0x65, 78, [0xfffe, 0xffff, 0, 0xffff, 0xffff, 0x7fff]),
+        (b'y', 0x21, 59, [0xfffe, 0xffff, 0, 0, 0x3fff, 0x3fff]),
+    ];
+    check_cells(&charts);
+    check_transitions(&charts);
+}
+
+#[test]
+fn supplementary_teletext_marks_are_distinct_from_holes() {
+    use super::{Asn1Error, BasicError};
+    for kind in [GraphicString, GeneralString, ObjectDescriptor] {
+        for selector in *b"bt" {
+            for byte in 0x40..=0x4f {
+                let expected = if selector == b'b' && matches!(byte, 0x49 | 0x4c) {
+                    BasicError::Value(Asn1Error::InvalidCharacterString)
+                } else {
+                    BasicError::UnsupportedRepertoire
+                };
+                for wire in [
+                    [27, b'(', selector, byte, 0x20],
+                    [27, b'(', selector, 0x21, byte],
+                ] {
+                    assert_eq!(kind.from_contents(&wire, wire.len()).err(), Some(expected));
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn machine_readable_charts_at_first_and_subsequent_use() {
     check_cells(&OCR);
 }

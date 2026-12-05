@@ -13,10 +13,6 @@ fn mosaic_arabic_and_supplementary_cells_match_register_charts() {
         ),
         (b'|', b'!', [0xfffe, 0xffff, 0, 0xffff, 0xffff, 0x7fff], 78),
     ] {
-        assert_eq!(
-            columns.iter().map(|mask| mask.count_ones()).sum::<u32>(),
-            count
-        );
         for kind in [
             VideotexString,
             TeletexString,
@@ -24,6 +20,19 @@ fn mosaic_arabic_and_supplementary_cells_match_register_charts() {
             GeneralString,
             ObjectDescriptor,
         ] {
+            // IR 173 supersedes IR 72 with the same final. Only the broad
+            // tags admit its added cells. X.680 names IR 72 for VideotexString.
+            let (columns, count) = if designator == b'd'
+                && matches!(kind, GraphicString | GeneralString | ObjectDescriptor)
+            {
+                ([0xbffe, 0xffff, 0xffff, 0xffff, 0xffff, 0x3fff], 92)
+            } else {
+                (columns, count)
+            };
+            assert_eq!(
+                columns.iter().map(|mask| mask.count_ones()).sum::<u32>(),
+                count
+            );
             for byte in 0..=u8::MAX {
                 let bit = usize::from(byte / 16)
                     .checked_sub(2)

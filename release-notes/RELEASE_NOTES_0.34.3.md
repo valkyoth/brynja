@@ -213,6 +213,28 @@ these assigned positions from chart holes; they do not prove composition
 or validate Greek orthography. GNU iconv was available for IR 18, 19, 27,
 55 and 88, but not IR 31; the registration sheets govern the byte checks.
 
+Six further teletext or mosaic registrations have broad-tag G0 witnesses.
+The registration's intended display application does not put it in X.680's
+finite VideotexString repertoire. IR 173 supersedes IR 72, retaining its
+designation and adding 33 positions. The shared positions do not identify
+an edition. The IR 173 fixture therefore uses 21 hex (DG 33), a position
+absent from IR 72. A repeated designation still cannot switch editions.
+
+| ISO sheet | G0 final | Admitted graphic positions (hex) | Registration PDF SHA-256 |
+| --- | --- | --- | --- |
+| [IR 47, UK viewdata](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/047.pdf) | V | 21–7E | `58d7bcffee53832fe1bae47a1fbfea18edfed25a311beb3a50d96a1896bddf5b` |
+| [IR 70, revised Videotex supplementary](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/070.pdf) | b | 21–3F, 50–55, 5C–64, 66–7E | `fe528e0ba23f2132f8b9915170001896125dfac9bc3f3316a61df2ce1ef8163a` |
+| [IR 71, second mosaic set](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/071.pdf) | c | 21–7E | `e6b6e5c08bd91ed12d1913325d050f1199827ac059d2b2933cc93afaff2da6ac` |
+| [IR 99, withdrawn ANSI supplementary](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/099.pdf) | t | 21–3F, 50–7E | `13aa47640e7567fb4c2d5b2ee35d6174dc64165cc3943d6e3e5ab4f94ffc6962` |
+| [IR 137, T.101 mosaic-1](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/137.pdf) | y | 21–3F, 60–6D, 70–7D | `d7252c700eaa517b49912c2465a14a4f9ce4e5daba6f07f255778f61678f88a9` |
+| [IR 173, third mosaic set](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/173.pdf) | d | 21–2D, 2F–7D | `ea156b45c3e9aa67b397a4cbdc9f2a776c21806a621a4dae7df0f4e18947318c` |
+
+For IR 70 and 99, contextual non-spacing characters in column 4 return
+`UnsupportedRepertoire`; IR 70's unassigned 49 and 4C return a character
+error instead. IR 99's fixture uses FULL CROSS at 65; the ISO sheet, not a
+generic iconv conversion, establishes that assignment. The independent
+pyasn1 round trips checked only the 18 DER frames, not their graphic cells.
+
 The four NATS newspaper registrations use G0 in GraphicString, GeneralString
 and ObjectDescriptor. The primary sets assign fixed-width unit spaces A and B
 at 40 and 60 hex: those bytes are graphics, not aliases for 20 hex. Widths
@@ -846,7 +868,7 @@ values of this type supported?”.
 These are implementation gaps under the current plan; the passing tag inventory
 does not defer them. The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)
 accounts for each of the 155 G/C set entries in the archived index. At this
-checkpoint, 138 have a package-external witness and 17 remain open.
+checkpoint, 144 have a package-external witness and 11 remain open.
 Finishing a witnessed set's repertoire or a named Videotex coding system is
 separate work: neither adds a new G/C set to this count.
 Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4

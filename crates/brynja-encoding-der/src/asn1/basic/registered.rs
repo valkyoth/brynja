@@ -43,6 +43,17 @@ enum G0 {
 
 fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
     match (set, octet) {
+        // UK teletext (47), CCITT mosaic (71), T.101 mosaic-1 (137)
+        // and the enlarged chart sharing IR 72's designation (173).
+        (G0::SpacingChart(b'V' | b'c'), 0x21..=0x7e)
+        | (G0::SpacingChart(b'y'), 0x21..=0x3f | 0x60..=0x6d | 0x70..=0x7d)
+        | (G0::SpacingChart(b'd'), 0x21..=0x2d | 0x2f..=0x7d) => Ok(()),
+        // IR 70 (revised) and IR 99. Column 4 contains non-spacing
+        // marks, except for the two unassigned positions in IR 70.
+        (G0::SpacingChart(b'b'), 0x40..=0x48 | 0x4a..=0x4b | 0x4d..=0x4f)
+        | (G0::SpacingChart(b't'), 0x40..=0x4f) => Err(BasicError::UnsupportedRepertoire),
+        (G0::SpacingChart(b'b'), 0x21..=0x3f | 0x50..=0x55 | 0x5c..=0x64 | 0x66..=0x7e)
+        | (G0::SpacingChart(b't'), 0x21..=0x3f | 0x50..=0x7e) => Ok(()),
         // IR 18 and 19 leave 7/1 empty. The withdrawn ELOT chart (IR 88)
         // has three different holes; its successor IR 126 is a different set.
         (G0::SpacingChart(b'[' | b'\\'), 0x21..=0x70 | 0x72..=0x7e)
@@ -363,12 +374,14 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                         | b'N'
                         | b'Q'
                         | b'S'
-                        | b'U'
+                        | b'U'..=b'V'
                         | b'W'..=b'X'
                         | b'['..=b']'
                         | b'^'
+                        | b'b'..=b'c'
                         | b'j'
-                        | b'm'..=b's'
+                        | b'm'..=b't'
+                        | b'y'
                         | b'{'
                         | b'}') => {
                             if !matches!(kind, GraphicString | ObjectDescriptor | GeneralString) {
@@ -394,7 +407,8 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                             (G0::National646(id), rest)
                         }
                         b'I' if kind != TeletexString => (G0::Ir13, rest),
-                        b'd' if kind != TeletexString => (G0::Ir72, rest),
+                        b'd' if kind == VideotexString => (G0::Ir72, rest),
+                        b'd' if kind != TeletexString => (G0::SpacingChart(b'd'), rest),
                         b'k' if kind != TeletexString => (G0::Ir89, rest),
                         b'|' if kind != TeletexString => (G0::Ir128, rest),
                         b'I' | b'd' | b'k' | b'|' => return Err(INVALID),

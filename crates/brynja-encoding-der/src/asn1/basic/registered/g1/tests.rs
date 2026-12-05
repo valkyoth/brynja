@@ -307,6 +307,8 @@ fn locking_shifts_restore_g0_and_require_a_real_graphic() {
         (GeneralString, b"\x1b-L\x0e0\x0fa\x1b-S\x0e\x60"),
         (GeneralString, b"\x1b-R\x0eB\x0fe"),
         (GeneralString, b"\x1b-R\x0eB\x0f "),
+        // Restoring G0 restores the 173 chart, including its DG 33 at 2/1.
+        (GeneralString, b"\x1b(d@\x1b-L\x0e0\x0f!"),
         (GeneralString, b"\x1b$B$\x22\x1b-L\x0e0\x0f$\x22"),
     ] {
         assert!(kind.from_contents(good, good.len()).is_ok(), "{good:?}");
@@ -327,7 +329,7 @@ fn locking_shifts_restore_g0_and_require_a_real_graphic() {
         b"\x1b-R\x0eB ",
         b"\x1b-S\x0e\x60 ",
         b"\x1b-S\x0e\x60\x7f",
-        b"\x1b(d@\x1b-L\x0e0\x0f!",
+        b"\x1b(d@\x1b-L\x0e0\x0f.", // 2/14 is unassigned in both 72 and 173.
         b"\x1b$B$\x22\x1b-L\x0e0\x0f$",
     ] {
         assert!(

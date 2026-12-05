@@ -40,6 +40,9 @@ is assigned. Independent iconv decoding agrees on all cells of IR 37 and 54.
 For NATS, chart tests cover every first-use byte, subsequent GL positions
 and all transitions among the four sets. GNU iconv also accepts all 94
 graphic positions in each primary set; the secondary sets use the ISO charts.
+The mosaic chart tests check the same G0 designation against the 59 IR 72
+cells in VideotexString and the 92 IR 173 cells in the broad string types.
+Locking-shift tests verify that this distinction survives restoring G0.
 The six Greek charts have packaged byte and designation-transition tests.
 The bibliographic tests distinguish unsupported marks/primes from unassigned
 positions both on designation and after a letter.

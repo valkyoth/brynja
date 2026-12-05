@@ -163,6 +163,11 @@ The four Nordic newspaper (NATS) sets are distinct too. For example,
 `b"\x1b(D["` encodes Æ in the Finnish/Swedish additional set, while
 `b"\x1b(F["` encodes Ä in the Danish/Norwegian additional set.
 Both additional sets reject ordinary digits; the primary sets accept them.
+For mosaics, the ASN.1 tag matters: `b"\x1b(d!"` encodes a graphic added
+by IR 173 and is accepted in GraphicString, GeneralString and ObjectDescriptor.
+VideotexString names the older IR 72 and rejects that same byte sequence.
+The broad types also accept IR 47, 71 and 137 and the spacing graphics of
+IR 70 and 99. None of these operations render a teletext page.
 In the Greek and mixed Latin/Greek sets (IR 18, 19, 27 and 88), a letter
 need not occupy the same byte as in another Greek set. In IR 18, for
 example, `b"\x1b([A"` encodes lowercase alpha; in IR 19 the same

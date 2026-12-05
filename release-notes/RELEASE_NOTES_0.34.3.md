@@ -459,7 +459,7 @@ is a currency sign but A4 in IR 203 is a euro sign.
 | [IR 203, Latin-9](https://itscj.ipsj.or.jp/ir/203.pdf) | b | `1b3f6d2186d06192e35262481d691b5631e38005b3a109eacadd876747b66144` |
 | [IR 226, Romanian](https://itscj.ipsj.or.jp/ir/226.pdf) | f | `3c58952af9299a239c844e3412a1f4204d883a149157922faed6d54dce831ea5` |
 
-The package tests exercise all 21 × 21 first/replacement combinations
+The package tests exercise all 43 × 43 first/replacement combinations
 for every byte and string tag. All 960 chart cells for the ten Latin sets
 also agree on occupancy with Python's ISO-8859 parts 1–4, 9–10 and 13–16.
 This compares assignments, not Unicode conversion or ISO 2022 shift rules.
@@ -544,6 +544,50 @@ T.61 lists lowercase g with acute rather than cedilla, and permits grave,
 circumflex and tilde with SPACE. The packaged tests follow T.61 at those
 positions. The converter was not used as an oracle for ISO 2022 designation.
 
+### Remaining 96-position G1 registrations
+
+The following 22 registration sheets supplied the final bytes and code charts.
+Together with the previous 21, they give each section 2.3 registration a
+packaged read/write example for GeneralString, GraphicString and ObjectDescriptor.
+They do not expand TeletexString or VideotexString.
+
+| Registration sheet | Set | Final (hex) | PDF SHA-256 |
+| --- | --- | --- | --- |
+| [IR 111](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/111.pdf) | Latin/Cyrillic | `40` | `955199508d28d4070af9a1b3a1b84586a7de5cb1c46e2812d1bb7d694d9eb2d0` |
+| [IR 123](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/123.pdf) | Canadian supplementary graphics | `45` | `f08c8e4da7e4799998ed0390412522307046006ebb3d379458a15e6a6301dfca` |
+| [IR 139](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/139.pdf) | Czechoslovak set | `49` | `0661bb430d800b8e43e7a271e55da59321883f733f7b5a8e016f644cdbf655a7` |
+| [IR 142](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/142.pdf) | Latin supplementary graphics | `4a` | `3f10ecc9645efc3a52b6244c342c015a2ff02409f647dd6de462a10c38e0f076` |
+| [IR 143](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/143.pdf) | Technical symbols | `4b` | `2b8b323c3a31201474088aa97ddab9f5199921697df2275dd5a6dfea4ef20a82` |
+| [IR 152](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/152.pdf) | Residual ISO 6937 characters | `4e` | `6e12a8f1009bc4bc30ef042e369a85cf33facdd3b3b2909019cd57c5eb641406` |
+| [IR 154](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/154.pdf) | Latin-1/2/5 supplement | `50` | `cb76940b8bea13e56914e8807404b66893690d71989eb732758126f5490bbe5c` |
+| [IR 155](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/155.pdf) | Box drawing | `51` | `3129dcde79e90bb3391c1c8b2625ef531bbf5901626e37e669a55f46661d82bf` |
+| [IR 158](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/158.pdf) | Sami supplement | `58` | `7e3415e76bd846ae008e6edd6d54b766e0f3af74674c8c3017f2da6dbb4335d9` |
+| [IR 167](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/167.pdf) | Arabic/French/German | `55` | `f75cbe8fb92d6e89a6ff6b22d7ffe27cd63c7cec6cc92044e24a3f6fa018febc` |
+| [IR 180](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/180.pdf) | Vietnamese | `5a` | `a02cf84237d0344f2ef1d09f125a4fa5ea5464bdf1d90bd8e537bac04c9090a0` |
+| [IR 181](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/181.pdf) | IEC technical set 1 | `5b` | `64ff12a2897e0fd168f78cf96c634892893ae072f354f26fb988bfabfa08e1ad` |
+| [IR 182](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/182.pdf) | Welsh Latin-1 | `5c` | `0297cb3ad672b1c0b2d029eb73737e65a83761ffa64345e882e796504179c918` |
+| [IR 197](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/197.pdf) | Sami supplementary Latin | `5d` | `e82e67620127ca19141a760c5ebc8825086320f396d5d2605dcce3b2c460868a` |
+| [IR 200](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/200.pdf) | Uralic Cyrillic | `60` | `90f53ea33e9579fa29ca78c1129ce124afc0e3b9f24becc5661837095f905221` |
+| [IR 201](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/201.pdf) | Volgaic Cyrillic | `61` | `477ccb741a2fbc301904dca8e08c86dcdfea6c65013de6682a20575fbd5d30e2` |
+| [IR 204](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/204.pdf) | Latin-1 euro variant | `63` | `1f977b009890884c2781002202ab2a889f5ecfd71da897a0db22a46b73206710` |
+| [IR 205](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/205.pdf) | Latin-4 euro variant | `64` | `d51a888fc6082cd1e85b4d23aa251c8acac7c9715ff38fafad1b9f4dd77611e5` |
+| [IR 206](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/206.pdf) | Latin-7 euro variant | `65` | `7d62506b3d917d48bb43d1fe04a8577e671ce66f364c5bd66691a16258bd2b45` |
+| [IR 208](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/208.pdf) | Ogham | `67` | `751bc198e21b6ec5aae1fd5b9ca6884b5501cdca8d4412d85c6a475461dc022a` |
+| [IR 209](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/209.pdf) | Sami supplementary Latin 2 | `68` | `69b94409bb5a733b3674e573d37f76a12dfe850a685f6bb8646096aaeda827e8` |
+| [IR 234](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/234.pdf) | Latin/Hebrew | `6a` | `3f39ec74580d025aa81979ab67812632fa10916fda6338c8ecede623a34b2b84` |
+
+The IR 142 prefix marks and underline, IR 158 accent and high ogonek, IR 167
+vocalization marks, IR 180 combining tones, and IR 234 embedding, override
+and pop controls return `UnsupportedRepertoire`. Unassigned cells remain
+invalid. A following graphic does not turn an unsupported byte into an
+admitted sequence. No shaping, text layout or Unicode conversion is performed.
+
+All 43 designation finals matched the archived index. pyasn1 0.6.5
+round-tripped all 129 literal DER encodings (43 sets × 3 tags); this checks
+framing and byte preservation, not repertoire. For the six new registrations
+with matching system iconv names (111, 139, 143, 155, 197 and 209), all
+576 high-byte assignment decisions agreed with iconv.
+
 ### Coverage and remaining work
 
 The [external consumer](../assurance/der-foundation/consumer/src/lib.rs) checks
@@ -563,7 +607,7 @@ values of this type supported?”.
 These are implementation gaps under the current plan; the passing tag inventory
 does not defer them. The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)
 accounts for each of the 155 G/C set entries in the archived index. At this
-checkpoint, 51 have a package-external witness and 104 remain open.
+checkpoint, 73 have a package-external witness and 82 remain open.
 Finishing a witnessed set's repertoire or a named Videotex coding system is
 separate work: neither adds a new G/C set to this count.
 Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4

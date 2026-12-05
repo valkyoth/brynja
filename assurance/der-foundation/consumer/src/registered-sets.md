@@ -18,7 +18,7 @@ it does not assert that every corresponding byte sequence is rejected.
 | --- | --- | --- |
 | 2.1 | 4:1b284123 6:41 13:1b284931 14:1b284a5c 15:1b28595d 21:1b284b5b 69:1b28667b 72:1b286440 89:1b286b47 102:1b287541 103:1b287621 128:1b287c21 | 2 8-1 8-2 9-1 9-2 10 11 16 17 18 19 25 27 31 37 38 39 47 49 50 51 53 54 55 57 59 60 61 68 70 71 84 85 86 88 90 91 92 93 94 95 96 98 99 121 122 137 141 146 147 173 |
 | 2.2 | 150:1b28214041 151:1b2821415c 170:1b2821425f 207:1b28214340 230:1b28214460 231:1b28214521 232:1b28214631 |  |
-| 2.3 | 100:1b2d411b7ea4 101:1b2d421b7ea1 109:1b2d431b7ea1 110:1b2d441b7ea1 126:1b2d461b7ec1 127:1b2d471b7ec7 129:1b2d7d1b7eff 138:1b2d481b7ee0 144:1b2d4c1b7eb0 148:1b2d4d1b7ea1 153:1b2d4f1b7eb0 156:1b2d521b7ea1 157:1b2d561b7ea1 164:1b2d531b7ee0 166:1b2d541b7ea1 179:1b2d591b7ea1 198:1b2d5e1b7efd 199:1b2d5f1b7ea1 203:1b2d621b7ea4 226:1b2d661b7ea1 227:1b2d691b7ea4 | 111 123 139 142 143 152 154 155 158 167 180 181 182 197 200 201 204 205 206 208 209 234 |
+| 2.3 | 100:1b2d411b7ea4 101:1b2d421b7ea1 109:1b2d431b7ea1 110:1b2d441b7ea1 111:1b2d401b7eb0 123:1b2d451b7eff 126:1b2d461b7ec1 127:1b2d471b7ec7 129:1b2d7d1b7eff 138:1b2d481b7ee0 139:1b2d491b7ea4 142:1b2d4a1b7ed5 143:1b2d4b1b7ea0 144:1b2d4c1b7eb0 148:1b2d4d1b7ea1 152:1b2d4e1b7eaa 153:1b2d4f1b7eb0 154:1b2d501b7ea2 155:1b2d511b7ec0 156:1b2d521b7ea1 157:1b2d561b7ea1 158:1b2d581b7ec0 164:1b2d531b7ee0 166:1b2d541b7ea1 167:1b2d551b7eea 179:1b2d591b7ea1 180:1b2d5a1b7eb5 181:1b2d5b1b7ee1 182:1b2d5c1b7ea8 197:1b2d5d1b7eab 198:1b2d5e1b7efd 199:1b2d5f1b7ea1 200:1b2d601b7ea2 201:1b2d611b7ea2 203:1b2d621b7ea4 204:1b2d631b7ea4 205:1b2d641b7ea4 206:1b2d651b7ea4 208:1b2d671b7efb 209:1b2d681b7eab 226:1b2d661b7ea1 227:1b2d691b7ea4 234:1b2d6a1b7eda |  |
 | 2.4 | 42:1b24402121 58:1b24415650 87:1b24422422 149:1b2428433021 159:1b2428443021 165:1b2428455650 168:1b26401b24427425 | 169 171 172 183 184 185 186 187 202 228 229 233 |
 | 2.5 | 1:07 106:1b21451a | 7 26 36 48 74 104 130 132 134 135 140 |
 | 2.6 | 73:1b224181 107:1b22488b | 40 56 67 77 105 124 133 136 |
@@ -31,6 +31,11 @@ and VideotexString remain in the release notes.
 
 All section 2.2 entries have witnesses. IR 231's witness is for its
 spacing characters only; ANSEL combining sequences remain open.
+
+All 43 section 2.3 entries have witnesses. These show one valid character
+per registration, not that every assigned sequence works. For IR 142, 158,
+167, 180 and 234 the parser distinguishes assigned but unsupported marks
+or directional controls from unassigned cells. Neither is passed through.
 
 For each open entry, review the registration sheet, permitted tags, designation,
 invocation, unassigned cells and revision history before moving it to the

@@ -4,7 +4,7 @@ use crate::BasicType::{
 };
 
 // Each register chart transcribed by column (bit zero = first row).
-const CHARTS: [(u8, [u16; 6]); 21] = [
+const CHARTS: [(u8, [u16; 6]); 43] = [
     (b'A', [0xffff; 6]),
     (b'B', [0xffff; 6]),
     (b'C', [0xbfdf, 0xbfff, 0xfff7, 0xfffe, 0xfff7, 0xfffe]),
@@ -27,7 +27,38 @@ const CHARTS: [(u8, [u16; 6]); 21] = [
     (b'^', [0xfffd, 0x7fff, 0, 0x8000, 0xffff, 0x67ff]),
     (b'T', [0xffff, 0xffff, 0xffff, 0x87ff, 0xffff, 0x0fff]),
     (b'i', [0xbfff, 0xffff, 0xffff, 0xfffb, 0xffff, 0x7fff]),
+    (b'@', [0xffff; 6]),                                      // 111
+    (b'E', [0xffff; 6]),                                      // 123
+    (b'I', [0xffff; 6]),                                      // 139
+    (b'J', [0xfebf, 0xffff, 0, 0xf0ff, 0xffdf, 0xffff]),      // 142 spacing
+    (b'K', [0xffff; 6]),                                      // 143
+    (b'N', [0xf400, 0x0400, 0, 0xf030, 0xf4c1, 0x34c0]),      // 152
+    (b'P', [0xffdc, 0xfffc, 0xfffe, 0xffff, 0xffff, 0xffff]), // 154
+    (b'Q', [0, 0, 0x7fff, 0x3fff, 0, 0]),                     // 155
+    (b'X', [0, 0, 0xffff, 0, 0xffff, 0]),                     // 158 letters
+    (b'U', [0xff11, 0xffff, 0xffff, 0xffff, 0x07ff, 0xf800]), // 167 excluding vowel marks
+    (b'Z', [0xffff, 0xffe0, 0xffff, 0xffff, 0xffff, 0xffff]), // 180 precomposed
+    (b'[', [0x7fff, 0xffff, 0x4ffb, 0xffeb, 0x7ffe, 0x1ffb]), // 181
+    (b'\\', [0xffff; 6]),                                     // 182
+    (b']', [0xffff; 6]),                                      // 197
+    (b'`', [0xffff; 6]),                                      // 200
+    (b'a', [0xffff; 6]),                                      // 201
+    (b'c', [0xffff; 6]),                                      // 204
+    (b'd', [0xffff; 6]),                                      // 205
+    (b'e', [0xffff; 6]),                                      // 206
+    (b'g', [0, 0, 0, 0, 0xffff, 0x1fff]),                     // 208
+    (b'h', [0xffff; 6]),                                      // 209
+    (b'j', [0xfffd, 0x7fff, 0, 0x8600, 0xffff, 0x67ff]), // 234 without embeddings/overrides/pop
 ];
+
+// Most charts admit E0, but that position is reserved in IR 155 and 181.
+fn seed(selector: u8) -> u8 {
+    match selector {
+        b'Q' => 0xc0,
+        b'[' => 0xe1,
+        _ => 0xe0,
+    }
+}
 
 // X.680 Table 8 gives finite lists for these two tags, not "all G sets".
 fn admits(kind: BasicType, selector: u8) -> bool {
@@ -35,6 +66,56 @@ fn admits(kind: BasicType, selector: u8) -> bool {
         TeletexString => b"FLORS".contains(&selector),
         VideotexString => b"F}LOS".contains(&selector),
         _ => true,
+    }
+}
+
+#[test]
+fn unknown_finals_marks_and_holes_stay_distinct() {
+    for selector in 0..=u8::MAX {
+        let body = [27, b'-', selector, 27, b'~', seed(selector)];
+        assert_eq!(
+            GeneralString.from_contents(&body, body.len()).is_ok(),
+            CHARTS.iter().any(|(s, _)| *s == selector),
+            "{selector:02x}"
+        );
+    }
+    for (selector, marks, holes) in [
+        (
+            b'J',
+            &[
+                0xc1, 0xc2, 0xc3, 0xc4, 0xc5, 0xc6, 0xc7, 0xc8, 0xca, 0xcb, 0xcc, 0xcd, 0xce, 0xcf,
+            ][..],
+            &[0xc0, 0xc9][..],
+        ),
+        (b'X', &[0xa0, 0xb0], &[0xa1]),
+        (
+            b'U',
+            &[0xeb, 0xec, 0xed, 0xee, 0xef, 0xf0, 0xf1, 0xf2],
+            &[0xf3],
+        ),
+        (b'Z', &[0xb0, 0xb1, 0xb2, 0xb3, 0xb4], &[]),
+        (b'j', &[0xdb, 0xdc, 0xdd, 0xfb, 0xfc], &[0xde]),
+        (b'N', &[], &[0xa0]),
+        (b'Q', &[], &[0xcf]),
+        (b'[', &[], &[0xe0]),
+        (b'g', &[], &[0xfd]),
+    ] {
+        for (cells, error) in [
+            (marks, super::BasicError::UnsupportedRepertoire),
+            (holes, super::INVALID),
+        ] {
+            for &byte in cells {
+                let gr = [27, b'-', selector, 27, b'~', byte, b'e'];
+                let gl = [27, b'-', selector, 14, byte & 0x7f, b'e'];
+                for body in [&gr[..], &gl] {
+                    assert_eq!(
+                        GeneralString.from_contents(body, body.len()).err(),
+                        Some(error),
+                        "{body:?}"
+                    );
+                }
+            }
+        }
     }
 }
 
@@ -60,13 +141,12 @@ fn all_g1_graphics_at_first_use_and_after_replacement() {
                     allowed && bit
                 );
                 for (prev, _) in CHARTS {
-                    // E0 is assigned in every one of these charts.
-                    let other = [27, b'-', prev, 27, b'~', 0xe0, 27, b'-', next, byte];
+                    let other = [27, b'-', prev, 27, b'~', seed(prev), 27, b'-', next, byte];
                     let ok = allowed && bit && prev != next && admits(kind, prev);
                     assert_eq!(kind.from_contents(&other, other.len()).is_ok(), ok);
                 }
                 if byte >= 0xa0 {
-                    let still_active = [27, b'-', next, 27, b'~', 0xe0, b'A', byte];
+                    let still_active = [27, b'-', next, 27, b'~', seed(next), b'A', byte];
                     assert_eq!(
                         kind.from_contents(&still_active, still_active.len())
                             .is_ok(),
@@ -158,7 +238,19 @@ fn inactive_registers_require_the_matching_shift_and_graphic() {
                 // Invoke old G1 on the left, restore G0, then replace the
                 // saved G1 and invoke the replacement on the right.
                 let body = [
-                    27, b'-', old, 14, 0x60, 15, b'A', 27, b'-', new, 27, b'~', 0xe0,
+                    27,
+                    b'-',
+                    old,
+                    14,
+                    seed(old) & 0x7f,
+                    15,
+                    b'A',
+                    27,
+                    b'-',
+                    new,
+                    27,
+                    b'~',
+                    seed(new),
                 ];
                 assert_eq!(
                     kind.from_contents(&body, body.len()).is_ok(),

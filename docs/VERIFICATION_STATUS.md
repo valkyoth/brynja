@@ -74,9 +74,11 @@ IR 72, 89 and 128 tests check every graphic cell both immediately
 after designation and after another graphic in that set. IR 128 tests also
 cover its 13 accent positions against both Latin letter cases and all 16
 marks followed by SPACE. Separate G1 tests cover every initial and replacement
-set pair for all 21 G1 registrations under all five tags, including missing
+set pair for all 43 G1 registrations under all five tags, including missing
 or redundant shifts and the independence of the two graphic areas. A second
-21 × 21 matrix tests replacement of a saved G1 after restoring G0. For a
+43 × 43 matrix tests replacement of a saved G1 after restoring G0. The suite
+also checks all 256 designation finals and distinguishes unsupported marks
+from unassigned cells when invoked on either side. For a
 replacement G0, all 256 candidate bytes are checked for single-byte Katakana
 and for the second byte of the IR 87 hiragana row under all five tags. For the
 ten Latin sets, all 960 occupied/unassigned decisions were also compared

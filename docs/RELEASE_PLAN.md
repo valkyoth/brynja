@@ -8020,7 +8020,9 @@ characters and mosaics via single shifts (low- or high-byte operands) or indepen
 unexpanded repeats), and standard return.
 The three types admitting all graphic sets also support five reviewed
 national ISO 646 repertoires. All seven section 2.2 registrations now have
-packaged examples; ANSEL combining sequences remain open. Track the broad types against the
+packaged examples; ANSEL combining sequences remain open. All 43 section 2.3
+registrations also have packaged examples. Marks or directional controls in IR
+142, 158, 167, 180 and 234 still lack sequence validation. Track the broad types against the
 [fixed six-section register inventory](../assurance/der-foundation/consumer/src/registered-sets.md),
 distinct from the list of universal tags. Wider NAPLPS and register coverage and final acceptance remain open.
 

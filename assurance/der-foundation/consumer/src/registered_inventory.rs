@@ -14,7 +14,7 @@ pub(super) fn check(limits: DerLimits) {
     for (section, total, minimum_witnesses, graphic) in [
         ("2.1", 63, 12, true),
         ("2.2", 7, 7, true),
-        ("2.3", 43, 21, true),
+        ("2.3", 43, 43, true),
         ("2.4", 19, 7, true),
         ("2.5", 13, 2, false),
         ("2.6", 10, 2, false),

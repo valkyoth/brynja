@@ -8,18 +8,29 @@ mod tests;
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(super) enum G1 {
     // Keep distinct registrations distinct even where their occupied cells coincide.
-    Latin(u8),
+    Full(u8),
+    Ir109,
     Ir126,
     Ir127,
     Ir129,
     Ir138,
+    Ir142,
     Ir144,
+    Ir152,
     Ir153,
+    Ir154,
+    Ir155,
     Ir156,
+    Ir158,
     Ir164,
     Ir166,
+    Ir167,
+    Ir180,
+    Ir181,
     Ir198,
+    Ir208,
     Ir227,
+    Ir234,
 }
 
 impl G1 {
@@ -33,12 +44,10 @@ impl G1 {
 
     pub(super) fn graphic(self, octet: u8) -> Result<Pending, BasicError> {
         let assigned = match self {
-            // IR 109 (Latin-3) leaves seven cells empty. The other admitted
-            // Latin charts have 96 assigned spacing characters.
-            Self::Latin(b'C') => {
+            Self::Ir109 => {
                 octet >= 0xa0 && !matches!(octet, 0xa5 | 0xae | 0xbe | 0xc3 | 0xd0 | 0xe3 | 0xf0)
             }
-            Self::Latin(_) => octet >= 0xa0,
+            Self::Full(_) => octet >= 0xa0,
             // IR 126 is the 1986 registration, not the later IR 227 superset.
             Self::Ir126 => {
                 octet >= 0xa0 && !matches!(octet, 0xa4 | 0xa5 | 0xaa | 0xae | 0xd2 | 0xff)
@@ -48,12 +57,30 @@ impl G1 {
                 matches!(octet, 0xa0 | 0xa4 | 0xac..=0xad | 0xbb | 0xbf | 0xc1..=0xda | 0xe0..=0xf2)
             }
             // IR 198 extends the Hebrew chart with two directionality marks.
-            Self::Ir138 | Self::Ir198 => {
+            Self::Ir138 | Self::Ir198 | Self::Ir234 => {
+                if self == Self::Ir234 && matches!(octet, 0xdb..=0xdd | 0xfb..=0xfc) {
+                    return Err(BasicError::UnsupportedRepertoire);
+                }
                 matches!(octet, 0xa0 | 0xa2..=0xbe | 0xdf..=0xfa)
-                    || (self == Self::Ir198 && matches!(octet, 0xfd | 0xfe))
+                    || (self != Self::Ir138 && matches!(octet, 0xfd | 0xfe))
+                    || (self == Self::Ir234 && matches!(octet, 0xd9..=0xda))
             }
+            Self::Ir142 => match octet {
+                // Sheet 3.443: prefix diacritics and underline need a base.
+                0xc1..=0xc8 | 0xca..=0xcf => return Err(BasicError::UnsupportedRepertoire),
+                _ => {
+                    matches!(octet, 0xa0..=0xa5 | 0xa7 | 0xa9..=0xbf | 0xd0..=0xd7 | 0xdc..=0xe4 | 0xe6..=0xff)
+                }
+            },
             Self::Ir144 => octet >= 0xa0,
+            Self::Ir152 => {
+                matches!(octet, 0xaa | 0xac..=0xaf | 0xba | 0xd4..=0xd5 | 0xdc..=0xe0 | 0xe6..=0xe7 | 0xea | 0xec..=0xef | 0xf6..=0xf7 | 0xfa | 0xfc..=0xfd)
+            }
             Self::Ir153 => matches!(octet, 0xa0 | 0xa1 | 0xad | 0xb0..=0xef | 0xf1),
+            Self::Ir154 => {
+                octet >= 0xa0 && !matches!(octet, 0xa0..=0xa1 | 0xa5 | 0xb0..=0xb1 | 0xc0)
+            }
+            Self::Ir155 => matches!(octet, 0xc0..=0xce | 0xd0..=0xdd),
             Self::Ir156 => match octet {
                 0xc1..=0xc8 | 0xca | 0xcb | 0xcd..=0xcf => {
                     return Ok(Pending::Ir156Accent(octet & 0x7f));
@@ -61,8 +88,26 @@ impl G1 {
                 0xa0..=0xa3 | 0xa5 | 0xa7..=0xbf | 0xd0..=0xd7 | 0xdc..=0xe4 | 0xe6..=0xff => true,
                 _ => false,
             },
+            Self::Ir158 => match octet {
+                // Letter repertoire only; accent and high ogonek not admitted.
+                0xa0 | 0xb0 => return Err(BasicError::UnsupportedRepertoire),
+                _ => matches!(octet, 0xc0..=0xcf | 0xe0..=0xef),
+            },
             Self::Ir164 => matches!(octet, 0xe0..=0xfa),
             Self::Ir166 => matches!(octet, 0xa0..=0xda | 0xdf..=0xfb),
+            Self::Ir167 => match octet {
+                0xeb..=0xf2 => return Err(BasicError::UnsupportedRepertoire),
+                _ => matches!(octet, 0xa0 | 0xa4 | 0xa8..=0xea | 0xfb..=0xff),
+            },
+            Self::Ir180 => match octet {
+                0xb0..=0xb4 => return Err(BasicError::UnsupportedRepertoire),
+                _ => octet >= 0xa0,
+            },
+            Self::Ir181 => {
+                octet >= 0xa0
+                    && !matches!(octet, 0xaf | 0xc2 | 0xcc..=0xcd | 0xcf | 0xd2 | 0xd4 | 0xe0 | 0xef | 0xf2 | 0xfd..=0xff)
+            }
+            Self::Ir208 => matches!(octet, 0xe0..=0xfc),
             Self::Ir227 => octet >= 0xa0 && !matches!(octet, 0xae | 0xd2 | 0xff),
         };
         if assigned {
@@ -88,33 +133,60 @@ pub(super) fn designate(
     bytes: &[u8],
 ) -> Result<(State, Pending, &[u8]), BasicError> {
     let (&final_byte, rest) = bytes.split_first().ok_or(INVALID)?;
-    let broad = matches!(
-        kind,
-        BasicType::GraphicString | BasicType::GeneralString | BasicType::ObjectDescriptor
-    );
     let set = match final_byte {
-        id @ (b'A'..=b'D' | b'M' | b'V' | b'Y' | b'_' | b'b' | b'f') => {
-            if !broad {
-                return Err(INVALID);
-            }
-            G1::Latin(id)
-        }
+        // All 96 cells assigned; identity is the final byte, not the shape.
+        id @ (b'@'..=b'B'
+        | b'D'..=b'E'
+        | b'I'
+        | b'K'
+        | b'M'
+        | b'V'
+        | b'Y'
+        | b'\\'
+        | b']'
+        | b'_'..=b'f'
+        | b'h') => G1::Full(id),
+        b'C' => G1::Ir109,
+        b'J' => G1::Ir142,
+        b'N' => G1::Ir152,
+        b'P' => G1::Ir154,
+        b'Q' => G1::Ir155,
+        b'X' => G1::Ir158,
+        b'U' => G1::Ir167,
+        b'Z' => G1::Ir180,
+        b'[' => G1::Ir181,
+        b'g' => G1::Ir208,
+        b'j' => G1::Ir234,
         b'F' => G1::Ir126,
-        b'G' if broad => G1::Ir127,
-        b'H' if broad => G1::Ir138,
-        b'T' if broad => G1::Ir166,
-        b'^' if broad => G1::Ir198,
-        b'i' if broad => G1::Ir227,
-        b'G' | b'H' | b'T' | b'^' | b'i' => return Err(INVALID),
-        b'}' if kind != BasicType::TeletexString => G1::Ir129,
-        b'}' => return Err(INVALID),
+        b'G' => G1::Ir127,
+        b'H' => G1::Ir138,
+        b'T' => G1::Ir166,
+        b'^' => G1::Ir198,
+        b'i' => G1::Ir227,
+        b'}' => G1::Ir129,
         b'L' => G1::Ir144,
         b'O' => G1::Ir153,
-        b'R' if kind != BasicType::VideotexString => G1::Ir156,
-        b'R' => return Err(INVALID),
+        b'R' => G1::Ir156,
         b'S' => G1::Ir164,
         _ => return Err(BasicError::UnsupportedRepertoire),
     };
+    // Table 8 gives finite lists for the service string types. Only the
+    // three broad types may select every known registration.
+    let permitted = match kind {
+        BasicType::TeletexString => matches!(
+            set,
+            G1::Ir126 | G1::Ir144 | G1::Ir153 | G1::Ir156 | G1::Ir164
+        ),
+        BasicType::VideotexString => matches!(
+            set,
+            G1::Ir126 | G1::Ir129 | G1::Ir144 | G1::Ir153 | G1::Ir164
+        ),
+        BasicType::GraphicString | BasicType::GeneralString | BasicType::ObjectDescriptor => true,
+        _ => false,
+    };
+    if !permitted {
+        return Err(INVALID);
+    }
     if matches!(active, State::Right(old) | State::Left(old) | State::Saved(old) if old == set) {
         return Err(INVALID);
     }

@@ -170,6 +170,12 @@ For example, `b"\x1b-i\x1b~\xa4"` encodes the euro sign; the same position
 is unassigned in the older Greek IR 126. Hebrew IR 198 admits the two
 direction marks; IR 138 does not. The codec preserves these bytes and does
 not perform text layout or bidirectional rendering.
+All 43 registered 96-position sets now have a read/write example for these
+three types. Some have only a few occupied positions: for example,
+`b"\x1b-Q\x1b~\xc0"` is a box-drawing graphic; changing the final byte of
+that string to `0xcf` selects an unassigned cell. Assigned marks or directional
+controls that the codec cannot validate in IR 142, 158, 167, 180 and 234 return
+`UnsupportedRepertoire`. This is not a Unicode converter.
 These three types also accept ten Latin
 registrations. For example, `b"\x1b-A\x1b~\xa4\x1b-b\xa4"` encodes
 the currency sign (Latin-1) followed by the euro sign (Latin-9). The same

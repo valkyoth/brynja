@@ -264,10 +264,6 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                         g1::designate(kind, g1, primary != c0::Set::Absent, rest)?;
                     continue;
                 }
-                if matches!(g1, State::Left(_)) {
-                    // This profile requires use of G0 before replacing it.
-                    return Err(BasicError::UnsupportedRepertoire);
-                }
                 let (next, rest) = if intermediate == b'(' {
                     let (&selector, rest) = rest.split_first().ok_or(INVALID)?;
                     match selector {
@@ -303,11 +299,20 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                     let (set, rest) = multibyte::designation(kind, intermediate, rest)?;
                     (G0::Multibyte(set), rest)
                 };
-                // G0 is already invoked in GL. Designate only for an actual
-                // graphic in the new set. SPACE and DELETE need no designation.
+                // Designate only for an actual graphic in the new set.
+                // SPACE and DELETE do not need a different G0.
                 if current == next {
                     return Err(INVALID);
                 }
+                // ECMA-35 §14.3: designation alone does not invoke an
+                // inactive element. LS0 makes the new G0 available in GL;
+                // the old G1 designation remains available to a later LS1.
+                let rest = if let State::Left(set) = g1 {
+                    g1 = State::Saved(set);
+                    rest.strip_prefix(&[0x0f]).ok_or(INVALID)?
+                } else {
+                    rest
+                };
                 let (&first, remaining) = rest.split_first().ok_or(INVALID)?;
                 (pending, bytes) = pending.consume(next, first, remaining)?;
                 current = next;

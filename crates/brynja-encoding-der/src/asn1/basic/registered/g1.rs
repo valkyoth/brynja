@@ -1,4 +1,4 @@
-//! Reviewed 96-position G1 sets; one invocation area per string.
+//! Reviewed 96-position G1 sets; at most one active G1 invocation area at a time.
 
 use super::{BasicError, BasicType, INVALID, Pending};
 
@@ -121,7 +121,7 @@ pub(super) fn designate(
     // X.690 Table 3 initializes GL, not GR. ECMA-35 §7.3: once G1
     // has shift status, designating a replacement invokes it immediately.
     let (left, rest) = match (active, rest) {
-        (State::Empty, [0x1b, b'~', tail @ ..]) => (false, tail),
+        (State::Empty | State::Saved(_), [0x1b, b'~', tail @ ..]) => (false, tail),
         (State::Empty | State::Saved(_), [0x0e, tail @ ..]) if has_shifts => (true, tail),
         (State::Right(_), _) => (false, rest),
         (State::Left(_), _) => (true, rest),

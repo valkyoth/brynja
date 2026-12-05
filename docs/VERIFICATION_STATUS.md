@@ -55,7 +55,10 @@ after designation and after another graphic in that set. IR 128 tests also
 cover its 13 accent positions against both Latin letter cases and all 16
 marks followed by SPACE. Separate G1 tests cover every initial and replacement
 set pair for all 21 G1 registrations under all five tags, including missing
-or redundant shifts and the independence of the two graphic areas. For the
+or redundant shifts and the independence of the two graphic areas. A second
+21 × 21 matrix tests replacement of a saved G1 after restoring G0. For a
+replacement G0, all 256 candidate bytes are checked for single-byte Katakana
+and for the second byte of the IR 87 hiragana row under all five tags. For the
 ten Latin sets, all 960 occupied/unassigned decisions were also compared
 with Python’s corresponding ISO-8859 codecs, independently of DER framing.
 For Arabic IR 127, Hebrew IR 138/198, Thai IR 166 and Greek IR 227, all

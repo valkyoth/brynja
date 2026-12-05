@@ -135,6 +135,8 @@ mod tests {
             (ObjectDescriptor, b"\x07\x06\x1b-G\x1b~\xc7"),
             (GraphicString, b"\x19\x0a\x1b-H\x1b~\xe0\x1b-^\xfd"),
             (GeneralString, b"\x1b\x09\x1b-T\x0e!\x1b-i$"),
+            (GeneralString, b"\x1b\x0d\x1b-L\x0e0\x1b$B\x0f$\"\x0e1"),
+            (TeletexString, b"\x14\x0d\x1b-L\x0e0\x0fA\x1b-S\x1b~\xe0"),
             (ObjectDescriptor, b"\x07\x06\x1b$(C$T"),
             (ObjectDescriptor, b"\x07\x05\x1b$@!!"),
             (GraphicString, b"\x19\x06\x1b$(D0!"),

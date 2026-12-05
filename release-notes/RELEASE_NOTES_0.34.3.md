@@ -353,9 +353,13 @@ invokes G1 into GL. The GR chart below then applies at octets 80 hex lower,
 including the cells normally occupied by SPACE and DELETE. LS0 restores
 the previous G0; a later LS1 reuses G1 without another designation.
 Each shift must be followed by a character it makes available. Designating
-a different G1 while it is active needs no shift; if G0 has been restored,
-the new G1 needs LS1. The profile does not invoke G1 in both areas in the
-same value or replace an inactive G0. GraphicString and ObjectDescriptor
+a different G1 while it is active needs no shift. If LS0 has restored G0,
+designate a different G1 and invoke it with LS1 for GL or LS1R for GR.
+Conversely, while G1 is active in GL, a new G0 designation followed by LS0
+can introduce the first graphic of that G0 without first emitting text
+from the old G0. A missing shift, incomplete graphic or redundant designation
+is rejected. The profile does not invoke G1 in both areas simultaneously.
+GraphicString and ObjectDescriptor
 have no primary control set for explicit LS0/LS1.
 See [ECMA-35 §§7.3, 8.3 and 14.3](https://www.ecma-international.org/wp-content/uploads/ECMA-35_6th_edition_december_1994.pdf).
 

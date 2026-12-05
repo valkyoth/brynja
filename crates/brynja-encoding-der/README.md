@@ -154,8 +154,11 @@ both designations. TeletexString and VideotexString do not admit these sets.
 GeneralString, TeletexString and VideotexString can instead invoke G1 for
 low bytes. For example, `b"\x1b-L\x0e0\x0fA"` encodes Cyrillic capital А
 followed by Latin capital A. While G1 is active there, even `0x20` and `0x7f`
-refer to its chart; they are not SPACE and DELETE. The profile does not
-mix left- and right-half invocation of G1 in one string.
+refer to its chart; they are not SPACE and DELETE. You can designate a new
+G0 while G1 is active on the left: follow its designation with LS0 and the
+first graphic of the new set. Once G0 is active again, a replacement G1
+can use the right half (`ESC ~`) or the left half (LS1).
+Simultaneous use of G1 in both halves is not supported.
 GraphicString can encode “é” using IR 156: `b"\x1b-R\x1b~\xc2e"`.
 The base letter comes from IR 6, GraphicString's initial G0. TeletexString
 must select IR 6 for that letter; VideotexString does not admit IR 156.

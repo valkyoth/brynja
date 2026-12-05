@@ -144,6 +144,70 @@ fn locking_shift_uses_the_designated_chart_in_gl() {
 }
 
 #[test]
+fn inactive_registers_require_the_matching_shift_and_graphic() {
+    for kind in [
+        GraphicString,
+        GeneralString,
+        ObjectDescriptor,
+        TeletexString,
+        VideotexString,
+    ] {
+        let shifts = !matches!(kind, GraphicString | ObjectDescriptor);
+        for (old, _) in CHARTS {
+            for (new, _) in CHARTS {
+                // Invoke old G1 on the left, restore G0, then replace the
+                // saved G1 and invoke the replacement on the right.
+                let body = [
+                    27, b'-', old, 14, 0x60, 15, b'A', 27, b'-', new, 27, b'~', 0xe0,
+                ];
+                assert_eq!(
+                    kind.from_contents(&body, body.len()).is_ok(),
+                    shifts && admits(kind, old) && admits(kind, new) && old != new,
+                    "{kind:?} {body:?}"
+                );
+            }
+        }
+        // IR 87 may be used by every tag; exercise an assigned full pair
+        // immediately after LS0 and reuse the saved G1 afterwards.
+        let switched = b"\x1b-L\x0e0\x1b$B\x0f$\"\x0e1";
+        assert_eq!(kind.from_contents(switched, switched.len()).is_ok(), shifts);
+        for byte in 0..=u8::MAX {
+            let katakana = [27, b'-', b'L', 14, b'0', 27, b'(', b'I', 15, byte];
+            assert_eq!(
+                kind.from_contents(&katakana, katakana.len()).is_ok(),
+                shifts && kind != TeletexString && (0x21..=0x5f).contains(&byte)
+            );
+            let hiragana = [27, b'-', b'L', 14, b'0', 27, b'$', b'B', 15, 0x24, byte];
+            assert_eq!(
+                kind.from_contents(&hiragana, hiragana.len()).is_ok(),
+                shifts && (0x21..=0x73).contains(&byte)
+            );
+        }
+    }
+    // Both changes are necessary: the IR 156 accent needs an IR 6
+    // base, not the previously designated Japanese Roman G0.
+    let accent = b"\x1b(J\\\x1b-R\x0eB\x1b(B\x0fe";
+    assert!(GeneralString.from_contents(accent, accent.len()).is_ok());
+    for bad in [
+        &b"\x1b-L\x0e0\x1b(B\x0fA"[..], // same G0
+        b"\x1b-L\x0e0\x1b(J\\",         // missing LS0
+        b"\x1b-L\x0e0\x1b(J\x0f",       // missing first character
+        b"\x1b-L\x0e0\x1b(J\x0f ",      // SPACE does not need the new G0
+        b"\x1b-L\x0e0\x1b$B\x0f$",
+        b"\x1b-L\x0e0\x1b$B\x0f$\x1b",
+        b"\x1b-R\x0eB\x1b(J\x0fe",     // wrong base repertoire for accent
+        b"\x1b-L\x0e0\x0fA\x1b-S\xe0", // saved G1 is not invoked
+        b"\x1b-L\x0e0\x0fA\x1b-S\x1b~\xdf", // unassigned in new G1
+        b"\x1b-L\x0e0\x0fA\x1b-S\x1b~",
+    ] {
+        assert!(
+            GeneralString.from_contents(bad, bad.len()).is_err(),
+            "{bad:?}"
+        );
+    }
+}
+
+#[test]
 fn locking_shifts_restore_g0_and_require_a_real_graphic() {
     for (kind, good) in [
         (VideotexString, &b"\x1b(d@\x1b-}\x0e\x7f\x0f@\x0e \x0f@"[..]),

@@ -65,8 +65,10 @@ fn extended_g0_charts_and_designations_are_type_scoped() {
 
 #[test]
 fn national_graphics_and_replacement_are_type_scoped() {
-    // G0 finals for IR 4, 14, 15, 21, 69 in registration order.
-    let finals = *b"AJYKf";
+    // Chart finals in registration order: 4, 10, 11, 14, 15, 16, 17,
+    // 21, 57, 60, 61, 69, 84, 85, 86, 141. IR 61 is the withdrawn
+    // Norwegian version 2, not another spelling of IR 60.
+    let finals = *b"AGHJYLZKT`afghiz";
     for kind in KINDS {
         let admits = matches!(kind, GraphicString | ObjectDescriptor | GeneralString);
         for set in finals {
@@ -77,6 +79,10 @@ fn national_graphics_and_replacement_are_type_scoped() {
                     admits && (0x21..=0x7e).contains(&byte),
                     "{kind:?} {first:?}"
                 );
+                if (0x21..=0x7e).contains(&byte) {
+                    let later = [27, b'(', set, b'A', byte];
+                    assert_eq!(kind.from_contents(&later, later.len()).is_ok(), admits);
+                }
             }
             for other in finals {
                 let pair = [27, b'(', set, b'#', 27, b'(', other, b'#'];
@@ -97,6 +103,8 @@ fn national_graphics_and_replacement_are_type_scoped() {
             }
             let restore = [27, b'(', set, b'#', 27, b'(', b'B', b'#'];
             assert_eq!(kind.from_contents(&restore, restore.len()).is_ok(), admits);
+            let unused = [27, b'(', set];
+            assert!(kind.from_contents(&unused, unused.len()).is_err());
         }
     }
 }

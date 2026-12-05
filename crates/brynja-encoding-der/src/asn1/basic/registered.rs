@@ -21,7 +21,7 @@ const INVALID: BasicError = BasicError::Value(Asn1Error::InvalidCharacterString)
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum G0 {
     Multibyte(multibyte::Set),
-    // The five reviewed national ISO 646 sets have the same occupied cells,
+    // The reviewed national ISO 646 sets have the same occupied cells,
     // but different identities: switching between two of them is meaningful.
     National646(u8),
     Ir6,
@@ -305,10 +305,18 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                         }
                         b'B' if admits_ir6 => (G0::Ir6, rest),
                         b'B' => return Err(INVALID),
-                        // IR 4 (British), 14 (Japanese Roman), 15 (Italian),
-                        // 21 (German), 69 (French). Not in the finite
-                        // VideotexString or TeletexString lists of X.680 Table 8.
-                        id @ (b'A' | b'J' | b'Y' | b'K' | b'f') => {
+                        // Fully occupied ISO 646 variants. Retain the final
+                        // byte: even two editions for the same language can
+                        // assign different characters to the same position.
+                        // Neither finite service-string list includes these.
+                        id @ (b'A'
+                        | b'G'..=b'H'
+                        | b'J'..=b'L'
+                        | b'T'
+                        | b'Y'..=b'Z'
+                        | b'`'..=b'a'
+                        | b'f'..=b'i'
+                        | b'z') => {
                             if !matches!(kind, GraphicString | ObjectDescriptor | GeneralString) {
                                 return Err(INVALID);
                             }

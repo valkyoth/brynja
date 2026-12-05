@@ -8025,7 +8025,7 @@ characters and mosaics via single shifts (low- or high-byte operands) or indepen
 (LS2/LS3 and LS2R/LS3R), SI to restore primary text, the eight X3.110
 §6.1.2 format effectors, the Figure 65 text and blink controls (including
 unexpanded repeats), and standard return.
-The three types admitting all graphic sets also support five reviewed
+The three types admitting all graphic sets also support sixteen reviewed
 national ISO 646 repertoires. All seven section 2.2 registrations now have
 packaged examples; ANSEL combining sequences remain open. All 43 section 2.3
 registrations also have packaged examples. Marks or directional controls in IR

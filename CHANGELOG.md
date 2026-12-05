@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added eleven national ISO 646 variants to DER GraphicString, GeneralString and ObjectDescriptor. Reading and writing preserve the selected edition, including the withdrawn Norwegian version 2.
 - Added GeneralString read/write support for selected controls from seven more supplementary sets, including delimited bibliographic text. The ISO 6630 revision requires its own designation; bare single shifts remain unsupported.
 - Added GeneralString read/write examples for all 13 registered primary control sets. Graphic locking shifts now follow the selected control set; unsupported terminal commands are still rejected.
 - Added the registered KPS 9566-97 Korean repertoire and directly encoded Blissymbol characters to DER GraphicString, GeneralString and ObjectDescriptor. Blissymbol indicator combinations remain unsupported.

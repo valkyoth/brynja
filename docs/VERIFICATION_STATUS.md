@@ -28,8 +28,10 @@ sets, and rejection of unvalidated ANSEL combining marks. All 18 new wire
 witnesses (six sets × three tags) also matched pyasn1 DER framing. GNU iconv
 accepted all 94 Cuban graphic cells; the IR 232 mapping independently
 confirmed its 61 assigned cells. Neither check validates designation syntax.
-The five national ISO 646 sets are tested for all 25 pairwise transitions,
-including rejection when the second designation repeats the first. The tests distinguish
+The sixteen national ISO 646 sets are tested for all 256 pairwise transitions
+under each of the five tags, including rejection when the second designation
+repeats the first. Tests cover every first-use octet and every graphic position
+after a valid first use. The tests distinguish
 single-octet controls from code extension and check that controls preserve the
 current G0 set. The packaged tests check each of the 13 diacritics against
 52 Latin letters and SPACE, and verify exact output for an underlined

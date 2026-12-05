@@ -110,7 +110,7 @@ It admits G0 designation immediately before the first graphic using
 the new set, never for a redundant designation or an unused reset.
 VideotexString does not admit IR 6 or 103. The original PKI reader is unchanged.
 
-GraphicString, ObjectDescriptor and GeneralString also accept five national
+GraphicString, ObjectDescriptor and GeneralString also accept sixteen national
 ISO 646 sets in G0. They have 94 graphic positions (21–7E hex) apiece but
 different assignments. For example, 5C hex is a yen sign in Japanese Roman
 and an Ö in German. The wire retains the designation; there is no Unicode
@@ -125,9 +125,36 @@ and none belongs to the TeletexString or VideotexString lists in X.680 Table 8.
 | [IR 21, German](https://itscj.ipsj.or.jp/ir/021.pdf) | `ESC ( K` | `6e94da49c61da7c0a48e90a9d3d85d11f3b9646c0634e31b71844e3f93309dbc` |
 | [IR 69, French (1982)](https://itscj.ipsj.or.jp/ir/069.pdf) | `ESC ( f` | `4952863550083af6e991bc73e33ff95e00d3a781acd69cd6378ffd162bc17baa` |
 
-GNU iconv converted all 470 graphic positions via the five ISO-IR encodings.
+GNU iconv converted all 470 graphic positions in those first five ISO-IR encodings.
 This checks cell membership and the example assignments, not DER escape rules.
 The three package-external wire examples independently matched pyasn1 framing.
+
+The other eleven ISO 646 variants use the same occupied cells. The table
+gives the final byte of `ESC (` in hex and one graphic from each packaged
+fixture. The two Swedish, Norwegian, Portuguese and Spanish registrations
+each keep distinct identities. In particular, IR 61 is the historical
+version 2, not an alias for IR 60. Nothing here changes the allowed sets
+for TeletexString or VideotexString.
+
+| ISO sheet and variant | G0 final (hex) | Example graphic (hex) | Registration PDF SHA-256 |
+| --- | --- | --- | --- |
+| [IR 10](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/010.pdf), Swedish (basic) | 47 | 5C = Ö | `9669a92e85c044d759a583abe4b53fc4357c245b764f1bab0ab475159488cd65` |
+| [IR 11](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/011.pdf), Swedish (names) | 48 | 40 = É | `0f357a3389e36064428f3c339f44ad72328af7d04055e016fde6b34c82c9dbb0` |
+| [IR 16](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/016.pdf), Portuguese (Olivetti) | 4C | 40 = § | `6cfb0f408159c50859b12eb7a3d30495a732ed62157c6e3df5e54ac8d731cc85` |
+| [IR 17](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/017.pdf), Spanish (Olivetti) | 5A | 5D = ¿ | `ea4b34bbfbce09b84b3dba5503b97570e4051716b3f5711877db2df3516bf69f` |
+| [IR 57](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/057.pdf), Chinese GB 1988-80 | 54 | 24 = ¥ | `9305bffba4c08ba699e4cc704f58e3f5698c81d99a265e925c11c281d78b2281` |
+| [IR 60](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/060.pdf), Norwegian (version 1) | 60 | 23 = # | `d3e81fd1b9f9ba26f42781288d2a14e84d1002d4aa7c40b32c5c7798ed0ddf50` |
+| [IR 61](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/061.pdf), Norwegian (version 2, withdrawn) | 61 | 23 = § | `1445de1624405503edae182b34dccb616e302971dd9ba8e24833f2734a61a2f1` |
+| [IR 84](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/084.pdf), Portuguese (IBM) | 67 | 40 = ´ | `64c9290c8a684ecde13c23dfa24e5529c1f4ffbe0aee0b4cf4ab9ad15e632ca2` |
+| [IR 85](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/085.pdf), Spanish (IBM) | 68 | 5D = Ç | `63e2cf27552e7e503e3352d36a9184ead456fb292871cfac84f53874d3b0816f` |
+| [IR 86](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/086.pdf), Hungarian | 69 | 7E = ˝ | `0b8cea0d4edf27df41969ee71fe4cf42bbe551bdc9b639d98b4b12b44dff4b44` |
+| [IR 141](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/141.pdf), Serbocroatian and Slovenian Latin | 7A | 5B = Š | `c3835452f3464364b872d135335633e7cf28036f12433fcbcea8b3ba1c150b0a` |
+
+GNU iconv decoded all 1,034 graphic positions in these eleven encodings and
+agreed on the example assignments. Separately, pyasn1 reproduced the DER
+framing for all 33 witnesses (eleven sets × three tags); it did not validate
+the ISO 646 assignments. IR 2, 25, 121 and 122 remain open: their sheets describe punctuation
+that changes meaning next to BACKSPACE, not just a set of occupied positions.
 
 In register section 2.2, the six designations following IR 150 use
 `ESC ( !` and finals A–F. They are available only in the three broad
@@ -645,7 +672,7 @@ three package-external Arabic, Hebrew and Thai/Greek fixtures byte for byte
 
 The [packaged tests](../crates/brynja-encoding-der/src/asn1/basic/registered/tests.rs)
 check every initial octet under each tag, each possible first graphic after
-the thirteen single-byte G0 designations, and exact output and failure boundaries.
+the reviewed single-byte G0 designations, and exact output and failure boundaries.
 The mixed Greek/Hebrew and Greek acute fixtures matched pyasn1's DER framing.
 The 27 Hebrew letter positions also agreed with Python's ISO-8859-8
 mapping; this compares the letters, not the rest of ISO-8859-8 or its shifts.
@@ -731,7 +758,7 @@ values of this type supported?”.
 These are implementation gaps under the current plan; the passing tag inventory
 does not defer them. The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)
 accounts for each of the 155 G/C set entries in the archived index. At this
-checkpoint, 103 have a package-external witness and 52 remain open.
+checkpoint, 114 have a package-external witness and 41 remain open.
 Finishing a witnessed set's repertoire or a named Videotex coding system is
 separate work: neither adds a new G/C set to this count.
 Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4

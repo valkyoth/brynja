@@ -141,8 +141,9 @@ For example, `b"\x1b\"B\x88The\x89"` marks “The” as non-sorting text
 in IR 67. The bytes are preserved; the crate does not sort records or
 execute display commands. The supported bibliographic spans contain nonempty
 printable IR 6 text and must end with their matching delimiter.
-GraphicString, ObjectDescriptor and GeneralString accept the
-British, Japanese Roman, Italian, German and French national ISO 646 sets.
+GraphicString, ObjectDescriptor and GeneralString accept sixteen national
+ISO 646 sets, including the Swedish basic and names variants, Norwegian
+versions 1 and 2, and the Olivetti and IBM Portuguese and Spanish variants.
 For example, `b"\x1b(J\\"` carries a yen sign in Japanese Roman (IR 14);
 the same byte without that designation is a backslash in the initial IR 6.
 The codec preserves those bytes rather than converting them to Unicode.

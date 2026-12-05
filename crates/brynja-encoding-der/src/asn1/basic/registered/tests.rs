@@ -6,8 +6,8 @@ mod cns;
 mod controls;
 mod japanese;
 mod national;
-mod ocr;
 mod regional;
+mod spacing_charts;
 mod supplementary;
 
 const KINDS: [BasicType; 5] = [

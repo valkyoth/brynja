@@ -2,7 +2,8 @@ use super::{GeneralString, GraphicString, KINDS, ObjectDescriptor};
 
 // Independent column masks from the seven registration charts, columns 2–7;
 // column 2 row 0 (SPACE) and column 7 row 15 (DELETE) are not graphic cells.
-const CHARTS: [(u8, u8, u32, [u16; 6]); 7] = [
+type Chart = (u8, u8, u32, [u16; 6]);
+const OCR: [Chart; 7] = [
     (b'm', 0x5d, 59, [0xfffc, 0xffff, 0xfffe, 0x37ff, 0, 0x1000]),
     (
         b'n',
@@ -17,9 +18,35 @@ const CHARTS: [(u8, u8, u32, [u16; 6]); 7] = [
     (b's', 0x3d, 14, [0, 0x3fff, 0, 0, 0, 0]),
 ];
 
+// ISO-IR 49, 50 and 51, charts 3.149, 3.154 and 3.159.
+const INIS: [Chart; 3] = [
+    (
+        b'W',
+        0x7c,
+        81,
+        [0xffb0, 0x7fff, 0xfffe, 0x2fff, 0xfffe, 0x17ff],
+    ),
+    (b']', 0x3a, 38, [0, 0x7c00, 0, 0xc000, 0xffff, 0x7fff]),
+    (
+        b'^',
+        0x40,
+        82,
+        [0xd000, 0xffff, 0xffff, 0xffff, 0xffff, 0x7fff],
+    ),
+];
+
 #[test]
 fn machine_readable_charts_at_first_and_subsequent_use() {
-    for (selector, witness, count, masks) in CHARTS {
+    check_cells(&OCR);
+}
+
+#[test]
+fn inis_charts_at_first_and_subsequent_use() {
+    check_cells(&INIS);
+}
+
+fn check_cells(charts: &[Chart]) {
+    for &(selector, witness, count, masks) in charts {
         assert_eq!(masks.iter().map(|m| m.count_ones()).sum::<u32>(), count);
         for kind in KINDS {
             let broad = matches!(kind, GraphicString | GeneralString | ObjectDescriptor);
@@ -50,10 +77,19 @@ fn machine_readable_charts_at_first_and_subsequent_use() {
 
 #[test]
 fn machine_readable_designations_keep_identity_and_require_a_graphic() {
+    check_transitions(&OCR);
+}
+
+#[test]
+fn inis_designations_keep_identity_and_require_a_graphic() {
+    check_transitions(&INIS);
+}
+
+fn check_transitions(charts: &[Chart]) {
     for kind in KINDS {
         let broad = matches!(kind, GraphicString | GeneralString | ObjectDescriptor);
-        for (selector, first, ..) in CHARTS {
-            for (other, second, ..) in CHARTS {
+        for &(selector, first, ..) in charts {
+            for &(other, second, ..) in charts {
                 let pair = [27, b'(', selector, first, 27, b'(', other, second];
                 assert_eq!(
                     kind.from_contents(&pair, pair.len()).is_ok(),

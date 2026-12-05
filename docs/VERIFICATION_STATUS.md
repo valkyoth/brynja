@@ -32,6 +32,8 @@ The packaged machine-readable string tests use the seven registration charts
 to check all 256 first-use octets under each tag, subsequent GL positions
 and every pair of designations. External reader/writer tests preserve the
 literal bytes, including IR 95's single reverse solidus at 25 hex.
+The same tests cover the three INIS sets (IR 49–51); independent iconv
+decoding agrees on all 282 occupied or unassigned graphic positions.
 The sixteen national ISO 646 sets are tested for all 256 pairwise transitions
 under each of the five tags, including rejection when the second designation
 repeats the first. Tests cover every first-use octet and every graphic position

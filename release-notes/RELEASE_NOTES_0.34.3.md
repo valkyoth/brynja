@@ -177,6 +177,21 @@ use follows the ASN.1 string type. GNU iconv independently confirmed the
 occupied cells of IR 92 and IR 98; pyasn1 checked DER framing for all seven
 sets under the three permitted tags, not the OCR character assignments.
 
+The three INIS registrations explicitly list G0 designations. Although the
+two extensions were historically used in G1 beside IR 49, DER uses the lowest
+registered slot (G0). Only GraphicString, GeneralString and ObjectDescriptor
+admit these sets. Unassigned cells are rejected, not treated as ASCII.
+
+| ISO sheet | G0 final | Graphic octets (hex) | Cells | Registration PDF SHA-256 |
+| --- | --- | --- | ---: | --- |
+| [IR 49, INIS ISO 646 subset](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/049.pdf) | W | 24–25, 27–3E, 41–5B, 5D, 61–7A, 7C | 81 | `c804d6ce0fbe5eab91e328426828303094bfeee00775af0bd9dc9e99cf64d65c` |
+| [IR 50, INIS non-standard extension](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/050.pdf) | ] | 3A–3E, 5E–7E | 38 | `6d9d8cbe551e1d61513aa31de5439c8cbb2e9da07649988e01fb88cb100c9fe6` |
+| [IR 51, INIS Cyrillic extension](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/051.pdf) | ^ | 2C, 2E–7E | 82 | `3fdc4f53c6cc9ff4ea1e9022dd6c6c7e0d6abdf11d5ee74757786dc7214e43d8` |
+
+GNU iconv independently agreed on the occupied cells across the three charts.
+The external package fixture round-trips IR 49 vertical line, IR 50 small
+alpha and IR 51 Cyrillic small yu in each of the three permitted tags.
+
 In register section 2.2, the six designations following IR 150 use
 `ESC ( !` and finals A–F. They are available only in the three broad
 graphic-string types. The codec keeps each registration distinct even when
@@ -779,7 +794,7 @@ values of this type supported?”.
 These are implementation gaps under the current plan; the passing tag inventory
 does not defer them. The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)
 accounts for each of the 155 G/C set entries in the archived index. At this
-checkpoint, 121 have a package-external witness and 34 remain open.
+checkpoint, 124 have a package-external witness and 31 remain open.
 Finishing a witnessed set's repertoire or a named Videotex coding system is
 separate work: neither adds a new G/C set to this count.
 Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4

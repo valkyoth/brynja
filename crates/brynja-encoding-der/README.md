@@ -150,6 +150,10 @@ The codec preserves those bytes rather than converting them to Unicode.
 They also accept the Japanese OCR sets and the E13B magnetic-ink alphabet.
 For example, `b"\x1b(q%"` encodes a reverse solidus: byte 25 hex is the only
 graphic in IR 95. This is a byte codec, not a recognizer for scanned text.
+For bibliographic INIS data, the same types accept the ISO 646 subset
+(IR 49), scientific extension (IR 50) and Cyrillic extension (IR 51).
+For example, `b"\x1b(]:"` encodes Greek small alpha in IR 50; without
+the designation, the same final byte denotes a colon.
 These same three string types accept the Cuban, ISO 646 invariant, Irish
 Gaelic and two Turkmen sets (IR 151, 170, 207, 230 and 232), plus the
 spacing characters of bibliographic ANSEL (IR 231). For example,

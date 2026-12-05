@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added the three INIS graphic sets (ISO-IR 49–51) to DER GraphicString, GeneralString and ObjectDescriptor, preserving registered bytes and rejecting unassigned positions.
 - Added the six Japanese OCR graphic sets and the E13B magnetic-ink alphabet to DER GraphicString, GeneralString and ObjectDescriptor, with per-set rejection of unassigned positions.
 - Added eleven national ISO 646 variants to DER GraphicString, GeneralString and ObjectDescriptor. Reading and writing preserve the selected edition, including the withdrawn Norwegian version 2.
 - Added GeneralString read/write support for selected controls from seven more supplementary sets, including delimited bibliographic text. The ISO 6630 revision requires its own designation; bare single shifts remain unsupported.

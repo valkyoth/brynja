@@ -66,7 +66,10 @@ The Japanese matrix checks all 94 × 94 positions in each of IR 87 and IR 168
 under all five tags, including both edition-specific additions. The Chinese
 IR 165 matrix checks every position both immediately after designation and
 later in the string. It distinguishes 8,388 converter-mapped positions from
-55 additional positions shown on the registration charts. This is
+55 additional positions shown on the registration charts. Tests for Chinese
+IR 58 and Korean IR 149 enumerate each 94 × 94 grid across all five tags.
+A separate comparison of the public constructor with Python's codecs found
+only the two later Korean allocations absent from IR 149. This is
 not full ISO 2022 coverage.
 No native evidence from
 v0.34.2 is carried forward for the new writers.

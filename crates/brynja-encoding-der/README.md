@@ -123,6 +123,11 @@ IR 168 starts with `b"\x1b&@\x1b$B"`; only this edition admits the last
 two characters in row 84. A missing second byte is an error.
 For Chinese IR 165, `b"\x1b$(EVP"` designates the set and encodes 中.
 Use these DER bytes, not UTF-8 or the G1 shift sequence used in ISO-2022-CN-EXT.
+GraphicString, GeneralString and ObjectDescriptor can also encode 中 with
+GB 2312-80 (`b"\x1b$AVP"`) and 가 with KS C 5601-1987
+(`b"\x1b$(C0!"`). Neither registration belongs to TeletexString or
+VideotexString. The Korean repertoire excludes local-use rows and later
+additions such as the euro sign.
 All five registered string types can select Greek primary (IR 150):
 `b"\x1b(!@S"` encodes capital sigma. The receive-only alias at position
 5/2 is not accepted by this symmetric reader/writer.

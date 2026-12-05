@@ -132,6 +132,8 @@ mod tests {
             (ObjectDescriptor, b"\x07\x05Jones"),
             (ObjectDescriptor, b"\x07\x04\x1b(A#"),
             (ObjectDescriptor, b"\x07\x06\x1b-C\x1b~\xa1"),
+            (ObjectDescriptor, b"\x07\x06\x1b$(C$T"),
+            (GraphicString, b"\x19\x0b\x1b$AVP\x1b$(C0!"),
             (GraphicString, b"\x19\x0a\x1b-A\x1b~\xa4\x1b-b\xa4"),
             (GeneralString, b"\x1b\x07\x1b-f\x0e$\x0f!"),
             (GraphicString, b"\x19\x08\x1b(J\\\x1b(K["),

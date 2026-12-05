@@ -154,6 +154,22 @@ pattern also matched pyasn1's DER framing byte for byte; this comparison does
 not validate repertoire membership. No Unicode conversion or platform dependency
 is used at runtime.
 
+GraphicString, GeneralString and ObjectDescriptor also admit GB 2312-80
+(IR 58, `ESC $ A`) and KS C 5601-1987 (IR 149, `ESC $ ( C`). Both
+use G0 and two GL octets per graphic. Neither is in the X.680 Table 8
+lists for TeletexString or VideotexString. Transfer encodings such as
+EUC-KR or the G1 designation from ISO-2022-KR are not substitutes.
+
+An independent run compared the public GraphicString constructor with
+Python’s `gb2312` and `iso2022_kr` decoders at all 8,836 positions per
+set. IR 58 agreed at every position (7,445 assigned). IR 149 admits
+8,224: its row 2 cells 70 and 71 are empty on sheet 3.474, where the modern
+decoder accepts € and ®. Row 4 cell 52, the Hangul filler, is assigned;
+rows 41 and 94 are for local use only and are rejected in interchange.
+The packaged tests also check every position after an earlier graphic,
+and verify that new designations cannot interrupt a pair. The mixed Chinese
+and Korean fixture and the filler fixture matched pyasn1 DER framing.
+
 Register charts reviewed: [ISO-IR 6](https://itscj.ipsj.or.jp/ir/006.pdf)
 (SHA-256 `216b009364866e7b26715af1a201826976a045a229c81c3a599ce0365f73252a`)
 and [ISO-IR 102](https://itscj.ipsj.or.jp/ir/102.pdf)
@@ -384,6 +400,8 @@ The three new literal fixtures independently matched pyasn1 DER framing.
 
 | Reviewed authority | SHA-256 of PDF |
 | --- | --- |
+| [IR 58](https://itscj.ipsj.or.jp/ir/058.pdf), GB 2312-80 | `77b1bcace2e51efa8bb4d72e5318fe34df1705e3ca73ed5d7b2eea14445f19d8` |
+| [IR 149](https://itscj.ipsj.or.jp/ir/149.pdf), KS C 5601-1987 | `42bd9c7c09367c956ba79d2c1768c85947693500fdf437b9a77346885618f03b` |
 | [IR 156](https://itscj.ipsj.or.jp/ir/156.pdf), sheets 3.515–519 | `9caa48885c537b64fa81247094ed2b1185b67d4a48af69c61d9aa09eb88bf8a2` |
 | [IR 87](https://itscj.ipsj.or.jp/ir/087.pdf), JIS C 6226-1983 | `6fe5fc6a4812c0561600f95a9e153ae78eeb439df5766b45436982532220d6db` |
 | [IR 165](https://itscj.ipsj.or.jp/ir/165.pdf), CCITT Chinese, corrected 1994 | `b9d78988933ad38e47758b5b2b9eb52c339a881a39b9fda1ec5adce303b6c0ac` |

@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added GB 2312-80 Chinese and KS C 5601-1987 Korean to DER GraphicString, GeneralString and ObjectDescriptor, with edition-specific checks for unassigned and local-use positions.
 - Added Teletex presentation defaults, combined rendition attributes, and optional page, spacing, direction, size and orientation commands in DER TeletexString and IR 107 GeneralString.
 - Added ten registered Latin graphic sets to DER GraphicString, GeneralString and ObjectDescriptor, preserving their distinct designations and rejecting Latin-3’s seven unassigned positions.
 - Added single-shift supplementary characters, accented letters and block mosaics inside DER VideotexString’s IR 108 segment.

@@ -300,7 +300,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                         _ => return Err(BasicError::UnsupportedRepertoire),
                     }
                 } else {
-                    let (set, rest) = multibyte::designation(intermediate, rest)?;
+                    let (set, rest) = multibyte::designation(kind, intermediate, rest)?;
                     (G0::Multibyte(set), rest)
                 };
                 // G0 is already invoked in GL. Designate only for an actual

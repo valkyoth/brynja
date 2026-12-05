@@ -3,6 +3,7 @@ use BasicType::{GeneralString, GraphicString, ObjectDescriptor, TeletexString, V
 mod chinese;
 mod controls;
 mod national;
+mod regional;
 
 const KINDS: [BasicType; 5] = [
     ObjectDescriptor,

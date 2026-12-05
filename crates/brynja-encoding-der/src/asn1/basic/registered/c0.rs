@@ -91,7 +91,7 @@ impl Set {
         }
         // ECMA-35 §8.5.1: designation also invokes C0. X.690 §11.4:
         // require immediate use before accepting the change.
-        let (&first, remaining) = rest.split_first().ok_or(INVALID)?;
+        let (&first, _) = rest.split_first().ok_or(INVALID)?;
         // A shift needs the live G0/G1 state, and IR 104's only control is
         // ESC. Leave the entire first use to the outer parser in these cases.
         // Restrict ESC-first use to graphic designations, not a chain of
@@ -102,6 +102,8 @@ impl Set {
             return Ok((next, rest));
         }
         next.consume(first, Pending::None)?;
-        Ok((next, remaining))
+        // The admitted first control still has to take effect. In particular,
+        // BACKSPACE can change the meaning of an adjacent national graphic.
+        Ok((next, rest))
     }
 }

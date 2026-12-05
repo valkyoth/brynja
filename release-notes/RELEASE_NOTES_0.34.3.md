@@ -110,7 +110,7 @@ It admits G0 designation immediately before the first graphic using
 the new set, never for a redundant designation or an unused reset.
 VideotexString does not admit IR 6 or 103. The original PKI reader is unchanged.
 
-GraphicString, ObjectDescriptor and GeneralString also accept sixteen national
+GraphicString, ObjectDescriptor and GeneralString also accept twenty
 ISO 646 sets in G0. They have 94 graphic positions (21–7E hex) apiece but
 different assignments. For example, 5C hex is a yen sign in Japanese Roman
 and an Ö in German. The wire retains the designation; there is no Unicode
@@ -129,7 +129,7 @@ GNU iconv converted all 470 graphic positions in those first five ISO-IR encodin
 This checks cell membership and the example assignments, not DER escape rules.
 The three package-external wire examples independently matched pyasn1 framing.
 
-The other eleven ISO 646 variants use the same occupied cells. The table
+The following eleven ISO 646 variants use the same occupied cells. The table
 gives the final byte of `ESC (` in hex and one graphic from each packaged
 fixture. The two Swedish, Norwegian, Portuguese and Spanish registrations
 each keep distinct identities. In particular, IR 61 is the historical
@@ -153,8 +153,23 @@ for TeletexString or VideotexString.
 GNU iconv decoded all 1,034 graphic positions in these eleven encodings and
 agreed on the example assignments. Separately, pyasn1 reproduced the DER
 framing for all 33 witnesses (eleven sets × three tags); it did not validate
-the ISO 646 assignments. IR 2, 25, 121 and 122 remain open: their sheets describe punctuation
-that changes meaning next to BACKSPACE, not just a set of occupied positions.
+the ISO 646 assignments.
+
+The four remaining ISO 646 charts admit all 94 spacing positions but give
+some punctuation a second meaning when it precedes or follows BACKSPACE.
+The parser does not compose these diacritics. In GeneralString it returns
+`UnsupportedRepertoire` for the marked positions adjacent to an admitted
+08 hex control in either order, conservatively treating that control as a
+possible BACKSPACE. Designation and invocation alone do not break adjacency.
+This keeps IR 25's overstrike from substituting for a directly assigned
+accented letter. GraphicString and ObjectDescriptor do not admit BACKSPACE.
+
+| ISO-IR sheet | G0 final | Dual-use bytes (hex) | Packaged spacing example | PDF SHA-256 |
+| --- | --- | --- | --- | --- |
+| [IR 2, ISO 646:1973 IRV](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/002.pdf) | @ | 22, 27, 2C, 5E | 24 = ¤ | `7ed5aed7928ac2794333da9f96f2a1d878de14cf1fc09e05742421db5093e2be` |
+| [IR 25, French (1973, withdrawn)](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/025.pdf) | R | 27, 2C, 5E | 23 = £ | `d344ecefa119b81a7f0ba8d8b3363b4290f3e1d72c429e1110f6d2365a74ad0c` |
+| [IR 121, Canadian alternate 1](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/121.pdf) | w | 22, 27, 2C | 5E = î | `7385c8a895773f233e84b3b21a8720db2b7f0d74e89c5462b696bfaf8ecc207b` |
+| [IR 122, Canadian alternate 2](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/122.pdf) | x | 22, 27, 2C | 5E = É | `9367767e429c63bb9d4b07acbf9f21f05f1fef36e90e135b24401cf9a0d75f54` |
 
 The six JIS C 6229 OCR sets and the E13B magnetic-ink set also designate G0
 with `ESC (`. Only the following graphic positions may follow designation;
@@ -896,7 +911,8 @@ values of this type supported?”.
 These are implementation gaps under the current plan; the passing tag inventory
 does not defer them. The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)
 accounts for each of the 155 G/C set entries in the archived index. At this
-checkpoint, 150 have a package-external witness and 5 remain open.
+checkpoint, 154 have a package-external witness; only the IR 105 control set
+still lacks one. All 132 graphic registrations have a witness.
 Finishing a witnessed set's repertoire or a named Videotex coding system is
 separate work: neither adds a new G/C set to this count.
 Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4

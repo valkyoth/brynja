@@ -52,10 +52,12 @@ Separate cases distinguish non-spacing marks from unassigned cells.
 The CODAR-U and APL tests check all first bytes and subsequent graphic
 positions. They also check all 19 unsupported CODAR-U vocalization signs
 both on designation and after alif.
-The sixteen national ISO 646 sets are tested for all 256 pairwise transitions
+The twenty ISO 646 variants are tested for all 400 pairwise transitions
 under each of the five tags, including rejection when the second designation
 repeats the first. Tests cover every first-use octet and every graphic position
-after a valid first use. The tests distinguish
+after a valid first use. For IR 2, 25, 121 and 122 they also check each
+graphic on both sides of BACKSPACE, including designations and G0 restoration.
+The tests distinguish
 single-octet controls from code extension and check that controls preserve the
 current G0 set. The packaged tests check each of the 13 diacritics against
 52 Latin letters and SPACE, and verify exact output for an underlined

@@ -1,6 +1,38 @@
 //! Single-byte G0 graphic cells. Stateful marks are handled by the caller.
 use super::{BasicError, G0, INVALID};
 
+// Adjacency of decoded characters, not neighboring bytes: a designation
+// or locking shift can intervene without contributing a character.
+#[derive(Clone, Copy)]
+pub(super) enum Adjacent {
+    Other,
+    DualUse,
+    Backspace,
+}
+
+impl Adjacent {
+    pub(super) fn graphic(self, set: G0, octet: u8) -> Result<Self, BasicError> {
+        let dual = matches!(
+            (set, octet),
+            (G0::National646(b'@' | b'R' | b'w' | b'x'), 0x27 | 0x2c)
+                | (G0::National646(b'@' | b'w' | b'x'), 0x22)
+                | (G0::National646(b'@' | b'R'), 0x5e)
+        );
+        match (dual, self) {
+            (true, Self::Backspace) => Err(BasicError::UnsupportedRepertoire),
+            (true, _) => Ok(Self::DualUse),
+            (false, _) => Ok(Self::Other),
+        }
+    }
+
+    pub(super) fn backspace(self) -> Result<Self, BasicError> {
+        match self {
+            Self::DualUse => Err(BasicError::UnsupportedRepertoire),
+            _ => Ok(Self::Backspace),
+        }
+    }
+}
+
 pub(super) fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
     match (set, octet) {
         // IR 59 CODAR-U: keep the nineteen vocalization signs outside the

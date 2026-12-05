@@ -67,8 +67,9 @@ fn extended_g0_charts_and_designations_are_type_scoped() {
 fn national_graphics_and_replacement_are_type_scoped() {
     // Chart finals in registration order: 4, 10, 11, 14, 15, 16, 17,
     // 21, 57, 60, 61, 69, 84, 85, 86, 141. IR 61 is the withdrawn
-    // Norwegian version 2, not another spelling of IR 60.
-    let finals = *b"AGHJYLZKT`afghiz";
+    // Norwegian version 2, not another spelling of IR 60. The last four
+    // are IR 2, 25 (withdrawn), 121 and 122, tested here without overstrike.
+    let finals = *b"AGHJYLZKT`afghiz@Rwx";
     for kind in KINDS {
         let admits = matches!(kind, GraphicString | ObjectDescriptor | GeneralString);
         for set in finals {
@@ -106,5 +107,61 @@ fn national_graphics_and_replacement_are_type_scoped() {
             let unused = [27, b'(', set];
             assert!(kind.from_contents(&unused, unused.len()).is_err());
         }
+    }
+}
+
+#[test]
+fn national_backspace_forms_do_not_pass_as_spacing_punctuation() {
+    for (set, marked) in [
+        (b'@', &b"\"',^"[..]),
+        (b'R', b"',^"),
+        (b'w', b"\"',"),
+        (b'x', b"\"',"),
+    ] {
+        for ch in 0x21..=0x7e {
+            for wire in [
+                &[27, b'(', set, ch, 8, b'e'][..],
+                &[27, b'(', set, b'e', 8, ch],
+                &[8, 27, b'(', set, ch],
+                &[27, b'(', set, ch, 27, b'!', b'C', 8],
+                &[27, b'(', set, b'e', 27, b'!', b'C', 8, ch],
+            ] {
+                let result = GeneralString.from_contents(wire, wire.len());
+                if marked.contains(&ch) {
+                    assert_eq!(
+                        result.err(),
+                        Some(BasicError::UnsupportedRepertoire),
+                        "{wire:?}"
+                    );
+                } else {
+                    assert!(result.is_ok(), "{wire:?}");
+                }
+            }
+        }
+    }
+    // A real intervening character breaks adjacency. LS0 itself does not:
+    // the restored G0 supplies the first graphic after the shift.
+    for wire in [
+        &b"\x1b(@'A\x08"[..],
+        b"\x1b(@'\x20\x08",
+        b"\x08\x1b(@A'",
+        b"\x1b(@'\x1b(B'\x08",
+        b"\x1b(@'\x1b-A\x0eA\x08",
+    ] {
+        assert!(
+            GeneralString.from_contents(wire, wire.len()).is_ok(),
+            "{wire:?}"
+        );
+    }
+    for wire in [
+        &b"\x1b(@A\x1b-A\x0eA\x08\x0f'"[..],
+        b"\x1b(@A\x1b-A\x0eA\x0f'\x08",
+        b"\x1b(@A\x1b-A\x0eA\x08\x1b(R\x0f'",
+    ] {
+        assert_eq!(
+            GeneralString.from_contents(wire, wire.len()).err(),
+            Some(BasicError::UnsupportedRepertoire),
+            "{wire:?}"
+        );
     }
 }

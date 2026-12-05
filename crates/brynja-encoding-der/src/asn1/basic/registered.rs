@@ -42,7 +42,7 @@ enum G0 {
     Ir232,
 }
 
-use graphics::graphic;
+use graphics::{Adjacent, graphic};
 
 // Latin pairs from T.61 Figure B-1, ISO/IEC 6937:1994 Table 4 and
 // ANSI X3.110-1983 Table 18. All use the acute position with lowercase g.
@@ -175,8 +175,11 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
     let mut g1 = State::Empty;
     let mut supplementary = c1::Set::initial(kind);
     let mut used_ir108 = false;
+    let mut adjacent = Adjacent::Other;
     while let Some((&octet, rest)) = bytes.split_first() {
         bytes = rest;
+        let previous = adjacent;
+        adjacent = Adjacent::Other;
         if let (State::Left(set), 0x20..=0x7f) = (g1, octet) {
             if pending != Pending::None {
                 return Err(INVALID);
@@ -212,10 +215,16 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                     0x7f if has_delete && pending == Pending::None => (Pending::None, remaining),
                     _ => return Err(INVALID),
                 };
+                adjacent = previous.graphic(current, first)?;
                 g1 = State::Saved(set);
             }
             // ESC has its own parser below, even when no C0 set is designated.
-            0x00..=0x1a | 0x1c..=0x1f => primary.consume(octet, pending)?,
+            0x00..=0x1a | 0x1c..=0x1f => {
+                primary.consume(octet, pending)?;
+                if octet == 0x08 {
+                    adjacent = previous.backspace()?;
+                }
+            }
             0x80..=0x9f => bytes = supplementary.consume(octet, rest, pending, ir6_in_gl)?,
             0x7f if has_delete && pending == Pending::None => (),
             0x1b => {
@@ -225,6 +234,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                         return Err(BasicError::UnsupportedRepertoire);
                     }
                     (primary, bytes) = primary.replace(rest)?;
+                    adjacent = previous;
                     continue;
                 }
                 if intermediate == b'%' {
@@ -298,13 +308,15 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                         // byte: even two editions for the same language can
                         // assign different characters to the same position.
                         // Neither finite service-string list includes these.
-                        id @ (b'A'
+                        id @ (b'@'..=b'A'
                         | b'G'..=b'H'
                         | b'J'..=b'L'
+                        | b'R'
                         | b'T'
                         | b'Y'..=b'Z'
                         | b'`'..=b'a'
                         | b'f'..=b'i'
+                        | b'w'..=b'x'
                         | b'z') => {
                             if !matches!(kind, GraphicString | ObjectDescriptor | GeneralString) {
                                 return Err(INVALID);
@@ -345,9 +357,13 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 };
                 let (&first, remaining) = rest.split_first().ok_or(INVALID)?;
                 (pending, bytes) = pending.consume(next, first, remaining)?;
+                adjacent = previous.graphic(next, first)?;
                 current = next;
             }
-            0x21..=0x7e => (pending, bytes) = pending.consume(current, octet, rest)?,
+            0x21..=0x7e => {
+                (pending, bytes) = pending.consume(current, octet, rest)?;
+                adjacent = previous.graphic(current, octet)?;
+            }
             0x7f => return Err(INVALID),
             0xa0..=0xff => {
                 let State::Right(set) = g1 else {

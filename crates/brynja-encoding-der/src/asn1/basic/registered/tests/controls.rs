@@ -204,7 +204,7 @@ fn primary_controls_follow_the_current_registration() {
         b"\x1b!E\x1a\x1b!@\x07\x1a",
         b"\x1b!E\x1b!@\x07",
         b"\x1b!E\x19A",
-        b"\x1b!F\x07",
+        b"\x1b!M\x07",
         b"\x1b(vB\x1b!E\x08\x1b(ue",
     ] {
         assert!(GeneralString.from_contents(body, body.len()).is_err());
@@ -216,5 +216,109 @@ fn primary_controls_follow_the_current_registration() {
         // A control octet is data, but cannot split a pending Videotex accent.
         let body = [27, b'(', b'|', b'B', b, 27, b'(', b'u', b'e'];
         assert!(VideotexString.from_contents(&body, body.len()).is_err());
+    }
+}
+
+#[test]
+fn primary_registration_charts_and_immediate_use() {
+    let rows: &[(u8, &[u8])] = &[
+        (b'A', &[7, 8, 10]),
+        (b'B', &[29, 30]),
+        (b'C', &[7, 8, 10]),
+        (b'D', &[7, 8, 9, 10, 11, 12, 13, 29, 30, 31]),
+        (b'F', &[7, 8, 9, 10, 11, 12, 13, 29, 30, 31]),
+        (b'G', &[]),
+        (b'H', &[7, 8, 9, 10, 11, 12, 13, 28, 29, 30, 31]),
+        (b'I', &[7, 8, 9, 10, 11, 13]),
+        (b'J', &[8, 9, 10, 11, 13]),
+        (b'K', &[7, 8, 9, 10, 11, 13]),
+        (b'L', &[7, 8, 9, 10, 11, 12, 13, 28, 29, 30, 31]),
+    ];
+    for &(selector, standalone) in rows {
+        for kind in KINDS {
+            for byte in 0..=u8::MAX {
+                let wire = [27, b'!', selector, byte];
+                assert_eq!(
+                    kind.from_contents(&wire, wire.len()).is_ok(),
+                    kind == GeneralString && standalone.contains(&byte),
+                    "{kind:?} {wire:?}"
+                );
+            }
+        }
+    }
+    // IR 104 contains only ESC. Its first use must itself be parsed, not
+    // swallowed: only a complete supported graphic designation is admitted.
+    for (wire, ok) in [
+        (&b"\x1b!G\x1b(I!"[..], true),
+        (b"\x1b!G\x1b-S\x1b~\xe0", true),
+        (b"\x1b!G\x1b", false),
+        (b"\x1b!G\x1b(I", false),
+        (b"\x1b!G\x1b(I\x7f", false),
+        (b"\x1b!G\x1b(B!", false),
+        (b"\x1b!G\x1b(I!\x08", false),
+        (b"\x1b!G\x1b!G", false),
+        (b"\x1b!B\x1d\x1e", true),
+        (b"\x1b!B\x1d\x1f", false),
+    ] {
+        for kind in KINDS {
+            assert_eq!(
+                kind.from_contents(wire, wire.len()).is_ok(),
+                ok && kind == GeneralString
+            );
+        }
+    }
+}
+
+#[test]
+fn locking_shifts_belong_to_the_active_primary_set() {
+    for (prefix, shifts) in [
+        (&b"\x1b!A\x07"[..], false),
+        (b"\x1b!B\x1d", false),
+        (b"\x1b!G\x1b(I!", false),
+        (b"\x1b!H\x07", false),
+        (b"\x1b!C\x07", true),
+        (b"\x1b!D\x07", true),
+        (b"\x1b!E\x1a", true),
+        (b"\x1b!F\x07", true),
+        (b"\x1b!I\x07", true),
+        (b"\x1b!J\x08", true),
+        (b"\x1b!K\x07", true),
+        (b"\x1b!L\x07", true),
+    ] {
+        // New G1, saved G1, active G1, and replacement of inactive G0.
+        for (setup, tail) in [
+            (&b""[..], &b"\x1b-S\x0e\x60"[..]),
+            (b"\x1b-S\x0e\x60\x0fA", b"\x0e\x60"),
+            (b"\x1b-S\x0e\x60", b"\x0fA"),
+            (b"\x1b-S\x0e\x60", b"\x1b(I\x0f!"),
+        ] {
+            // When G1 is active in GL, immediately use IR 104's ESC for
+            // a new G1 designation (no LS0 needed to establish the state).
+            let c0: &[u8] = if setup.ends_with(b"\x0e\x60") && prefix.starts_with(b"\x1b!G") {
+                b"\x1b!G\x1b-A!"
+            } else {
+                prefix
+            };
+            let established = [setup, c0].concat();
+            assert!(
+                GeneralString
+                    .from_contents(&established, established.len())
+                    .is_ok()
+            );
+            let wire = [setup, c0, tail].concat();
+            assert_eq!(
+                GeneralString.from_contents(&wire, wire.len()).is_ok(),
+                shifts,
+                "{wire:?}"
+            );
+        }
+    }
+    for (wire, ok) in [
+        (&b"\x1b-S\x0e\x60\x1b!C\x0fA"[..], true),
+        (b"\x1b-S\x0e\x60\x0fA\x1b!C\x0e\x60", true),
+        (b"\x1b-S\x0e\x60\x1b!A\x0fA", false),
+        (b"\x1b!C\x0fA", false),
+    ] {
+        assert_eq!(GeneralString.from_contents(wire, wire.len()).is_ok(), ok);
     }
 }

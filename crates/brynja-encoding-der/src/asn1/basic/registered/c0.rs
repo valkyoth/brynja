@@ -6,7 +6,18 @@ use super::{BasicError, BasicType, INVALID, Pending};
 pub(super) enum Set {
     Absent,
     Ir1,
+    Ir7,
+    Ir26,
+    Ir36,
+    Ir48,
+    Ir74,
+    Ir104,
     Ir106,
+    Ir130,
+    Ir132,
+    Ir134,
+    Ir135,
+    Ir140,
 }
 
 impl Set {
@@ -18,6 +29,21 @@ impl Set {
         }
     }
 
+    pub(super) fn locking_shifts(self) -> bool {
+        matches!(
+            self,
+            Self::Ir1
+                | Self::Ir26
+                | Self::Ir36
+                | Self::Ir74
+                | Self::Ir106
+                | Self::Ir132
+                | Self::Ir134
+                | Self::Ir135
+                | Self::Ir140
+        )
+    }
+
     pub(super) fn consume(self, octet: u8, pending: Pending) -> Result<(), BasicError> {
         match (self, octet) {
             (Self::Ir1, 0x08..=0x0d) | (Self::Ir106, 0x08 | 0x0a | 0x0c | 0x0d | 0x1a) => {
@@ -26,6 +52,18 @@ impl Set {
             // BEL and the four information separators are standalone controls,
             // not shifts, modifiers or terminators for an unfinished character.
             (Self::Ir1, 0x07 | 0x1c..=0x1f) if pending == Pending::None => Ok(()),
+            // Standalone subsets only. In particular, IR 7 uses the shift
+            // positions for typeface selection; IR 48 assigns only GS, RS, ESC.
+            (Self::Ir7 | Self::Ir26, 7 | 8 | 10)
+            | (Self::Ir48, 0x1d | 0x1e)
+            | (Self::Ir36 | Self::Ir74, 7..=13 | 0x1d..=0x1f)
+            | (Self::Ir130 | Self::Ir140, 7..=13 | 0x1c..=0x1f)
+            | (Self::Ir132 | Self::Ir135, 7..=11 | 13)
+            | (Self::Ir134, 8..=11 | 13)
+                if pending == Pending::None =>
+            {
+                Ok(())
+            }
             _ => Err(BasicError::UnsupportedRepertoire),
         }
     }
@@ -34,7 +72,18 @@ impl Set {
         let (&selector, rest) = bytes.split_first().ok_or(INVALID)?;
         let next = match selector {
             b'@' => Self::Ir1,
+            b'A' => Self::Ir7,
+            b'B' => Self::Ir48,
+            b'C' => Self::Ir26,
+            b'D' => Self::Ir36,
             b'E' => Self::Ir106,
+            b'F' => Self::Ir74,
+            b'G' => Self::Ir104,
+            b'H' => Self::Ir130,
+            b'I' => Self::Ir132,
+            b'J' => Self::Ir134,
+            b'K' => Self::Ir135,
+            b'L' => Self::Ir140,
             _ => return Err(BasicError::UnsupportedRepertoire),
         };
         if self == next {
@@ -43,6 +92,15 @@ impl Set {
         // ECMA-35 §8.5.1: designation also invokes C0. X.690 §11.4:
         // require immediate use before accepting the change.
         let (&first, remaining) = rest.split_first().ok_or(INVALID)?;
+        // A shift needs the live G0/G1 state, and IR 104's only control is
+        // ESC. Leave the entire first use to the outer parser in these cases.
+        // Restrict ESC-first use to graphic designations, not a chain of
+        // unused C0 changes. A truncated or redundant designation still fails.
+        if (next.locking_shifts() && matches!(first, 0x0e | 0x0f))
+            || (next == Self::Ir104 && matches!(rest, [0x1b, b'(' | b'-' | b'$', ..]))
+        {
+            return Ok((next, rest));
+        }
         next.consume(first, Pending::None)?;
         Ok((next, remaining))
     }

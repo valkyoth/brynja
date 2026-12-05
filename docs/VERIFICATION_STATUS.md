@@ -62,6 +62,10 @@ These checks do not qualify display behaviour, drawing or macros.
 For primary controls the packaged tests check all 256 first-use bytes after
 IR 106 selection and IR 1 restoration under all five tags. A mixed GeneralString
 fixture keeps Katakana G0, Hebrew G1 and IR 73 C1 active across a C0 change.
+For the other 11 C0 registrations the packaged suite enumerates all 256
+first-use bytes under all five tags, then tests complete escapes and the four
+G0/G1 paths affected by locking shifts. The external reader/writer round-trips
+a literal for every §2.5 entry, including an actual ESC use for IR 104.
 The GeneralString C1 tests check all 256 candidate bytes at first
 use of IR 73, redundant selection, and that a new value starts without it.
 For IR 107, the packaged tests exercise all 5,120 digit/spacing/final

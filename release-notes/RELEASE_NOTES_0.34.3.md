@@ -299,6 +299,27 @@ all 256 first-use octets after selection and restoration under each of the
 five registered-string tags. Two external fixtures matched pyasn1 DER
 framing, not validation of the control functions themselves.
 
+All 13 primary control registrations in ISO-IR §2.5 have GeneralString
+read/write examples. The additional subsets below list standalone data octets
+in hex; none may interrupt a pending modifier. LS1/LS0 mean the two locking
+shifts, not arbitrary following data: a usable graphic must follow each shift.
+
+| ISO-IR | Standalone subset | LS1/LS0 |
+| --- | --- | --- |
+| 7 / 26 (newspaper text) | 07, 08, 0A | No for 7 (typeface controls); yes for 26 |
+| 36 / 74 | 07–0D, 1D–1F | Yes; 1C is not an information separator |
+| 48 (bibliographic records) | 1D, 1E | No |
+| 104 (minimum C0) | None. Its only control is ESC; the profile requires an immediately used graphic designation on entry. | No |
+| 130 (ISO 646 without shifts) | 07–0D, 1C–1F | No |
+| 132 / 135 (videotex) | 07–0B, 0D | Yes |
+| 134 (videotex) | 08–0B, 0D | Yes |
+| 140 | 07–0D, 1C–1F | Yes; the single shift at 19 is not admitted |
+
+These are not full newspaper, bibliographic or videotex application profiles.
+For example, the codec does not implement newspaper typeface changes, videotex
+clear-screen/reset semantics or the operand-bearing single shifts in these sets.
+The finite TeletexString and VideotexString lists do not gain any C0 designations.
+
 VideotexString starts with IR 73 already designated as C1. The codec
 preserves its 31 single-octet display attributes (80–9A and 9C–9F hex);
 9B is a sequence introducer, not a standalone attribute. The codec neither
@@ -577,6 +598,17 @@ three package-external Arabic, Hebrew and Thai/Greek fixtures byte for byte
 | T.61 (11/1988), §§3.2.2, 3.2.3.8, 4.1.3.1, 4.2.4 and Figs. 2, B-1 | `968bcf0d70b7119a72371ac6963c0bb4f554650a1012b91e5825aa95a0492d40` |
 | IR 103, sheets 3.340–345 | `2ff7c375803a8956ce1f17cba575d7ec1690173ec55388987a251e1501fa3622` |
 | [IR 1](https://itscj.ipsj.or.jp/ir/001.pdf) | `1d6398070b774ae474e1fc5c35500f0026e96827ba23b96ba954e2b5ea2e67f8` |
+| [IR 7](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/007.pdf) | `cc3114499c787850c469965cb11c4d30bcd3786e68581ac78805d51271e275c5` |
+| [IR 26](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/026.pdf) | `d8a6add9e240cbd7f8da683fdecdcf894a19ce879cfb05a6613945fcde300d5b` |
+| [IR 36](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/036.pdf) | `9a5752dc6dd08e17db01a20e72100c188f7db5a847ac3d1991968b97ead3db0c` |
+| [IR 48](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/048.pdf) | `945191d6abe1db3851785070602bb641db6a55f810a6fe586dc50fb2f2c9f64b` |
+| [IR 74](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/074.pdf) | `9d2cee7067e7085e175d07ed76a5438693aee622ff9acc79b41b72f4492ddd10` |
+| [IR 104](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/104.pdf) | `e31a609838f36cf4b2e9fc844937606180cd142c4b5b45c36b911d21922ed3d1` |
+| [IR 130](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/130.pdf) | `0860a2ee6301ff079496db32378e7b5edf577921a9be37c89a397bf3ce2a01f0` |
+| [IR 132](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/132.pdf) | `2aef31f1aba9864953f016d61a82fbdb2cae189a973d07094bb80740e5010619` |
+| [IR 134](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/134.pdf) | `98e4f8c030799fce15f8812125802d88426ee1e61c76c072801bf778340db6d7` |
+| [IR 135](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/135.pdf) | `f5dfa9dc496c417a0a6b7e317d6d0950f395fc32bb00ffe6f3516284c7ab41f3` |
+| [IR 140](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/140.pdf) | `bc19a99982ae3e7b68f19dfe8890bc5e8e61fa3a0c388cf3d2e4cc819a21c1b7` |
 | [IR 106](https://itscj.ipsj.or.jp/ir/106.pdf) | `931c1af754d534f789ffab071da5f8e68490918ede9b5b653bafcd744a8324f8` |
 | [IR 107](https://itscj.ipsj.or.jp/ir/107.pdf) | `307deeb539d0bdb3cd2b3f3fb2c88a8584a7d4ca309961a7e6649db21bc8ec93` |
 | FIPS PUB 121, ANSI X3.110-1983 §7, Tables 18, 26–27 | `e5699eec8e4d7588692b2b28f1d5264ec95a95e8e8601aa0559f70dea1812ad3` |
@@ -665,12 +697,12 @@ values of this type supported?”.
 | TeletexString (20) | Each of the 14 named registrations has at least one admitted form. | Controls and combinations remain restricted; recognizing a registration is not validating its entire repertoire. |
 | VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers primary text, supplementary and mosaic graphics via single and locking shifts, the eight §6.1.2 format effectors, and Figure 65 text and blink controls. | Other NAPLPS functions, including drawing and macros, are unsupported; the other registrations also retain the profile limits above. |
 | GraphicString (25) and ObjectDescriptor (7) | A reviewed subset of graphic sets; ObjectDescriptor uses GraphicString contents. | The standard says **all G sets** for GraphicString. The implemented designations and invocations are not that full set. |
-| GeneralString (27) | Reviewed graphic sets, IR 1 and IR 106 primary control subsets, and explicit IR 73 and IR 107 supplementary control subsets. | The standard says **all G and all C sets**. Unsupported controls are not passed through. |
+| GeneralString (27) | Reviewed graphic sets, a witnessed subset of each primary control set, and explicit IR 73 and IR 107 supplementary control subsets. | The standard says **all G and all C sets**. Unsupported controls are not passed through. |
 
 These are implementation gaps under the current plan; the passing tag inventory
 does not defer them. The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)
 accounts for each of the 155 G/C set entries in the archived index. At this
-checkpoint, 85 have a package-external witness and 70 remain open.
+checkpoint, 96 have a package-external witness and 59 remain open.
 Finishing a witnessed set's repertoire or a named Videotex coding system is
 separate work: neither adds a new G/C set to this count.
 Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4

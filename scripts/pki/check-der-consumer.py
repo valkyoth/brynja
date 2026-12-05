@@ -112,6 +112,8 @@ def main():
                          'national::national_graphics_and_replacement_are_type_scoped',
                          'national::extended_g0_charts_and_designations_are_type_scoped',
                          'controls::primary_controls_follow_the_current_registration',
+                         'controls::primary_registration_charts_and_immediate_use',
+                         'controls::locking_shifts_belong_to_the_active_primary_set',
                          'controls::supplementary_controls_follow_the_current_registration',
                          'controls::teletex_defaults_lists_and_optional_page_commands',
                          'chinese::chinese_cells_match_converter_and_chart', 'chinese::chinese_pairs_and_designations_are_indivisible',
@@ -155,7 +157,8 @@ def main():
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'missing packaged DER result: {version} {target}')
             run(cargo + ['check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
-            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6 + text/time 2 + REAL 4 + IRI 3 + useful time 3 + duration 3 + general TIME 7 + registered strings 47; doctests PASS')
+            registered = sum(line.startswith('test asn1::basic::registered::') and line.endswith(' ... ok') for line in writer)
+            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6 + text/time 2 + REAL 4 + IRI 3 + useful time 3 + duration 3 + general TIME 7 + registered strings {registered}; doctests PASS')
         if destination is not None:
             # Use paths relative to this external manifest, never back into the checkout.
             with (consumer / 'Cargo.toml').open('a') as manifest:

@@ -16,7 +16,7 @@ pub(super) fn check(limits: DerLimits) {
         ("2.2", 7, 7, true),
         ("2.3", 43, 43, true),
         ("2.4", 19, 19, true),
-        ("2.5", 13, 2, false),
+        ("2.5", 13, 13, false),
         ("2.6", 10, 2, false),
     ] {
         let line = rows.next().expect("missing ISO-IR section");

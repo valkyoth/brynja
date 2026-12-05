@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added GeneralString read/write examples for all 13 registered primary control sets. Graphic locking shifts now follow the selected control set; unsupported terminal commands are still rejected.
 - Added the registered KPS 9566-97 Korean repertoire and directly encoded Blissymbol characters to DER GraphicString, GeneralString and ObjectDescriptor. Blissymbol indicator combinations remain unsupported.
 - Added the seven registered Chinese CNS graphic planes to DER GraphicString, GeneralString and ObjectDescriptor. The codec preserves registered bytes, including characters not mapped by EUC-TW converters.
 - Added JIS X 0213 to DER GraphicString, GeneralString and ObjectDescriptor. The two 2000 planes and amended 2004 plane retain separate designations; the ten later additions remain invalid under the original plane.

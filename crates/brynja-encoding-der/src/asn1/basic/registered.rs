@@ -217,7 +217,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
             // SPACE is independent of G0: it can be underlined or turn a
             // pending diacritic into its separate graphic (T.61 §4.1.3.1).
             0x20 => pending = pending.space()?,
-            0x0e => {
+            0x0e if primary.locking_shifts() => {
                 let State::Saved(set) = g1 else {
                     return Err(BasicError::UnsupportedRepertoire);
                 };
@@ -229,7 +229,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 bytes = remaining;
                 g1 = State::Left(set);
             }
-            0x0f => {
+            0x0f if primary.locking_shifts() => {
                 let State::Left(set) = g1 else {
                     return Err(BasicError::UnsupportedRepertoire);
                 };
@@ -243,7 +243,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 g1 = State::Saved(set);
             }
             // ESC has its own parser below, even when no C0 set is designated.
-            0x00..=0x0d | 0x10..=0x1a | 0x1c..=0x1f => primary.consume(octet, pending)?,
+            0x00..=0x1a | 0x1c..=0x1f => primary.consume(octet, pending)?,
             0x80..=0x9f => bytes = supplementary.consume(octet, rest, pending)?,
             0x7f if has_delete && pending == Pending::None => (),
             0x1b => {
@@ -273,8 +273,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                     if pending != Pending::None {
                         return Err(BasicError::UnsupportedRepertoire);
                     }
-                    (g1, pending, bytes) =
-                        g1::designate(kind, g1, primary != c0::Set::Absent, rest)?;
+                    (g1, pending, bytes) = g1::designate(kind, g1, primary.locking_shifts(), rest)?;
                     continue;
                 }
                 let (next, rest) = if intermediate == b'(' {
@@ -336,6 +335,9 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 // inactive element. LS0 makes the new G0 available in GL;
                 // the old G1 designation remains available to a later LS1.
                 let rest = if let State::Left(set) = g1 {
+                    if !primary.locking_shifts() {
+                        return Err(BasicError::UnsupportedRepertoire);
+                    }
                     g1 = State::Saved(set);
                     rest.strip_prefix(&[0x0f]).ok_or(INVALID)?
                 } else {

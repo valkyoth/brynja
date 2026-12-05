@@ -119,6 +119,11 @@ record and unit separators as data, not actions. Only GeneralString can
 change its primary control set: `b"\x1b!E\x1a\x1b!@\x07"` selects IR 106
 for SUB, then restores IR 1 for BEL. Each change must be followed by a
 control from the selected set; a new value starts again in its initial set.
+All 13 primary registrations have read/write examples. For example,
+`b"\x1b!B\x1d\x1e"` carries the group and record separators of IR 48.
+It does not split a Rust slice into records. The same registration does not
+define locking shifts. See the [release notes](https://github.com/valkyoth/brynja/blob/main/release-notes/RELEASE_NOTES_0.34.3.md#registered-graphic-strings)
+for the supported controls; registering a set does not enable all its commands.
 
 GeneralString has no initial C1 set. Use `b"\x1b\x22A\x81"` for its first
 IR 73 red-foreground attribute. In VideotexString the same attribute is just

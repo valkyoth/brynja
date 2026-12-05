@@ -239,9 +239,10 @@ mod tests {
             (VideotexString, b"\x15\x08\x1b%A\x1d@\x1b%@"),
             (VideotexString, b"\x15\x09\x1b%A\x19\xc8\xe5\x1b%@"),
             (VideotexString, b"\x15\x0a\x1b%A\x1bnHe\x1b%@"),
-            (ObjectDescriptor, b"\x07\x06\x1b$(P!!"),
-            (GraphicString, b"\x19\x06\x1b$(P!!"),
-            (GeneralString, b"\x1b\x06\x1b$(P!!"),
+            // Unregistered G0 multibyte final; P is an admitted plane.
+            (ObjectDescriptor, b"\x07\x06\x1b$(R!!"),
+            (GraphicString, b"\x19\x06\x1b$(R!!"),
+            (GeneralString, b"\x1b\x06\x1b$(R!!"),
             (GeneralString, b"\x1b\x02A\x10"),
             (TeletexString, b"\x14\x05\x9b0;4m"),
         ] {

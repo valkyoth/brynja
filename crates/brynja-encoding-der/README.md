@@ -143,8 +143,8 @@ spacing characters of bibliographic ANSEL (IR 231). For example,
 but a dollar sign is not. ANSEL combining marks return `UnsupportedRepertoire`.
 All five registered string types accept Japanese graphics in two-byte pairs.
 For example, `b"\x1b$B$\x22"` designates IR 87 and encodes hiragana あ.
-IR 168 starts with `b"\x1b&@\x1b$B"`; only this edition admits the last
-two characters in row 84. A missing second byte is an error.
+IR 168 starts with `b"\x1b&@\x1b$B"`; compared with IR 87 it adds two
+characters in row 84. A missing second byte is an error.
 For Chinese IR 165, `b"\x1b$(EVP"` designates the set and encodes 中.
 Use these DER bytes, not UTF-8 or the G1 shift sequence used in ISO-2022-CN-EXT.
 GraphicString, GeneralString and ObjectDescriptor can also encode 中 with
@@ -156,6 +156,10 @@ Those same three types accept the original Japanese 1978 set with
 `b"\x1b$@"` and the separate JIS X 0212 supplementary set with
 `b"\x1b$(D"`. Supply two graphic bytes per character: for example,
 `b"\x1b$(D0!"` is assigned, but `b"\x1b$(D!!"` is not.
+For JIS X 0213, designate plane 1 (2000) with `b"\x1b$(O"`, plane 2
+with `b"\x1b$(P"`, or amended plane 1 (2004) with `b"\x1b$(Q"`.
+For example, row 14, cell 1 (`b".!"`) is valid after `Q` but not after
+`O`. The codec preserves the supplied designation; it never upgrades it.
 All five registered string types can select Greek primary (IR 150):
 `b"\x1b(!@S"` encodes capital sigma. The receive-only alias at position
 5/2 is not accepted by this symmetric reader/writer.

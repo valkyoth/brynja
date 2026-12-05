@@ -11,6 +11,9 @@ pub(super) enum Set {
     Ir159,
     Ir165,
     Ir168,
+    Ir228,
+    Ir229,
+    Ir233,
 }
 
 pub(super) fn designation(
@@ -25,12 +28,15 @@ pub(super) fn designation(
         (b'$', [b'(', b'C', tail @ ..]) => (Set::Ir149, tail),
         (b'$', [b'(', b'D', tail @ ..]) => (Set::Ir159, tail),
         (b'$', [b'(', b'E', tail @ ..]) => (Set::Ir165, tail),
+        (b'$', [b'(', b'O', tail @ ..]) => (Set::Ir228, tail),
+        (b'$', [b'(', b'P', tail @ ..]) => (Set::Ir229, tail),
+        (b'$', [b'(', b'Q', tail @ ..]) => (Set::Ir233, tail),
         (b'&', [b'@', 0x1b, b'$', b'B', tail @ ..]) => (Set::Ir168, tail),
         (b'$', [] | [b'(']) => return Err(INVALID),
         (b'&', prefix) if b"@\x1b$B".starts_with(prefix) => return Err(INVALID),
         _ => return Err(BasicError::UnsupportedRepertoire),
     };
-    if matches!(set, Set::Ir42 | Set::Ir58 | Set::Ir149 | Set::Ir159)
+    if !matches!(set, Set::Ir87 | Set::Ir165 | Set::Ir168)
         && !matches!(
             kind,
             BasicType::GraphicString | BasicType::GeneralString | BasicType::ObjectDescriptor
@@ -48,6 +54,16 @@ impl Set {
             Self::Ir165 => return gb2312(row, col) || ir165_additions(row, col),
             Self::Ir149 => return korean(row, col),
             Self::Ir159 => return japanese_supplement(row, col),
+            Self::Ir228 | Self::Ir233 => return x0213_plane_one(row, col, self == Self::Ir233),
+            Self::Ir229 => {
+                return match row {
+                    0x21 | 0x23..=0x25 | 0x28 | 0x2c..=0x2f | 0x6e..=0x7d => {
+                        (0x21..=0x7e).contains(&col)
+                    }
+                    0x7e => (0x21..=0x76).contains(&col),
+                    _ => false,
+                };
+            }
             Self::Ir42 | Self::Ir87 | Self::Ir168 => (),
         }
         match row {
@@ -69,6 +85,24 @@ impl Set {
             }
             _ => false,
         }
+    }
+}
+
+// Shared plane-one chart, with the ten cells listed in IR 233 attachment B
+// excluded from the 2000 edition. The wire is preserved, not transcoded.
+fn x0213_plane_one(row: u8, col: u8, amended: bool) -> bool {
+    if !(0x21..=0x7e).contains(&row) || !(0x21..=0x7e).contains(&col) {
+        return false;
+    }
+    match (row, col) {
+        (0x24, 0x7c..=0x7e)
+        | (0x28, 0x5f..=0x66 | 0x7d..=0x7e)
+        | (0x2c, 0x74..=0x7c)
+        | (0x2d, 0x58..=0x5e | 0x70..=0x72 | 0x74..=0x77 | 0x7a..=0x7c) => false,
+        (0x2e, 0x21) | (0x2f, 0x7e) | (0x4f, 0x54 | 0x7e) | (0x74, 0x27) | (0x7e, 0x7a..=0x7e) => {
+            amended
+        }
+        _ => true,
     }
 }
 

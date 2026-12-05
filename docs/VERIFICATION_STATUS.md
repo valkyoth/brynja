@@ -93,7 +93,10 @@ including the three spacing accents that require their single-byte IR 6 forms.
 The Japanese matrix checks all 94 × 94 positions in each of IR 87 and IR 168
 under all five tags, including both edition-specific additions. The same
 grid check covers the 1978 edition (IR 42) and the separate IR 159 supplement,
-which only three of the five tags admit. The Chinese
+which only three of the five tags admit. For JIS X 0213, the packaged tests
+check each of 26,508 positions in IR 228, 229 and 233 at first use and after
+another pair, under all five tags. The two plane-one masks differ at exactly
+the ten positions in IR 233 attachment B. The Chinese
 IR 165 matrix checks every position both immediately after designation and
 later in the string. It distinguishes 8,388 converter-mapped positions from
 55 additional positions shown on the registration charts. Tests for Chinese

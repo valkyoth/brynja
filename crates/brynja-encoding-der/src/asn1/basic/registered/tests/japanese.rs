@@ -1,5 +1,71 @@
 use super::{GraphicString, KINDS, TeletexString, VideotexString};
 
+// Row masks from strict ISO-2022-JP-3 and ISO-2022-JP-2004 decoding.
+// The low bit denotes column 1; do not treat EUC compatibility aliases
+// as occupied cells on the registered plane.
+fn x0213_reference(final_byte: u8, row: u8) -> u128 {
+    let full = (1 << 94) - 1;
+    if final_byte == b'P' {
+        return match row {
+            1 | 3..=5 | 8 | 12..=15 | 78..=93 => full,
+            94 => (1 << 86) - 1,
+            _ => 0,
+        };
+    }
+    match (row, final_byte) {
+        (4, _) => (1 << 91) - 1,
+        (8, _) => 0x0fff_ffc0_3fff_ffff_ffff_ffff,
+        (12, _) => 0x3007_ffff_ffff_ffff_ffff_ffff,
+        (13, _) => 0x3184_7fff_c07f_ffff_ffff_ffff,
+        (14, b'O') => full - 1,
+        (15, b'O') => (1 << 93) - 1,
+        (47, b'O') => 0x1fff_ffff_fff7_ffff_ffff_ffff,
+        (84, b'O') => full ^ (1 << 6),
+        (94, b'O') => (1 << 89) - 1,
+        _ => full,
+    }
+}
+
+#[test]
+fn x0213_registered_grids_and_pair_boundaries() {
+    for (selector, total) in [(b'O', 8787), (b'P', 2436), (b'Q', 8797)] {
+        let mut count = 0;
+        for row in 1..=94 {
+            let mask = x0213_reference(selector, row);
+            count += mask.count_ones();
+            for col in 1..=94 {
+                let first = [27, b'$', b'(', selector, 32 + row, 32 + col];
+                let later = [27, b'$', b'(', selector, b'!', b'!', 32 + row, 32 + col];
+                for kind in KINDS {
+                    let allowed = !matches!(kind, TeletexString | VideotexString)
+                        && mask & (1 << (col - 1)) != 0;
+                    for body in [&first[..], &later] {
+                        assert_eq!(
+                            kind.from_contents(body, body.len()).is_ok(),
+                            allowed,
+                            "{kind:?} {body:?}"
+                        );
+                    }
+                }
+            }
+        }
+        assert_eq!(count, total);
+        for bad in [
+            &[27, b'$', b'(', selector, b'!'][..],
+            &[27, b'$', b'(', selector, b'!', 27, b'(', b'B', b'A'],
+            &[27, b'$', b'(', selector, 0xa1, 0xa1],
+            &[27, b'$', b')', selector, 14, b'!', b'!'],
+            &[
+                27, b'$', b'(', selector, b'!', b'!', 27, b'$', b'(', selector, b'!', b'!',
+            ],
+        ] {
+            assert!(GraphicString.from_contents(bad, bad.len()).is_err());
+        }
+    }
+    let switch = b"\x1b$(O!!\x1b$(P!!\x1b$(Q\x2e\x21";
+    assert!(GraphicString.from_contents(switch, switch.len()).is_ok());
+}
+
 #[test]
 fn supplementary_japanese_grid_matches_euc_jp_plane_two() {
     // Independent EUC-JP SS3 decoder, low bit = first column.

@@ -164,6 +164,20 @@ assigns 6,802 cells. IR 159 agreed with the supplementary plane of Python's
 positions, not glyph equivalence. pyasn1 independently matched the DER
 framing of the three package-external examples.
 
+The same three types admit JIS X 0213, with separate G0 designations:
+
+| ISO registration | Edition and plane | Final | Assigned cells | Registration PDF SHA-256 |
+| --- | --- | --- | ---: | --- |
+| [IR 228](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/228.pdf) | 2000 plane 1 | O | 8,787 | `5cf9fc6a3abdeda88b3c2de98e33ecca6cb58c9c15b42e3f950dd358ccdd5eda` |
+| [IR 229](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/229.pdf) | 2000 plane 2 | P | 2,436 | `ed763e79de0c71156c67fef58469913c53ff80c2a63019e4fb7a67d52486e9dc` |
+| [IR 233](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/233.pdf) | amended plane 1 | Q | 8,797 | `28a57cecf24042569ebfc4892fb9e8479e33bb8ca7e43c83b4339cc8ea6e8abf` |
+
+Strict Python `iso2022_jp_3` and `iso2022_jp_2004` decoders supplied
+the independent row masks used by the packaged tests. The ten added
+positions match IR 233 attachment B exactly. pyasn1 agreed on framing
+and byte preservation for the three new examples under all three tags;
+this is not a glyph or Unicode mapping check.
+
 All five types also admit Chinese IR 165. DER designates it in G0 with
 `ESC $ ( E`. The corrected register's cover states 8,446 characters;
 the codec admits the 8,443 positions identified in its charts, not three
@@ -607,7 +621,7 @@ values of this type supported?”.
 These are implementation gaps under the current plan; the passing tag inventory
 does not defer them. The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)
 accounts for each of the 155 G/C set entries in the archived index. At this
-checkpoint, 73 have a package-external witness and 82 remain open.
+checkpoint, 76 have a package-external witness and 79 remain open.
 Finishing a witnessed set's repertoire or a named Videotex coding system is
 separate work: neither adds a new G/C set to this count.
 Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4

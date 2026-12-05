@@ -159,6 +159,51 @@ fn supplementary_teletext_marks_are_distinct_from_holes() {
 }
 
 #[test]
+fn bibliographic_latin_and_african_cells_match_their_charts() {
+    let charts = [
+        (b'O', 0x34, 45, [0xfffe, 0xfff7, 0, 0, 0x1706, 0x1f2e]),
+        (
+            b'M',
+            0x7e,
+            60,
+            [0xbdbc, 0xbdbc, 0x8e81, 0xaeeb, 0x00fb, 0x7ffb],
+        ),
+        (b'P', 0x66, 45, [0xfffe, 0xffc7, 0, 0, 0x1746, 0x1f6e]),
+        (b'l', 0x60, 69, [0xfebe, 0xffff, 0, 0xf03f, 0xffdf, 0x7fff]),
+    ];
+    check_cells(&charts);
+    check_transitions(&charts);
+}
+
+#[test]
+fn bibliographic_nonspacing_marks_are_not_chart_holes() {
+    use super::{Asn1Error, BasicError};
+    for kind in [GraphicString, GeneralString, ObjectDescriptor] {
+        for selector in *b"OPl" {
+            let last = if selector == b'l' { 0x4f } else { 0x5f };
+            for byte in 0x40..=last {
+                let hole = if selector == b'l' {
+                    matches!(byte, 0x40 | 0x49)
+                } else {
+                    byte == 0x5c
+                };
+                let expected = if hole {
+                    BasicError::Value(Asn1Error::InvalidCharacterString)
+                } else {
+                    BasicError::UnsupportedRepertoire
+                };
+                for wire in [
+                    [27, b'(', selector, byte, 0x20],
+                    [27, b'(', selector, 0x21, byte],
+                ] {
+                    assert_eq!(kind.from_contents(&wire, wire.len()).err(), Some(expected));
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn machine_readable_charts_at_first_and_subsequent_use() {
     check_cells(&OCR);
 }

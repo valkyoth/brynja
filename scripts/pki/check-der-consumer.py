@@ -121,6 +121,8 @@ def main():
                          'spacing_charts::teletext_and_mosaic_spacing_cells_follow_each_chart',
                          'spacing_charts::supplementary_teletext_marks_are_distinct_from_holes',
                          'spacing_charts::bibliographic_greek_marks_are_not_unassigned_cells',
+                         'spacing_charts::bibliographic_latin_and_african_cells_match_their_charts',
+                         'spacing_charts::bibliographic_nonspacing_marks_are_not_chart_holes',
                          'controls::primary_controls_follow_the_current_registration',
                          'controls::primary_registration_charts_and_immediate_use',
                          'controls::locking_shifts_belong_to_the_active_primary_set',

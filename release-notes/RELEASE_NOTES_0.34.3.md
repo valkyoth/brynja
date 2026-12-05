@@ -213,6 +213,24 @@ these assigned positions from chart holes; they do not prove composition
 or validate Greek orthography. GNU iconv was available for IR 18, 19, 27,
 55 and 88, but not IR 31; the registration sheets govern the byte checks.
 
+Four bibliographic or supplementary sets have G0 examples under all three
+broad tags. IR 38 and 53 have similar charts but differ at 34–35 and
+66/76 hex. IR 39 has different holes in its upper- and lowercase columns;
+it cannot be validated by folding one case into the other.
+
+| ISO sheet | G0 final | Example byte (hex) | Registration PDF SHA-256 |
+| --- | --- | --- | --- |
+| [IR 38, DIN 31624](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/038.pdf) | O | 34 = reverse solidus | `42ff603c9fbaf7518ea3253568a2e88f7accf8ef00635486e031c0603a2665cd` |
+| [IR 39, African languages](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/039.pdf) | M | 7E = lateral click | `15510e5c252717ffbff519a7beb8a07cb26295be9111ad527016cddfd61826c9` |
+| [IR 53, ISO 5426](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/053.pdf) | P | 66 = capital IJ | `06711b562bbcb6a07e2885371f8095a160b5389ca12c7a75a68916d00565fa0e` |
+| [IR 90, ISO 6937/2 supplementary](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/090.pdf) | l | 60 = ohm sign | `17fa6adc17d37e53086cc80f9a52ab8d68b1e229eda0039bd9c5d66092c8a5eb` |
+
+The codec preserves 45 spacing positions each in IR 38 and 53, all 60
+assigned positions in IR 39, and 69 spacing positions in IR 90. It does
+not implement composition in these sets. In IR 38 and 53, 40–5B and
+5D–5F are assigned non-spacing marks; 5C is unassigned. In IR 90,
+41–48 and 4A–4F are non-spacing marks, including underline at 4C.
+
 Six further teletext or mosaic registrations have broad-tag G0 witnesses.
 The registration's intended display application does not put it in X.680's
 finite VideotexString repertoire. IR 173 supersedes IR 72, retaining its
@@ -868,7 +886,7 @@ values of this type supported?”.
 These are implementation gaps under the current plan; the passing tag inventory
 does not defer them. The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)
 accounts for each of the 155 G/C set entries in the archived index. At this
-checkpoint, 144 have a package-external witness and 11 remain open.
+checkpoint, 148 have a package-external witness and 7 remain open.
 Finishing a witnessed set's repertoire or a named Videotex coding system is
 separate work: neither adds a new G/C set to this count.
 Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4

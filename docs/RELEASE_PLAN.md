@@ -8034,6 +8034,8 @@ The six Greek registrations (IR 18, 19, 27, 31, 55 and 88) also have witnesses;
 IR 31 and 55 diacritic and numeric-prime sequences remain open.
 IR 47, 70, 71, 99, 137 and 173 have packaged examples. IR 70 and 99
 non-spacing marks remain open; the shared IR 72/173 designation is tag-dependent.
+IR 38, 39, 53 and 90 also have packaged witnesses. Contextual marks in
+IR 38, 53 and 90, including split ligature signs, remain open.
 All seven section 2.2 registrations now have
 packaged examples; ANSEL combining sequences remain open. All 43 section 2.3
 registrations also have packaged examples. Marks or directional controls in IR

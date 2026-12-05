@@ -12,22 +12,23 @@ from pathlib import Path
 LIB = Path("crates/brynja-pki/src/lib.rs")
 ASN1 = Path("crates/brynja-encoding-der/src/asn1.rs")
 BASIC = Path("crates/brynja-encoding-der/src/asn1/basic.rs")
-DURATION = BASIC.parent / "basic/duration.rs"
-GENERAL_TIME = BASIC.parent / "basic/general_time.rs"
-GENERAL_DATE = BASIC.parent / "basic/general_time/date.rs"
-INTERVAL = BASIC.parent / "basic/general_time/interval.rs"
-REGISTERED = BASIC.parent / "basic/registered.rs"
-C0 = REGISTERED.parent / "registered/c0.rs"
-C1 = REGISTERED.parent / "registered/c1.rs"
-G1 = REGISTERED.parent / "registered/g1.rs"
-IR73 = REGISTERED.parent / "registered/ir73.rs"
-IR107 = REGISTERED.parent / "registered/ir107.rs"
-IR108 = REGISTERED.parent / "registered/ir108.rs"
-MULTIBYTE = REGISTERED.parent / "registered/multibyte.rs"
+DURATION = Path("crates/brynja-encoding-der/src/asn1/basic/duration.rs")
+GENERAL_TIME = Path("crates/brynja-encoding-der/src/asn1/basic/general_time.rs")
+GENERAL_DATE = Path("crates/brynja-encoding-der/src/asn1/basic/general_time/date.rs")
+INTERVAL = Path("crates/brynja-encoding-der/src/asn1/basic/general_time/interval.rs")
+REGISTERED = Path("crates/brynja-encoding-der/src/asn1/basic/registered.rs")
+GRAPHICS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/graphics.rs")
+C0 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/c0.rs")
+C1 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/c1.rs")
+G1 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/g1.rs")
+IR73 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir73.rs")
+IR107 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir107.rs")
+IR108 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108.rs")
+MULTIBYTE = Path("crates/brynja-encoding-der/src/asn1/basic/registered/multibyte.rs")
 BASIC_PROOFS = Path("crates/brynja-encoding-der/src/asn1/basic/proofs.rs")
 REAL = Path("crates/brynja-encoding-der/src/asn1/basic/real.rs")
 IRI = Path("crates/brynja-encoding-der/src/asn1/basic/iri.rs")
-IRI_TABLE = IRI.parent / "iri/repertoire.rs"
+IRI_TABLE = Path("crates/brynja-encoding-der/src/asn1/basic/iri/repertoire.rs")
 BIT_STRING = Path("crates/brynja-encoding-der/src/asn1/bit_string.rs")
 CONSTRUCTED = Path("crates/brynja-encoding-der/src/asn1/constructed.rs")
 ERROR = Path("crates/brynja-encoding-der/src/asn1/error.rs")
@@ -35,7 +36,7 @@ INTEGER = Path("crates/brynja-encoding-der/src/asn1/integer.rs")
 OID = Path("crates/brynja-encoding-der/src/asn1/object_identifier.rs")
 STRING = Path("crates/brynja-encoding-der/src/asn1/string.rs")
 TIME = Path("crates/brynja-encoding-der/src/asn1/time.rs")
-USEFUL_TIME = TIME.parent / "time/useful.rs"
+USEFUL_TIME = Path("crates/brynja-encoding-der/src/asn1/time/useful.rs")
 VALUE = Path("crates/brynja-encoding-der/src/asn1/value.rs")
 TEST = Path("crates/brynja-pki/tests/asn1.rs")
 MANIFEST = Path("crates/brynja-pki/Cargo.toml")
@@ -49,6 +50,7 @@ SOURCES = (
     GENERAL_DATE,
     INTERVAL,
     REGISTERED,
+    GRAPHICS,
     C0,
     C1,
     G1,
@@ -74,7 +76,8 @@ EXPECTED_SHA256 = {
     LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
     ASN1: "29ce934648d631ecda008fbe941fc372ce4a1603bda0f61a9b2e2740a8a0262b",
     BASIC: "09a8b81bf3e16a48fcbc62ca559def231a41e227bf6fa50c1bec487102fe2096",
-    REGISTERED: "88fe9750ff9ef4a9ae511617bb469021e478aea1e7809073f4efb9317431ccd9",
+    REGISTERED: "4a51cc615bc479aafd98ba167c99cdeeaddb49cd9e06bc950c16dab7ecefbf57",
+    GRAPHICS: "9bcddd7173e384a61fc3dc7a5dd1be8d5b4ac1ac0656d17e9be0362d8c259907",
     C1: "ed79ec7893ce7c1f6885d6c6674407b1242ae1cf9a7aed6de6a3c586a3707e3f",
     IR107: "7cf47de19b07584a756680480d7cf7087f9c4d685da38c367666351d3ca2e12b",
     C0: "259d8a90e63d96b616328f3419ba81744483d11b034adc167b7310b6b903b449",

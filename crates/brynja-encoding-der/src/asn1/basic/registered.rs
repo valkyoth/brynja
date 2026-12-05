@@ -4,6 +4,7 @@ use super::{Asn1Error, BasicError, BasicType};
 mod c0;
 mod c1;
 mod g1;
+mod graphics;
 mod ir107;
 mod ir108;
 mod ir73;
@@ -41,102 +42,7 @@ enum G0 {
     Ir232,
 }
 
-fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
-    match (set, octet) {
-        // UK teletext (47), CCITT mosaic (71), T.101 mosaic-1 (137)
-        // and the enlarged chart sharing IR 72's designation (173).
-        (G0::SpacingChart(b'V' | b'c'), 0x21..=0x7e)
-        | (G0::SpacingChart(b'y'), 0x21..=0x3f | 0x60..=0x6d | 0x70..=0x7d)
-        | (G0::SpacingChart(b'd'), 0x21..=0x2d | 0x2f..=0x7d) => Ok(()),
-        // IR 70 (revised) and IR 99. Column 4 contains non-spacing
-        // marks, except for the two unassigned positions in IR 70.
-        (G0::SpacingChart(b'b'), 0x40..=0x48 | 0x4a..=0x4b | 0x4d..=0x4f)
-        | (G0::SpacingChart(b't'), 0x40..=0x4f) => Err(BasicError::UnsupportedRepertoire),
-        (G0::SpacingChart(b'b'), 0x21..=0x3f | 0x50..=0x55 | 0x5c..=0x64 | 0x66..=0x7e)
-        | (G0::SpacingChart(b't'), 0x21..=0x3f | 0x50..=0x7e) => Ok(()),
-        // IR 18 and 19 leave 7/1 empty. The withdrawn ELOT chart (IR 88)
-        // has three different holes; its successor IR 126 is a different set.
-        (G0::SpacingChart(b'[' | b'\\'), 0x21..=0x70 | 0x72..=0x7e)
-        | (G0::SpacingChart(b'U'), 0x21..=0x7e)
-        | (G0::SpacingChart(b'j'), 0x21..=0x49 | 0x4b..=0x56 | 0x58..=0x69 | 0x6b..=0x7e) => Ok(()),
-        // Bibliographic Greek: the two editions put diacritics and numeric
-        // primes at different positions. Do not treat them as standalone
-        // graphics until their contextual forms are validated.
-        (G0::SpacingChart(b'X'), 0x21..=0x2f | 0x35..=0x38 | 0x3b..=0x3e | 0x5e..=0x5f)
-        | (G0::SpacingChart(b'S'), 0x21..=0x27 | 0x34..=0x35) => {
-            Err(BasicError::UnsupportedRepertoire)
-        }
-        (G0::SpacingChart(b'X'), 0x41..=0x5d | 0x61..=0x7d)
-        | (
-            G0::SpacingChart(b'S'),
-            0x30..=0x33 | 0x3b | 0x3f | 0x41..=0x42 | 0x44..=0x56 | 0x58..=0x5e | 0x61..=0x7e,
-        ) => Ok(()),
-        // NATS main sets fill all 94 cells, including the two fixed unit spaces.
-        // Their additional sets share 14 positions, not all the same letters.
-        (G0::SpacingChart(b'C' | b'E'), 0x21..=0x7e)
-        | (
-            G0::SpacingChart(b'D' | b'F'),
-            0x41
-            | 0x44..=0x45
-            | 0x50
-            | 0x55
-            | 0x5b..=0x5c
-            | 0x61
-            | 0x64..=0x65
-            | 0x70
-            | 0x75
-            | 0x7b..=0x7c,
-        ) => Ok(()),
-        // IR 37, 146 and 147 fill every graphic cell. IR 54 is sparse:
-        // the corrected registration leaves 4/15 empty and assigns 5/15.
-        (G0::SpacingChart(b'N' | b'{' | b'}'), 0x21..=0x7e)
-        | (G0::SpacingChart(b'Q'), 0x40..=0x4e | 0x50..=0x53 | 0x5b | 0x5d | 0x5f..=0x73) => Ok(()),
-        // INIS: the extensions register G0 as well as their historical G1 use.
-        (
-            G0::SpacingChart(b'W'),
-            0x24..=0x25 | 0x27..=0x3e | 0x41..=0x5b | 0x5d | 0x61..=0x7a | 0x7c,
-        )
-        | (G0::SpacingChart(b']'), 0x3a..=0x3e | 0x5e..=0x7e)
-        | (G0::SpacingChart(b'^'), 0x2c | 0x2e..=0x7e) => Ok(()),
-        // JIS C 6229 OCR and ISO 2033 E13B. Printed shape variants have
-        // no separate wire position. In IR 95 even a digit is unassigned.
-        (G0::SpacingChart(b'm'), 0x22..=0x3f | 0x41..=0x5a | 0x5c..=0x5d | 0x7c)
-        | (G0::SpacingChart(b'n'), 0x21..=0x5f | 0x61..=0x7d)
-        | (G0::SpacingChart(b'o'), 0x23..=0x25 | 0x27)
-        | (G0::SpacingChart(b'p'), 0x21..=0x5f | 0x7c)
-        | (G0::SpacingChart(b'q'), 0x25)
-        | (G0::SpacingChart(b'r'), 0x22..=0x23 | 0x26 | 0x30..=0x5f)
-        | (G0::SpacingChart(b's'), 0x30..=0x3d) => Ok(()),
-        // JIS C 6220 Katakana, ISO-IR 13 sheets 3.57–60.
-        (G0::Ir13, 0x21..=0x5f) => Ok(()),
-        // IR 72 sheets 3.245–247 (mosaics); IR 89 sheets 3.284–286 (Arabic).
-        (G0::Ir72, 0x40..=0x5e | 0x60..=0x6d | 0x70..=0x7d) => Ok(()),
-        (G0::Ir89, 0x21..=0x72 | 0x7b..=0x7e) => Ok(()),
-        // IR 128 spacing graphics, sheets 3.407–410.
-        (G0::Ir128, 0x21..=0x3f | 0x50..=0x7e) => Ok(()),
-        // IR 150 sheet 3.489 note 2: 5/2 is receive-only sigma; send 5/3.
-        (G0::Ir150, 0x52) => Err(BasicError::UnsupportedRepertoire),
-        (G0::Ir150, 0x5a | 0x60 | 0x7a) => Err(INVALID),
-        // ISO-IR 170 excludes the twelve national-variant positions.
-        (G0::Ir170, 0x21..=0x22 | 0x25..=0x3f | 0x41..=0x5a | 0x5f | 0x61..=0x7a) => Ok(()),
-        // ANSEL: these nonspacing positions are assigned, not malformed.
-        // Do not admit them without checking the complete combining sequence.
-        (G0::Ir231, 0x60..=0x7b | 0x7e) => Err(BasicError::UnsupportedRepertoire),
-        (G0::Ir231, 0x21..=0x2e | 0x30..=0x3a | 0x3c..=0x3d | 0x40..=0x46) => Ok(()),
-        (G0::Ir232, 0x31..=0x4e | 0x50..=0x6e) => Ok(()),
-        (G0::Ir151 | G0::Ir207 | G0::Ir230, 0x21..=0x7e) => Ok(()),
-        // T.61 Fig. 2 note 4 gives receive aliases; this symmetric profile
-        // accepts the supplementary sending forms, not the primary aliases.
-        (G0::Ir102, 0x23 | 0x24) => Err(BasicError::UnsupportedRepertoire),
-        (G0::Ir102, 0x5c | 0x5e | 0x60 | 0x7b | 0x7d | 0x7e) => Err(INVALID),
-        // IR 103 spacing graphics, sheets 3.342–345.
-        (G0::Ir103, 0x21..=0x28 | 0x2b | 0x30..=0x38 | 0x3b..=0x3f | 0x60..=0x64 | 0x66..=0x7e) => {
-            Ok(())
-        }
-        (G0::Ir6 | G0::National646(_) | G0::Ir102 | G0::Ir150, 0x21..=0x7e) => Ok(()),
-        _ => Err(INVALID),
-    }
-}
+use graphics::graphic;
 
 // Latin pairs from T.61 Figure B-1, ISO/IEC 6937:1994 Table 4 and
 // ANSI X3.110-1983 Table 18. All use the acute position with lowercase g.
@@ -371,8 +277,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                         b'B' if admits_ir6 => (G0::Ir6, rest),
                         b'B' => return Err(INVALID),
                         id @ (b'C'..=b'F'
-                        | b'N'
-                        | b'Q'
+                        | b'M'..=b'Q'
                         | b'S'
                         | b'U'..=b'V'
                         | b'W'..=b'X'
@@ -380,7 +285,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                         | b'^'
                         | b'b'..=b'c'
                         | b'j'
-                        | b'm'..=b't'
+                        | b'l'..=b't'
                         | b'y'
                         | b'{'
                         | b'}') => {

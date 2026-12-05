@@ -44,8 +44,11 @@ The mosaic chart tests check the same G0 designation against the 59 IR 72
 cells in VideotexString and the 92 IR 173 cells in the broad string types.
 Locking-shift tests verify that this distinction survives restoring G0.
 The six Greek charts have packaged byte and designation-transition tests.
-The bibliographic tests distinguish unsupported marks/primes from unassigned
-positions both on designation and after a letter.
+The bibliographic Greek tests distinguish unsupported marks/primes from
+unassigned positions both on designation and after a letter.
+The IR 38, 39, 53 and 90 tests use the published chart columns to check
+all first bytes, subsequent graphic positions and switches among the four.
+Separate cases distinguish non-spacing marks from unassigned cells.
 The sixteen national ISO 646 sets are tested for all 256 pairwise transitions
 under each of the five tags, including rejection when the second designation
 repeats the first. Tests cover every first-use octet and every graphic position

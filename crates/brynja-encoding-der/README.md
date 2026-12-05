@@ -168,6 +168,11 @@ by IR 173 and is accepted in GraphicString, GeneralString and ObjectDescriptor.
 VideotexString names the older IR 72 and rejects that same byte sequence.
 The broad types also accept IR 47, 71 and 137 and the spacing graphics of
 IR 70 and 99. None of these operations render a teletext page.
+Bibliographic texts can also use IR 39 (African languages) and the spacing
+characters of IR 38, 53 and 90. For example, `b"\x1b(M~"` encodes a
+lateral click in IR 39. In IR 38 and 53, the halves of a ligature sign
+are assigned marks, but their use across letters is not yet validated:
+they return `UnsupportedRepertoire`, not an unassigned-character error.
 In the Greek and mixed Latin/Greek sets (IR 18, 19, 27 and 88), a letter
 need not occupy the same byte as in another Greek set. In IR 18, for
 example, `b"\x1b([A"` encodes lowercase alpha; in IR 19 the same

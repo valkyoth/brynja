@@ -12,7 +12,7 @@ pub(super) fn check(limits: DerLimits) {
         .lines()
         .filter(|line| line.starts_with("| 2."));
     for (section, total, minimum_witnesses, graphic) in [
-        ("2.1", 63, 53, true),
+        ("2.1", 63, 57, true),
         ("2.2", 7, 7, true),
         ("2.3", 43, 43, true),
         ("2.4", 19, 19, true),

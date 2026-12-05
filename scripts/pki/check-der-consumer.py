@@ -116,6 +116,8 @@ def main():
                          'controls::teletex_defaults_lists_and_optional_page_commands',
                          'chinese::chinese_cells_match_converter_and_chart', 'chinese::chinese_pairs_and_designations_are_indivisible',
                          'regional::gb2312_and_korean_registered_cells_are_type_scoped',
+                         'cns::cns_historical_charts_are_scoped_to_three_tags',
+                         'cns::cns_designations_require_complete_gl_pairs',
                          'regional::gb2312_and_korean_do_not_accept_transfer_aliases_or_partial_pairs'):
                 if f'test asn1::basic::registered::tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER registered string test: {version} {name}')
@@ -151,7 +153,7 @@ def main():
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'missing packaged DER result: {version} {target}')
             run(cargo + ['check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
-            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6 + text/time 2 + REAL 4 + IRI 3 + useful time 3 + duration 3 + general TIME 7 + registered strings 43; doctests PASS')
+            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6 + text/time 2 + REAL 4 + IRI 3 + useful time 3 + duration 3 + general TIME 7 + registered strings 45; doctests PASS')
         if destination is not None:
             # Use paths relative to this external manifest, never back into the checkout.
             with (consumer / 'Cargo.toml').open('a') as manifest:

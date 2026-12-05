@@ -8004,6 +8004,8 @@ GraphicString, GeneralString and ObjectDescriptor also support Chinese IR 58
 and Korean IR 149, plus Japanese IR 42 (1978) and IR 159 (supplementary),
 using the registered interchange positions. These three types also admit the two
 JIS X 0213:2000 planes (IR 228/229) and amended plane one (IR 233).
+They also admit the seven registered CNS planes (IR 171/172, 183–187).
+Blissymbol IR 169 and Korean IR 202 remain open in the multibyte inventory.
 G1 right-half coverage includes IR 126, 129, 144, 153, 156 and 164
 where the string type admits them; GeneralString, TeletexString and
 VideotexString can instead shift G1 into the left half and restore G0.

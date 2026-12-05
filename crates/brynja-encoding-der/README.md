@@ -152,6 +152,11 @@ GB 2312-80 (`b"\x1b$AVP"`) and 가 with KS C 5601-1987
 (`b"\x1b$(C0!"`). Neither registration belongs to TeletexString or
 VideotexString. The Korean repertoire excludes local-use rows and later
 additions such as the euro sign.
+For the seven registered Chinese CNS planes, these three types use
+`ESC $ (` and a final from `G` through `M`, followed by two graphic
+bytes per character. For example, `b"\x1b$(HrD"` encodes the last
+registered character of plane 2; replacing `D` with `E` is invalid.
+These are not EUC-TW bytes. No transcoding or display is performed.
 Those same three types accept the original Japanese 1978 set with
 `b"\x1b$@"` and the separate JIS X 0212 supplementary set with
 `b"\x1b$(D"`. Supply two graphic bytes per character: for example,

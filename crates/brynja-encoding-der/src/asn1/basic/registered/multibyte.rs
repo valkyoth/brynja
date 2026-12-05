@@ -11,6 +11,13 @@ pub(super) enum Set {
     Ir159,
     Ir165,
     Ir168,
+    Ir171,
+    Ir172,
+    Ir183,
+    Ir184,
+    Ir185,
+    Ir186,
+    Ir187,
     Ir228,
     Ir229,
     Ir233,
@@ -28,6 +35,13 @@ pub(super) fn designation(
         (b'$', [b'(', b'C', tail @ ..]) => (Set::Ir149, tail),
         (b'$', [b'(', b'D', tail @ ..]) => (Set::Ir159, tail),
         (b'$', [b'(', b'E', tail @ ..]) => (Set::Ir165, tail),
+        (b'$', [b'(', b'G', tail @ ..]) => (Set::Ir171, tail),
+        (b'$', [b'(', b'H', tail @ ..]) => (Set::Ir172, tail),
+        (b'$', [b'(', b'I', tail @ ..]) => (Set::Ir183, tail),
+        (b'$', [b'(', b'J', tail @ ..]) => (Set::Ir184, tail),
+        (b'$', [b'(', b'K', tail @ ..]) => (Set::Ir185, tail),
+        (b'$', [b'(', b'L', tail @ ..]) => (Set::Ir186, tail),
+        (b'$', [b'(', b'M', tail @ ..]) => (Set::Ir187, tail),
         (b'$', [b'(', b'O', tail @ ..]) => (Set::Ir228, tail),
         (b'$', [b'(', b'P', tail @ ..]) => (Set::Ir229, tail),
         (b'$', [b'(', b'Q', tail @ ..]) => (Set::Ir233, tail),
@@ -54,6 +68,13 @@ impl Set {
             Self::Ir165 => return gb2312(row, col) || ir165_additions(row, col),
             Self::Ir149 => return korean(row, col),
             Self::Ir159 => return japanese_supplement(row, col),
+            Self::Ir171 => return cns_first(row, col),
+            Self::Ir172 => return cns_through(row, col, (0x72, 0x44)),
+            Self::Ir183 => return cns_through(row, col, (0x62, 0x46)),
+            Self::Ir184 => return cns_through(row, col, (0x6e, 0x5c)),
+            Self::Ir185 => return cns_through(row, col, (0x7c, 0x51)),
+            Self::Ir186 => return cns_through(row, col, (0x64, 0x7a)),
+            Self::Ir187 => return cns_through(row, col, (0x66, 0x55)),
             Self::Ir228 | Self::Ir233 => return x0213_plane_one(row, col, self == Self::Ir233),
             Self::Ir229 => {
                 return match row {
@@ -86,6 +107,29 @@ impl Set {
             _ => false,
         }
     }
+}
+
+// IR 171 leaves gaps between symbols, radicals, control pictures and
+// common ideographs. Control pictures are graphics, not control functions.
+fn cns_first(row: u8, col: u8) -> bool {
+    let last = match row {
+        0x21 | 0x22 | 0x24 | 0x27 | 0x28 | 0x44..=0x7c => 0x7e,
+        0x23 => 0x4e,
+        0x25 => 0x70,
+        0x26 => 0x3e,
+        0x29 => 0x39,
+        0x42 => 0x41,
+        0x7d => 0x4b,
+        _ => return false,
+    };
+    (0x21..=last).contains(&col)
+}
+
+// Planes 2–7 fill consecutive chart positions. Validate both GL bytes
+// before comparing with the last assigned pair; a pair is not an integer
+// interval containing the intervening control or high bytes.
+fn cns_through(row: u8, col: u8, last: (u8, u8)) -> bool {
+    (0x21..=0x7e).contains(&row) && (0x21..=0x7e).contains(&col) && (row, col) <= last
 }
 
 // Shared plane-one chart, with the ten cells listed in IR 233 attachment B

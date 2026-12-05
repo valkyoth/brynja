@@ -103,7 +103,9 @@ later in the string. It distinguishes 8,388 converter-mapped positions from
 IR 58 and Korean IR 149 enumerate each 94 × 94 grid across all five tags.
 A separate comparison of the public constructor with Python's codecs found
 only the two later Korean allocations absent from IR 149. This is
-not full ISO 2022 coverage.
+not full ISO 2022 coverage. For the seven registered CNS planes, the packaged
+tests exercise all 61,852 positions under each tag at first use and after a
+graphic. The historical charts, not EUC-TW conversion, determine acceptance.
 No native evidence from
 v0.34.2 is carried forward for the new writers.
 

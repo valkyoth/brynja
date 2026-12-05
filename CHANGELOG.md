@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added the seven registered Chinese CNS graphic planes to DER GraphicString, GeneralString and ObjectDescriptor. The codec preserves registered bytes, including characters not mapped by EUC-TW converters.
 - Added JIS X 0213 to DER GraphicString, GeneralString and ObjectDescriptor. The two 2000 planes and amended 2004 plane retain separate designations; the ten later additions remain invalid under the original plane.
 - Added the remaining 22 registered 96-position graphic sets to DER GraphicString, GeneralString and ObjectDescriptor. All 43 now have read/write examples; some assigned marks and directional controls still return `UnsupportedRepertoire`.
 - Added six registered G0 graphic sets to DER GraphicString, GeneralString and ObjectDescriptor, including the ISO 646 invariant subset and both Turkmen registrations. ANSEL spacing characters are supported; combining sequences are not.

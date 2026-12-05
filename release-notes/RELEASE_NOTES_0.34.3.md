@@ -211,6 +211,33 @@ The packaged tests also check every position after an earlier graphic,
 and verify that new designations cannot interrupt a pair. The mixed Chinese
 and Korean fixture and the filler fixture matched pyasn1 DER framing.
 
+The seven CNS registrations belong to the same three broad types. Use
+`ESC $ (`, the final below and two GL bytes per graphic. Plane one separates
+symbols, radicals, control pictures and ideographs with unassigned rows;
+the control pictures are graphics, not escape sequences. Planes two through
+seven fill consecutive positions up to a different last cell in each plane.
+The registration sheets specify the historical repertoire, not a current
+CNS edition or the set of available Unicode mappings.
+
+| Registration | Final | Occupied | Chart only | Converter only | Sheet SHA-256 |
+| --- | --- | ---: | ---: | ---: | --- |
+| [IR 171](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/171.pdf) | G | 6,085 | 218 | 0 | `34b607d97fe86c8f8533dfad0f0469026f5d33ec14127387d7941a92acd478c7` |
+| [IR 172](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/172.pdf) | H | 7,650 | 0 | 0 | `a765ba6eac366a58ebfc72570723f4b6d6eb51f7bbe3399cee47712f29fe1c9c` |
+| [IR 183](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/183.pdf) | I | 6,148 | 1 | 247 | `59bd313414239f9544d707e89e27efe3749c461fd99aea81fe3a603788c9f0fe` |
+| [IR 184](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/184.pdf) | J | 7,298 | 12 | 0 | `a5b4aa297116b2f5499a02e0ac37b656a436b21aedd61a2695fb16a483b13bd9` |
+| [IR 185](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/185.pdf) | K | 8,603 | 2 | 0 | `a04883c2d378b77a5b047e53f80bbb5ecbe6f603fde67c11f7399a1cd85891b2` |
+| [IR 186](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/186.pdf) | L | 6,388 | 2 | 0 | `045da2b90ed0d3f8522253302e4b1396720ec49549076c0ebe667f4d28e096f7` |
+| [IR 187](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/187.pdf) | M | 6,539 | 2 | 0 | `f7c80adf0495d8abf0227c092f7b762b1e604e2d872b2ffc2018c6b12decae83` |
+
+“Chart only” and “converter only” compare every position with glibc 2.44
+`iconv` from EUC-TW to UTF-32BE, one input pair per call (with the plane
+prefix for planes 2–7). A match required successful consumption and one
+output scalar. For example, IR 183 row 65 cell 72 is printed but not mapped;
+row 68 cell 48 is mapped but outside the registration. The packaged test
+checks all 61,852 chart positions at first and subsequent use under five
+tags. pyasn1 matched the framing of all 21 external examples (seven sets
+under three tags); it is not the character-set oracle.
+
 Register charts reviewed: [ISO-IR 6](https://itscj.ipsj.or.jp/ir/006.pdf)
 (SHA-256 `216b009364866e7b26715af1a201826976a045a229c81c3a599ce0365f73252a`)
 and [ISO-IR 102](https://itscj.ipsj.or.jp/ir/102.pdf)
@@ -621,7 +648,7 @@ values of this type supported?”.
 These are implementation gaps under the current plan; the passing tag inventory
 does not defer them. The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)
 accounts for each of the 155 G/C set entries in the archived index. At this
-checkpoint, 76 have a package-external witness and 79 remain open.
+checkpoint, 83 have a package-external witness and 72 remain open.
 Finishing a witnessed set's repertoire or a named Videotex coding system is
 separate work: neither adds a new G/C set to this count.
 Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4

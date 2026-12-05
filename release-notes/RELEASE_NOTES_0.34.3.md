@@ -214,7 +214,23 @@ pyasn1's DER framing; pyasn1 was not used to validate the repertoire.
 
 [IR 108](https://itscj.ipsj.or.jp/ir/108.pdf) is a switch to an entire
 alternative coding system (NAPLPS), not another control or graphic set.
-Neither switch nor opaque NAPLPS contents are admitted by this increment.
+X.680 Table 8 lists that entry for VideotexString and X.690 §8.23.5 permits
+its escape sequence. The entry does not designate a G or C slot. Within
+the switch, [ANSI X3.110-1983](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf)
+§§4.3–4.4 and 5.1 put primary ASCII graphics in the default left-hand set
+in both code widths. The paired codec accepts one such segment per value:
+`ESC % A`, a first graphic (21–7E hex), zero or more graphics or spaces,
+then `ESC % @`. The return restores the outer designation and invocation
+state ([ECMA-35](https://ecma-international.org/publications-and-standards/standards/ecma-35/),
+§15.4.2). No switch may interrupt a pending accent.
+
+The one-segment, first-graphic and explicit-return requirements are limits
+of this profile. Shifts, drawing instructions, macros and arbitrary payloads
+are not validated or executed. The packaged test checks all 256 octets both
+as first and subsequent text under each of the five registered string tags,
+every proper nonempty prefix of a literal segment, and restoration of the
+outer registers. The external fixture matches independent pyasn1 DER framing;
+pyasn1 does not validate NAPLPS.
 
 All five types also admit IR 150 Greek primary, designated by `ESC ( ! @`.
 The 90 sending positions are 21–7E hex except 52, 5A, 60 and 7A.
@@ -284,7 +300,7 @@ matched pyasn1's DER framing; that comparison does not validate shift rules.
 | [IR 106](https://itscj.ipsj.or.jp/ir/106.pdf) | `931c1af754d534f789ffab071da5f8e68490918ede9b5b653bafcd744a8324f8` |
 | [IR 107](https://itscj.ipsj.or.jp/ir/107.pdf) | `307deeb539d0bdb3cd2b3f3fb2c88a8584a7d4ca309961a7e6649db21bc8ec93` |
 | FIPS PUB 121, ANSI X3.110-1983 §7, Tables 18, 26–27 | `e5699eec8e4d7588692b2b28f1d5264ec95a95e8e8601aa0559f70dea1812ad3` |
-| IR 108, NAPLPS (scope boundary) | `a8cddba2f023f29976b8521ff8c38db89fc588a3666558cc4eec34d75f567533` |
+| IR 108, NAPLPS (primary text only) | `a8cddba2f023f29976b8521ff8c38db89fc588a3666558cc4eec34d75f567533` |
 
 The [packaged tests](../crates/brynja-encoding-der/src/asn1/basic/registered/tests.rs)
 check every initial octet under each tag, each possible first graphic after
@@ -323,7 +339,7 @@ values of this type supported?”.
 | Registered-string family | Current coverage against X.680 Table 8 | What is still open |
 | --- | --- | --- |
 | TeletexString (20) | Each of the 14 named registrations has at least one admitted form. | Controls and combinations remain restricted; recognizing a registration is not validating its entire repertoire. |
-| VideotexString (21) | 16 of the 17 named registrations have an admitted form. | IR 108 switches to NAPLPS. The switch is rejected even if a return switch follows; its contents must not be accepted as opaque bytes. The other registrations also retain the profile limits above. |
+| VideotexString (21) | All 17 named registrations have at least one admitted form, including IR 108 default primary text. | NAPLPS beyond the bounded text segment is unsupported; the other registrations also retain the profile limits above. |
 | GraphicString (25) and ObjectDescriptor (7) | A reviewed subset of graphic sets; ObjectDescriptor uses GraphicString contents. | The standard says **all G sets** for GraphicString. The implemented designations and invocations are not that full set. |
 | GeneralString (27) | Reviewed graphic sets, a subset of IR 1 controls and explicit IR 73. | The standard says **all G and all C sets**. Unsupported controls are not passed through. |
 

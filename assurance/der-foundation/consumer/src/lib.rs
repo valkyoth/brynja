@@ -139,6 +139,7 @@ mod tests {
             (TeletexString, b"\x14\x07\x1b(v\x26\x28\x0d\x8c"),
             (TeletexString, b"\x14\x0a\x1b(vL\x8bB\x1b(ue"),
             (VideotexString, b"\x15\x02A "),
+            (VideotexString, b"\x15\x09X\x1b%A~\\\x1b%@"),
             (VideotexString, b"\x15\x0a\x1b(|@ B\x1b(ue"),
             (GeneralString, b"\x1b\x06\x1b\x22A\x81X\x89"),
             (GeneralString, b"\x1b\x07\x1b\x22A\x9b6AX"),
@@ -190,7 +191,7 @@ mod tests {
         // locating the IR 108 return switch does not validate its payload.
         for (kind, wire) in [
             (VideotexString, &b"\x15\x03\x1b%A"[..]),
-            (VideotexString, b"\x15\x08X\x1b%AA\x1b%@"),
+            (VideotexString, b"\x15\x09X\x1b%AA\x0e\x1b%@"),
             (ObjectDescriptor, b"\x07\x04\x1b(J\\"),
             (GraphicString, b"\x19\x04\x1b(J\\"),
             (GeneralString, b"\x1b\x04\x1b(J\\"),

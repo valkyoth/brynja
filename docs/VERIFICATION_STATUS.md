@@ -32,6 +32,9 @@ that display attributes leave the graphic set unchanged. The CSI tests check
 all 65,536 parameter/final byte pairs under initial and designated IR 73,
 plus scrolling-row lengths, ordering, truncation and interrupted graphics.
 Two fixtures also matched independent pyasn1 DER framing, not control semantics.
+The IR 108 tests cover every byte in the first and subsequent positions of
+a default primary-text segment and verify that the outer registers survive
+the return switch. They do not qualify NAPLPS drawing or macro commands.
 The GeneralString C1 tests check all 256 candidate bytes at first
 use of IR 73, redundant selection, and that a new value starts without it.
 IR 72, 89 and 128 tests check every graphic cell both immediately

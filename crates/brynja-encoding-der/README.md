@@ -87,6 +87,11 @@ sequence is not accepted. Videotex also admits IR 72 mosaics, IR 89 Arabic
 For example, `b"\x1b(|B\x1b(ue"` selects the acute accent and its Latin
 base to encode “é”; `b"\x1b(|@ "` uses SPACE to encode a vector overbar.
 These three designations are not valid in TeletexString.
+VideotexString can also carry one IR 108 default primary-text segment.
+For example, `b"\x1b%A~\\\x1b%@"` carries a tilde and backslash, then
+returns to the preceding Videotex repertoire. Start with a printable
+non-space ASCII graphic; spaces are allowed thereafter. NAPLPS drawing
+commands, shifts and macros are not supported.
 GeneralString has no initial C1 set. Use `b"\x1b\x22A\x81"` for its first
 IR 73 red-foreground attribute. In VideotexString the same attribute is just
 `b"\x81"`: selecting the already active set again is rejected.

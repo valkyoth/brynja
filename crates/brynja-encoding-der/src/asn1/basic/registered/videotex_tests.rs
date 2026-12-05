@@ -106,7 +106,63 @@ fn videotex_marks_require_a_complete_repertoire_character() {
         b"\x1b(|B\x1b-}\x1b~\xa0",
         b"\x1b(|B\x1b(u!",
         b"\x1b(|@B ",
-        b"\x1b%Adata\x1b%@",
+        b"\x1b%Adata\x0e!\x1b%@",
+    ] {
+        assert!(VideotexString.from_contents(bad, bad.len()).is_err());
+    }
+}
+
+#[test]
+fn ir108_primary_text_and_standard_return() {
+    for kind in [
+        VideotexString,
+        TeletexString,
+        ObjectDescriptor,
+        GraphicString,
+        GeneralString,
+    ] {
+        for byte in 0..=u8::MAX {
+            let first = [27, 37, 65, byte, 27, 37, 64];
+            let next = [27, 37, 65, b'~', byte, 27, 37, 64];
+            assert_eq!(
+                kind.from_contents(&first, first.len()).is_ok(),
+                kind == VideotexString && (0x21..=0x7e).contains(&byte)
+            );
+            assert_eq!(
+                kind.from_contents(&next, next.len()).is_ok(),
+                kind == VideotexString && (0x20..=0x7e).contains(&byte)
+            );
+        }
+    }
+    let run = b"\x1b%A~ x\x1b%@";
+    assert_eq!(
+        VideotexString.from_contents(run, run.len() - 1).err(),
+        Some(BasicError::ContentsLimit)
+    );
+    let mut prefix = run.as_slice();
+    while let Some((_, shorter)) = prefix.split_last() {
+        if shorter.is_empty() {
+            break; // An empty VideotexString needs no switch.
+        }
+        assert!(
+            VideotexString
+                .from_contents(shorter, shorter.len())
+                .is_err()
+        );
+        prefix = shorter;
+    }
+    // Katakana G0 and mosaic G1 before and after the switch, then a C1 attribute.
+    let mixed = b"\x1b(I!\x1b-}\x1b~\xa0\x1b%A~ x\x1b%@_\xa0\x81";
+    assert!(VideotexString.from_contents(mixed, mixed.len()).is_ok());
+    for bad in [
+        &b"\x1b%A\x1b%@"[..],
+        b"\x1b%@",
+        b"\x1b%AX\x1b%AY\x1b%@",
+        b"\x1b%AX\x1b%@\x1b%AY\x1b%@",
+        b"\x1b%AX\x1b(BY\x1b%@",
+        b"\x1b%AX\x81\x1b%@",
+        b"\x1b(|B\x1b%AX\x1b%@",
+        b"\x1b(I!\x1b%AX\x1b%@a",
     ] {
         assert!(VideotexString.from_contents(bad, bad.len()).is_err());
     }

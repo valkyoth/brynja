@@ -2,6 +2,7 @@
 
 use super::{Asn1Error, BasicError, BasicType};
 mod g1;
+mod ir108;
 mod ir73;
 mod multibyte;
 
@@ -170,6 +171,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
     let mut pending = Pending::None;
     let mut right = None;
     let mut ir73 = kind == VideotexString;
+    let mut used_ir108 = false;
     while let Some((&octet, rest)) = bytes.split_first() {
         bytes = rest;
         match octet {
@@ -199,6 +201,16 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
             0x7f if has_delete && pending == Pending::None => (),
             0x1b => {
                 let (&intermediate, rest) = rest.split_first().ok_or(INVALID)?;
+                if intermediate == b'%' {
+                    if kind != VideotexString || pending != Pending::None || used_ir108 {
+                        return Err(BasicError::UnsupportedRepertoire);
+                    }
+                    // This is a whole coding system, not a G0 replacement.
+                    // On standard return the outer G0, G1 and C1 stay intact.
+                    bytes = ir108::primary_text(rest)?;
+                    used_ir108 = true;
+                    continue;
+                }
                 if intermediate == b'"' {
                     let (&selector, rest) = rest.split_first().ok_or(INVALID)?;
                     if selector != b'A' {

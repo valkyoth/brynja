@@ -112,8 +112,12 @@ pub(super) fn segment(bytes: &[u8]) -> Result<&[u8], BasicError> {
                 None if (0x21..=0x7e).contains(cell) => tail,
                 None => return Err(BasicError::UnsupportedRepertoire),
             },
-            [0x19, cell, tail @ ..] => Chart::Supplementary.consume(*cell, tail, &mut left)?,
-            [0x1d, cell, tail @ ..] => Chart::Mosaic.consume(*cell, tail, &mut left)?,
+            // §4.3.3: bit 8 does not select GR for the single-shift operand.
+            // C0/C1 positions still have no cell in either graphic chart.
+            [0x19, cell, tail @ ..] => {
+                Chart::Supplementary.consume(cell & 0x7f, tail, &mut left)?
+            }
+            [0x1d, cell, tail @ ..] => Chart::Mosaic.consume(cell & 0x7f, tail, &mut left)?,
             // LS2/LS3 lock into GL; SI restores the primary repertoire.
             [
                 0x1b,

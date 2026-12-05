@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- DER VideotexString now accepts both low- and high-byte spellings for single-shift supplementary and mosaic graphics inside NAPLPS segments. It preserves the input spelling.
 - DER VideotexString accepts NAPLPS text and blink controls, including repeats after a spacing graphic. Reading and writing preserve the encoded commands without expanding them.
 - DER VideotexString now validates the eight NAPLPS cursor and screen-format controls, including the two address bytes for cursor positioning. The codec preserves these controls without executing them.
 - Added NAPLPS left-hand supplementary and mosaic shifts and return to primary text inside DER VideotexString; switching low bytes does not change the high-byte set.

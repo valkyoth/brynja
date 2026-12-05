@@ -164,6 +164,7 @@ mod tests {
                 b"\x15\x0f\x1b%A\x88A\x86\xffB\x87\x99\x8e\x9e\x1b%@",
             ),
             (VideotexString, b"\x15\x0c\x1b%A\x19He\x1d\x7f@\x1b%@"),
+            (VideotexString, b"\x15\x0c\x1b%A\x19\xc8e\x1d\xff@\x1b%@"),
             (
                 VideotexString,
                 b"\x15\x0f\x1b%A\x1bo\x7f\x1b}\xc8\x0fe\xa1\x1b%@",
@@ -233,6 +234,7 @@ mod tests {
             (VideotexString, b"\x15\x0b\x1b%A\x1c@@\x86@\x1b%@"),
             (VideotexString, b"\x15\x09X\x1b%AA\x0e\x1b%@"),
             (VideotexString, b"\x15\x08\x1b%A\x1d@\x1b%@"),
+            (VideotexString, b"\x15\x09\x1b%A\x19\xc8\xe5\x1b%@"),
             (VideotexString, b"\x15\x0a\x1b%A\x1bnHe\x1b%@"),
             (ObjectDescriptor, b"\x07\x06\x1b$(P!!"),
             (GraphicString, b"\x19\x06\x1b$(P!!"),

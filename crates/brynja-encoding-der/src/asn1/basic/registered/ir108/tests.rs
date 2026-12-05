@@ -247,15 +247,20 @@ fn right_locking_shifts_use_the_selected_chart_until_replaced() {
 
 #[test]
 fn single_shifts_check_every_operand_in_the_selected_set() {
-    // Figures 8 and 63, columns 2–7. Column 4 of G2 is not a standalone character.
+    // Figures 8 and 63. §4.3.3 pairs columns 2–7 with 10–15 for this
+    // operand only. Column 4 of G2 (and its column 12 spelling) is a mark.
     for (shift, columns) in [
         (0x19, [0xfffe_u16, 0xffff, 0, 0xffff, 0xffff, 0x7fff]),
         (0x1d, [0xffff, 0xffff, 0, 0x8000, 0xffff, 0xffff]),
     ] {
         for byte in 0..=u8::MAX {
-            let assigned = usize::from(byte / 16)
-                .checked_sub(2)
-                .and_then(|i| columns.get(i))
+            let column = match byte / 16 {
+                col @ 2..=7 => Some(col - 2),
+                col @ 10..=15 => Some(col - 10),
+                _ => None,
+            };
+            let assigned = column
+                .and_then(|i| columns.get(usize::from(i)))
                 .is_some_and(|mask| mask & (1 << (byte % 16)) != 0);
             for kind in [
                 VideotexString,
@@ -288,22 +293,30 @@ fn supplementary_accents_and_mosaics_do_not_leak_shift_state() {
                 || VideotexString
                     .from_contents(&designated, designated.len())
                     .is_ok();
-            let shifted = [27, 37, 65, 0x19, mark, base, 27, 37, 64];
-            assert_eq!(
-                VideotexString
-                    .from_contents(&shifted, shifted.len())
-                    .is_ok(),
-                expected,
-                "{shifted:?}"
-            );
+            for operand in [mark, mark + 0x80] {
+                let shifted = [27, 37, 65, 0x19, operand, base, 27, 37, 64];
+                assert_eq!(
+                    VideotexString
+                        .from_contents(&shifted, shifted.len())
+                        .is_ok(),
+                    expected,
+                    "{shifted:?}"
+                );
+            }
         }
     }
     // §5.2 example (diaeresis + e), blank mosaic, solid mosaic, then ordinary text.
     let mixed = b"\x1b-L\x0e0\x1b%A\x19He\x1d \x1d\x7f@\x1b%@1\x0f!";
     assert!(VideotexString.from_contents(mixed, mixed.len()).is_ok());
+    // GL=mosaic and GR=supplementary: single-shift a high mosaic cell
+    // unassigned in GR, then use both locks again, without reselecting them.
+    let locked = b"\x1b%A\x1bo!\x1b}\xa1\x1d\xff\x7f\xd0\x1b%@";
+    assert!(VideotexString.from_contents(locked, locked.len()).is_ok());
     for bad in [
         &b"\x1b%A\x1d\x1b%@"[..],
         b"\x1b%A\x19H\x1b%@",
+        b"\x1b%A\x19\xc8\xe5\x1b%@",
+        b"\x1b%A\x1d\xff\xa1\x1b%@",
         b"\x1b%A\x19H\x1d!\x1b%@",
         b"\x1b%A\x1d\x1d!\x1b%@",
         b"\x1b%A\x1d!\x7f\x1b%@",

@@ -91,7 +91,10 @@ VideotexString can also carry one IR 108 segment using its default graphic sets.
 For example, `b"\x1b%A~\\\x1b%@"` carries a tilde and backslash, then
 returns to the preceding Videotex repertoire. Within the segment,
 `b"\x19He"` encodes “ë” and `b"\x1d\x7f"` encodes a solid block mosaic.
-Those are single shifts. To keep supplementary graphics active for high
+Those are single shifts. The shifted byte can also use its high-bit form:
+`19 C8 65` and `1D FF` (hex) give the same graphics. Only the byte directly
+after the shift has this option; the base letter of an accent is still primary
+text. Writing preserves the original bytes. To keep supplementary graphics active for high
 bytes, use `ESC }`; for mosaics use `ESC |`. For example,
 `b"\x1b}\xc8e"` encodes “ë” inside the segment: the mark comes from the
 supplementary set, but the base letter still comes from primary text.

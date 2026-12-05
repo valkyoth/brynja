@@ -318,9 +318,10 @@ Within the segment, SS2 (19 hex) selects one Figure 8 supplementary cell:
 78 spacing graphics or 16 marks that must be completed by SPACE or a
 permitted primary letter (Tables 18, 26–27). SS3 (1D hex) selects one
 of the 65 Figure 63 mosaics (20–3F and 5F–7F hex). A reserved position
-is rejected, not substituted with SPACE. Both shifts use low-byte operands
-common to 7- and 8-bit environments; the 8-bit high-byte aliases are outside
-the profile. Each single shift leaves the previously active areas unchanged.
+is rejected, not substituted with SPACE. In the 8-bit environment (§4.3.3),
+columns 10–15 select the same cells as columns 2–7 for the octet immediately
+after SS2 or SS3. The codec preserves that octet. This rule does not apply
+to the following base letter or change either active graphic area.
 
 In the 8-bit environment, Table 2 and §4.3.3 allow LS2R (`ESC }`) and
 LS3R (`ESC |`) to invoke the supplementary or mosaic set respectively in
@@ -362,7 +363,8 @@ are not validated or executed. The packaged tests check all 256 octets both
 as first and subsequent text under each of the five registered string tags,
 every proper nonempty prefix of a literal segment, and restoration of the
 outer registers. They also check SS2/SS3 operand charts and all 4,096
-mark/base byte pairs. The mixed diaeresis/mosaic fixture matches independent pyasn1 DER framing;
+mark/base byte pairs for each operand spelling. Both low- and high-byte
+diaeresis/mosaic fixtures match independent pyasn1 DER framing;
 pyasn1 does not validate NAPLPS.
 
 All five types also admit IR 150 Greek primary, designated by `ESC ( ! @`.

@@ -38,7 +38,9 @@ The IR 108 tests cover every byte in the first and subsequent positions of
 a default primary-text segment and verify that the outer registers survive
 the return switch. For SS2 and SS3 they check every operand byte at first
 and subsequent use under all five tags, and every possible byte following
-each of the 16 supplementary marks. The two right-hand locks are tested
+each of the 16 supplementary marks in both low- and high-byte spellings
+(8,192 mark/base cases). The packaged consumer checks exact wire preservation
+and rejects a high-byte accent base. The two right-hand locks are tested
 against the same charts, including first use, persistence across primary
 text and single shifts, replacement, all 4,096 mark/base byte pairs, and
 restoration of outer graphics. The left-hand locks also check all 256 first

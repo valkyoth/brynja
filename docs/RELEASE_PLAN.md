@@ -8014,7 +8014,7 @@ Arabic IR 127, Hebrew IR 138/198, Thai IR 166 and Greek IR 227 sets.
 The [coverage table](../release-notes/RELEASE_NOTES_0.34.3.md#coverage-and-remaining-work)
 distinguishes a working pair for each primitive tag from full repertoire
 coverage. Videotex admits one IR 108 segment with primary text, supplementary
-characters and mosaics via single shifts or independent locking shifts
+characters and mosaics via single shifts (low- or high-byte operands) or independent locking shifts
 (LS2/LS3 and LS2R/LS3R), SI to restore primary text, the eight X3.110
 §6.1.2 format effectors, the Figure 65 text and blink controls (including
 unexpanded repeats), and standard return.

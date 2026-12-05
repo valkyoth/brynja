@@ -87,11 +87,13 @@ sequence is not accepted. Videotex also admits IR 72 mosaics, IR 89 Arabic
 For example, `b"\x1b(|B\x1b(ue"` selects the acute accent and its Latin
 base to encode “é”; `b"\x1b(|@ "` uses SPACE to encode a vector overbar.
 These three designations are not valid in TeletexString.
-VideotexString can also carry one IR 108 default primary-text segment.
+VideotexString can also carry one IR 108 segment using its default graphic sets.
 For example, `b"\x1b%A~\\\x1b%@"` carries a tilde and backslash, then
-returns to the preceding Videotex repertoire. Start with a printable
-non-space ASCII graphic; spaces are allowed thereafter. NAPLPS drawing
-commands, shifts and macros are not supported.
+returns to the preceding Videotex repertoire. Within the segment,
+`b"\x19He"` encodes “ë” and `b"\x1d\x7f"` encodes a solid block mosaic.
+Each shift affects just one character; the next unshifted graphic uses
+primary text again. A plain SPACE cannot start the segment. Drawing
+commands, locking shifts and macros within IR 108 remain unsupported.
 
 GeneralString and VideotexString accept the IR 1 bell and file, group,
 record and unit separators as data, not actions. Only GeneralString can

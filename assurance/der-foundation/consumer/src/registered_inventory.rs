@@ -6,6 +6,22 @@ use super::{DerLimits, decode_basic};
 use brynja_encoding_der::BasicType::{GeneralString, GraphicString, ObjectDescriptor};
 use std::{collections::BTreeSet, vec::Vec};
 
+// Check the lower-register premise of the IR 105 disposition against every
+// positive graphic fixture, not merely the number of entries in each row.
+fn check_lower_slot(section: &str, id: &str, contents: &[u8]) {
+    let matches = match (section, id) {
+        ("2.1", "6") => contents == b"A", // already invoked as G0
+        ("2.1", _) => matches!(contents, [0x1b, b'(', _, _]),
+        ("2.2", _) => matches!(contents, [0x1b, b'(', b'!', _, _]),
+        ("2.3", _) => matches!(contents, [0x1b, b'-', _, 0x1b, b'~', 0xa0..=0xff]),
+        ("2.4", "42" | "58" | "87") => matches!(contents, [0x1b, b'$', b'@'..=b'B', _, _]),
+        ("2.4", "168") => matches!(contents, [0x1b, b'&', b'@', 0x1b, b'$', b'B', _, _]),
+        ("2.4", _) => matches!(contents, [0x1b, b'$', b'(', _, _, _]),
+        _ => false,
+    };
+    assert!(matches, "review the lowest graphic register for IR {id}");
+}
+
 pub(super) fn check(limits: DerLimits) {
     let mut ids = BTreeSet::new();
     let mut rows = include_str!("registered-sets.md")
@@ -32,6 +48,25 @@ pub(super) fn check(limits: DerLimits) {
                 .iter()
                 .map(|p| u8::from_str_radix(core::str::from_utf8(p).unwrap(), 16).unwrap())
                 .collect();
+            if graphic {
+                check_lower_slot(section, id, &contents);
+                // A successfully used lower register cannot supply an IR 105
+                // operand. Check both public entry points on those same bytes.
+                for shift in [0x8e, 0x8f] {
+                    let mut probe = contents.clone();
+                    probe.extend_from_slice(&[0x1b, b'"', b'G', shift, b'A']);
+                    let mut wire = std::vec![27, u8::try_from(probe.len()).unwrap()];
+                    wire.extend_from_slice(&probe);
+                    assert!(
+                        decode_basic(GeneralString, &wire, limits).is_err(),
+                        "IR {id}"
+                    );
+                    assert!(
+                        GeneralString.from_contents(&probe, probe.len()).is_err(),
+                        "IR {id}"
+                    );
+                }
+            }
             let len = u8::try_from(contents.len()).unwrap();
             assert!(len < 128, "fixture expects short-form length");
             for (kind, tag) in [

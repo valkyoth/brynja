@@ -518,8 +518,10 @@ A span must contain at least one printable IR 6 byte (20–7E) while IR 6
 is active on the left. Its matching end byte must follow. Controls, shifts,
 nested spans and other graphic sets are not swallowed as text. IR 105 is
 still unsupported: both of its controls require an appropriately designated
-G2/G3 operand. No tested encoding meets that prerequisite and X.690 §11.4's
-lowest-register requirement here.
+G2/G3 operand. The [inventory analysis](../assurance/der-foundation/consumer/src/registered-sets.md#why-ir-105-has-no-positive-generalstring-example)
+finds that every graphic entry in the pinned register has a lower designation;
+no operand can reach G2/G3 canonically in GeneralString. The proposed
+disposition is not a positive example or a change to the decoder.
 
 GeneralString can instead designate IR 107 with `ESC 2/2 4/8`, or switch
 between IR 107 and IR 73. TeletexString starts in IR 107. Besides the

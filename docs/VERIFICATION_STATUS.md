@@ -101,6 +101,11 @@ octets under all five tags and subsequent C1 octets. Bibliographic spans are
 tested with every candidate body and end byte; shifted G1 and non-IR-6 G0
 cannot bypass the span's graphic checks. IR 67 and its separately designated
 revision IR 124 do not inherit each other's control state.
+For IR 105, the package-external consumer checks the lower-register form of
+each of the 132 positive graphic examples and rejects both single shifts
+after each through the decoder and value constructor. The packaged unit test
+also checks all 256 candidate operand bytes for both shifts in six states,
+and verifies that another C1 registration can still use those same octets.
 For IR 107, the packaged tests exercise all 5,120 digit/spacing/final
 combinations per route (initial TeletexString and explicitly designated
 GeneralString), plus wrong-set rejection and switches in both directions.

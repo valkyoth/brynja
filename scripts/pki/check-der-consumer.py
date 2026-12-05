@@ -130,6 +130,7 @@ def main():
                          'controls::locking_shifts_belong_to_the_active_primary_set',
                          'controls::supplementary_controls_follow_the_current_registration',
                          'supplementary::c1_charts_are_scoped_at_first_and_subsequent_use',
+                         'supplementary::ir105_has_no_designated_single_shift_operand_in_general_string',
                          'supplementary::bibliographic_spans_and_revisions_do_not_bypass_graphic_validation',
                          'controls::teletex_defaults_lists_and_optional_page_commands',
                          'chinese::chinese_cells_match_converter_and_chart', 'chinese::chinese_pairs_and_designations_are_indivisible',

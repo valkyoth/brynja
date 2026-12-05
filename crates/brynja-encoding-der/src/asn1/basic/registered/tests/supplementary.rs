@@ -3,6 +3,41 @@ use super::{GeneralString, KINDS};
 const REVISED: &[u8] = b"\x1b&@\x1b\"B";
 
 #[test]
+fn ir105_has_no_designated_single_shift_operand_in_general_string() {
+    let accepts = |wire: &[u8]| GeneralString.from_contents(wire, wire.len()).is_ok();
+    let ir105 = &b"\x1b\"G"[..];
+    for setup in [
+        &b""[..],            // initial G0 (IR 6)
+        b"\x1b(I!",          // Katakana in G0
+        b"\x1b-A\x1b~\xa1",  // Latin-1 in G1, invoked in GR
+        b"\x1b-A\x0e!",      // same G1 invoked in GL
+        b"\x1b-A\x0e!\x0fA", // G0 restored, G1 still designated
+        b"\x1b\"@\x89",      // another C1 already designated
+    ] {
+        assert!(accepts(setup));
+        assert!(!accepts(&[setup, ir105].concat()));
+        for shift in [0x8e, 0x8f] {
+            let shifted = [setup, ir105, &[shift]].concat();
+            assert!(!accepts(&shifted));
+            for byte in 0..=u8::MAX {
+                assert!(!accepts(&[&shifted[..], &[byte]].concat()));
+            }
+        }
+    }
+    // Neither high-slot designation can be substituted for an available
+    // lower one. Reject these independently of whether IR 105 was selected.
+    for (shift, lock, high94, high96) in [(0x8e, b'n', b'*', b'.'), (0x8f, b'o', b'+', b'/')] {
+        for higher in [[27, high94, b'I'], [27, high96, b'A']] {
+            assert!(!accepts(&[&higher[..], &[27, lock, b'!']].concat()));
+            assert!(!accepts(&[&higher[..], ir105, &[shift, b'!']].concat()));
+        }
+    }
+    // These are not globally forbidden octets: under IR 56 both encode
+    // standalone controls. Test context, not a byte blacklist.
+    assert!(accepts(b"\x1b\"@\x8e\x8f"));
+}
+
+#[test]
 fn c1_charts_are_scoped_at_first_and_subsequent_use() {
     let rows: &[(&[u8], &[u8], &[u8])] = &[
         (b"\x1b\"E", &[0x8a], &[0x8a]),

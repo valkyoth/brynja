@@ -50,11 +50,30 @@ ESC; its witness uses ESC to designate Katakana and then encodes a graphic.
 The other witnesses do not establish support for all terminal commands.
 
 Nine of ten §2.6 sets have witnesses. IR 124's revision prefix distinguishes
-its partial-line controls from the older IR 67. IR 105 has only SS2 and SS3:
-they invoke an already designated G2 or G3 character. GeneralString does not
-start with either register designated. No canonical designation for an operand
-has been established here under X.690 §11.4's lowest-register rule. Keep IR
-105 open; a bare shift or an unused designation is not a witness.
+its partial-line controls from the older IR 67.
+
+### Why IR 105 has no positive GeneralString example
+
+1. [IR 105](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/105.pdf)
+   assigns only SS2 and SS3. Each selects **one graphic from an already
+   designated G2 or G3**. Neither is standalone data; neither designates a set.
+2. [X.690 (2021)](https://www.itu.int/rec/T-REC-X.690-202102-I/en)
+   §8.23.5.2 Table 3 starts GeneralString with IR 6 in G0 and IR 1 in C0,
+   not with a G2 or G3 set. §11.4 requires the lowest register defined for
+   the entry, not the lowest *unused* register.
+3. The four graphic tables in the pinned index exhaust this inventory.
+   Sections 2.1, 2.2 and 2.4 give a G0 route for 63 + 7 + 19 entries;
+   §2.3 gives a G1 route for the other 43. The historic short multibyte
+   designations and the IR 168 revision still select G0. Thus none of
+   the 132 graphic entries can first be designated into G2 or G3 under
+   that rule. A previous use of G0 or G1 cannot change this.
+
+This is a conclusion about canonical **GeneralString in the pinned register**,
+not about every ISO 2022 profile, BER, or single shifts inside the separate
+Videotex IR 108 coding system. Reopen it if the register or the normative rule
+changes. Proposed disposition: retain IR 105 in the denominator, with no
+positive witness; explicit scope acceptance is pending. A rejected input is
+regression evidence, not a 155th successful round trip.
 
 For each open entry, review the registration sheet, permitted tags, designation,
 invocation, unassigned cells and revision history before moving it to the

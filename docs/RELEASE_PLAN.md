@@ -8014,8 +8014,9 @@ Arabic IR 127, Hebrew IR 138/198, Thai IR 166 and Greek IR 227 sets.
 The [coverage table](../release-notes/RELEASE_NOTES_0.34.3.md#coverage-and-remaining-work)
 distinguishes a working pair for each primitive tag from full repertoire
 coverage. Videotex admits one IR 108 segment with primary text, supplementary
-characters and mosaics via single shifts or right-hand locking shifts (LS2R
-and LS3R), and standard return. The three types admitting all graphic sets also support five reviewed
+characters and mosaics via single shifts or independent locking shifts
+(LS2/LS3 and LS2R/LS3R), SI to restore primary text, and standard return.
+The three types admitting all graphic sets also support five reviewed
 national ISO 646 repertoires. Wider NAPLPS and register coverage and final acceptance remain open.
 
 Plan scope: Complete the remaining authenticated DER universal value codecs, including REAL, character-string families, object descriptors, time/date/duration and IRI forms where defined by the admitted ASN.1 edition, with matching strict decoders and canonical writers; close the full type inventory without substituting unchecked bytes or platform floating-point approximations.

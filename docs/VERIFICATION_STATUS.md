@@ -41,7 +41,11 @@ and subsequent use under all five tags, and every possible byte following
 each of the 16 supplementary marks. The two right-hand locks are tested
 against the same charts, including first use, persistence across primary
 text and single shifts, replacement, all 4,096 mark/base byte pairs, and
-restoration of outer graphics. These checks do not qualify drawing or macros.
+restoration of outer graphics. The left-hand locks also check all 256 first
+operands under all five types, persistence across right-hand and single shifts,
+and all 4,096 mark/base byte pairs on return to primary text. The external
+consumer checks a mixed-area round trip and rejection of a base letter in
+the wrong set. These checks do not qualify drawing or macros.
 For primary controls the packaged tests check all 256 first-use bytes after
 IR 106 selection and IR 1 restoration under all five tags. A mixed GeneralString
 fixture keeps Katakana G0, Hebrew G1 and IR 73 C1 active across a C0 change.

@@ -324,13 +324,22 @@ the profile. Each single shift leaves the previously active areas unchanged.
 
 In the 8-bit environment, Table 2 and §4.3.3 allow LS2R (`ESC }`) and
 LS3R (`ESC |`) to invoke the supplementary or mosaic set respectively in
-GR (A0–FF). Primary text stays in GL. For example, after LS2R, C8 hex
+GR (A0–FF). These shifts leave GL unchanged. With primary text in GL, after LS2R, C8 hex
 followed by lowercase e is “ë” (§5.2); after LS3R, FF is a solid mosaic.
 The profile requires an immediate, assigned graphic and rejects a repeated
 lock to the already active set. Before the first lock the default GR is the
 picture-instruction set, not a graphics shortcut; its bytes remain unsupported.
 The locks end at the standard return. The mixed package-external fixture also
 matches pyasn1 DER framing, not independent NAPLPS interpretation.
+
+Table 2 also defines LS2 (`ESC n`) and LS3 (`ESC o`) for low bytes (GL),
+and SI (0F) for restoring primary text. The two areas are independent.
+A supplementary mark must be followed by actual SPACE or an admitted
+primary base letter, not merely a low byte with the same numeric value.
+If primary text is not active, SI can supply the needed change before the
+base. Under LS3, position 2/0 is the blank mosaic and cannot serve as SPACE.
+Under LS2, SPACE already has its ordinary meaning (§4.4); this profile does
+not accept a redundant SI just to encode a spacing mark.
 
 The one-segment, first-graphic and explicit-return requirements are limits
 of this profile. Other locking shifts, drawing instructions, macros and arbitrary payloads
@@ -514,7 +523,7 @@ values of this type supported?”.
 | Registered-string family | Current coverage against X.680 Table 8 | What is still open |
 | --- | --- | --- |
 | TeletexString (20) | Each of the 14 named registrations has at least one admitted form. | Controls and combinations remain restricted; recognizing a registration is not validating its entire repertoire. |
-| VideotexString (21) | All 17 named registrations have at least one admitted form, including IR 108 primary text and supplementary and mosaic graphics via single shifts and right-hand locking shifts. | NAPLPS outside this graphic subset is unsupported; the other registrations also retain the profile limits above. |
+| VideotexString (21) | All 17 named registrations have at least one admitted form, including IR 108 primary text and supplementary and mosaic graphics via single shifts and independent left- and right-hand locking shifts. | NAPLPS outside this graphic subset is unsupported; the other registrations also retain the profile limits above. |
 | GraphicString (25) and ObjectDescriptor (7) | A reviewed subset of graphic sets; ObjectDescriptor uses GraphicString contents. | The standard says **all G sets** for GraphicString. The implemented designations and invocations are not that full set. |
 | GeneralString (27) | Reviewed graphic sets, IR 1 and IR 106 primary control subsets, and explicit IR 73 and IR 107 supplementary control subsets. | The standard says **all G and all C sets**. Unsupported controls are not passed through. |
 

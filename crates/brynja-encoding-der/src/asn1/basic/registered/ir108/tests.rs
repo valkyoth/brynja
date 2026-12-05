@@ -1,6 +1,83 @@
 use crate::BasicType::*;
 
 #[test]
+fn left_locks_select_only_the_left_area_and_si_restores_primary() {
+    for (selector, masks) in [
+        (b'n', [0xfffe_u16, 0xffff, 0, 0xffff, 0xffff, 0x7fff]),
+        (b'o', [0xffff, 0xffff, 0, 0x8000, 0xffff, 0xffff]),
+    ] {
+        for byte in 0..=u8::MAX {
+            let assigned = usize::from(byte / 16)
+                .checked_sub(2)
+                .and_then(|col| masks.get(col))
+                .is_some_and(|mask| mask & (1 << (byte % 16)) != 0);
+            for kind in [
+                VideotexString,
+                TeletexString,
+                GeneralString,
+                GraphicString,
+                ObjectDescriptor,
+            ] {
+                let first = [27, 37, 65, 27, selector, byte, 27, 37, 64];
+                assert_eq!(
+                    kind.from_contents(&first, first.len()).is_ok(),
+                    kind == VideotexString && assigned
+                );
+                if (0x20..=0x7f).contains(&byte) {
+                    // A right lock and a single shift must both leave GL alone.
+                    let later = [
+                        27, 37, 65, 27, selector, b'!', 27, b'|', 0xff, 0x1d, b'!', byte, 27, 37,
+                        64,
+                    ];
+                    assert_eq!(
+                        kind.from_contents(&later, later.len()).is_ok(),
+                        kind == VideotexString && (assigned || byte == b' ')
+                    );
+                }
+            }
+        }
+    }
+    for mark in 0x40..=0x4f {
+        for base in 0..=u8::MAX {
+            let single = [27, 37, 65, 0x19, mark, base, 27, 37, 64];
+            let locked = [27, 37, 65, 27, b'n', mark, 15, base, 27, 37, 64];
+            assert_eq!(
+                VideotexString.from_contents(&locked, locked.len()).is_ok(),
+                base != b' ' && VideotexString.from_contents(&single, single.len()).is_ok()
+            );
+        }
+    }
+    for good in [
+        &b"\x1b%A\x1bnH\x0feA\x1b%@"[..], // ë, then primary A
+        b"\x1b%A\x1bnH !\x1b%@",          // spacing accent, still G2
+        b"\x1b%A\x1bo\x7f\x19H\x0feA\x1b%@",
+        b"\x1b%A\x1bo\x7f\x19H\x0f A\x1b%@",
+        b"\x1b%A\x1bo\x7f\x1b}\xc8\x0fe\xa1\x1b%@",
+        b"\x1b%A\x1bn!\x1bo \x0f A\x1b%@",
+    ] {
+        assert!(
+            VideotexString.from_contents(good, good.len()).is_ok(),
+            "{good:?}"
+        );
+    }
+    for bad in [
+        &b"\x1b%A\x1bnHe\x1b%@"[..], // e is not primary under LS2
+        b"\x1b%A\x1bo!\x19H \x1b%@", // mosaic blank is not SPACE
+        b"\x1b%A\x1bnH\x0f\x1b%@",
+        b"\x1b%A\x1bo!\x0f\x1b%@",
+        b"\x1b%A\x1bn!\x1bn!\x1b%@",
+        b"\x1b%A\x0fA\x1b%@",
+        b"\x1b%A\x1bo!\xa1\x1b%@",
+        b"\x1b%A\x1bo!\x0e!\x1b%@",
+    ] {
+        assert!(
+            VideotexString.from_contents(bad, bad.len()).is_err(),
+            "{bad:?}"
+        );
+    }
+}
+
+#[test]
 fn right_locking_shifts_use_the_selected_chart_until_replaced() {
     // Independent column masks from X3.110 figures 8 and 63, for complete
     // standalone graphics. An accent by itself is not a complete graphic.

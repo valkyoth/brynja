@@ -95,9 +95,13 @@ Those are single shifts. To keep supplementary graphics active for high
 bytes, use `ESC }`; for mosaics use `ESC |`. For example,
 `b"\x1b}\xc8e"` encodes “ë” inside the segment: the mark comes from the
 supplementary set, but the base letter still comes from primary text.
+For low bytes use `ESC n` for supplementary or `ESC o` for mosaic
+graphics. Use SI (0F hex) to return to primary text. For example,
+`b"\x1bnH\x0fe"` also encodes “ë”: SI makes the final `e` a primary letter.
+The low-byte selection does not change how high bytes are read.
 Each locking shift must introduce a graphic from the new set. A plain
-SPACE cannot start the segment. Drawing, macros and other locking shifts
-within IR 108 remain unsupported.
+SPACE cannot start the segment. Drawing, macros and shifts to the
+picture-instruction set remain unsupported.
 
 GeneralString and VideotexString accept the IR 1 bell and file, group,
 record and unit separators as data, not actions. Only GeneralString can

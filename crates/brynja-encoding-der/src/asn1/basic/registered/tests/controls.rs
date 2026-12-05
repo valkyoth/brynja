@@ -17,10 +17,13 @@ fn supplementary_controls_follow_the_current_registration() {
         for end in 0..=u8::MAX {
             for space in [false, true] {
                 let accepted = [
-                    (b'm', false, &b"04"[..]),
-                    (b'J', true, b"01"),
-                    (b'K', true, b"0"),
-                    (b'L', true, b"0123"),
+                    (b'm', false, &b"01349"[..]),
+                    (b'J', true, b"01236789"),
+                    (b'K', true, b"0123456"),
+                    (b'L', true, b"012345678"),
+                    (b'S', true, b"01"),
+                    (b'e', true, b"026"),
+                    (b'B', true, b"0"),
                 ]
                 .iter()
                 .any(|&(f, s, digits)| f == end && s == space && digits.contains(&digit));
@@ -47,8 +50,8 @@ fn supplementary_controls_follow_the_current_registration() {
         b"\x1b\x22H\x9b4",
         b"\x1b\x22H\x9b0 ",
         b"\x1b\x22H\x9b04m",
-        b"\x1b\x22H\x9bm",
-        b"\x1b\x22H\x9b L",
+        b"\x1b\x22H\x9b m",
+        b"\x1b\x22H\x9bL",
         b"\x1b\x22H\x9b4m\x81",
         b"\x1b\x22H\x9b31m",
         b"\x1b\x22H\x9b0;4m",
@@ -66,6 +69,112 @@ fn supplementary_controls_follow_the_current_registration() {
         b"\x1b!E\x1a\x1b(I!\x1b-S\x1b~\xe0\x1b\x22A\x81\x1b\x22H\x8b_\x8c\x1b\x22A\x9b6A\xe1\x1a";
     assert!(GeneralString.from_contents(mixed, mixed.len()).is_ok());
     assert!(GeneralString.from_contents(b"\x8b", 1).is_err());
+}
+
+#[test]
+fn teletex_defaults_lists_and_optional_page_commands() {
+    let check = |suffix: &[u8], accepted| {
+        let t = [&b"\x9b"[..], suffix].concat();
+        let g = [&b"\x1b\x22H"[..], &t].concat();
+        for (kind, body) in [(TeletexString, t.as_slice()), (GeneralString, g.as_slice())] {
+            assert_eq!(
+                kind.from_contents(body, body.len()).is_ok(),
+                accepted,
+                "{kind:?} {body:?}"
+            );
+        }
+    };
+    for suffix in [
+        &b"m"[..],
+        b" J",
+        b" K",
+        b" L",
+        b" S",
+        b" e",
+        b" B",
+        b"15 J",
+        b"3;4m",
+        b"26;22;23;24;29m",
+        b";50 B",
+        b"100;200 B",
+        b"0;0 B",
+        b"100 B",
+        b"100; B",
+        b"2 eA\x9bm",
+    ] {
+        check(suffix, true);
+    }
+    for suffix in [
+        &b""[..],
+        b" ",
+        b"4 J",
+        b"5 J",
+        b"16 J",
+        b"01 J",
+        b"2 S",
+        b"3 e",
+        b"50;100 B",
+        b"100;150 B",
+        b"100;050 B",
+        b"100;50; B",
+        b";4m",
+        b"4;m",
+        b"3;;4m",
+        b"4;0m",
+        b"4;24m",
+        b"4;4m",
+        b"2;4m",
+        b"4:3m",
+        b"22;23;24;26;29;m",
+        b"3;4",
+        b"3;4 m",
+        b"31m",
+        b"3;\x9b4m",
+    ] {
+        check(suffix, false);
+    }
+    // Test every pairing of the listed rendition parameters without using
+    // the implementation's masks. A list can address each aspect only once.
+    let groups: &[&[&[u8]]] = &[
+        &[b"1", b"22"],
+        &[b"3", b"23"],
+        &[b"4", b"24"],
+        &[b"9", b"29"],
+        &[b"26"],
+    ];
+    for (i, &left) in groups.iter().enumerate() {
+        for (j, &right) in groups.iter().enumerate() {
+            for &a in left {
+                for &b in right {
+                    check(&[a, b";", b, b"m"].concat(), i != j);
+                }
+            }
+        }
+    }
+    for n in 0u8..100 {
+        let digits = [b'0' + n / 10, b'0' + n % 10, b' ', b'J'];
+        check(&digits, (10..=15).contains(&n));
+    }
+    let fields: &[&[u8]] = &[b"", b"0", b"00", b"50", b"050", b"100", b"150", b"200"];
+    for &line in fields {
+        for &character in fields {
+            let ok = matches!(line, b"" | b"0" | b"100")
+                && matches!(character, b"" | b"0" | b"50" | b"100" | b"200");
+            check(&[line, b";", character, b" B"].concat(), ok);
+        }
+    }
+    for kind in KINDS {
+        let bare = b"\x9b3;4m";
+        assert_eq!(
+            kind.from_contents(bare, bare.len()).is_ok(),
+            kind == TeletexString
+        );
+        let explicit = b"\x1b\x22H\x9b3;4m";
+        assert_eq!(
+            kind.from_contents(explicit, explicit.len()).is_ok(),
+            kind == GeneralString
+        );
+    }
 }
 
 #[test]

@@ -47,6 +47,9 @@ use of IR 73, redundant selection, and that a new value starts without it.
 For IR 107, the packaged tests exercise all 5,120 digit/spacing/final
 combinations per route (initial TeletexString and explicitly designated
 GeneralString), plus wrong-set rejection and switches in both directions.
+Both routes test all 81 nondefault rendition-parameter pairs, all 100
+two-digit page-format spellings, and a 64-pair graphic-size matrix.
+Mixed-command fixtures round-trip through the packaged reader and writer.
 IR 72, 89 and 128 tests check every graphic cell both immediately
 after designation and after another graphic in that set. IR 128 tests also
 cover its 13 accent positions against both Latin letter cases and all 16

@@ -21,6 +21,7 @@ C0 = REGISTERED.parent / "registered/c0.rs"
 C1 = REGISTERED.parent / "registered/c1.rs"
 G1 = REGISTERED.parent / "registered/g1.rs"
 IR73 = REGISTERED.parent / "registered/ir73.rs"
+IR107 = REGISTERED.parent / "registered/ir107.rs"
 IR108 = REGISTERED.parent / "registered/ir108.rs"
 MULTIBYTE = REGISTERED.parent / "registered/multibyte.rs"
 BASIC_PROOFS = Path("crates/brynja-encoding-der/src/asn1/basic/proofs.rs")
@@ -52,6 +53,7 @@ SOURCES = (
     C1,
     G1,
     IR73,
+    IR107,
     IR108,
     MULTIBYTE,
     BASIC_PROOFS,
@@ -72,8 +74,9 @@ EXPECTED_SHA256 = {
     LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
     ASN1: "29ce934648d631ecda008fbe941fc372ce4a1603bda0f61a9b2e2740a8a0262b",
     BASIC: "09a8b81bf3e16a48fcbc62ca559def231a41e227bf6fa50c1bec487102fe2096",
-    REGISTERED: "ac4e74f04cd1c644a8f829cc40fca76b6a68535f978b36f6dfeedeb4d1c334bc",
-    C1: "95c36bc807a0b965b12bca4a5a6f334661294e0b3945b7f68c2bad2c4d1f9932",
+    REGISTERED: "5cfe95be1589cb8e1e5501bf87afb8bb9dcb1d2e58eb2176aa31923f815a8b25",
+    C1: "ec86e6993beebe3ceb522516ea1e30a36cf26f9c341b62dce188eb24fe6169e9",
+    IR107: "7cf47de19b07584a756680480d7cf7087f9c4d685da38c367666351d3ca2e12b",
     C0: "3599f9600b963ddf6b371317198ac18fa5f2018db0e00046cbaebad793beb8ca",
     IR108: "c87285ab7009cc56a9100ce4b76e01112e3eeb8a9bcbe2ef2fc466dd6c8bcb19",
     IR73: "724ab636149feb3aeb621454f6f711f34f44a40517f66839caeb7293bd6657bc",

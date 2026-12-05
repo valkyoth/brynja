@@ -1,6 +1,6 @@
 //! Supplementary controls: the same octet can mean different things in each set.
 
-use super::{BasicError, BasicType, INVALID, Pending, ir73};
+use super::{BasicError, BasicType, INVALID, Pending, ir73, ir107};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Set {
@@ -30,7 +30,7 @@ impl Set {
                 pending.control()?;
                 Ok(rest)
             }
-            (Self::Ir107, 0x9b) if pending == Pending::None => ir107_sequence(rest),
+            (Self::Ir107, 0x9b) if pending == Pending::None => ir107::sequence(rest),
             _ => Err(BasicError::UnsupportedRepertoire),
         }
     }
@@ -56,17 +56,5 @@ impl Set {
         // ECMA-35 §8.5.2: no separate invocation after C1 designation.
         let (&first, rest) = rest.split_first().ok_or(INVALID)?;
         Ok((next, next.consume(first, rest, Pending::None)?))
-    }
-}
-
-// T.61 §§3.3.3.4 and 4.2.4.2: basic functions with one explicit digit.
-// Consume the exact command, not a prefix up to an arbitrary terminal byte.
-fn ir107_sequence(rest: &[u8]) -> Result<&[u8], BasicError> {
-    match rest {
-        [b'0' | b'4', b'm', tail @ ..]
-        | [b'0' | b'1', b' ', b'J', tail @ ..]
-        | [b'0', b' ', b'K', tail @ ..]
-        | [b'0'..=b'3', b' ', b'L', tail @ ..] => Ok(tail),
-        _ => Err(BasicError::UnsupportedRepertoire),
     }
 }

@@ -207,23 +207,33 @@ GeneralString can instead designate IR 107 with `ESC 2/2 4/8`, or switch
 between IR 107 and IR 73. TeletexString starts in IR 107. Besides the
 single-octet partial-line controls, IR 107 defines CSI (9B hex); its suffix
 is interpreted under [T.61](https://www.itu.int/rec/T-REC-T.61-198811-S/en),
-not under Videotex. The following basic forms use one explicit ASCII digit;
-`SP` is one space octet, not optional whitespace (§§3.3.3.4, 4.2.4.2).
+not under Videotex. The paired codec checks seven presentation functions
+(§§3.3.3.4, 4.2.4.2; Annex E §§E.3.2.2, E.4.2.2). After CSI, ASCII decimal
+parameters precede the suffix below. `SP` is one literal space octet.
 
-| Function | Bytes after CSI | Admitted digits |
+| Function | Suffix | Admitted parameter values |
 | --- | --- | --- |
-| Page format | digit, SP, J | 0, 1 |
-| Graphic rendition | digit, m | 0, 4 |
-| Horizontal spacing | digit, SP, K | 0 |
-| Vertical spacing | digit, SP, L | 0, 1, 2, 3 |
+| Page format (PFS) | SP J | 0–3, 6–15; 4 and 5 are reserved |
+| Graphic rendition (SGR) | m | 0 alone, or semicolon-separated selections from 1, 3, 4, 9, 22, 23, 24, 26, 29 |
+| Horizontal spacing (SHS) | SP K | 0–6 |
+| Vertical spacing (SVS) | SP L | 0–8 |
+| Presentation direction (SPD) | SP S | 0, 1 |
+| Graphic size (GSM) | SP B | First dimension 100; second 50, 100 or 200 |
+| Character orientation (SCO) | SP e | 0, 2, 6 |
 
-This checks command syntax and preserves the bytes. It neither renders a
-page nor enforces terminal-layout rules such as placing page-format controls
-before a page break. Omitted defaults, parameter lists and optional service
-extensions are outside this profile, not necessarily invalid T.61. The tests
-try every digit, every final byte, with and without SP, in both the initial
-and explicitly designated IR 107 set. Two external fixtures independently
-matched pyasn1 DER framing; that comparison does not validate T.61 syntax.
+Omission selects the command default. For GSM an empty or zero field denotes
+100 and the trailing default may be omitted (Annex D). Leading zeroes are
+not accepted (§4.2.3.1). For SGR the default cannot appear in a list; this
+profile also excludes repeated or competing selections for the same aspect.
+For example, italic plus underline is accepted; underline plus cancel-underline
+in the same command is not. At most 14 parameter bytes are needed.
+
+The codec preserves the wire form. It does not negotiate optional terminal
+capabilities, render a page, or claim that a size or direction is usable
+with a particular page format. Tests exercise all single-digit/final pairs
+with and without SP, default and multi-parameter cases, and wrong-set
+rejection. Two new external fixtures independently matched pyasn1 DER
+framing; that comparison does not validate T.61 syntax.
 
 With IR 73 active, the reader and writer accept the 8-bit CSI introducer
 (9B hex) only with a reviewed parallel Videotex function. [ETS 300 072,

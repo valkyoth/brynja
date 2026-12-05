@@ -4,6 +4,7 @@ use super::{Asn1Error, BasicError, BasicType};
 mod c0;
 mod c1;
 mod g1;
+mod ir107;
 mod ir108;
 mod ir73;
 mod multibyte;

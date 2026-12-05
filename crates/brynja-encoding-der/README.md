@@ -106,7 +106,11 @@ IR 73 red-foreground attribute. In VideotexString the same attribute is just
 `b"\x81"`: selecting the already active set again is rejected.
 GeneralString can select IR 107 instead: `b"\x1b\x22H\x9b4m"` requests
 underlining. TeletexString starts in IR 107, so the same command there is
-just `b"\x9b4m"`. The codec preserves these bytes; it does not render text.
+just `b"\x9b4m"`. For underlined italics followed by a reset, use
+`b"\x9b3;4mA\x9bm"`: the first command applies both attributes to A,
+and the parameterless command requests the default rendition. The codec
+validates and preserves the bytes; it does not render text or negotiate
+a terminal’s optional page formats.
 The IR 107 and Videotex CSI command sets are not interchangeable.
 GraphicString, ObjectDescriptor and GeneralString accept the
 British, Japanese Roman, Italian, German and French national ISO 646 sets.

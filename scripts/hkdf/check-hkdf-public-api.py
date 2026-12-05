@@ -204,9 +204,11 @@ def package_files(crate):
     reviewed = [list(PACKAGE_INPUTS), [*PACKAGE_INPUTS, 'tests/**/*.rs']]
     if package.get('name') == 'brynja-encoding-der':
         contract = 'tests/reader_contract.rs'
-        reviewed = [[*PACKAGE_INPUTS, contract]]
+        reviewed = [[*PACKAGE_INPUTS, 'LICENSE-UNICODE', contract]]
         if not (crate / contract).is_file() or 'exclude' in package:
             raise ValueError('DER package must include the standalone reader contract')
+        if not (crate / 'LICENSE-UNICODE').is_file():
+            raise ValueError('DER package lacks LICENSE-UNICODE')
     if package.get('name') == 'brynja-mac-poly1305':
         reviewed = [[*PACKAGE_INPUTS, 'tests/vectors.rs', 'tests/data/rfc8439.tsv']]
         if not all((crate / path).is_file() for path in reviewed[0][-2:]):

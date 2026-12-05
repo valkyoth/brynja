@@ -209,14 +209,15 @@ class PublicApiTests(unittest.TestCase):
     def test_der_reader_contract_is_the_only_packaged_test(self):
         with tempfile.TemporaryDirectory() as tmp:
             crate = api.shutil.copytree(api.ROOT / 'crates/brynja-encoding-der', Path(tmp) / 'der')
-            test = 'tests/reader_contract.rs'
-            for extra in ([], ['tests/**/*.rs'], [test, 'tests/other.rs']):
+            notice, test = 'LICENSE-UNICODE', 'tests/reader_contract.rs'
+            for extra in ([test], [notice], [notice, 'tests/**/*.rs'], [notice, test, 'tests/other.rs']):
                 pkg = {'name': 'brynja-encoding-der', 'include': [*api.PACKAGE_INPUTS, *extra]}
                 with patch.object(api.tomllib, 'loads', return_value={'package': pkg}), self.assertRaises(ValueError):
                     api.package_files(crate)
-            (crate / test).unlink()
-            with self.assertRaisesRegex(ValueError, 'missing|standalone reader contract'):
-                api.package_files(crate)
+            for name, message in [(notice, notice), (test, 'standalone reader contract')]:
+                held = (crate / name).rename(crate / 'held')
+                self.assertRaisesRegex(ValueError, message, api.package_files, crate)
+                held.rename(crate / name)
 
     def aes_package_fixture(self, root, *, wide=False):
         patterns = list(api.AES_FIXTURE_SETS) if wide else [api.AES_FIXTURE_PATTERN]
@@ -333,8 +334,7 @@ class PublicApiTests(unittest.TestCase):
     def test_missing_package_documentation_stops_before_cargo(self):
         for name in ('LICENSE-APACHE', 'LICENSE-MIT', 'README.md'):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
-                base = Path(temporary)
-                crate = self.package_fixture(base / 'source', list(api.PACKAGE_INPUTS))
+                crate = self.package_fixture(Path(temporary) / 'source', list(api.PACKAGE_INPUTS))
                 (crate / name).unlink()
                 with patch.object(api, 'run') as process:
                     with self.assertRaisesRegex(ValueError, f'package lacks {name}'):

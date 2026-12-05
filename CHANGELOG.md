@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added five registered graphic sets to DER GraphicString, GeneralString and ObjectDescriptor: Arabic IR 127, Hebrew IR 138 and 198, Thai IR 166 and Greek IR 227. Older Hebrew and Greek designations retain their original unassigned positions.
 - Added the 1978 Japanese graphic set (IR 42) and the separate JIS X 0212 supplementary set (IR 159) to DER GraphicString, GeneralString and ObjectDescriptor.
 - Added GB 2312-80 Chinese and KS C 5601-1987 Korean to DER GraphicString, GeneralString and ObjectDescriptor, with edition-specific checks for unassigned and local-use positions.
 - Added Teletex presentation defaults, combined rendition attributes, and optional page, spacing, direction, size and orientation commands in DER TeletexString and IR 107 GeneralString.

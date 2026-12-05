@@ -140,7 +140,13 @@ IR 144, invokes it for high bytes, and encodes Cyrillic capital А. Low
 bytes still use the current G0 set. Each new string starts afresh; a bare
 `B0` hex in the next string is not a Cyrillic character. For Hebrew alef
 in IR 164, the corresponding first-use sequence is `b"\x1b-S\x1b~\xe0"`.
-GraphicString, GeneralString and ObjectDescriptor also accept ten Latin
+GraphicString, GeneralString and ObjectDescriptor also accept Arabic (IR 127),
+Hebrew (IR 138 and IR 198), Thai (IR 166) and modern Greek (IR 227) in G1.
+For example, `b"\x1b-i\x1b~\xa4"` encodes the euro sign; the same position
+is unassigned in the older Greek IR 126. Hebrew IR 198 admits the two
+direction marks; IR 138 does not. The codec preserves these bytes and does
+not perform text layout or bidirectional rendering.
+These three types also accept ten Latin
 registrations. For example, `b"\x1b-A\x1b~\xa4\x1b-b\xa4"` encodes
 the currency sign (Latin-1) followed by the euro sign (Latin-9). The same
 byte means a different character after the switch; the codec preserves

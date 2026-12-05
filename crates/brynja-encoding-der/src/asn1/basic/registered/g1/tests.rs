@@ -4,7 +4,7 @@ use crate::BasicType::{
 };
 
 // Each register chart transcribed by column (bit zero = first row).
-const CHARTS: [(u8, [u16; 6]); 16] = [
+const CHARTS: [(u8, [u16; 6]); 21] = [
     (b'A', [0xffff; 6]),
     (b'B', [0xffff; 6]),
     (b'C', [0xbfdf, 0xbfff, 0xfff7, 0xfffe, 0xfff7, 0xfffe]),
@@ -22,6 +22,11 @@ const CHARTS: [(u8, [u16; 6]); 16] = [
     // IR 156 spacing cells only; a nonspacing mark alone must fail.
     (b'R', [0xffaf, 0xffff, 0, 0xf0ff, 0xffdf, 0xffff]),
     (b'S', [0, 0, 0, 0, 0xffff, 0x07ff]),
+    (b'G', [0x3011, 0x8800, 0xfffe, 0x07ff, 0xffff, 0x0007]),
+    (b'H', [0xfffd, 0x7fff, 0, 0x8000, 0xffff, 0x07ff]),
+    (b'^', [0xfffd, 0x7fff, 0, 0x8000, 0xffff, 0x67ff]),
+    (b'T', [0xffff, 0xffff, 0xffff, 0x87ff, 0xffff, 0x0fff]),
+    (b'i', [0xbfff, 0xffff, 0xffff, 0xfffb, 0xffff, 0x7fff]),
 ];
 
 // X.680 Table 8 gives finite lists for these two tags, not "all G sets".

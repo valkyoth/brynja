@@ -8007,7 +8007,8 @@ G1 right-half coverage includes IR 126, 129, 144, 153, 156 and 164
 where the string type admits them; GeneralString, TeletexString and
 VideotexString can instead shift G1 into the left half and restore G0.
 GraphicString, GeneralString and ObjectDescriptor also admit ten Latin G1
-registrations, including Latin-3 with its seven unassigned cells.
+registrations, including Latin-3 with its seven unassigned cells, and the
+Arabic IR 127, Hebrew IR 138/198, Thai IR 166 and Greek IR 227 sets.
 The [coverage table](../release-notes/RELEASE_NOTES_0.34.3.md#coverage-and-remaining-work)
 distinguishes a working pair for each primitive tag from full repertoire
 coverage. Videotex admits one IR 108 segment with primary text, single-shift

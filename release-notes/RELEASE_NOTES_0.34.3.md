@@ -403,11 +403,33 @@ is a currency sign but A4 in IR 203 is a euro sign.
 | [IR 203, Latin-9](https://itscj.ipsj.or.jp/ir/203.pdf) | b | `1b3f6d2186d06192e35262481d691b5631e38005b3a109eacadd876747b66144` |
 | [IR 226, Romanian](https://itscj.ipsj.or.jp/ir/226.pdf) | f | `3c58952af9299a239c844e3412a1f4204d883a149157922faed6d54dce831ea5` |
 
-The package tests exercise all 16 × 16 first/replacement combinations
+The package tests exercise all 21 × 21 first/replacement combinations
 for every byte and string tag. All 960 chart cells for the ten Latin sets
 also agree on occupancy with Python's ISO-8859 parts 1–4, 9–10 and 13–16.
 This compares assignments, not Unicode conversion or ISO 2022 shift rules.
 The three new literal fixtures independently matched pyasn1 DER framing.
+
+Five more G1 designations are limited to GraphicString, GeneralString and
+ObjectDescriptor. The tests compare the public constructor with the charts
+at first use, after a graphic, and after replacing another set. GeneralString
+also checks every position with G1 invoked on the left. No display ordering,
+normalization or Unicode conversion is performed.
+
+| Registration | G1 final | Assigned positions | SHA-256 of PDF |
+| --- | --- | ---: | --- |
+| [IR 127, Arabic](https://itscj.ipsj.or.jp/ir/127.pdf) | G | 51 | `a1f39da50af8a502e9e73b91c7a0e9367f7491cb1ccf27add1da77a0efe09b8c` |
+| [IR 138, Hebrew (1987)](https://itscj.ipsj.or.jp/ir/138.pdf) | H | 58 | `3f98eef13f011052ead3aed35148668f55333381d4fa7a29cbd12cc2000b784a` |
+| [IR 166, Thai](https://itscj.ipsj.or.jp/ir/166.pdf) | T | 88 | `1a7d1adc6e444161d3f9df67ef03b5720fec8e74835ae6f2da6b7d38966a2224` |
+| [IR 198, Hebrew (1998)](https://itscj.ipsj.or.jp/ir/198.pdf) | ^ | 60 | `acbf5b215a37a343e90f849106b118f532ab9c35340e27a1768382930c8f3aba` |
+| [IR 227, Greek (2003)](https://itscj.ipsj.or.jp/ir/227.pdf) | i | 93 | `ed5b5f344df82a46b14c83b9d27f915d927b48024e0401fc82e1a90bd406a7dd` |
+
+Across all 480 positions, an independent run of Python's ISO-8859 parts
+6, 8, 11 and 7 matched the compiled reader, except for FD/FE hex under
+IR 138: the modern Hebrew codec assigns direction marks, but the original
+chart leaves these cells empty. IR 166 includes no-break space at A0.
+IR 227 adds A4, A5 and AA to the earlier Greek chart. pyasn1 matched the
+three package-external Arabic, Hebrew and Thai/Greek fixtures byte for byte
+(DER framing only).
 
 | Reviewed authority | SHA-256 of PDF |
 | --- | --- |

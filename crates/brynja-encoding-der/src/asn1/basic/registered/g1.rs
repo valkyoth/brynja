@@ -10,11 +10,16 @@ pub(super) enum G1 {
     // Keep distinct registrations distinct even where their occupied cells coincide.
     Latin(u8),
     Ir126,
+    Ir127,
     Ir129,
+    Ir138,
     Ir144,
     Ir153,
     Ir156,
     Ir164,
+    Ir166,
+    Ir198,
+    Ir227,
 }
 
 impl G1 {
@@ -39,6 +44,14 @@ impl G1 {
                 octet >= 0xa0 && !matches!(octet, 0xa4 | 0xa5 | 0xaa | 0xae | 0xd2 | 0xff)
             }
             Self::Ir129 => matches!(octet, 0xa0..=0xbf | 0xdf..=0xff),
+            Self::Ir127 => {
+                matches!(octet, 0xa0 | 0xa4 | 0xac..=0xad | 0xbb | 0xbf | 0xc1..=0xda | 0xe0..=0xf2)
+            }
+            // IR 198 extends the Hebrew chart with two directionality marks.
+            Self::Ir138 | Self::Ir198 => {
+                matches!(octet, 0xa0 | 0xa2..=0xbe | 0xdf..=0xfa)
+                    || (self == Self::Ir198 && matches!(octet, 0xfd | 0xfe))
+            }
             Self::Ir144 => octet >= 0xa0,
             Self::Ir153 => matches!(octet, 0xa0 | 0xa1 | 0xad | 0xb0..=0xef | 0xf1),
             Self::Ir156 => match octet {
@@ -49,6 +62,8 @@ impl G1 {
                 _ => false,
             },
             Self::Ir164 => matches!(octet, 0xe0..=0xfa),
+            Self::Ir166 => matches!(octet, 0xa0..=0xda | 0xdf..=0xfb),
+            Self::Ir227 => octet >= 0xa0 && !matches!(octet, 0xae | 0xd2 | 0xff),
         };
         if assigned {
             Ok(Pending::None)
@@ -73,17 +88,24 @@ pub(super) fn designate(
     bytes: &[u8],
 ) -> Result<(State, Pending, &[u8]), BasicError> {
     let (&final_byte, rest) = bytes.split_first().ok_or(INVALID)?;
+    let broad = matches!(
+        kind,
+        BasicType::GraphicString | BasicType::GeneralString | BasicType::ObjectDescriptor
+    );
     let set = match final_byte {
         id @ (b'A'..=b'D' | b'M' | b'V' | b'Y' | b'_' | b'b' | b'f') => {
-            if !matches!(
-                kind,
-                BasicType::GraphicString | BasicType::GeneralString | BasicType::ObjectDescriptor
-            ) {
+            if !broad {
                 return Err(INVALID);
             }
             G1::Latin(id)
         }
         b'F' => G1::Ir126,
+        b'G' if broad => G1::Ir127,
+        b'H' if broad => G1::Ir138,
+        b'T' if broad => G1::Ir166,
+        b'^' if broad => G1::Ir198,
+        b'i' if broad => G1::Ir227,
+        b'G' | b'H' | b'T' | b'^' | b'i' => return Err(INVALID),
         b'}' if kind != BasicType::TeletexString => G1::Ir129,
         b'}' => return Err(INVALID),
         b'L' => G1::Ir144,

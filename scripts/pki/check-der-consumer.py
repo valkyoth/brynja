@@ -116,6 +116,7 @@ def main():
                          'spacing_charts::inis_charts_at_first_and_subsequent_use',
                          'spacing_charts::inis_designations_keep_identity_and_require_a_graphic',
                          'spacing_charts::cyrillic_charts_preserve_assignments_and_designation_identity',
+                         'spacing_charts::nats_primary_and_additional_charts_keep_separate_designations',
                          'controls::primary_controls_follow_the_current_registration',
                          'controls::primary_registration_charts_and_immediate_use',
                          'controls::locking_shifts_belong_to_the_active_primary_set',

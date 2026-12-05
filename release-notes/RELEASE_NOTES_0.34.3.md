@@ -192,6 +192,20 @@ GNU iconv independently agreed on the occupied cells across the three charts.
 The external package fixture round-trips IR 49 vertical line, IR 50 small
 alpha and IR 51 Cyrillic small yu in each of the three permitted tags.
 
+The four NATS newspaper registrations use G0 in GraphicString, GeneralString
+and ObjectDescriptor. The primary sets assign fixed-width unit spaces A and B
+at 40 and 60 hex: those bytes are graphics, not aliases for 20 hex. Widths
+depend on the typesetter; the codec preserves the bytes without laying out text.
+Both additional sets assign only 41, 44–45, 50, 55, 5B–5C, 61, 64–65, 70,
+75 and 7B–7C hex. Their letters differ even where their occupied cells agree.
+
+| ISO sheet | G0 final | Example byte (hex) | Registration PDF SHA-256 |
+| --- | --- | --- | --- |
+| [IR 8-1, Finland/Sweden main](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/008-1.pdf) | C | 40 = unit space A | `00835cf8b89ec0122d007fe0ad7cb06ec947dc744e7dba9aaf7753b4a24ccb43` |
+| [IR 8-2, Finland/Sweden additional](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/008-2.pdf) | D | 5B = Æ | `406980b78c43bd6f0834b37505723fae16787512ed646965b9623d6b3f60cd8c` |
+| [IR 9-1, Denmark/Norway main](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/009-1.pdf) | E | 60 = unit space B | `516ee0665781605015fe9ec9a4dfba69b63d13879c47e2bbe50bb72d8914d822` |
+| [IR 9-2, Denmark/Norway additional](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/009-2.pdf) | F | 5B = Ä | `a68eef99ed6a00046cb34c5e576795763d894fc8b424d5de5135ab497a7560ac` |
+
 The following four Cyrillic G0 registrations are admitted in GraphicString,
 GeneralString and ObjectDescriptor. IR 146 mentions videotex applications,
 but it is not in the ASN.1 VideotexString list in X.680 Table 8.
@@ -811,7 +825,7 @@ values of this type supported?”.
 These are implementation gaps under the current plan; the passing tag inventory
 does not defer them. The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)
 accounts for each of the 155 G/C set entries in the archived index. At this
-checkpoint, 128 have a package-external witness and 27 remain open.
+checkpoint, 132 have a package-external witness and 23 remain open.
 Finishing a witnessed set's repertoire or a named Videotex coding system is
 separate work: neither adds a new G/C set to this count.
 Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4

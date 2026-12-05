@@ -43,6 +43,22 @@ enum G0 {
 
 fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
     match (set, octet) {
+        // NATS main sets fill all 94 cells, including the two fixed unit spaces.
+        // Their additional sets share 14 positions, not all the same letters.
+        (G0::SpacingChart(b'C' | b'E'), 0x21..=0x7e)
+        | (
+            G0::SpacingChart(b'D' | b'F'),
+            0x41
+            | 0x44..=0x45
+            | 0x50
+            | 0x55
+            | 0x5b..=0x5c
+            | 0x61
+            | 0x64..=0x65
+            | 0x70
+            | 0x75
+            | 0x7b..=0x7c,
+        ) => Ok(()),
         // IR 37, 146 and 147 fill every graphic cell. IR 54 is sparse:
         // the corrected registration leaves 4/15 empty and assigns 5/15.
         (G0::SpacingChart(b'N' | b'{' | b'}'), 0x21..=0x7e)
@@ -326,7 +342,15 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                         }
                         b'B' if admits_ir6 => (G0::Ir6, rest),
                         b'B' => return Err(INVALID),
-                        id @ (b'N' | b'Q' | b'W' | b']' | b'^' | b'm'..=b's' | b'{' | b'}') => {
+                        id @ (b'C'..=b'F'
+                        | b'N'
+                        | b'Q'
+                        | b'W'
+                        | b']'
+                        | b'^'
+                        | b'm'..=b's'
+                        | b'{'
+                        | b'}') => {
                             if !matches!(kind, GraphicString | ObjectDescriptor | GeneralString) {
                                 return Err(INVALID);
                             }

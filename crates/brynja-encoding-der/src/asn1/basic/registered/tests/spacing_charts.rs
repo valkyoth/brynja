@@ -3,6 +3,7 @@ use super::{GeneralString, GraphicString, KINDS, ObjectDescriptor};
 // Independent column masks from the registration charts, columns 2–7;
 // column 2 row 0 (SPACE) and column 7 row 15 (DELETE) are not graphic cells.
 type Chart = (u8, u8, u32, [u16; 6]);
+const FULL: [u16; 6] = [0xfffe, 0xffff, 0xffff, 0xffff, 0xffff, 0x7fff];
 const OCR: [Chart; 7] = [
     (b'm', 0x5d, 59, [0xfffc, 0xffff, 0xfffe, 0x37ff, 0, 0x1000]),
     (
@@ -39,7 +40,6 @@ const INIS: [Chart; 3] = [
 fn cyrillic_charts_preserve_assignments_and_designation_identity() {
     // IR 37, 54 (amended sheets), 146 and 147. The same 5/12
     // position in the last two charts is capital DJE and GJE respectively.
-    const FULL: [u16; 6] = [0xfffe, 0xffff, 0xffff, 0xffff, 0xffff, 0x7fff];
     let cyrillic = [
         (b'N', 0x5f, 94, FULL),
         (b'Q', 0x5f, 42, [0, 0, 0x7fff, 0xa80f, 0xffff, 0x000f]),
@@ -48,6 +48,21 @@ fn cyrillic_charts_preserve_assignments_and_designation_identity() {
     ];
     check_cells(&cyrillic);
     check_transitions(&cyrillic);
+}
+
+#[test]
+fn nats_primary_and_additional_charts_keep_separate_designations() {
+    // Both additional charts occupy the same 14 cells, but e.g. 5/11
+    // denotes capital AE in 8-2 and capital A umlaut in 9-2.
+    const ADDITIONAL: [u16; 6] = [0, 0, 0x0032, 0x1821, 0x0032, 0x1821];
+    let nats = [
+        (b'C', 0x40, 94, FULL),
+        (b'D', 0x5b, 14, ADDITIONAL),
+        (b'E', 0x60, 94, FULL),
+        (b'F', 0x5b, 14, ADDITIONAL),
+    ];
+    check_cells(&nats);
+    check_transitions(&nats);
 }
 
 #[test]

@@ -37,6 +37,9 @@ decoding agrees on all 282 occupied or unassigned graphic positions.
 The four Cyrillic charts (IR 37, 54, 146 and 147) use the same byte and
 transition tests. In the amended IR 54 chart, 4/15 is empty and 5/15
 is assigned. Independent iconv decoding agrees on all cells of IR 37 and 54.
+For NATS, chart tests cover every first-use byte, subsequent GL positions
+and all transitions among the four sets. GNU iconv also accepts all 94
+graphic positions in each primary set; the secondary sets use the ISO charts.
 The sixteen national ISO 646 sets are tested for all 256 pairwise transitions
 under each of the five tags, including rejection when the second designation
 repeats the first. Tests cover every first-use octet and every graphic position

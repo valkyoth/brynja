@@ -8029,6 +8029,7 @@ The three types admitting all graphic sets also support sixteen reviewed
 national ISO 646 repertoires and the seven machine-readable graphic sets
 (IR 91–96 and 98), as well as the three INIS bibliographic sets (IR 49–51).
 The Cyrillic sets IR 37, 54, 146 and 147 also have packaged witnesses.
+The four NATS registrations (IR 8-1, 8-2, 9-1 and 9-2) have separate witnesses.
 All seven section 2.2 registrations now have
 packaged examples; ANSEL combining sequences remain open. All 43 section 2.3
 registrations also have packaged examples. Marks or directional controls in IR

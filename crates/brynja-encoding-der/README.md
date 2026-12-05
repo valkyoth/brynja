@@ -159,6 +159,10 @@ Cyrillic (IR 146) and Macedonian Cyrillic (IR 147) are also supported.
 For example, the graphic byte `5C` hex is capital DJE (Ђ) after
 `ESC ( {`, but capital GJE (Ѓ) after `ESC ( }`. The codec preserves
 the designation; it does not translate either letter to UTF-8.
+The four Nordic newspaper (NATS) sets are distinct too. For example,
+`b"\x1b(D["` encodes Æ in the Finnish/Swedish additional set, while
+`b"\x1b(F["` encodes Ä in the Danish/Norwegian additional set.
+Both additional sets reject ordinary digits; the primary sets accept them.
 These same three string types accept the Cuban, ISO 646 invariant, Irish
 Gaelic and two Turkmen sets (IR 151, 170, 207, 230 and 232), plus the
 spacing characters of bibliographic ANSEL (IR 231). For example,

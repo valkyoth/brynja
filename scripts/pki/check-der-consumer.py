@@ -150,6 +150,7 @@ def main():
             for name in ('mosaic_arabic_and_supplementary_cells_match_register_charts', 'videotex_designations_preserve_boundaries',
                          'videotex_marks_require_a_complete_repertoire_character', 'ir73_c1_designation_is_local_to_general_string',
                          'csi_parameter_and_final_matrix_is_scoped_to_ir73', 'csi_scrolling_rows_and_stream_boundaries',
+                         'csi_scrolling_compares_row_values_independently_of_padding',
                          'ir108_primary_text_and_standard_return'):
                 if f'test asn1::basic::registered::videotex_tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER Videotex graphics test: {version} {name}')

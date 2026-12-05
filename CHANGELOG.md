@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Preserve leading zeros in IR 73 Videotex scrolling-row addresses, including when IR 73 is selected in GeneralString. Zero, reversed bounds and rows wider than three digits remain rejected.
 - Added the ISO 646:1973 reference set, withdrawn French set and two Canadian variants to the broad DER string types. Ordinary punctuation is supported; its backspaced diacritic forms are not.
 - Added Arabic CODAR-U spacing characters (IR 59) and APL workspace interchange graphics (IR 68) to the broad DER string types. CODAR-U vocalization signs remain unsupported.
 - Added the African-language bibliographic chart (IR 39) and spacing characters from IR 38, 53 and 90 to the broad DER string types.

@@ -186,6 +186,8 @@ mod tests {
             (TeletexString, b"\x14\x07\x1b-L\x0e0\x0f!"),
             (VideotexString, b"\x15\x09\x1b-}\x0e\x7f\x0fA\x0e "),
             (VideotexString, b"\x15\x09\x9b1;24U\x9b2R"),
+            (VideotexString, b"\x15\x09\x9b001;024U"),
+            (GeneralString, b"\x1b\x0a\x1b\"A\x9b02;24V"),
             (VideotexString, b"\x15\x0b\x1b-}\x1b~\xa0A\x1b-L\xff"),
             (VideotexString, b"\x15\x0c\x1b(d@\x1b(kG\x1b(|e"),
             (VideotexString, b"\x15\x0c\x81\x1b(I1\x89_\x1b(ua\x9f"),

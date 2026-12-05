@@ -81,7 +81,9 @@ cannot switch to IR 6 or IR 103. For Videotex Katakana, use the IR 13
 designation: `b"\x1b(I1"` represents the half-width letter ｱ. Videotex
 display controls are preserved as bytes, not executed. For example,
 `b"\x9b6A"` encodes decrement flash and `b"\x9b1;24U"` defines a scrolling
-area from row 1 through row 24. A bare CSI byte or an ANSI terminal colour
+area from row 1 through row 24. Its padded spelling, `b"\x9b001;024U"`,
+selects the same rows and round-trips with both leading zeros intact on row 1.
+A bare CSI byte or an ANSI terminal colour
 sequence is not accepted. Videotex also admits IR 72 mosaics, IR 89 Arabic
 (for example, `b"\x1b(kG"` for alef), and IR 128 supplementary graphics.
 For example, `b"\x1b(|B\x1b(ue"` selects the acute accent and its Latin

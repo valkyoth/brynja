@@ -285,8 +285,10 @@ fn csi_scrolling_rows_and_stream_boundaries() {
         b"\x9b;24U",
         b"\x9b1;U",
         b"\x9b0;1U",
-        b"\x9b02;24U",
-        b"\x9b2;024V",
+        b"\x9b000;024U",
+        b"\x9b2;000V",
+        b"\x9b0002;024U",
+        b"\x9b2;0024V",
         b"\x9b10;9U",
         b"\x9b100;99V",
         b"\x9b1;24W",
@@ -311,5 +313,34 @@ fn csi_scrolling_rows_and_stream_boundaries() {
             );
         }
         prefix = shorter;
+    }
+}
+
+#[test]
+fn csi_scrolling_compares_row_values_independently_of_padding() {
+    // ETS 300 072 Part 1 §3.5.5: either row has hundreds, tens and
+    // units positions; leading zeros may be omitted independently.
+    let rows = [
+        (7, &b"7"[..]),
+        (7, b"07"),
+        (7, b"007"),
+        (24, b"24"),
+        (24, b"024"),
+        (100, b"100"),
+    ];
+    for (a, upper) in rows {
+        for (b, lower) in rows {
+            for end in *b"UV" {
+                let body = [&b"\x9b"[..], upper, b";", lower, &[end]].concat();
+                for (kind, prefix) in [(VideotexString, &b""[..]), (GeneralString, b"\x1b\"A")] {
+                    let wire = [prefix, &body].concat();
+                    assert_eq!(
+                        kind.from_contents(&wire, wire.len()).is_ok(),
+                        a <= b,
+                        "{wire:?}"
+                    );
+                }
+            }
+        }
     }
 }

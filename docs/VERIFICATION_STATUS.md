@@ -66,6 +66,7 @@ first octet after designation under all five tags; Videotex fixtures check
 that display attributes leave the graphic set unchanged. The CSI tests check
 all 65,536 parameter/final byte pairs under initial and designated IR 73,
 plus scrolling-row lengths, ordering, truncation and interrupted graphics.
+The packaged fixtures preserve leading zeros in both scrolling commands.
 Two fixtures also matched independent pyasn1 DER framing, not control semantics.
 The IR 108 tests cover every byte in the first and subsequent positions of
 a default primary-text segment and verify that the outer registers survive

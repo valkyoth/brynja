@@ -22,7 +22,7 @@ pub(super) fn consume(first: u8, rest: &[u8]) -> Result<&[u8], BasicError> {
         return Ok(tail);
     }
     // Scrolling area: two explicit row numbers and a U/V terminator.
-    // This profile takes positive, minimally written, ordered row bounds.
+    // Either row can retain its leading zeros (§3.5.5).
     let (upper, rest) = row(param, rest)?;
     let (&separator, rest) = rest.split_first().ok_or(INVALID)?;
     if separator != b';' {
@@ -38,7 +38,7 @@ pub(super) fn consume(first: u8, rest: &[u8]) -> Result<&[u8], BasicError> {
 }
 
 fn row(first: u8, mut rest: &[u8]) -> Result<([u8; 3], &[u8]), BasicError> {
-    if !matches!(first, b'1'..=b'9') {
+    if !first.is_ascii_digit() {
         return Err(BasicError::UnsupportedRepertoire);
     }
     // Left-pad to three digits so that byte order is numeric order.
@@ -53,6 +53,9 @@ fn row(first: u8, mut rest: &[u8]) -> Result<([u8; 3], &[u8]), BasicError> {
         let [_, a, b] = value;
         value = [a, b, digit];
         rest = tail;
+    }
+    if value == *b"000" {
+        return Err(BasicError::UnsupportedRepertoire);
     }
     Ok((value, rest))
 }

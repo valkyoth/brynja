@@ -562,9 +562,10 @@ Part 1](https://www.etsi.org/deliver/etsi_i_ets/300001_300099/300072/01_60/ets_3
 give the wire forms. The 28 single-digit forms select a colour table,
 flash mode, marking, protection or scrolling action. For create/delete
 scrolling area the profile admits `CSI upper;lower U/V` (no spaces), with
-explicit decimal rows 1–999, no leading zeros, and upper ≤ lower. ETS permits
-leading zeros; rejecting them is a profile restriction, not a claim that ETS
-forbids them. Verifying the rows fit a particular screen is not part of DER.
+explicit decimal rows 1–999 and upper ≤ lower. Each row has one to three
+digits; leading zeros may be present or omitted independently (§3.5.5).
+The decoder compares the numeric bounds and the writer preserves their exact
+spelling. Verifying the rows fit a particular screen is not part of DER.
 The longest admitted CSI consumes nine octets including the introducer.
 Serial-only stop conceal (`CSI B`), seven-bit aliases and arbitrary terminal
 sequences are not admitted. No control changes the active graphic registers.

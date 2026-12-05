@@ -154,6 +154,11 @@ For bibliographic INIS data, the same types accept the ISO 646 subset
 (IR 49), scientific extension (IR 50) and Cyrillic extension (IR 51).
 For example, `b"\x1b(]:"` encodes Greek small alpha in IR 50; without
 the designation, the same final byte denotes a colon.
+Basic and extended bibliographic Cyrillic (IR 37 and 54), Serbocroatian
+Cyrillic (IR 146) and Macedonian Cyrillic (IR 147) are also supported.
+For example, the graphic byte `5C` hex is capital DJE (Ђ) after
+`ESC ( {`, but capital GJE (Ѓ) after `ESC ( }`. The codec preserves
+the designation; it does not translate either letter to UTF-8.
 These same three string types accept the Cuban, ISO 646 invariant, Irish
 Gaelic and two Turkmen sets (IR 151, 170, 207, 230 and 232), plus the
 spacing characters of bibliographic ANSEL (IR 231). For example,

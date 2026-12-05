@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added DER registered-string support for basic and extended bibliographic Cyrillic (ISO-IR 37 and 54) and the Serbocroatian and Macedonian Cyrillic sets (ISO-IR 146 and 147).
 - Added the three INIS graphic sets (ISO-IR 49–51) to DER GraphicString, GeneralString and ObjectDescriptor, preserving registered bytes and rejecting unassigned positions.
 - Added the six Japanese OCR graphic sets and the E13B magnetic-ink alphabet to DER GraphicString, GeneralString and ObjectDescriptor, with per-set rejection of unassigned positions.
 - Added eleven national ISO 646 variants to DER GraphicString, GeneralString and ObjectDescriptor. Reading and writing preserve the selected edition, including the withdrawn Norwegian version 2.

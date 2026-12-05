@@ -192,6 +192,23 @@ GNU iconv independently agreed on the occupied cells across the three charts.
 The external package fixture round-trips IR 49 vertical line, IR 50 small
 alpha and IR 51 Cyrillic small yu in each of the three permitted tags.
 
+The following four Cyrillic G0 registrations are admitted in GraphicString,
+GeneralString and ObjectDescriptor. IR 146 mentions videotex applications,
+but it is not in the ASN.1 VideotexString list in X.680 Table 8.
+
+| ISO sheet | G0 final | Graphic octets (hex) | Registration PDF SHA-256 |
+| --- | --- | --- | --- |
+| [IR 37, basic Cyrillic](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/037.pdf) | N | 21–7E | `7664d82fb1bcdb99aae465036f066e9b3fd6320b573ea1031f0d2247678393e1` |
+| [IR 54, bibliographic Cyrillic extension](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/054.pdf) | Q | 40–4E, 50–53, 5B, 5D, 5F–73 | `1e246690a387492ce65500aa167c01c35b7575747d27c28d957a2719b8d762ea` |
+| [IR 146, Serbocroatian Cyrillic](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/146.pdf) | { | 21–7E | `8e8409bddf5d358efe3fe54269d118e60ae461a72633f2a1db57724d09c9d952` |
+| [IR 147, Macedonian Cyrillic](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/147.pdf) | } | 21–7E | `cb83e6655c1ba697a08debbc8573733b865a7b0e1bd97b9746348bc30f1b167c` |
+
+The archive examples use 5F for IR 37 (small hard sign) and IR 54
+(underline), and 5C for IR 146 (capital DJE) and IR 147 (capital GJE).
+The amended IR 54 chart admits 42 cells, not every Cyrillic position in
+the basic set. GNU iconv independently agreed on all 94 cell decisions in
+each of IR 37 and 54; it was not used as an oracle for IR 146 or 147.
+
 In register section 2.2, the six designations following IR 150 use
 `ESC ( !` and finals A–F. They are available only in the three broad
 graphic-string types. The codec keeps each registration distinct even when
@@ -794,7 +811,7 @@ values of this type supported?”.
 These are implementation gaps under the current plan; the passing tag inventory
 does not defer them. The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)
 accounts for each of the 155 G/C set entries in the archived index. At this
-checkpoint, 124 have a package-external witness and 31 remain open.
+checkpoint, 128 have a package-external witness and 27 remain open.
 Finishing a witnessed set's repertoire or a named Videotex coding system is
 separate work: neither adds a new G/C set to this count.
 Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4

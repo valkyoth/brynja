@@ -21,7 +21,7 @@ const INVALID: BasicError = BasicError::Value(Asn1Error::InvalidCharacterString)
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum G0 {
     Multibyte(multibyte::Set),
-    SpacingChart(u8), // G0 final identifies the INIS or OCR registration.
+    SpacingChart(u8), // Retain the G0 final even for identically occupied charts.
     // The reviewed national ISO 646 sets have the same occupied cells,
     // but different identities: switching between two of them is meaningful.
     National646(u8),
@@ -43,6 +43,10 @@ enum G0 {
 
 fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
     match (set, octet) {
+        // IR 37, 146 and 147 fill every graphic cell. IR 54 is sparse:
+        // the corrected registration leaves 4/15 empty and assigns 5/15.
+        (G0::SpacingChart(b'N' | b'{' | b'}'), 0x21..=0x7e)
+        | (G0::SpacingChart(b'Q'), 0x40..=0x4e | 0x50..=0x53 | 0x5b | 0x5d | 0x5f..=0x73) => Ok(()),
         // INIS: the extensions register G0 as well as their historical G1 use.
         (
             G0::SpacingChart(b'W'),
@@ -322,7 +326,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                         }
                         b'B' if admits_ir6 => (G0::Ir6, rest),
                         b'B' => return Err(INVALID),
-                        id @ (b'W' | b']' | b'^' | b'm'..=b's') => {
+                        id @ (b'N' | b'Q' | b'W' | b']' | b'^' | b'm'..=b's' | b'{' | b'}') => {
                             if !matches!(kind, GraphicString | ObjectDescriptor | GeneralString) {
                                 return Err(INVALID);
                             }

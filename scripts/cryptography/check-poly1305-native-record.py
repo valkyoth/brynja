@@ -39,17 +39,16 @@ def source_digest(root):
 
 def validate(record, source, release):
     header, *lines = record.splitlines()
-    # Only Cargo.lock changed in the covered inputs: the facade version at
-    # v0.31.3; then the facade version and an unrelated math leaf at v0.32.0.
+    # At v0.31.3 and v0.32.0 only Cargo.lock changed in the covered inputs.
     # Bind each exception to its release AND complete input digest. No new run.
     carry_forward = {
-        '0.31.3': 'c689dd0beb6347fcde2eef3ef9542e8b95fe8b3efe7894b519ff59c280392a69',
-        '0.32.0': '278ab70c85387edc5c384d45761fc048cedae0c99b6b912c80e1ebcd56f9c6ec',
+        ('0.31.3', 'c689dd0beb6347fcde2eef3ef9542e8b95fe8b3efe7894b519ff59c280392a69'),
+        ('0.32.0', '278ab70c85387edc5c384d45761fc048cedae0c99b6b912c80e1ebcd56f9c6ec'),
         # Only the facade version changed in Cargo.lock; no covered source changed.
-        '0.32.1': '7b255622f086cd6651e84dfa249d89e95039f355e0b5c7edeaef25f0ecd45b20',
-        '0.32.2': 'b6b8b609341b33c56f21e18243f7403273f2a394902026ed7928cce13fbc5439',
+        ('0.32.1', '7b255622f086cd6651e84dfa249d89e95039f355e0b5c7edeaef25f0ecd45b20'),
+        ('0.32.2', 'b6b8b609341b33c56f21e18243f7403273f2a394902026ed7928cce13fbc5439'),
         # Root lockfile: facade version and unpublished field leaf only.
-        '0.33.0': '18a6c08914bd8b05d9611b4478c82737fd56f74013bbcc724a86aeb24e9295ce',
+        ('0.33.0', '18a6c08914bd8b05d9611b4478c82737fd56f74013bbcc724a86aeb24e9295ce'),
         # Default toolchain bumped; the native replay explicitly selects 1.90.0
         # and 1.100.0. Neither the isolated replay graph nor kernels changed.
         # Root manifest/lock changes only affect the facade and separate
@@ -57,22 +56,26 @@ def validate(record, source, release):
         # its consumer matrix and CLI help. The Poly1305 packager keeps the
         # original endpoints explicitly; native build and replay are unchanged.
         # This is NOT a native observation on 1.100.1.
-        '0.33.1': 'b4923bd3e22acc8c3efddea2e7a75e23c656b516f6efa3442fdaa9089b0ea184',
+        ('0.33.1', 'b4923bd3e22acc8c3efddea2e7a75e23c656b516f6efa3442fdaa9089b0ea184'),
         # Only the facade version in the root lockfile changed, not the native graph.
-        '0.33.2': '79fc146160a8bc0f5c805c39cf16c77d02142ba59c00c7d913fa91c3265e04c2',
+        ('0.33.2', '79fc146160a8bc0f5c805c39cf16c77d02142ba59c00c7d913fa91c3265e04c2'),
         # DER/PKI graph and facade version in the root manifest/lock; the HKDF
         # archive helper adds DER to its facade list and requires the DER-only
         # reader_contract.rs test. No Poly1305 code, isolated fixture lock,
         # native toolchain or recorded binary changed.
-        '0.34.0': 'ae905d30d558c0be334730700c86d5ddf9bf126640a20a78f219469dd63c59ca',
+        ('0.34.0', 'ae905d30d558c0be334730700c86d5ddf9bf126640a20a78f219469dd63c59ca'),
         # Only the facade version changed in the covered root lockfile.
         # No Poly1305 source, replay fixture or native executable changed.
-        '0.34.1': '5e1837ae0296b771e20b3257f67c29246518091101625d3083295967d4cf010e',
+        ('0.34.1', '5e1837ae0296b771e20b3257f67c29246518091101625d3083295967d4cf010e'),
         # DER basic codecs are outside this closure. Only the facade version
         # in the root lockfile changed; these are retained, not new runs.
-        '0.34.2': 'f300961417ff63be0c8a50009d8df58c166b7cde65bfbaac5ecd75904f997365',
+        ('0.34.2', 'f300961417ff63be0c8a50009d8df58c166b7cde65bfbaac5ecd75904f997365'),
+        # While release metadata still identifies v0.34.2, cc80e388 changes
+        # only the DER-specific include policy in the shared HKDF packager.
+        # Substituting the tagged helper reproduces the preceding digest.
+        ('0.34.2', 'bc8e3562d620a3c0fe1700add745e796f9c3fe6b148daf6b4a392c42634d0066'),
     }
-    if release in carry_forward and source == carry_forward[release]:
+    if (release, source) in carry_forward:
         source = 'b23c9a46c3dfcdf8dee521f58fccd57a07539d1e5c868b1c2ed8d67fe15dc355'
     if header != 'source-sha256 ' + source:
         raise ValueError('production or replay inputs changed: reopen native evidence')

@@ -174,6 +174,8 @@ class ScopedRelease(unittest.TestCase):
         source = gate['source_digest'](scoped.ROOT)
         def validate(record, source):
             gate['validate'](record, source, '0.34.2')
+        # Preserve the tagged inputs as well as the reviewed DER-only helper change.
+        validate(record, 'f300961417ff63be0c8a50009d8df58c166b7cde65bfbaac5ecd75904f997365')
         gate['validate'](record, '5e1837ae0296b771e20b3257f67c29246518091101625d3083295967d4cf010e', '0.34.1')
         gate['validate'](record, 'ae905d30d558c0be334730700c86d5ddf9bf126640a20a78f219469dd63c59ca', '0.34.0')
         gate['validate'](record, '79fc146160a8bc0f5c805c39cf16c77d02142ba59c00c7d913fa91c3265e04c2', '0.33.2')
@@ -208,7 +210,8 @@ class ScopedRelease(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate(bad, source)
         real_read = Path.read_bytes
-        for name in ('Cargo.lock', 'poly1305_field.rs', 'poly1305_rvv/kernel.rs', 'paired_api.rs', 'neon_vectors.rs'):
+        for name in ('Cargo.lock', 'poly1305_field.rs', 'poly1305_rvv/kernel.rs', 'paired_api.rs',
+                     'neon_vectors.rs', 'scripts/hkdf/check-hkdf-public-api.py'):
             with patch.object(Path, 'read_bytes', lambda p: real_read(p) + (b'!' if p.as_posix().endswith(name) else b'')):
                 with self.assertRaisesRegex(ValueError, 'inputs changed'):
                     validate(record, gate['source_digest'](scoped.ROOT))

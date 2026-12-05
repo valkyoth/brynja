@@ -1,6 +1,7 @@
 //! Reviewed ISO 2022 graphics and initial controls, X.680 Table 8 / §48 and X.690 Table 3 / §11.4.
 
 use super::{Asn1Error, BasicError, BasicType};
+mod c0;
 mod g1;
 mod ir108;
 mod ir73;
@@ -174,6 +175,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
         _ => return Err(INVALID),
     };
     let mut pending = Pending::None;
+    let mut primary = c0::Set::initial(kind);
     let mut right = None;
     let mut ir73 = kind == VideotexString;
     let mut used_ir108 = false;
@@ -190,8 +192,8 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 }
                 pending = Pending::None;
             }
-            // These controls do not change ISO 2022 designation or invocation.
-            0x08..=0x0d if matches!(kind, GeneralString | VideotexString) => pending.control()?,
+            // ESC has its own parser below, even when no C0 set is designated.
+            0x00..=0x1a | 0x1c..=0x1f => primary.consume(octet, pending)?,
             // IR 73's CSI is not a standalone attribute. Do not let a
             // display control separate a diacritic from its base.
             0x80..=0x9f if ir73 => {
@@ -200,12 +202,17 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 }
                 bytes = ir73::consume(octet, rest)?;
             }
-            0x08 | 0x0a | 0x0c | 0x0d | 0x1a | 0x8b | 0x8c if kind == TeletexString => {
-                pending.control()?
-            }
+            0x8b | 0x8c if kind == TeletexString => pending.control()?,
             0x7f if has_delete && pending == Pending::None => (),
             0x1b => {
                 let (&intermediate, rest) = rest.split_first().ok_or(INVALID)?;
+                if intermediate == b'!' {
+                    if kind != GeneralString || pending != Pending::None {
+                        return Err(BasicError::UnsupportedRepertoire);
+                    }
+                    (primary, bytes) = primary.replace(rest)?;
+                    continue;
+                }
                 if intermediate == b'%' {
                     if kind != VideotexString || pending != Pending::None || used_ir108 {
                         return Err(BasicError::UnsupportedRepertoire);

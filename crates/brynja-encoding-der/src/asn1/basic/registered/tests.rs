@@ -1,6 +1,7 @@
 use crate::{Asn1Error, BasicError, BasicType, DerLimits};
 use BasicType::{GeneralString, GraphicString, ObjectDescriptor, TeletexString, VideotexString};
 mod chinese;
+mod controls;
 mod national;
 
 const KINDS: [BasicType; 5] = [
@@ -138,8 +139,8 @@ fn all_initial_octets_and_designated_graphic_cells() {
                 || (b == 0x7f && matches!(kind, TeletexString | VideotexString | GeneralString));
             let control = match kind {
                 TeletexString => [8, 10, 12, 13, 26, 139, 140].contains(&b),
-                VideotexString => matches!(b, 8..=13 | 128..=154 | 156..=159),
-                GeneralString => [8, 9, 10, 11, 12, 13].contains(&b),
+                VideotexString => matches!(b, 7..=13 | 28..=31 | 128..=154 | 156..=159),
+                GeneralString => matches!(b, 7..=13 | 28..=31),
                 _ => false,
             };
             assert_eq!(

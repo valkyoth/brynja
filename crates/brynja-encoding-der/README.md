@@ -92,6 +92,13 @@ For example, `b"\x1b%A~\\\x1b%@"` carries a tilde and backslash, then
 returns to the preceding Videotex repertoire. Start with a printable
 non-space ASCII graphic; spaces are allowed thereafter. NAPLPS drawing
 commands, shifts and macros are not supported.
+
+GeneralString and VideotexString accept the IR 1 bell and file, group,
+record and unit separators as data, not actions. Only GeneralString can
+change its primary control set: `b"\x1b!E\x1a\x1b!@\x07"` selects IR 106
+for SUB, then restores IR 1 for BEL. Each change must be followed by a
+control from the selected set; a new value starts again in its initial set.
+
 GeneralString has no initial C1 set. Use `b"\x1b\x22A\x81"` for its first
 IR 73 red-foreground attribute. In VideotexString the same attribute is just
 `b"\x81"`: selecting the already active set again is rejected.

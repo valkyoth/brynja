@@ -142,6 +142,8 @@ mod tests {
             (TeletexString, b"\x14\x07\x1b(v\x26\x28\x0d\x8c"),
             (TeletexString, b"\x14\x0a\x1b(vL\x8bB\x1b(ue"),
             (VideotexString, b"\x15\x02A "),
+            (VideotexString, b"\x15\x05\x07\x1c\x1d\x1e\x1f"),
+            (GeneralString, b"\x1b\x09A\x1b!E\x1a\x1b!@\x07"),
             (VideotexString, b"\x15\x09X\x1b%A~\\\x1b%@"),
             (VideotexString, b"\x15\x0a\x1b(|@ B\x1b(ue"),
             (GeneralString, b"\x1b\x06\x1b\x22A\x81X\x89"),
@@ -198,7 +200,7 @@ mod tests {
             (ObjectDescriptor, b"\x07\x05\x1b$@!!"),
             (GraphicString, b"\x19\x05\x1b$@!!"),
             (GeneralString, b"\x1b\x05\x1b$@!!"),
-            (GeneralString, b"\x1b\x02A\x07"),
+            (GeneralString, b"\x1b\x02A\x10"),
         ] {
             use brynja_encoding_der::BasicError::UnsupportedRepertoire;
             let element = first(wire, l).map_err(|_| "framing")?.ok_or("element")?;

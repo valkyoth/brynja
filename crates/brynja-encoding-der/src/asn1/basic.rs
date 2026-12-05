@@ -42,15 +42,16 @@ pub enum BasicType {
     /// TeletexString (T61String): reviewed G0 graphics (IR 6/87/102/103/150/165/168),
     /// G1 graphics (IR 126/144/153/156/164) and single-octet IR 106/107 controls, not Latin-1.
     TeletexString,
-    /// VideotexString: reviewed G0 graphics (IR 13/72/87/89/102/128/150/165/168), IR 1 format effectors,
+    /// VideotexString: reviewed G0 graphics (IR 13/72/87/89/102/128/150/165/168), IR 1 format effectors, BEL and information separators,
     /// G1 graphics (IR 126/129/144/153/164), IR 73 attributes and reviewed parallel control sequences.
     /// Also admits one bounded IR 108 primary-text segment. Does not interpret a display frame.
     VideotexString,
     /// GraphicString: reviewed G0 graphics (IR 4/6/13/14/15/21/69/72/87/89/102/103/128/150/165/168),
     /// G1 graphics (IR 126/129/144/153/156/164) and SPACE.
     GraphicString,
-    /// GeneralString: the reviewed GraphicString graphics, SPACE, DELETE, IR 1 format
-    /// effectors and explicitly designated IR 73 attributes and parallel control sequences.
+    /// GeneralString: the reviewed GraphicString graphics, SPACE, DELETE, initial IR 1
+    /// controls, optional IR 106 primary controls, and explicitly designated IR 73
+    /// attributes and parallel control sequences.
     GeneralString,
     /// Exact binary, decimal, zero or special REAL; never converted to a host float.
     Real,

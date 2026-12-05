@@ -175,11 +175,23 @@ DELETE is not accepted while a graphic is incomplete.
 `UnsupportedRepertoire` means
 the codec cannot validate that input, **not** that it is valid elsewhere.
 
-For initial controls, GeneralString and VideotexString admit the six IR 1
-format effectors (08–0D hex). TeletexString admits BS, LF, FF, CR and SUB
-from IR 106 and PLD/PLU from IR 107. These are carried as octets, not
-executed. Apart from the IR 73 designation below, explicit control-set
-designations remain unsupported.
+GeneralString and VideotexString start with IR 1 in C0 (X.690 Table 3).
+They accept BEL (07 hex), the six format effectors (08–0D) and the four
+information separators (1C–1F). A separator is part of the ASN.1 value:
+it does not terminate the string. The codec does not sound a bell, split
+records, or interpret a transport protocol. Other IR 1 functions such as
+DLE are not admitted as standalone octets. TeletexString starts with IR 106
+and admits BS, LF, FF, CR and SUB there, plus PLD/PLU from IR 107 in C1.
+
+GeneralString may select the same five IR 106 primary controls with
+`ESC ! E` and return to IR 1 with `ESC ! @`. By ECMA-35 §8.5.1 a C0
+designation also invokes the set; no shift follows it. The codec requires
+immediate use and rejects redundant designations. Changing C0 does not
+change either graphic register or C1. Neither a designation nor a BEL
+or separator may interrupt a pending modifier. The packaged fixtures try
+all 256 first-use octets after selection and restoration under each of the
+five registered-string tags. Two external fixtures matched pyasn1 DER
+framing, not validation of the control functions themselves.
 
 VideotexString starts with IR 73 already designated as C1. The codec
 preserves its 31 single-octet display attributes (80–9A and 9C–9F hex);
@@ -360,7 +372,7 @@ values of this type supported?”.
 | TeletexString (20) | Each of the 14 named registrations has at least one admitted form. | Controls and combinations remain restricted; recognizing a registration is not validating its entire repertoire. |
 | VideotexString (21) | All 17 named registrations have at least one admitted form, including IR 108 default primary text. | NAPLPS beyond the bounded text segment is unsupported; the other registrations also retain the profile limits above. |
 | GraphicString (25) and ObjectDescriptor (7) | A reviewed subset of graphic sets; ObjectDescriptor uses GraphicString contents. | The standard says **all G sets** for GraphicString. The implemented designations and invocations are not that full set. |
-| GeneralString (27) | Reviewed graphic sets, a subset of IR 1 controls and explicit IR 73. | The standard says **all G and all C sets**. Unsupported controls are not passed through. |
+| GeneralString (27) | Reviewed graphic sets, IR 1 and IR 106 primary control subsets, and explicit IR 73. | The standard says **all G and all C sets**. Unsupported controls are not passed through. |
 
 These are implementation gaps under the current plan; the passing tag inventory
 does not defer them. Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4

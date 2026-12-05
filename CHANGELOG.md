@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added IR 1 bell and information separators in DER GeneralString and VideotexString, plus explicit GeneralString selection and restoration of primary control sets.
 - Added five national ISO 646 repertoires to DER GraphicString, GeneralString and ObjectDescriptor; TeletexString and VideotexString are unchanged.
 - Added paired reading and writing of a bounded IR 108 primary-text segment in DER VideotexString; drawing and macro instructions remain unsupported.
 - Added checked parallel Videotex CSI sequences to DER VideotexString and IR 73 GeneralString, including bounded scrolling areas.

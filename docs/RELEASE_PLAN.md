@@ -7993,7 +7993,8 @@ control subsets are type-specific. The codec also accepts IR 13 Katakana
 where permitted and the standalone attributes of Videotex's initial IR 73
 set. Videotex G0 coverage includes IR 72 mosaics, IR 89 Arabic and IR 128
 spacing graphics, Latin accent pairs and mark-plus-SPACE forms. GeneralString
-can explicitly select IR 73. Both routes admit its standalone attributes and reviewed
+can switch its primary controls between IR 1 and IR 106 and independently
+select IR 73 for supplementary controls. Both routes admit IR 73's standalone attributes and reviewed
 parallel CSI sequences, including bounded scrolling areas. All five types admit IR 150 Greek primary graphics and
 three multibyte registrations: Japanese IR 87 and IR 168, and Chinese IR 165.
 G1 right-half coverage includes IR 126, 129, 144, 153, 156 and 164

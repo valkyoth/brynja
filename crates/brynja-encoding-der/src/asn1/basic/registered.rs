@@ -69,6 +69,7 @@ fn accented(mark: u8, letter: u8) -> bool {
 enum Pending {
     None,
     Underline,
+    Ir142Underline,
     Accent(u8),
     Ir142Accent(u8),
     Ir156Accent(u8),
@@ -77,6 +78,12 @@ enum Pending {
 
 impl Pending {
     fn graphic(self, set: G0, octet: u8) -> Result<Self, BasicError> {
+        if self == Self::Ir142Underline {
+            return match set {
+                G0::National646(b'@') | G0::Ir6 => graphic(set, octet).map(|()| Self::None),
+                _ => Err(BasicError::UnsupportedRepertoire),
+            };
+        }
         if let Self::Ir128Mark(mark) = self {
             // Table 27 overlays on non-SPACE graphics are presentation
             // combinations, not additional Table 18 repertoire characters.
@@ -147,9 +154,11 @@ impl Pending {
     fn control(self) -> Result<(), BasicError> {
         match self {
             Self::None | Self::Underline => Ok(()),
-            Self::Accent(_) | Self::Ir142Accent(_) | Self::Ir156Accent(_) | Self::Ir128Mark(_) => {
-                Err(INVALID)
-            }
+            Self::Ir142Underline
+            | Self::Accent(_)
+            | Self::Ir142Accent(_)
+            | Self::Ir156Accent(_)
+            | Self::Ir128Mark(_) => Err(INVALID),
         }
     }
 
@@ -187,7 +196,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
         let previous = adjacent;
         adjacent = Adjacent::Other;
         if let (State::Left(set), 0x20..=0x7f) = (g1, octet) {
-            if pending != Pending::None {
+            if !set.accepts_prefix(pending, octet | 0x80) {
                 return Err(INVALID);
             }
             pending = set.left_graphic(octet)?;
@@ -375,7 +384,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 let State::Right(set) = g1 else {
                     return Err(BasicError::UnsupportedRepertoire);
                 };
-                if pending != Pending::None {
+                if !set.accepts_prefix(pending, octet) {
                     return Err(BasicError::UnsupportedRepertoire);
                 }
                 pending = set.graphic(octet)?;

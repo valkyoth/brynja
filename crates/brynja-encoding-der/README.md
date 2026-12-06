@@ -240,8 +240,9 @@ All 43 registered 96-position sets now have a read/write example for these
 three types. Some have only a few occupied positions: for example,
 `b"\x1b-Q\x1b~\xc0"` is a box-drawing graphic; changing the final byte of
 that string to `0xcf` selects an unassigned cell. For an IR 142 acute accent
-on a Latin letter, use e.g. `b"\x1b-J\x1b~\xc2e"`. Underline and the deprecated
-two-byte spacing grave, circumflex and tilde are not supported. Assigned marks
+on a Latin letter, use e.g. `b"\x1b-J\x1b~\xc2e"`. Prefix that letter with
+underline (`b"\x1b-J\x1b~\xcc\xc2e"`) to underline the accented character.
+The deprecated two-byte spacing grave, circumflex and tilde are not supported. Assigned marks
 or directional controls that the codec cannot validate in IR 158, 167, 180 and 234 return
 `UnsupportedRepertoire`. This is not a Unicode converter.
 These three types also accept ten Latin

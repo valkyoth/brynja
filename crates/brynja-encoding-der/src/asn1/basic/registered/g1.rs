@@ -34,6 +34,13 @@ pub(super) enum G1 {
 }
 
 impl G1 {
+    // Underline may prefix an IR 142 spacing graphic or accent. In the
+    // latter case graphic() still returns a pending accent requiring its base.
+    pub(super) fn accepts_prefix(self, prefix: Pending, gr: u8) -> bool {
+        prefix == Pending::None
+            || (self == Self::Ir142 && prefix == Pending::Ir142Underline && gr != 0xcc)
+    }
+
     pub(super) fn left_graphic(self, octet: u8) -> Result<Pending, BasicError> {
         // ECMA-35 §8.3.1: both edge cells belong to a 96-position set.
         if !(0x20..=0x7f).contains(&octet) {
@@ -70,7 +77,7 @@ impl G1 {
                 0xc1..=0xc8 | 0xca | 0xcb | 0xcd..=0xcf => {
                     return Ok(Pending::Ir142Accent(octet & 0x7f));
                 }
-                0xcc => return Err(BasicError::UnsupportedRepertoire),
+                0xcc => return Ok(Pending::Ir142Underline),
                 _ => {
                     matches!(octet, 0xa0..=0xa5 | 0xa7 | 0xa9..=0xbf | 0xd0..=0xd7 | 0xdc..=0xe4 | 0xe6..=0xff)
                 }

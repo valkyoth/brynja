@@ -883,7 +883,13 @@ SPACE pairs, system iconv (`ISO_6937-2:1983`) differed on those two g pairs
 and accepted the deprecated tilde plus SPACE. The codec preserves encodings
 without converting them to Unicode.
 
-The IR 142 underline, IR 158 accent and high ogonek, IR 167
+IR 142's non-spacing underline prefixes one complete graphic: SPACE, a
+graphic in IR 2 or IR 6, or an admitted IR 142 spacing character or accent
+sequence. An accent still needs its own valid base. A lone or repeated
+underline, an intervening control, or a switch to an unrelated repertoire
+cannot complete it. The codec preserves the bytes; it does not render underlining.
+
+The IR 158 accent and high ogonek, IR 167
 vocalization marks, IR 180 combining tones, and IR 234 embedding, override
 and pop controls return `UnsupportedRepertoire`. Unassigned cells remain
 invalid. A following graphic does not turn an unsupported byte into an

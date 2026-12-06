@@ -4,6 +4,7 @@ use crate::BasicType::{
 };
 
 // Each register chart transcribed by column (bit zero = first row).
+const IR142_SPACING: [u16; 6] = [0xfebf, 0xffff, 0, 0xf0ff, 0xffdf, 0xffff];
 const CHARTS: [(u8, [u16; 6]); 43] = [
     (b'A', [0xffff; 6]),
     (b'B', [0xffff; 6]),
@@ -27,10 +28,10 @@ const CHARTS: [(u8, [u16; 6]); 43] = [
     (b'^', [0xfffd, 0x7fff, 0, 0x8000, 0xffff, 0x67ff]),
     (b'T', [0xffff, 0xffff, 0xffff, 0x87ff, 0xffff, 0x0fff]),
     (b'i', [0xbfff, 0xffff, 0xffff, 0xfffb, 0xffff, 0x7fff]),
-    (b'@', [0xffff; 6]),                                      // 111
-    (b'E', [0xffff; 6]),                                      // 123
-    (b'I', [0xffff; 6]),                                      // 139
-    (b'J', [0xfebf, 0xffff, 0, 0xf0ff, 0xffdf, 0xffff]),      // 142 spacing
+    (b'@', [0xffff; 6]), // 111
+    (b'E', [0xffff; 6]), // 123
+    (b'I', [0xffff; 6]), // 139
+    (b'J', IR142_SPACING),
     (b'K', [0xffff; 6]),                                      // 143
     (b'N', [0xf400, 0x0400, 0, 0xf030, 0xf4c1, 0x34c0]),      // 152
     (b'P', [0xffdc, 0xfffc, 0xfffe, 0xffff, 0xffff, 0xffff]), // 154
@@ -80,7 +81,7 @@ fn unknown_finals_marks_and_holes_stay_distinct() {
         );
     }
     for (selector, marks, holes) in [
-        (b'J', &[0xcc][..], &[0xc0, 0xc9][..]),
+        (b'J', &[][..], &[0xc0, 0xc9][..]),
         (b'X', &[0xa0, 0xb0], &[0xa1]),
         (
             b'U',
@@ -110,6 +111,60 @@ fn unknown_finals_marks_and_holes_stay_distinct() {
                 }
             }
         }
+    }
+}
+
+#[test]
+fn ir142_underline_needs_one_complete_graphic() {
+    let cells = IR142_SPACING
+        .into_iter()
+        .flat_map(|column| (0..16).map(move |bit| column & (1 << bit) != 0));
+    for (cell, spacing) in (0xa0..=0xffu8).zip(cells) {
+        let right = [27, b'-', b'J', 27, b'~', 0xcc, cell];
+        let left = [27, b'-', b'J', 14, 0x4c, cell & 0x7f];
+        assert_eq!(
+            GeneralString.from_contents(&right, right.len()).is_ok(),
+            spacing
+        );
+        assert_eq!(
+            GeneralString.from_contents(&left, left.len()).is_ok(),
+            spacing
+        );
+    }
+    for good in [
+        &b"\x1b-J\x1b~\xcc "[..],
+        b"\x1b-J\x1b~\xcc\xc2g",
+        b"\x1b-J\x1b~\xcc\xce ",
+        b"\x1b-J\x1b~\xcc\x1b(@A",
+    ] {
+        for kind in [
+            GraphicString,
+            GeneralString,
+            ObjectDescriptor,
+            TeletexString,
+            VideotexString,
+        ] {
+            assert_eq!(
+                kind.from_contents(good, good.len()).is_ok(),
+                admits(kind, b'J')
+            );
+        }
+    }
+    for bad in [
+        &b"\x1b-J\x1b~\xcc"[..],
+        b"\x1b-J\x1b~\xcc\xccA",
+        b"\x1b-J\x1b~\xcc\xc2!",
+        b"\x1b-J\x1b~\xcc\xc1 ",
+        b"\x1b-J\x1b~\xcc\x0dA",
+        b"\x1b-J\x1b~\xcc\x7fA",
+        b"\x1b-J\x1b~\xcc\x1b(!@A",
+        b"\x1b-J\x1b~\xcc\x1b-L\xe0",
+        b"\x1b-J\x0eLL\x0fA",
+    ] {
+        assert!(
+            GeneralString.from_contents(bad, bad.len()).is_err(),
+            "{bad:?}"
+        );
     }
 }
 

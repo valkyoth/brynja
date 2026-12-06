@@ -8044,7 +8044,8 @@ diacritic forms of IR 2, 25, 121 and 122 are not admitted.
 All seven section 2.2 registrations now have
 packaged examples; ANSEL combining sequences remain open. All 43 section 2.3
 registrations also have packaged examples. IR 142 letter accents and ten spacing
-forms are supported; its underline and three deprecated spacing forms are not.
+forms are supported, as is underline before a complete admitted graphic.
+Three deprecated spacing forms remain unsupported.
 Marks or directional controls in IR 158, 167, 180 and 234 still lack sequence validation. Track the broad types against the
 [fixed six-section register inventory](../assurance/der-foundation/consumer/src/registered-sets.md),
 distinct from the list of universal tags. Wider NAPLPS and register coverage and final acceptance remain open.

@@ -38,7 +38,7 @@ spacing characters only; ANSEL combining sequences remain open.
 
 All 43 section 2.3 entries have witnesses. These show one valid character
 per registration, not that every assigned sequence works. IR 142 also has
-fixtures for letter and spacing accents; underline and the deprecated spacing
+fixtures for letter and spacing accents and underlined graphics; the deprecated spacing
 grave, circumflex and tilde remain outside the profile. For IR 158,
 167, 180 and 234 the parser distinguishes assigned but unsupported marks
 or directional controls from unassigned cells. Neither is passed through.

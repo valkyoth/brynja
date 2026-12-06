@@ -104,8 +104,10 @@ cannot bypass the span's graphic checks. IR 67 and its separately designated
 revision IR 124 do not inherit each other's control state.
 For IR 142, packaged tests exercise all 13 accent prefixes against both
 cases of every basic Latin letter under IR 2 and IR 6, plus SPACE, for all
-five string tags. The external fixture reads and writes exact bytes for
-right-hand invocation and for a left-hand accent followed by a shift to its base.
+five string tags. The underline tests check all 96 supplementary positions
+in both invocation areas and reject incomplete or interrupted graphics. The
+external fixture round-trips an underlined accent and a supplementary symbol
+in right-hand invocation, and a left-hand underline and accent followed by a shift to its base.
 For IR 105, the package-external consumer checks the lower-register form of
 each of the 132 positive graphic examples and rejects both single shifts
 after each through the decoder and value constructor. The packaged unit test

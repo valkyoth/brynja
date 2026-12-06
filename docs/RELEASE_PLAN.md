@@ -8036,8 +8036,9 @@ The six Greek registrations (IR 18, 19, 27, 31, 55 and 88) also have witnesses;
 IR 31 and 55 diacritic and numeric-prime sequences remain open.
 IR 47, 70, 71, 99, 137 and 173 have packaged examples. IR 70 and 99
 non-spacing marks remain open; the shared IR 72/173 designation is tag-dependent.
-IR 38, 39, 53 and 90 also have packaged witnesses. Contextual marks in
-IR 38, 53 and 90, including split ligature signs, remain open.
+IR 38, 39, 53 and 90 also have packaged witnesses. IR 90 supports the
+reviewed ISO 6937/2 accent pairs and underline. Contextual marks in
+IR 38 and 53, including split ligature signs, remain open.
 IR 59 and 68 have packaged examples. IR 59 vocalization signs remain open.
 All 63 section 2.1 registrations now have examples. The backspaced
 diacritic forms of IR 2, 25, 121 and 122 are not admitted.

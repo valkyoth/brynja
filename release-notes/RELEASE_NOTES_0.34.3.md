@@ -241,10 +241,14 @@ it cannot be validated by folding one case into the other.
 | [IR 90, ISO 6937/2 supplementary](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/090.pdf) | l | 60 = ohm sign | `17fa6adc17d37e53086cc80f9a52ab8d68b1e229eda0039bd9c5d66092c8a5eb` |
 
 The codec preserves 45 spacing positions each in IR 38 and 53, all 60
-assigned positions in IR 39, and 69 spacing positions in IR 90. It does
-not implement composition in these sets. In IR 38 and 53, 40–5B and
-5D–5F are assigned non-spacing marks; 5C is unassigned. In IR 90,
-41–48 and 4A–4F are non-spacing marks, including underline at 4C.
+assigned positions in IR 39, and 69 spacing positions in IR 90. In IR 38
+and 53, 40–5B and 5D–5F are unsupported non-spacing marks; 5C is unassigned.
+IR 90 sheet 3.292 specifies ISO 6937/2 annexes B and C for its 13 accent
+prefixes and underline (4C). As for IR 142, ten marks can precede SPACE;
+the deprecated spacing grave, circumflex and tilde remain unsupported.
+For a Latin letter the G0 designation must change from IR 90 to IR 2 or
+IR 6. Underline may also precede SPACE or an assigned IR 90 spacing cell.
+Positions 40 and 49 are unassigned, not accent prefixes.
 
 Six further teletext or mosaic registrations have broad-tag G0 witnesses.
 The registration's intended display application does not put it in X.680's
@@ -894,6 +898,11 @@ vocalization marks, IR 180 combining tones, and IR 234 embedding, override
 and pop controls return `UnsupportedRepertoire`. Unassigned cells remain
 invalid. A following graphic does not turn an unsupported byte into an
 admitted sequence. No shaping, text layout or Unicode conversion is performed.
+
+In particular, [TCVN 5712:1993 §5.2](https://thuvienphapluat.vn/TCVN/Dien-dien-tu/TCVN-5712-1993-Cong-nghe-thong-tin-Bo-ma-chuan-8-bit-ki-tu-Viet-906726.aspx)
+specifies an ISO 2022 escape for composite VN2 uppercase letters without a
+precomposed representation. A generic Unicode vowel-plus-tone rule does not
+establish that wire encoding; the five IR 180 tone cells remain unsupported.
 
 All 43 designation finals matched the archived index. pyasn1 0.6.5
 round-tripped all 129 literal DER encodings (43 sets × 3 tags); this checks

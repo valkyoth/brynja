@@ -49,6 +49,9 @@ unassigned positions both on designation and after a letter.
 The IR 38, 39, 53 and 90 tests use the published chart columns to check
 all first bytes, subsequent graphic positions and switches among the four.
 Separate cases distinguish non-spacing marks from unassigned cells.
+For IR 90, the accent tests cover 13 prefixes, SPACE and both cases of all
+26 Latin letters in IR 2 and IR 6. The external fixture round-trips the
+underline, accent and base designation without changing the bytes.
 The CODAR-U and APL tests check all first bytes and subsequent graphic
 positions. They also check all 19 unsupported CODAR-U vocalization signs
 both on designation and after alif.

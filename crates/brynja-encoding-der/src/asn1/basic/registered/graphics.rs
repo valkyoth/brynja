@@ -43,8 +43,7 @@ pub(super) fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
         | (G0::SpacingChart(b'e'), 0x21..=0x7e) => Ok(()),
         // IR 38 (DIN 31624) and IR 53 (ISO 5426): the split ligature
         // signs and other non-spacing marks are assigned; 5/12 is not.
-        (G0::SpacingChart(b'O' | b'P'), 0x40..=0x5b | 0x5d..=0x5f)
-        | (G0::SpacingChart(b'l'), 0x41..=0x48 | 0x4a..=0x4f) => {
+        (G0::SpacingChart(b'O' | b'P'), 0x40..=0x5b | 0x5d..=0x5f) => {
             Err(BasicError::UnsupportedRepertoire)
         }
         (

@@ -24,10 +24,13 @@ fn all_latin_letter_and_spacing_accent_pairs() {
             let high_mark = mark + 0x80;
             let broad = matches!(kind, GraphicString | ObjectDescriptor | GeneralString);
             let ir142 = [27, b'-', b'J', 27, b'~', high_mark, b' '];
-            assert_eq!(
-                kind.from_contents(&ir142, ir142.len()).is_ok(),
-                broad && !matches!(mark, 0x41 | 0x43 | 0x44)
-            );
+            let ir90 = [27, b'(', b'l', mark, b' '];
+            for wire in [&ir142[..], &ir90] {
+                assert_eq!(
+                    kind.from_contents(wire, wire.len()).is_ok(),
+                    broad && !matches!(mark, 0x41 | 0x43 | 0x44)
+                );
+            }
             let space = [27, b'-', b'R', 27, b'~', high_mark, b' '];
             assert_eq!(
                 kind.from_contents(&space, space.len()).is_ok(),
@@ -43,7 +46,9 @@ fn all_latin_letter_and_spacing_accent_pairs() {
                     // IR 142 supplements IR 2. Initial IR 6 has the same basic Latin letters.
                     let default = [27, b'-', b'J', 27, b'~', high_mark, base];
                     let ir2 = [27, b'-', b'J', 27, b'~', high_mark, 27, b'(', b'@', base];
-                    for pair in [&default[..], &ir2] {
+                    let ir90_base = [27, b'(', b'l', mark, 27, b'(', b'@', base];
+                    let ir90_ascii = [27, b'(', b'l', mark, 27, b'(', b'B', base];
+                    for pair in [&default[..], &ir2, &ir90_base, &ir90_ascii] {
                         assert_eq!(
                             kind.from_contents(pair, pair.len()).is_ok(),
                             broad && bits & (1 << (mark - 0x41)) != 0
@@ -82,6 +87,50 @@ fn all_latin_letter_and_spacing_accent_pairs() {
                 }
             }
         }
+    }
+}
+
+#[test]
+fn ir90_prefixes_cannot_be_dropped_or_reinterpreted_in_another_set() {
+    for good in [
+        &b"\x1b(lL "[..],
+        b"\x1b(lL\x60",
+        b"\x1b(lLB\x1b(@g",
+        b"\x1b(lLN ",
+    ] {
+        assert!(
+            GraphicString.from_contents(good, good.len()).is_ok(),
+            "{good:?}"
+        );
+    }
+    for bad in [
+        &b"\x1b(lLL "[..],
+        b"\x1b(lLB",
+        b"\x1b(lLB\x1b(@!",
+        b"\x1b(lB\x1b(Oe",
+        b"\x1b(lL\x1b(!@A",
+        b"\x1b(lL\x0da",
+        b"\x1b-J\x1b~\xcc\x1b(l\x60",
+        b"\x1b-J\x1b~\xd5\x1b(lL\xd5",
+    ] {
+        assert!(
+            GeneralString.from_contents(bad, bad.len()).is_err(),
+            "{bad:?}"
+        );
+    }
+    for hole in [0x40, 0x49] {
+        let body = [27, b'(', b'l', hole, b' '];
+        assert_eq!(
+            GeneralString.from_contents(&body, body.len()).err(),
+            Some(super::INVALID)
+        );
+    }
+    for mark in [0x41, 0x43, 0x44] {
+        let body = [27, b'(', b'l', mark, b' '];
+        assert_eq!(
+            GeneralString.from_contents(&body, body.len()).err(),
+            Some(super::BasicError::UnsupportedRepertoire)
+        );
     }
 }
 

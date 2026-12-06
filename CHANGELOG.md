@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added IR 90 Latin accent and underline sequences to DER GraphicString, GeneralString and ObjectDescriptor; reading and writing preserve the original designation.
 - Added IR 142 Latin accent pairs, ten spacing accents and non-spacing underline to DER GraphicString, GeneralString and ObjectDescriptor. Three deprecated spacing forms remain unsupported.
 - Preserve leading zeros in IR 73 Videotex scrolling-row addresses, including when IR 73 is selected in GeneralString. Zero, reversed bounds and rows wider than three digits remain rejected.
 - Added the ISO 646:1973 reference set, withdrawn French set and two Canadian variants to the broad DER string types. Ordinary punctuation is supported; its backspaced diacritic forms are not.

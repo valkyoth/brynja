@@ -69,16 +69,24 @@ fn accented(mark: u8, letter: u8) -> bool {
 enum Pending {
     None,
     Underline,
+    Ir90Underline,
     Ir142Underline,
     Accent(u8),
-    Ir142Accent(u8),
+    Iso6937Part2Accent(u8), // IR 90 and IR 142 both specify the 1983 rules.
     Ir156Accent(u8),
     Ir128Mark(u8),
 }
 
 impl Pending {
     fn graphic(self, set: G0, octet: u8) -> Result<Self, BasicError> {
-        if self == Self::Ir142Underline {
+        if set == G0::SpacingChart(b'l') && matches!(self, Self::None | Self::Ir90Underline) {
+            return match octet {
+                0x41..=0x48 | 0x4a..=0x4b | 0x4d..=0x4f => Ok(Self::Iso6937Part2Accent(octet)),
+                0x4c if self == Self::None => Ok(Self::Ir90Underline),
+                _ => graphic(set, octet).map(|()| Self::None),
+            };
+        }
+        if matches!(self, Self::Ir90Underline | Self::Ir142Underline) {
             return match set {
                 G0::National646(b'@') | G0::Ir6 => graphic(set, octet).map(|()| Self::None),
                 _ => Err(BasicError::UnsupportedRepertoire),
@@ -96,9 +104,9 @@ impl Pending {
                 Err(INVALID)
             };
         }
-        if let Self::Ir142Accent(mark) | Self::Ir156Accent(mark) = self {
+        if let Self::Iso6937Part2Accent(mark) | Self::Ir156Accent(mark) = self {
             let basic_latin = set == G0::Ir6
-                || (matches!(self, Self::Ir142Accent(_)) && set == G0::National646(b'@'));
+                || (matches!(self, Self::Iso6937Part2Accent(_)) && set == G0::National646(b'@'));
             return if basic_latin && accented(mark, octet) {
                 Ok(Self::None)
             } else {
@@ -154,9 +162,10 @@ impl Pending {
     fn control(self) -> Result<(), BasicError> {
         match self {
             Self::None | Self::Underline => Ok(()),
-            Self::Ir142Underline
+            Self::Ir90Underline
+            | Self::Ir142Underline
             | Self::Accent(_)
-            | Self::Ir142Accent(_)
+            | Self::Iso6937Part2Accent(_)
             | Self::Ir156Accent(_)
             | Self::Ir128Mark(_) => Err(INVALID),
         }
@@ -165,7 +174,7 @@ impl Pending {
     fn space(self) -> Result<Self, BasicError> {
         match self {
             // ISO 6937-2:1983 permits but deprecates the two-byte alternatives.
-            Self::Ir142Accent(0x41 | 0x43 | 0x44) => Err(BasicError::UnsupportedRepertoire),
+            Self::Iso6937Part2Accent(0x41 | 0x43 | 0x44) => Err(BasicError::UnsupportedRepertoire),
             // ISO 6937:1994 §8.3(b) specifies the single-byte IR 6 forms instead.
             Self::Ir156Accent(0x41 | 0x43 | 0x44) => Err(INVALID),
             _ => Ok(Self::None),

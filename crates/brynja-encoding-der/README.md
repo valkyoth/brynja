@@ -176,7 +176,10 @@ The broad types also accept IR 47, 71 and 137 and the spacing graphics of
 IR 70 and 99. None of these operations render a teletext page.
 Bibliographic texts can also use IR 39 (African languages) and the spacing
 characters of IR 38, 53 and 90. For example, `b"\x1b(M~"` encodes a
-lateral click in IR 39. In IR 38 and 53, the halves of a ligature sign
+lateral click in IR 39. IR 90 also supports accented and underlined letters:
+`b"\x1b(lLB\x1b(@g"` selects IR 90 underline and acute, then IR 2 for the
+base letter. Without the second designation, `g` would be an IR 90 graphic,
+not the Latin letter. In IR 38 and 53, the halves of a ligature sign
 are assigned marks, but their use across letters is not yet validated:
 they return `UnsupportedRepertoire`, not an unassigned-character error.
 For Arabic CODAR-U, `b"\x1b(__"` encodes alif (IR 59). Its 19 vocalization

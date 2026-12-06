@@ -179,14 +179,9 @@ fn bibliographic_latin_and_african_cells_match_their_charts() {
 fn bibliographic_nonspacing_marks_are_not_chart_holes() {
     use super::{Asn1Error, BasicError};
     for kind in [GraphicString, GeneralString, ObjectDescriptor] {
-        for selector in *b"OPl" {
-            let last = if selector == b'l' { 0x4f } else { 0x5f };
-            for byte in 0x40..=last {
-                let hole = if selector == b'l' {
-                    matches!(byte, 0x40 | 0x49)
-                } else {
-                    byte == 0x5c
-                };
+        for selector in *b"OP" {
+            for byte in 0x40..=0x5f {
+                let hole = byte == 0x5c;
                 let expected = if hole {
                     BasicError::Value(Asn1Error::InvalidCharacterString)
                 } else {
@@ -257,6 +252,14 @@ fn check_cells(charts: &[Chart]) {
                 if (0x20..=0x7f).contains(&byte) {
                     let later = [27, b'(', selector, witness, byte];
                     let independent = byte == 0x20 || (byte == 0x7f && kind == GeneralString);
+                    if selector == b'l' {
+                        let underlined = [27, b'(', selector, 0x4c, byte];
+                        assert_eq!(
+                            kind.from_contents(&underlined, underlined.len()).is_ok(),
+                            broad && (assigned || byte == 0x20),
+                            "{kind:?} {underlined:?}"
+                        );
+                    }
                     assert_eq!(
                         kind.from_contents(&later, later.len()).is_ok(),
                         broad && (assigned || independent),

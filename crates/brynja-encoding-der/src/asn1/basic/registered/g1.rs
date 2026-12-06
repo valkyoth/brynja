@@ -75,7 +75,7 @@ impl G1 {
             Self::Ir142 => match octet {
                 // Sheet 3.443, notes 3–4: underline is not a letter accent.
                 0xc1..=0xc8 | 0xca | 0xcb | 0xcd..=0xcf => {
-                    return Ok(Pending::Ir142Accent(octet & 0x7f));
+                    return Ok(Pending::Iso6937Part2Accent(octet & 0x7f));
                 }
                 0xcc => return Ok(Pending::Ir142Underline),
                 _ => {

@@ -149,7 +149,7 @@ mod tests {
             (GeneralString, b"\x1b\x07\x1b-f\x0e$\x0f!"),
             (GraphicString, b"\x19\x08\x1b(J\\\x1b(K["),
             (GeneralString, b"\x1b\x08\x1b(Y]\x1b(f{"),
-            (GraphicString, b"\x19\x04\x1b(u!"),
+            (GraphicString, b"\x19\x0d\x1b(u!\x1b(lLB\x1b(@g"),
             (GraphicString, b"\x19\x09\x1b-R\x1b~\xc2g\xd5\xff"),
             (GraphicString, b"\x19\x0f\x1b-J\x1b~\xcc\xc2\x1b(@g\xce \xcc\xd5"),
             (GeneralString, b"\x1b\x08\x1b-J\x0eLB\x0fe"),

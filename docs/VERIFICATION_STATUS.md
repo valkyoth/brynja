@@ -43,6 +43,11 @@ graphic positions in each primary set; the secondary sets use the ISO charts.
 The mosaic chart tests check the same G0 designation against the 59 IR 72
 cells in VideotexString and the 92 IR 173 cells in the broad string types.
 Locking-shift tests verify that this distinction survives restoring G0.
+IR 70 and IR 99 tests cover each column-4 position with SPACE and at end of
+input, and all 13 Latin accents against both cases of all 26 letters. Greek
+IR 150 tests sweep all 94 base positions, including rejection of capital
+iota and upsilon after IR 70's combined accent. The external DER consumer
+round-trips an IR 70 Greek pair and IR 99 spacing and Latin forms.
 The six Greek charts have packaged byte and designation-transition tests.
 The bibliographic Greek tests distinguish unsupported marks/primes from
 unassigned positions both on designation and after a letter.

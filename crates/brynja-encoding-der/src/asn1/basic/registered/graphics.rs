@@ -94,8 +94,6 @@ pub(super) fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
         | (G0::SpacingChart(b'd'), 0x21..=0x2d | 0x2f..=0x7d) => Ok(()),
         // IR 70 (revised) and IR 99. Column 4 contains non-spacing
         // marks, except for the two unassigned positions in IR 70.
-        (G0::SpacingChart(b'b'), 0x40..=0x48 | 0x4a..=0x4b | 0x4d..=0x4f)
-        | (G0::SpacingChart(b't'), 0x40..=0x4f) => Err(BasicError::UnsupportedRepertoire),
         (G0::SpacingChart(b'b'), 0x21..=0x3f | 0x50..=0x55 | 0x5c..=0x64 | 0x66..=0x7e)
         | (G0::SpacingChart(b't'), 0x21..=0x3f | 0x50..=0x7e) => Ok(()),
         // IR 18 and 19 leave 7/1 empty. The withdrawn ELOT chart (IR 88)

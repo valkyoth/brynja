@@ -48,7 +48,9 @@ fn all_latin_letter_and_spacing_accent_pairs() {
                     let ir2 = [27, b'-', b'J', 27, b'~', high_mark, 27, b'(', b'@', base];
                     let ir90_base = [27, b'(', b'l', mark, 27, b'(', b'@', base];
                     let ir90_ascii = [27, b'(', b'l', mark, 27, b'(', b'B', base];
-                    for pair in [&default[..], &ir2, &ir90_base, &ir90_ascii] {
+                    let ir70 = [27, b'(', b'b', mark, 27, b'(', b'@', base];
+                    let ir99 = [27, b'(', b't', mark, 27, b'(', b'u', base];
+                    for pair in [&default[..], &ir2, &ir90_base, &ir90_ascii, &ir70, &ir99] {
                         assert_eq!(
                             kind.from_contents(pair, pair.len()).is_ok(),
                             broad && bits & (1 << (mark - 0x41)) != 0
@@ -204,7 +206,7 @@ fn greek_primary_accent_pairs_follow_t61_figure_e2() {
         ObjectDescriptor,
         VideotexString,
     ] {
-        for mark in (0x41..=0x48).chain([0x4a, 0x4b, 0x4d, 0x4e, 0x4f]) {
+        for mark in 0x40..=0x4f {
             for byte in 0x21..=0x7e {
                 let acute = matches!(
                     byte,
@@ -223,6 +225,17 @@ fn greek_primary_accent_pairs_follow_t61_figure_e2() {
                         | 0x79
                 );
                 let diaeresis = matches!(byte, 0x49 | 0x55 | 0x69 | 0x75);
+                let revised = [27, b'(', b'b', mark, 27, b'(', b'!', b'@', byte];
+                assert_eq!(
+                    kind.from_contents(&revised, revised.len()).is_ok(),
+                    matches!(kind, GraphicString | GeneralString | ObjectDescriptor)
+                        && ((mark == 0x40 && matches!(byte, 0x69 | 0x75))
+                            || (mark == 0x42 && acute)
+                            || (mark == 0x48 && diaeresis))
+                );
+                if matches!(mark, 0x40 | 0x49 | 0x4c) {
+                    continue;
+                }
                 let wire = [27, b'(', b'v', mark, 27, b'(', b'!', b'@', byte];
                 assert_eq!(
                     kind.from_contents(&wire, wire.len()).is_ok(),

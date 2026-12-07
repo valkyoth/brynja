@@ -257,7 +257,7 @@ designation and adding 33 positions. The shared positions do not identify
 an edition. The IR 173 fixture therefore uses 21 hex (DG 33), a position
 absent from IR 72. A repeated designation still cannot switch editions.
 
-| ISO sheet | G0 final | Admitted graphic positions (hex) | Registration PDF SHA-256 |
+| ISO sheet | G0 final | Standalone graphic positions (hex) | Registration PDF SHA-256 |
 | --- | --- | --- | --- |
 | [IR 47, UK viewdata](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/047.pdf) | V | 21–7E | `58d7bcffee53832fe1bae47a1fbfea18edfed25a311beb3a50d96a1896bddf5b` |
 | [IR 70, revised Videotex supplementary](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/070.pdf) | b | 21–3F, 50–55, 5C–64, 66–7E | `fe528e0ba23f2132f8b9915170001896125dfac9bc3f3316a61df2ce1ef8163a` |
@@ -266,9 +266,19 @@ absent from IR 72. A repeated designation still cannot switch editions.
 | [IR 137, T.101 mosaic-1](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/137.pdf) | y | 21–3F, 60–6D, 70–7D | `d7252c700eaa517b49912c2465a14a4f9ce4e5daba6f07f255778f61678f88a9` |
 | [IR 173, third mosaic set](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/173.pdf) | d | 21–2D, 2F–7D | `ea156b45c3e9aa67b397a4cbdc9f2a776c21806a621a4dae7df0f4e18947318c` |
 
-For IR 70 and 99, contextual non-spacing characters in column 4 return
-`UnsupportedRepertoire`; IR 70's unassigned 49 and 4C return a character
-error instead. IR 99's fixture uses FULL CROSS at 65; the ISO sheet, not a
+Revised IR 70 admits its 13 ISO 6937 Latin accents with IR 2 or IR 6
+letters and ten marks with SPACE. The profile does not accept the alternative
+spacing grave, circumflex and tilde. With Greek IR 150, acute and diaeresis
+have their listed letter pairs; 40 hex (diaeresis with accent) takes only
+small iota or upsilon, not a Latin letter or SPACE. See
+[ETS 300 072](https://www.etsi.org/deliver/etsi_i_ets/300001_300099/300072/01_60/ets_300072e01p.pdf),
+Part 1 pp. 28–30 (GI33 and GY33). IR 70 positions 49 and 4C remain unassigned.
+
+Withdrawn IR 99 uses the ANSI X3.110 Tables 18, 26–27 combinations described
+below for IR 128: all 16 marks with SPACE, and 13 marks with admitted IR 6
+or IR 102 Latin base letters. Overbar, slant and underline on non-SPACE
+graphics remain unsupported. Selection of IR 99 does not change it to IR 128.
+IR 99's fixture uses FULL CROSS at 65; the ISO sheet, not a
 generic iconv conversion, establishes that assignment. The independent
 pyasn1 round trips checked only the 18 DER frames, not their graphic cells.
 

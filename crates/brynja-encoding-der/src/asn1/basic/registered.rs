@@ -74,7 +74,8 @@ enum Pending {
     Accent(u8),
     Iso6937Part2Accent(u8), // IR 90 and IR 142 both specify the 1983 rules.
     Ir156Accent(u8),
-    Ir128Mark(u8),
+    Ir70Accent(u8),
+    X3110Mark(u8), // IR 99 and its replacement IR 128, not their spacing charts.
 }
 
 impl Pending {
@@ -92,7 +93,7 @@ impl Pending {
                 _ => Err(BasicError::UnsupportedRepertoire),
             };
         }
-        if let Self::Ir128Mark(mark) = self {
+        if let Self::X3110Mark(mark) = self {
             // Table 27 overlays on non-SPACE graphics are presentation
             // combinations, not additional Table 18 repertoire characters.
             if matches!(mark, 0x40 | 0x49 | 0x4c) || !matches!(set, G0::Ir6 | G0::Ir102) {
@@ -104,9 +105,20 @@ impl Pending {
                 Err(INVALID)
             };
         }
-        if let Self::Iso6937Part2Accent(mark) | Self::Ir156Accent(mark) = self {
+        if let Self::Iso6937Part2Accent(mark) | Self::Ir156Accent(mark) | Self::Ir70Accent(mark) =
+            self
+        {
+            if matches!(self, Self::Ir70Accent(_)) && set == G0::Ir150 {
+                return if greek_accent(mark, octet)
+                    || (mark == 0x40 && matches!(octet, b'i' | b'u'))
+                {
+                    Ok(Self::None)
+                } else {
+                    Err(INVALID)
+                };
+            }
             let basic_latin = set == G0::Ir6
-                || (matches!(self, Self::Iso6937Part2Accent(_)) && set == G0::National646(b'@'));
+                || (!matches!(self, Self::Ir156Accent(_)) && set == G0::National646(b'@'));
             return if basic_latin && accented(mark, octet) {
                 Ok(Self::None)
             } else {
@@ -117,11 +129,7 @@ impl Pending {
             let allowed = match set {
                 G0::Ir6 | G0::Ir102 => accented(mark, octet),
                 // T.61 fig. E-2. The octets are IR 150 letters, not ASCII.
-                G0::Ir150 => match mark {
-                    0x42 => b"AEGIOUY".contains(&octet.to_ascii_uppercase()),
-                    0x48 => b"IU".contains(&octet.to_ascii_uppercase()),
-                    _ => false,
-                },
+                G0::Ir150 => greek_accent(mark, octet),
                 _ => false,
             };
             return if allowed {
@@ -131,7 +139,14 @@ impl Pending {
             };
         }
         match (set, octet) {
-            (G0::Ir128, 0x40..=0x4f) if self == Self::None => Ok(Self::Ir128Mark(octet)),
+            (G0::Ir128 | G0::SpacingChart(b't'), 0x40..=0x4f) if self == Self::None => {
+                Ok(Self::X3110Mark(octet))
+            }
+            (G0::SpacingChart(b'b'), 0x40..=0x48 | 0x4a..=0x4b | 0x4d..=0x4f)
+                if self == Self::None =>
+            {
+                Ok(Self::Ir70Accent(octet))
+            }
             // T.61 defines underline only over its own reviewed repertoire.
             (_, _)
                 if self == Self::Underline
@@ -167,18 +182,30 @@ impl Pending {
             | Self::Accent(_)
             | Self::Iso6937Part2Accent(_)
             | Self::Ir156Accent(_)
-            | Self::Ir128Mark(_) => Err(INVALID),
+            | Self::Ir70Accent(_)
+            | Self::X3110Mark(_) => Err(INVALID),
         }
     }
 
     fn space(self) -> Result<Self, BasicError> {
         match self {
             // ISO 6937-2:1983 permits but deprecates the two-byte alternatives.
-            Self::Iso6937Part2Accent(0x41 | 0x43 | 0x44) => Err(BasicError::UnsupportedRepertoire),
+            Self::Ir70Accent(0x40) => Err(INVALID), // Greek-only; no SPACE base.
+            Self::Iso6937Part2Accent(0x41 | 0x43 | 0x44) | Self::Ir70Accent(0x41 | 0x43 | 0x44) => {
+                Err(BasicError::UnsupportedRepertoire)
+            }
             // ISO 6937:1994 §8.3(b) specifies the single-byte IR 6 forms instead.
             Self::Ir156Accent(0x41 | 0x43 | 0x44) => Err(INVALID),
             _ => Ok(Self::None),
         }
+    }
+}
+
+fn greek_accent(mark: u8, octet: u8) -> bool {
+    match mark {
+        0x42 => b"AEGIOUY".contains(&octet.to_ascii_uppercase()),
+        0x48 => b"IU".contains(&octet.to_ascii_uppercase()),
+        _ => false,
     }
 }
 

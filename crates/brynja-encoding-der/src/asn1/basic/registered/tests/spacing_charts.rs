@@ -142,18 +142,28 @@ fn supplementary_teletext_marks_are_distinct_from_holes() {
     for kind in [GraphicString, GeneralString, ObjectDescriptor] {
         for selector in *b"bt" {
             for byte in 0x40..=0x4f {
-                let expected = if selector == b'b' && matches!(byte, 0x49 | 0x4c) {
-                    BasicError::Value(Asn1Error::InvalidCharacterString)
-                } else {
-                    BasicError::UnsupportedRepertoire
+                let invalid = Some(BasicError::Value(Asn1Error::InvalidCharacterString));
+                let space = [27, b'(', selector, byte, b' '];
+                let expected = match (selector, byte) {
+                    (b'b', 0x40 | 0x49 | 0x4c) => invalid,
+                    (b'b', 0x41 | 0x43 | 0x44) => Some(BasicError::UnsupportedRepertoire),
+                    _ => None,
                 };
-                for wire in [
-                    [27, b'(', selector, byte, 0x20],
-                    [27, b'(', selector, 0x21, byte],
-                ] {
-                    assert_eq!(kind.from_contents(&wire, wire.len()).err(), Some(expected));
-                }
+                assert_eq!(kind.from_contents(&space, space.len()).err(), expected);
+                let dangling = [27, b'(', selector, 0x21, byte];
+                assert_eq!(kind.from_contents(&dangling, dangling.len()).err(), invalid);
             }
+        }
+        for bad in [
+            &b"\x1b(b@\x1b(Bi"[..],
+            b"\x1b(bB\x0d\x1b(Be",
+            b"\x1b(t@\x1b(Bi",
+            b"\x1b(tI\x1b(ue",
+            b"\x1b(tL\x1b(ue",
+            b"\x1b(tB\x1b(!@i",
+            b"\x1b(tB\x1b(bB ",
+        ] {
+            assert!(kind.from_contents(bad, bad.len()).is_err());
         }
     }
 }

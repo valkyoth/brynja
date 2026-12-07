@@ -172,8 +172,11 @@ Both additional sets reject ordinary digits; the primary sets accept them.
 For mosaics, the ASN.1 tag matters: `b"\x1b(d!"` encodes a graphic added
 by IR 173 and is accepted in GraphicString, GeneralString and ObjectDescriptor.
 VideotexString names the older IR 72 and rejects that same byte sequence.
-The broad types also accept IR 47, 71 and 137 and the spacing graphics of
-IR 70 and 99. None of these operations render a teletext page.
+The broad types also accept IR 47, 71 and 137, and spacing graphics and
+accent sequences from IR 70 and 99. For example, `b"\x1b(b@\x1b(!@i"`
+encodes Greek small iota with diaeresis and accent using revised IR 70.
+At the same position in IR 99 the mark is a vector overbar, not a Greek
+accent. None of these operations render a teletext page.
 Bibliographic texts can also use IR 39 (African languages) and the spacing
 characters of IR 38, 53 and 90. For example, `b"\x1b(M~"` encodes a
 lateral click in IR 39. IR 90 also supports accented and underlined letters:

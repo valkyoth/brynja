@@ -117,6 +117,10 @@ widths and the alternative coding-system prefix. These tests enforce the
 context-free API boundary; they do not establish device emulation.
 IR 36/140 and T.101 single shifts are checked with every operand in four
 lower-register states; G0/G1 cannot supply a missing G2/G3 operand.
+The packaged tests distinguish T.101 cursor-back from BACKSPACE beside
+national punctuation, in both orders. IR 74 CEX is tested bare and with
+every single following octet under ASCII, Katakana and Kanji selections;
+these negative tests do not establish support for JIS control strings.
 The GeneralString C1 tests check all 256 candidate bytes at first
 use of IR 73, redundant selection, and that a new value starts without it.
 For seven additional C1 registrations, packaged tests enumerate first-use

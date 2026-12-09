@@ -39,8 +39,16 @@ inferring the width from remaining input is not a solution. Neither
 remaining limitation has an approved deferral. The IR 36/140 and T.101
 G2/G3 single shifts have no canonical operand under the existing
 [lower-register analysis](../../assurance/der-foundation/consumer/src/registered-sets.md#why-ir-105-has-no-positive-generalstring-example);
-IR 74 CEX needs a separate JIS sequence review. These results do not settle
-the other B1 controls.
+IR 74 CEX (1C hex) is not a standalone control. The registration's last
+sheet delegates its grammar to JIS C 6225:1979 (later JIS X 0207:1979).
+The command table and operand rules are still needed before admission.
+The packaged tests distinguish this rejection from an IR 1 separator,
+including after a switch to Japanese graphics. No CEX deferral is approved.
+
+A1 progress: the three T.101 C0 sets assign APB (cursor movement) at
+08 hex. Only a decoded BACKSPACE can start or finish a national overstrike.
+The paired codec preserves spacing punctuation beside APB in either order;
+the actual diacritic/base combinations remain open.
 
 ### Stop condition
 

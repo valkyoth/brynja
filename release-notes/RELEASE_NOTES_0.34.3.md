@@ -159,8 +159,9 @@ The four remaining ISO 646 charts admit all 94 spacing positions but give
 some punctuation a second meaning when it precedes or follows BACKSPACE.
 The parser does not compose these diacritics. In GeneralString it returns
 `UnsupportedRepertoire` for the marked positions adjacent to an admitted
-08 hex control in either order, conservatively treating that control as a
-possible BACKSPACE. Designation and invocation alone do not break adjacency.
+BACKSPACE in either order. The meaning of 08 hex depends on the active C0:
+IR 132/134/135 assign cursor movement (APB), not BACKSPACE. APB separates
+the graphics; designation and invocation alone do not break adjacency.
 This keeps IR 25's overstrike from substituting for a directly assigned
 accented letter. GraphicString and ObjectDescriptor do not admit BACKSPACE.
 
@@ -526,6 +527,11 @@ repeat function, which specifies particular sets and a preceding byte.
 SS2/SS3 require a designated G2/G3, not an available G0/G1; this is the
 same canonical-register constraint as for IR 105. In IR 36, 1C is SS2;
 in IR 74 it is JIS C 6225 control extension, not SS2 or a separator.
+The [IR 74 registration](https://itscj.ipsj.or.jp/ir/074.pdf) identifies
+the introducer but delegates the command grammar to JIS C 6225:1979
+(JIS X 0207:1979). Until the command table and operand rules are reviewed,
+the codec returns `UnsupportedRepertoire` at CEX, even with a Japanese
+graphic set active. This is a codec limitation, not a DER prohibition.
 
 VideotexString starts with IR 73 already designated as C1. The codec
 preserves its 31 single-octet display attributes (80–9A and 9C–9F hex);

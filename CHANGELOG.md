@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Fixed a GeneralString rejection: spacing punctuation beside a T.101 cursor-back command is not a backspaced diacritic. Actual BACKSPACE still uses the national character set's overstrike rules.
 - Admit the IR 135 register reset only at the end of GeneralString with two explicit low-half coordinates. No subsequent text is decoded using the old registers.
 - Validate IR 134 repeats after a complete GeneralString graphic and preserve the original count byte without expanding text.
 - Added T.101 primary display controls and fixed-width cursor addresses to GeneralString; IR 132 and IR 135 validate different operand ranges.

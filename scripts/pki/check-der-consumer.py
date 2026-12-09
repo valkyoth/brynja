@@ -133,6 +133,8 @@ def main():
                          't101_reset::ir134_address_does_not_infer_screen_size_from_remaining_input',
                          'controls::ir134_repeat_needs_a_complete_preceding_graphic_and_one_count',
                          'controls::primary_single_shifts_cannot_borrow_a_lower_graphic_register',
+                         'national::national_overstrikes_depend_on_the_decoded_control',
+                         'japanese::jis_control_extension_is_not_a_separator_or_graphic_prefix',
                          'controls::locking_shifts_belong_to_the_active_primary_set',
                          'controls::supplementary_controls_follow_the_current_registration',
                          'supplementary::c1_charts_are_scoped_at_first_and_subsequent_use',

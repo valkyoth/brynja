@@ -1,5 +1,30 @@
 use super::{GraphicString, KINDS, TeletexString, VideotexString};
 
+#[test]
+fn jis_control_extension_is_not_a_separator_or_graphic_prefix() {
+    use super::{BasicError, GeneralString};
+    for graphics in [&b""[..], b"\x1b(I!", b"\x1b$B$\x22"] {
+        for start in [&b"\x1b!F"[..], b"\x1b!F\x07"] {
+            let cex = [graphics, start, &[0x1c]].concat();
+            let error = |wire: &[u8]| GeneralString.from_contents(wire, wire.len()).err();
+            assert_eq!(error(&cex), Some(BasicError::UnsupportedRepertoire));
+            for next in 0..=u8::MAX {
+                assert_eq!(
+                    error(&[&cex[..], &[next]].concat()),
+                    Some(BasicError::UnsupportedRepertoire)
+                );
+            }
+        }
+    }
+    // The identical byte really is a standalone separator under IR 1.
+    let restored = b"\x1b!F\x1d\x1b!@\x1cA";
+    assert!(
+        GeneralString
+            .from_contents(restored, restored.len())
+            .is_ok()
+    );
+}
+
 // Row masks from strict ISO-2022-JP-3 and ISO-2022-JP-2004 decoding.
 // The low bit denotes column 1; do not treat EUC compatibility aliases
 // as occupied cells on the registered plane.

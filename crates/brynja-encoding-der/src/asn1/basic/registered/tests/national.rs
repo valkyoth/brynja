@@ -111,6 +111,42 @@ fn national_graphics_and_replacement_are_type_scoped() {
 }
 
 #[test]
+fn national_overstrikes_depend_on_the_decoded_control() {
+    // At 08 the three T.101 sets assign APB, not the BS character
+    // specified by the national charts. Check both orders, at designation
+    // and after the C0 set has already been used.
+    for (selector, initial, apb) in [
+        (b'A', 7, false),
+        (b'C', 7, false),
+        (b'D', 7, false),
+        (b'E', 26, false),
+        (b'F', 7, false),
+        (b'H', 7, false),
+        (b'I', 7, true),
+        (b'J', 17, true),
+        (b'K', 7, true),
+        (b'L', 7, false),
+    ] {
+        for g0 in *b"@Rwx" {
+            let select = [27, 33, selector];
+            for body in [
+                [&[27, 40, g0, 39][..], &select, &[8]].concat(),
+                [&[27, 40, g0, 65][..], &select, &[8, 39]].concat(),
+                [&select[..], &[initial, 27, 40, g0, 39, 8]].concat(),
+                [&select[..], &[initial, 27, 40, g0, 65, 8, 39]].concat(),
+            ] {
+                let result = GeneralString.from_contents(&body, body.len());
+                assert_eq!(
+                    result.err(),
+                    (!apb).then_some(BasicError::UnsupportedRepertoire),
+                    "{body:?}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn national_backspace_forms_do_not_pass_as_spacing_punctuation() {
     for (set, marked) in [
         (b'@', &b"\"',^"[..]),

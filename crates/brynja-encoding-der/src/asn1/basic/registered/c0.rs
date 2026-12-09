@@ -29,6 +29,23 @@ impl Set {
         }
     }
 
+    // T.101 assigns APB at the same position. Moving a displayed cursor
+    // does not insert the BS character used in a national-set overstrike.
+    pub(super) fn is_backspace(self, octet: u8) -> bool {
+        octet == 0x08
+            && matches!(
+                self,
+                Self::Ir1
+                    | Self::Ir7
+                    | Self::Ir26
+                    | Self::Ir36
+                    | Self::Ir74
+                    | Self::Ir106
+                    | Self::Ir130
+                    | Self::Ir140
+            )
+    }
+
     pub(super) fn locking_shifts(self) -> bool {
         matches!(
             self,

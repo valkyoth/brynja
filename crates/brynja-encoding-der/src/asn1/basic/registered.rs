@@ -277,7 +277,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
             // ESC has its own parser below, even when no C0 set is designated.
             0x00..=0x1a | 0x1c..=0x1f => {
                 bytes = primary.consume(octet, rest, pending, previous)?;
-                if octet == 0x08 {
+                if primary.is_backspace(octet) {
                     adjacent = previous.backspace()?;
                 }
             }

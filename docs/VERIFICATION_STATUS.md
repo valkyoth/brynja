@@ -177,6 +177,10 @@ The IR 77 editing and scrolling cases distinguish decimal counts from the
 four erase selectors (each tested with 00000–00255). They check the SPACE
 intermediate for horizontal scroll and the following graphic in a non-ASCII
 chart. The packaged fixture round-trips mixed commands and rejects selector 03.
+For IR 77 page and position controls the tests distinguish single counts,
+single coordinates and coordinate pairs. Archive fixtures round-trip a
+page count, a position with an omitted field and a report with leading
+zeroes, and reject an explicitly zero second coordinate.
 For IR 234 the package checks that the seven direction characters leave the
 selected graphics unchanged, cannot finish an accent, and do not hide an
 unassigned byte. External fixtures cover right-hand invocation in GraphicString

@@ -10,9 +10,9 @@ fn ir77_sequence(bytes: &[u8]) -> Result<&[u8], BasicError> {
     let coordinate = |s: &[u8]| s.is_empty() || s.iter().any(|&b| b != b'0');
     match rest {
         // Relative movement, tabulation, insertion/deletion, erase character
-        // and vertical scroll each take a single numeric field.
+        // scrolling and next/preceding page each take a single numeric field.
         [
-            b'@'..=b'F' | b'I' | b'L' | b'M' | b'P' | b'S' | b'T' | b'X'..=b'Z',
+            b'@'..=b'F' | b'I' | b'L' | b'M' | b'P' | b'S'..=b'V' | b'X'..=b'Z' | b'a' | b'e',
             tail @ ..,
         ]
         | [b' ', b'@' | b'A', tail @ ..] => Ok(tail), // Table 3: SL, SR
@@ -25,12 +25,13 @@ fn ir77_sequence(bytes: &[u8]) -> Result<&[u8], BasicError> {
         {
             Ok(tail)
         }
-        // CHA takes a column only; CUP alone permits a second field.
-        [b'G' | b'H', tail @ ..] if coordinate(row) => Ok(tail),
+        // CHA/HPA/VPA take one coordinate. CUP/CPR/HVP take two, with
+        // defaults; only these last three admit an explicit second field.
+        [b'G' | b'H' | b'R' | b'`' | b'd' | b'f', tail @ ..] if coordinate(row) => Ok(tail),
         [b';', after @ ..] if coordinate(row) => {
             let (col, end) = after.split_at(field(after));
             match end {
-                [b'H', tail @ ..] if coordinate(col) => Ok(tail),
+                [b'H' | b'R' | b'f', tail @ ..] if coordinate(col) => Ok(tail),
                 _ => Err(BasicError::UnsupportedRepertoire),
             }
         }

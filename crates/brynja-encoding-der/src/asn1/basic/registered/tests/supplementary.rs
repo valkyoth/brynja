@@ -23,11 +23,11 @@ fn ir77_cursor_sequences_require_the_selected_set_and_complete_parameters() {
     ] {
         for final_byte in 0..=u8::MAX {
             // Count, absolute column, and row/column have distinct arities.
-            let expected = (relative && b"@ABCDEFILMPSTXYZ".contains(&final_byte))
+            let expected = (relative && b"@ABCDEFILMPSTUVXYZae".contains(&final_byte))
                 || (matches!(params, b"" | b"01" | b"0" | b"000") && b"JKNO".contains(&final_byte))
                 || (params == b"2 " && b"@A".contains(&final_byte))
-                || (relative && position && final_byte == b'G')
-                || (position && final_byte == b'H');
+                || (relative && position && b"G`d".contains(&final_byte))
+                || (position && b"HRf".contains(&final_byte));
             for prefix in [csi, b"\x1b\"C\x85A\x9b"] {
                 let wire = [prefix, params, &[final_byte]].concat();
                 for kind in KINDS {
@@ -104,6 +104,49 @@ fn ir77_edit_and_scroll_separate_counts_selectors_and_intermediates() {
         assert!(valid(&[setup, csi, cmd, b"_"]));
         assert!(!valid(&[setup, csi, cmd, b"`"]));
     }
+}
+
+#[test]
+fn ir77_page_and_position_functions_keep_their_own_parameter_rules() {
+    let csi = &b"\x1b\"C\x9b"[..];
+    let check = |parts: &[&[u8]]| {
+        let contents = parts.concat();
+        GeneralString
+            .from_contents(&contents, contents.len())
+            .is_ok()
+    };
+    for (fields, count, axis, pair) in [
+        (&b""[..], true, true, true),
+        (b"009", true, true, true),
+        (b"000", true, false, false),
+        (b";", false, false, true),
+        (b";09", false, false, true),
+        (b"01;", false, false, true),
+        (b"02;01", false, false, true),
+        (b"02;00", false, false, false),
+        (b"0;1", false, false, false),
+        (b"1;2;", false, false, false),
+        (b"?2", false, false, false),
+    ] {
+        for &cmd in b"UVae`dRf" {
+            let expected = match cmd {
+                b'U' | b'V' | b'a' | b'e' => count,
+                b'`' | b'd' => axis,
+                _ => pair,
+            };
+            assert_eq!(check(&[csi, fields, &[cmd]]), expected);
+        }
+    }
+    // Same final, different C1 set: an IR 73 scrolling region requires two
+    // fields, whereas an IR 77 page count cannot take a second field.
+    assert!(check(&[b"\x1b\"A\x9b1;24U", csi, b"3U"]));
+    assert!(!check(&[csi, b"1;24U"]));
+    // A report is data: it can neither consume a following unassigned
+    // Katakana graphic nor run inside a pending accent.
+    assert!(check(&[b"\x1b(I!", csi, b"01;02R_"]));
+    assert!(!check(&[b"\x1b(I!", csi, b"01;02R`"]));
+    assert!(!check(&[b"\x1b\"C\x85\x1b(vB\x9b;f\x1b(ue"]));
+    assert!(check(&[csi, &[b'9'; 300], b";2f"]));
 }
 
 #[test]

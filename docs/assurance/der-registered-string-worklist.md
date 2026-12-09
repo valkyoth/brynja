@@ -47,9 +47,16 @@ and stacks remain open.
 | Batch | What remains to decide or implement |
 | --- | --- |
 | B1. Primary control sets (C0) | Compare all 13 implemented charts with their control definitions. IR 7/26 newspaper formatting, justification and font selectors are covered; typographic instruction delimiters and super-shift are not. Check transport-only controls, operand-bearing shifts, and ESC-first use against canonical register availability. |
-| B2. Supplementary control sets (C1) and direction | Review remaining functions in IR 40/56/67/73/77/107/124/133/136, including the permitted contents of bibliographic spans and command parameters. IR 77's eleven cursor functions and thirteen editing, erasing and scrolling functions have coverage; other CSI functions and control strings remain open. The separate IR 234 directionality subitem is complete: the three broad tags round-trip its assigned graphics without running a layout algorithm. IR 105 already has a documented non-applicability decision. |
+| B2. Supplementary control sets (C1) and direction | Review remaining functions in IR 40/56/67/73/77/107/124/133/136, including the permitted contents of bibliographic spans and command parameters. See the IR 77 inventory below. The separate IR 234 directionality subitem is complete: the three broad tags round-trip its assigned graphics without running a layout algorithm. IR 105 already has a documented non-applicability decision. |
 | B3. Videotex coding system | IR 108 NAPLPS: distinguish display-control and graphic support already tested from picture instructions, further invocation forms, macros and the one-segment restriction. Validate bounds and payload boundaries without drawing, expanding repeats or running macros. This coding system is outside the 155-set count. |
 | B4. Cross-set and tag boundaries | Recheck switches, saved state and pending characters across G0/G1 and C0/C1 for the five string tags. TeletexString and VideotexString have finite registration lists; a positive GeneralString example cannot establish support in either one. |
+
+IR 77 now has packaged witnesses or grammar tests for 32 of the 51 CSI
+functions in [ECMA-48:1979 §4.3, Tables 2–3](https://ecma-international.org/wp-content/uploads/ECMA-48_2nd_edition_august_1979.pdf#page=17):
+11 cursor functions, 13 editing/erasure/scrolling functions, and NP, PP,
+HPA, HPR, VPA, VPR, HVP and CPR. The remaining 19 are CTC/TBC, REP,
+FNT/GSM/GSS/SSU/TSS/SPI/JFY/QUAD, SGR/SM/RM/SEE, and DA/DAQ/DSR/MC.
+This count is for CSI functions, not all C1 controls or control strings.
 
 B1 progress: the packaged inventory exercises all three T.101 C0 sets.
 IR 132 APS/NSR and IR 135 APS validate fixed-width coordinates. IR 134

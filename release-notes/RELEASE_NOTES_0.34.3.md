@@ -623,7 +623,7 @@ does not render a videotex page or apply bibliographic sorting rules.
 | 40 (DIN 31626) | `ESC " E` | 8A (fill character) | Non-sorting, annotation, item specification and keyword spans |
 | 56 (UK videotex) | `ESC " @` | 88–89, 8C–8F, 98–9A, 9C–9D | No implicit switch to a mosaic repertoire |
 | 67 (ISO 6630) | `ESC " B` | None in this subset | Non-sorting, annotation, sorting interpolation, secondary sorting and keyword spans |
-| 77 (ISO 6429) | `ESC " C` | 84–85, 88–8D | Cursor/line movement, tabulation, absolute positioning, insertion/deletion, erasure and scrolling |
+| 77 (ISO 6429) | `ESC " C` | 84–85, 88–8D | Cursor/line/page movement, tabulation, positioning and reports, insertion/deletion, erasure and scrolling |
 | 124 (revised ISO 6630) | `ESC & @ ESC " B` | 8B–8C | The same spans as IR 67; the original edition does not have these partial-line controls |
 | 133 (T.101 I) | `ESC " D` | 80–8A, 8E–8F, 99–9A, 9E–9F | No parameter-bearing size/colour, repeat or macro command |
 | 136 (T.101 III) | `ESC " F` | 88–8F, 95–9E | No macro definition, field command or repeat |
@@ -645,6 +645,13 @@ without it those finals select insert-character or cursor-up. ED, EL, EF
 and EA instead accept a single selector 0, 1 or 2 (omitted means 0).
 Leading zeroes are preserved, not treated as extra fields. Private modes,
 extra fields, other CSI functions and control strings remain unsupported.
+
+IR 77 NP/PP and HPR/VPR take one optional count. HPA/VPA take one
+absolute coordinate; HVP and CPR use a vertical then a horizontal
+coordinate, with the same positive-or-omitted policy as CUP. A position
+report is preserved as data, not generated from the host. A two-field
+IR 73 scrolling-region command ending in U must not be interpreted as
+an IR 77 next-page count merely because the final byte is the same.
 
 A span must contain at least one printable IR 6 byte (20–7E) while IR 6
 is active on the left. Its matching end byte must follow. Controls, shifts,

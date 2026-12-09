@@ -8034,7 +8034,8 @@ twenty ISO 646 repertoires and the seven machine-readable graphic sets
 The Cyrillic sets IR 37, 54, 146 and 147 also have packaged witnesses.
 The four NATS registrations (IR 8-1, 8-2, 9-1 and 9-2) have separate witnesses.
 The six Greek registrations (IR 18, 19, 27, 31, 55 and 88) also have witnesses;
-IR 31 and 55 diacritic and numeric-prime sequences remain open.
+IR 55 admits the reviewed adjacent mark/letter combinations; other combinations,
+IR 31 diacritics and both sets' numeric-prime sequences remain open.
 IR 47, 70, 71, 99, 137 and 173 have packaged examples. IR 70 supports
 reviewed Latin and Greek accents; IR 99 supports the X3.110 Latin and spacing
 combinations, not arbitrary graphic overlays. The shared IR 72/173 designation is tag-dependent.

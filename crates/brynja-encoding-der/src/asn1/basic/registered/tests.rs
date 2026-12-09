@@ -4,6 +4,7 @@ mod bliss_kps;
 mod chinese;
 mod cns;
 mod controls;
+mod ir55;
 mod japanese;
 mod national;
 mod regional;

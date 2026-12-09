@@ -222,11 +222,24 @@ withdrawn encoding, not an alias for its successor IR 126.
 | [IR 55, bibliographic Greek](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/055.pdf) | 53 | 3B = middle dot (colon) | `bc4821880ec53b4bf2c30ef6cfeb2de55ff8ac75125733f64da0934f7c105523` |
 | [IR 88, ELOT Greek](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/088.pdf) | 6A | 77 = terminal sigma | `0bcae39e969ce89ad4b926cc0b0cc7c838a6720e99461f19460c9d9d2e7d815c` |
 
-IR 31 and 55 are spacing subsets. IR 31's diacritics at 21–2F, 35–38
-and 3B–3E hex and its numeric primes at 5E–5F remain unsupported. In IR
-55 the corresponding ranges are 21–27 and 34–35. The tests distinguish
-these assigned positions from chart holes; they do not prove composition
-or validate Greek orthography. GNU iconv was available for IR 18, 19, 27,
+IR 31's diacritics at 21–2F, 35–38 and 3B–3E hex and its numeric primes
+at 5E–5F remain unsupported. IR 55 assigns its primes to 34–35 (also
+unsupported) and its seven marks to 21–27.
+[ISO 5428:1980 §§5.1–5.2](https://cdn.standards.iteh.ai/samples/11470/413672270b7f42a0aa68a73004a9b108/ISO-5428-1980.pdf#page=9)
+places diacritics before the letter, in visual order. The three broad
+string tags preserve these **adjacent IR 55 subsets**, not all Greek spellings:
+
+- Grave or acute on either case of the seven vowels; diaeresis on iota or
+  upsilon; circumflex on alpha, eta, iota, upsilon or omega.
+- Either breathing on those seven vowels except capital upsilon, or on small
+  rho. A breathing on a vowel may be followed by grave or acute before the base.
+- Iota subscript on small alpha, eta or omega, alone or after grave, acute,
+  circumflex, either breathing, or breathing followed by grave or acute.
+
+A control, SPACE, a change of register or the end of contents cannot serve
+as the missing letter. Other spellings remain outside this subset rather
+than being normalized. The chart and tests do not establish Greek
+orthographic validity. GNU iconv was available for IR 18, 19, 27,
 55 and 88, but not IR 31; the registration sheets govern the byte checks.
 
 Four bibliographic or supplementary sets have G0 examples under all three

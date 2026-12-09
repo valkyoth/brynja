@@ -162,6 +162,9 @@ impl Pending {
     }
 
     fn consume(self, set: G0, first: u8, rest: &[u8]) -> Result<(Self, &[u8]), BasicError> {
+        if self == Self::None && set == G0::SpacingChart(b'S') && matches!(first, 0x21..=0x27) {
+            return Ok((Self::None, graphics::ir55_cluster(first, rest)?));
+        }
         if let G0::Multibyte(set) = set {
             let (&second, remaining) = rest.split_first().ok_or(INVALID)?;
             set.check_pair(first, second)?;

@@ -49,8 +49,12 @@ IR 150 tests sweep all 94 base positions, including rejection of capital
 iota and upsilon after IR 70's combined accent. The external DER consumer
 round-trips an IR 70 Greek pair and IR 99 spacing and Latin forms.
 The six Greek charts have packaged byte and designation-transition tests.
-The bibliographic Greek tests distinguish unsupported marks/primes from
-unassigned positions both on designation and after a letter.
+The bibliographic Greek tests distinguish unsupported forms from unassigned
+positions. For IR 55 the package tests sweep all 256 candidate base bytes
+for every admitted prefix and selected invalid orders, on designation and
+after a letter, across all five string tags. External reader/writer fixtures
+preserve a capital with diaeresis, a three-mark small alpha, and a marked
+omega immediately after a shift back to IR 55. They do not test rendering.
 The IR 38, 39, 53 and 90 tests use the published chart columns to check
 all first bytes, subsequent graphic positions and switches among the four.
 Separate cases distinguish non-spacing marks from unassigned cells.

@@ -113,7 +113,13 @@ fn bibliographic_greek_marks_are_not_unassigned_cells() {
                     continue;
                 };
                 for text in [
-                    [27, b'(', selector, byte, 0x41],
+                    [
+                        27,
+                        b'(',
+                        selector,
+                        byte,
+                        if selector == b'S' { 0x3b } else { 0x41 },
+                    ],
                     [27, b'(', selector, 0x41, byte],
                 ] {
                     assert_eq!(kind.from_contents(&text, text.len()).err(), Some(expected));

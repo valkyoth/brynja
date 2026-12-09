@@ -18,6 +18,11 @@ the source sheets, current accepted forms and tag restrictions.
 | A4. Blissymbol indicators | IR 169: match its 19 indicator positions to permitted base symbols and exclude combinations already directly encoded. The multibyte occupancy test establishes neither. |
 | A5. Overlays and spacing alternatives | Separate listed characters from optional display effects in IR 70/90/99/128/142/156 and T.61. Record each reviewed restriction as a sending rule, a profile limit or an implementation gap; do not broaden acceptance simply to make every assigned byte pass. |
 
+A2 progress: IR 55 accepts a bounded sequence of up to three adjacent marks
+before a letter of the same chart. The [release notes](../../release-notes/RELEASE_NOTES_0.34.3.md)
+list the supported orders and bases. Multi-mark orders outside this subset,
+numeric primes and IR 31's distinct diacritics remain open.
+
 ### B. Controls, designation and invocation
 
 | Batch | What remains to decide or implement |

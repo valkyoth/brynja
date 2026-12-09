@@ -36,6 +36,40 @@ impl Adjacent {
     }
 }
 
+// ISO 5428:1980 §5.2 (IR 55): marks precede the letter in visual order.
+// Recognise only the reviewed adjacent spellings. No normalisation, general
+// Greek spelling check, or scan past a designation/shift is implied.
+pub(super) fn ir55_cluster(first: u8, rest: &[u8]) -> Result<&[u8], BasicError> {
+    let breathing = matches!(first, 0x25 | 0x26);
+    let (has_accent, rest) = match rest {
+        [0x21 | 0x22, tail @ ..] if breathing => (true, tail),
+        _ => (false, rest),
+    };
+    let (subscript, rest) = match rest {
+        [0x27, tail @ ..] if matches!(first, 0x21 | 0x22 | 0x24..=0x26) => (true, tail),
+        _ => (first == 0x27, rest),
+    };
+    let Some((&base, tail)) = rest.split_first() else {
+        return Err(BasicError::UnsupportedRepertoire);
+    };
+    // Both cases are 2 columns apart in this chart, including omega (5D/7D).
+    let letter = base & !0x20;
+    let vowel = matches!(letter, 0x41 | 0x46 | 0x4a | 0x4c | 0x52 | 0x59 | 0x5d);
+    let valid = match first {
+        0x21 | 0x22 => vowel,
+        0x23 => matches!(letter, 0x4c | 0x59),
+        0x24 => matches!(letter, 0x41 | 0x4a | 0x4c | 0x59 | 0x5d),
+        0x25 | 0x26 => (vowel && base != 0x59) || (!has_accent && base == 0x75),
+        0x27 => true, // restricted to the small subscript bases below
+        _ => false,
+    };
+    if valid && (!subscript || matches!(base, 0x61 | 0x6a | 0x7d)) {
+        Ok(tail)
+    } else {
+        Err(BasicError::UnsupportedRepertoire)
+    }
+}
+
 pub(super) fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
     match (set, octet) {
         // IR 59 CODAR-U: keep the nineteen vocalization signs outside the

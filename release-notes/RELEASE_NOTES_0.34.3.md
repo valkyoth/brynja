@@ -222,9 +222,17 @@ withdrawn encoding, not an alias for its successor IR 126.
 | [IR 55, bibliographic Greek](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/055.pdf) | 53 | 3B = middle dot (colon) | `bc4821880ec53b4bf2c30ef6cfeb2de55ff8ac75125733f64da0934f7c105523` |
 | [IR 88, ELOT Greek](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/088.pdf) | 6A | 77 = terminal sigma | `0bcae39e969ce89ad4b926cc0b0cc7c838a6720e99461f19460c9d9d2e7d815c` |
 
-IR 31's diacritics at 21–2F, 35–38 and 3B–3E hex and its numeric primes
-at 5E–5F remain unsupported. IR 55 assigns its primes to 34–35 (also
-unsupported) and its seven marks to 21–27.
+IR 31 sheets 3.109/3.111 place both numeric signs **after** the numeral
+letter: 5E hex for values below 1000 and 5F for thousands. IR 55 sheets
+3.183/3.185 place 34 **after** the letter but 35 **before** it. The codec
+recognizes adjacent pairs with unaccented numeral letters. For thousands,
+the operand is a letter for one through nine, including the archaic six
+forms. For the upper sign, alternate word forms are not admitted; IR 31's
+7C (sampi, printed as 9000 on the sheet) is not inferred to mean 900.
+No numeric value is computed or whole numeral spelling certified.
+
+IR 31's diacritics at 21–2F, 35–38 and 3B–3E hex remain unsupported.
+IR 55 assigns its seven marks to 21–27.
 [ISO 5428:1980 §§5.1–5.2](https://cdn.standards.iteh.ai/samples/11470/413672270b7f42a0aa68a73004a9b108/ISO-5428-1980.pdf#page=9)
 places diacritics before the letter, in visual order. The three broad
 string tags preserve these **adjacent IR 55 subsets**, not all Greek spellings:

@@ -70,6 +70,23 @@ pub(super) fn ir55_cluster(first: u8, rest: &[u8]) -> Result<&[u8], BasicError> 
     }
 }
 
+// IR 31 (sheets 3.109/111) and IR 55 (3.183/185). Validate only an
+// adjacent sign and numeral letter, without interpreting a whole number.
+pub(super) fn greek_numeral(selector: u8, first: u8, rest: &[u8]) -> Option<&[u8]> {
+    let (&second, tail) = rest.split_first()?;
+    let pair = match (selector, first, second) {
+        // IR 31: both signs follow; 7C has no reviewed below-1000 use.
+        (b'X', letter, 0x5e) => matches!(letter, 0x41..=0x58 | 0x61..=0x78 | 0x7a..=0x7b | 0x7d),
+        (b'X', unit, 0x5f) => matches!(unit, 0x41..=0x48 | 0x61..=0x68 | 0x7a | 0x7d),
+        // IR 55: the below-1000 sign follows; the thousands sign precedes.
+        (b'S', letter, 0x34) => matches!(letter, 0x41..=0x42 | 0x44..=0x56 | 0x58..=0x5e
+            | 0x61..=0x62 | 0x64..=0x76 | 0x78..=0x7e),
+        (b'S', 0x35, unit) => matches!(unit, 0x41..=0x42 | 0x44..=0x4b | 0x61..=0x62 | 0x64..=0x6b),
+        _ => false,
+    };
+    pair.then_some(tail)
+}
+
 pub(super) fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
     match (set, octet) {
         // IR 59 CODAR-U: keep the nineteen vocalization signs outside the

@@ -122,6 +122,7 @@ def main():
                          'spacing_charts::teletext_and_mosaic_spacing_cells_follow_each_chart',
                          'spacing_charts::supplementary_teletext_marks_are_distinct_from_holes',
                          'spacing_charts::bibliographic_greek_marks_are_not_unassigned_cells',
+                         'greek_numbers::greek_numeric_signs_follow_their_own_chart_and_operand_order',
                          'ir55::ir55_mark_clusters_require_an_eligible_base_in_the_selected_chart',
                          'spacing_charts::bibliographic_latin_and_african_cells_match_their_charts',
                          'spacing_charts::bibliographic_nonspacing_marks_are_not_chart_holes',

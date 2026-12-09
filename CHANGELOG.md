@@ -16,7 +16,7 @@
 - Added Arabic CODAR-U spacing characters (IR 59) and APL workspace interchange graphics (IR 68) to the broad DER string types. CODAR-U vocalization signs remain unsupported.
 - Added the African-language bibliographic chart (IR 39) and spacing characters from IR 38, 53 and 90 to the broad DER string types.
 - Added six teletext and mosaic registrations for the broad DER string types, including revised IR 70 Latin and Greek accents and IR 99 Latin and spacing marks. VideotexString keeps the original IR 72 repertoire.
-- Added six Greek G0 designations to the broad DER string types. Bibliographic IR 55 also accepts selected accent, breathing and iota-subscript sequences; IR 31 diacritics and both sets' numeric primes remain unsupported.
+- Added six Greek G0 designations to the broad DER string types. IR 31 and IR 55 accept selected adjacent numeral-letter/sign pairs in their respective wire orders. IR 55 also accepts selected accent, breathing and iota-subscript sequences; IR 31 diacritics remain unsupported.
 - Added the Finnish/Swedish and Danish/Norwegian NATS primary and additional character sets to DER GraphicString, GeneralString and ObjectDescriptor.
 - Added DER registered-string support for basic and extended bibliographic Cyrillic (ISO-IR 37 and 54) and the Serbocroatian and Macedonian Cyrillic sets (ISO-IR 146 and 147).
 - Added the three INIS graphic sets (ISO-IR 49–51) to DER GraphicString, GeneralString and ObjectDescriptor, preserving registered bytes and rejecting unassigned positions.

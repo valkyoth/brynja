@@ -55,6 +55,9 @@ for every admitted prefix and selected invalid orders, on designation and
 after a letter, across all five string tags. External reader/writer fixtures
 preserve a capital with diaeresis, a three-mark small alpha, and a marked
 omega immediately after a shift back to IR 55. They do not test rendering.
+For each chart's two numeric signs the tests check all 256 candidate operand
+bytes at first and later use across all five tags. The external reader/writer
+round-trips both thousands-sign orders, including a change of designation.
 The IR 38, 39, 53 and 90 tests use the published chart columns to check
 all first bytes, subsequent graphic positions and switches among the four.
 Separate cases distinguish non-spacing marks from unassigned cells.

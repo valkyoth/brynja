@@ -112,15 +112,10 @@ fn bibliographic_greek_marks_are_not_unassigned_cells() {
                 } else {
                     continue;
                 };
+                let punctuation = if selector == b'S' { 0x3b } else { 0x59 };
                 for text in [
-                    [
-                        27,
-                        b'(',
-                        selector,
-                        byte,
-                        if selector == b'S' { 0x3b } else { 0x41 },
-                    ],
-                    [27, b'(', selector, 0x41, byte],
+                    [27, b'(', selector, byte, punctuation],
+                    [27, b'(', selector, punctuation, byte],
                 ] {
                     assert_eq!(kind.from_contents(&text, text.len()).err(), Some(expected));
                 }

@@ -20,8 +20,10 @@ the source sheets, current accepted forms and tag restrictions.
 
 A2 progress: IR 55 accepts a bounded sequence of up to three adjacent marks
 before a letter of the same chart. The [release notes](../../release-notes/RELEASE_NOTES_0.34.3.md)
-list the supported orders and bases. Multi-mark orders outside this subset,
-numeric primes and IR 31's distinct diacritics remain open.
+list the supported orders and bases. IR 31 and IR 55 now also accept the
+reviewed adjacent numeral-letter/sign pairs, including each chart's distinct
+order for thousands. Other numeric spellings, multi-mark orders outside the
+reviewed subset, and IR 31's distinct diacritics remain open.
 
 ### B. Controls, designation and invocation
 

@@ -5,6 +5,7 @@ mod chinese;
 mod cns;
 mod controls;
 mod greek_numbers;
+mod ir31;
 mod ir55;
 mod japanese;
 mod national;

@@ -8036,7 +8036,8 @@ The four NATS registrations (IR 8-1, 8-2, 9-1 and 9-2) have separate witnesses.
 The six Greek registrations (IR 18, 19, 27, 31, 55 and 88) also have witnesses;
 IR 55 admits the reviewed adjacent mark/letter combinations. IR 31 and 55
 admit adjacent numeric signs with the reviewed unaccented numeral letters;
-other spellings and IR 31 diacritics remain open.
+IR 31 also admits its eight preposed capital breathing marks with the
+reviewed bases. IR 31's over-letter marks and other spellings remain open.
 IR 47, 70, 71, 99, 137 and 173 have packaged examples. IR 70 supports
 reviewed Latin and Greek accents; IR 99 supports the X3.110 Latin and spacing
 combinations, not arbitrary graphic overlays. The shared IR 72/173 designation is tag-dependent.

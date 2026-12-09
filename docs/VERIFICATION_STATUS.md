@@ -58,6 +58,10 @@ omega immediately after a shift back to IR 55. They do not test rendering.
 For each chart's two numeric signs the tests check all 256 candidate operand
 bytes at first and later use across all five tags. The external reader/writer
 round-trips both thousands-sign orders, including a change of designation.
+For all eight IR 31 capital breathing marks the package tests sweep all
+256 possible following bytes at first and later use under all five tags.
+The external fixtures exercise rough rho immediately after restoring G0
+and distinguish IR 31's breathing from IR 55's thousands sign at byte 35 hex.
 The IR 38, 39, 53 and 90 tests use the published chart columns to check
 all first bytes, subsequent graphic positions and switches among the four.
 Separate cases distinguish non-spacing marks from unassigned cells.

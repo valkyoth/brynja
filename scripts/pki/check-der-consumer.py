@@ -123,6 +123,7 @@ def main():
                          'spacing_charts::supplementary_teletext_marks_are_distinct_from_holes',
                          'spacing_charts::bibliographic_greek_marks_are_not_unassigned_cells',
                          'greek_numbers::greek_numeric_signs_follow_their_own_chart_and_operand_order',
+                         'ir31::ir31_capital_breathings_use_their_own_case_and_cells',
                          'ir55::ir55_mark_clusters_require_an_eligible_base_in_the_selected_chart',
                          'spacing_charts::bibliographic_latin_and_african_cells_match_their_charts',
                          'spacing_charts::bibliographic_nonspacing_marks_are_not_chart_holes',

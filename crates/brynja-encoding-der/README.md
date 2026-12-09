@@ -208,7 +208,10 @@ the letter. The codec also preserves selected combinations of a breathing,
 accent and iota subscript. For a thousands sign with small alpha, IR 31
 uses `b"\x1b(Xa_"` (sign last), but IR 55 uses `b"\x1b(S5a"` (sign first).
 The codec checks adjacent sign/letter pairs, not the value of a numeral
-or Greek spelling. IR 31 diacritics remain unsupported.
+or Greek spelling. IR 31 can encode a breathing and accent together:
+`b"\x1b(X7A"` is capital alpha with smooth breathing and acute. The `7`
+is a single mark in this chart. IR 31 marks printed over a letter remain
+unsupported.
 These same three string types accept the Cuban, ISO 646 invariant, Irish
 Gaelic and two Turkmen sets (IR 151, 170, 207, 230 and 232), plus the
 spacing characters of bibliographic ANSEL (IR 231). For example,

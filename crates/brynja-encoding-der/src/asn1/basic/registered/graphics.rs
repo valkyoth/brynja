@@ -70,11 +70,19 @@ pub(super) fn ir55_cluster(first: u8, rest: &[u8]) -> Result<&[u8], BasicError> 
     }
 }
 
-// IR 31 (sheets 3.109/111) and IR 55 (3.183/185). Validate only an
-// adjacent sign and numeral letter, without interpreting a whole number.
-pub(super) fn greek_numeral(selector: u8, first: u8, rest: &[u8]) -> Option<&[u8]> {
+// Match two adjacent cells in the same chart. IR 31's capital breathing
+// marks (sheets 3.107–108) each occupy one cell even when accented.
+// Neither these pairs nor the numeric signs validate whole words/numbers.
+pub(super) fn greek_pair(selector: u8, first: u8, rest: &[u8]) -> Option<&[u8]> {
     let (&second, tail) = rest.split_first()?;
     let pair = match (selector, first, second) {
+        (b'X', mark @ (0x35..=0x38 | 0x3b..=0x3e), capital) => match capital {
+            b'A' | b'G' | b'I' | b'X' => true, // alpha, eta, iota, omega
+            b'E' | b'O' => mark < 0x3d,        // no circumflex on epsilon or omicron
+            b'T' => matches!(mark, 0x36 | 0x38 | 0x3c | 0x3e), // rough upsilon
+            b'Q' => mark == 0x36,              // rho: unaccented rough breathing only
+            _ => false,
+        },
         // IR 31: both signs follow; 7C has no reviewed below-1000 use.
         (b'X', letter, 0x5e) => matches!(letter, 0x41..=0x58 | 0x61..=0x78 | 0x7a..=0x7b | 0x7d),
         (b'X', unit, 0x5f) => matches!(unit, 0x41..=0x48 | 0x61..=0x68 | 0x7a | 0x7d),

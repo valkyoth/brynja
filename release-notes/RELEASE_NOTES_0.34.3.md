@@ -231,7 +231,20 @@ forms. For the upper sign, alternate word forms are not admitted; IR 31's
 7C (sampi, printed as 9000 on the sheet) is not inferred to mean 900.
 No numeric value is computed or whole numeral spelling certified.
 
-IR 31's diacritics at 21–2F, 35–38 and 3B–3E hex remain unsupported.
+IR 31 sheets 3.107–3.109 assign eight distinct cells (35–38 and 3B–3E
+hex) to a breathing, alone or with an accent, printed before a capital.
+The three broad tags accept one such cell immediately before its base.
+For example, 37 41 is capital alpha with smooth breathing and acute;
+there is no separate acute byte. The tested subset consists of capital
+vowels with smooth or rough breathing, with these restrictions:
+upsilon takes only rough breathing, and epsilon and omicron do not take
+circumflex. Rho takes only the unaccented rough breathing. This base list
+was cross-checked against the corresponding precomposed Greek capitals
+in Python's Unicode 15.1 database, not used to derive the wire order.
+The separate marks at 21–2F, described as printing **over** the letter,
+remain open: the registration alone does not establish their transmission
+order. The IR 55 order below is not evidence for the older chart.
+
 IR 55 assigns its seven marks to 21–27.
 [ISO 5428:1980 §§5.1–5.2](https://cdn.standards.iteh.ai/samples/11470/413672270b7f42a0aa68a73004a9b108/ISO-5428-1980.pdf#page=9)
 places diacritics before the letter, in visual order. The three broad

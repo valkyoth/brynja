@@ -168,7 +168,7 @@ impl Pending {
             if selector == b'S' && matches!(first, 0x21..=0x27) {
                 return Ok((Self::None, graphics::ir55_cluster(first, rest)?));
             }
-            if let Some(tail) = graphics::greek_numeral(selector, first, rest) {
+            if let Some(tail) = graphics::greek_pair(selector, first, rest) {
                 return Ok((Self::None, tail));
             }
         }

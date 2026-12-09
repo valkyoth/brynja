@@ -22,8 +22,12 @@ A2 progress: IR 55 accepts a bounded sequence of up to three adjacent marks
 before a letter of the same chart. The [release notes](../../release-notes/RELEASE_NOTES_0.34.3.md)
 list the supported orders and bases. IR 31 and IR 55 now also accept the
 reviewed adjacent numeral-letter/sign pairs, including each chart's distinct
-order for thousands. Other numeric spellings, multi-mark orders outside the
-reviewed subset, and IR 31's distinct diacritics remain open.
+order for thousands. IR 31's eight capital breathing marks have adjacent
+base tests and packaged fixtures. For the 21–2F over-letter marks, the
+next evidence needed is a transmission-order rule or an independent
+IR 31 encoding example; the later IR 55 rule is not interchangeable.
+Other numeric spellings and multi-mark orders outside the reviewed subset
+remain open.
 
 ### B. Controls, designation and invocation
 

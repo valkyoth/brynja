@@ -9,6 +9,7 @@ fn ir77_cursor_sequences_require_the_selected_set_and_complete_parameters() {
         (&b""[..], true, true),
         (b"01", true, true),
         (b"0", true, false),
+        (b"000", true, false),
         (b";", false, true),
         (b";12", false, true),
         (b"001;", false, true),
@@ -21,14 +22,19 @@ fn ir77_cursor_sequences_require_the_selected_set_and_complete_parameters() {
         (b"2 ", false, false),
     ] {
         for final_byte in 0..=u8::MAX {
-            let wire = [csi, params, &[final_byte]].concat();
-            for kind in KINDS {
-                let expected = (relative && matches!(final_byte, b'A'..=b'D'))
-                    || (position && final_byte == b'H');
-                assert_eq!(
-                    kind.from_contents(&wire, wire.len()).is_ok(),
-                    kind == GeneralString && expected
-                );
+            // Count, absolute column, and row/column have distinct arities.
+            let expected = (relative && b"ABCDEFIYZ".contains(&final_byte))
+                || (relative && position && final_byte == b'G')
+                || (position && final_byte == b'H');
+            for prefix in [csi, b"\x1b\"C\x85A\x9b"] {
+                let wire = [prefix, params, &[final_byte]].concat();
+                for kind in KINDS {
+                    assert_eq!(
+                        kind.from_contents(&wire, wire.len()).is_ok(),
+                        kind == GeneralString && expected,
+                        "{kind:?} {wire:?}"
+                    );
+                }
             }
         }
     }
@@ -41,6 +47,17 @@ fn ir77_cursor_sequences_require_the_selected_set_and_complete_parameters() {
     }
     assert!(!check(b"\x1b\"H\x9b01C")); // IR 107 has different CSI functions.
     assert!(!check(b"\x1b\"C\x85\x1b(vB\x9bA\x1b(ue")); // pending accent
+    for final_byte in *b"EFGIYZ" {
+        // The end of the function is exact: validate the next graphic under
+        // the existing Katakana G0; never swallow it as more parameters.
+        let body = [&b"\x1b(I!\x1b\"C\x9b012"[..], &[final_byte]].concat();
+        assert!(check(&[&body[..], b"_"].concat()));
+        assert!(!check(&[&body[..], b"`"].concat()));
+        assert!(!check(&[&b"\x1b\"@\x89\x9b"[..], &[final_byte]].concat()));
+        assert!(!check(
+            &[&b"\x1b\"C\x85\x1b(vB\x9b"[..], &[final_byte], b"\x1b(ue"].concat()
+        ));
+    }
     let long = [csi, &[b'9'; 300], b"D"].concat();
     assert!(check(&long));
     assert!(GeneralString.from_contents(&long, long.len() - 1).is_err());

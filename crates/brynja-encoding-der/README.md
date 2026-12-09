@@ -144,8 +144,11 @@ a terminal’s optional page formats.
 The IR 107 and Videotex CSI command sets are not interchangeable.
 GeneralString can also select ISO 6429 (IR 77). For example,
 `b"\x1b\x22C\x9b01C"` encodes a cursor-right control. The codec preserves
-the bytes; it does not move a cursor. This subset accepts the four relative
-cursor directions and absolute positioning, not arbitrary terminal sequences.
+the bytes; it does not move a cursor. In addition to relative movement and
+absolute positioning, it accepts next/preceding line and horizontal/vertical
+tabulation. For example, `b"\x1b\x22C\x9b007G"` selects column 7 and
+round-trips with both leading zeroes intact. Arbitrary terminal sequences
+are not accepted.
 GeneralString also supports selected bibliographic and terminal controls.
 For example, `b"\x1b\"B\x88The\x89"` marks “The” as non-sorting text
 in IR 67. The bytes are preserved; the crate does not sort records or

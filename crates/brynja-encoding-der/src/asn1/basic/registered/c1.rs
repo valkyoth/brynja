@@ -2,15 +2,17 @@
 
 use super::{BasicError, BasicType, INVALID, Pending, ir73, ir107};
 
-// ECMA-48 §§5.4.2, 8.3.18–22. Validate the wire syntax only; a count
+// ECMA-48 Table 2 (1979) and §5.4.2 (1991). Validate the wire syntax only; a count
 // never indexes a buffer, moves a cursor, or needs to fit a machine word.
 fn ir77_cursor(bytes: &[u8]) -> Result<&[u8], BasicError> {
     let field = |s: &[u8]| s.iter().take_while(|b| b.is_ascii_digit()).count();
     let (row, rest) = bytes.split_at(field(bytes));
     let coordinate = |s: &[u8]| s.is_empty() || s.iter().any(|&b| b != b'0');
     match rest {
-        [b'A'..=b'D', tail @ ..] => Ok(tail),
-        [b'H', tail @ ..] if coordinate(row) => Ok(tail),
+        // Relative cursor/line movement and tabulation take one count.
+        [b'A'..=b'F' | b'I' | b'Y' | b'Z', tail @ ..] => Ok(tail),
+        // CHA takes a column only; CUP alone permits a second field.
+        [b'G' | b'H', tail @ ..] if coordinate(row) => Ok(tail),
         [b';', after @ ..] if coordinate(row) => {
             let (col, end) = after.split_at(field(after));
             match end {

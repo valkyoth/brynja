@@ -3,6 +3,50 @@ use super::{GeneralString, KINDS};
 const REVISED: &[u8] = b"\x1b&@\x1b\"B";
 
 #[test]
+fn ir77_cursor_sequences_require_the_selected_set_and_complete_parameters() {
+    let csi = &b"\x1b\"C\x9b"[..];
+    for (params, relative, position) in [
+        (&b""[..], true, true),
+        (b"01", true, true),
+        (b"0", true, false),
+        (b";", false, true),
+        (b";12", false, true),
+        (b"001;", false, true),
+        (b"03;0004", false, true),
+        (b"0;1", false, false),
+        (b"1;00", false, false),
+        (b"1;;", false, false),
+        (b"1:2", false, false),
+        (b"?2", false, false),
+        (b"2 ", false, false),
+    ] {
+        for final_byte in 0..=u8::MAX {
+            let wire = [csi, params, &[final_byte]].concat();
+            for kind in KINDS {
+                let expected = (relative && matches!(final_byte, b'A'..=b'D'))
+                    || (position && final_byte == b'H');
+                assert_eq!(
+                    kind.from_contents(&wire, wire.len()).is_ok(),
+                    kind == GeneralString && expected
+                );
+            }
+        }
+    }
+    let check = |wire: &[u8]| GeneralString.from_contents(wire, wire.len()).is_ok();
+    assert!(check(b"\x1b(I!\x1b\"C\x85\x9b01C\x9b;12H_"));
+    assert!(!check(b"\x1b(I!\x1b\"C\x9b01C\x60")); // GL still Katakana.
+    for partial in [&b""[..], b"1", b"1;", b"1;22"] {
+        assert!(!check(&[csi, partial].concat()));
+        assert!(!check(&[csi, partial, b"\x85A"].concat()));
+    }
+    assert!(!check(b"\x1b\"H\x9b01C")); // IR 107 has different CSI functions.
+    assert!(!check(b"\x1b\"C\x85\x1b(vB\x9bA\x1b(ue")); // pending accent
+    let long = [csi, &[b'9'; 300], b"D"].concat();
+    assert!(check(&long));
+    assert!(GeneralString.from_contents(&long, long.len() - 1).is_err());
+}
+
+#[test]
 fn ir105_has_no_designated_single_shift_operand_in_general_string() {
     let accepts = |wire: &[u8]| GeneralString.from_contents(wire, wire.len()).is_ok();
     let ir105 = &b"\x1b\"G"[..];

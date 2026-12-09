@@ -523,10 +523,19 @@ does not render a videotex page or apply bibliographic sorting rules.
 | 40 (DIN 31626) | `ESC " E` | 8A (fill character) | Non-sorting, annotation, item specification and keyword spans |
 | 56 (UK videotex) | `ESC " @` | 88–89, 8C–8F, 98–9A, 9C–9D | No implicit switch to a mosaic repertoire |
 | 67 (ISO 6630) | `ESC " B` | None in this subset | Non-sorting, annotation, sorting interpolation, secondary sorting and keyword spans |
-| 77 (ISO 6429) | `ESC " C` | 84–85, 88–8D | No control strings or uninterpreted CSI parameters |
+| 77 (ISO 6429) | `ESC " C` | 84–85, 88–8D | Relative cursor directions (CUU/CUD/CUF/CUB) and absolute position (CUP) |
 | 124 (revised ISO 6630) | `ESC & @ ESC " B` | 8B–8C | The same spans as IR 67; the original edition does not have these partial-line controls |
 | 133 (T.101 I) | `ESC " D` | 80–8A, 8E–8F, 99–9A, 9E–9F | No parameter-bearing size/colour, repeat or macro command |
 | 136 (T.101 III) | `ESC " F` | 88–8F, 95–9E | No macro definition, field command or repeat |
+
+[IR 77](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/077.pdf) assigns
+CSI at 9B. For this subset, [ECMA-48](https://ecma-international.org/wp-content/uploads/ECMA-48_5th_edition_june_1991.pdf)
+§§5.4.2 and 8.3.18–22 define the parameter syntax. Finals A–D take one
+decimal count or its default. H takes row and column; either may default and
+the trailing separator may be omitted. This profile admits only positive or
+omitted absolute coordinates. Leading zeroes are preserved, counts never
+become machine integers, and no movement is executed. Private parameters,
+extra fields, other CSI finals and control strings are not admitted under IR 77.
 
 A span must contain at least one printable IR 6 byte (20–7E) while IR 6
 is active on the left. Its matching end byte must follow. Controls, shifts,

@@ -121,6 +121,10 @@ each of the 132 positive graphic examples and rejects both single shifts
 after each through the decoder and value constructor. The packaged unit test
 also checks all 256 candidate operand bytes for both shifts in six states,
 and verifies that another C1 registration can still use those same octets.
+For IR 77, the packaged tests check every final byte after 13 parameter
+spellings across all five string tags, incomplete sequences, preservation of
+the active graphic set and a 300-digit count. The external package fixture
+switches from IR 73 to IR 77 and round-trips relative and absolute positioning.
 For IR 107, the packaged tests exercise all 5,120 digit/spacing/final
 combinations per route (initial TeletexString and explicitly designated
 GeneralString), plus wrong-set rejection and switches in both directions.

@@ -2,6 +2,26 @@
 
 use super::{BasicError, BasicType, INVALID, Pending, ir73, ir107};
 
+// ECMA-48 §§5.4.2, 8.3.18–22. Validate the wire syntax only; a count
+// never indexes a buffer, moves a cursor, or needs to fit a machine word.
+fn ir77_cursor(bytes: &[u8]) -> Result<&[u8], BasicError> {
+    let field = |s: &[u8]| s.iter().take_while(|b| b.is_ascii_digit()).count();
+    let (row, rest) = bytes.split_at(field(bytes));
+    let coordinate = |s: &[u8]| s.is_empty() || s.iter().any(|&b| b != b'0');
+    match rest {
+        [b'A'..=b'D', tail @ ..] => Ok(tail),
+        [b'H', tail @ ..] if coordinate(row) => Ok(tail),
+        [b';', after @ ..] if coordinate(row) => {
+            let (col, end) = after.split_at(field(after));
+            match end {
+                [b'H', tail @ ..] if coordinate(col) => Ok(tail),
+                _ => Err(BasicError::UnsupportedRepertoire),
+            }
+        }
+        _ => Err(BasicError::UnsupportedRepertoire),
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Set {
     Absent,
@@ -39,6 +59,7 @@ impl Set {
                 Ok(rest)
             }
             (Self::Ir107, 0x9b) if pending == Pending::None => ir107::sequence(rest),
+            (Self::Ir77, 0x9b) if pending == Pending::None => ir77_cursor(rest),
             // Standalone presentation controls. Do not consume a parameter,
             // execute a display command or reinterpret a shifted graphic set.
             (Self::Ir40, 0x8a)

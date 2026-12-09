@@ -2,15 +2,29 @@
 
 use super::{BasicError, BasicType, INVALID, Pending, ir73, ir107};
 
-// ECMA-48 Table 2 (1979) and §5.4.2 (1991). Validate the wire syntax only; a count
-// never indexes a buffer, moves a cursor, or needs to fit a machine word.
-fn ir77_cursor(bytes: &[u8]) -> Result<&[u8], BasicError> {
+// ECMA-48 Tables 2–3 (1979) and §5.4.2 (1991). Counts are wire fields,
+// never indexes or instructions to edit, erase or move anything.
+fn ir77_sequence(bytes: &[u8]) -> Result<&[u8], BasicError> {
     let field = |s: &[u8]| s.iter().take_while(|b| b.is_ascii_digit()).count();
     let (row, rest) = bytes.split_at(field(bytes));
     let coordinate = |s: &[u8]| s.is_empty() || s.iter().any(|&b| b != b'0');
     match rest {
-        // Relative cursor/line movement and tabulation take one count.
-        [b'A'..=b'F' | b'I' | b'Y' | b'Z', tail @ ..] => Ok(tail),
+        // Relative movement, tabulation, insertion/deletion, erase character
+        // and vertical scroll each take a single numeric field.
+        [
+            b'@'..=b'F' | b'I' | b'L' | b'M' | b'P' | b'S' | b'T' | b'X'..=b'Z',
+            tail @ ..,
+        ]
+        | [b' ', b'@' | b'A', tail @ ..] => Ok(tail), // Table 3: SL, SR
+        // ED/EL/EF/EA take one selector, not a count. After ignoring leading
+        // zeroes, only omitted/zero, one and two are defined (§7.2.24–28).
+        [b'J' | b'K' | b'N' | b'O', tail @ ..]
+            if row.split_last().is_none_or(|(&last, prefix)| {
+                last <= b'2' && prefix.iter().all(|&b| b == b'0')
+            }) =>
+        {
+            Ok(tail)
+        }
         // CHA takes a column only; CUP alone permits a second field.
         [b'G' | b'H', tail @ ..] if coordinate(row) => Ok(tail),
         [b';', after @ ..] if coordinate(row) => {
@@ -61,7 +75,7 @@ impl Set {
                 Ok(rest)
             }
             (Self::Ir107, 0x9b) if pending == Pending::None => ir107::sequence(rest),
-            (Self::Ir77, 0x9b) if pending == Pending::None => ir77_cursor(rest),
+            (Self::Ir77, 0x9b) if pending == Pending::None => ir77_sequence(rest),
             // Standalone presentation controls. Do not consume a parameter,
             // execute a display command or reinterpret a shifted graphic set.
             (Self::Ir40, 0x8a)

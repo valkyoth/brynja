@@ -147,8 +147,11 @@ GeneralString can also select ISO 6429 (IR 77). For example,
 the bytes; it does not move a cursor. In addition to relative movement and
 absolute positioning, it accepts next/preceding line and horizontal/vertical
 tabulation. For example, `b"\x1b\x22C\x9b007G"` selects column 7 and
-round-trips with both leading zeroes intact. Arbitrary terminal sequences
-are not accepted.
+round-trips with both leading zeroes intact. Character/line edits, four
+erase selectors and horizontal/vertical scroll also round-trip. For
+example, `b"\x1b\x22C\x9b002J"` preserves the erase-display selector 2;
+selector 3 is not part of this registration's reviewed grammar. No bytes
+of surrounding text are removed or rearranged.
 GeneralString also supports selected bibliographic and terminal controls.
 For example, `b"\x1b\"B\x88The\x89"` marks “The” as non-sorting text
 in IR 67. The bytes are preserved; the crate does not sort records or

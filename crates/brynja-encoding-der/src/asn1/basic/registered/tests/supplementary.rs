@@ -23,7 +23,9 @@ fn ir77_cursor_sequences_require_the_selected_set_and_complete_parameters() {
     ] {
         for final_byte in 0..=u8::MAX {
             // Count, absolute column, and row/column have distinct arities.
-            let expected = (relative && b"ABCDEFIYZ".contains(&final_byte))
+            let expected = (relative && b"@ABCDEFILMPSTXYZ".contains(&final_byte))
+                || (matches!(params, b"" | b"01" | b"0" | b"000") && b"JKNO".contains(&final_byte))
+                || (params == b"2 " && b"@A".contains(&final_byte))
                 || (relative && position && final_byte == b'G')
                 || (position && final_byte == b'H');
             for prefix in [csi, b"\x1b\"C\x85A\x9b"] {
@@ -61,6 +63,47 @@ fn ir77_cursor_sequences_require_the_selected_set_and_complete_parameters() {
     let long = [csi, &[b'9'; 300], b"D"].concat();
     assert!(check(&long));
     assert!(GeneralString.from_contents(&long, long.len() - 1).is_err());
+}
+
+#[test]
+fn ir77_edit_and_scroll_separate_counts_selectors_and_intermediates() {
+    let csi = &b"\x1b\"C\x9b"[..];
+    let valid = |parts: &[&[u8]]| {
+        let contents = parts.concat();
+        GeneralString
+            .from_contents(&contents, contents.len())
+            .is_ok()
+    };
+    for mode in 0..=u8::MAX {
+        let digits = [
+            b'0',
+            b'0',
+            b'0' + mode / 100,
+            b'0' + mode / 10 % 10,
+            b'0' + mode % 10,
+        ];
+        for final_byte in *b"JKNO" {
+            assert_eq!(valid(&[csi, &digits, &[final_byte]]), mode <= 2);
+        }
+    }
+    for cmd in [&b"@"[..], b"P", b"X", b"L", b"M", b"S", b"T", b" @", b" A"] {
+        for count in [&b""[..], b"0", b"009", &[b'9'; 300]] {
+            assert!(valid(&[csi, count, cmd]));
+        }
+        for bad in [&b";"[..], b"1;2", b"?2", b"2:", b"2  "] {
+            assert!(!valid(&[csi, bad, cmd]));
+        }
+    }
+    for bad in [&b"2 "[..], b"2 B", b"3J", b"12K", b"2;N", b"?0O"] {
+        assert!(!valid(&[csi, bad]));
+    }
+    // Completing a command neither consumes a following graphic nor resets
+    // its repertoire. IR 13 admits 5F; 60 is not assigned.
+    for cmd in [&b"02J"[..], b"009P", b"4 @"] {
+        let setup = b"\x1b(I!";
+        assert!(valid(&[setup, csi, cmd, b"_"]));
+        assert!(!valid(&[setup, csi, cmd, b"`"]));
+    }
 }
 
 #[test]

@@ -148,6 +148,7 @@ def main():
                          'controls::supplementary_controls_follow_the_current_registration',
                          'supplementary::c1_charts_are_scoped_at_first_and_subsequent_use',
                          'supplementary::ir77_cursor_sequences_require_the_selected_set_and_complete_parameters',
+                         'supplementary::ir77_edit_and_scroll_separate_counts_selectors_and_intermediates',
                          'supplementary::ir105_has_no_designated_single_shift_operand_in_general_string',
                          'supplementary::bibliographic_spans_and_revisions_do_not_bypass_graphic_validation',
                          'controls::teletex_defaults_lists_and_optional_page_commands',

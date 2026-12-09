@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added IR 77 character/line editing, erasure and scrolling to DER GeneralString. The codec preserves the command bytes; it does not edit or render text.
 - Added selected IR 53 single accents and seven above/below mark pairs to the three broad registered-string types. Diaeresis and umlaut preserve their distinct wire codes.
 - Preserve all seven IR 234 bidirectional formatting characters in the three DER string types that admit this Hebrew graphic set. The codec does not reorder text or certify it as safe to display.
 - Fixed a GeneralString rejection: spacing punctuation beside a T.101 cursor-back command is not a backspaced diacritic. Actual BACKSPACE still uses the national character set's overstrike rules.

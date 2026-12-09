@@ -8001,7 +8001,8 @@ graphic entries). The accepted inventory is 154 witnessed registrations and
 one not applicable; this closes the count, not the repertoire gaps. TeletexString and IR 107
 GeneralString admit seven T.61 presentation commands with defaults and
 bounded rendition lists. IR 77 GeneralString supports relative movement,
-absolute positioning, line movement and cursor tabulation; neither profile executes controls. VideotexString
+absolute positioning, line movement, cursor tabulation, editing, erasing
+and scrolling; neither profile executes controls. VideotexString
 and IR 73 GeneralString admit IR 73's standalone attributes and reviewed
 parallel CSI sequences, including bounded scrolling areas. All five types admit IR 150 Greek primary graphics and
 three multibyte registrations: Japanese IR 87 and IR 168, and Chinese IR 165.

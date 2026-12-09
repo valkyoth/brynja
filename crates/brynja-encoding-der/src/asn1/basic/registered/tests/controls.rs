@@ -392,12 +392,9 @@ fn t101_addresses_consume_exactly_two_set_specific_operands() {
             27, 33, set, 7, 27, 40, b'v', b'B', op, 64, 64, 27, 40, b'u', b'e'
         ]));
     }
-    // III's NSR also resets the ISO 2022 registers; II's APA width
-    // depends on screen dimensions. Neither is I's fixed-width NSR.
+    // Neither II nor III accepts an initial repeat without a graphic.
     for set in *b"JK" {
-        for op in [18, 31] {
-            assert!(!accepts(&[27, 33, set, op, 64, 64]));
-        }
+        assert!(!accepts(&[27, 33, set, 18, 64, 64]));
     }
 }
 

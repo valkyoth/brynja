@@ -29,8 +29,14 @@ the source sheets, current accepted forms and tag restrictions.
 
 B1 progress: the packaged inventory exercises all three T.101 C0 sets.
 IR 132 APS/NSR and IR 135 APS validate fixed-width coordinates. IR 134
-repeat is covered, including its graphic predecessor and count; IR 134 APA
-and IR 135 NSR remain open. The IR 36/140 and T.101
+repeat is covered, including its graphic predecessor and count.
+IR 135 NSR accepts two explicit low-half coordinates at end of contents;
+continuation needs T.101 Data Syntax III's post-reset C/G defaults and
+invocation state, **not** the pre-reset state or a fresh ASN.1 GeneralString.
+IR 134 APA still requires a display format (2 or 4 coordinate bytes).
+The same four bytes can be either one address or an address and two letters;
+inferring the width from remaining input is not a solution. Neither
+remaining limitation has an approved deferral. The IR 36/140 and T.101
 G2/G3 single shifts have no canonical operand under the existing
 [lower-register analysis](../../assurance/der-foundation/consumer/src/registered-sets.md#why-ir-105-has-no-positive-generalstring-example);
 IR 74 CEX needs a separate JIS sequence review. These results do not settle

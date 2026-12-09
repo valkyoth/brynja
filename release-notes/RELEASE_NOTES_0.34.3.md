@@ -510,7 +510,11 @@ T.101 cursor addresses in GeneralString are data, not graphics or display
 operations. In IR 132, APS (1C) and NSR (1F) take exactly two bytes from
 40–7F. In IR 135, APS takes two bytes from 20–7F or A0–FF. An interrupted
 operand is an error, not a request for terminal error recovery. IR 135's NSR
-also resets the code registers, so it remains unsupported. IR 134's APA
+also resets the code registers (sheet 4.101). The codec admits it with
+two explicit low-half coordinates (40–7F) **at end of contents only**.
+There is then no subsequent character whose meaning depends on the reset.
+It does not accept a missing coordinate, infer the meaning of other
+parameter spellings, or decode a suffix with stale register selections. IR 134's APA
 (1F) depends on the display dimensions; the codec does not guess whether
 two or four bytes follow: for example, four 41 hex octets after APA could
 be row 1/column 1 followed by two letters, or a single row 65/column 65

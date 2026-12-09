@@ -129,6 +129,8 @@ def main():
                          'controls::primary_registration_charts_and_immediate_use',
                          'controls::newspaper_type_controls_preserve_graphic_state_and_bytes',
                          'controls::t101_addresses_consume_exactly_two_set_specific_operands',
+                         't101_reset::ir135_terminal_reset_never_reuses_pre_reset_designations',
+                         't101_reset::ir134_address_does_not_infer_screen_size_from_remaining_input',
                          'controls::ir134_repeat_needs_a_complete_preceding_graphic_and_one_count',
                          'controls::primary_single_shifts_cannot_borrow_a_lower_graphic_register',
                          'controls::locking_shifts_belong_to_the_active_primary_set',

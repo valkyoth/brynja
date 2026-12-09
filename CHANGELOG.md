@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Admit the IR 135 register reset only at the end of GeneralString with two explicit low-half coordinates. No subsequent text is decoded using the old registers.
 - Validate IR 134 repeats after a complete GeneralString graphic and preserve the original count byte without expanding text.
 - Added T.101 primary display controls and fixed-width cursor addresses to GeneralString; IR 132 and IR 135 validate different operand ranges.
 - Added separate IR 7 and IR 26 newspaper formatting and typeface controls to DER GeneralString without interpreting them or changing graphics invocation.

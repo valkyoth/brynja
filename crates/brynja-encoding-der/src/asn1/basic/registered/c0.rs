@@ -59,9 +59,15 @@ impl Set {
                     [0x40..=0x7f, tail @ ..] => Ok(tail),
                     _ => Err(BasicError::UnsupportedRepertoire),
                 },
+            // IR 135 sheet 4.101: NSR resets every code register. Accept
+            // explicit coordinates at end of contents only: no following
+            // character may be decoded using the pre-reset state.
+            (Self::Ir135, 0x1f) if pending == Pending::None => match rest {
+                [0x40..=0x7f, 0x40..=0x7f, end @ ..] if end.is_empty() => Ok(end),
+                _ => Err(BasicError::UnsupportedRepertoire),
+            },
             // T.101 I: APS and NSR use columns 4–7. T.101 III: APS uses
-            // columns 2–7 or 10–15. III's NSR also resets code registers;
-            // it is not the same command. Never perform terminal recovery.
+            // columns 2–7 or 10–15. Never perform terminal recovery.
             (Self::Ir132, 0x1c | 0x1f) | (Self::Ir135, 0x1c) if pending == Pending::None => {
                 let [row, col, tail @ ..] = rest else {
                     return Err(BasicError::UnsupportedRepertoire);

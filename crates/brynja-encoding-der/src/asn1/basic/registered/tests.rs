@@ -9,6 +9,7 @@ mod national;
 mod regional;
 mod spacing_charts;
 mod supplementary;
+mod t101_reset;
 
 const KINDS: [BasicType; 5] = [
     ObjectDescriptor,

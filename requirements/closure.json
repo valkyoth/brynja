@@ -2065,6 +2065,17 @@
       "version": "0.34.10"
     },
     {
+      "boundary": {
+        "class": "planned-authority-admission",
+        "rationale": "Bind RFC 5869 Extract/Expand and the FIPS 202 fixed-output identities to the existing HMAC-SHA3 owner and independent derivation vectors. Algorithm identifiers alone do not admit the construction or change a protocol suite."
+      },
+      "requirement_ids": [],
+      "scope": "After v0.34.10, add HKDF-SHA3-224, HKDF-SHA3-256, HKDF-SHA3-384 and HKDF-SHA3-512 to RFC 5869 Extract/Expand. Preserve SHA-2 byte compatibility, lead new-design examples with explicit SHA3-256, and add no implicit hash or protocol-suite changes.",
+      "source_ids": [],
+      "title": "HKDF With Explicit SHA-3 Selection",
+      "version": "0.34.11"
+    },
+    {
       "boundary": null,
       "requirement_ids": [],
       "scope": "Implement X25519 field encoding, canonical decoding policy, clamping, fixed Montgomery ladder, and low-order input handling, with full-width or explicitly reduced-width ladder and exceptional-input proof harnesses introduced beside the implementation.",

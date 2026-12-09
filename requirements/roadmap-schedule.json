@@ -1205,11 +1205,22 @@
       "scope_sha256": "42863649389095760f2191e6f09c70a794405eecf5b5a7ce5de271578edd8d38"
     },
     {
+      "id": "hkdf:0.34.11",
+      "version": "0.34.11",
+      "title": "HKDF With Explicit SHA-3 Selection",
+      "requires": [
+        "0.26.1",
+        "0.34.10"
+      ],
+      "scope_sha256": "6cc637e9b59d2c1e2a4b8ddcf68db7dc338b1497b6c46b33780ba42f34a62049"
+    },
+    {
       "id": "0.34.0",
       "version": "0.35.0",
       "title": "X25519 Field And Ladder",
       "requires": [
-        "0.33.2"
+        "0.33.2",
+        "0.34.11"
       ],
       "scope_sha256": "da6bda4888726037ca3c804771725ff419edbfe69183c8c0495f151ca195fa1f"
     },
@@ -19992,5 +20003,5 @@
       "disposition": "Import/merge is the present operation; the family cannot claim bidirectional closure before explicit export acceptance."
     }
   ],
-  "audited_graph_sha256": "cd2318b3922496c1be63e9012bf47a209759edd895438ec6de3702deb48f64ad"
+  "audited_graph_sha256": "f9fd2b770242fd3ec55446df58260e50869ca073e35a066b7a2dfbbde028c1b7"
 }

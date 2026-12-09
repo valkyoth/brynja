@@ -159,6 +159,11 @@ versions = ["0.34.10"]
 rationale = "BER package acceptance verifies the preceding normative BER operations, strict DER isolation, resource limits and secret ownership without adding a transfer syntax or granting CER or CMS approval."
 
 [[plan_boundary]]
+class = "planned-authority-admission"
+versions = ["0.34.11"]
+rationale = "Bind RFC 5869 Extract/Expand and the FIPS 202 fixed-output identities to the existing HMAC-SHA3 owner and independent derivation vectors. Algorithm identifiers alone do not admit the construction or change a protocol suite."
+
+[[plan_boundary]]
 class = "internal-security-design"
 versions = [
   "0.34.5",

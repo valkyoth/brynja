@@ -169,11 +169,12 @@ def test_october_errata_statuses_keep_verified_held_and_rejected_distinct() -> N
 def test_current_bidirectional_closure() -> None:
     artifact = closure_build()
     assert len(artifact["sources"]) == 132
-    assert len(artifact["plans"]) == 2169
+    assert len(artifact["plans"]) == 2170
     plans = {plan["version"]: plan for plan in artifact["plans"]}
     for version in ("0.34.7", "0.34.8", "0.34.9"):
         assert plans[version]["boundary"]["class"] == "planned-authority-admission"
     assert plans["0.34.10"]["boundary"]["class"] == "internal-security-design"
+    assert plans["0.34.11"]["boundary"]["class"] == "planned-authority-admission"
     assert plans["0.26.1"]["title"] == "HKDF Public API Usability Acceptance"
     for patch in range(30, 56):
         assert plans[f"0.24.{patch}"]["boundary"]["class"] == "planned-authority-admission"

@@ -8267,6 +8267,31 @@ Exit criteria:
 - The named public operations and verification above must pass without weakening DER or claiming functionality assigned to a later stop.
 - `v0.34.10 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
 
+### v0.34.11 - HKDF With Explicit SHA-3 Selection
+
+Status: planned
+
+Plan scope: After v0.34.10, add HKDF-SHA3-224, HKDF-SHA3-256, HKDF-SHA3-384 and HKDF-SHA3-512 to RFC 5869 Extract/Expand. Preserve SHA-2 byte compatibility, lead new-design examples with explicit SHA3-256, and add no implicit hash or protocol-suite changes.
+
+Goal: Let a caller choose any fixed-output SHA-3 width for generic HKDF through the existing API, without changing any existing caller's derived keys.
+
+Deliverables:
+
+- Admit the four existing HMAC-SHA3 identities in generic HKDF and expose them through the direct and façade APIs. Reuse the existing Extract/Expand implementation; no new dependency, SHAKE mode or algorithm fallback.
+- Lead the generic HKDF example for a new design with explicit SHA3-256. Keep all six SHA-2 identities available without a new opt-in; protocols and stored formats must continue to use their specified hash.
+- Keep protocol-labelled operations within their existing algorithm policy; admitting a hash to generic HKDF does not admit it to a TLS or HPKE suite. Ship the implementation, tests and API documentation together.
+
+Verification:
+
+- Compare both extracted PRK and expanded bytes with independently generated known answers for each SHA-3 width, including omitted salt, empty info and multi-block output. Keep existing SHA-2 known answers unchanged.
+- Test expansion at the 255-block limit and rejection one byte beyond it with unchanged destination; exercise secret cleanup on error, drop and unwind.
+- Exercise explicit selection from unpacked direct and façade packages on the minimum and pinned Rust toolchains and check no_std. Keep compile-fail coverage for unadmitted identities and protocol-specific restrictions.
+
+Exit criteria:
+
+- Both hash families are explicitly selectable, and existing SHA-2 calls, derived bytes and protocol behavior are unchanged.
+- `v0.34.11 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
+
 ### v0.35.0 - X25519 Field And Ladder
 
 Status: planned
@@ -8278,6 +8303,7 @@ claiming adjacent capability.
 
 Deliverables:
 
+- Include the reviewed v0.34.11 generic HKDF addition in the changed-package publication plan for `brynja-crypto` and the `brynja` façade. This is a packaging prerequisite, not a dependency of the X25519 ladder.
 - implement the Plan scope exactly and preserve its input, state, resource,
   secret, effect, storage, failure, dependency, and package boundaries;
 - record arithmetic, group, buffer, key, nonce, randomness, use-limit, import-only RSA, ephemeral-lifecycle, constant-time, exclusion, and provider-token invariants;

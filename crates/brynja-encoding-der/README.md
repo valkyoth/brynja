@@ -214,9 +214,13 @@ is a single mark in this chart. IR 31 marks printed over a letter remain
 unsupported.
 These same three string types accept the Cuban, ISO 646 invariant, Irish
 Gaelic and two Turkmen sets (IR 151, 170, 207, 230 and 232), plus the
-spacing characters of bibliographic ANSEL (IR 231). For example,
+spacing characters and selected combining sequences of bibliographic ANSEL (IR 231). For example,
 `ESC ( ! B` selects the invariant set: an underscore is valid there,
-but a dollar sign is not. ANSEL combining marks return `UnsupportedRepertoire`.
+but a dollar sign is not. In `b"\x1b(!Eb\x1b(Be"`, the ANSEL acute accent
+precedes the ASCII `e`; the intervening escape selects ASCII. ANSEL's
+ligature and double tilde each need matching halves on two letters.
+One above-letter mark followed by a below-letter mark is supported for
+the reviewed cells; arbitrary stacks are not.
 All five registered string types accept Japanese graphics in two-byte pairs.
 For example, `b"\x1b$B$\x22"` designates IR 87 and encodes hiragana あ.
 IR 168 starts with `b"\x1b&@\x1b$B"`; compared with IR 87 it adds two

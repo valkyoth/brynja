@@ -75,11 +75,36 @@ enum Pending {
     Iso6937Part2Accent(u8), // IR 90 and IR 142 both specify the 1983 rules.
     Ir156Accent(u8),
     Ir70Accent(u8),
+    AnselBase,
+    AnselFirstBase(u8), // carries the required right-half cell
+    AnselRightHalf(u8),
     X3110Mark(u8), // IR 99 and its replacement IR 128, not their spacing charts.
 }
 
 impl Pending {
     fn graphic(self, set: G0, octet: u8) -> Result<Self, BasicError> {
+        if matches!(self, Self::AnselBase | Self::AnselFirstBase(_)) {
+            // The IR 231 chart contains symbols at ASCII-looking positions.
+            let letter = match set {
+                G0::Ir6 => octet.is_ascii_alphabetic(),
+                G0::Ir231 => {
+                    matches!(octet, 0x21..=0x26 | 0x2c..=0x2d | 0x31..=0x36 | 0x38 | 0x3a | 0x3c..=0x3d)
+                }
+                _ => false,
+            };
+            return match (letter, self) {
+                (true, Self::AnselFirstBase(right)) => Ok(Self::AnselRightHalf(right)),
+                (true, _) => Ok(Self::None),
+                _ => Err(BasicError::UnsupportedRepertoire),
+            };
+        }
+        if let Self::AnselRightHalf(right) = self {
+            return if set == G0::Ir231 && octet == right {
+                Ok(Self::AnselBase)
+            } else {
+                Err(BasicError::UnsupportedRepertoire)
+            };
+        }
         if set == G0::SpacingChart(b'l') && matches!(self, Self::None | Self::Ir90Underline) {
             return match octet {
                 0x41..=0x48 | 0x4a..=0x4b | 0x4d..=0x4f => Ok(Self::Iso6937Part2Accent(octet)),
@@ -139,6 +164,11 @@ impl Pending {
             };
         }
         match (set, octet) {
+            (G0::Ir231, 0x60..=0x6a | 0x6d..=0x79 | 0x7e) if self == Self::None => {
+                Ok(Self::AnselBase)
+            }
+            (G0::Ir231, 0x6b) if self == Self::None => Ok(Self::AnselFirstBase(0x6c)),
+            (G0::Ir231, 0x7a) if self == Self::None => Ok(Self::AnselFirstBase(0x7b)),
             (G0::Ir128 | G0::SpacingChart(b't'), 0x40..=0x4f) if self == Self::None => {
                 Ok(Self::X3110Mark(octet))
             }
@@ -162,6 +192,15 @@ impl Pending {
     }
 
     fn consume(self, set: G0, first: u8, rest: &[u8]) -> Result<(Self, &[u8]), BasicError> {
+        // Z39.47: marks are transmitted in visual order. Admit this fixed
+        // above/below pair only; the base is still required in its actual G0.
+        if self == Self::None
+            && set == G0::Ir231
+            && matches!(first, 0x60..=0x6a)
+            && let [0x70..=0x79, tail @ ..] = rest
+        {
+            return Ok((Self::AnselBase, tail));
+        }
         if self == Self::None
             && let G0::SpacingChart(selector @ (b'X' | b'S')) = set
         {
@@ -188,6 +227,9 @@ impl Pending {
         match self {
             Self::None | Self::Underline => Ok(()),
             Self::Ir90Underline
+            | Self::AnselBase
+            | Self::AnselFirstBase(_)
+            | Self::AnselRightHalf(_)
             | Self::Ir142Underline
             | Self::Accent(_)
             | Self::Iso6937Part2Accent(_)
@@ -199,6 +241,9 @@ impl Pending {
 
     fn space(self) -> Result<Self, BasicError> {
         match self {
+            Self::AnselBase | Self::AnselFirstBase(_) | Self::AnselRightHalf(_) => {
+                Err(BasicError::UnsupportedRepertoire)
+            }
             // ISO 6937-2:1983 permits but deprecates the two-byte alternatives.
             Self::Ir70Accent(0x40) => Err(INVALID), // Greek-only; no SPACE base.
             Self::Iso6937Part2Accent(0x41 | 0x43 | 0x44) | Self::Ir70Accent(0x41 | 0x43 | 0x44) => {

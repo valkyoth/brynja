@@ -4,7 +4,7 @@ use crate::BasicError;
 #[test]
 fn extended_g0_charts_and_designations_are_type_scoped() {
     // Independent transcription of the six registration charts, columns 2–7.
-    // IR 231 counts only spacing cells in this profile.
+    // This single-cell test counts only complete (spacing) IR 231 characters.
     let full = [0xfffeu16, 0xffff, 0xffff, 0xffff, 0xffff, 0x7fff];
     for (selector, masks) in [
         (b'A', full),
@@ -53,9 +53,9 @@ fn extended_g0_charts_and_designations_are_type_scoped() {
             assert!(kind.from_contents(&[27, b'(', b'!', selector], 4).is_err());
         }
     }
-    // Assigned but unsupported combining cells are distinct from chart holes.
+    // Assigned combining cells cannot use ASCII punctuation as a letter.
     for mark in (0x60..=0x7b).chain([0x7e]) {
-        let body = [27, b'(', b'!', b'E', mark, 27, b'(', b'B', b'e'];
+        let body = [27, b'(', b'!', b'E', mark, 27, b'(', b'B', b'?'];
         assert_eq!(
             GraphicString.from_contents(&body, body.len()).err(),
             Some(BasicError::UnsupportedRepertoire)

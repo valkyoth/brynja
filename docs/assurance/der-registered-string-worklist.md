@@ -29,6 +29,12 @@ IR 31 encoding example; the later IR 55 rule is not interchangeable.
 Other numeric spellings and multi-mark orders outside the reviewed subset
 remain open.
 
+IR 231 now covers single modifiers and both paired two-letter marks on
+IR 6 letters and reviewed ANSEL letter cells. For stacked marks the
+reviewed subset is one 60–6A above-letter mark followed by one 70–79
+below-letter mark. Other stacks, including around spanning marks, remain
+open; another single-mark witness cannot establish their ordering.
+
 ### B. Controls, designation and invocation
 
 | Batch | What remains to decide or implement |

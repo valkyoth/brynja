@@ -24,7 +24,13 @@ recurrence boundaries and numeric offset inheritance. No schedule is expanded.
 Registered-string fixtures test all initial octets and first cells after
 reviewed G0 designations separately for five tags. For the six additional
 section 2.2 sets, this includes 7,680 first-cell cases, transitions between
-sets, and rejection of unvalidated ANSEL combining marks. All 18 new wire
+sets, and rejection of isolated ANSEL marks. Separate package tests sweep all
+29 combining cells against all possible next bytes in IR 231 and IR 6,
+and verify the matching second half and both letters for spanning marks.
+The external fixture round-trips both spanning forms and rejects mixed
+halves and a base in the wrong register. A separate test checks all 29 × 29
+ordered mark pairs; the packaged example of circumflex above and dot below
+also rejects the reversed order. The original 18 wire
 witnesses (six sets × three tags) also matched pyasn1 DER framing. GNU iconv
 accepted all 94 Cuban graphic cells; the IR 232 mapping independently
 confirmed its 61 assigned cells. Neither check validates designation syntax.

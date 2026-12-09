@@ -361,8 +361,22 @@ Turkmen mapping into GL.
 | [IR 170, ISO 646 invariant](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/170.pdf) | B | 82; the 12 national-variant positions are unassigned | `adec2e68fcebbf8cf5ab0d2d03eb40b6c93f6b58115c7dda9273d47d4c2be141` |
 | [IR 207, Irish Gaelic](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/207.pdf) | C | All 94 | `8effad11912b5d87cee9c810b62c0efbde1cafdb784eee26202f53d59426db33` |
 | [IR 230, Turkmen](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/230.pdf) | D | All 94 | `e9c8cf8100d674356c57d53ba27d80ae9c5ff734213f7f1f675610b708f9fa6b` |
-| [IR 231, ANSEL](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/231.pdf) | E | 34 spacing; 29 combining marks are assigned but unsupported pending sequence validation | `7252158c8a632b7b2cd9ce8fbe40eeb7cba0aca48ee058a00538b10f9f101649` |
+| [IR 231, ANSEL](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/231.pdf) | E | 34 spacing; 25 single marks and two pairs of spanning halves with the base restrictions below | `7252158c8a632b7b2cd9ce8fbe40eeb7cba0aca48ee058a00538b10f9f101649` |
 | [IR 232, Turkmen](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/232.pdf) | F | 61; 31–4E and 50–6E hex | `5ae8f275e4031a410fec13f780f68b190ccd8ef12887b0d291b521143d11e272` |
+
+IR 231 specifies that nonspacing marks precede their base. For a single
+mark, the codec accepts an IR 6 ASCII letter or one of the IR 231 Latin
+letter cells 21–26, 2C–2D, 31–36, 38, 3A or 3C–3D (hex). Register changes
+select the base's alphabet; a byte shaped like an ASCII letter need not
+be a letter in the current set. The ligature (6B/6C) and double tilde
+(7A/7B) require left half, first letter, matching right half, second
+letter, as described in the [Library of Congress account of the double-wide marks](https://www.loc.gov/marc/marbi/2004/2004-08.html).
+For stacks, the [visual-order rule](https://www.loc.gov/marc/specifications/speccharmarc8.html)
+supports an adjacent above-letter mark (60–6A) followed by a below-letter
+mark (70–79) before the base. For example, 63 72 followed by an IR 6
+small a denotes circumflex above and dot below. Other placements, longer
+stacks and stacks on either half of a spanning mark remain outside this subset.
+Validation preserves bytes; it does not certify spelling, normalize, or render them.
 
 All five types admit two Japanese editions. IR 87 designates G0 with
 `ESC $ B`; IR 168 requires `ESC & @ ESC $ B`. Each graphic occupies two

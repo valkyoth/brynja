@@ -159,6 +159,10 @@ mod tests {
             (GraphicString, b"\x19\x07\x1b(X7A>T"),
             (GeneralString, b"\x1b\x0c\x1b(XA\x1b-A\x0e!\x0f6Q"),
             (ObjectDescriptor, b"\x07\x0a\x1b(X5X\x1b(S5a"),
+            (GraphicString, b"\x19\x09\x1b(!Eb\x1b(Be"),
+            (GraphicString, b"\x19\x0a\x1b(!Ecr\x1b(Ba"),
+            (GeneralString, b"\x1b\x08\x1b(!Ek%l<"),
+            (ObjectDescriptor, b"\x07\x12\x1b(!Ez\x1b(Bn\x1b(!E{\x1b(Bg"),
             (GeneralString, b"\x1b\x11\x1b(SA\x1b-A\x0e!\x0f\x24\x27}\x1b(BA"),
             (GraphicString, b"\x19\x0c\x1b-j\x1b~\xfb\xfc\xdb\xdc\xdd\xfd\xfe"),
             (ObjectDescriptor, b"\x07\x07\x1b-j\x1b~\xddX"),
@@ -261,6 +265,9 @@ mod tests {
             (GraphicString, b"\x19\x06\x1b$(R!!"),
             (GeneralString, b"\x1b\x06\x1b$(R!!"),
             (GeneralString, b"\x1b\x02A\x10"),
+            (GraphicString, b"\x19\x08\x1b(!Ek%{<"),
+            (GraphicString, b"\x19\x0a\x1b(!Erc\x1b(Ba"),
+            (GeneralString, b"\x1b\x09\x1b(!Eb\x1b(Sa"),
             (TeletexString, b"\x14\x05\x9b0;4m"),
         ] {
             use brynja_encoding_der::BasicError::UnsupportedRepertoire;

@@ -8048,7 +8048,8 @@ IR 59 and 68 have packaged examples. IR 59 vocalization signs remain open.
 All 63 section 2.1 registrations now have examples. The backspaced
 diacritic forms of IR 2, 25, 121 and 122 are not admitted.
 All seven section 2.2 registrations now have
-packaged examples; ANSEL combining sequences remain open. All 43 section 2.3
+packaged examples; ANSEL single and spanning marks have packaged tests;
+selected above/below pairs are supported, other stacks remain open. All 43 section 2.3
 registrations also have packaged examples. IR 142 letter accents and ten spacing
 forms are supported, as is underline before a complete admitted graphic.
 Three deprecated spacing forms remain unsupported.

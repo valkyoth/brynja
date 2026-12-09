@@ -200,7 +200,9 @@ even if the letters come from a companion alphabet.
 For IR 53 single accents, `b"\x1b(PH\x1b(@i"` encodes i with diaeresis;
 `b"\x1b(PI\x1b(@u"` encodes u with umlaut. The mark precedes the
 letter, and the designation between them selects the letter's alphabet.
-Only selected Latin pairs are supported; the codec does not normalize them.
+A small set of stacked accents is also supported: `b"\x1b(PCV\x1b(@a"`
+encodes a with circumflex above and dot below (ậ). The above mark is sent
+first; the codec does not reorder marks or convert the bytes to Unicode.
 For Arabic CODAR-U, `b"\x1b(__"` encodes alif (IR 59). Its 19 vocalization
 signs are assigned but not yet supported. In APL workspace interchange,
 `b"\x1b(eL"` encodes quad (IR 68). The codec does not render overstrikes.

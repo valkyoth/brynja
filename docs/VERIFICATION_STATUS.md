@@ -78,6 +78,10 @@ spanning signs across designations as well as a pair using IR 53 IJ/ij.
 The IR 53 single-accent test checks both cases and companion designations,
 including the distinct diaeresis/umlaut cells. Archive fixtures check the
 exact encoded bytes and reject an unsupported mark/base pair.
+For two IR 53 marks, the packaged test sweeps 40–5B hex in both positions
+against A–Z and a–z. It accepts only the listed above/below combinations;
+separate cases check truncation, interruptions, a third mark and wrong
+registers. External fixtures check exact bytes in all three admitted tags.
 For IR 90, the accent tests cover 13 prefixes, SPACE and both cases of all
 26 Latin letters in IR 2 and IR 6. The external fixture round-trips the
 underline, accent and base designation without changing the bytes.

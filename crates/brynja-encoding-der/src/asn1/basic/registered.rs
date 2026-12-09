@@ -54,7 +54,7 @@ enum Pending {
     Iso6937Part2Accent(u8), // IR 90 and IR 142 both specify the 1983 rules.
     Ir156Accent(u8),
     Ir70Accent(u8),
-    Iso5426Accent(u8),
+    Iso5426Accent(u8, Option<u8>),
     Letter(G0),
     FirstLetter(Span),
     RightHalf(Span),
@@ -64,7 +64,17 @@ enum Pending {
 impl Pending {
     fn graphic(self, set: G0, octet: u8) -> Result<Self, BasicError> {
         match self {
-            Self::Iso5426Accent(mark) if graphics::iso5426_accent(mark, set, octet) => {
+            Self::Iso5426Accent(mark, None)
+                if set == G0::SpacingChart(b'P')
+                    && !graphics::iso5426_bases(mark, Some(octet)).is_empty() =>
+            {
+                return Ok(Self::Iso5426Accent(mark, Some(octet)));
+            }
+            Self::Iso5426Accent(mark, below)
+                if matches!(set, G0::National646(b'@') | G0::Ir6)
+                    && graphics::iso5426_bases(mark, below)
+                        .contains(&octet.to_ascii_uppercase()) =>
+            {
                 return Ok(Self::None);
             }
             Self::Letter(origin) if bibliographic_letter(origin, set, octet) => {
@@ -76,7 +86,7 @@ impl Pending {
             Self::RightHalf(span) if span.right(set, octet) => {
                 return Ok(Self::Letter(span.origin()));
             }
-            Self::Iso5426Accent(_)
+            Self::Iso5426Accent(..)
             | Self::Letter(_)
             | Self::FirstLetter(_)
             | Self::RightHalf(_) => {
@@ -154,10 +164,10 @@ impl Pending {
             (G0::SpacingChart(b'P'), 0x5d) if self == Self::None => {
                 Ok(Self::FirstLetter(Span::Iso5426))
             }
-            (G0::SpacingChart(b'P'), 0x41..=0x44 | 0x48..=0x4a | 0x4d | 0x50)
-                if self == Self::None =>
+            (G0::SpacingChart(b'P'), _)
+                if self == Self::None && !graphics::iso5426_bases(octet, None).is_empty() =>
             {
-                Ok(Self::Iso5426Accent(octet))
+                Ok(Self::Iso5426Accent(octet, None))
             }
             (G0::Ir128 | G0::SpacingChart(b't'), 0x40..=0x4f) if self == Self::None => {
                 Ok(Self::X3110Mark(octet))
@@ -217,7 +227,7 @@ impl Pending {
         match self {
             Self::None | Self::Underline => Ok(()),
             Self::Ir90Underline
-            | Self::Iso5426Accent(_)
+            | Self::Iso5426Accent(..)
             | Self::Letter(_)
             | Self::FirstLetter(_)
             | Self::RightHalf(_)
@@ -232,7 +242,7 @@ impl Pending {
 
     fn space(self) -> Result<Self, BasicError> {
         match self {
-            Self::Iso5426Accent(_)
+            Self::Iso5426Accent(..)
             | Self::Letter(_)
             | Self::FirstLetter(_)
             | Self::RightHalf(_) => Err(BasicError::UnsupportedRepertoire),

@@ -284,18 +284,22 @@ the first letter; the right half (5E or 5F respectively) precedes the
 second. A right half in the other registration cannot complete the pair.
 The tested bases are the assigned letters in columns 6–7 of the originating
 chart or A–Z/a–z in its companion set: German IR 21 for IR 38, and the
-IRV letters in IR 2 or IR 6 for IR 53. Other overlays and stacked forms
-are not admitted. See also [ISO 5426:1980](https://cdn.standards.iteh.ai/samples/3468/048539960c084c5f9378fffb7aa4db36/ISO-5426-1980.pdf#page=8)
+IRV letters in IR 2 or IR 6 for IR 53. Stacks on a spanning sign are
+not admitted. See also [ISO 5426:1980](https://cdn.standards.iteh.ai/samples/3468/048539960c084c5f9378fffb7aa4db36/ISO-5426-1980.pdf#page=8)
 for the IR 53 mark-before-letter rule.
 
 For single IR 53 accents, the current subset is given here by prefix (hex)
-and companion letters (either case): 41/AEU, 42/AEIOU, 43/AEIOU, 44/ANO,
-48/EIU, 49/AOU, 4A/A, 4D/OU and 50/C. Section 4.2 distinguishes diaeresis
+and companion letters (either case): 41/AEU, 42/ACEIOU, 43/AEIOU, 44/ANO,
+45/O, 46/AE, 47/S, 48/EIU, 49/AOU, 4A/A, 4D/OU, 50/CE, 53/O and
+56/AELORS. Section 4.2 distinguishes diaeresis
 (48) from umlaut (49); neither reader nor writer substitutes one for the
 other. These are tested combinations, not an exhaustive orthography table.
 The base must come from IR 2 or IR 6, not an ASCII-looking position still
-in IR 53. Other single-mark combinations, IR 38 single accents and mark
-stacks remain unsupported.
+in IR 53. Section 5.1 gives the wire order for vertically separated marks:
+above, below, then base. The supported pairs (hex) and letters are
+45+53/O, 42+50/C, 46+50/E, 45+56/LR, 47+56/S, 43+56/AEO and 46+56/A.
+For example, U+1EAD (ậ) witnesses the base and the two marks, **not**
+their wire order. Other IR 53 stacks and IR 38 single accents remain open.
 
 IR 90 sheet 3.292 specifies ISO 6937/2 annexes B and C for its 13 accent
 prefixes and underline (4C). As for IR 142, ten marks can precede SPACE;

@@ -31,19 +31,37 @@ pub(super) fn greek_accent(mark: u8, octet: u8) -> bool {
 }
 
 // ISO 5426:1980 §§4.2, 5.1. Only the companion alphabet supplies these bases.
-pub(super) fn iso5426_accent(mark: u8, set: G0, octet: u8) -> bool {
-    let bases: &[u8] = match mark {
-        0x41 => b"AEU",          // grave
-        0x42 | 0x43 => b"AEIOU", // acute or circumflex
-        0x44 => b"ANO",          // tilde
-        0x48 => b"EIU",          // diaeresis (not 4/9)
-        0x49 => b"AOU",          // umlaut (not 4/8)
-        0x4a => b"A",            // ring above
-        0x4d => b"OU",           // double acute
-        0x50 => b"C",            // cedilla
+pub(super) fn iso5426_bases(mark: u8, below: Option<u8>) -> &'static [u8] {
+    if let Some(below) = below {
+        // §5.1 visual order: above first, below second, base last.
+        return match (mark, below) {
+            (0x45, 0x53) => b"O",   // macron + ogonek
+            (0x42, 0x50) => b"C",   // acute + cedilla
+            (0x46, 0x50) => b"E",   // breve + cedilla
+            (0x45, 0x56) => b"LR",  // macron + dot below
+            (0x47, 0x56) => b"S",   // dot above + dot below
+            (0x43, 0x56) => b"AEO", // circumflex + dot below
+            (0x46, 0x56) => b"A",   // breve + dot below
+            _ => b"",
+        };
+    }
+    match mark {
+        0x41 => b"AEU",    // grave
+        0x42 => b"ACEIOU", // acute
+        0x43 => b"AEIOU",  // circumflex
+        0x44 => b"ANO",    // tilde
+        0x45 => b"O",      // macron
+        0x46 => b"AE",     // breve
+        0x47 => b"S",      // dot above
+        0x48 => b"EIU",    // diaeresis (not 4/9)
+        0x49 => b"AOU",    // umlaut (not 4/8)
+        0x4a => b"A",      // ring above
+        0x4d => b"OU",     // double acute
+        0x50 => b"CE",     // cedilla
+        0x53 => b"O",      // ogonek
+        0x56 => b"AELORS", // dot below
         _ => b"",
-    };
-    matches!(set, G0::National646(b'@') | G0::Ir6) && bases.contains(&octet.to_ascii_uppercase())
+    }
 }
 
 // Adjacency of decoded characters, not neighboring bytes: a designation

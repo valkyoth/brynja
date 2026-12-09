@@ -214,13 +214,16 @@ fn iso5426_single_accents_require_their_companion_letter() {
     // Enumerate the admitted spelling by base, independently of the parser's
     // mark-indexed table. Keep 4/8 diaeresis distinct from 4/9 umlaut.
     for (base, marks) in [
-        (b'A', &b"ABCDIJ"[..]),
-        (b'E', &b"ABCH"[..]),
+        (b'A', &b"ABCDFIJV"[..]),
+        (b'E', &b"ABCFHPV"[..]),
         (b'I', &b"BCH"[..]),
-        (b'O', &b"BCDIM"[..]),
+        (b'O', &b"BCDEIMSV"[..]),
         (b'U', &b"ABCHIM"[..]),
         (b'N', &b"D"[..]),
-        (b'C', &b"P"[..]),
+        (b'C', &b"BP"[..]),
+        (b'S', &b"GV"[..]),
+        (b'L', &b"V"[..]),
+        (b'R', &b"V"[..]),
         (b'Z', &b""[..]),
     ] {
         for letter in [base, base.to_ascii_lowercase()] {
@@ -249,6 +252,63 @@ fn iso5426_single_accents_require_their_companion_letter() {
         b"\x1b(OB\x1b(Be",
         b"\x1b(PB\x1b(B1",
         b"\x1b(PB\x1b(B",
+    ] {
+        assert!(
+            GeneralString.from_contents(bad, bad.len()).is_err(),
+            "{bad:?}"
+        );
+    }
+}
+
+#[test]
+fn iso5426_stacks_preserve_visual_order_and_chart_identity() {
+    // Independent witnesses by base letter (both cases): U+01EC, 1E08,
+    // 1E1C, 1E38, 1E5C, 1E68, 1EAC, 1EC6, 1ED8 and 1EB6.
+    for base in b'A'..=b'Z' {
+        let pairs: &[[u8; 2]] = match base {
+            b'A' => &[*b"CV", *b"FV"],
+            b'C' => &[*b"BP"],
+            b'E' => &[*b"FP", *b"CV"],
+            b'L' | b'R' => &[*b"EV"],
+            b'O' => &[*b"ES", *b"CV"],
+            b'S' => &[*b"GV"],
+            _ => &[],
+        };
+        for upper in 0x40..=0x5b {
+            for lower in 0x40..=0x5b {
+                for (companion, letter) in [(b'@', base), (b'B', base.to_ascii_lowercase())] {
+                    let wire = [27, b'(', b'P', upper, lower, 27, b'(', companion, letter];
+                    assert_eq!(
+                        GraphicString.from_contents(&wire, wire.len()).is_ok(),
+                        pairs.contains(&[upper, lower]),
+                        "{wire:?}"
+                    );
+                }
+            }
+        }
+    }
+    let good = b"\x1b(PCV\x1b(@a";
+    for kind in KINDS {
+        assert_eq!(
+            kind.from_contents(good, good.len()).is_ok(),
+            matches!(kind, GraphicString | GeneralString | ObjectDescriptor)
+        );
+    }
+    let mut prefix = good.as_slice();
+    while let Some((_, shorter)) = prefix.split_last() {
+        if !shorter.is_empty() {
+            assert!(GeneralString.from_contents(shorter, good.len()).is_err());
+        }
+        prefix = shorter;
+    }
+    for bad in [
+        &b"\x1b(PCVV\x1b(@a"[..],
+        b"\x1b(PC\x1b(OV\x1b(@a",
+        b"\x1b(PCV\x1b(Ka",
+        b"\x1b(PCVa",
+        b"\x1b(PCV \x1b(@a",
+        b"\x1b(PC\x08V\x1b(@a",
+        b"\x1b(PCV\x1b-A\x0e!",
     ] {
         assert!(
             GeneralString.from_contents(bad, bad.len()).is_err(),

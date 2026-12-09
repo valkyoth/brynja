@@ -132,6 +132,7 @@ def main():
                          'spacing_charts::bibliographic_nonspacing_marks_are_not_chart_holes',
                          'spacing_charts::bibliographic_spans_bind_both_halves_to_the_original_chart',
                          'spacing_charts::iso5426_single_accents_require_their_companion_letter',
+                         'spacing_charts::iso5426_stacks_preserve_visual_order_and_chart_identity',
                          'spacing_charts::codar_and_apl_graphics_follow_their_own_charts',
                          'controls::primary_controls_follow_the_current_registration',
                          'controls::primary_registration_charts_and_immediate_use',

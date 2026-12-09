@@ -37,9 +37,10 @@ open; another single-mark witness cannot establish their ordering.
 
 IR 38 and IR 53 now have packaged witnesses for both spanning signs:
 one common left half, a letter, a right half from the originating chart,
-and a second letter. IR 53 additionally supports the nine single accents and
-companion-letter subsets listed in the release notes. Other base/mark pairs,
-IR 38 single marks and stacks remain open.
+and a second letter. IR 53 additionally supports the single accents and
+seven above/below pairs listed in the release notes. Other IR 53 stacks
+(including two marks above), other base/mark pairs and IR 38 single marks
+and stacks remain open.
 
 ### B. Controls, designation and invocation
 

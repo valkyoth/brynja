@@ -277,7 +277,16 @@ it cannot be validated by folding one case into the other.
 
 The codec preserves 45 spacing positions each in IR 38 and 53, all 60
 assigned positions in IR 39, and 69 spacing positions in IR 90. In IR 38
-and 53, 40–5B and 5D–5F are unsupported non-spacing marks; 5C is unassigned.
+and 53, 40–5B remain unsupported single marks; 5C is unassigned. For
+two-letter signs, IR 38 sheets 3.120–3.122 and IR 53 sheets 3.171–3.173
+assign the same left half (5D) to ligature and double tilde. It precedes
+the first letter; the right half (5E or 5F respectively) precedes the
+second. A right half in the other registration cannot complete the pair.
+The tested bases are the assigned letters in columns 6–7 of the originating
+chart or A–Z/a–z in its companion set: German IR 21 for IR 38, and the
+IRV letters in IR 2 or IR 6 for IR 53. Other overlays and stacked forms
+are not admitted. See also [ISO 5426:1980](https://cdn.standards.iteh.ai/samples/3468/048539960c084c5f9378fffb7aa4db36/ISO-5426-1980.pdf#page=8)
+for the IR 53 mark-before-letter rule.
 IR 90 sheet 3.292 specifies ISO 6937/2 annexes B and C for its 13 accent
 prefixes and underline (4C). As for IR 142, ten marks can precede SPACE;
 the deprecated spacing grave, circumflex and tilde remain unsupported.

@@ -71,6 +71,10 @@ and distinguish IR 31's breathing from IR 55's thousands sign at byte 35 hex.
 The IR 38, 39, 53 and 90 tests use the published chart columns to check
 all first bytes, subsequent graphic positions and switches among the four.
 Separate cases distinguish non-spacing marks from unassigned cells.
+For IR 38 and 53 the span tests sweep the two letter slots and the
+right-half slot, reject each nonempty truncation of the valid fixtures,
+and reject mixed charts. The external reader/writer round-trips both
+spanning signs across designations as well as a pair using IR 53 IJ/ij.
 For IR 90, the accent tests cover 13 prefixes, SPACE and both cases of all
 26 Latin letters in IR 2 and IR 6. The external fixture round-trips the
 underline, accent and base designation without changing the bytes.

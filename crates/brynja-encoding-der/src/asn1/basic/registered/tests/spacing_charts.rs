@@ -200,12 +200,75 @@ fn bibliographic_nonspacing_marks_are_not_chart_holes() {
                 };
                 for wire in [
                     [27, b'(', selector, byte, 0x20],
-                    [27, b'(', selector, 0x21, byte],
+                    [27, b'(', selector, byte, 0x21],
                 ] {
                     assert_eq!(kind.from_contents(&wire, wire.len()).err(), Some(expected));
                 }
             }
         }
+    }
+}
+
+#[test]
+fn bibliographic_spans_bind_both_halves_to_the_original_chart() {
+    for (selector, companion) in [(b'O', b'K'), (b'P', b'@')] {
+        let head = [27, b'(', selector, 0x5d];
+        let designation = [27, b'(', selector];
+        let companion_i = [27, b'(', companion, b'i'];
+        let companion_a = [27, b'(', companion, b'a'];
+        for right in [0x5e, 0x5f] {
+            for (first, back) in [(&b"a"[..], &b""[..]), (&companion_i, &designation[..])] {
+                for last in [&b"q"[..], &companion_a] {
+                    let wire = [&head[..], first, back, &[right], last].concat();
+                    for kind in KINDS {
+                        assert_eq!(
+                            kind.from_contents(&wire, wire.len()).is_ok(),
+                            matches!(kind, GraphicString | GeneralString | ObjectDescriptor)
+                        );
+                    }
+                    let mut prefix = wire.as_slice();
+                    while let Some((_, shorter)) = prefix.split_last() {
+                        if !shorter.is_empty() {
+                            assert!(GeneralString.from_contents(shorter, shorter.len()).is_err());
+                        }
+                        prefix = shorter;
+                    }
+                }
+            }
+        }
+        for byte in 0..=u8::MAX {
+            let own =
+                b"abhijlqrsuxyz{|".contains(&byte) || (selector == b'P' && b"fv".contains(&byte));
+            for (first, last, expected) in [(byte, b'a', own), (b'a', byte, own)] {
+                let wire = [&head[..], &[first, 0x5e, last]].concat();
+                assert_eq!(
+                    GraphicString.from_contents(&wire, wire.len()).is_ok(),
+                    expected,
+                    "{wire:?}"
+                );
+            }
+            let half = [&head[..], &companion_i, &designation, &[byte, b'a']].concat();
+            assert_eq!(
+                GraphicString.from_contents(&half, half.len()).is_ok(),
+                matches!(byte, 0x5e | 0x5f)
+            );
+        }
+    }
+    for bad in [
+        &b"\x1b(O]a\x1b(P^q"[..],
+        b"\x1b(P]a\x1b(O_q",
+        b"\x1b(P]a\x1b(!Elq",
+        b"\x1b(O]a\x1b(K^q",
+        b"\x1b(P]a\x08^q",
+        b"\x1b(O]a^ q",
+        b"\x1b(P]a^\x1b(Sa",
+        b"\x1b(O]a^\x1b-A\x0e!",
+        b"\x1b(P^q",
+    ] {
+        assert!(
+            GeneralString.from_contents(bad, bad.len()).is_err(),
+            "{bad:?}"
+        );
     }
 }
 

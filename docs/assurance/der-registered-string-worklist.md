@@ -35,6 +35,10 @@ reviewed subset is one 60–6A above-letter mark followed by one 70–79
 below-letter mark. Other stacks, including around spanning marks, remain
 open; another single-mark witness cannot establish their ordering.
 
+IR 38 and IR 53 now have packaged witnesses for both spanning signs:
+one common left half, a letter, a right half from the originating chart,
+and a second letter. Single diacritics and mark stacks remain open.
+
 ### B. Controls, designation and invocation
 
 | Batch | What remains to decide or implement |

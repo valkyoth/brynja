@@ -95,6 +95,51 @@ pub(super) fn greek_pair(selector: u8, first: u8, rest: &[u8]) -> Option<&[u8]> 
     pair.then_some(tail)
 }
 
+#[derive(Clone, Copy, Eq, PartialEq)]
+pub(super) enum Span {
+    AnselLigature,
+    AnselTilde,
+    Din31624,
+    Iso5426,
+}
+
+impl Span {
+    pub(super) fn origin(self) -> G0 {
+        match self {
+            Self::AnselLigature | Self::AnselTilde => G0::Ir231,
+            Self::Din31624 => G0::SpacingChart(b'O'),
+            Self::Iso5426 => G0::SpacingChart(b'P'),
+        }
+    }
+
+    pub(super) fn right(self, set: G0, octet: u8) -> bool {
+        self.origin() == set
+            && match self {
+                Self::AnselLigature => octet == 0x6c,
+                Self::AnselTilde => octet == 0x7b,
+                // IR 38 and 53 share a left half between the two signs.
+                Self::Din31624 | Self::Iso5426 => matches!(octet, 0x5e | 0x5f),
+            }
+    }
+}
+
+pub(super) fn bibliographic_letter(origin: G0, set: G0, octet: u8) -> bool {
+    match (origin, set) {
+        (G0::Ir231, G0::Ir6)
+        | (G0::SpacingChart(b'P'), G0::National646(b'@') | G0::Ir6)
+        | (G0::SpacingChart(b'O'), G0::National646(b'K')) => octet.is_ascii_alphabetic(),
+        (G0::Ir231, G0::Ir231) => matches!(octet,
+            0x21..=0x26 | 0x2c..=0x2d | 0x31..=0x36 | 0x38 | 0x3a | 0x3c..=0x3d),
+        // Columns 6 and 7 hold letters; the same printed byte can be
+        // a different letter after designation. Only IR 53 assigns IJ/ij.
+        (G0::SpacingChart(b'O' | b'P'), _) if origin == set => {
+            matches!(octet, 0x61..=0x62 | 0x68..=0x6a | 0x6c | 0x71..=0x73 | 0x75 | 0x78..=0x7c)
+                || (set == G0::SpacingChart(b'P') && matches!(octet, 0x66 | 0x76))
+        }
+        _ => false,
+    }
+}
+
 pub(super) fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
     match (set, octet) {
         // IR 59 CODAR-U: keep the nineteen vocalization signs outside the

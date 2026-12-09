@@ -14,7 +14,7 @@
 - Preserve leading zeros in IR 73 Videotex scrolling-row addresses, including when IR 73 is selected in GeneralString. Zero, reversed bounds and rows wider than three digits remain rejected.
 - Added the ISO 646:1973 reference set, withdrawn French set and two Canadian variants to the broad DER string types. Ordinary punctuation is supported; its backspaced diacritic forms are not.
 - Added Arabic CODAR-U spacing characters (IR 59) and APL workspace interchange graphics (IR 68) to the broad DER string types. CODAR-U vocalization signs remain unsupported.
-- Added the African-language bibliographic chart (IR 39) and spacing characters from IR 38, 53 and 90 to the broad DER string types.
+- Added the African-language bibliographic chart (IR 39) and spacing characters from IR 38, 53 and 90 to the broad DER string types. IR 38 and 53 also support two-letter ligature and double-tilde signs.
 - Added six teletext and mosaic registrations for the broad DER string types, including revised IR 70 Latin and Greek accents and IR 99 Latin and spacing marks. VideotexString keeps the original IR 72 repertoire.
 - Added six Greek G0 designations to the broad DER string types. IR 31 and IR 55 accept selected adjacent numeral-letter/sign pairs in their respective wire orders. IR 31 accepts its eight capital breathing marks with the reviewed letters; IR 55 accepts selected accent, breathing and iota-subscript sequences.
 - Added the Finnish/Swedish and Danish/Norwegian NATS primary and additional character sets to DER GraphicString, GeneralString and ObjectDescriptor.

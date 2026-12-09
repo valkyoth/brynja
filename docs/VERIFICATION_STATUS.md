@@ -181,6 +181,16 @@ For IR 77 page and position controls the tests distinguish single counts,
 single coordinates and coordinate pairs. Archive fixtures round-trip a
 page count, a position with an omitted field and a report with leading
 zeroes, and reject an explicitly zero second coordinate.
+The installed tests also sweep each of twelve new selective commands with
+values 0–255 both alone and inside a list. They cover required versus
+defaultable numeric fields, 300-digit fields and repeats, rejection of
+private/reserved values, exact graphic boundaries, and use under the wrong
+tag. The external reader/writer has exact-byte fixtures for the remaining
+19 names. For the four erase functions, the tests place each selector
+from 0–255 at the beginning, middle and end of a list; the external fixture
+preserves empty/default fields. Area and cancel controls likewise round-trip
+without changing their surrounding text. No device action, lookup or output
+expansion is performed.
 For IR 234 the package checks that the seven direction characters leave the
 selected graphics unchanged, cannot finish an accent, and do not hide an
 unassigned byte. External fixtures cover right-hand invocation in GraphicString

@@ -623,10 +623,12 @@ does not render a videotex page or apply bibliographic sorting rules.
 | 40 (DIN 31626) | `ESC " E` | 8A (fill character) | Non-sorting, annotation, item specification and keyword spans |
 | 56 (UK videotex) | `ESC " @` | 88–89, 8C–8F, 98–9A, 9C–9D | No implicit switch to a mosaic repertoire |
 | 67 (ISO 6630) | `ESC " B` | None in this subset | Non-sorting, annotation, sorting interpolation, secondary sorting and keyword spans |
-| 77 (ISO 6429) | `ESC " C` | 84–85, 88–8D | Cursor/line/page movement, tabulation, positioning and reports, insertion/deletion, erasure and scrolling |
+| 77 (ISO 6429) | `ESC " C` | 84–85, 88–8D, 93, 95 | The CSI profiles below; cancel after a graphic; selected and protected areas containing plain IR 6 |
 | 124 (revised ISO 6630) | `ESC & @ ESC " B` | 8B–8C | The same spans as IR 67; the original edition does not have these partial-line controls |
 | 133 (T.101 I) | `ESC " D` | 80–8A, 8E–8F, 99–9A, 9E–9F | No parameter-bearing size/colour, repeat or macro command |
 | 136 (T.101 III) | `ESC " F` | 88–8F, 95–9E | No macro definition, field command or repeat |
+
+### IR 77 CSI operand profiles
 
 [IR 77](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/077.pdf) assigns
 CSI at 9B. For this subset, [ECMA-48](https://ecma-international.org/wp-content/uploads/ECMA-48_5th_edition_june_1991.pdf)
@@ -642,9 +644,9 @@ The same edition (Tables 2–3 and §7.2) defines five count-based edits
 (ICH, DCH, IL, DL, ECH) and four scroll directions (SU, SD, SL, SR).
 Horizontal scroll requires a SPACE intermediate before the final @ or A;
 without it those finals select insert-character or cursor-up. ED, EL, EF
-and EA instead accept a single selector 0, 1 or 2 (omitted means 0).
-Leading zeroes are preserved, not treated as extra fields. Private modes,
-extra fields, other CSI functions and control strings remain unsupported.
+and EA instead accept lists of selectors 0, 1 or 2 (omitted means 0).
+Leading zeroes and empty fields are preserved. Every selector must be valid,
+including the last one; the codec does not perform any erasure.
 
 IR 77 NP/PP and HPR/VPR take one optional count. HPA/VPA take one
 absolute coordinate; HVP and CPR use a vertical then a horizontal
@@ -652,6 +654,33 @@ coordinate, with the same positive-or-omitted policy as CUP. A position
 report is preserved as data, not generated from the host. A two-field
 IR 73 scrolling-region command ending in U must not be interpreted as
 an IR 77 next-page count merely because the final byte is the same.
+
+For the remaining 19 names, the parser uses the 1979 edition's parameter
+and function tables (§§4.4 and 7.2), not a modern terminal's command list:
+
+| Commands | Admitted fields |
+| --- | --- |
+| CTC, TBC, DSR, DAQ, MC, SEE | Decimal selector lists: respectively 0–6, 0–4, 0–6, 0–9, 0–7 and 0–3. |
+| SGR, SM, RM | SGR: 0–8, 10–20, 30–37, 40–47. Set/reset mode: 1–7 or 10–19, no default. |
+| JFY, QUAD, SSU | Justification 0–8, quad 0–5, size unit 1–5. SSU has no default. |
+| GSM, GSS, SPI, TSS | GSM takes two percentage fields with defaults. GSS/TSS each need one positive size; SPI needs two. |
+| FNT, DA | FNT admits slots 0–9 and the default identifier only. DA admits the zero/default request, not an unverified device ID. |
+| REP | One count after a completed graphic in the active set. No expansion; control predecessors and first use on designation are not admitted. |
+
+JFY, QUAD, SSU, GSM, GSS, SPI, TSS and FNT use the SPACE intermediate. Keep the semicolon
+when giving only one of the two GSM or FNT values. Empty/all-zero fields
+select a default only where admitted. Selective lists are checked to the
+last field; the codec does not resolve conflicting display effects.
+All 51 CSI names have a tested form; this does not add arbitrary private
+commands, control strings or a terminal interpreter.
+
+Outside CSI, STS and MW are standalone: decoding never transmits data or
+acknowledges a message. CCH must follow a completed graphic (including SPACE);
+reading or writing preserves both the graphic and CCH. SSA/ESA and SPA/EPA
+use the bounded span profile below. Device, operating-system and private
+control strings remain outside this subset.
+
+### Bibliographic and IR 77 area spans
 
 A span must contain at least one printable IR 6 byte (20–7E) while IR 6
 is active on the left. Its matching end byte must follow. Controls, shifts,

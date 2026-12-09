@@ -1,43 +1,6 @@
 //! Supplementary controls: the same octet can mean different things in each set.
 
-use super::{BasicError, BasicType, INVALID, Pending, ir73, ir107};
-
-// ECMA-48 Tables 2–3 (1979) and §5.4.2 (1991). Counts are wire fields,
-// never indexes or instructions to edit, erase or move anything.
-fn ir77_sequence(bytes: &[u8]) -> Result<&[u8], BasicError> {
-    let field = |s: &[u8]| s.iter().take_while(|b| b.is_ascii_digit()).count();
-    let (row, rest) = bytes.split_at(field(bytes));
-    let coordinate = |s: &[u8]| s.is_empty() || s.iter().any(|&b| b != b'0');
-    match rest {
-        // Relative movement, tabulation, insertion/deletion, erase character
-        // scrolling and next/preceding page each take a single numeric field.
-        [
-            b'@'..=b'F' | b'I' | b'L' | b'M' | b'P' | b'S'..=b'V' | b'X'..=b'Z' | b'a' | b'e',
-            tail @ ..,
-        ]
-        | [b' ', b'@' | b'A', tail @ ..] => Ok(tail), // Table 3: SL, SR
-        // ED/EL/EF/EA take one selector, not a count. After ignoring leading
-        // zeroes, only omitted/zero, one and two are defined (§7.2.24–28).
-        [b'J' | b'K' | b'N' | b'O', tail @ ..]
-            if row.split_last().is_none_or(|(&last, prefix)| {
-                last <= b'2' && prefix.iter().all(|&b| b == b'0')
-            }) =>
-        {
-            Ok(tail)
-        }
-        // CHA/HPA/VPA take one coordinate. CUP/CPR/HVP take two, with
-        // defaults; only these last three admit an explicit second field.
-        [b'G' | b'H' | b'R' | b'`' | b'd' | b'f', tail @ ..] if coordinate(row) => Ok(tail),
-        [b';', after @ ..] if coordinate(row) => {
-            let (col, end) = after.split_at(field(after));
-            match end {
-                [b'H' | b'R' | b'f', tail @ ..] if coordinate(col) => Ok(tail),
-                _ => Err(BasicError::UnsupportedRepertoire),
-            }
-        }
-        _ => Err(BasicError::UnsupportedRepertoire),
-    }
-}
+use super::{Adjacent, BasicError, BasicType, INVALID, Pending, ir73, ir77, ir107};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Set {
@@ -68,6 +31,7 @@ impl Set {
         rest: &[u8],
         pending: Pending,
         ir6_in_gl: bool,
+        previous: Adjacent,
     ) -> Result<&[u8], BasicError> {
         match (self, first) {
             (Self::Ir73, _) if pending == Pending::None => ir73::consume(first, rest),
@@ -76,12 +40,20 @@ impl Set {
                 Ok(rest)
             }
             (Self::Ir107, 0x9b) if pending == Pending::None => ir107::sequence(rest),
-            (Self::Ir77, 0x9b) if pending == Pending::None => ir77_sequence(rest),
+            (Self::Ir77, 0x9b) if pending == Pending::None => ir77::sequence(rest, previous),
+            // CCH has a defined graphic operand, including SPACE. Validate
+            // the predecessor but preserve both it and CCH in the DER value.
+            (Self::Ir77, 0x94)
+                if pending == Pending::None
+                    && matches!(previous, Adjacent::Graphic | Adjacent::DualUse) =>
+            {
+                Ok(rest)
+            }
             // Standalone presentation controls. Do not consume a parameter,
             // execute a display command or reinterpret a shifted graphic set.
             (Self::Ir40, 0x8a)
             | (Self::Ir56, 0x88..=0x89 | 0x8c..=0x8f | 0x98..=0x9a | 0x9c..=0x9d)
-            | (Self::Ir77, 0x84..=0x85 | 0x88..=0x8d)
+            | (Self::Ir77, 0x84..=0x85 | 0x88..=0x8d | 0x93 | 0x95)
             | (Self::Ir124, 0x8b..=0x8c)
             | (Self::Ir133, 0x80..=0x8a | 0x8e..=0x8f | 0x99..=0x9a | 0x9e..=0x9f)
             | (Self::Ir136, 0x88..=0x8f | 0x95..=0x9e)
@@ -91,6 +63,7 @@ impl Set {
             }
             (Self::Ir40 | Self::Ir67 | Self::Ir124, 0x88 | 0x91 | 0x9c)
             | (Self::Ir40, 0x93)
+            | (Self::Ir77, 0x86 | 0x96)
             | (Self::Ir67 | Self::Ir124, 0x95 | 0x97)
                 if ir6_in_gl && pending == Pending::None =>
             {
@@ -156,6 +129,10 @@ impl Set {
         }
         // ECMA-35 §8.5.2: no separate invocation after C1 designation.
         let (&first, rest) = rest.split_first().ok_or(INVALID)?;
-        Ok((next, next.consume(first, rest, Pending::None, ir6_in_gl)?))
+        // A designation is not the graphic operand required by our REP subset.
+        Ok((
+            next,
+            next.consume(first, rest, Pending::None, ir6_in_gl, Adjacent::Other)?,
+        ))
     }
 }

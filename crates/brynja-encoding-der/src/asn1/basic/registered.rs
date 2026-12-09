@@ -8,6 +8,7 @@ mod graphics;
 mod ir107;
 mod ir108;
 mod ir73;
+mod ir77;
 mod multibyte;
 
 #[cfg(test)]
@@ -330,7 +331,9 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                     adjacent = previous.backspace()?;
                 }
             }
-            0x80..=0x9f => bytes = supplementary.consume(octet, rest, pending, ir6_in_gl)?,
+            0x80..=0x9f => {
+                bytes = supplementary.consume(octet, rest, pending, ir6_in_gl, previous)?
+            }
             0x7f if has_delete && pending == Pending::None => (),
             0x1b => {
                 let (&intermediate, rest) = rest.split_first().ok_or(INVALID)?;

@@ -148,13 +148,20 @@ the bytes; it does not move a cursor. In addition to relative movement and
 absolute positioning, it accepts next/preceding line and horizontal/vertical
 tabulation. For example, `b"\x1b\x22C\x9b007G"` selects column 7 and
 round-trips with both leading zeroes intact. Character/line edits, four
-erase selectors and horizontal/vertical scroll also round-trip. For
+erase functions with selector lists, and horizontal/vertical scroll also round-trip. For
 example, `b"\x1b\x22C\x9b002J"` preserves the erase-display selector 2;
 selector 3 is not part of this registration's reviewed grammar. No bytes
 of surrounding text are removed or rearranged.
 Page counts and position reports are also validated. For example,
 `b"\x1b\x22C\x9b01;2R"` represents a report of row 1, column 2. Reading
 or writing it never asks a terminal for its position.
+IR 77 rendition lists are edition-specific: `b"\x1b\x22C\x9b1;31m"`
+round-trips the two selectors without styling any text. REP is admitted
+after a complete graphic and is never expanded. Non-default registry font
+and device identifiers are not validated; private terminal commands are
+not accepted. The non-CSI cancel-character control likewise preserves the
+preceding graphic instead of deleting it. Selected and protected areas admit
+nonempty printable IR 6 text between matching delimiters.
 GeneralString also supports selected bibliographic and terminal controls.
 For example, `b"\x1b\"B\x88The\x89"` marks “The” as non-sorting text
 in IR 67. The bytes are preserved; the crate does not sort records or

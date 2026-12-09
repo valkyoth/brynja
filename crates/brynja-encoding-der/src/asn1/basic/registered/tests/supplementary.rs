@@ -24,16 +24,31 @@ fn ir77_cursor_sequences_require_the_selected_set_and_complete_parameters() {
         for final_byte in 0..=u8::MAX {
             // Count, absolute column, and row/column have distinct arities.
             let expected = (relative && b"@ABCDEFILMPSTUVXYZae".contains(&final_byte))
-                || (matches!(params, b"" | b"01" | b"0" | b"000") && b"JKNO".contains(&final_byte))
+                || (matches!(
+                    params,
+                    b"" | b"01" | b"0" | b"000" | b";" | b"001;" | b"0;1" | b"1;00" | b"1;;"
+                ) && b"JKNO".contains(&final_byte))
                 || (params == b"2 " && b"@A".contains(&final_byte))
                 || (relative && position && b"G`d".contains(&final_byte))
                 || (position && b"HRf".contains(&final_byte));
             for prefix in [csi, b"\x1b\"C\x85A\x9b"] {
+                // Fixed independent answers for the other 1979 functions.
+                let additional: &[u8] = match params {
+                    b"" | b"0" | b"000" => b"WgoinQmc",
+                    b"01" => b"WgoinQmhl",
+                    b";" | b"001;" | b"0;1" | b"1;00" | b"1;;" => b"WgoinQm",
+                    b";12" => b"m",
+                    b"03;0004" => b"Wgoinmhl",
+                    b"2 " => b"CEFHI",
+                    _ => b"",
+                };
+                let repeat = relative && final_byte == b'b' && prefix != csi;
                 let wire = [prefix, params, &[final_byte]].concat();
                 for kind in KINDS {
                     assert_eq!(
                         kind.from_contents(&wire, wire.len()).is_ok(),
-                        kind == GeneralString && expected,
+                        kind == GeneralString
+                            && (expected || repeat || additional.contains(&final_byte)),
                         "{kind:?} {wire:?}"
                     );
                 }
@@ -84,6 +99,9 @@ fn ir77_edit_and_scroll_separate_counts_selectors_and_intermediates() {
         ];
         for final_byte in *b"JKNO" {
             assert_eq!(valid(&[csi, &digits, &[final_byte]]), mode <= 2);
+            for (head, tail) in [(&b""[..], &b";2"[..]), (b"0;", b";1"), (b"2;;", b"")] {
+                assert_eq!(valid(&[csi, head, &digits, tail, &[final_byte]]), mode <= 2);
+            }
         }
     }
     for cmd in [&b"@"[..], b"P", b"X", b"L", b"M", b"S", b"T", b" @", b" A"] {
@@ -94,7 +112,7 @@ fn ir77_edit_and_scroll_separate_counts_selectors_and_intermediates() {
             assert!(!valid(&[csi, bad, cmd]));
         }
     }
-    for bad in [&b"2 "[..], b"2 B", b"3J", b"12K", b"2;N", b"?0O"] {
+    for bad in [&b"2 "[..], b"2 B", b"3J", b"12K", b"2;3N", b"?0O"] {
         assert!(!valid(&[csi, bad]));
     }
     // Completing a command neither consumes a following graphic nor resets
@@ -198,7 +216,7 @@ fn c1_charts_are_scoped_at_first_and_subsequent_use() {
         (b"\x1b\"B", &[], b"\x88a\x89"),
         (
             b"\x1b\"C",
-            &[0x84, 0x85, 0x88, 0x89, 0x8a, 0x8b, 0x8c, 0x8d],
+            &[0x84, 0x85, 0x88, 0x89, 0x8a, 0x8b, 0x8c, 0x8d, 0x93, 0x95],
             &[0x85],
         ),
         (REVISED, &[0x8b, 0x8c], &[0x8b]),
@@ -252,6 +270,7 @@ fn bibliographic_spans_and_revisions_do_not_bypass_graphic_validation() {
     for (prefix, starts) in [
         (&b"\x1b\"E"[..], &[0x88, 0x91, 0x93, 0x9c][..]),
         (b"\x1b\"B", &[0x88, 0x91, 0x95, 0x97, 0x9c]),
+        (b"\x1b\"C", &[0x86, 0x96]),
         (REVISED, &[0x88, 0x91, 0x95, 0x97, 0x9c]),
     ] {
         for &open in starts {

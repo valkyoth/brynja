@@ -8,6 +8,7 @@ mod controls;
 mod greek_numbers;
 mod ir31;
 mod ir55;
+mod ir77;
 mod japanese;
 mod national;
 mod regional;

@@ -51,12 +51,14 @@ and stacks remain open.
 | B3. Videotex coding system | IR 108 NAPLPS: distinguish display-control and graphic support already tested from picture instructions, further invocation forms, macros and the one-segment restriction. Validate bounds and payload boundaries without drawing, expanding repeats or running macros. This coding system is outside the 155-set count. |
 | B4. Cross-set and tag boundaries | Recheck switches, saved state and pending characters across G0/G1 and C0/C1 for the five string tags. TeletexString and VideotexString have finite registration lists; a positive GeneralString example cannot establish support in either one. |
 
-IR 77 now has packaged witnesses or grammar tests for 32 of the 51 CSI
-functions in [ECMA-48:1979 §4.3, Tables 2–3](https://ecma-international.org/wp-content/uploads/ECMA-48_2nd_edition_august_1979.pdf#page=17):
-11 cursor functions, 13 editing/erasure/scrolling functions, and NP, PP,
-HPA, HPR, VPA, VPR, HVP and CPR. The remaining 19 are CTC/TBC, REP,
-FNT/GSM/GSS/SSU/TSS/SPI/JFY/QUAD, SGR/SM/RM/SEE, and DA/DAQ/DSR/MC.
-This count is for CSI functions, not all C1 controls or control strings.
+All 51 CSI function names in [ECMA-48:1979 §4.3, Tables 2–3](https://ecma-international.org/wp-content/uploads/ECMA-48_2nd_edition_august_1979.pdf#page=17)
+now have packaged witnesses or grammar tests. This closes the name inventory,
+not every operand: REP after controls, non-default device/font identifiers,
+and other edition-specific default spellings are not
+qualified. Outside CSI, STS/MW, CCH after a complete graphic and nonempty
+IR 6 selected/protected areas have packaged witnesses. This does not cover
+arbitrary area contents, private uses or control strings. See the
+[operand profiles](../../release-notes/RELEASE_NOTES_0.34.3.md#ir-77-csi-operand-profiles).
 
 B1 progress: the packaged inventory exercises all three T.101 C0 sets.
 IR 132 APS/NSR and IR 135 APS validate fixed-width coordinates. IR 134

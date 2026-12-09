@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Covered the remaining 19 IR 77 CSI function names in DER GeneralString, including rendition and mode lists, typography, device requests and graphic repeat. Added erase-selector lists, selected/protected text spans and cancel-character checks. These validate the encoded bytes without executing terminal commands.
 - Added eight IR 77 page and position controls to DER GeneralString, including cursor position reports. Report bytes are preserved; the crate does not query a device.
 - Added IR 77 character/line editing, erasure and scrolling to DER GeneralString. The codec preserves the command bytes; it does not edit or render text.
 - Added selected IR 53 single accents and seven above/below mark pairs to the three broad registered-string types. Diaeresis and umlaut preserve their distinct wire codes.

@@ -106,6 +106,10 @@ a literal for every §2.5 entry, including an actual ESC use for IR 104.
 For IR 132 APS/NSR and IR 135 APS, the tests enumerate all 65,536 row/column
 pairs both as first and subsequent uses. Negative cases cover truncation,
 unfinished graphics and address forms belonging to a different registration.
+For IR 134 repeat, the package tests all 256 counts after 21 prefixes. A
+completed multibyte or accented graphic can precede a repeat; the final byte
+of a cursor address, control sequence or earlier repeat cannot. The external
+IR 134 witness round-trips the maximum count without expanding it.
 IR 36/140 and T.101 single shifts are checked with every operand in four
 lower-register states; G0/G1 cannot supply a missing G2/G3 operand.
 The GeneralString C1 tests check all 256 candidate bytes at first

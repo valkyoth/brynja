@@ -423,3 +423,50 @@ fn primary_single_shifts_cannot_borrow_a_lower_graphic_register() {
         }
     }
 }
+
+#[test]
+fn ir134_repeat_needs_a_complete_preceding_graphic_and_one_count() {
+    let ok = |wire: &[u8]| GeneralString.from_contents(wire, wire.len()).is_ok();
+    // Each prefix ends in a complete graphic (or not), regardless of
+    // whether its last byte numerically looks like a graphic.
+    for (prefix, graphic) in [
+        (&b"\x1b!J\x00A"[..], true),
+        (b"A\x1b!J", true), // immediately-used C0 designation after text
+        (b"\x1b!J\x11 ", true),
+        (b"\x1b!J\x11\x1b(@'", true),
+        (b"\x1b!J\x11\x1b$B$\x22", true),
+        (b"\x1b!J\x11\x1b(vB\x1b(ue", true),
+        (b"\x1b!J\x11\x1b-A\x1b~\xff", true),
+        (b"\x1b!J\x11\x1b-A\x1b~\xff\xa1", true),
+        (b"\x1b!J\x11\x1b-A\x0e\x7f", true),
+        (b"\x1b!J\x11\x1b-A\x0e!\x7f", true),
+        (b"\x1b!J\x11\x1b-A\x0e!\x0fA\x0e!", true),
+        (b"\x1b!J\x11\x1b-A\x0e!\x0f ", true),
+        (b"\x1b!J", false),
+        (b"\x1b!J\x11", false),
+        (b"\x1b!J\x11A\x7f", false),
+        (b"\x1b!J\x11\x1b-A\x0e!\x0f\x7f", false),
+        (b"\x1b!J\x11\x1b(vB", false),
+        (b"\x1b!J\x11\x1b-J\x1b~\xc2", false),
+        (b"\x1b!I\x1cAA\x1b!J", false),
+        (b"\x1b!J\x11\x1b\"C\x9b01C", false),
+        (b"\x1b!J\x11A\x12A", false),
+    ] {
+        assert!(!ok(&[prefix, &[18]].concat()));
+        for count in 0..=u8::MAX {
+            assert_eq!(
+                ok(&[prefix, &[18, count]].concat()),
+                graphic && (64..128).contains(&count),
+                "{prefix:?} {count}"
+            );
+        }
+    }
+    for kind in KINDS {
+        let body = b"A\x1b!J\x12\x7fB\x12@";
+        assert_eq!(
+            kind.from_contents(body, body.len()).is_ok(),
+            kind == GeneralString
+        );
+        assert!(kind.from_contents(body, body.len() - 1).is_err());
+    }
+}

@@ -28,8 +28,9 @@ the source sheets, current accepted forms and tag restrictions.
 | B4. Cross-set and tag boundaries | Recheck switches, saved state and pending characters across G0/G1 and C0/C1 for the five string tags. TeletexString and VideotexString have finite registration lists; a positive GeneralString example cannot establish support in either one. |
 
 B1 progress: the packaged inventory exercises all three T.101 C0 sets.
-IR 132 APS/NSR and IR 135 APS now validate fixed-width coordinates; IR 134
-APA and repeat, and IR 135 NSR, remain open. The IR 36/140 and T.101
+IR 132 APS/NSR and IR 135 APS validate fixed-width coordinates. IR 134
+repeat is covered, including its graphic predecessor and count; IR 134 APA
+and IR 135 NSR remain open. The IR 36/140 and T.101
 G2/G3 single shifts have no canonical operand under the existing
 [lower-register analysis](../../assurance/der-foundation/consumer/src/registered-sets.md#why-ir-105-has-no-positive-generalstring-example);
 IR 74 CEX needs a separate JIS sequence review. These results do not settle

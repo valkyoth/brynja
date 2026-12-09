@@ -512,7 +512,13 @@ operations. In IR 132, APS (1C) and NSR (1F) take exactly two bytes from
 operand is an error, not a request for terminal error recovery. IR 135's NSR
 also resets the code registers, so it remains unsupported. IR 134's APA
 (1F) depends on the display dimensions; the codec does not guess whether
-two or four bytes follow. Its repeat function (12) also remains open.
+two or four bytes follow: for example, four 41 hex octets after APA could
+be row 1/column 1 followed by two letters, or a single row 65/column 65
+address. IR 134's RPT (12) is unambiguous: it takes one count byte from
+40–7F after a complete graphic character (sheet 4.95). The codec preserves
+the count and never generates copies. A pending accent, control, or previous
+count cannot supply the preceding character. This is not the IR 136
+repeat function, which specifies particular sets and a preceding byte.
 SS2/SS3 require a designated G2/G3, not an available G0/G1; this is the
 same canonical-register constraint as for IR 105. In IR 36, 1C is SS2;
 in IR 74 it is JIS C 6225 control extension, not SS2 or a separator.

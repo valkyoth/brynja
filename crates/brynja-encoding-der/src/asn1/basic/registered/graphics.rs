@@ -6,6 +6,7 @@ use super::{BasicError, G0, INVALID};
 #[derive(Clone, Copy)]
 pub(super) enum Adjacent {
     Other,
+    Graphic,
     DualUse,
     Backspace,
 }
@@ -21,7 +22,9 @@ impl Adjacent {
         match (dual, self) {
             (true, Self::Backspace) => Err(BasicError::UnsupportedRepertoire),
             (true, _) => Ok(Self::DualUse),
-            (false, _) => Ok(Self::Other),
+            // LS0 can also restore G0 immediately before DELETE.
+            (false, _) if octet == 0x7f => Ok(Self::Other),
+            (false, _) => Ok(Self::Graphic),
         }
     }
 

@@ -1,6 +1,6 @@
 //! Primary control sets in the registered-string profile (X.690 Table 3).
 
-use super::{BasicError, BasicType, INVALID, Pending};
+use super::{Adjacent, BasicError, BasicType, INVALID, Pending};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Set {
@@ -49,8 +49,16 @@ impl Set {
         octet: u8,
         rest: &[u8],
         pending: Pending,
+        previous: Adjacent,
     ) -> Result<&[u8], BasicError> {
         match (self, octet) {
+            // IR 134 sheet 4.95: repeat the preceding graphic, not a byte
+            // of a control or an unfinished character. Preserve, never expand.
+            (Self::Ir134, 0x12) if pending == Pending::None
+                && matches!(previous, Adjacent::Graphic | Adjacent::DualUse) => match rest {
+                    [0x40..=0x7f, tail @ ..] => Ok(tail),
+                    _ => Err(BasicError::UnsupportedRepertoire),
+                },
             // T.101 I: APS and NSR use columns 4–7. T.101 III: APS uses
             // columns 2–7 or 10–15. III's NSR also resets code registers;
             // it is not the same command. Never perform terminal recovery.
@@ -95,7 +103,11 @@ impl Set {
         }
     }
 
-    pub(super) fn replace(self, bytes: &[u8]) -> Result<(Self, &[u8]), BasicError> {
+    pub(super) fn replace(
+        self,
+        bytes: &[u8],
+        previous: Adjacent,
+    ) -> Result<(Self, &[u8]), BasicError> {
         let (&selector, rest) = bytes.split_first().ok_or(INVALID)?;
         let next = match selector {
             b'@' => Self::Ir1,
@@ -128,7 +140,7 @@ impl Set {
         {
             return Ok((next, rest));
         }
-        next.consume(first, tail, Pending::None)?;
+        next.consume(first, tail, Pending::None, previous)?;
         // The admitted first control still has to take effect. In particular,
         // BACKSPACE can change the meaning of an adjacent national graphic.
         Ok((next, rest))

@@ -8052,6 +8052,7 @@ Three deprecated spacing forms remain unsupported.
 Marks or directional controls in IR 158, 167, 180 and 234 still lack sequence validation. Track the broad types against the
 [fixed six-section register inventory](../assurance/der-foundation/consumer/src/registered-sets.md),
 distinct from the list of universal tags. Wider NAPLPS and register coverage and final acceptance remain open.
+Track those gaps by family in the [v0.34.3 registered-string worklist](assurance/der-registered-string-worklist.md).
 
 Plan scope: Complete the remaining authenticated DER universal value codecs, including REAL, character-string families, object descriptors, time/date/duration and IRI forms where defined by the admitted ASN.1 edition, with matching strict decoders and canonical writers; close the full type inventory without substituting unchecked bytes or platform floating-point approximations.
 

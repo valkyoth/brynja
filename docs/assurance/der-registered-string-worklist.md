@@ -1,0 +1,42 @@
+# v0.34.3 registered-string worklist
+
+All 22 primitive tags in this milestone have packaged read/write examples.
+The [registration inventory](../../assurance/der-foundation/consumer/src/registered-sets.md)
+accounts for all 155 entries, **not** all legal byte sequences. The list
+below tracks the known gaps by wire rule rather than asking for one push per
+registration. Each row is open, including rows with partial implementations.
+The [release notes](../../release-notes/RELEASE_NOTES_0.34.3.md) identify
+the source sheets, current accepted forms and tag restrictions.
+
+### A. Character combinations
+
+| Batch | What remains to decide or implement |
+| --- | --- |
+| A1. Backspace and overstrikes | IR 2/25/121/122: distinguish a spacing punctuation mark from its diacritic use in either order with BACKSPACE. Check the active C0 meaning and prefer a directly assigned character where required. Do not extend BACKSPACE to graphic-only tags. |
+| A2. Bibliographic combining marks | IR 31/55 Greek accents and numeric primes; IR 38/53 Latin marks and split ligatures; IR 231 ANSEL combining marks. Establish base, ordering and multi-character rules from each registration, not from a generic Unicode combining-class test. |
+| A3. Other script-specific marks | IR 59/167 Arabic vocalization, IR 158 marks, IR 180 Vietnamese tones. Check operand eligibility and the actual invocation/escape spelling; a charted mark alone is not a valid sequence. |
+| A4. Blissymbol indicators | IR 169: match its 19 indicator positions to permitted base symbols and exclude combinations already directly encoded. The multibyte occupancy test establishes neither. |
+| A5. Overlays and spacing alternatives | Separate listed characters from optional display effects in IR 70/90/99/128/142/156 and T.61. Record each reviewed restriction as a sending rule, a profile limit or an implementation gap; do not broaden acceptance simply to make every assigned byte pass. |
+
+### B. Controls, designation and invocation
+
+| Batch | What remains to decide or implement |
+| --- | --- |
+| B1. Primary control sets (C0) | Compare all 13 implemented charts with their control definitions. IR 7/26 newspaper formatting, justification and font selectors are covered; typographic instruction delimiters and super-shift are not. Check transport-only controls, operand-bearing shifts, and ESC-first use against canonical register availability. |
+| B2. Supplementary control sets (C1) and direction | Review remaining functions in IR 40/56/67/73/77/107/124/133/136, including the permitted contents of bibliographic spans and command parameters. IR 77's five cursor functions are covered, not arbitrary terminal sequences. Check IR 234 embedding, override and pop separately: these controls are assigned within a graphic registration. IR 105 already has a documented non-applicability decision. |
+| B3. Videotex coding system | IR 108 NAPLPS: distinguish display-control and graphic support already tested from picture instructions, further invocation forms, macros and the one-segment restriction. Validate bounds and payload boundaries without drawing, expanding repeats or running macros. This coding system is outside the 155-set count. |
+| B4. Cross-set and tag boundaries | Recheck switches, saved state and pending characters across G0/G1 and C0/C1 for the five string tags. TeletexString and VideotexString have finite registration lists; a positive GeneralString example cannot establish support in either one. |
+
+### Stop condition
+
+For each row, record the rule and edition, affected tags, and either (a) a
+packaged exact-byte read/write example plus negative boundary tests, (b) a
+source-backed reason the form is not applicable to canonical DER, or (c) an
+explicitly approved deferral with a named destination and an accurate public
+scope statement. A guarded rejection, a framing-only oracle or a green CI run
+does not close a repertoire gap. No new deferrals are approved by this list.
+
+Once every row has a disposition, freeze one candidate. Run the package and
+platform matrix on both Rust endpoints, then the hostile-codec pentest and
+normal release gate before tagging. Constructed schemas (v0.34.4) and full
+DER acceptance (v0.34.6) are separate milestones.

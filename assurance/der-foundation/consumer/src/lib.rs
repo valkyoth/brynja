@@ -161,7 +161,7 @@ mod tests {
             (TeletexString, b"\x14\x0a\x1b(vL\x8bB\x1b(ue"),
             (VideotexString, b"\x15\x02A "),
             (VideotexString, b"\x15\x05\x07\x1c\x1d\x1e\x1f"),
-            (GeneralString, b"\x1b\x09A\x1b!E\x1a\x1b!@\x07"),
+            (GeneralString, b"\x1b\x19A\x1b!E\x1a\x1b!@\x07\x1b!A\x0eX\x0f\x1d\x1b!C\x12a b\x18\x1f"),
             (VideotexString, b"\x15\x09X\x1b%A~\\\x1b%@"),
             (VideotexString, b"\x15\x0b\x1b%A\x0c\x1c\x36\xff\x1e\x1b%@"),
             (

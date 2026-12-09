@@ -222,9 +222,9 @@ fn primary_controls_follow_the_current_registration() {
 #[test]
 fn primary_registration_charts_and_immediate_use() {
     let rows: &[(u8, &[u8])] = &[
-        (b'A', &[7, 8, 10]),
+        (b'A', &[7, 8, 9, 10, 13, 14, 15, 24, 29, 30, 31]),
         (b'B', &[29, 30]),
-        (b'C', &[7, 8, 10]),
+        (b'C', &[7, 8, 9, 10, 13, 17, 18, 19, 24, 29, 30, 31]),
         (b'D', &[7, 8, 9, 10, 11, 12, 13, 29, 30, 31]),
         (b'F', &[7, 8, 9, 10, 11, 12, 13, 29, 30, 31]),
         (b'G', &[]),
@@ -306,9 +306,14 @@ fn locking_shifts_belong_to_the_active_primary_set() {
                     .is_ok()
             );
             let wire = [setup, c0, tail].concat();
+            // IR 7's rail selectors never invoke a set. At an ordinary
+            // control boundary they and the following graphic are legal;
+            // they cannot serve as the required first use of a designation.
+            // 60 is valid in IR 6, but 41 in GL of Hebrew IR 138 is a hole.
+            let rail_then_graphic = c0.starts_with(b"\x1b!A") && tail == b"\x0e\x60";
             assert_eq!(
                 GeneralString.from_contents(&wire, wire.len()).is_ok(),
-                shifts,
+                shifts || rail_then_graphic,
                 "{wire:?}"
             );
         }
@@ -320,5 +325,36 @@ fn locking_shifts_belong_to_the_active_primary_set() {
         (b"\x1b!C\x0fA", false),
     ] {
         assert_eq!(GeneralString.from_contents(wire, wire.len()).is_ok(), ok);
+    }
+}
+
+#[test]
+fn newspaper_type_controls_preserve_graphic_state_and_bytes() {
+    let accepts = |wire: &[u8]| GeneralString.from_contents(wire, wire.len()).is_ok();
+    // Katakana G0 ends at 5F; Latin-1 G1 in GL admits 60. In IR 7
+    // neither upper nor lower rail changes which chart decodes that byte.
+    for (setup, ok) in [(&b"\x1b(I!"[..], false), (b"\x1b(I!\x1b-A\x0e!", true)] {
+        for control in [14, 15] {
+            assert_eq!(accepts(&[setup, b"\x1b!A", &[control, 0x60]].concat()), ok);
+        }
+    }
+    // Subsequent use under each chart, including the reserved boundary
+    // between typography and an instruction or an operand-bearing super-shift.
+    for (selector, assigned) in [
+        (b'A', &b"\x07\x08\x09\x0a\x0d\x0e\x0f\x18\x1d\x1e\x1f"[..]),
+        (
+            b'C',
+            &b"\x07\x08\x09\x0a\x0d\x11\x12\x13\x18\x1d\x1e\x1f"[..],
+        ),
+    ] {
+        for b in 0..=31 {
+            assert_eq!(accepts(&[27, 33, selector, 7, b]), assigned.contains(&b));
+        }
+        for b in assigned {
+            let interrupted = [
+                27, 33, selector, 7, 27, 40, b'v', b'B', *b, 27, 40, b'u', b'e',
+            ];
+            assert!(!accepts(&interrupted));
+        }
     }
 }

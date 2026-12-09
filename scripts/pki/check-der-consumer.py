@@ -127,6 +127,7 @@ def main():
                          'spacing_charts::codar_and_apl_graphics_follow_their_own_charts',
                          'controls::primary_controls_follow_the_current_registration',
                          'controls::primary_registration_charts_and_immediate_use',
+                         'controls::newspaper_type_controls_preserve_graphic_state_and_bytes',
                          'controls::locking_shifts_belong_to_the_active_primary_set',
                          'controls::supplementary_controls_follow_the_current_registration',
                          'supplementary::c1_charts_are_scoped_at_first_and_subsequent_use',

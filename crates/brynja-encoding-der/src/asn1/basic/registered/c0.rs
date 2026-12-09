@@ -52,9 +52,13 @@ impl Set {
             // BEL and the four information separators are standalone controls,
             // not shifts, modifiers or terminators for an unfinished character.
             (Self::Ir1, 0x07 | 0x1c..=0x1f) if pending == Pending::None => Ok(()),
-            // Standalone subsets only. In particular, IR 7 uses the shift
-            // positions for typeface selection; IR 48 assigns only GS, RS, ESC.
-            (Self::Ir7 | Self::Ir26, 7 | 8 | 10)
+            // Newspaper sheets 4.10–13 and 4.15–17: FO, QL, KW, QC, QR
+            // and JY take no operand. Preserve KW; do not delete any text.
+            (Self::Ir7 | Self::Ir26, 7..=10 | 13 | 24 | 29..=31)
+            // Upper/lower rail in IR 7, versus FONT 1–3 in IR 26.
+            // Only IR 26 uses 0E/0F as real invocation controls.
+            | (Self::Ir7, 14..=15)
+            | (Self::Ir26, 17..=19)
             | (Self::Ir48, 0x1d | 0x1e)
             | (Self::Ir36 | Self::Ir74, 7..=13 | 0x1d..=0x1f)
             | (Self::Ir130 | Self::Ir140, 7..=13 | 0x1c..=0x1f)

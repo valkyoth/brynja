@@ -75,6 +75,9 @@ For IR 38 and 53 the span tests sweep the two letter slots and the
 right-half slot, reject each nonempty truncation of the valid fixtures,
 and reject mixed charts. The external reader/writer round-trips both
 spanning signs across designations as well as a pair using IR 53 IJ/ij.
+The IR 53 single-accent test checks both cases and companion designations,
+including the distinct diaeresis/umlaut cells. Archive fixtures check the
+exact encoded bytes and reject an unsupported mark/base pair.
 For IR 90, the accent tests cover 13 prefixes, SPACE and both cases of all
 26 Latin letters in IR 2 and IR 6. The external fixture round-trips the
 underline, accent and base designation without changing the bytes.

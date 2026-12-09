@@ -210,6 +210,54 @@ fn bibliographic_nonspacing_marks_are_not_chart_holes() {
 }
 
 #[test]
+fn iso5426_single_accents_require_their_companion_letter() {
+    // Enumerate the admitted spelling by base, independently of the parser's
+    // mark-indexed table. Keep 4/8 diaeresis distinct from 4/9 umlaut.
+    for (base, marks) in [
+        (b'A', &b"ABCDIJ"[..]),
+        (b'E', &b"ABCH"[..]),
+        (b'I', &b"BCH"[..]),
+        (b'O', &b"BCDIM"[..]),
+        (b'U', &b"ABCHIM"[..]),
+        (b'N', &b"D"[..]),
+        (b'C', &b"P"[..]),
+        (b'Z', &b""[..]),
+    ] {
+        for letter in [base, base.to_ascii_lowercase()] {
+            for mark in 0x40..=0x5b {
+                for companion in *b"@B" {
+                    let wire = [27, b'(', b'P', mark, 27, b'(', companion, letter];
+                    for kind in KINDS {
+                        assert_eq!(
+                            kind.from_contents(&wire, wire.len()).is_ok(),
+                            marks.contains(&mark)
+                                && matches!(kind, GraphicString | GeneralString | ObjectDescriptor),
+                            "{kind:?} {wire:?}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+    for bad in [
+        &b"\x1b(PB"[..],
+        b"\x1b(PBa",
+        b"\x1b(PB ",
+        b"\x1b(PBB\x1b(Be",
+        b"\x1b(PB\x08\x1b(Be",
+        b"\x1b(PB\x1b(Ke",
+        b"\x1b(OB\x1b(Be",
+        b"\x1b(PB\x1b(B1",
+        b"\x1b(PB\x1b(B",
+    ] {
+        assert!(
+            GeneralString.from_contents(bad, bad.len()).is_err(),
+            "{bad:?}"
+        );
+    }
+}
+
+#[test]
 fn bibliographic_spans_bind_both_halves_to_the_original_chart() {
     for (selector, companion) in [(b'O', b'K'), (b'P', b'@')] {
         let head = [27, b'(', selector, 0x5d];

@@ -1,6 +1,51 @@
 //! Single-byte G0 graphic cells. Stateful marks are handled by the caller.
 use super::{BasicError, G0, INVALID};
 
+// Latin pairs from T.61 Figure B-1, ISO/IEC 6937:1994 Table 4 and
+// ANSI X3.110-1983 Table 18. All use the acute position with lowercase g.
+pub(super) fn accented(mark: u8, letter: u8) -> bool {
+    let letters: &[u8] = match mark {
+        0x41 | 0x45 => b"AEIOU",
+        0x42 => return letter == b'g' || b"ACEILNORSUYZ".contains(&letter.to_ascii_uppercase()),
+        0x43 => b"ACEGHIJOSUWY",
+        0x44 => b"AINOU",
+        0x46 => b"AGU",
+        0x47 => return letter == b'I' || b"CEGZ".contains(&letter.to_ascii_uppercase()),
+        0x48 => b"AEIOUY",
+        0x4a => b"AU",
+        0x4b => return letter == b'G' || b"CKLNRST".contains(&letter.to_ascii_uppercase()),
+        0x4d => b"OU",
+        0x4e => b"AEIU",
+        0x4f => b"CDELNRSTZ",
+        _ => return false,
+    };
+    letters.contains(&letter.to_ascii_uppercase())
+}
+
+pub(super) fn greek_accent(mark: u8, octet: u8) -> bool {
+    match mark {
+        0x42 => b"AEGIOUY".contains(&octet.to_ascii_uppercase()),
+        0x48 => b"IU".contains(&octet.to_ascii_uppercase()),
+        _ => false,
+    }
+}
+
+// ISO 5426:1980 §§4.2, 5.1. Only the companion alphabet supplies these bases.
+pub(super) fn iso5426_accent(mark: u8, set: G0, octet: u8) -> bool {
+    let bases: &[u8] = match mark {
+        0x41 => b"AEU",          // grave
+        0x42 | 0x43 => b"AEIOU", // acute or circumflex
+        0x44 => b"ANO",          // tilde
+        0x48 => b"EIU",          // diaeresis (not 4/9)
+        0x49 => b"AOU",          // umlaut (not 4/8)
+        0x4a => b"A",            // ring above
+        0x4d => b"OU",           // double acute
+        0x50 => b"C",            // cedilla
+        _ => b"",
+    };
+    matches!(set, G0::National646(b'@') | G0::Ir6) && bases.contains(&octet.to_ascii_uppercase())
+}
+
 // Adjacency of decoded characters, not neighboring bytes: a designation
 // or locking shift can intervene without contributing a character.
 #[derive(Clone, Copy)]

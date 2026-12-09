@@ -42,28 +42,7 @@ enum G0 {
     Ir232,
 }
 
-use graphics::{Adjacent, Span, bibliographic_letter, graphic};
-
-// Latin pairs from T.61 Figure B-1, ISO/IEC 6937:1994 Table 4 and
-// ANSI X3.110-1983 Table 18. All use the acute position with lowercase g.
-fn accented(mark: u8, letter: u8) -> bool {
-    let letters: &[u8] = match mark {
-        0x41 | 0x45 => b"AEIOU",
-        0x42 => return letter == b'g' || b"ACEILNORSUYZ".contains(&letter.to_ascii_uppercase()),
-        0x43 => b"ACEGHIJOSUWY",
-        0x44 => b"AINOU",
-        0x46 => b"AGU",
-        0x47 => return letter == b'I' || b"CEGZ".contains(&letter.to_ascii_uppercase()),
-        0x48 => b"AEIOUY",
-        0x4a => b"AU",
-        0x4b => return letter == b'G' || b"CKLNRST".contains(&letter.to_ascii_uppercase()),
-        0x4d => b"OU",
-        0x4e => b"AEIU",
-        0x4f => b"CDELNRSTZ",
-        _ => return false,
-    };
-    letters.contains(&letter.to_ascii_uppercase())
-}
+use graphics::{Adjacent, Span, accented, bibliographic_letter, graphic, greek_accent};
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum Pending {
@@ -75,6 +54,7 @@ enum Pending {
     Iso6937Part2Accent(u8), // IR 90 and IR 142 both specify the 1983 rules.
     Ir156Accent(u8),
     Ir70Accent(u8),
+    Iso5426Accent(u8),
     Letter(G0),
     FirstLetter(Span),
     RightHalf(Span),
@@ -84,6 +64,9 @@ enum Pending {
 impl Pending {
     fn graphic(self, set: G0, octet: u8) -> Result<Self, BasicError> {
         match self {
+            Self::Iso5426Accent(mark) if graphics::iso5426_accent(mark, set, octet) => {
+                return Ok(Self::None);
+            }
             Self::Letter(origin) if bibliographic_letter(origin, set, octet) => {
                 return Ok(Self::None);
             }
@@ -93,7 +76,10 @@ impl Pending {
             Self::RightHalf(span) if span.right(set, octet) => {
                 return Ok(Self::Letter(span.origin()));
             }
-            Self::Letter(_) | Self::FirstLetter(_) | Self::RightHalf(_) => {
+            Self::Iso5426Accent(_)
+            | Self::Letter(_)
+            | Self::FirstLetter(_)
+            | Self::RightHalf(_) => {
                 return Err(BasicError::UnsupportedRepertoire);
             }
             _ => (),
@@ -168,6 +154,11 @@ impl Pending {
             (G0::SpacingChart(b'P'), 0x5d) if self == Self::None => {
                 Ok(Self::FirstLetter(Span::Iso5426))
             }
+            (G0::SpacingChart(b'P'), 0x41..=0x44 | 0x48..=0x4a | 0x4d | 0x50)
+                if self == Self::None =>
+            {
+                Ok(Self::Iso5426Accent(octet))
+            }
             (G0::Ir128 | G0::SpacingChart(b't'), 0x40..=0x4f) if self == Self::None => {
                 Ok(Self::X3110Mark(octet))
             }
@@ -226,6 +217,7 @@ impl Pending {
         match self {
             Self::None | Self::Underline => Ok(()),
             Self::Ir90Underline
+            | Self::Iso5426Accent(_)
             | Self::Letter(_)
             | Self::FirstLetter(_)
             | Self::RightHalf(_)
@@ -240,9 +232,10 @@ impl Pending {
 
     fn space(self) -> Result<Self, BasicError> {
         match self {
-            Self::Letter(_) | Self::FirstLetter(_) | Self::RightHalf(_) => {
-                Err(BasicError::UnsupportedRepertoire)
-            }
+            Self::Iso5426Accent(_)
+            | Self::Letter(_)
+            | Self::FirstLetter(_)
+            | Self::RightHalf(_) => Err(BasicError::UnsupportedRepertoire),
             // ISO 6937-2:1983 permits but deprecates the two-byte alternatives.
             Self::Ir70Accent(0x40) => Err(INVALID), // Greek-only; no SPACE base.
             Self::Iso6937Part2Accent(0x41 | 0x43 | 0x44) | Self::Ir70Accent(0x41 | 0x43 | 0x44) => {
@@ -252,14 +245,6 @@ impl Pending {
             Self::Ir156Accent(0x41 | 0x43 | 0x44) => Err(INVALID),
             _ => Ok(Self::None),
         }
-    }
-}
-
-fn greek_accent(mark: u8, octet: u8) -> bool {
-    match mark {
-        0x42 => b"AEGIOUY".contains(&octet.to_ascii_uppercase()),
-        0x48 => b"IU".contains(&octet.to_ascii_uppercase()),
-        _ => false,
     }
 }
 

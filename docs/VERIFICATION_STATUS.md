@@ -145,6 +145,11 @@ same value. They also check incomplete sequences, preservation of the active
 graphic set and a 300-digit count. The external package fixtures switch from
 IR 73 to IR 77 and round-trip cursor movement, tabulation and absolute
 positioning, including a column with leading zeroes.
+For IR 234 the package checks that the seven direction characters leave the
+selected graphics unchanged, cannot finish an accent, and do not hide an
+unassigned byte. External fixtures cover right-hand invocation in GraphicString
+and ObjectDescriptor and left-hand invocation in GeneralString, including an
+unmatched pop and an unclosed embedding. No visual ordering is asserted.
 For IR 107, the packaged tests exercise all 5,120 digit/spacing/final
 combinations per route (initial TeletexString and explicitly designated
 GeneralString), plus wrong-set rejection and switches in both directions.

@@ -41,8 +41,9 @@ All 43 section 2.3 entries have witnesses. These show one valid character
 per registration, not that every assigned sequence works. IR 142 also has
 fixtures for letter and spacing accents and underlined graphics; the deprecated spacing
 grave, circumflex and tilde remain outside the profile. For IR 158,
-167, 180 and 234 the parser distinguishes assigned but unsupported marks
-or directional controls from unassigned cells. Neither is passed through.
+167 and 180 the parser distinguishes assigned but unsupported marks from
+unassigned cells. Neither is passed through. Separate IR 234 fixtures
+preserve direction marks, embeddings, overrides and pop without rendering.
 
 All 19 section 2.4 entries have witnesses. The Blissymbol witness is a
 directly encoded base symbol. Its 19 indicators still require separate

@@ -167,6 +167,7 @@ def main():
                     raise ValueError(f'missing packaged DER Videotex graphics test: {version} {name}')
             for name in ('all_g1_graphics_at_first_use_and_after_replacement', 'gl_and_gr_are_independent_and_reset_per_value',
                          'unknown_finals_marks_and_holes_stay_distinct', 'ir142_underline_needs_one_complete_graphic',
+                         'ir234_directional_graphics_do_not_change_decoder_state',
                          'locking_shift_uses_the_designated_chart_in_gl', 'locking_shifts_restore_g0_and_require_a_real_graphic',
                          'inactive_registers_require_the_matching_shift_and_graphic'):
                 if f'test asn1::basic::registered::g1::tests::{name} ... ok' not in writer:

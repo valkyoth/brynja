@@ -63,14 +63,13 @@ impl G1 {
             Self::Ir127 => {
                 matches!(octet, 0xa0 | 0xa4 | 0xac..=0xad | 0xbb | 0xbf | 0xc1..=0xda | 0xe0..=0xf2)
             }
-            // IR 198 extends the Hebrew chart with two directionality marks.
+            // These are G1 characters, not a C1 instruction or an ISO 2022
+            // register change. Bidi layout (including unmatched PDF) is not
+            // part of read/write validation. DE remains a hole in all three.
             Self::Ir138 | Self::Ir198 | Self::Ir234 => {
-                if self == Self::Ir234 && matches!(octet, 0xdb..=0xdd | 0xfb..=0xfc) {
-                    return Err(BasicError::UnsupportedRepertoire);
-                }
                 matches!(octet, 0xa0 | 0xa2..=0xbe | 0xdf..=0xfa)
                     || (self != Self::Ir138 && matches!(octet, 0xfd | 0xfe))
-                    || (self == Self::Ir234 && matches!(octet, 0xd9..=0xda))
+                    || (self == Self::Ir234 && matches!(octet, 0xd9..=0xdd | 0xfb..=0xfc))
             }
             Self::Ir142 => match octet {
                 // Sheet 3.443, notes 3–4: underline is not a letter accent.

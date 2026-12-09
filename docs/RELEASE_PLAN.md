@@ -8049,7 +8049,8 @@ packaged examples; ANSEL combining sequences remain open. All 43 section 2.3
 registrations also have packaged examples. IR 142 letter accents and ten spacing
 forms are supported, as is underline before a complete admitted graphic.
 Three deprecated spacing forms remain unsupported.
-Marks or directional controls in IR 158, 167, 180 and 234 still lack sequence validation. Track the broad types against the
+IR 234 directional characters are validated as encoded graphics, not rendered.
+Marks in IR 158, 167 and 180 still lack sequence validation. Track the broad types against the
 [fixed six-section register inventory](../assurance/der-foundation/consumer/src/registered-sets.md),
 distinct from the list of universal tags. Wider NAPLPS and register coverage and final acceptance remain open.
 Track those gaps by family in the [v0.34.3 registered-string worklist](assurance/der-registered-string-worklist.md).

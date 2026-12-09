@@ -944,10 +944,19 @@ underline, an intervening control, or a switch to an unrelated repertoire
 cannot complete it. The codec preserves the bytes; it does not render underlining.
 
 The IR 158 accent and high ogonek, IR 167
-vocalization marks, IR 180 combining tones, and IR 234 embedding, override
-and pop controls return `UnsupportedRepertoire`. Unassigned cells remain
+vocalization marks and IR 180 combining tones return
+`UnsupportedRepertoire`. Unassigned cells remain
 invalid. A following graphic does not turn an unsupported byte into an
 admitted sequence. No shaping, text layout or Unicode conversion is performed.
+
+IR 234 registers its direction marks, embeddings, overrides and pop as
+individual **graphics**. They are not ISO 2022 shifts or DER delimiters.
+GraphicString, GeneralString and ObjectDescriptor preserve their bytes in
+logical order. The sheet refers display implementations to
+[UAX #9, rules X7–X8](https://www.unicode.org/reports/tr9/#X7):
+an unmatched pop has no display effect, and a paragraph ends an outstanding
+embedding. Neither requires rejecting the encoded value or adding a pop on
+write. Display or identifier policies can impose tighter restrictions.
 
 In particular, [TCVN 5712:1993 §5.2](https://thuvienphapluat.vn/TCVN/Dien-dien-tu/TCVN-5712-1993-Cong-nghe-thong-tin-Bo-ma-chuan-8-bit-ki-tu-Viet-906726.aspx)
 specifies an ISO 2022 escape for composite VN2 uppercase letters without a

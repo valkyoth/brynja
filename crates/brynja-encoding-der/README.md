@@ -252,7 +252,10 @@ Hebrew (IR 138 and IR 198), Thai (IR 166) and modern Greek (IR 227) in G1.
 For example, `b"\x1b-i\x1b~\xa4"` encodes the euro sign; the same position
 is unassigned in the older Greek IR 126. Hebrew IR 198 admits the two
 direction marks; IR 138 does not. The codec preserves these bytes and does
-not perform text layout or bidirectional rendering.
+not perform text layout or bidirectional rendering. IR 234 also accepts the
+two embedding characters, two overrides, and pop. They are preserved even
+when not paired. Applications displaying untrusted names or logs should
+escape or visibly identify these characters; valid DER does not mean safe display.
 All 43 registered 96-position sets now have a read/write example for these
 three types. Some have only a few occupied positions: for example,
 `b"\x1b-Q\x1b~\xc0"` is a box-drawing graphic; changing the final byte of
@@ -260,7 +263,7 @@ that string to `0xcf` selects an unassigned cell. For an IR 142 acute accent
 on a Latin letter, use e.g. `b"\x1b-J\x1b~\xc2e"`. Prefix that letter with
 underline (`b"\x1b-J\x1b~\xcc\xc2e"`) to underline the accented character.
 The deprecated two-byte spacing grave, circumflex and tilde are not supported. Assigned marks
-or directional controls that the codec cannot validate in IR 158, 167, 180 and 234 return
+that the codec cannot validate in IR 158, 167 and 180 return
 `UnsupportedRepertoire`. This is not a Unicode converter.
 These three types also accept ten Latin
 registrations. For example, `b"\x1b-A\x1b~\xa4\x1b-b\xa4"` encodes

@@ -49,7 +49,7 @@ const CHARTS: [(u8, [u16; 6]); 43] = [
     (b'e', [0xffff; 6]),                                      // 206
     (b'g', [0, 0, 0, 0, 0xffff, 0x1fff]),                     // 208
     (b'h', [0xffff; 6]),                                      // 209
-    (b'j', [0xfffd, 0x7fff, 0, 0x8600, 0xffff, 0x67ff]), // 234 without embeddings/overrides/pop
+    (b'j', [0xfffd, 0x7fff, 0, 0xbe00, 0xffff, 0x7fff]), // 234, including its seven directional characters
 ];
 
 // Most charts admit E0, but that position is reserved in IR 155 and 181.
@@ -89,7 +89,7 @@ fn unknown_finals_marks_and_holes_stay_distinct() {
             &[0xf3],
         ),
         (b'Z', &[0xb0, 0xb1, 0xb2, 0xb3, 0xb4], &[]),
-        (b'j', &[0xdb, 0xdc, 0xdd, 0xfb, 0xfc], &[0xde]),
+        (b'j', &[], &[0xde]),
         (b'N', &[], &[0xa0]),
         (b'Q', &[], &[0xcf]),
         (b'[', &[], &[0xe0]),
@@ -112,6 +112,24 @@ fn unknown_finals_marks_and_holes_stay_distinct() {
             }
         }
     }
+}
+
+#[test]
+fn ir234_directional_graphics_do_not_change_decoder_state() {
+    let ok = |wire: &[u8]| GeneralString.from_contents(wire, wire.len()).is_ok();
+    for cell in [0xdb, 0xdc, 0xdd, 0xfb, 0xfc, 0xfd, 0xfe] {
+        let body = [27, b'(', b'I', b'!', 27, b'-', b'j', 27, b'~', cell];
+        assert!(ok(&[&body[..], b"_"].concat()));
+        assert!(!ok(&[&body[..], b"`"].concat())); // no change to G0 Katakana
+        assert!(!ok(&[&body[..], b"\x1b(vB", &[cell]].concat())); // no accent base
+    }
+    // Both an unmatched pop and an unclosed override are characters.
+    // They neither terminate the DER contents nor permit a following hole.
+    for body in [&b"\x1b-j\x1b~\xddX\xdc"[..], b"\x1b-j\x0e][[|\\"] {
+        assert!(ok(body));
+    }
+    assert!(!ok(b"\x1b-j\x1b~\xdc\xde"));
+    assert!(!ok(b"\x1b-j\x0e\\^"));
 }
 
 #[test]

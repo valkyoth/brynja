@@ -20,30 +20,7 @@ mod videotex_tests;
 
 const INVALID: BasicError = BasicError::Value(Asn1Error::InvalidCharacterString);
 
-#[derive(Clone, Copy, Eq, PartialEq)]
-enum G0 {
-    Multibyte(multibyte::Set),
-    SpacingChart(u8), // Retain the G0 final even for identically occupied charts.
-    // The reviewed national ISO 646 sets have the same occupied cells,
-    // but different identities: switching between two of them is meaningful.
-    National646(u8),
-    Ir6,
-    Ir13,
-    Ir72,
-    Ir89,
-    Ir102,
-    Ir103,
-    Ir128,
-    Ir150,
-    Ir151,
-    Ir170,
-    Ir207,
-    Ir230,
-    Ir231,
-    Ir232,
-}
-
-use graphics::{Adjacent, Span, accented, bibliographic_letter, graphic, greek_accent};
+use graphics::{Adjacent, G0, Span, accented, bibliographic_letter, graphic, greek_accent};
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum Pending {
@@ -275,12 +252,23 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
     use g1::State;
     let mut g1 = State::Empty;
     let mut supplementary = c1::Set::initial(kind);
+    let mut area = c1::Area::Outside;
     let mut used_ir108 = false;
     let mut adjacent = Adjacent::Other;
     while let Some((&octet, rest)) = bytes.split_first() {
         bytes = rest;
         let previous = adjacent;
         adjacent = Adjacent::Other;
+        if area.delimiter(
+            supplementary,
+            octet,
+            rest,
+            pending,
+            matches!(g1, State::Left(_)),
+            primary.locking_shifts(),
+        )? {
+            continue;
+        }
         if let (State::Left(set), 0x20..=0x7f) = (g1, octet) {
             if !set.accepts_prefix(pending, octet | 0x80) {
                 return Err(INVALID);
@@ -361,8 +349,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                     continue;
                 }
                 if let Some((next, tail)) = c1::Set::designation(intermediate, rest)? {
-                    (supplementary, bytes) =
-                        supplementary.replace(next, tail, kind, pending, ir6_in_gl)?;
+                    (supplementary, bytes) = supplementary.replace(next, tail, kind, pending)?;
                     continue;
                 }
                 if intermediate == b'-' {
@@ -491,7 +478,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
             }
         }
     }
-    if pending == Pending::None {
+    if pending == Pending::None && matches!(area, c1::Area::Outside) {
         Ok(())
     } else {
         Err(INVALID)

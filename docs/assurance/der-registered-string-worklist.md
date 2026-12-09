@@ -56,9 +56,14 @@ now have packaged witnesses or grammar tests. This closes the name inventory,
 not every operand: REP after controls, non-default device/font identifiers,
 and other edition-specific default spellings are not
 qualified. Outside CSI, STS/MW, CCH after a complete graphic and nonempty
-IR 6 selected/protected areas have packaged witnesses. This does not cover
+selected/protected graphic areas have packaged witnesses. This does not cover
 arbitrary area contents, private uses or control strings. See the
 [operand profiles](../../release-notes/RELEASE_NOTES_0.34.3.md#ir-77-csi-operand-profiles).
+
+B2/B4: all 19 explicitly paired forms across IR 40/67/77/124 now use the
+active graphic decoder, including graphic-set changes and shifts. The
+[area profile](../../release-notes/RELEASE_NOTES_0.34.3.md#bibliographic-and-ir-77-area-spans)
+does not cover nested controls or the IR 67/124 cyclic filing form without PSE.
 
 B2/B4: the [T.101 supplementary profiles](../../release-notes/RELEASE_NOTES_0.34.3.md#t101-supplementary-control-operands)
 now distinguish forward repeat in IR 133 from backward repeat in IR 136.

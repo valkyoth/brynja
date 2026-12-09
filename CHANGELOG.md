@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- DER GeneralString now validates the active character set inside bibliographic and terminal text spans. Explicit permutation spans round-trip without sorting or changing their contents.
 - Added T.101 GeneralString controls from IR 133 and IR 136. Repeat counts, selected display attributes, plain-text macro definitions, texture clears and field protection now round-trip without rendering text or executing macros.
 - Covered the remaining 19 IR 77 CSI function names in DER GeneralString, including rendition and mode lists, typography, device requests and graphic repeat. Added erase-selector lists, selected/protected text spans and cancel-character checks. These validate the encoded bytes without executing terminal commands.
 - Added eight IR 77 page and position controls to DER GeneralString, including cursor position reports. Report bytes are preserved; the crate does not query a device.

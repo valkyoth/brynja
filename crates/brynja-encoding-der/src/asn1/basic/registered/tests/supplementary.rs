@@ -268,10 +268,10 @@ fn c1_charts_are_scoped_at_first_and_subsequent_use() {
 #[test]
 fn bibliographic_spans_and_revisions_do_not_bypass_graphic_validation() {
     for (prefix, starts) in [
-        (&b"\x1b\"E"[..], &[0x88, 0x91, 0x93, 0x9c][..]),
-        (b"\x1b\"B", &[0x88, 0x91, 0x95, 0x97, 0x9c]),
+        (&b"\x1b\"E"[..], &[0x88, 0x91, 0x93, 0x9c, 0x9e][..]),
+        (b"\x1b\"B", &[0x88, 0x91, 0x95, 0x97, 0x9c, 0x9e]),
         (b"\x1b\"C", &[0x86, 0x96]),
-        (REVISED, &[0x88, 0x91, 0x95, 0x97, 0x9c]),
+        (REVISED, &[0x88, 0x91, 0x95, 0x97, 0x9c, 0x9e]),
     ] {
         for &open in starts {
             let end = open + 1;
@@ -292,7 +292,7 @@ fn bibliographic_spans_and_revisions_do_not_bypass_graphic_validation() {
                 (&b""[..], true),
                 (b"\x1b-A\x1b~\xa1", true),
                 (b"\x1b-A\x0e!\x0fA", true),
-                (b"\x1b-A\x0e!", false),
+                (b"\x1b-A\x0e!", true),
                 (b"\x1b(I!", false),
                 (b"\x1b$B$\x22", false),
             ] {
@@ -323,7 +323,8 @@ fn bibliographic_spans_and_revisions_do_not_bypass_graphic_validation() {
         (b"\x1b\"D\x8bA", true), // T.101 I double height, not an IR 124 partial line
         (b"\x1b\"D\x8bB", false),
         (b"\x1b\"F\x86A", false),
-        (b"\x1b\"B\x88A\x1b(I!\x89", false),
+        (b"\x1b\"B\x88A\x1b(I!\x89", true),
+        (b"\x1b\"B\x88A\x1b(I`\x89", false),
         (b"\x1b\"D\x81\x1b(vB\x8f\x1b(ue", false),
     ] {
         assert_eq!(

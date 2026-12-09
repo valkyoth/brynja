@@ -1,5 +1,28 @@
 //! Single-byte G0 graphic cells. Stateful marks are handled by the caller.
-use super::{BasicError, G0, INVALID};
+use super::{BasicError, INVALID, multibyte};
+
+#[derive(Clone, Copy, Eq, PartialEq)]
+pub(super) enum G0 {
+    Multibyte(multibyte::Set),
+    SpacingChart(u8), // Retain the G0 final even for identically occupied charts.
+    // The reviewed national ISO 646 sets have the same occupied cells,
+    // but different identities: switching between two of them is meaningful.
+    National646(u8),
+    Ir6,
+    Ir13,
+    Ir72,
+    Ir89,
+    Ir102,
+    Ir103,
+    Ir128,
+    Ir150,
+    Ir151,
+    Ir170,
+    Ir207,
+    Ir230,
+    Ir231,
+    Ir232,
+}
 
 // Latin pairs from T.61 Figure B-1, ISO/IEC 6937:1994 Table 4 and
 // ANSI X3.110-1983 Table 18. All use the acute position with lowercase g.

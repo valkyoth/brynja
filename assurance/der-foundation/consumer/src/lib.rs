@@ -218,6 +218,10 @@ mod tests {
             (GeneralString, b"\x1b\x0f\x1b\x22C\x9b4 F\x9b3 H\x9b5 I"),
             (GeneralString, b"\x1b\x0b\x1b\x22C\x85A\x9b0004b"),
             (GeneralString, b"\x1b\x0f\x1b\x22C\x93\x95\x86A B\x87\x96x\x97Y\x94"),
+            (GeneralString, b"\x1b\x0b\x1b(I!\x1b\"B\x88!_\x89"),
+            (GeneralString, b"\x1b\x0c\x1b$B$\x22\x1b\"E\x9e$\x22\x9f"),
+            (GeneralString, b"\x1b\x0f\x1b&@\x1b\"B\x9e\x1b-J\x1b~\xc2e\x9f"),
+            (GeneralString, b"\x1b\x0c\x1b\"C\x96\x1b-A\x0e\x7f\x0fA\x97"),
             (GeneralString, b"\x1b\x0c\x1b\x22D\x8bE\x91G\x92O\x98\x7fX"),
             (GeneralString, b"\x1b\x0a\x1b\x22F\x90 \x86@ \x87\x9f"),
             (GeneralString, b"\x1b\x12\x1b\x22F\x80 A\x85\x81\x7f\x85\x82Zok\x85\x84D\x85"),
@@ -294,6 +298,8 @@ mod tests {
             (GeneralString, b"\x1b\x0a\x1b\x22C\x9b31;38m"),
             (GeneralString, b"\x1b\x08\x1b\x22C\x9b;2 G"),
             (GeneralString, b"\x1b\x05\x1b\x22C\x93\x94"),
+            (GeneralString, b"\x1b\x06\x1b\"E\x9e\xa1\x9f"), // G1 not designated
+            (GeneralString, b"\x1b\x07\x1b\"C\x86X\x87\x94"), // CCH follows an end marker
             (GeneralString, b"\x1b\x05\x1b\x22D\x92G"),
             (GeneralString, b"\x1b\x05\x1b\x22D\x98@"),
             (GeneralString, b"\x1b\x07\x1b\x22F\x90A\x86@"),

@@ -16,6 +16,72 @@ pub(super) enum Set {
     Ir136,
 }
 
+// An explicit begin/end pair encloses characters, not opaque bytes. Keep
+// the outer decoder's live G0/G1 and pending-mark state; no nested parser.
+pub(super) enum Area {
+    Outside,
+    Inside { end: u8, nonempty: bool },
+}
+
+impl Area {
+    // True consumes a delimiter. False delegates the ordinary byte to the
+    // decoder, which still checks the repertoire and the whole character.
+    pub(super) fn delimiter(
+        &mut self,
+        set: Set,
+        octet: u8,
+        rest: &[u8],
+        pending: Pending,
+        g1_left: bool,
+        has_shifts: bool,
+    ) -> Result<bool, BasicError> {
+        if let Self::Inside { end, nonempty } = self {
+            if octet == *end {
+                if !*nonempty || pending != Pending::None {
+                    return Err(INVALID);
+                }
+                *self = Self::Outside;
+                return Ok(true);
+            }
+            // These designations and shifts require an actual first graphic
+            // in the outer decoder. Never count DELETE after LS0 as one.
+            let graphic = match octet {
+                0x20..=0x7e | 0xa0..=0xff => true,
+                0x7f => g1_left,
+                0x1b => matches!(rest, [b'(' | b'-' | b'$', ..]) || rest.starts_with(b"&@\x1b$B"),
+                0x0e => has_shifts,
+                0x0f => has_shifts && matches!(rest, [0x20..=0x7e, ..]),
+                _ => false,
+            };
+            if !graphic {
+                return Err(INVALID);
+            }
+            *nonempty = true;
+            return Ok(false);
+        }
+        let end = match (set, octet) {
+            (Set::Ir40 | Set::Ir67 | Set::Ir124, 0x88) => 0x89, // non-sorting
+            (Set::Ir40 | Set::Ir67 | Set::Ir124, 0x91) => 0x92, // annotation
+            (Set::Ir40, 0x93) => 0x94,                          // item specification
+            (Set::Ir67 | Set::Ir124, 0x95) => 0x96,             // sorting interpolation
+            (Set::Ir67 | Set::Ir124, 0x97) => 0x98,             // secondary sorting
+            (Set::Ir40 | Set::Ir67 | Set::Ir124, 0x9c) => 0x9d, // keyword
+            (Set::Ir40 | Set::Ir67 | Set::Ir124, 0x9e) => 0x9f, // permutation
+            (Set::Ir77, 0x86) => 0x87,                          // selected area
+            (Set::Ir77, 0x96) => 0x97,                          // protected area
+            _ => return Ok(false),
+        };
+        if pending != Pending::None {
+            return Err(BasicError::UnsupportedRepertoire);
+        }
+        *self = Self::Inside {
+            end,
+            nonempty: false,
+        };
+        Ok(true)
+    }
+}
+
 // IR 136 sheets 4.104–105: END is consumed, but a new definition both
 // terminates this one and must itself be parsed. The caller has consumed
 // at least the previous introduction and identifier, so no recursion or
@@ -107,25 +173,6 @@ impl Set {
             {
                 Ok(rest)
             }
-            (Self::Ir40 | Self::Ir67 | Self::Ir124, 0x88 | 0x91 | 0x9c)
-            | (Self::Ir40, 0x93)
-            | (Self::Ir77, 0x86 | 0x96)
-            | (Self::Ir67 | Self::Ir124, 0x95 | 0x97)
-                if ir6_in_gl && pending == Pending::None =>
-            {
-                // These specific begin/end pairs occupy adjacent cells.
-                // Admit one nonempty span of plain IR 6, not arbitrary
-                // octets skipped until a matching terminator.
-                let mut body = rest.iter();
-                if !body.next().is_some_and(|b| (0x20..=0x7e).contains(b)) {
-                    return Err(INVALID);
-                }
-                let end = first.checked_add(1).ok_or(INVALID)?;
-                if body.find(|b| !(0x20..=0x7e).contains(*b)) != Some(&end) {
-                    return Err(INVALID);
-                }
-                Ok(body.as_slice())
-            }
             _ => Err(BasicError::UnsupportedRepertoire),
         }
     }
@@ -165,7 +212,6 @@ impl Set {
         rest: &[u8],
         kind: BasicType,
         pending: Pending,
-        ir6_in_gl: bool,
     ) -> Result<(Self, &[u8]), BasicError> {
         if kind != BasicType::GeneralString || self == next {
             return Err(INVALID);
@@ -174,11 +220,12 @@ impl Set {
             return Err(BasicError::UnsupportedRepertoire);
         }
         // ECMA-35 §8.5.2: no separate invocation after C1 designation.
-        let (&first, rest) = rest.split_first().ok_or(INVALID)?;
-        // A designation is not the graphic operand required by our REP subset.
-        Ok((
-            next,
-            next.consume(first, rest, Pending::None, ir6_in_gl, Adjacent::Other)?,
-        ))
+        // Require immediate C1 use, but let the main loop handle that byte
+        // exactly once (including a span opener). Designation is not a graphic.
+        match rest.first() {
+            Some(0x80..=0x9f) => Ok((next, rest)),
+            Some(_) => Err(BasicError::UnsupportedRepertoire),
+            None => Err(INVALID),
+        }
     }
 }

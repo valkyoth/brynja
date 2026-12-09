@@ -160,8 +160,8 @@ round-trips the two selectors without styling any text. REP is admitted
 after a complete graphic and is never expanded. Non-default registry font
 and device identifiers are not validated; private terminal commands are
 not accepted. The non-CSI cancel-character control likewise preserves the
-preceding graphic instead of deleting it. Selected and protected areas admit
-nonempty printable IR 6 text between matching delimiters.
+preceding graphic instead of deleting it. Selected and protected areas
+use the same graphic validation as the bibliographic spans below.
 T.101 repeat has different operands in its two control sets:
 `b"\x1b\"D\x98\x42X"` carries a count before the IR 6 letter X, while
 `b"\x1b\"F\x90 \x86\x42"` takes the preceding SPACE as its operand.
@@ -171,8 +171,11 @@ executes their bodies.
 GeneralString also supports selected bibliographic and terminal controls.
 For example, `b"\x1b\"B\x88The\x89"` marks “The” as non-sorting text
 in IR 67. The bytes are preserved; the crate does not sort records or
-execute display commands. The supported bibliographic spans contain nonempty
-printable IR 6 text and must end with their matching delimiter.
+execute display commands. Each span must enclose at least one complete
+graphic and end with its matching delimiter. The active graphic set still
+applies inside the span: Japanese two-byte characters, for example, cannot
+be split by its end marker. Graphic designations and shifts persist after
+the span. Nested spans and implicit ends are not supported.
 GraphicString, ObjectDescriptor and GeneralString accept spacing graphics from twenty
 ISO 646 sets, including the Swedish basic and names variants, Norwegian
 versions 1 and 2, and the Olivetti and IBM Portuguese and Spanish variants.

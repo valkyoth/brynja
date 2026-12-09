@@ -620,10 +620,10 @@ does not render a videotex page or apply bibliographic sorting rules.
 
 | ISO-IR | Designation | Standalone octets (hex) | Other accepted forms |
 | --- | --- | --- | --- |
-| 40 (DIN 31626) | `ESC " E` | 8A (fill character) | Non-sorting, annotation, item specification and keyword spans |
+| 40 (DIN 31626) | `ESC " E` | 8A (fill character) | Non-sorting, annotation, item specification, keyword and explicitly ended permutation spans |
 | 56 (UK videotex) | `ESC " @` | 88–89, 8C–8F, 98–9A, 9C–9D | No implicit switch to a mosaic repertoire |
-| 67 (ISO 6630) | `ESC " B` | None in this subset | Non-sorting, annotation, sorting interpolation, secondary sorting and keyword spans |
-| 77 (ISO 6429) | `ESC " C` | 84–85, 88–8D, 93, 95 | The CSI profiles below; cancel after a graphic; selected and protected areas containing plain IR 6 |
+| 67 (ISO 6630) | `ESC " B` | None in this subset | Non-sorting, annotation, sorting interpolation, secondary sorting, keyword and explicitly ended permutation spans |
+| 77 (ISO 6429) | `ESC " C` | 84–85, 88–8D, 93, 95 | The CSI profiles below; cancel after a graphic; selected and protected graphic areas |
 | 124 (revised ISO 6630) | `ESC & @ ESC " B` | 8B–8C | The same spans as IR 67; the original edition does not have these partial-line controls |
 | 133 (T.101 I) | `ESC " D` | 80–8A, 8E–8F, 99–9A, 9E–9F | Selected size, flash and conceal values; forward repeat with an IR 6 graphic |
 | 136 (T.101 III) | `ESC " F` | 88–90, 95–9F | SPACE repeat, macro definitions and texture clears |
@@ -715,9 +715,21 @@ control strings remain outside this subset.
 
 ### Bibliographic and IR 77 area spans
 
-A span must contain at least one printable IR 6 byte (20–7E) while IR 6
-is active on the left. Its matching end byte must follow. Controls, shifts,
-nested spans and other graphic sets are not swallowed as text. IR 105 is
+A span encloses nonempty graphic text in the current G0 or invoked G1.
+The same decoder checks assignments, multibyte pairs and pending accents
+inside and outside the span. Graphic designations and locking shifts must
+supply their first graphic as usual; closing the span does not undo them.
+Other controls and nested spans are not admitted. An end marker cannot
+stand in for a missing second byte or the base of an accent.
+
+PSB/PSE (9E/9F) preserve a permutation span without reordering it.
+See [IR 40 sheets 4.26–28](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/040.pdf),
+[IR 67 sheets 4.39–41](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/067.pdf)
+and [IR 124 sheets 4.77–79](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/124.pdf).
+The cyclic filing form without an explicit end in IR 67/124 is not supported;
+the codec does not infer a catalogue element boundary.
+
+IR 105 is
 still unsupported: both of its controls require an appropriately designated
 G2/G3 operand. The [inventory analysis](../assurance/der-foundation/consumer/src/registered-sets.md#why-ir-105-has-no-positive-generalstring-example)
 finds that every graphic entry in the pinned register has a lower designation;

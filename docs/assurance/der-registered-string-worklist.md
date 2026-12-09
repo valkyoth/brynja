@@ -27,6 +27,14 @@ the source sheets, current accepted forms and tag restrictions.
 | B3. Videotex coding system | IR 108 NAPLPS: distinguish display-control and graphic support already tested from picture instructions, further invocation forms, macros and the one-segment restriction. Validate bounds and payload boundaries without drawing, expanding repeats or running macros. This coding system is outside the 155-set count. |
 | B4. Cross-set and tag boundaries | Recheck switches, saved state and pending characters across G0/G1 and C0/C1 for the five string tags. TeletexString and VideotexString have finite registration lists; a positive GeneralString example cannot establish support in either one. |
 
+B1 progress: the packaged inventory exercises all three T.101 C0 sets.
+IR 132 APS/NSR and IR 135 APS now validate fixed-width coordinates; IR 134
+APA and repeat, and IR 135 NSR, remain open. The IR 36/140 and T.101
+G2/G3 single shifts have no canonical operand under the existing
+[lower-register analysis](../../assurance/der-foundation/consumer/src/registered-sets.md#why-ir-105-has-no-positive-generalstring-example);
+IR 74 CEX needs a separate JIS sequence review. These results do not settle
+the other B1 controls.
+
 ### Stop condition
 
 For each row, record the rule and edition, affected tags, and either (a) a

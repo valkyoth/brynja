@@ -128,6 +128,8 @@ def main():
                          'controls::primary_controls_follow_the_current_registration',
                          'controls::primary_registration_charts_and_immediate_use',
                          'controls::newspaper_type_controls_preserve_graphic_state_and_bytes',
+                         'controls::t101_addresses_consume_exactly_two_set_specific_operands',
+                         'controls::primary_single_shifts_cannot_borrow_a_lower_graphic_register',
                          'controls::locking_shifts_belong_to_the_active_primary_set',
                          'controls::supplementary_controls_follow_the_current_registration',
                          'supplementary::c1_charts_are_scoped_at_first_and_subsequent_use',

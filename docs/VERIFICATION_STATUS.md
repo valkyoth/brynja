@@ -103,6 +103,11 @@ For the other 11 C0 registrations the packaged suite enumerates all 256
 first-use bytes under all five tags, then tests complete escapes and the four
 G0/G1 paths affected by locking shifts. The external reader/writer round-trips
 a literal for every §2.5 entry, including an actual ESC use for IR 104.
+For IR 132 APS/NSR and IR 135 APS, the tests enumerate all 65,536 row/column
+pairs both as first and subsequent uses. Negative cases cover truncation,
+unfinished graphics and address forms belonging to a different registration.
+IR 36/140 and T.101 single shifts are checked with every operand in four
+lower-register states; G0/G1 cannot supply a missing G2/G3 operand.
 The GeneralString C1 tests check all 256 candidate bytes at first
 use of IR 73, redundant selection, and that a new value starts without it.
 For seven additional C1 registrations, packaged tests enumerate first-use

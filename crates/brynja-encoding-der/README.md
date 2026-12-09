@@ -126,6 +126,10 @@ All 13 primary registrations have read/write examples. For example,
 It does not split a Rust slice into records. The same registration does not
 define locking shifts. See the [release notes](https://github.com/valkyoth/brynja/blob/main/release-notes/RELEASE_NOTES_0.34.3.md#registered-graphic-strings)
 for the supported controls; registering a set does not enable all its commands.
+For example, `b"\x1b!K\x1c\xff\x20"` is an IR 135 cursor address: its
+two coordinate bytes are preserved, not rendered. Changing the designation
+to IR 132 (`I`) makes that address invalid because its coordinates use
+only bytes in the range 40–7F hex.
 
 GeneralString has no initial C1 set. Use `b"\x1b\x22A\x81"` for its first
 IR 73 red-foreground attribute. In VideotexString the same attribute is just

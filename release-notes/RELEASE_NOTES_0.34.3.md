@@ -495,8 +495,8 @@ shifts, not arbitrary following data: a usable graphic must follow each shift.
 | 48 (bibliographic records) | 1D, 1E | No |
 | 104 (minimum C0) | None. Its only control is ESC; the profile requires an immediately used graphic designation on entry. | No |
 | 130 (ISO 646 without shifts) | 07–0D, 1C–1F | No |
-| 132 / 135 (videotex) | 07–0B, 0D | Yes |
-| 134 (videotex) | 08–0B, 0D | Yes |
+| 132 / 135 (videotex) | 07–0D, 18, 1E; IR 135 also 1A | Yes; address operands are described below |
+| 134 (videotex) | 00, 08–0D, 11, 14, 18, 1E | Yes |
 | 140 | 07–0D, 1C–1F | Yes; the single shift at 19 is not admitted |
 
 These are not full newspaper, bibliographic or videotex application profiles.
@@ -505,6 +505,17 @@ kill-word and typeface controls: it neither deletes a word nor changes a font.
 Neither newspaper set admits opaque typographic instructions (SCD/ECD) or
 the operand-bearing super-shift (SS). Videotex controls are not executed either.
 The finite TeletexString and VideotexString lists do not gain any C0 designations.
+
+T.101 cursor addresses in GeneralString are data, not graphics or display
+operations. In IR 132, APS (1C) and NSR (1F) take exactly two bytes from
+40–7F. In IR 135, APS takes two bytes from 20–7F or A0–FF. An interrupted
+operand is an error, not a request for terminal error recovery. IR 135's NSR
+also resets the code registers, so it remains unsupported. IR 134's APA
+(1F) depends on the display dimensions; the codec does not guess whether
+two or four bytes follow. Its repeat function (12) also remains open.
+SS2/SS3 require a designated G2/G3, not an available G0/G1; this is the
+same canonical-register constraint as for IR 105. In IR 36, 1C is SS2;
+in IR 74 it is JIS C 6225 control extension, not SS2 or a separator.
 
 VideotexString starts with IR 73 already designated as C1. The codec
 preserves its 31 single-octet display attributes (80–9A and 9C–9F hex);

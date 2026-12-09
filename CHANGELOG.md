@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added T.101 primary display controls and fixed-width cursor addresses to GeneralString; IR 132 and IR 135 validate different operand ranges.
 - Added separate IR 7 and IR 26 newspaper formatting and typeface controls to DER GeneralString without interpreting them or changing graphics invocation.
 - Added five ISO 6429 cursor functions to DER GeneralString under IR 77. The codec validates and preserves these sequences without executing them.
 - Added IR 90 Latin accent and underline sequences to DER GraphicString, GeneralString and ObjectDescriptor; reading and writing preserve the original designation.

@@ -44,14 +44,36 @@ impl Set {
         )
     }
 
-    pub(super) fn consume(self, octet: u8, pending: Pending) -> Result<(), BasicError> {
+    pub(super) fn consume(
+        self,
+        octet: u8,
+        rest: &[u8],
+        pending: Pending,
+    ) -> Result<&[u8], BasicError> {
         match (self, octet) {
+            // T.101 I: APS and NSR use columns 4–7. T.101 III: APS uses
+            // columns 2–7 or 10–15. III's NSR also resets code registers;
+            // it is not the same command. Never perform terminal recovery.
+            (Self::Ir132, 0x1c | 0x1f) | (Self::Ir135, 0x1c) if pending == Pending::None => {
+                let [row, col, tail @ ..] = rest else {
+                    return Err(BasicError::UnsupportedRepertoire);
+                };
+                let valid = |b| match self {
+                    Self::Ir132 => matches!(b, 0x40..=0x7f),
+                    _ => matches!(b, 0x20..=0x7f | 0xa0..=0xff),
+                };
+                if valid(*row) && valid(*col) {
+                    Ok(tail)
+                } else {
+                    Err(BasicError::UnsupportedRepertoire)
+                }
+            }
             (Self::Ir1, 0x08..=0x0d) | (Self::Ir106, 0x08 | 0x0a | 0x0c | 0x0d | 0x1a) => {
-                pending.control()
+                pending.control().map(|()| rest)
             }
             // BEL and the four information separators are standalone controls,
             // not shifts, modifiers or terminators for an unfinished character.
-            (Self::Ir1, 0x07 | 0x1c..=0x1f) if pending == Pending::None => Ok(()),
+            (Self::Ir1, 0x07 | 0x1c..=0x1f) if pending == Pending::None => Ok(rest),
             // Newspaper sheets 4.10–13 and 4.15–17: FO, QL, KW, QC, QR
             // and JY take no operand. Preserve KW; do not delete any text.
             (Self::Ir7 | Self::Ir26, 7..=10 | 13 | 24 | 29..=31)
@@ -62,11 +84,12 @@ impl Set {
             | (Self::Ir48, 0x1d | 0x1e)
             | (Self::Ir36 | Self::Ir74, 7..=13 | 0x1d..=0x1f)
             | (Self::Ir130 | Self::Ir140, 7..=13 | 0x1c..=0x1f)
-            | (Self::Ir132 | Self::Ir135, 7..=11 | 13)
-            | (Self::Ir134, 8..=11 | 13)
+            | (Self::Ir132 | Self::Ir135, 7..=13 | 24 | 30)
+            | (Self::Ir135, 26)
+            | (Self::Ir134, 0 | 8..=13 | 17 | 20 | 24 | 30)
                 if pending == Pending::None =>
             {
-                Ok(())
+                Ok(rest)
             }
             _ => Err(BasicError::UnsupportedRepertoire),
         }
@@ -95,7 +118,7 @@ impl Set {
         }
         // ECMA-35 §8.5.1: designation also invokes C0. X.690 §11.4:
         // require immediate use before accepting the change.
-        let (&first, _) = rest.split_first().ok_or(INVALID)?;
+        let (&first, tail) = rest.split_first().ok_or(INVALID)?;
         // A shift needs the live G0/G1 state, and IR 104's only control is
         // ESC. Leave the entire first use to the outer parser in these cases.
         // Restrict ESC-first use to graphic designations, not a chain of
@@ -105,7 +128,7 @@ impl Set {
         {
             return Ok((next, rest));
         }
-        next.consume(first, Pending::None)?;
+        next.consume(first, tail, Pending::None)?;
         // The admitted first control still has to take effect. In particular,
         // BACKSPACE can change the meaning of an adjacent national graphic.
         Ok((next, rest))

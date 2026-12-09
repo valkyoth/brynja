@@ -229,9 +229,9 @@ fn primary_registration_charts_and_immediate_use() {
         (b'F', &[7, 8, 9, 10, 11, 12, 13, 29, 30, 31]),
         (b'G', &[]),
         (b'H', &[7, 8, 9, 10, 11, 12, 13, 28, 29, 30, 31]),
-        (b'I', &[7, 8, 9, 10, 11, 13]),
-        (b'J', &[8, 9, 10, 11, 13]),
-        (b'K', &[7, 8, 9, 10, 11, 13]),
+        (b'I', &[7, 8, 9, 10, 11, 12, 13, 24, 30]),
+        (b'J', &[0, 8, 9, 10, 11, 12, 13, 17, 20, 24, 30]),
+        (b'K', &[7, 8, 9, 10, 11, 12, 13, 24, 26, 30]),
         (b'L', &[7, 8, 9, 10, 11, 12, 13, 28, 29, 30, 31]),
     ];
     for &(selector, standalone) in rows {
@@ -355,6 +355,71 @@ fn newspaper_type_controls_preserve_graphic_state_and_bytes() {
                 27, 33, selector, 7, 27, 40, b'v', b'B', *b, 27, 40, b'u', b'e',
             ];
             assert!(!accepts(&interrupted));
+        }
+    }
+}
+
+#[test]
+fn t101_addresses_consume_exactly_two_set_specific_operands() {
+    let accepts = |wire: &[u8]| GeneralString.from_contents(wire, wire.len()).is_ok();
+    for (set, op) in [(b'I', 28), (b'I', 31), (b'K', 28)] {
+        let coord = |b| match set {
+            b'I' => (64..128).contains(&b),
+            _ => (32..128).contains(&b) || b >= 160,
+        };
+        for r in 0..=u8::MAX {
+            assert!(!accepts(&[27, 33, set, op, r]));
+            for c in 0..=u8::MAX {
+                let expected = coord(r) && coord(c);
+                assert_eq!(accepts(&[27, 33, set, op, r, c]), expected);
+                assert_eq!(accepts(&[27, 33, set, 7, op, r, c, b'A']), expected);
+            }
+        }
+        for kind in KINDS {
+            let wire = [27, 33, set, op, 64, 127];
+            assert_eq!(
+                kind.from_contents(&wire, wire.len()).is_ok(),
+                kind == GeneralString
+            );
+        }
+        // A cursor address is not graphic data: the two operands can be
+        // outside the active Katakana chart, but the next graphic cannot.
+        let mut wire = [27, 40, b'I', 33, 27, 33, set, op, 127, 127, 95];
+        assert!(accepts(&wire));
+        wire[10] = 96;
+        assert!(!accepts(&wire));
+        assert!(!accepts(&[
+            27, 33, set, 7, 27, 40, b'v', b'B', op, 64, 64, 27, 40, b'u', b'e'
+        ]));
+    }
+    // III's NSR also resets the ISO 2022 registers; II's APA width
+    // depends on screen dimensions. Neither is I's fixed-width NSR.
+    for set in *b"JK" {
+        for op in [18, 31] {
+            assert!(!accepts(&[27, 33, set, op, 64, 64]));
+        }
+    }
+}
+
+#[test]
+fn primary_single_shifts_cannot_borrow_a_lower_graphic_register() {
+    // IR 36 and 140 assign SS2 at different positions. T.101 assigns both
+    // SS2 and SS3. None designates a set into the required register.
+    for (selector, shift) in [
+        (b'D', 28),
+        (b'L', 25),
+        (b'I', 25),
+        (b'I', 29),
+        (b'J', 25),
+        (b'J', 29),
+        (b'K', 25),
+        (b'K', 29),
+    ] {
+        for setup in [&b""[..], b"\x1b(I!", b"\x1b-A\x1b~\xa1", b"\x1b-A\x0e!"] {
+            for byte in 0..=u8::MAX {
+                let wire = [setup, &[27, 33, selector, shift, byte]].concat();
+                assert!(GeneralString.from_contents(&wire, wire.len()).is_err());
+            }
         }
     }
 }

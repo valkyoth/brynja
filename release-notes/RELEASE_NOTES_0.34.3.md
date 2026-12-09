@@ -625,8 +625,41 @@ does not render a videotex page or apply bibliographic sorting rules.
 | 67 (ISO 6630) | `ESC " B` | None in this subset | Non-sorting, annotation, sorting interpolation, secondary sorting and keyword spans |
 | 77 (ISO 6429) | `ESC " C` | 84–85, 88–8D, 93, 95 | The CSI profiles below; cancel after a graphic; selected and protected areas containing plain IR 6 |
 | 124 (revised ISO 6630) | `ESC & @ ESC " B` | 8B–8C | The same spans as IR 67; the original edition does not have these partial-line controls |
-| 133 (T.101 I) | `ESC " D` | 80–8A, 8E–8F, 99–9A, 9E–9F | No parameter-bearing size/colour, repeat or macro command |
-| 136 (T.101 III) | `ESC " F` | 88–8F, 95–9E | No macro definition, field command or repeat |
+| 133 (T.101 I) | `ESC " D` | 80–8A, 8E–8F, 99–9A, 9E–9F | Selected size, flash and conceal values; forward repeat with an IR 6 graphic |
+| 136 (T.101 III) | `ESC " F` | 88–90, 95–9F | SPACE repeat, macro definitions and texture clears |
+
+### T.101 supplementary control operands
+
+[IR 133 sheets 4.90–92](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/133.pdf)
+and [T.101 (1988), Annex A §§A.3.9.3–5](https://www.itu.int/rec/dologin_pub.asp?id=T-REC-T.101-198811-S%21%21PDF-E&lang=e&type=items)
+give the following tested forms. Bytes are hexadecimal:
+
+| Control | Admitted operands |
+| --- | --- |
+| SZX (8B) | 41, 44 or 45 |
+| FLC (91) | 40, 41, 42, 44, 47 or 4F |
+| CDC (92) | 40 or 4F |
+| RPC (98) | One count 40–7F, **then** a graphic from 21–7E with IR 6 active on the left. Count 40 needs no screen dimensions to round-trip. |
+
+Values outside these mappings are not necessarily reserved. General colour
+selection, photo macros and RPC with a nonspacing character remain outside
+this subset.
+
+In [IR 136 sheets 4.103–109](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/136.pdf),
+REP (86) and REPE (87) instead refer to the **preceding** byte. The supported
+operand is an actual SPACE, not a byte inside a command, a shifted graphic
+cell or a SPACE completing an accent. Only REP takes a count (40–7F).
+PRO (90) and UNP (9F) are preserved as field attributes, not access checks.
+
+DEFM, DEFP and DEFT take a name (20–7F) followed by an empty body or printable
+IR 6 text with IR 6 active on the left. DEFX takes a texture identifier
+(41–44) and an empty body to clear the texture. A definition ends at END
+(85) or at the next supported definition. In the latter case the codec
+validates the new definition in full; a chain needs an END before ordinary
+text resumes.
+GeneralString does not store, invoke, transmit or delete macros at runtime.
+Arbitrary command bodies, downloaded characters and nonempty texture
+definitions are not implemented.
 
 ### IR 77 CSI operand profiles
 
@@ -980,6 +1013,7 @@ three package-external Arabic, Hebrew and Thai/Greek fixtures byte for byte
 | [IR 105](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/105.pdf) | `4ada65cca9ae4353b3d4f20fc45c5b0a559943ada8271a6aaef6ebb9cc0b760c` |
 | [IR 124](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/124.pdf) | `f55f11ade65fc9987147b73d532927c2daa516f94ee393bb88cf42ac3e5000ba` |
 | [IR 133](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/133.pdf) | `a828af34a6d0fa3b218b279c74510da561e73e80b96237f9792a0d95059faec7` |
+| [ITU-T T.101 (1988), Annex A mappings](https://www.itu.int/rec/dologin_pub.asp?id=T-REC-T.101-198811-S%21%21PDF-E&lang=e&type=items) | `eb8ddc1c90d68b4723151eacda51a2b67b50e48b2d82875722eb88972a2a7d58` |
 | [IR 136](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/136.pdf) | `679ff8c97f43da25b76911c2db981e5a19d2273cc3553e1fdd0a18a98c826c81` |
 | FIPS PUB 121, ANSI X3.110-1983 §7, Tables 18, 26–27 | `e5699eec8e4d7588692b2b28f1d5264ec95a95e8e8601aa0559f70dea1812ad3` |
 | IR 108, NAPLPS (graphic and format-effector subset) | `a8cddba2f023f29976b8521ff8c38db89fc588a3666558cc4eec34d75f567533` |

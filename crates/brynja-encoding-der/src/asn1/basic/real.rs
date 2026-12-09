@@ -93,11 +93,13 @@ pub(super) fn parse(bytes: &[u8]) -> Result<RealParts<'_>, Asn1Error> {
         // Only base two and scale zero. The low two bits encode the exponent length.
         [head @ (0x80..=0x83 | 0xc0..=0xc3), tail @ ..] => {
             let (width, payload) = match head & 3 {
-                3 => match tail.split_first() {
+                0 => (1, tail),
+                1 => (2, tail),
+                2 => (3, tail),
+                _ => match tail.split_first() {
                     Some((&n, rest)) if n >= 4 => (usize::from(n), rest),
                     _ => return Err(InvalidReal),
                 },
-                n => (usize::from(n) + 1, tail),
             };
             let (exponent, magnitude) = payload.split_at_checked(width).ok_or(InvalidReal)?;
             if !binary_valid(magnitude, exponent) {

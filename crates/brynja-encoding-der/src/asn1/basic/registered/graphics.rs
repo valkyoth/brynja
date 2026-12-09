@@ -70,11 +70,24 @@ pub(super) fn iso5426_bases(mark: u8, below: Option<u8>) -> &'static [u8] {
 pub(super) enum Adjacent {
     Other,
     Graphic,
+    PlainSpace,
     DualUse,
     Backspace,
 }
 
 impl Adjacent {
+    pub(super) fn space(pending: super::Pending) -> Self {
+        if pending == super::Pending::None {
+            Self::PlainSpace
+        } else {
+            Self::Graphic
+        }
+    }
+
+    pub(super) fn is_graphic(self) -> bool {
+        matches!(self, Self::Graphic | Self::DualUse | Self::PlainSpace)
+    }
+
     pub(super) fn graphic(self, set: G0, octet: u8) -> Result<Self, BasicError> {
         let dual = matches!(
             (set, octet),

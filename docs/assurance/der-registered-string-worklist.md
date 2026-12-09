@@ -60,6 +60,13 @@ IR 6 selected/protected areas have packaged witnesses. This does not cover
 arbitrary area contents, private uses or control strings. See the
 [operand profiles](../../release-notes/RELEASE_NOTES_0.34.3.md#ir-77-csi-operand-profiles).
 
+B2/B4: the [T.101 supplementary profiles](../../release-notes/RELEASE_NOTES_0.34.3.md#t101-supplementary-control-operands)
+now distinguish forward repeat in IR 133 from backward repeat in IR 136.
+The package tests cover parameter ranges, adjacent graphic state, switching
+between the sets, explicit and chained termination, and tag restrictions. Still open:
+other IR 133 attributes and repeat operands, other IR 136 repeatable cells,
+and IR 136 downloaded-character definitions and general definition bodies.
+
 B1 progress: the packaged inventory exercises all three T.101 C0 sets.
 IR 132 APS/NSR and IR 135 APS validate fixed-width coordinates. IR 134
 repeat is covered, including its graphic predecessor and count.

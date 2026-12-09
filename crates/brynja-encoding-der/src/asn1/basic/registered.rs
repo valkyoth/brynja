@@ -294,8 +294,8 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
             // SPACE is independent of G0: it can be underlined or turn a
             // pending diacritic into its separate graphic (T.61 §4.1.3.1).
             0x20 => {
+                adjacent = Adjacent::space(pending);
                 pending = pending.space()?;
-                adjacent = Adjacent::Graphic;
             }
             0x0e if primary.locking_shifts() => {
                 let State::Saved(set) = g1 else {
@@ -315,13 +315,18 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                     return Err(BasicError::UnsupportedRepertoire);
                 };
                 let (&first, remaining) = rest.split_first().ok_or(INVALID)?;
+                let space = Adjacent::space(pending);
                 (pending, bytes) = match first {
                     0x20 => (pending.space()?, remaining),
                     0x21..=0x7e => pending.consume(current, first, remaining)?,
                     0x7f if has_delete && pending == Pending::None => (Pending::None, remaining),
                     _ => return Err(INVALID),
                 };
-                adjacent = previous.graphic(current, first)?;
+                adjacent = if first == 0x20 {
+                    space
+                } else {
+                    previous.graphic(current, first)?
+                };
                 g1 = State::Saved(set);
             }
             // ESC has its own parser below, even when no C0 set is designated.

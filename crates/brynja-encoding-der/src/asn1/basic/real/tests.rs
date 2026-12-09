@@ -226,6 +226,37 @@ fn ber_alternatives_and_invalid_parts_fail_closed() -> Result<(), &'static str> 
 
 #[test]
 fn all_short_binary_headers_and_magnitudes() {
+    // Both signs use the same short and extended exponent length forms.
+    for (positive, negative, exponent) in [
+        (&b"\x80\x01\x05"[..], &b"\xc0\x01\x05"[..], &b"\x01"[..]),
+        (b"\x81\x01\x02\x05", b"\xc1\x01\x02\x05", b"\x01\x02"),
+        (
+            b"\x82\x01\x02\x03\x05",
+            b"\xc2\x01\x02\x03\x05",
+            b"\x01\x02\x03",
+        ),
+        (
+            b"\x83\x04\x01\x02\x03\x04\x05",
+            b"\xc3\x04\x01\x02\x03\x04\x05",
+            b"\x01\x02\x03\x04",
+        ),
+    ] {
+        for (input, negative) in [(positive, false), (negative, true)] {
+            assert!(
+                super::parse(input)
+                    == Ok(RealParts::Binary {
+                        negative,
+                        exponent,
+                        magnitude: b"\x05",
+                    })
+            );
+            assert!(
+                input
+                    .split_last()
+                    .is_some_and(|(_, truncated)| super::parse(truncated).is_err())
+            );
+        }
+    }
     // At exponent zero a three-octet binary encoding has exactly two possible
     // headers. An unsigned one-octet magnitude is normalized iff it is odd.
     for head in 0x80..=0xff {

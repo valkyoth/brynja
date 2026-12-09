@@ -162,6 +162,12 @@ and device identifiers are not validated; private terminal commands are
 not accepted. The non-CSI cancel-character control likewise preserves the
 preceding graphic instead of deleting it. Selected and protected areas admit
 nonempty printable IR 6 text between matching delimiters.
+T.101 repeat has different operands in its two control sets:
+`b"\x1b\"D\x98\x42X"` carries a count before the IR 6 letter X, while
+`b"\x1b\"F\x90 \x86\x42"` takes the preceding SPACE as its operand.
+Both round-trip without expanding the text. IR 136 also admits plain-text
+macro definitions, either singly or in chains ending in END; the codec never
+executes their bodies.
 GeneralString also supports selected bibliographic and terminal controls.
 For example, `b"\x1b\"B\x88The\x89"` marks “The” as non-sorting text
 in IR 67. The bytes are preserved; the crate does not sort records or

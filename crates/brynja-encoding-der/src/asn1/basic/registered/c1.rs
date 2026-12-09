@@ -16,6 +16,18 @@ pub(super) enum Set {
     Ir136,
 }
 
+// IR 136 sheets 4.104–105: END is consumed, but a new definition both
+// terminates this one and must itself be parsed. The caller has consumed
+// at least the previous introduction and identifier, so no recursion or
+// zero-progress transition is possible. DEFD is not implemented.
+fn definition_end(bytes: &[u8]) -> Result<&[u8], BasicError> {
+    match bytes {
+        [0x85, rest @ ..] => Ok(rest),
+        [0x80..=0x82 | 0x84, ..] => Ok(bytes),
+        _ => Err(BasicError::UnsupportedRepertoire),
+    }
+}
+
 impl Set {
     pub(super) fn initial(kind: BasicType) -> Self {
         match kind {
@@ -43,12 +55,46 @@ impl Set {
             (Self::Ir77, 0x9b) if pending == Pending::None => ir77::sequence(rest, previous),
             // CCH has a defined graphic operand, including SPACE. Validate
             // the predecessor but preserve both it and CCH in the DER value.
-            (Self::Ir77, 0x94)
-                if pending == Pending::None
-                    && matches!(previous, Adjacent::Graphic | Adjacent::DualUse) =>
-            {
-                Ok(rest)
+            (Self::Ir77, 0x94) if pending == Pending::None && previous.is_graphic() => Ok(rest),
+            // IR 133 sheet 4.92: RPC's *following* graphic is the operand.
+            // Leave it for the ordinary graphic decoder and its adjacency rules.
+            (Self::Ir133, 0x98) if ir6_in_gl && pending == Pending::None => match rest {
+                [0x40..=0x7f, tail @ ..] if matches!(tail, [0x21..=0x7e, ..]) => Ok(tail),
+                _ => Err(BasicError::UnsupportedRepertoire),
+            },
+            // T.101 (1988), Annex A §§A.3.9.3–5 explicitly maps these
+            // size, flash and conceal selectors. Not all of Annex B.
+            (Self::Ir133, 0x8b | 0x91 | 0x92) if pending == Pending::None => match (first, rest) {
+                (0x8b, [0x41 | 0x44 | 0x45, tail @ ..])
+                | (0x91, [0x40..=0x42 | 0x44 | 0x47 | 0x4f, tail @ ..])
+                | (0x92, [0x40 | 0x4f, tail @ ..]) => Ok(tail),
+                _ => Err(BasicError::UnsupportedRepertoire),
+            },
+            // IR 136 sheet 4.106: only an actual preceding SPACE in this
+            // profile, not an arbitrary graphic, shifted cell or parameter.
+            (Self::Ir136, 0x86 | 0x87) if matches!(previous, Adjacent::PlainSpace) => {
+                match (first, rest) {
+                    (0x86, [0x40..=0x7f, tail @ ..]) => Ok(tail),
+                    (0x87, _) => Ok(rest),
+                    _ => Err(BasicError::UnsupportedRepertoire),
+                }
             }
+            // Only plain IR 6 text or an empty definition; never interpret the body.
+            (Self::Ir136, 0x80..=0x82) if pending == Pending::None => match rest {
+                [0x20..=0x7f, body @ ..] => {
+                    let end = body
+                        .iter()
+                        .position(|b| !ir6_in_gl || !(0x20..=0x7e).contains(b))
+                        .ok_or(BasicError::UnsupportedRepertoire)?;
+                    let (_, delimiter) = body.split_at(end);
+                    definition_end(delimiter)
+                }
+                _ => Err(BasicError::UnsupportedRepertoire),
+            },
+            (Self::Ir136, 0x84) if pending == Pending::None => match rest {
+                [0x41..=0x44, delimiter @ ..] => definition_end(delimiter), // clear texture A–D
+                _ => Err(BasicError::UnsupportedRepertoire),
+            },
             // Standalone presentation controls. Do not consume a parameter,
             // execute a display command or reinterpret a shifted graphic set.
             (Self::Ir40, 0x8a)
@@ -56,7 +102,7 @@ impl Set {
             | (Self::Ir77, 0x84..=0x85 | 0x88..=0x8d | 0x93 | 0x95)
             | (Self::Ir124, 0x8b..=0x8c)
             | (Self::Ir133, 0x80..=0x8a | 0x8e..=0x8f | 0x99..=0x9a | 0x9e..=0x9f)
-            | (Self::Ir136, 0x88..=0x8f | 0x95..=0x9e)
+            | (Self::Ir136, 0x88..=0x90 | 0x95..=0x9f)
                 if pending == Pending::None =>
             {
                 Ok(rest)

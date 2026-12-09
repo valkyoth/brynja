@@ -63,7 +63,7 @@ pub(super) fn sequence(bytes: &[u8], previous: Adjacent) -> Result<&[u8], BasicE
         (false, b'H' | b'R' | b'f') => pair && coordinate(first) && second.is_none_or(coordinate),
         // REP: graphic predecessor only. Never count the introducing
         // designation, incomplete graphic, preceding control or a REP itself.
-        (false, b'b') => single && matches!(previous, Adjacent::Graphic | Adjacent::DualUse),
+        (false, b'b') => single && previous.is_graphic(),
         (false, b'c') => single && !positive(first), // DA solicitation only, not a device ID.
         (false, b'W' | b'n') => list(|n| n <= 6),    // CTC / DSR
         (false, b'g') => list(|n| n <= 4),           // TBC

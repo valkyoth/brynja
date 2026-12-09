@@ -191,6 +191,12 @@ from 0–255 at the beginning, middle and end of a list; the external fixture
 preserves empty/default fields. Area and cancel controls likewise round-trip
 without changing their surrounding text. No device action, lookup or output
 expansion is performed.
+For T.101 IR 133, packaged tests exercise all 65,536 count/graphic byte
+pairs for forward repeat and all operand bytes for the three reviewed
+display controls. Separate IR 136 tests cover name, byte and terminator
+boundaries, non-IR-6 contexts, and a count or address byte that must not
+be mistaken for a preceding SPACE. The external fixture checks exact
+encodings and rejects malformed controls.
 For IR 234 the package checks that the seven direction characters leave the
 selected graphics unchanged, cannot finish an accent, and do not hide an
 unassigned byte. External fixtures cover right-hand invocation in GraphicString

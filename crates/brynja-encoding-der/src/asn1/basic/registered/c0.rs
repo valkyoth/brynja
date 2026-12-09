@@ -72,7 +72,7 @@ impl Set {
             // IR 134 sheet 4.95: repeat the preceding graphic, not a byte
             // of a control or an unfinished character. Preserve, never expand.
             (Self::Ir134, 0x12) if pending == Pending::None
-                && matches!(previous, Adjacent::Graphic | Adjacent::DualUse) => match rest {
+                && previous.is_graphic() => match rest {
                     [0x40..=0x7f, tail @ ..] => Ok(tail),
                     _ => Err(BasicError::UnsupportedRepertoire),
                 },

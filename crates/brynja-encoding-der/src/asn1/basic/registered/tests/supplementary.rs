@@ -231,8 +231,8 @@ fn c1_charts_are_scoped_at_first_and_subsequent_use() {
         (
             b"\x1b\"F",
             &[
-                0x88, 0x89, 0x8a, 0x8b, 0x8c, 0x8d, 0x8e, 0x8f, 0x95, 0x96, 0x97, 0x98, 0x99, 0x9a,
-                0x9b, 0x9c, 0x9d, 0x9e,
+                0x88, 0x89, 0x8a, 0x8b, 0x8c, 0x8d, 0x8e, 0x8f, 0x90, 0x95, 0x96, 0x97, 0x98, 0x99,
+                0x9a, 0x9b, 0x9c, 0x9d, 0x9e, 0x9f,
             ],
             &[0x88],
         ),
@@ -320,7 +320,8 @@ fn bibliographic_spans_and_revisions_do_not_bypass_graphic_validation() {
         (b"\x1b&@\x1b\"B", false),
         (b"\x1b\"G\x8eA", false),
         (b"\x1b\"G\x8fA", false),
-        (b"\x1b\"D\x8bA", false),
+        (b"\x1b\"D\x8bA", true), // T.101 I double height, not an IR 124 partial line
+        (b"\x1b\"D\x8bB", false),
         (b"\x1b\"F\x86A", false),
         (b"\x1b\"B\x88A\x1b(I!\x89", false),
         (b"\x1b\"D\x81\x1b(vB\x8f\x1b(ue", false),

@@ -821,7 +821,7 @@ one or more complete graphics or format effectors, then `ESC % @`. Ordinary prim
 state ([ECMA-35](https://ecma-international.org/publications-and-standards/standards/ecma-35/),
 §15.4.2). No switch may interrupt a pending accent.
 
-Within the segment, SS2 (19 hex) selects one Figure 8 supplementary cell:
+With the initial assignments, SS2 (19 hex) selects one Figure 8 supplementary cell:
 78 spacing graphics or 16 marks that must be completed by SPACE or a
 permitted primary letter (Tables 18, 26–27). SS3 (1D hex) selects one
 of the 65 Figure 63 mosaics (20–3F and 5F–7F hex). A reserved position
@@ -850,6 +850,26 @@ base. Under LS3, position 2/0 is the blank mosaic and cannot serve as SPACE.
 Under LS2, SPACE already has its ordinary meaning (§4.4); this profile does
 not accept a redundant SI just to encode a spacing mark.
 
+#### NAPLPS slot assignments
+
+X3.110 Table 1 and §§5.1–5.4, 5.6 define the following designations inside
+IR 108. Each is ESC, an intermediate byte selecting a slot, then a final byte
+selecting the set. The earlier shift examples use the initial assignments.
+
+| Set (final byte) | Slots | Intermediates, in slot order |
+| --- | --- | --- |
+| Primary (`B`), supplementary (`\|`) | G0–G3 | 28, 29, 2A, 2B hex |
+| Pictures (`W`), mosaic (`}`), downloadable glyphs (`{`) | G1–G3 only | 29/2D, 2A/2E, 2B/2F hex |
+
+This profile requires a changed assignment and immediate use of that slot,
+directly or by a shift. Both byte areas see the same assignment if both
+select the slot. SS2/SS3 may use a picture opcode only if it needs no numeric
+operand. An accent base may be in the high half only if it selects primary
+text. All 96 downloadable glyph cells are spacing references, even if a
+terminal would display an undefined glyph as SPACE. The codec neither looks
+up glyphs nor admits the macro-call set. These are inner NAPLPS assignments;
+they never redesignate an outer ASN.1 string register.
+
 All eight format effectors from ANSI X3.110 §6.1.2 are accepted as data.
 APB, APF, APD, APU, CS and APR (08–0D hex), and APH (1E) are single
 octets. APS (1C) requires a row and a column byte, each in 20–7F or A0–FF.
@@ -874,7 +894,7 @@ the standard return. A pair with one coordinate-class graphic and one
 non-coordinate graphic is outside this profile. BEL, CAN and SDC (§6.1.6.2–4)
 are preserved at item boundaries, not executed. Standard return restores the
 outer Videotex coding state, not the inner locks. Segments may recur. When
-a previous segment exited with a non-default lock or DOMAIN format, the next must begin with
+a previous segment exited with a non-default slot assignment, lock or DOMAIN format, the next must begin with
 NSR: the interpretation then does not depend on an implicit re-entry reset.
 
 **Picture instructions.** In default GR, WAIT (BD) requires DC followed by

@@ -111,6 +111,11 @@ explicit resets, unfinished second segments, and 512 consecutive segments
 under the input budget. Tests distinguish a selective RESET's 4,096
 two-byte parameter combinations from NSR's coordinate and invocation rules.
 The packaged consumer also preserves a multi-interval WAIT without executing it.
+Designation tests enumerate every final octet for each of the seven slot
+selectors in X3.110 Table 1. They check a slot active on both sides, the
+actual source of an accent base, all 96 downloadable glyph references,
+and which single-shifted picture opcodes need no operand. Re-entry tests
+also distinguish restoring a designation from merely changing a lock.
 The geometric instruction tests check every two-dimensional DOMAIN format
 and all eight coordinate widths, including short final operands, missing
 second operands and the two distinct reset rules. External fixtures check

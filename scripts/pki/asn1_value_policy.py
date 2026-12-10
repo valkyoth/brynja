@@ -25,6 +25,7 @@ IR73 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir73.rs")
 IR77 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir77.rs")
 IR107 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir107.rs")
 IR108 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108.rs")
+IR108_REGISTERS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108/registers.rs")
 MULTIBYTE = Path("crates/brynja-encoding-der/src/asn1/basic/registered/multibyte.rs")
 BASIC_PROOFS = Path("crates/brynja-encoding-der/src/asn1/basic/proofs.rs")
 REAL = Path("crates/brynja-encoding-der/src/asn1/basic/real.rs")
@@ -59,6 +60,7 @@ SOURCES = (
     IR77,
     IR107,
     IR108,
+    IR108_REGISTERS,
     MULTIBYTE,
     BASIC_PROOFS,
     REAL,
@@ -84,7 +86,8 @@ EXPECTED_SHA256 = {
     IR77: "9a49d30b5c4c7e939115647d08376c0143b7c3e9d0b3143ce7a09050724c2a9a",
     IR107: "7cf47de19b07584a756680480d7cf7087f9c4d685da38c367666351d3ca2e12b",
     C0: "901c4f76426a7f7e78a358c17ff573e0557a9121810971e3f4cd9ad08b250e7a",
-    IR108: "dbd95b43fb5102600c1d16dd2a8fc0ad1028c331cef44ac2fc5fcbee5336c640",
+    IR108: "b6018b3aa274ac4830a22d180ed50bf3682c1663846e7162b0a764a9abccb00c",
+    IR108_REGISTERS: "0dd40d1f14b6598a393f35009ebbe1783ad03395ccc04ec84ba01fef0f31be2e",
     IR73: "dbcf891146720fb8d04920b40dde91566d23b68fc70923ca81379e0394c07962",
     MULTIBYTE: "1138dbc5bffa2879657daf3a5f1ec1029636e58a8aae65b3909e03d3dfa6998e",
     G1: "7270e2cbf7d634e07a56c867ec073994dc327c919625f63efd8d8d40437b3dcf",

@@ -91,7 +91,7 @@ base to encode “é”; `b"\x1b(|@ "` uses SPACE to encode a vector overbar.
 These three designations are not valid in TeletexString.
 VideotexString can also carry IR 108 (NAPLPS) segments.
 For example, `b"\x1b%A~\\\x1b%@"` carries a tilde and backslash, then
-returns to the preceding Videotex repertoire. Within the segment,
+returns to the preceding Videotex repertoire. With the default assignments,
 `b"\x19He"` encodes “ë” and `b"\x1d\x7f"` encodes a solid block mosaic.
 Those are single shifts. The shifted byte can also use its high-bit form:
 `19 C8 65` and `1D FF` (hex) give the same graphics. Only the byte directly
@@ -107,8 +107,8 @@ The low-byte selection does not change how high bytes are read.
 Each locking shift must use the newly selected set immediately. SHIFT OUT
 (`0E`) selects the picture set for low bytes; for example, `0E 3D 5C C3`
 encodes WAIT using both halves while both select that set. SI restores
-primary text. A plain
-SPACE cannot start the segment. The segment may start with a cursor or
+primary text with the default G0 assignment. A plain SPACE cannot start
+the segment. The segment may start with a cursor or
 screen-format control. For example, `b"\x1c\x36\xff"` sets the cursor
 address to row 22, column 95 inside IR 108. The codec checks the two
 address bytes and preserves them; it does not operate a display or check
@@ -126,8 +126,17 @@ accepts two address bytes in `40–7F` or `C0–FF` (either half per byte).
 Two non-address graphics denote a reset without positioning. A control
 in either position ends the reset and must itself be valid.
 After returning to Videotex, a later segment may start normally if the
-previous segment left the default graphic sets and operand format active.
+previous segment left all four slot assignments, both active slots and the
+operand format at their defaults.
 Otherwise start it with NSR.
+
+Inside IR 108, a designation changes what a slot means; a shift selects
+the slot. For example, `1B 2E 7B 19 FF` assigns the downloadable glyph
+set to G2 and single-shifts its last glyph. The reader validates the
+reference without requiring a downloaded font. If a changed slot is
+already active, its new meaning takes effect immediately. See the
+[assignment table](https://github.com/valkyoth/brynja/blob/main/release-notes/RELEASE_NOTES_0.34.3.md#naplps-slot-assignments)
+for the supported sets and restrictions.
 
 The codec also reads two-dimensional POINT, LINE, RECTANGLE and FIELD
 instructions without drawing or clipping. Coordinate operands normally

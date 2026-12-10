@@ -69,7 +69,7 @@ def boundary_definitions():
         ('pki', 'asn1-values', 'asn1_value_policy', 'brynja-pki',
          ['lib.rs', 'asn1.rs', *['asn1/' + name + '.rs' for name in
           ('basic', 'basic/duration', 'basic/general_time', 'basic/general_time/date', 'basic/general_time/interval', 'basic/proofs', 'basic/real', 'basic/registered', 'basic/registered/graphics',
-           'basic/registered/c0', 'basic/registered/c1', 'basic/registered/g1', 'basic/registered/ir73', 'basic/registered/ir77', 'basic/registered/ir107', 'basic/registered/ir108', 'basic/registered/multibyte', 'basic/iri', 'basic/iri/repertoire', 'bit_string', 'constructed', 'error', 'integer', 'object_identifier', 'string', 'time', 'time/useful', 'value')]],
+           'basic/registered/c0', 'basic/registered/c1', 'basic/registered/g1', 'basic/registered/ir73', 'basic/registered/ir77', 'basic/registered/ir107', 'basic/registered/ir108', 'basic/registered/ir108/registers', 'basic/registered/multibyte', 'basic/iri', 'basic/iri/repertoire', 'bit_string', 'constructed', 'error', 'integer', 'object_identifier', 'string', 'time', 'time/useful', 'value')]],
          ['crates/brynja-pki/tests/asn1.rs'],
          'canonical ASN.1 value source policy: PASS',
          'ASN.1 value policy rejects 44 allocation, canonicality, overflow, ordering, package, size, test, and hash regressions'),

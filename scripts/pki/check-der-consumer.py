@@ -223,6 +223,11 @@ def main():
                          'graphic_definitions_use_the_active_picture_grammar_and_keep_domain'):
                 if f'test asn1::basic::registered::ir108::control_tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER Videotex control test: {version} {name}')
+            for name in ('designation_table_checks_every_final_and_requires_immediate_use',
+                         'active_designation_updates_both_halves_and_accent_base_selection',
+                         'single_shifted_pictures_and_saved_designations_do_not_leak'):
+                if f'test asn1::basic::registered::ir108::designation_tests::{name} ... ok' not in writer:
+                    raise ValueError(f'missing packaged DER Videotex designation test: {version} {name}')
             for name in ('all_picture_opcodes_have_the_same_grammar_in_either_half',
                          'shift_out_preserves_independent_graphics_and_operand_boundaries',
                          'interrupted_reset_dispatches_its_control_in_the_restored_state',

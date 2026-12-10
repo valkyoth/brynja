@@ -7,74 +7,16 @@ mod colour_tests;
 #[cfg(test)]
 mod control_tests;
 #[cfg(test)]
+mod designation_tests;
+#[cfg(test)]
 mod geometry_tests;
 #[cfg(test)]
 mod invocation_tests;
 #[cfg(test)]
 mod tests;
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Chart {
-    Supplementary,
-    Mosaic,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Left {
-    Primary,
-    Picture,
-    Graphic(Chart),
-}
-
-// SI must make its next primary character available. Position 2/0 already
-// denotes SPACE in a 94-cell set, but a mosaic under LS3 or RESET under SO.
-fn restore_primary(left: &mut Left, byte: u8) -> Result<(), BasicError> {
-    if *left != Left::Primary
-        && ((0x21..=0x7e).contains(&byte)
-            || (byte == b' ' && *left != Left::Graphic(Chart::Supplementary)))
-    {
-        *left = Left::Primary;
-        Ok(())
-    } else {
-        Err(BasicError::UnsupportedRepertoire)
-    }
-}
-
-impl Chart {
-    fn consume<'a>(
-        self,
-        cell: u8,
-        rest: &'a [u8],
-        left: &mut Left,
-    ) -> Result<&'a [u8], BasicError> {
-        match (self, cell) {
-            (Self::Supplementary, 0x21..=0x3f | 0x50..=0x7e) => Ok(rest),
-            // The nonspacing mark belongs to G2; its base is a *primary*
-            // character in GL, even when the mark was received in GR (§5.2).
-            (Self::Supplementary, 0x40..=0x4f) => {
-                let (base, tail) = match (rest, *left) {
-                    // SPACE in either 94-cell set produces the spacing form.
-                    ([b' ', tail @ ..], Left::Primary | Left::Graphic(Self::Supplementary)) => {
-                        return Ok(tail);
-                    }
-                    ([base, tail @ ..], Left::Primary) => (*base, tail),
-                    ([0x0f, base, tail @ ..], _) => {
-                        restore_primary(left, *base)?;
-                        (*base, tail)
-                    }
-                    _ => return Err(BasicError::UnsupportedRepertoire),
-                };
-                if base == b' ' || super::accented(cell, base) {
-                    Ok(tail)
-                } else {
-                    Err(BasicError::UnsupportedRepertoire)
-                }
-            }
-            (Self::Mosaic, 0x20..=0x3f | 0x5f..=0x7f) => Ok(rest),
-            _ => Err(BasicError::UnsupportedRepertoire),
-        }
-    }
-}
+mod registers;
+use registers::{Registers, Set};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Previous {
@@ -96,7 +38,7 @@ fn c1(body: &[u8]) -> Option<(u8, &[u8])> {
 fn definition<'a>(
     code: u8,
     data: &'a [u8],
-    left: Left,
+    left: Set,
     gr_picture: bool,
     domain: &mut Domain,
 ) -> Option<&'a [u8]> {
@@ -108,7 +50,7 @@ fn definition<'a>(
         // would also display the text; the codec neither displays nor stores.
         0x80..=0x82 if name & 0x7f >= 0x20 => {
             let n = payload.iter().position(|b| !(0x20..=0x7e).contains(b))?;
-            if n != 0 && left != Left::Primary {
+            if n != 0 && left != Set::Primary {
                 return None;
             }
             let terminator = payload.get(n..)?;
@@ -134,7 +76,7 @@ fn definition<'a>(
             Some((0x83, next)) if code == 0x83 => body = next,
             Some((0x80..=0x84, _)) => return Some(body),
             Some(_) => return None,
-            None => body = pdi_item(body, domain, left == Left::Picture, gr_picture).ok()??,
+            None => body = pdi_item(body, domain, left == Set::Picture, gr_picture).ok()??,
         }
     }
 }
@@ -142,7 +84,7 @@ fn definition<'a>(
 fn after_control<'a>(
     body: &'a [u8],
     previous: Previous,
-    left: Left,
+    left: Set,
     gr_picture: bool,
     domain: &mut Domain,
 ) -> Option<&'a [u8]> {
@@ -314,9 +256,7 @@ pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), Basi
     if matches!(entry, Entry::NeedsReset) && !body.starts_with(&[0x1f]) {
         return Err(BasicError::UnsupportedRepertoire);
     }
-    // At entry G0 is in GL; None in GR means the G1 picture set.
-    let mut left = Left::Primary;
-    let mut right: Option<Chart> = None;
+    let mut registers = Registers::INITIAL;
     let mut domain = Domain::INITIAL;
     loop {
         if let [0x1f, rest @ ..] = body {
@@ -341,119 +281,33 @@ pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), Basi
                 }
                 _ => return Err(BasicError::UnsupportedRepertoire),
             };
-            left = Left::Primary;
-            right = None;
+            registers = Registers::INITIAL;
             domain = Domain::INITIAL;
             previous = Previous::Control;
             continue;
         }
-        // SO invokes G1 in GL; the immediate use must actually be in GL.
-        if let [0x0e, rest @ ..] = body {
-            if left == Left::Picture || !matches!(rest.first(), Some(0x20..=0x3f)) {
-                return Err(BasicError::UnsupportedRepertoire);
-            }
-            body = pdi_item(rest, &mut domain, true, right.is_none())?
-                .ok_or(BasicError::UnsupportedRepertoire)?;
-            left = Left::Picture;
-            previous = Previous::Control;
-            continue;
-        }
-        // LS1R restores G1 into GR without resetting DOMAIN or GL. Like the
-        // other locks, require an actual change and immediate use of the set.
-        if let [0x1b, b'~' | b'k', rest @ ..] = body {
-            if right.is_none() || !matches!(rest.first(), Some(0xa0..=0xbf)) {
-                return Err(BasicError::UnsupportedRepertoire);
-            }
-            body = pdi_item(rest, &mut domain, left == Left::Picture, true)?
-                .ok_or(BasicError::UnsupportedRepertoire)?;
-            right = None;
-            previous = Previous::Control;
-            continue;
-        }
-        if let Some(tail) = pdi_item(body, &mut domain, left == Left::Picture, right.is_none())? {
-            body = tail;
-            previous = Previous::Control;
-            continue;
-        }
-        if let Some(tail) = after_control(body, previous, left, right.is_none(), &mut domain) {
+        if let Some(tail) = after_control(
+            body,
+            previous,
+            registers.left(),
+            registers.right_picture(),
+            &mut domain,
+        ) {
             previous = Previous::Control;
             body = tail;
             continue;
         }
-        // All graphic arms finish on a spacing character, including a base
-        // consumed together with its nonspacing mark. Control operands do not.
-        body = match body {
-            [0x1b, b'%', b'@', tail @ ..] if previous != Previous::Start => {
-                let entry = if left == Left::Primary && right.is_none() && domain == Domain::INITIAL
-                {
-                    Entry::Default
-                } else {
-                    Entry::NeedsReset
-                };
-                return Ok((entry, tail));
+        if let [0x1b, b'%', b'@', tail @ ..] = body {
+            if previous == Previous::Start {
+                return Err(BasicError::UnsupportedRepertoire);
             }
-            [b' ', tail @ ..]
-                if previous != Previous::Start && left != Left::Graphic(Chart::Mosaic) =>
-            {
-                tail
-            }
-            [cell @ 0x20..=0x7f, tail @ ..] => match left {
-                Left::Graphic(chart) => chart.consume(*cell, tail, &mut left)?,
-                Left::Primary if (0x21..=0x7e).contains(cell) => tail,
-                _ => return Err(BasicError::UnsupportedRepertoire),
-            },
-            // §4.3.3: bit 8 does not select GR for the single-shift operand.
-            // C0/C1 positions still have no cell in either graphic chart.
-            [0x19, cell, tail @ ..] => {
-                Chart::Supplementary.consume(cell & 0x7f, tail, &mut left)?
-            }
-            [0x1d, cell, tail @ ..] => Chart::Mosaic.consume(cell & 0x7f, tail, &mut left)?,
-            // LS2/LS3 lock into GL; SI restores the primary repertoire.
-            [
-                0x1b,
-                selector @ (b'n' | b'o'),
-                cell @ 0x20..=0x7f,
-                tail @ ..,
-            ] => {
-                let chart = if *selector == b'n' {
-                    Chart::Supplementary
-                } else {
-                    Chart::Mosaic
-                };
-                if left == Left::Graphic(chart) {
-                    return Err(BasicError::UnsupportedRepertoire);
-                }
-                left = Left::Graphic(chart);
-                chart.consume(*cell, tail, &mut left)?
-            }
-            [0x0f, cell, tail @ ..] => {
-                restore_primary(&mut left, *cell)?;
-                tail
-            }
-            // Table 2: LS2R and LS3R leave GL untouched. Require the lock
-            // to introduce an actual graphic, not a trailing or unused shift.
-            [
-                0x1b,
-                selector @ (b'}' | b'l' | b'|' | b'm'),
-                cell @ 0xa0..=0xff,
-                tail @ ..,
-            ] => {
-                let chart = if matches!(selector, b'}' | b'l') {
-                    Chart::Supplementary
-                } else {
-                    Chart::Mosaic
-                };
-                if right == Some(chart) {
-                    return Err(BasicError::UnsupportedRepertoire);
-                }
-                right = Some(chart);
-                chart.consume(cell & 0x7f, tail, &mut left)?
-            }
-            [cell @ 0xa0..=0xff, tail @ ..] => right
-                .ok_or(BasicError::UnsupportedRepertoire)?
-                .consume(cell & 0x7f, tail, &mut left)?,
-            _ => return Err(BasicError::UnsupportedRepertoire),
-        };
-        previous = Previous::Graphic;
+            let entry = if registers == Registers::INITIAL && domain == Domain::INITIAL {
+                Entry::Default
+            } else {
+                Entry::NeedsReset
+            };
+            return Ok((entry, tail));
+        }
+        (previous, body) = registers.item(body, &mut domain, previous)?;
     }
 }

@@ -89,7 +89,7 @@ sequence is not accepted. Videotex also admits IR 72 mosaics, IR 89 Arabic
 For example, `b"\x1b(|B\x1b(ue"` selects the acute accent and its Latin
 base to encode “é”; `b"\x1b(|@ "` uses SPACE to encode a vector overbar.
 These three designations are not valid in TeletexString.
-VideotexString can also carry one IR 108 segment using its default graphic sets.
+VideotexString can also carry IR 108 (NAPLPS) segments.
 For example, `b"\x1b%A~\\\x1b%@"` carries a tilde and backslash, then
 returns to the preceding Videotex repertoire. Within the segment,
 `b"\x19He"` encodes “ë” and `b"\x1d\x7f"` encodes a solid block mosaic.
@@ -113,8 +113,16 @@ the dimensions of a particular screen. Text and blink controls are preserved
 too. For example, the bytes `41 86 43` (hex) encode a primary A followed by
 a repeat count of three; the codec returns those bytes, not an expanded string.
 Both repeat commands require a preceding spacing graphic or SPACE. A cursor
-coordinate does not count as one. Drawing, macros and shifts to the
-picture-instruction set remain unsupported.
+coordinate does not count as one.
+
+The default right-hand instruction set admits WAIT and selective RESET as
+data: `BD DC C3` (hex), for example, preserves a wait interval but never
+delays the application. Neither command changes the graphic sets. The
+separate non-selective reset (NSR, `1F`) does restore both sets. The codec
+accepts it before another control or with two explicit bytes in `40–7F`.
+After returning to Videotex, a later segment may start normally if the
+previous segment left the default sets active. Otherwise start it with NSR.
+Drawing commands and macro definitions are still unsupported.
 
 GeneralString and VideotexString accept the IR 1 bell and file, group,
 record and unit separators as data, not actions. Only GeneralString can

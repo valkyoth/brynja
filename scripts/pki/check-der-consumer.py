@@ -201,7 +201,11 @@ def main():
                          'right_locking_shifts_use_the_selected_chart_until_replaced',
                          'left_locks_select_only_the_left_area_and_si_restores_primary',
                          'active_position_set_consumes_exactly_two_address_bytes',
-                         'repeats_require_a_spacing_predecessor_and_never_expand_it'):
+                         'repeats_require_a_spacing_predecessor_and_never_expand_it',
+                         'reset_restores_both_inner_charts_but_not_the_outer_registers',
+                         'successive_segments_require_unambiguous_invocation_and_complete_items',
+                         'wait_requires_pdi_numeric_data_and_does_not_make_an_operand_repeatable',
+                         'selective_reset_checks_the_operand_count_without_resetting_graphic_locks'):
                 if f'test asn1::basic::registered::ir108::tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER IR 108 test: {version} {name}')
             run(['cargo', '+' + version, 'test', *flags, '--doc'], manifests[direct].parent, env)

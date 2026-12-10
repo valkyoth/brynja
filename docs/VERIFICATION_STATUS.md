@@ -106,7 +106,12 @@ The packaged fixtures preserve leading zeros in both scrolling commands.
 Two fixtures also matched independent pyasn1 DER framing, not control semantics.
 The IR 108 tests cover every byte in the first and subsequent positions of
 a default primary-text segment and verify that the outer registers survive
-the return switch. For SS2 and SS3 they check every operand byte at first
+the return switch. Re-entry tests exercise default and shifted exits,
+explicit resets, unfinished second segments, and 512 consecutive segments
+under the input budget. Tests distinguish a selective RESET's 4,096
+two-byte parameter combinations from NSR's coordinate and invocation rules.
+The packaged consumer also preserves a multi-interval WAIT without executing it.
+For SS2 and SS3 the tests check every operand byte at first
 and subsequent use under all five tags, and every possible byte following
 each of the 16 supplementary marks in both low- and high-byte spellings
 (8,192 mark/base cases). The packaged consumer checks exact wire preservation

@@ -1,6 +1,28 @@
 use crate::BasicType::*;
 
 #[test]
+fn selective_reset_checks_the_operand_count_without_resetting_graphic_locks() {
+    for a in 0xc0..=u8::MAX {
+        for b in 0xc0..=u8::MAX {
+            let wire = [27, 37, 65, 0xa0, a, b, 27, 37, 64];
+            assert!(VideotexString.from_contents(&wire, wire.len()).is_ok());
+        }
+    }
+    for (wire, ok) in [
+        (
+            &b"\x1b%A\xa0\xa0\xff\xa0\xc0\xff\xbd\xdc\xdd\x1b%@"[..],
+            true,
+        ),
+        (b"\x1b%A\xa0\xff\xff\xc0\x1b%@", false),
+        (b"\x1b%A\x1bo!\xa0\xff\xff\x7f\x1b%@", true),
+        (b"\x1b%AX\xa0\xff\x87\x1b%@", false),
+        (b"\x1b%A\x1b|\xa0\x87\x1b%@", true), // mosaic graphic, not RESET
+    ] {
+        assert_eq!(VideotexString.from_contents(wire, wire.len()).is_ok(), ok);
+    }
+}
+
+#[test]
 fn repeats_require_a_spacing_predecessor_and_never_expand_it() {
     // Fig. 65: REPEAT=8/6, REPEAT TO EOL=8/7. Count is a column
     // 4–7 value after discarding bit 8 (§6.2.7.2).
@@ -323,11 +345,123 @@ fn supplementary_accents_and_mosaics_do_not_leak_shift_state() {
         b"\x1b%A\x19!\x0e!\x1b%@",
         b"\x1b%A\x1d!",
         b"\x1b%A\x19He\x1b%",
-        b"\x1b%A\x1d!\x1b%@\x1b%A\x1d!\x1b%@",
+        b"\x1b%A\x1d!\x1b%@\x1b%A\x1d\x1b%@",
     ] {
         assert!(
             VideotexString.from_contents(bad, bad.len()).is_err(),
             "{bad:?}"
         );
+    }
+}
+
+#[test]
+fn reset_restores_both_inner_charts_but_not_the_outer_registers() {
+    for row in (0x20..=0x7f).chain(0xa0..=0xff) {
+        for col in (0x20..=0x7f).chain(0xa0..=0xff) {
+            let body = [27, 37, 65, 31, row, col, 27, 37, 64];
+            assert_eq!(
+                VideotexString.from_contents(&body, body.len()).is_ok(),
+                (0x40..=0x7f).contains(&row) && (0x40..=0x7f).contains(&col)
+            );
+        }
+    }
+    for (wire, ok) in [
+        (
+            &b"\x1b(I!\x1b%A\x1bo!\x1b}\xa1\x1f@\x7fA\xbd\xdc\xc1\x1b%@_"[..],
+            true,
+        ),
+        (b"\x1b(I!\x1b%A\x1f@@A\x1b%@z", false),
+        (b"\x1b%A\x1bo!\x1b}\xa1\x1f@@\xa1\x1b%@", false),
+        (b"\x1b%A\x1bo!\x1f@@\x7f\x1b%@", false),
+        (b"\x1b%A\x1f@@\x87\x1b%@", false),
+        (b"\x1b%A\x1f\x08A\x1b%@", true),
+        (b"\x1b%A\x1f\x19He\x1b%@", true),
+        (b"\x1b%A\x1f\x19H\x1b%@", false),
+        (b"\x1b%A\x1f@\x1b%@", false),
+    ] {
+        assert_eq!(VideotexString.from_contents(wire, wire.len()).is_ok(), ok);
+    }
+}
+
+#[test]
+fn successive_segments_require_unambiguous_invocation_and_complete_items() {
+    for (inner, default_at_exit) in [
+        (&b"A"[..], true),
+        (b"\x19He", true),
+        (b"\x1d!", true),
+        (b"\x1bo!\x0fA", true),
+        (b"\x1b|\xff\x1f@@", true),
+        (b"\x1bo!", false),
+        (b"\x1b|\xff", false),
+        (b"\x1bn!\x1b}\xa1", false),
+    ] {
+        for (next, reset) in [(&b"A"[..], false), (b"\x1f@@A", true), (b"\x1f\x1d!", true)] {
+            let wire = [
+                &b"\x1b(I!\x1b%A"[..],
+                inner,
+                b"\x1b%@_\x1b%A",
+                next,
+                b"\x1b%@_",
+            ]
+            .concat();
+            for kind in [
+                VideotexString,
+                GeneralString,
+                GraphicString,
+                TeletexString,
+                ObjectDescriptor,
+            ] {
+                assert_eq!(
+                    kind.from_contents(&wire, wire.len()).is_ok(),
+                    kind == VideotexString && (default_at_exit || reset)
+                );
+            }
+        }
+    }
+    for tail in [&b"\x87"[..], b"\x19H", b"\x1fA", b"", b"\x1b%AX"] {
+        let wire = [&b"\x1b%AX\x1b%@\x1b%A"[..], tail, b"\x1b%@"].concat();
+        assert!(VideotexString.from_contents(&wire, wire.len()).is_err());
+    }
+    let segments = b"\x1b%AX\x1b%@".repeat(512);
+    assert!(
+        VideotexString
+            .from_contents(&segments, segments.len())
+            .is_ok()
+    );
+    assert_eq!(
+        VideotexString
+            .from_contents(&segments, segments.len() - 1)
+            .err(),
+        Some(crate::BasicError::ContentsLimit)
+    );
+}
+
+#[test]
+fn wait_requires_pdi_numeric_data_and_does_not_make_an_operand_repeatable() {
+    for byte in 0..=u8::MAX {
+        for (instruction, valid) in [
+            ([0xbd, byte, 0xff], byte == 0xdc),
+            ([0xbd, 0xdc, byte], byte >= 0xc0),
+        ] {
+            let wire = [&b"\x1b%A"[..], &instruction, b"\x1b%@"].concat();
+            assert_eq!(
+                VideotexString.from_contents(&wire, wire.len()).is_ok(),
+                valid
+            );
+        }
+    }
+    for (wire, ok) in [
+        (
+            &b"\x1b%A\xbd\xdc\xc0\xff\xbd\xdc\xdd\x07\x18\x1aA\x87\x1b%@"[..],
+            true,
+        ),
+        (b"\x1b%A\xbd\xdc\xc0\xff\x87\x1b%@", false),
+        (b"\x1b%A\xbd\xdc\x1b%@", false),
+        (b"\x1b%A\xbd\xdc\x07\xc0\x1b%@", false),
+        (b"\x1b%A\x1b}\xa1\xbd\xdc\xff\x1b%@", false), // not PDI in GR
+        (b"\x1b%A\x1b|\xff\xbd\xdc\xc0\x1b%@", false),
+        (b"\x1b%A\x1bo!\xbd\xdc\xff\x7f\x1b%@", true), // GL remains mosaic
+    ] {
+        assert_eq!(VideotexString.from_contents(wire, wire.len()).is_ok(), ok);
     }
 }

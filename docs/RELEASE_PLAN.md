@@ -8024,11 +8024,12 @@ registrations, including Latin-3 with its seven unassigned cells, and the
 Arabic IR 127, Hebrew IR 138/198, Thai IR 166 and Greek IR 227 sets.
 The [coverage table](../release-notes/RELEASE_NOTES_0.34.3.md#coverage-and-remaining-work)
 distinguishes a working pair for each primitive tag from full repertoire
-coverage. Videotex admits one IR 108 segment with primary text, supplementary
+coverage. Videotex admits IR 108 segments with primary text, supplementary
 characters and mosaics via single shifts (low- or high-byte operands) or independent locking shifts
 (LS2/LS3 and LS2R/LS3R), SI to restore primary text, the eight X3.110
 §6.1.2 format effectors, the Figure 65 text and blink controls (including
-unexpanded repeats), and standard return.
+unexpanded repeats), WAIT and selective RESET, and standard return. Re-entry
+after a non-default inner graphic lock requires explicit non-selective reset.
 The three types admitting all graphic sets also support spacing graphics from
 twenty ISO 646 repertoires and the seven machine-readable graphic sets
 (IR 91–96 and 98), as well as the three INIS bibliographic sets (IR 49–51).

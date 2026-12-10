@@ -1,4 +1,4 @@
-//! ISO-IR 108; ANSI X3.110-1983 §§4.3–4.4, 5.1–5.2, 5.4, 6.1.2, 6.2.7–8. Syntax only.
+//! ISO-IR 108; ANSI X3.110-1983 §§4.3–4.4, 5.1–5.4, 6.1–6.2. Syntax only.
 
 use super::BasicError;
 
@@ -67,8 +67,11 @@ enum Previous {
 
 fn after_control(body: &[u8], previous: Previous) -> Option<&[u8]> {
     match body {
-        // §6.1.2 format effectors and Figure 65 standalone text/blink controls.
-        [0x08..=0x0d | 0x1e | 0x88..=0x8f | 0x95..=0x9e, tail @ ..] => Some(tail),
+        // §6.1.2 effectors, §6.1.6 BEL/CAN/SDC, and Figure 65 text/blink.
+        [
+            0x07..=0x0d | 0x18 | 0x1a | 0x1e | 0x88..=0x8f | 0x95..=0x9e,
+            tail @ ..,
+        ] => Some(tail),
         // APS coordinates are numbers independent of either graphic chart.
         [
             0x1c,
@@ -86,17 +89,69 @@ fn after_control(body: &[u8], previous: Previous) -> Option<&[u8]> {
     }
 }
 
+pub(super) enum Entry {
+    Default,
+    NeedsReset,
+}
+
+// In the default GR, opcodes and numeric data belong to the same PDI set.
+// Consume the contiguous numeric run once. Its terminator is the next item.
+fn pdi_control(body: &[u8]) -> Result<Option<&[u8]>, BasicError> {
+    let [opcode @ (0xa0 | 0xbd), operands @ ..] = body else {
+        return Ok(None);
+    };
+    let end = operands
+        .iter()
+        .position(|&b| b < 0xc0)
+        .unwrap_or(operands.len());
+    let (data, tail) = operands.split_at(end);
+    match (opcode, data) {
+        // Figure 29: absent operands have zero defaults; a third is reserved.
+        (0xa0, [] | [_] | [_, _]) => Ok(Some(tail)),
+        // Figure 28: DC is fixed and at least one six-bit interval follows.
+        (0xbd, [0xdc, _, ..]) => Ok(Some(tail)),
+        _ => Err(BasicError::UnsupportedRepertoire),
+    }
+}
+
 /// Consume one segment. Return is recognized only between complete items:
 /// never inside a graphic or a format effector's operands.
-pub(super) fn segment(bytes: &[u8]) -> Result<&[u8], BasicError> {
+pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), BasicError> {
     let mut body = bytes
         .strip_prefix(b"A")
         .ok_or(BasicError::UnsupportedRepertoire)?;
     let mut previous = Previous::Start;
-    // None in GL is primary G0; None in GR is the unimplemented G1 PDI set.
+    // On re-entry do not guess whether the alternative system retained a
+    // previous lock. An explicit NSR makes both interpretations agree.
+    if matches!(entry, Entry::NeedsReset) && !body.starts_with(&[0x1f]) {
+        return Err(BasicError::UnsupportedRepertoire);
+    }
+    // None in GL is primary G0; None in GR is the G1 PDI set.
     let mut left: Option<Chart> = None;
     let mut right: Option<Chart> = None;
     loop {
+        if let [0x1f, rest @ ..] = body {
+            // §6.1.6.5: an immediately following control terminates NSR;
+            // leave it for ordinary dispatch. Support explicit low-half
+            // coordinates, without treating them as repeatable graphics.
+            body = match rest {
+                [0x40..=0x7f, 0x40..=0x7f, tail @ ..] => tail,
+                [0x00..=0x1f | 0x80..=0x9f, ..] => rest,
+                _ => return Err(BasicError::UnsupportedRepertoire),
+            };
+            left = None;
+            right = None;
+            previous = Previous::Control;
+            continue;
+        }
+        // Unlike NSR, selective RESET does not restore graphic invocation.
+        if right.is_none()
+            && let Some(tail) = pdi_control(body)?
+        {
+            body = tail;
+            previous = Previous::Control;
+            continue;
+        }
         if let Some(tail) = after_control(body, previous) {
             previous = Previous::Control;
             body = tail;
@@ -105,7 +160,14 @@ pub(super) fn segment(bytes: &[u8]) -> Result<&[u8], BasicError> {
         // All graphic arms finish on a spacing character, including a base
         // consumed together with its nonspacing mark. Control operands do not.
         body = match body {
-            [0x1b, b'%', b'@', tail @ ..] if previous != Previous::Start => return Ok(tail),
+            [0x1b, b'%', b'@', tail @ ..] if previous != Previous::Start => {
+                let entry = if left.is_none() && right.is_none() {
+                    Entry::Default
+                } else {
+                    Entry::NeedsReset
+                };
+                return Ok((entry, tail));
+            }
             [b' ', tail @ ..] if previous != Previous::Start && left != Some(Chart::Mosaic) => tail,
             [cell @ 0x20..=0x7f, tail @ ..] => match left {
                 Some(chart) => chart.consume(*cell, tail, &mut left)?,

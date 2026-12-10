@@ -133,8 +133,8 @@ fn ir108_primary_text_and_standard_return() {
         for byte in 0..=u8::MAX {
             let first = [27, 37, 65, byte, 27, 37, 64];
             let next = [27, 37, 65, b'~', byte, 27, 37, 64];
-            // Seven format effectors plus the standalone Figure 65 controls.
-            let standalone = matches!(byte, 0x08..=0x0d | 0x1e | 0x88..=0x8f | 0x95..=0x9e);
+            // BEL, CAN, SDC and NSR immediately before the return are also complete.
+            let standalone = matches!(byte, 0x07..=0x0d | 0x18 | 0x1a | 0x1e..=0x1f | 0x88..=0x8f | 0x95..=0x9e | 0xa0);
             assert_eq!(
                 kind.from_contents(&first, first.len()).is_ok(),
                 kind == VideotexString && (standalone || (0x21..=0x7e).contains(&byte))
@@ -170,7 +170,7 @@ fn ir108_primary_text_and_standard_return() {
         &b"\x1b%A\x1b%@"[..],
         b"\x1b%@",
         b"\x1b%AX\x1b%AY\x1b%@",
-        b"\x1b%AX\x1b%@\x1b%AY\x1b%@",
+        b"\x1b%AX\x1b%@\x1b%AY",
         b"\x1b%AX\x1b(BY\x1b%@",
         b"\x1b%AX\x81\x1b%@",
         b"\x1b(|B\x1b%AX\x1b%@",

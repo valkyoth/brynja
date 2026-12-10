@@ -253,7 +253,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
     let mut g1 = State::Empty;
     let mut supplementary = c1::Set::initial(kind);
     let mut area = c1::Area::Outside;
-    let mut used_ir108 = false;
+    let mut ir108_entry = ir108::Entry::Default;
     let mut adjacent = Adjacent::Other;
     while let Some((&octet, rest)) = bytes.split_first() {
         bytes = rest;
@@ -339,13 +339,12 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                     continue;
                 }
                 if intermediate == b'%' {
-                    if kind != VideotexString || pending != Pending::None || used_ir108 {
+                    if kind != VideotexString || pending != Pending::None {
                         return Err(BasicError::UnsupportedRepertoire);
                     }
                     // This is a whole coding system, not a G0 replacement.
                     // On standard return the outer G0, G1 and C1 stay intact.
-                    bytes = ir108::segment(rest)?;
-                    used_ir108 = true;
+                    (ir108_entry, bytes) = ir108::segment(rest, ir108_entry)?;
                     continue;
                 }
                 if let Some((next, tail)) = c1::Set::designation(intermediate, rest)? {

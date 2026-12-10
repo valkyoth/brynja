@@ -836,8 +836,8 @@ GR (A0–FF). These shifts leave GL unchanged. With primary text in GL, after LS
 followed by lowercase e is “ë” (§5.2); after LS3R, FF is a solid mosaic.
 The profile requires an immediate, assigned graphic and rejects a repeated
 lock to the already active set. Before the first lock the default GR is the
-picture-instruction set, not a graphics shortcut; only the WAIT and RESET
-instructions described below are admitted there.
+picture-instruction set, not a graphics shortcut; its admitted instructions
+are described below.
 The locks end at the standard return. The mixed package-external fixture also
 matches pyasn1 DER framing, not independent NAPLPS interpretation.
 
@@ -872,7 +872,7 @@ after NSR, which must itself be parsed. It does not interpret partial,
 high-half or ignored coordinate spellings. BEL, CAN and SDC (§6.1.6.2–4)
 are preserved at item boundaries, not executed. Standard return restores the
 outer Videotex coding state, not the inner locks. Segments may recur. When
-a previous segment exited with a non-default lock, the next must begin with
+a previous segment exited with a non-default lock or DOMAIN format, the next must begin with
 NSR: the interpretation then does not depend on an implicit re-entry reset.
 
 **Picture instructions.** In default GR, WAIT (BD) requires DC followed by
@@ -882,8 +882,20 @@ a third is reserved. The next nonnumeric byte starts a new item. Neither
 instruction supplies a preceding graphic for repeat, changes the invocation
 state, or causes a display operation or delay in the codec.
 
+In the same right-hand set the codec accepts two-dimensional DOMAIN
+(A1), POINT (A4–A7), LINE (A8–AB), RECTANGLE (B0–B3) and FIELD (B8).
+See [ANSI X3.110-1983 §§5.3.2.2 and 5.3.3](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf).
+The coordinate width defaults to three bytes; a DOMAIN header in C0–DF
+selects one through eight and applies even to its own optional pixel-size
+operand. The final coordinate can be short. SET and LINE/RECTANGLE still
+need a second operand for each start. FIELD admits zero operands (unit
+screen), one (dimensions) or two (origin and dimensions). Selective RESET
+restores the default format only when its first operand requests DOMAIN
+reset; NSR always restores it. Reading validates operand boundaries, not
+screen positions or geometry. Writing never appends implied zero bits.
+
 Nonempty contents and explicit standard return remain requirements of this
-profile. Other locking shifts, drawing instructions, macros and arbitrary payloads
+profile. Other locking shifts, other picture instructions, macros and arbitrary payloads
 are not validated or executed. The packaged tests check all 256 octets both
 as first and subsequent text under each of the five registered string tags,
 every proper nonempty prefix of a literal segment, and restoration of the
@@ -1172,7 +1184,7 @@ values of this type supported?”.
 | Registered-string family | Current coverage against X.680 Table 8 | What is still open |
 | --- | --- | --- |
 | TeletexString (20) | Each of the 14 named registrations has at least one admitted form. | Controls and combinations remain restricted; recognizing a registration is not validating its entire repertoire. |
-| VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers text, supplementary and mosaic graphics, format effectors, text/blink controls, reset-aware re-entry, and the WAIT and selective RESET instructions. | Other NAPLPS functions, including drawing and macros, are unsupported; the other registrations also retain the profile limits above. |
+| VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers text, supplementary and mosaic graphics, format effectors, text/blink controls, reset-aware re-entry, WAIT, selective RESET and the two-dimensional coordinate instructions described above. | Other NAPLPS functions, including arcs, polygons, incremental drawing and macros, are unsupported; the other registrations also retain the profile limits above. |
 | GraphicString (25) and ObjectDescriptor (7) | All 132 graphic registrations have a working example; ObjectDescriptor uses GraphicString contents. | Not every character combination or invocation in those sets is supported. |
 | GeneralString (27) | All 132 graphic sets, all 13 primary control sets and nine supplementary control sets have working examples. IR 105 is not applicable to canonical GeneralString. | The examples do not cover every graphic combination or control; unsupported forms are not passed through. |
 

@@ -208,6 +208,11 @@ def main():
                          'selective_reset_checks_the_operand_count_without_resetting_graphic_locks'):
                 if f'test asn1::basic::registered::ir108::tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER IR 108 test: {version} {name}')
+            for name in ('domain_header_controls_its_own_pel_width',
+                         'geometry_operands_at_all_widths_and_instruction_boundaries',
+                         'coordinate_width_resets_only_at_the_defined_boundaries'):
+                if f'test asn1::basic::registered::ir108::geometry_tests::{name} ... ok' not in writer:
+                    raise ValueError(f'missing packaged DER Videotex coordinate test: {version} {name}')
             run(['cargo', '+' + version, 'test', *flags, '--doc'], manifests[direct].parent, env)
             for target, count in ((['--lib'], 11), (['--test', 'der_reader'], 14), (['--test', 'asn1'], 9),
                                   (['--test', 'direct_der_reader'], 14), (['--test', 'direct_asn1'], 9)):

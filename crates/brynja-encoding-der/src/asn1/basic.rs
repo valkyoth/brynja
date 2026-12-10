@@ -46,7 +46,7 @@ pub enum BasicType {
     /// VideotexString: reviewed G0 graphics (IR 13/72/87/89/102/128/150/165/168), IR 1 format effectors, BEL and information separators,
     /// G1 graphics (IR 126/129/144/153/164), IR 73 attributes and reviewed parallel control sequences.
     /// Also admits bounded IR 108 segments with reviewed graphics and controls. Re-entry
-    /// after a non-default graphic lock requires NSR. Display commands are never executed.
+    /// after a non-default graphic lock or operand format requires NSR. Display commands are never executed.
     VideotexString,
     /// GraphicString: reviewed G0 graphics (IR 4/6/13/14/15/21/69/72/87/89/102/103/128/150/165/168),
     /// G1 graphics (IR 126/129/144/153/156/164) and SPACE.

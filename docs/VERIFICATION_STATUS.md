@@ -111,6 +111,10 @@ explicit resets, unfinished second segments, and 512 consecutive segments
 under the input budget. Tests distinguish a selective RESET's 4,096
 two-byte parameter combinations from NSR's coordinate and invocation rules.
 The packaged consumer also preserves a multi-interval WAIT without executing it.
+The geometric instruction tests check every two-dimensional DOMAIN format
+and all eight coordinate widths, including short final operands, missing
+second operands and the two distinct reset rules. External fixtures check
+exact bytes and reject a partial SET and LINE without its end coordinate.
 For SS2 and SS3 the tests check every operand byte at first
 and subsequent use under all five tags, and every possible byte following
 each of the 16 supplementary marks in both low- and high-byte spellings

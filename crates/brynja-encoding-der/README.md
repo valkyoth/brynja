@@ -121,8 +121,15 @@ delays the application. Neither command changes the graphic sets. The
 separate non-selective reset (NSR, `1F`) does restore both sets. The codec
 accepts it before another control or with two explicit bytes in `40–7F`.
 After returning to Videotex, a later segment may start normally if the
-previous segment left the default sets active. Otherwise start it with NSR.
-Drawing commands and macro definitions are still unsupported.
+previous segment left the default graphic sets and operand format active.
+Otherwise start it with NSR.
+
+The codec also reads two-dimensional POINT, LINE, RECTANGLE and FIELD
+instructions without drawing or clipping. Coordinate operands normally
+occupy three bytes. For example, `A1 C0 AA C1 C2` (hex) selects one-byte
+operands with DOMAIN and then gives SET and LINE an explicit start and end.
+The short form of the last operand is preserved, not padded on write.
+Arcs, polygons, incremental drawing and macro definitions remain unsupported.
 
 GeneralString and VideotexString accept the IR 1 bell and file, group,
 record and unit separators as data, not actions. Only GeneralString can

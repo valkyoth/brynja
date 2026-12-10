@@ -134,7 +134,7 @@ fn ir108_primary_text_and_standard_return() {
             let first = [27, 37, 65, byte, 27, 37, 64];
             let next = [27, 37, 65, b'~', byte, 27, 37, 64];
             // BEL, CAN, SDC and NSR immediately before the return are also complete.
-            let standalone = matches!(byte, 0x07..=0x0d | 0x18 | 0x1a | 0x1e..=0x1f | 0x88..=0x8f | 0x95..=0x9e | 0xa0);
+            let standalone = matches!(byte, 0x07..=0x0d | 0x18 | 0x1a | 0x1e..=0x1f | 0x88..=0x8f | 0x95..=0x9e | 0xa0 | 0xb8);
             assert_eq!(
                 kind.from_contents(&first, first.len()).is_ok(),
                 kind == VideotexString && (standalone || (0x21..=0x7e).contains(&byte))

@@ -3,6 +3,8 @@
 use super::BasicError;
 
 #[cfg(test)]
+mod geometry_tests;
+#[cfg(test)]
 mod tests;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -94,10 +96,28 @@ pub(super) enum Entry {
     NeedsReset,
 }
 
+// Figure 14 and Tables 4–5: retain the two-dimensional format byte.
+// Single-value width starts at 1, multi-value width at 3. Pixel size and
+// drawing position are presentation state, not needed to delimit operands.
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct Domain(u8);
+
+impl Domain {
+    const INITIAL: Self = Self(0xc8);
+
+    fn coordinate_width(self) -> usize {
+        usize::from(((self.0 >> 2) & 7).saturating_add(1))
+    }
+}
+
 // In the default GR, opcodes and numeric data belong to the same PDI set.
 // Consume the contiguous numeric run once. Its terminator is the next item.
-fn pdi_control(body: &[u8]) -> Result<Option<&[u8]>, BasicError> {
-    let [opcode @ (0xa0 | 0xbd), operands @ ..] = body else {
+fn pdi_item<'a>(body: &'a [u8], domain: &mut Domain) -> Result<Option<&'a [u8]>, BasicError> {
+    let [
+        opcode @ (0xa0..=0xa1 | 0xa4..=0xab | 0xb0..=0xb3 | 0xb8 | 0xbd),
+        operands @ ..,
+    ] = body
+    else {
         return Ok(None);
     };
     let end = operands
@@ -105,13 +125,35 @@ fn pdi_control(body: &[u8]) -> Result<Option<&[u8]>, BasicError> {
         .position(|&b| b < 0xc0)
         .unwrap_or(operands.len());
     let (data, tail) = operands.split_at(end);
+    let width = domain.coordinate_width();
     match (opcode, data) {
         // Figure 29: absent operands have zero defaults; a third is reserved.
-        (0xa0, [] | [_] | [_, _]) => Ok(Some(tail)),
+        (0xa0, [] | [_] | [_, _]) => {
+            if data.first().is_some_and(|first| first & 1 != 0) {
+                *domain = Domain::INITIAL;
+            }
+        }
+        // The new width applies to DOMAIN's own optional logical-pel operand.
+        // §5.3.2.2.5 pads a short operand for display; preserve its wire length.
+        (0xa1, [format @ 0xc0..=0xdf, pel @ ..])
+            if pel.len() <= Domain(*format).coordinate_width() =>
+        {
+            *domain = Domain(*format);
+        }
+        // POINT, LINE, RECTANGLE without a separate start point. Each
+        // coordinate is one operand; the last can be sent short.
+        (0xa4..=0xa9 | 0xb0..=0xb1, [_, ..]) => (),
+        // SET and LINE/RECTANGLE: each pair supplies a start and an end
+        // or dimensions. A partial final operand is not an absent one.
+        (0xaa..=0xab | 0xb2..=0xb3, [_, ..]) if data.chunks(width).len().is_multiple_of(2) => {}
+        // FIELD: no operand selects the unit screen; one gives dimensions;
+        // two give origin and dimensions. Additional bytes are reserved.
+        (0xb8, _) if data.chunks(width).len() <= 2 => (),
         // Figure 28: DC is fixed and at least one six-bit interval follows.
-        (0xbd, [0xdc, _, ..]) => Ok(Some(tail)),
-        _ => Err(BasicError::UnsupportedRepertoire),
+        (0xbd, [0xdc, _, ..]) => (),
+        _ => return Err(BasicError::UnsupportedRepertoire),
     }
+    Ok(Some(tail))
 }
 
 /// Consume one segment. Return is recognized only between complete items:
@@ -122,13 +164,14 @@ pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), Basi
         .ok_or(BasicError::UnsupportedRepertoire)?;
     let mut previous = Previous::Start;
     // On re-entry do not guess whether the alternative system retained a
-    // previous lock. An explicit NSR makes both interpretations agree.
+    // previous lock or operand format. NSR makes both interpretations agree.
     if matches!(entry, Entry::NeedsReset) && !body.starts_with(&[0x1f]) {
         return Err(BasicError::UnsupportedRepertoire);
     }
     // None in GL is primary G0; None in GR is the G1 PDI set.
     let mut left: Option<Chart> = None;
     let mut right: Option<Chart> = None;
+    let mut domain = Domain::INITIAL;
     loop {
         if let [0x1f, rest @ ..] = body {
             // §6.1.6.5: an immediately following control terminates NSR;
@@ -141,12 +184,13 @@ pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), Basi
             };
             left = None;
             right = None;
+            domain = Domain::INITIAL;
             previous = Previous::Control;
             continue;
         }
         // Unlike NSR, selective RESET does not restore graphic invocation.
         if right.is_none()
-            && let Some(tail) = pdi_control(body)?
+            && let Some(tail) = pdi_item(body, &mut domain)?
         {
             body = tail;
             previous = Previous::Control;
@@ -161,7 +205,7 @@ pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), Basi
         // consumed together with its nonspacing mark. Control operands do not.
         body = match body {
             [0x1b, b'%', b'@', tail @ ..] if previous != Previous::Start => {
-                let entry = if left.is_none() && right.is_none() {
+                let entry = if left.is_none() && right.is_none() && domain == Domain::INITIAL {
                     Entry::Default
                 } else {
                     Entry::NeedsReset

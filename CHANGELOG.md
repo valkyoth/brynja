@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- DER VideotexString now preserves two-dimensional NAPLPS point, line, rectangle and field instructions, including changes to coordinate width. It does not render them.
 - DER VideotexString now supports repeated NAPLPS segments with unambiguous character-set state. WAIT and the two different reset commands are validated and preserved without executing them.
 - DER GeneralString now validates the active character set inside bibliographic and terminal text spans. Explicit permutation spans round-trip without sorting or changing their contents.
 - Added T.101 GeneralString controls from IR 133 and IR 136. Repeat counts, selected display attributes, plain-text macro definitions, texture clears and field protection now round-trip without rendering text or executing macros.

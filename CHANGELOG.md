@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- VideotexString accepts the NAPLPS alternate right-hand shifts and escaped C1 controls. It validates chained text macro definitions and picture instructions inside downloadable glyphs and texture masks without rendering or expanding them.
 - DER VideotexString now checks picture instructions after SHIFT OUT, both byte ranges of reset coordinates, and explicitly terminated plain-text macro definitions. It preserves their bytes without expanding or executing them.
 - Added arc, polygon, incremental drawing, text/texture attributes and palette controls to DER VideotexString. LS1R can restore the picture set after a right-hand graphic lock. Reading validates operand boundaries; writing preserves the original bytes without rendering.
 - DER VideotexString now preserves two-dimensional NAPLPS point, line, rectangle and field instructions, including changes to coordinate width. It does not render them.

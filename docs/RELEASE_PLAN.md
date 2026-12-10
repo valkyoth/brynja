@@ -8031,7 +8031,8 @@ characters and mosaics via single shifts (low- or high-byte operands) or indepen
 unexpanded repeats), WAIT, selective RESET and standard return. Two-dimensional
 DOMAIN, TEXT, TEXTURE, SET COLOR, SELECT COLOR, BLINK and the six geometric families (POINT, LINE, ARC, RECTANGLE, POLYGON
 and INCREMENTAL, including FIELD) have packaged wire tests. SO selects G1 into GL and LS1R restores G1 into GR.
-Plain-text DEF/DEFT definitions ending with END are preserved, not executed. Re-entry
+Direct and escaped C1 forms share one operand grammar. Plain-text DEF/DEFP/DEFT,
+chained definitions and picture-only glyph/texture definitions are preserved, not executed. Re-entry
 after a non-default inner graphic lock or operand format requires explicit non-selective reset.
 The three types admitting all graphic sets also support spacing graphics from
 twenty ISO 646 repertoires and the seven machine-readable graphic sets

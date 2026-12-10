@@ -147,8 +147,17 @@ four bytes). For example, `BE C1 C2` selects drawing and background
 addresses at the default one-byte width. After selecting supplementary or
 mosaic graphics on the right, `ESC ~` restores the picture set and must be
 followed by a picture instruction. With primary text selected on the left,
-DEF MACRO and DEFT MACRO can carry plain text ending in an explicit END.
-The codec does not store a macro table, expand calls, or transmit data.
+DEF, DEFP and DEFT can carry plain text. END closes a definition; a new
+definition can also end the previous one. Downloadable glyph and texture
+definitions can be empty or contain supported picture instructions. For
+example, `84 41 BC 85` defines texture A with the operand-free SET COLOR
+instruction followed by END. The codec does not draw the texture, store
+a macro table, expand calls or transmit data.
+
+Inside IR 108, `ESC k/l/m` are the alternate spellings of the three
+right-hand locks. Supported C1 controls also accept their two-byte escape
+forms; e.g., `41 1B 46 43` carries the same repeat as `41 86 43`. Writing
+preserves the original spelling. These aliases do not apply outside IR 108.
 
 GeneralString and VideotexString accept the IR 1 bell and file, group,
 record and unit separators as data, not actions. Only GeneralString can

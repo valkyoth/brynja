@@ -69,7 +69,7 @@ fn repeats_require_a_spacing_predecessor_and_never_expand_it() {
         b"\x1b%A\x1c \x95\x1b%@",
         b"\x1b%AA\x80\x1b%@",
         b"\x1b%AA\x94\x1b%@",
-        b"\x1b%AA\x1bH\x1b%@",
+        b"\x1b%AA\x1bH\x87\x1b%@", // escaped REVERSE VIDEO is not repeatable text
     ] {
         assert!(
             VideotexString.from_contents(bad, bad.len()).is_err(),

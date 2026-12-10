@@ -922,12 +922,26 @@ but only while the corresponding half invokes G1. An octet from an active
 graphic chart cannot finish a picture operand. DOMAIN and the operand rules
 are shared between halves, and SI restores primary text without changing GR.
 
-For DEF MACRO (80) and DEFT MACRO (82), this profile accepts a name in
-20–7F or A0–FF, zero or more primary-text bytes in 20–7E and explicit END
-(85), with primary text active in GL (X3.110 §§6.2.2, 6.2.5). An empty
-body spells deletion. The decoder only recognizes the definition; it does
-not maintain a macro table or interpret its contents. DEFP, macro calls,
-embedded controls and implicit termination are not admitted.
+X3.110 Table 2 also assigns `ESC k/l/m` to LS1R/LS2R/LS3R respectively.
+They must change and immediately use the selected set, just like their
+usual spellings. Under §4.3.3, the supported C1 controls (including
+PROTECT and UNPROTECT) can be sent directly or as ESC followed by 40–5F.
+Both spellings have identical operands and preserve the original bytes.
+An escaped END cannot end the IR 108 segment. EDC1–4 remain reserved.
+
+DEF, DEFP and DEFT MACRO (80–82) accept a name in 20–7F or A0–FF and
+zero or more primary-text bytes in 20–7E. Nonempty text requires primary
+GL. END (85) or the start of another definition terminates the current
+one; the latter must itself be valid. An empty body spells deletion.
+Macro calls and embedded controls in macro bodies remain unsupported.
+
+DEF DRCS (83) takes a glyph name from the same range; DEF TEXTURE (84)
+takes mask A–D (41–44 or C1–C4). The body may be empty (clear), or use
+the supported picture instructions in the currently invoked halves. A
+DOMAIN change remains active after the definition. Consecutive DRCS
+commands advance the glyph slot and do not take a second name
+(X3.110 §§6.2.2–5). No glyph, texture, macro table or display is created.
+These are structural checks, not support for arbitrary presentation code.
 
 The remaining geometric opcodes in default GR have the following structural
 checks ([X3.110 §§5.3.3.3, 5.3.3.5–6](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf)):

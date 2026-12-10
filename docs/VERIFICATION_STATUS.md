@@ -121,6 +121,12 @@ mosaics so it cannot complete an operand. NSR tests enumerate the graphic
 row/column pairs and exercise control interruptions. Stored and transmit
 macro definition tests enumerate every byte as name and as body byte,
 including explicit END, empty bodies and rejected embedded controls.
+All 32 C1 positions are checked in direct and escaped form, with identical
+inputs before and after the control. Tests compare all three alternate
+right-hand locks with their usual spellings, require complete termination
+of a 512-definition chain, and compare picture instructions in glyph and
+texture definitions with the same instructions at top level. Tests also
+check inherited DOMAIN width after END and consecutive DRCS slot selection.
 Arc and polygon tests check implicit versus explicit start points at all eight
 widths. Incremental tests check all 64 packing-counter codes and enumerate
 all 4,096 two-byte move payloads separately for line and filled polygon.

@@ -201,6 +201,9 @@ mod tests {
             (VideotexString, b"\x15\x0f\x1b%A\x0e=\\\xc1\x0fA\x1f\xff@\x1b%@"),
             (VideotexString, b"\x15\x0f\x1b%A\x1bo!\x1f!\xa0\x1f@\x07\x1b%@"),
             (VideotexString, b"\x15\x10\x1b%A\x80\xfftext\x85\x82\x7f\x85\x1b%@"),
+            (VideotexString, b"\x15\x11\x1b%A\x1bA!ABC\x1bD\xc4\x1bE\x1b%@"),
+            (VideotexString, b"\x15\x12\x1b%A\x1bm\xff\x1bk\xbc\x1bP\x1bC\xa0\x85\x1b%@"),
+            (VideotexString, b"\x15\x11\x1b%A\x83\x7f\xa1\xc0\x83\xaa\xc1\xc2\x84A\x85\x1b%@"),
             (VideotexString, b"\x15\x0b\x1b%A\x0c\x1c\x36\xff\x1e\x1b%@"),
             (
                 VideotexString,
@@ -307,6 +310,8 @@ mod tests {
             (VideotexString, b"\x15\x0d\x1b%A\x1b|\xff\x0e=\\\xff\x1b%@"),
             (VideotexString, b"\x15\x09\x1b%A\x1f@\x87\x1b%@"),
             (VideotexString, b"\x15\x09\x1b%A\x80!A\x1b%@"),
+            (VideotexString, b"\x15\x0c\x1b%A\x80!a\x84E\x85\x1b%@"),
+            (VideotexString, b"\x15\x0b\x1b%A\x83!A\x1bE\x1b%@"),
             (VideotexString, b"\x15\x10\x1b%A\x1b|\xff\x1b%@\x1b%AA\x1b%@"),
             (VideotexString, b"\x15\x0b\x1b%A\x1c@@\x86@\x1b%@"),
             (VideotexString, b"\x15\x09X\x1b%AA\x0e\x1b%@"),

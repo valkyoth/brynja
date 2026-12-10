@@ -217,6 +217,12 @@ def main():
                          'incremental_moves_consume_modifiers_across_bytes_but_not_across_opcodes'):
                 if f'test asn1::basic::registered::ir108::geometry_tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER Videotex coordinate test: {version} {name}')
+            for name in ('c1_spellings_share_operands_not_just_the_opcode',
+                         'named_clears_and_chained_definitions_validate_the_next_command',
+                         'alternate_right_locks_select_the_same_set_and_cannot_relock_it',
+                         'graphic_definitions_use_the_active_picture_grammar_and_keep_domain'):
+                if f'test asn1::basic::registered::ir108::control_tests::{name} ... ok' not in writer:
+                    raise ValueError(f'missing packaged DER Videotex control test: {version} {name}')
             for name in ('all_picture_opcodes_have_the_same_grammar_in_either_half',
                          'shift_out_preserves_independent_graphics_and_operand_boundaries',
                          'interrupted_reset_dispatches_its_control_in_the_restored_state',

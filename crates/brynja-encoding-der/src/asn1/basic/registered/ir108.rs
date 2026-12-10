@@ -5,6 +5,8 @@ use super::BasicError;
 #[cfg(test)]
 mod colour_tests;
 #[cfg(test)]
+mod control_tests;
+#[cfg(test)]
 mod geometry_tests;
 #[cfg(test)]
 mod invocation_tests;
@@ -81,13 +83,86 @@ enum Previous {
     Control,
 }
 
-fn after_control(body: &[u8], previous: Previous) -> Option<&[u8]> {
+// X3.110 §4.3.3: ESC Fe is an alternative spelling of a C1 code even
+// in the eight-bit environment. Never consume a lock or ESC % @ here.
+fn c1(body: &[u8]) -> Option<(u8, &[u8])> {
     match body {
-        // §6.1.2 effectors, §6.1.6 BEL/CAN/SDC, and Figure 65 text/blink.
-        [
-            0x07..=0x0d | 0x18 | 0x1a | 0x1e | 0x88..=0x8f | 0x95..=0x9e,
-            tail @ ..,
-        ] => Some(tail),
+        [code @ 0x80..=0x9f, tail @ ..] => Some((*code, tail)),
+        [0x1b, fe @ 0x40..=0x5f, tail @ ..] => Some((0x80 | (fe & 0x1f), tail)),
+        _ => None,
+    }
+}
+
+fn definition<'a>(
+    code: u8,
+    data: &'a [u8],
+    left: Left,
+    gr_picture: bool,
+    domain: &mut Domain,
+) -> Option<&'a [u8]> {
+    let [name, payload @ ..] = data else {
+        return None;
+    };
+    match code {
+        // §6.2.2: delete or define a macro using only primary text. DEFP
+        // would also display the text; the codec neither displays nor stores.
+        0x80..=0x82 if name & 0x7f >= 0x20 => {
+            let n = payload.iter().position(|b| !(0x20..=0x7e).contains(b))?;
+            if n != 0 && left != Left::Primary {
+                return None;
+            }
+            let terminator = payload.get(n..)?;
+            return match c1(terminator)? {
+                (0x85, tail) => Some(tail),
+                // A new definition ends this macro, but the new command
+                // (including its name and eventual terminator) must still parse.
+                (0x80..=0x84, _) => Some(terminator),
+                _ => None,
+            };
+        }
+        0x83 if name & 0x7f >= 0x20 => (),
+        0x84 if (0x41..=0x44).contains(&(name & 0x7f)) => (),
+        _ => return None,
+    }
+    // §§6.2.3–4: validate picture instructions without creating a glyph
+    // or mask. Changes to the DOMAIN survive END. An immediately repeated
+    // DEF DRCS advances the character slot rather than consuming a new name.
+    let mut body = payload;
+    loop {
+        match c1(body) {
+            Some((0x85, tail)) => return Some(tail),
+            Some((0x83, next)) if code == 0x83 => body = next,
+            Some((0x80..=0x84, _)) => return Some(body),
+            Some(_) => return None,
+            None => body = pdi_item(body, domain, left == Left::Picture, gr_picture).ok()??,
+        }
+    }
+}
+
+fn after_control<'a>(
+    body: &'a [u8],
+    previous: Previous,
+    left: Left,
+    gr_picture: bool,
+    domain: &mut Domain,
+) -> Option<&'a [u8]> {
+    if let Some((code, data)) = c1(body) {
+        return match (code, data) {
+            (0x80..=0x84, _) => definition(code, data, left, gr_picture, domain),
+            // §6.2.7: ignore bit 8 of the repeat count. Never expand it.
+            (0x86, [0x40..=0x7f | 0xc0..=0xff, tail @ ..]) | (0x87, tail)
+                if previous == Previous::Graphic =>
+            {
+                Some(tail)
+            }
+            // Text, blink and field protection; no device-specific EDCs.
+            (0x88..=0x90 | 0x95..=0x9f, tail) => Some(tail),
+            _ => None,
+        };
+    }
+    match body {
+        // §6.1.2 effectors and §6.1.6 BEL/CAN/SDC.
+        [0x07..=0x0d | 0x18 | 0x1a | 0x1e, tail @ ..] => Some(tail),
         // APS coordinates are numbers independent of either graphic chart.
         [
             0x1c,
@@ -95,12 +170,6 @@ fn after_control(body: &[u8], previous: Previous) -> Option<&[u8]> {
             0x20..=0x7f | 0xa0..=0xff,
             tail @ ..,
         ] => Some(tail),
-        // Ignore bit 8 of the repeat count. Only consume it; never expand it.
-        [0x86, 0x40..=0x7f | 0xc0..=0xff, tail @ ..] | [0x87, tail @ ..]
-            if previous == Previous::Graphic =>
-        {
-            Some(tail)
-        }
         _ => None,
     }
 }
@@ -291,7 +360,7 @@ pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), Basi
         }
         // LS1R restores G1 into GR without resetting DOMAIN or GL. Like the
         // other locks, require an actual change and immediate use of the set.
-        if let [0x1b, b'~', rest @ ..] = body {
+        if let [0x1b, b'~' | b'k', rest @ ..] = body {
             if right.is_none() || !matches!(rest.first(), Some(0xa0..=0xbf)) {
                 return Err(BasicError::UnsupportedRepertoire);
             }
@@ -306,20 +375,7 @@ pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), Basi
             previous = Previous::Control;
             continue;
         }
-        // §6.2.2: stored and transmit definitions, including empty deletion.
-        // Accept only primary text ending at explicit END, never a macro call.
-        if let [0x80 | 0x82, 0x20..=0x7f | 0xa0..=0xff, payload @ ..] = body
-            && left == Left::Primary
-        {
-            let end = payload.iter().position(|b| !(0x20..=0x7e).contains(b));
-            let Some([0x85, tail @ ..]) = end.and_then(|n| payload.get(n..)) else {
-                return Err(BasicError::UnsupportedRepertoire);
-            };
-            body = tail;
-            previous = Previous::Control;
-            continue;
-        }
-        if let Some(tail) = after_control(body, previous) {
+        if let Some(tail) = after_control(body, previous, left, right.is_none(), &mut domain) {
             previous = Previous::Control;
             body = tail;
             continue;
@@ -378,11 +434,11 @@ pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), Basi
             // to introduce an actual graphic, not a trailing or unused shift.
             [
                 0x1b,
-                selector @ (b'}' | b'|'),
+                selector @ (b'}' | b'l' | b'|' | b'm'),
                 cell @ 0xa0..=0xff,
                 tail @ ..,
             ] => {
-                let chart = if *selector == b'}' {
+                let chart = if matches!(selector, b'}' | b'l') {
                     Chart::Supplementary
                 } else {
                     Chart::Mosaic

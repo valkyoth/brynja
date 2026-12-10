@@ -72,7 +72,7 @@ fn interrupted_reset_dispatches_its_control_in_the_restored_state() {
 
 #[test]
 fn macro_definitions_check_name_text_and_explicit_end_without_expansion() {
-    for opcode in [0x80, 0x82] {
+    for opcode in [0x80, 0x81, 0x82] {
         for byte in 0..=u8::MAX {
             assert_eq!(admits(&[opcode, byte, 0x85]), byte & 0x7f >= 0x20);
             assert_eq!(
@@ -86,7 +86,7 @@ fn macro_definitions_check_name_text_and_explicit_end_without_expansion() {
     for bad in [
         &b"\x80!abc"[..],
         b"\x80!a\x85\x87",
-        b"\x81!x\x85",
+        b"\x81!x\x19!\x85",
         b"\x0e<\x82!abc\x85",
         b"\x80!a\x1b%@A\x1b%Ab\x85",
     ] {

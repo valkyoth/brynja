@@ -7,6 +7,8 @@ mod colour_tests;
 #[cfg(test)]
 mod geometry_tests;
 #[cfg(test)]
+mod invocation_tests;
+#[cfg(test)]
 mod tests;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -15,13 +17,21 @@ enum Chart {
     Mosaic,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Left {
+    Primary,
+    Picture,
+    Graphic(Chart),
+}
+
 // SI must make its next primary character available. Position 2/0 already
-// denotes SPACE in a 94-cell set, but denotes a mosaic under LS3 (§4.4).
-fn restore_primary(left: &mut Option<Chart>, byte: u8) -> Result<(), BasicError> {
-    if left.is_some()
-        && ((0x21..=0x7e).contains(&byte) || (byte == b' ' && *left == Some(Chart::Mosaic)))
+// denotes SPACE in a 94-cell set, but a mosaic under LS3 or RESET under SO.
+fn restore_primary(left: &mut Left, byte: u8) -> Result<(), BasicError> {
+    if *left != Left::Primary
+        && ((0x21..=0x7e).contains(&byte)
+            || (byte == b' ' && *left != Left::Graphic(Chart::Supplementary)))
     {
-        *left = None;
+        *left = Left::Primary;
         Ok(())
     } else {
         Err(BasicError::UnsupportedRepertoire)
@@ -33,7 +43,7 @@ impl Chart {
         self,
         cell: u8,
         rest: &'a [u8],
-        left: &mut Option<Chart>,
+        left: &mut Left,
     ) -> Result<&'a [u8], BasicError> {
         match (self, cell) {
             (Self::Supplementary, 0x21..=0x3f | 0x50..=0x7e) => Ok(rest),
@@ -42,9 +52,11 @@ impl Chart {
             (Self::Supplementary, 0x40..=0x4f) => {
                 let (base, tail) = match (rest, *left) {
                     // SPACE in either 94-cell set produces the spacing form.
-                    ([b' ', tail @ ..], None | Some(Self::Supplementary)) => return Ok(tail),
-                    ([base, tail @ ..], None) => (*base, tail),
-                    ([0x0f, base, tail @ ..], Some(_)) => {
+                    ([b' ', tail @ ..], Left::Primary | Left::Graphic(Self::Supplementary)) => {
+                        return Ok(tail);
+                    }
+                    ([base, tail @ ..], Left::Primary) => (*base, tail),
+                    ([0x0f, base, tail @ ..], _) => {
                         restore_primary(left, *base)?;
                         (*base, tail)
                     }
@@ -133,19 +145,27 @@ fn incremental_moves(data: &[u8], width: usize, polygon: bool) -> bool {
     !moves.is_empty() && !modifier
 }
 
-// In the default GR, opcodes and numeric data belong to the same PDI set.
-// Consume the contiguous numeric run once. Its terminator is the next item.
-fn pdi_item<'a>(body: &'a [u8], domain: &mut Domain) -> Result<Option<&'a [u8]>, BasicError> {
-    let [opcode @ 0xa0..=0xbf, operands @ ..] = body else {
+// An operand byte belongs to the instruction only if its half invokes the
+// picture set. With G1 in both halves, a run may use either (X3.110 §5.3).
+fn pdi_item<'a>(
+    body: &'a [u8],
+    domain: &mut Domain,
+    gl: bool,
+    gr: bool,
+) -> Result<Option<&'a [u8]>, BasicError> {
+    let [opcode, operands @ ..] = body else {
         return Ok(None);
     };
+    if !((gl && (0x20..=0x3f).contains(opcode)) || (gr && (0xa0..=0xbf).contains(opcode))) {
+        return Ok(None);
+    }
     let end = operands
         .iter()
-        .position(|&b| b < 0xc0)
+        .position(|&b| !((gl && (0x40..=0x7f).contains(&b)) || (gr && b >= 0xc0)))
         .unwrap_or(operands.len());
     let (data, tail) = operands.split_at(end);
     let width = domain.coordinate_width();
-    match (opcode, data) {
+    match (opcode | 0x80, data) {
         // Figure 29: absent operands have zero defaults; a third is reserved.
         (0xa0, [] | [_] | [_, _]) => {
             if data.first().is_some_and(|first| first & 1 != 0) {
@@ -154,10 +174,10 @@ fn pdi_item<'a>(body: &'a [u8], domain: &mut Domain) -> Result<Option<&'a [u8]>,
         }
         // The new width applies to DOMAIN's own optional logical-pel operand.
         // §5.3.2.2.5 pads a short operand for display; preserve its wire length.
-        (0xa1, [format @ 0xc0..=0xdf, pel @ ..])
-            if pel.len() <= Domain(*format).coordinate_width() =>
+        (0xa1, [format, pel @ ..])
+            if format & 0x20 == 0 && pel.len() <= Domain(format | 0x80).coordinate_width() =>
         {
-            *domain = Domain(*format);
+            *domain = Domain(format | 0x80);
         }
         // Figures 16 and 19: all six bits of each fixed octet are assigned.
         // A short TEXT fixed operand is completed by implicit low zero bits.
@@ -184,14 +204,15 @@ fn pdi_item<'a>(body: &'a [u8], domain: &mut Domain) -> Result<Option<&'a [u8]>,
         (0xb8, _) if data.chunks(width).len() <= 2 => (),
         // INCREMENTAL POINT has a packing count, not a coordinate. Require
         // enough six-bit numeric data for at least one colour specification.
-        (0xb9, [count @ 0xc1..=0xf0, colors @ ..])
-            if colors.len() >= usize::from(count & 63).div_ceil(6) => {}
-        (0xba | 0xbb, _) if incremental_moves(data, width, *opcode == 0xbb) => (),
+        (0xb9, [count, colors @ ..])
+            if (1..=48).contains(&(count & 63))
+                && colors.len() >= usize::from(count & 63).div_ceil(6) => {}
+        (0xba | 0xbb, _) if incremental_moves(data, width, opcode & 0x7f == 0x3b) => (),
         // SET COLOR: absent means transparent; a numeric run contains one
         // or more colours (implicit repetition, final colour may be short).
         (0xbc, _) => (),
         // Figure 28: DC is fixed and at least one six-bit interval follows.
-        (0xbd, [0xdc, _, ..]) => (),
+        (0xbd, [0x5c | 0xdc, _, ..]) => (),
         // SELECT COLOR alone selects mode zero. Each address uses the
         // single-value width, not the coordinate width. Reject reserved data.
         (0xbe, _) if data.chunks(domain.address_width()).len() <= 2 => (),
@@ -224,41 +245,76 @@ pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), Basi
     if matches!(entry, Entry::NeedsReset) && !body.starts_with(&[0x1f]) {
         return Err(BasicError::UnsupportedRepertoire);
     }
-    // None in GL is primary G0; None in GR is the G1 PDI set.
-    let mut left: Option<Chart> = None;
+    // At entry G0 is in GL; None in GR means the G1 picture set.
+    let mut left = Left::Primary;
     let mut right: Option<Chart> = None;
     let mut domain = Domain::INITIAL;
     loop {
         if let [0x1f, rest @ ..] = body {
-            // §6.1.6.5: an immediately following control terminates NSR;
-            // leave it for ordinary dispatch. Support explicit low-half
-            // coordinates, without treating them as repeatable graphics.
+            // §6.1.6.5: match coordinate pairs or ignored pairs in either
+            // half. A control in either position must be dispatched afresh.
             body = match rest {
-                [0x40..=0x7f, 0x40..=0x7f, tail @ ..] => tail,
+                [
+                    0x40..=0x7f | 0xc0..=0xff,
+                    0x40..=0x7f | 0xc0..=0xff,
+                    tail @ ..,
+                ]
+                | [
+                    0x20..=0x3f | 0xa0..=0xbf,
+                    0x20..=0x3f | 0xa0..=0xbf,
+                    tail @ ..,
+                ] => tail,
                 [0x00..=0x1f | 0x80..=0x9f, ..] => rest,
+                [0x20..=0x7f | 0xa0..=0xff, control @ ..]
+                    if matches!(control.first(), Some(0x00..=0x1f | 0x80..=0x9f)) =>
+                {
+                    control
+                }
                 _ => return Err(BasicError::UnsupportedRepertoire),
             };
-            left = None;
+            left = Left::Primary;
             right = None;
             domain = Domain::INITIAL;
             previous = Previous::Control;
             continue;
         }
-        // Unlike NSR, selective RESET does not restore graphic invocation.
+        // SO invokes G1 in GL; the immediate use must actually be in GL.
+        if let [0x0e, rest @ ..] = body {
+            if left == Left::Picture || !matches!(rest.first(), Some(0x20..=0x3f)) {
+                return Err(BasicError::UnsupportedRepertoire);
+            }
+            body = pdi_item(rest, &mut domain, true, right.is_none())?
+                .ok_or(BasicError::UnsupportedRepertoire)?;
+            left = Left::Picture;
+            previous = Previous::Control;
+            continue;
+        }
         // LS1R restores G1 into GR without resetting DOMAIN or GL. Like the
         // other locks, require an actual change and immediate use of the set.
         if let [0x1b, b'~', rest @ ..] = body {
-            if right.is_none() {
+            if right.is_none() || !matches!(rest.first(), Some(0xa0..=0xbf)) {
                 return Err(BasicError::UnsupportedRepertoire);
             }
-            body = pdi_item(rest, &mut domain)?.ok_or(BasicError::UnsupportedRepertoire)?;
+            body = pdi_item(rest, &mut domain, left == Left::Picture, true)?
+                .ok_or(BasicError::UnsupportedRepertoire)?;
             right = None;
             previous = Previous::Control;
             continue;
         }
-        if right.is_none()
-            && let Some(tail) = pdi_item(body, &mut domain)?
+        if let Some(tail) = pdi_item(body, &mut domain, left == Left::Picture, right.is_none())? {
+            body = tail;
+            previous = Previous::Control;
+            continue;
+        }
+        // §6.2.2: stored and transmit definitions, including empty deletion.
+        // Accept only primary text ending at explicit END, never a macro call.
+        if let [0x80 | 0x82, 0x20..=0x7f | 0xa0..=0xff, payload @ ..] = body
+            && left == Left::Primary
         {
+            let end = payload.iter().position(|b| !(0x20..=0x7e).contains(b));
+            let Some([0x85, tail @ ..]) = end.and_then(|n| payload.get(n..)) else {
+                return Err(BasicError::UnsupportedRepertoire);
+            };
             body = tail;
             previous = Previous::Control;
             continue;
@@ -272,18 +328,23 @@ pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), Basi
         // consumed together with its nonspacing mark. Control operands do not.
         body = match body {
             [0x1b, b'%', b'@', tail @ ..] if previous != Previous::Start => {
-                let entry = if left.is_none() && right.is_none() && domain == Domain::INITIAL {
+                let entry = if left == Left::Primary && right.is_none() && domain == Domain::INITIAL
+                {
                     Entry::Default
                 } else {
                     Entry::NeedsReset
                 };
                 return Ok((entry, tail));
             }
-            [b' ', tail @ ..] if previous != Previous::Start && left != Some(Chart::Mosaic) => tail,
+            [b' ', tail @ ..]
+                if previous != Previous::Start && left != Left::Graphic(Chart::Mosaic) =>
+            {
+                tail
+            }
             [cell @ 0x20..=0x7f, tail @ ..] => match left {
-                Some(chart) => chart.consume(*cell, tail, &mut left)?,
-                None if (0x21..=0x7e).contains(cell) => tail,
-                None => return Err(BasicError::UnsupportedRepertoire),
+                Left::Graphic(chart) => chart.consume(*cell, tail, &mut left)?,
+                Left::Primary if (0x21..=0x7e).contains(cell) => tail,
+                _ => return Err(BasicError::UnsupportedRepertoire),
             },
             // §4.3.3: bit 8 does not select GR for the single-shift operand.
             // C0/C1 positions still have no cell in either graphic chart.
@@ -303,10 +364,10 @@ pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), Basi
                 } else {
                     Chart::Mosaic
                 };
-                if left == Some(chart) {
+                if left == Left::Graphic(chart) {
                     return Err(BasicError::UnsupportedRepertoire);
                 }
-                left = Some(chart);
+                left = Left::Graphic(chart);
                 chart.consume(*cell, tail, &mut left)?
             }
             [0x0f, cell, tail @ ..] => {

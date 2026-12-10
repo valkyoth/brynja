@@ -115,6 +115,12 @@ The geometric instruction tests check every two-dimensional DOMAIN format
 and all eight coordinate widths, including short final operands, missing
 second operands and the two distinct reset rules. External fixtures check
 exact bytes and reject a partial SET and LINE without its end coordinate.
+The SO tests compare all 32 picture opcodes against the default GR decoder
+using low, high and mixed numeric bytes; negative cases switch one half to
+mosaics so it cannot complete an operand. NSR tests enumerate the graphic
+row/column pairs and exercise control interruptions. Stored and transmit
+macro definition tests enumerate every byte as name and as body byte,
+including explicit END, empty bodies and rejected embedded controls.
 Arc and polygon tests check implicit versus explicit start points at all eight
 widths. Incremental tests check all 64 packing-counter codes and enumerate
 all 4,096 two-byte move payloads separately for line and filled polygon.

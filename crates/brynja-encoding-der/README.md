@@ -104,7 +104,10 @@ For low bytes use `ESC n` for supplementary or `ESC o` for mosaic
 graphics. Use SI (0F hex) to return to primary text. For example,
 `b"\x1bnH\x0fe"` also encodes “ë”: SI makes the final `e` a primary letter.
 The low-byte selection does not change how high bytes are read.
-Each locking shift must introduce a graphic from the new set. A plain
+Each locking shift must use the newly selected set immediately. SHIFT OUT
+(`0E`) selects the picture set for low bytes; for example, `0E 3D 5C C3`
+encodes WAIT using both halves while both select that set. SI restores
+primary text. A plain
 SPACE cannot start the segment. The segment may start with a cursor or
 screen-format control. For example, `b"\x1c\x36\xff"` sets the cursor
 address to row 22, column 95 inside IR 108. The codec checks the two
@@ -119,7 +122,9 @@ The default right-hand instruction set admits WAIT and selective RESET as
 data: `BD DC C3` (hex), for example, preserves a wait interval but never
 delays the application. Neither command changes the graphic sets. The
 separate non-selective reset (NSR, `1F`) does restore both sets. The codec
-accepts it before another control or with two explicit bytes in `40–7F`.
+accepts two address bytes in `40–7F` or `C0–FF` (either half per byte).
+Two non-address graphics denote a reset without positioning. A control
+in either position ends the reset and must itself be valid.
 After returning to Videotex, a later segment may start normally if the
 previous segment left the default graphic sets and operand format active.
 Otherwise start it with NSR.
@@ -141,7 +146,9 @@ the application. Palette addresses use a separate DOMAIN width (one to
 four bytes). For example, `BE C1 C2` selects drawing and background
 addresses at the default one-byte width. After selecting supplementary or
 mosaic graphics on the right, `ESC ~` restores the picture set and must be
-followed by a picture instruction. Macro definitions are still unsupported.
+followed by a picture instruction. With primary text selected on the left,
+DEF MACRO and DEFT MACRO can carry plain text ending in an explicit END.
+The codec does not store a macro table, expand calls, or transmit data.
 
 GeneralString and VideotexString accept the IR 1 bell and file, group,
 record and unit separators as data, not actions. Only GeneralString can

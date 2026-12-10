@@ -361,7 +361,7 @@ fn reset_restores_both_inner_charts_but_not_the_outer_registers() {
             let body = [27, 37, 65, 31, row, col, 27, 37, 64];
             assert_eq!(
                 VideotexString.from_contents(&body, body.len()).is_ok(),
-                (0x40..=0x7f).contains(&row) && (0x40..=0x7f).contains(&col)
+                (row & 0x7f >= 0x40) == (col & 0x7f >= 0x40)
             );
         }
     }
@@ -377,7 +377,7 @@ fn reset_restores_both_inner_charts_but_not_the_outer_registers() {
         (b"\x1b%A\x1f\x08A\x1b%@", true),
         (b"\x1b%A\x1f\x19He\x1b%@", true),
         (b"\x1b%A\x1f\x19H\x1b%@", false),
-        (b"\x1b%A\x1f@\x1b%@", false),
+        (b"\x1b%A\x1f@\x1b%@", true), // ESC terminates the reset, then returns
     ] {
         assert_eq!(VideotexString.from_contents(wire, wire.len()).is_ok(), ok);
     }
@@ -418,7 +418,7 @@ fn successive_segments_require_unambiguous_invocation_and_complete_items() {
             }
         }
     }
-    for tail in [&b"\x87"[..], b"\x19H", b"\x1fA", b"", b"\x1b%AX"] {
+    for tail in [&b"\x87"[..], b"\x19H", b"\x1fA!", b"", b"\x1b%AX"] {
         let wire = [&b"\x1b%AX\x1b%@\x1b%A"[..], tail, b"\x1b%@"].concat();
         assert!(VideotexString.from_contents(&wire, wire.len()).is_err());
     }

@@ -867,9 +867,11 @@ the graphic selections. No repetition or display operation is performed.
 
 **Reset and re-entry.** X3.110 §6.1.6.5 distinguishes NSR (1F) from selective
 RESET: NSR restores the inner graphic designations and both invocation areas.
-The profile accepts two explicit coordinates in 40–7F, or a control immediately
-after NSR, which must itself be parsed. It does not interpret partial,
-high-half or ignored coordinate spellings. BEL, CAN and SDC (§6.1.6.2–4)
+Each coordinate may come from 40–7F or C0–FF. A pair with both bytes from
+20–3F or A0–BF is consumed without positioning. A control in either slot
+terminates NSR and is parsed with restored state, even if it is the ESC of
+the standard return. A pair with one coordinate-class graphic and one
+non-coordinate graphic is outside this profile. BEL, CAN and SDC (§6.1.6.2–4)
 are preserved at item boundaries, not executed. Standard return restores the
 outer Videotex coding state, not the inner locks. Segments may recur. When
 a previous segment exited with a non-default lock or DOMAIN format, the next must begin with
@@ -914,6 +916,19 @@ consults a palette nor runs a timer. After LS2R or LS3R, LS1R (`ESC ~`)
 can switch GR back to the picture set. The next item must use that set;
 the left graphic lock and DOMAIN stay unchanged.
 
+SO (0E) selects G1 into GL; its first instruction must use a low opcode
+(20–3F). Numeric data may come from GL (40–7F), GR (C0–FF), or both,
+but only while the corresponding half invokes G1. An octet from an active
+graphic chart cannot finish a picture operand. DOMAIN and the operand rules
+are shared between halves, and SI restores primary text without changing GR.
+
+For DEF MACRO (80) and DEFT MACRO (82), this profile accepts a name in
+20–7F or A0–FF, zero or more primary-text bytes in 20–7E and explicit END
+(85), with primary text active in GL (X3.110 §§6.2.2, 6.2.5). An empty
+body spells deletion. The decoder only recognizes the definition; it does
+not maintain a macro table or interpret its contents. DEFP, macro calls,
+embedded controls and implicit termination are not admitted.
+
 The remaining geometric opcodes in default GR have the following structural
 checks ([X3.110 §§5.3.3.3, 5.3.3.5–6](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf)):
 
@@ -928,7 +943,7 @@ These are encoding checks, not guarantees about positions, screen boundaries,
 intersection or fill. No renderer or geometry buffer is needed.
 
 Nonempty contents and explicit standard return remain requirements of this
-profile. Unsupported invocation and operand spellings, macros and arbitrary payloads
+profile. Unsupported invocation and operand spellings, macro calls and arbitrary payloads
 are not validated or executed. The packaged tests check all 256 octets both
 as first and subsequent text under each of the five registered string tags,
 every proper nonempty prefix of a literal segment, and restoration of the
@@ -1217,7 +1232,7 @@ values of this type supported?”.
 | Registered-string family | Current coverage against X.680 Table 8 | What is still open |
 | --- | --- | --- |
 | TeletexString (20) | Each of the 14 named registrations has at least one admitted form. | Controls and combinations remain restricted; recognizing a registration is not validating its entire repertoire. |
-| VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers text, supplementary and mosaic graphics, format effectors, reset-aware re-entry and structural forms for all 24 geometric opcodes and all eight picture attribute controls in two-dimensional GR. | Macros, additional invocation and operand spellings remain unsupported; the other registrations also retain the profile limits above. |
+| VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers text, supplementary and mosaic graphics, format effectors, reset-aware re-entry, plain-text macro definitions, and structural forms for all 32 two-dimensional picture opcodes in GL and GR. | Macro calls, richer definitions and additional invocation and operand spellings remain unsupported; the other registrations also retain the profile limits above. |
 | GraphicString (25) and ObjectDescriptor (7) | All 132 graphic registrations have a working example; ObjectDescriptor uses GraphicString contents. | Not every character combination or invocation in those sets is supported. |
 | GeneralString (27) | All 132 graphic sets, all 13 primary control sets and nine supplementary control sets have working examples. IR 105 is not applicable to canonical GeneralString. | The examples do not cover every graphic combination or control; unsupported forms are not passed through. |
 

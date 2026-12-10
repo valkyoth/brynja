@@ -8029,8 +8029,8 @@ characters and mosaics via single shifts (low- or high-byte operands) or indepen
 (LS2/LS3 and LS2R/LS3R), SI to restore primary text, the eight X3.110
 §6.1.2 format effectors, the Figure 65 text and blink controls (including
 unexpanded repeats), WAIT, selective RESET and standard return. Two-dimensional
-DOMAIN, TEXT, TEXTURE and the six geometric families (POINT, LINE, ARC, RECTANGLE, POLYGON
-and INCREMENTAL, including FIELD) have packaged wire tests. Re-entry
+DOMAIN, TEXT, TEXTURE, SET COLOR, SELECT COLOR, BLINK and the six geometric families (POINT, LINE, ARC, RECTANGLE, POLYGON
+and INCREMENTAL, including FIELD) have packaged wire tests. LS1R can restore G1 into GR before a picture instruction. Re-entry
 after a non-default inner graphic lock or operand format requires explicit non-selective reset.
 The three types admitting all graphic sets also support spacing graphics from
 twenty ISO 646 repertoires and the seven machine-readable graphic sets

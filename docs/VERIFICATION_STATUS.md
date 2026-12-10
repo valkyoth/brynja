@@ -123,6 +123,12 @@ truncated colour specification and a polygon with an unfinished modifier.
 These checks do not compare rendered images.
 All 4,096 full TEXT header combinations and all 64 TEXTURE headers are
 accepted in package tests; size operands are checked at each DOMAIN width.
+Palette tests cover all 32 two-dimensional DOMAIN headers and the lengths
+through four complete BLINK records. They distinguish single-value addresses
+from coordinates, exercise both reset rules, and check that LS1R restores
+picture instructions without changing the left graphic set or address width.
+External fixtures preserve the exact bytes and reject excess SELECT COLOR
+data and a truncated repeated BLINK.
 For SS2 and SS3 the tests check every operand byte at first
 and subsequent use under all five tags, and every possible byte following
 each of the 16 supplementary marks in both low- and high-byte spellings

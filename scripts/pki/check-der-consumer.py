@@ -217,6 +217,11 @@ def main():
                          'incremental_moves_consume_modifiers_across_bytes_but_not_across_opcodes'):
                 if f'test asn1::basic::registered::ir108::geometry_tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER Videotex coordinate test: {version} {name}')
+            for name in ('palette_controls_follow_address_width_not_coordinate_width',
+                         'palette_width_obeys_selective_and_nonselective_resets',
+                         'right_pdi_lock_requires_use_and_preserves_left_chart_and_domain'):
+                if f'test asn1::basic::registered::ir108::colour_tests::{name} ... ok' not in writer:
+                    raise ValueError(f'missing packaged DER Videotex palette test: {version} {name}')
             run(['cargo', '+' + version, 'test', *flags, '--doc'], manifests[direct].parent, env)
             for target, count in ((['--lib'], 11), (['--test', 'der_reader'], 14), (['--test', 'asn1'], 9),
                                   (['--test', 'direct_der_reader'], 14), (['--test', 'direct_asn1'], 9)):

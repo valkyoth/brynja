@@ -901,6 +901,19 @@ Both may then carry one dimension operand, up to the current coordinate
 width. Extra numeric bytes are reserved. These checks cover Tables 6–13
 and Figures 16 and 19; they do not load a font or apply a texture mask.
 
+The palette controls follow [X3.110 §§5.3.2.5–7](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf).
+SET COLOR (BC) without data denotes transparency; otherwise it accepts
+successive colour specifications, including a short final colour. SELECT
+COLOR (BE) takes zero, one or two addresses; the last may be short. The
+profile rejects reserved excess data. Addresses use the single-value DOMAIN
+width (1–4), not the coordinate width (1–8). BLINK (BF) without data
+denotes cancellation. For a nonempty BLINK the profile requires an address
+and both ON and OFF interval bytes; the final start-delay byte may be
+omitted. Additional processes follow a complete record. The codec neither
+consults a palette nor runs a timer. After LS2R or LS3R, LS1R (`ESC ~`)
+can switch GR back to the picture set. The next item must use that set;
+the left graphic lock and DOMAIN stay unchanged.
+
 The remaining geometric opcodes in default GR have the following structural
 checks ([X3.110 §§5.3.3.3, 5.3.3.5–6](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf)):
 
@@ -915,7 +928,7 @@ These are encoding checks, not guarantees about positions, screen boundaries,
 intersection or fill. No renderer or geometry buffer is needed.
 
 Nonempty contents and explicit standard return remain requirements of this
-profile. Other locking shifts, other picture instructions, macros and arbitrary payloads
+profile. Unsupported invocation and operand spellings, macros and arbitrary payloads
 are not validated or executed. The packaged tests check all 256 octets both
 as first and subsequent text under each of the five registered string tags,
 every proper nonempty prefix of a literal segment, and restoration of the
@@ -1204,7 +1217,7 @@ values of this type supported?”.
 | Registered-string family | Current coverage against X.680 Table 8 | What is still open |
 | --- | --- | --- |
 | TeletexString (20) | Each of the 14 named registrations has at least one admitted form. | Controls and combinations remain restricted; recognizing a registration is not validating its entire repertoire. |
-| VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers text, supplementary and mosaic graphics, format effectors, text/blink controls, reset-aware re-entry, WAIT, selective RESET, TEXT/TEXTURE and structural forms for all 24 two-dimensional geometric opcodes in default GR. | Picture colour/blink instructions and macros remain unsupported; the other registrations also retain the profile limits above. |
+| VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers text, supplementary and mosaic graphics, format effectors, reset-aware re-entry and structural forms for all 24 geometric opcodes and all eight picture attribute controls in two-dimensional GR. | Macros, additional invocation and operand spellings remain unsupported; the other registrations also retain the profile limits above. |
 | GraphicString (25) and ObjectDescriptor (7) | All 132 graphic registrations have a working example; ObjectDescriptor uses GraphicString contents. | Not every character combination or invocation in those sets is supported. |
 | GeneralString (27) | All 132 graphic sets, all 13 primary control sets and nine supplementary control sets have working examples. IR 105 is not applicable to canonical GeneralString. | The examples do not cover every graphic combination or control; unsupported forms are not passed through. |
 

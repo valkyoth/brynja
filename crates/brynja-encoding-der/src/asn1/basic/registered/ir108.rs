@@ -3,6 +3,8 @@
 use super::BasicError;
 
 #[cfg(test)]
+mod colour_tests;
+#[cfg(test)]
 mod geometry_tests;
 #[cfg(test)]
 mod tests;
@@ -105,6 +107,10 @@ struct Domain(u8);
 impl Domain {
     const INITIAL: Self = Self(0xc8);
 
+    fn address_width(self) -> usize {
+        usize::from((self.0 & 3).saturating_add(1))
+    }
+
     fn coordinate_width(self) -> usize {
         usize::from(((self.0 >> 2) & 7).saturating_add(1))
     }
@@ -130,7 +136,7 @@ fn incremental_moves(data: &[u8], width: usize, polygon: bool) -> bool {
 // In the default GR, opcodes and numeric data belong to the same PDI set.
 // Consume the contiguous numeric run once. Its terminator is the next item.
 fn pdi_item<'a>(body: &'a [u8], domain: &mut Domain) -> Result<Option<&'a [u8]>, BasicError> {
-    let [opcode @ (0xa0..=0xbb | 0xbd), operands @ ..] = body else {
+    let [opcode @ 0xa0..=0xbf, operands @ ..] = body else {
         return Ok(None);
     };
     let end = operands
@@ -181,8 +187,26 @@ fn pdi_item<'a>(body: &'a [u8], domain: &mut Domain) -> Result<Option<&'a [u8]>,
         (0xb9, [count @ 0xc1..=0xf0, colors @ ..])
             if colors.len() >= usize::from(count & 63).div_ceil(6) => {}
         (0xba | 0xbb, _) if incremental_moves(data, width, *opcode == 0xbb) => (),
+        // SET COLOR: absent means transparent; a numeric run contains one
+        // or more colours (implicit repetition, final colour may be short).
+        (0xbc, _) => (),
         // Figure 28: DC is fixed and at least one six-bit interval follows.
         (0xbd, [0xdc, _, ..]) => (),
+        // SELECT COLOR alone selects mode zero. Each address uses the
+        // single-value width, not the coordinate width. Reject reserved data.
+        (0xbe, _) if data.chunks(domain.address_width()).len() <= 2 => (),
+        // BLINK alone cancels. Otherwise each process has an address and
+        // ON/OFF intervals. Only the last process can omit its start delay.
+        (0xbf, _) => {
+            let required = domain.address_width().saturating_add(2);
+            let mut records = data.chunks(required.saturating_add(1));
+            if records
+                .next_back()
+                .is_some_and(|last| last.len() < required)
+            {
+                return Err(BasicError::UnsupportedRepertoire);
+            }
+        }
         _ => return Err(BasicError::UnsupportedRepertoire),
     }
     Ok(Some(tail))
@@ -221,6 +245,17 @@ pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), Basi
             continue;
         }
         // Unlike NSR, selective RESET does not restore graphic invocation.
+        // LS1R restores G1 into GR without resetting DOMAIN or GL. Like the
+        // other locks, require an actual change and immediate use of the set.
+        if let [0x1b, b'~', rest @ ..] = body {
+            if right.is_none() {
+                return Err(BasicError::UnsupportedRepertoire);
+            }
+            body = pdi_item(rest, &mut domain)?.ok_or(BasicError::UnsupportedRepertoire)?;
+            right = None;
+            previous = Previous::Control;
+            continue;
+        }
         if right.is_none()
             && let Some(tail) = pdi_item(body, &mut domain)?
         {

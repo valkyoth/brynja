@@ -136,7 +136,12 @@ step operand and packed movement instructions. It does not expand pixels,
 test whether a polygon intersects itself, or execute a drawing command.
 TEXT and TEXTURE attribute instructions may carry one optional size operand
 at the active coordinate width. They do not change which bytes denote text.
-Macro definitions are still unsupported in these segments.
+SET COLOR, SELECT COLOR and BLINK carry palette data, not actions for
+the application. Palette addresses use a separate DOMAIN width (one to
+four bytes). For example, `BE C1 C2` selects drawing and background
+addresses at the default one-byte width. After selecting supplementary or
+mosaic graphics on the right, `ESC ~` restores the picture set and must be
+followed by a picture instruction. Macro definitions are still unsupported.
 
 GeneralString and VideotexString accept the IR 1 bell and file, group,
 record and unit separators as data, not actions. Only GeneralString can

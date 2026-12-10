@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added arc, polygon, incremental drawing and text/texture attribute instructions to DER VideotexString. Reading validates operand boundaries; writing preserves the original bytes without rendering.
 - DER VideotexString now preserves two-dimensional NAPLPS point, line, rectangle and field instructions, including changes to coordinate width. It does not render them.
 - DER VideotexString now supports repeated NAPLPS segments with unambiguous character-set state. WAIT and the two different reset commands are validated and preserved without executing them.
 - DER GeneralString now validates the active character set inside bibliographic and terminal text spans. Explicit permutation spans round-trip without sorting or changing their contents.

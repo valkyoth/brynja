@@ -115,6 +115,14 @@ The geometric instruction tests check every two-dimensional DOMAIN format
 and all eight coordinate widths, including short final operands, missing
 second operands and the two distinct reset rules. External fixtures check
 exact bytes and reject a partial SET and LINE without its end coordinate.
+Arc and polygon tests check implicit versus explicit start points at all eight
+widths. Incremental tests check all 64 packing-counter codes and enumerate
+all 4,096 two-byte move payloads separately for line and filled polygon.
+Package-external examples round-trip the accepted instructions and reject a
+truncated colour specification and a polygon with an unfinished modifier.
+These checks do not compare rendered images.
+All 4,096 full TEXT header combinations and all 64 TEXTURE headers are
+accepted in package tests; size operands are checked at each DOMAIN width.
 For SS2 and SS3 the tests check every operand byte at first
 and subsequent use under all five tags, and every possible byte following
 each of the 16 supplementary marks in both low- and high-byte spellings

@@ -894,6 +894,26 @@ restores the default format only when its first operand requests DOMAIN
 reset; NSR always restores it. Reading validates operand boundaries, not
 screen positions or geometry. Writing never appends implied zero bits.
 
+TEXT (A2) and TEXTURE (A3) select presentation attributes rather than
+encoding text characters. TEXT has a two-byte fixed operand (one byte is
+also admitted under the short-operand rule); TEXTURE has one fixed byte.
+Both may then carry one dimension operand, up to the current coordinate
+width. Extra numeric bytes are reserved. These checks cover Tables 6–13
+and Figures 16 and 19; they do not load a font or apply a texture mask.
+
+The remaining geometric opcodes in default GR have the following structural
+checks ([X3.110 §§5.3.3.3, 5.3.3.5–6](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf)):
+
+| Opcode (hex) | Admitted operands |
+| --- | --- |
+| AC–AF, ARC | An intermediate point is required; the end can be omitted for a circle. SET variants need an explicit start. Extra coordinates are retained as spline data. |
+| B4–B7, POLYGON | This profile requires at least three encoded or implied vertices: the start (explicit for SET) and two displacements. Closure is implicit. |
+| B9, INCREMENTAL POINT | Packing count 1–48 and enough six-bit numeric data for at least one colour. No palette lookup or pixel expansion. |
+| BA–BB, INCREMENTAL LINE/POLYGON | One full-width step operand and a nonempty move string. Two-bit moves are read high bits first. A zero move needs a modifier; a polygon's null draw-flag toggle still needs another modifier. The next opcode cannot complete a move. |
+
+These are encoding checks, not guarantees about positions, screen boundaries,
+intersection or fill. No renderer or geometry buffer is needed.
+
 Nonempty contents and explicit standard return remain requirements of this
 profile. Other locking shifts, other picture instructions, macros and arbitrary payloads
 are not validated or executed. The packaged tests check all 256 octets both
@@ -1184,7 +1204,7 @@ values of this type supported?”.
 | Registered-string family | Current coverage against X.680 Table 8 | What is still open |
 | --- | --- | --- |
 | TeletexString (20) | Each of the 14 named registrations has at least one admitted form. | Controls and combinations remain restricted; recognizing a registration is not validating its entire repertoire. |
-| VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers text, supplementary and mosaic graphics, format effectors, text/blink controls, reset-aware re-entry, WAIT, selective RESET and the two-dimensional coordinate instructions described above. | Other NAPLPS functions, including arcs, polygons, incremental drawing and macros, are unsupported; the other registrations also retain the profile limits above. |
+| VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers text, supplementary and mosaic graphics, format effectors, text/blink controls, reset-aware re-entry, WAIT, selective RESET, TEXT/TEXTURE and structural forms for all 24 two-dimensional geometric opcodes in default GR. | Picture colour/blink instructions and macros remain unsupported; the other registrations also retain the profile limits above. |
 | GraphicString (25) and ObjectDescriptor (7) | All 132 graphic registrations have a working example; ObjectDescriptor uses GraphicString contents. | Not every character combination or invocation in those sets is supported. |
 | GeneralString (27) | All 132 graphic sets, all 13 primary control sets and nine supplementary control sets have working examples. IR 105 is not applicable to canonical GeneralString. | The examples do not cover every graphic combination or control; unsupported forms are not passed through. |
 

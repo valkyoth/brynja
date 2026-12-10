@@ -129,7 +129,14 @@ instructions without drawing or clipping. Coordinate operands normally
 occupy three bytes. For example, `A1 C0 AA C1 C2` (hex) selects one-byte
 operands with DOMAIN and then gives SET and LINE an explicit start and end.
 The short form of the last operand is preserved, not padded on write.
-Arcs, polygons, incremental drawing and macro definitions remain unsupported.
+ARC and POLYGON also use the selected coordinate width. A circle can omit
+its final point, and a polygon closes without repeating its first vertex.
+For incremental drawing, the codec checks the colour packing count or the
+step operand and packed movement instructions. It does not expand pixels,
+test whether a polygon intersects itself, or execute a drawing command.
+TEXT and TEXTURE attribute instructions may carry one optional size operand
+at the active coordinate width. They do not change which bytes denote text.
+Macro definitions are still unsupported in these segments.
 
 GeneralString and VideotexString accept the IR 1 bell and file, group,
 record and unit separators as data, not actions. Only GeneralString can

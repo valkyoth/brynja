@@ -110,14 +110,27 @@ impl Domain {
     }
 }
 
+// Tables 16–17: three two-bit instructions per numeric byte, MSB first.
+// A 00 move introduces a modifier. In a filled incremental polygon the
+// draw-flag toggle is a null modifier and the next pair is still a modifier.
+fn incremental_moves(data: &[u8], width: usize, polygon: bool) -> bool {
+    let Some(moves) = data.get(width..) else {
+        return false;
+    };
+    let mut modifier = false;
+    for octet in moves {
+        for shift in [4, 2, 0] {
+            let pair = (octet >> shift) & 3;
+            modifier = pair == 0 && (!modifier || polygon);
+        }
+    }
+    !moves.is_empty() && !modifier
+}
+
 // In the default GR, opcodes and numeric data belong to the same PDI set.
 // Consume the contiguous numeric run once. Its terminator is the next item.
 fn pdi_item<'a>(body: &'a [u8], domain: &mut Domain) -> Result<Option<&'a [u8]>, BasicError> {
-    let [
-        opcode @ (0xa0..=0xa1 | 0xa4..=0xab | 0xb0..=0xb3 | 0xb8 | 0xbd),
-        operands @ ..,
-    ] = body
-    else {
+    let [opcode @ (0xa0..=0xbb | 0xbd), operands @ ..] = body else {
         return Ok(None);
     };
     let end = operands
@@ -140,15 +153,34 @@ fn pdi_item<'a>(body: &'a [u8], domain: &mut Domain) -> Result<Option<&'a [u8]>,
         {
             *domain = Domain(*format);
         }
+        // Figures 16 and 19: all six bits of each fixed octet are assigned.
+        // A short TEXT fixed operand is completed by implicit low zero bits.
+        // When dimensions are present, at most one multi-value operand fits.
+        (0xa2, [_]) => (),
+        (0xa2, [_, _, size @ ..]) | (0xa3, [_, size @ ..]) if size.len() <= width => (),
         // POINT, LINE, RECTANGLE without a separate start point. Each
         // coordinate is one operand; the last can be sent short.
         (0xa4..=0xa9 | 0xb0..=0xb1, [_, ..]) => (),
         // SET and LINE/RECTANGLE: each pair supplies a start and an end
         // or dimensions. A partial final operand is not an absent one.
         (0xaa..=0xab | 0xb2..=0xb3, [_, ..]) if data.chunks(width).len().is_multiple_of(2) => {}
+        // ARC needs an intermediate point; the end may be omitted for a
+        // circle, or followed by more points for a spline. SET supplies the
+        // start explicitly. Unlike SET and LINE these are not repeated pairs.
+        (0xac..=0xad, [_, ..]) => (),
+        (0xae..=0xaf, _) if data.len() > width => (),
+        // Structural polygon profile: the start and at least two subsequent
+        // vertices, then implicit closure. No intersection or area calculation.
+        (0xb4..=0xb5, _) if data.chunks(width).len() >= 2 => (),
+        (0xb6..=0xb7, _) if data.chunks(width).len() >= 3 => (),
         // FIELD: no operand selects the unit screen; one gives dimensions;
         // two give origin and dimensions. Additional bytes are reserved.
         (0xb8, _) if data.chunks(width).len() <= 2 => (),
+        // INCREMENTAL POINT has a packing count, not a coordinate. Require
+        // enough six-bit numeric data for at least one colour specification.
+        (0xb9, [count @ 0xc1..=0xf0, colors @ ..])
+            if colors.len() >= usize::from(count & 63).div_ceil(6) => {}
+        (0xba | 0xbb, _) if incremental_moves(data, width, *opcode == 0xbb) => (),
         // Figure 28: DC is fixed and at least one six-bit interval follows.
         (0xbd, [0xdc, _, ..]) => (),
         _ => return Err(BasicError::UnsupportedRepertoire),

@@ -103,3 +103,111 @@ fn coordinate_width_resets_only_at_the_defined_boundaries() {
         }
     }
 }
+
+#[test]
+fn curved_and_closed_shapes_keep_their_own_operand_boundaries() {
+    for (field, width) in (0u8..8).zip(1usize..=8) {
+        for opcode in (0xac..=0xaf).chain(0xb4..=0xb7) {
+            // Minimum complete prefix before the last (possibly short)
+            // coordinate. A circle omits the endpoint; a polygon closes
+            // back to its start without consuming another coordinate.
+            let prefix = match opcode {
+                0xac | 0xad => 0,
+                0xb6 | 0xb7 => 2 * width,
+                _ => width,
+            };
+            for n in 0..=5 * width {
+                let coords = [0xc9].repeat(n);
+                let items = [&[0xa1, 0xc0 + 4 * field, opcode][..], &coords, b"A\x87"].concat();
+                assert_eq!(
+                    admits(&items),
+                    n > prefix,
+                    "opcode={opcode:x} width={width} n={n}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn packed_points_use_six_payload_bits_and_only_assigned_counts() {
+    for count in 0u8..64 {
+        for n in 0..=9usize {
+            let pixels = [0xe3].repeat(n);
+            let items = [&[0xb9, 0xc0 | count][..], &pixels, b"A\x87"].concat();
+            assert_eq!(
+                admits(&items),
+                (1..=48).contains(&count) && 6 * n >= usize::from(count)
+            );
+        }
+    }
+    assert!(!admits(b"\xb9\xc7\xc1\x07\xc2"));
+    assert!(!admits(b"\xb9\xc6\xff\x87"));
+    assert!(admits(b"\xb9\xc1\xffA\x87"));
+}
+
+#[test]
+fn text_and_texture_check_fixed_fields_before_optional_dimensions() {
+    for a in 0xc0..=u8::MAX {
+        assert!(admits(&[0xa2, a]));
+        assert!(admits(&[0xa3, a]));
+        for b in 0xc0..=u8::MAX {
+            assert!(admits(&[0xa2, a, b]));
+        }
+    }
+    for (field, width) in (0u8..8).zip(1usize..=8) {
+        for (opcode, header) in [(0xa2, 2), (0xa3, 1)] {
+            for n in 0..=width + 3 {
+                let data = [0xff].repeat(n);
+                let items = [&[0xa1, 0xc0 + 4 * field, opcode][..], &data, b"A\x87"].concat();
+                assert_eq!(admits(&items), n != 0 && n <= width + header);
+            }
+        }
+    }
+    assert!(!admits(b"\xa2\x07\xc0"));
+    assert!(!admits(b"\xa3\xc0\x87"));
+    assert!(admits(b"\xa2\xc0\xa3\xffA\x87"));
+}
+
+// Read the packed pairs as a token stream: a move consumes one pair; a
+// change consumes its suffix too. In polygon mode a null toggle is skipped
+// while looking for that suffix (X3.110 §5.3.3.6.5).
+fn moves_complete(bytes: &[u8], polygon: bool) -> bool {
+    let mut pairs = bytes
+        .iter()
+        .flat_map(|b| [(b >> 4) & 3, (b >> 2) & 3, b & 3]);
+    while let Some(step) = pairs.next() {
+        if step == 0 && !pairs.any(|change| !polygon || change != 0) {
+            return false;
+        }
+    }
+    !bytes.is_empty()
+}
+
+#[test]
+fn incremental_moves_consume_modifiers_across_bytes_but_not_across_opcodes() {
+    for (opcode, polygon) in [(0xba, false), (0xbb, true)] {
+        for a in 0xc0..=u8::MAX {
+            for b in 0xc0..=u8::MAX {
+                assert_eq!(
+                    admits(&[opcode, 0xc0, 0xc0, 0xc0, a, b]),
+                    moves_complete(&[a, b], polygon),
+                    "opcode={opcode:x} data={a:x},{b:x}"
+                );
+            }
+        }
+        for field in 0u8..8 {
+            let width = usize::from(field) + 1;
+            let step = [0xc0].repeat(width);
+            let prefix = [&[0xa1, 0xc0 + 4 * field, opcode][..], &step].concat();
+            assert!(!admits(&prefix));
+            assert!(admits(&[&prefix[..], b"\xd5"].concat()));
+            assert!(!admits(&[&prefix[..], b"\xd4\xb8"].concat()));
+        }
+    }
+    assert!(admits(b"\xba\xc0\xc0\xc0\xd0")); // 01 00 00: toggle completes
+    assert!(!admits(b"\xbb\xc0\xc0\xc0\xd0")); // polygon still awaits modifier
+    assert!(admits(b"\xbb\xc0\xc0\xc0\xd0\xd5"));
+    assert!(!admits(b"\xbb\xc0\xc0\xc0\xd5\x87")); // move data isn't text
+    assert!(admits(b"\x1b|\xff\xbb\x87")); // same byte is a mosaic after LS3R
+}

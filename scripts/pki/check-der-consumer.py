@@ -210,7 +210,11 @@ def main():
                     raise ValueError(f'missing packaged DER IR 108 test: {version} {name}')
             for name in ('domain_header_controls_its_own_pel_width',
                          'geometry_operands_at_all_widths_and_instruction_boundaries',
-                         'coordinate_width_resets_only_at_the_defined_boundaries'):
+                         'coordinate_width_resets_only_at_the_defined_boundaries',
+                         'curved_and_closed_shapes_keep_their_own_operand_boundaries',
+                         'packed_points_use_six_payload_bits_and_only_assigned_counts',
+                         'text_and_texture_check_fixed_fields_before_optional_dimensions',
+                         'incremental_moves_consume_modifiers_across_bytes_but_not_across_opcodes'):
                 if f'test asn1::basic::registered::ir108::geometry_tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER Videotex coordinate test: {version} {name}')
             run(['cargo', '+' + version, 'test', *flags, '--doc'], manifests[direct].parent, env)

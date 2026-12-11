@@ -253,6 +253,11 @@ from 0–255 at the beginning, middle and end of a list; the external fixture
 preserves empty/default fields. Area and cancel controls likewise round-trip
 without changing their surrounding text. No device action, lookup or output
 expansion is performed.
+All four IR 77 command-string introducers are checked against each possible
+body byte, alone and between valid bytes. Tests distinguish ST from BEL and
+an escaped terminator, require a clean character boundary, and resume the
+prior graphic chart after ST. The package consumer round-trips the four
+forms and rejects an invalid interior byte and a missing terminator.
 For T.101 IR 133, packaged tests exercise all 65,536 count/graphic byte
 pairs for forward repeat and all operand bytes for the three reviewed
 display controls. Forward-repeat tests also enumerate each operand byte with

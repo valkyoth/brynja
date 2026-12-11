@@ -3,6 +3,57 @@ use super::{GeneralString, KINDS};
 const CSI: &[u8] = b"\x1b\"C\x9b";
 
 #[test]
+fn command_strings_require_the_registered_bytes_and_exact_terminator() {
+    for opener in [0x90, 0x9d, 0x9e, 0x9f] {
+        let start = [27, b'"', b'C', opener];
+        assert!(accepts(&[&start, b"\x9c"])); // framing only
+        for b in 0..=u8::MAX {
+            let ok = b"\x08\t\n\x0b\x0c\r ".contains(&b) || b.is_ascii_graphic();
+            assert_eq!(accepts(&[&start, &[b, 0x9c]]), ok);
+            assert_eq!(accepts(&[&start, b"x", &[b], b"y\x9c"]), ok);
+        }
+        for tail in [
+            &b""[..],
+            b"text",
+            b"text\x07",
+            b"text\x1b\\",
+            b"x\x9by\x9c",
+            b"x\x9c\x9c",
+            b"x\x9c\x94",
+            b"x\x9c\x9b3b",
+        ] {
+            assert!(!accepts(&[&start, tail]));
+        }
+        for kind in KINDS {
+            let bytes = [&start[..], b"\x08 \x0d~\x9cA"].concat();
+            assert_eq!(
+                kind.from_contents(&bytes, bytes.len()).is_ok(),
+                kind == GeneralString
+            );
+        }
+    }
+    assert!(!accepts(&[b"\x1b\"C\x9c"])); // ST alone
+}
+
+#[test]
+fn command_strings_do_not_reassign_registers_or_finish_pending_graphics() {
+    // The ~ is a legal command byte but not a letter in the selected Katakana set.
+    let chart = b"\x1b(I!\x1b\"C\x9d";
+    assert!(accepts(&[chart, b"~\x09\x9c!"]));
+    assert!(!accepts(&[chart, b"~\x09\x9c~"]));
+    assert!(!accepts(&[b"\x1b\"C\x85\x1b(vB\x9dtext\x9ce"]));
+    assert!(!accepts(&[b"\x1b\"C\x86A\x9dtext\x9c\x87"])); // no nested control in area
+    let payload = [b'X'; 4096];
+    let bytes = [&b"\x1b\"C\x90"[..], &payload, b"\x9c\x9eok\x9c"].concat();
+    assert!(GeneralString.from_contents(&bytes, bytes.len()).is_ok());
+    assert!(
+        GeneralString
+            .from_contents(&bytes, bytes.len() - 1)
+            .is_err()
+    );
+}
+
+#[test]
 fn all_51_table_entries_have_a_witness_and_no_unassigned_final_does() {
     // ECMA-48:1979 Tables 2 and 3. Include a graphic predecessor for REP.
     for (intermediate, finals) in [

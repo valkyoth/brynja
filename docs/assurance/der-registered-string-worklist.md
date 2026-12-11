@@ -57,7 +57,9 @@ not every operand: REP after controls, non-default device/font identifiers,
 and other edition-specific default spellings are not
 qualified. Outside CSI, STS/MW, CCH after a complete graphic and nonempty
 selected/protected graphic areas have packaged witnesses. This does not cover
-arbitrary area contents, private uses or control strings. See the
+arbitrary area contents or standalone private uses. DCS, OSC, PM and APC
+now have exact-byte and rejection fixtures for the 1983 registration's
+command-string grammar; their application-defined meanings are not decoded. See the
 [operand profiles](../../release-notes/RELEASE_NOTES_0.34.3.md#ir-77-csi-operand-profiles).
 
 B2/B4: all 19 explicitly paired forms across IR 40/67/77/124 now use the

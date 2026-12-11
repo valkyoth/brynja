@@ -222,8 +222,11 @@ or writing it never asks a terminal for its position.
 IR 77 rendition lists are edition-specific: `b"\x1b\x22C\x9b1;31m"`
 round-trips the two selectors without styling any text. REP is admitted
 after a complete graphic and is never expanded. Non-default registry font
-and device identifiers are not validated; private terminal commands are
-not accepted. The non-CSI cancel-character control likewise preserves the
+and device identifiers are not validated; private CSI commands are not
+accepted. IR 77 also defines four strings (DCS, OSC, PM and APC). The codec
+preserves their bytes through ST (`9C` hex); it does not interpret their
+payload. A successful read does **not** make the bytes safe to print verbatim
+to a terminal. The non-CSI cancel-character control likewise preserves the
 preceding graphic instead of deleting it. Selected and protected areas
 use the same graphic validation as the bibliographic spans below.
 T.101 repeat has different operands in its two control sets:

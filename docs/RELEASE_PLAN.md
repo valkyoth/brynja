@@ -8002,7 +8002,8 @@ one not applicable; this closes the count, not the repertoire gaps. TeletexStrin
 GeneralString admit seven T.61 presentation commands with defaults and
 bounded rendition lists. IR 77 GeneralString now has a tested operand profile
 for every one of the 51 CSI function names in the 1979 tables. This is not
-full operand or control-string coverage; neither profile executes controls. VideotexString
+full operand coverage. IR 77 also validates the wire format of DCS, OSC, PM and APC;
+neither profile executes controls. VideotexString
 and IR 73 GeneralString admit IR 73's standalone attributes and reviewed
 parallel CSI sequences, including bounded scrolling areas. All five types admit IR 150 Greek primary graphics and
 three multibyte registrations: Japanese IR 87 and IR 168, and Chinese IR 165.

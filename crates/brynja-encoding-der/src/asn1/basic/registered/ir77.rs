@@ -2,6 +2,20 @@
 //! Recognise boundaries only. Counts never index memory or affect the host.
 use super::{Adjacent, BasicError};
 
+// ISO-IR 77, DCS/OSC/PM/APC: these are bit combinations, not characters
+// decoded with the surrounding G0/G1 or C0. Do not execute, normalize or
+// scan past a bad octet looking for a later terminator.
+pub(super) fn command_string(bytes: &[u8]) -> Result<&[u8], BasicError> {
+    let end = bytes
+        .iter()
+        .position(|b| !matches!(b, 0x08..=0x0d | 0x20..=0x7e))
+        .ok_or(BasicError::UnsupportedRepertoire)?;
+    match bytes.get(end..) {
+        Some([0x9c, tail @ ..]) => Ok(tail),
+        _ => Err(BasicError::UnsupportedRepertoire),
+    }
+}
+
 fn positive(digits: &[u8]) -> bool {
     digits.iter().any(|&b| b != b'0')
 }

@@ -165,6 +165,9 @@ impl Set {
             }
             (Self::Ir107, 0x9b) if pending == Pending::None => ir107::sequence(rest),
             (Self::Ir77, 0x9b) if pending == Pending::None => ir77::sequence(rest, previous),
+            (Self::Ir77, 0x90 | 0x9d..=0x9f) if pending == Pending::None => {
+                ir77::command_string(rest)
+            }
             // CCH has a defined graphic operand, including SPACE. Validate
             // the predecessor but preserve both it and CCH in the DER value.
             (Self::Ir77, 0x94) if pending == Pending::None && previous.is_graphic() => Ok(rest),

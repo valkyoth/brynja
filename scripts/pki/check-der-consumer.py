@@ -154,6 +154,8 @@ def main():
                          'supplementary::ir77_page_and_position_functions_keep_their_own_parameter_rules',
                          'ir77::selector_domains_match_the_1979_edition',
                          'ir77::all_51_table_entries_have_a_witness_and_no_unassigned_final_does',
+                         'ir77::command_strings_require_the_registered_bytes_and_exact_terminator',
+                         'ir77::command_strings_do_not_reassign_registers_or_finish_pending_graphics',
                          'ir77::cancel_requires_a_complete_graphic_not_a_control_or_partial_character',
                          'ir77::typesetting_fields_and_registry_boundaries',
                          'ir77::repeat_needs_a_complete_preceding_graphic_and_never_expands',

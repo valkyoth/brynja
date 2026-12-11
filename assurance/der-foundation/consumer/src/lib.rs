@@ -250,6 +250,7 @@ mod tests {
             (GeneralString, b"\x1b\x12\x1b\x22C\x9b12 C\x9b4 E\x9b1;2 G"),
             (GeneralString, b"\x1b\x0f\x1b\x22C\x9b4 F\x9b3 H\x9b5 I"),
             (GeneralString, b"\x1b\x0b\x1b\x22C\x85A\x9b0004b"),
+            (GeneralString, b"\x1b\x11\x1b\"C\x90x\x09\x9c\x9d~\x9c\x9e\x0d\x9c\x9f \x9cA"),
             (GeneralString, b"\x1b\x0f\x1b\x22C\x93\x95\x86A B\x87\x96x\x97Y\x94"),
             (GeneralString, b"\x1b\x0b\x1b(I!\x1b\"B\x88!_\x89"),
             (GeneralString, b"\x1b\x0c\x1b$B$\x22\x1b\"E\x9e$\x22\x9f"),
@@ -355,6 +356,8 @@ mod tests {
             (GeneralString, b"\x1b\x06\x1b(xE\x08'"), // so does É in IR 122
             (GeneralString, b"\x1b\x06\x1b(w,\x08c"), // ç is directly encoded
             (GeneralString, b"\x1b\x07\x1b\x22C\x9b03K"),
+            (GeneralString, b"\x1b\x08\x1b\"C\x9dA\x07B\x9c"),
+            (GeneralString, b"\x1b\x06\x1b\"C\x90xy"),
             (GeneralString, b"\x1b\x09\x1b\x22C\x9b1;00f"),
             (GeneralString, b"\x1b\x0a\x1b\x22C\x9b31;38m"),
             (GeneralString, b"\x1b\x08\x1b\x22C\x9b;2 G"),

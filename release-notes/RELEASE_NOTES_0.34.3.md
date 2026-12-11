@@ -728,13 +728,23 @@ when giving only one of the two GSM or FNT values. Empty/all-zero fields
 select a default only where admitted. Selective lists are checked to the
 last field; the codec does not resolve conflicting display effects.
 All 51 CSI names have a tested form; this does not add arbitrary private
-commands, control strings or a terminal interpreter.
+CSI commands or a terminal interpreter.
 
 Outside CSI, STS and MW are standalone: decoding never transmits data or
 acknowledges a message. CCH must follow a completed graphic (including SPACE);
 reading or writing preserves both the graphic and CCH. SSA/ESA and SPA/EPA
-use the bounded span profile below. Device, operating-system and private
-control strings remain outside this subset.
+use the bounded span profile below.
+
+For DCS (90), OSC (9D), PM (9E) and APC (9F), the [1983 registration,
+sheets 5 and 7](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/077.pdf#page=5)
+assigns command bytes 08–0D and 20–7E. Unlike the printable-only description
+in the 1979 ECMA edition, the registration explicitly includes the six low
+bytes. These are byte positions, independent of the selected graphic chart.
+The first other byte must be the eight-bit ST (9C); BEL, embedded ESC,
+nested introducers and missing ST are not alternatives. An adjacent opener
+and ST validate only the framing of an empty payload, not a device command.
+Nothing is executed or sent to a device. Escape such values before displaying
+them on a terminal.
 
 ### Bibliographic and IR 77 area spans
 

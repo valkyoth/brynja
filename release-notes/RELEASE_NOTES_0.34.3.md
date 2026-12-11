@@ -641,12 +641,25 @@ The finite TeletexString and VideotexString lists do not gain any C0 designation
 T.101 cursor addresses in GeneralString are data, not graphics or display
 operations. In IR 132, APS (1C) and NSR (1F) take exactly two bytes from
 40–7F. In IR 135, APS takes two bytes from 20–7F or A0–FF. An interrupted
-operand is an error, not a request for terminal error recovery. IR 135's NSR
-also resets the code registers (sheet 4.101). The codec admits it with
-two explicit low-half coordinates (40–7F) **at end of contents only**.
-There is then no subsequent character whose meaning depends on the reset.
-It does not accept a missing coordinate, infer the meaning of other
-parameter spellings, or decode a suffix with stale register selections. IR 134's APA
+APS address is an error, not a request for terminal error recovery. IR 135's NSR
+also resets the code registers (sheet 4.101). In its address field, two
+graphic bytes end the field; a C0 or C1 in either slot ends it early and
+is itself decoded under the restored sets. A dangling graphic is not a
+complete address. The codec does not distinguish cursor positions on a screen.
+
+After NSR, [T.101 Annex D §§D.4.3, D.5.3 and D.6.1.6.5](https://www.itu.int/rec/T-REC-T.101-199411-I/en)
+puts primary text in GL and picture instructions in GR. The supported suffix
+contains SPACE, primary text, DELETE, direct format/text controls (including
+APS and repeat), additional resets and the two-dimensional DOMAIN, POINT and
+LINE forms. It starts with a three-byte coordinate width. A later DOMAIN
+changes the width and another NSR restores it. A low-half letter cannot
+complete a picture operand; an address, picture byte or DELETE is not a
+spacing byte for repeat. No display operation is executed. Other picture
+commands, shifts, designations and macro bodies are not supported here.
+This is a GeneralString control, not entry to the IR 108 alternative coding
+system: `ESC % @` is not a return from NSR.
+
+IR 134's APA
 (1F) depends on the display dimensions; the codec does not guess whether
 two or four bytes follow: for example, four 41 hex octets after APA could
 be row 1/column 1 followed by two letters, or a single row 65/column 65
@@ -656,7 +669,9 @@ the count and never generates copies. A pending accent, control, or previous
 count cannot supply the preceding character. This is not the IR 136
 repeat function, which specifies particular sets and a preceding byte.
 SS2/SS3 require a designated G2/G3, not an available G0/G1; this is the
-same canonical-register constraint as for IR 105. In IR 36, 1C is SS2;
+same canonical-register constraint as for IR 105 before an IR 135 NSR.
+NSR designates G2/G3, but the post-reset decoder does not yet invoke them.
+In IR 36, 1C is SS2;
 in IR 74 it is JIS C 6225 control extension, not SS2 or a separator.
 The [IR 74 registration](https://itscj.ipsj.or.jp/ir/074.pdf) identifies
 the introducer but delegates the command grammar to JIS C 6225:1979

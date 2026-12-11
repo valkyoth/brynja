@@ -99,22 +99,22 @@ transport or operand-bearing controls.
 B1 progress: the packaged inventory exercises all three T.101 C0 sets.
 IR 132 APS/NSR and IR 135 APS validate fixed-width coordinates. IR 134
 repeat is covered, including its graphic predecessor and count.
-IR 135 NSR accepts two explicit low-half coordinates at end of contents;
-continuation needs T.101 Data Syntax III's post-reset C/G defaults and
-invocation state, **not** the pre-reset state or a fresh ASN.1 GeneralString.
-Those defaults are now located in [T.101 (1994), Annex D](https://www.itu.int/rec/T-REC-T.101-199411-I/en),
+IR 135 NSR now consumes the address or resumes at an interrupting control
+and parses the suffix using [T.101 (1994), Annex D](https://www.itu.int/rec/T-REC-T.101-199411-I/en),
 §§D.4.3 and D.6.1.6.5 (part 3 PDF SHA-256
 `335be37da6279d45011a9425a35517a1f77043607ab51f1fa57c495e4fdd55a2`).
 For eight-bit input, GL becomes primary G0 and GR becomes pictorial G1,
 not the previously invoked chart; G2/G3 become supplementary/mosaic.
-Next: test a post-reset suffix where both old graphic sets would give a
-different result, including a picture operand using the reset DOMAIN.
+Package tests cover primary text, direct controls, DOMAIN, POINT and LINE,
+including restored operand widths after consecutive resets. Other picture
+commands, shifts and further designations in this suffix remain open.
 IR 134 APA still requires a display format (2 or 4 coordinate bytes).
 The same four bytes can be either one address or an address and two letters;
 inferring the width from remaining input is not a solution. Neither
-remaining limitation has an approved deferral. The IR 36/140 and T.101
+remaining limitation has an approved deferral. Before an IR 135 reset, the IR 36/140 and T.101
 G2/G3 single shifts have no canonical operand under the existing
 [lower-register analysis](../../assurance/der-foundation/consumer/src/registered-sets.md#why-ir-105-has-no-positive-generalstring-example);
+after that reset, G2/G3 are designated but their invocation remains unsupported.
 IR 74 CEX (1C hex) is not a standalone control. The registration's last
 sheet delegates its grammar to JIS C 6225:1979 (later JIS X 0207:1979).
 The command table and operand rules are still needed before admission.

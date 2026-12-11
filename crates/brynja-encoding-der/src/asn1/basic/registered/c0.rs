@@ -82,13 +82,7 @@ impl Set {
                     [0x40..=0x7f, tail @ ..] => Ok(tail),
                     _ => Err(BasicError::UnsupportedRepertoire),
                 },
-            // IR 135 sheet 4.101: NSR resets every code register. Accept
-            // explicit coordinates at end of contents only: no following
-            // character may be decoded using the pre-reset state.
-            (Self::Ir135, 0x1f) if pending == Pending::None => match rest {
-                [0x40..=0x7f, 0x40..=0x7f, end @ ..] if end.is_empty() => Ok(end),
-                _ => Err(BasicError::UnsupportedRepertoire),
-            },
+            (Self::Ir135, 0x1f) if pending == Pending::None => super::ir108::ir135_suffix(rest),
             // T.101 I: APS and NSR use columns 4–7. T.101 III: APS uses
             // columns 2–7 or 10–15. Never perform terminal recovery.
             (Self::Ir132, 0x1c | 0x1f) | (Self::Ir135, 0x1c) if pending == Pending::None => {
@@ -163,7 +157,8 @@ impl Set {
         // ECMA-35 §6.4.2 assigns ESC to every primary set, not just IR 104.
         // Replay the complete graphic/C1 designation (including revision
         // prefixes) with the live registers. Do not admit unused C0 chains.
-        if next.starts_instruction(first)
+        if (next == Self::Ir135 && first == 0x1f) // replay once, including the reset suffix
+            || next.starts_instruction(first)
             || (next.locking_shifts() && matches!(first, 0x0e | 0x0f))
             || matches!(rest, [0x1b, b'(' | b'-' | b'$' | b'"' | b'&', ..])
         {

@@ -1,18 +1,26 @@
 use super::{BasicError, GeneralString, KINDS};
 
 #[test]
-fn ir135_terminal_reset_never_reuses_pre_reset_designations() {
+fn ir135_reset_address_and_interruptions_use_the_restored_sets() {
     let ok = |wire: &[u8]| GeneralString.from_contents(wire, wire.len()).is_ok();
+    let graphic = |b| matches!(b, 0x20..=0x7f | 0xa0..=0xff);
+    let standalone = |b| matches!(b, 7..=13 | 24 | 26 | 30 | 0x88..=0x90 | 0x95..=0x9f);
     for row in 0..=u8::MAX {
-        assert!(!ok(&[27, 33, b'K', 31, row]));
+        assert_eq!(ok(&[27, 33, b'K', 31, row]), standalone(row));
         for col in 0..=u8::MAX {
-            let expected = (64..128).contains(&row) && (64..128).contains(&col);
+            let expected = if graphic(row) {
+                graphic(col) || standalone(col)
+            } else if standalone(row) {
+                (0x20..=0x7f).contains(&col) || standalone(col)
+            } else {
+                row == 31 && standalone(col)
+            };
             assert_eq!(ok(&[27, 33, b'K', 31, row, col]), expected);
             assert_eq!(ok(&[27, 33, b'K', 7, 31, row, col]), expected);
         }
     }
-    // G0 Katakana, G1 Latin-1, and C1 all differ from the initial state.
-    let prefix = b"\x1b(I!\x1b-A\x1b~\xa1\x1b\"@\x89\x1b!K";
+    // G0 Katakana, G1 Latin-1, C1 Syntax I all differ from reset defaults.
+    let prefix = b"\x1b(I!\x1b-A\x1b~\xa1\x1b\"D\x91F\x1b!K";
     let terminal = [prefix.as_slice(), b"\x1f@\x7f"].concat();
     for kind in KINDS {
         assert_eq!(
@@ -22,11 +30,60 @@ fn ir135_terminal_reset_never_reuses_pre_reset_designations() {
         assert!(kind.from_contents(&terminal, terminal.len() - 1).is_err());
     }
     for b in 0..=u8::MAX {
-        assert!(!ok(&[terminal.as_slice(), &[b]].concat()));
+        assert_eq!(
+            ok(&[terminal.as_slice(), &[b]].concat()),
+            (0x20..=0x7f).contains(&b) || standalone(b)
+        );
+    }
+    for (suffix, valid) in [
+        (&b"`\x90"[..], true), // primary Latin (not Katakana); PRO has no operand
+        (b"\x91F", false),     // pre-reset FLC would accept this
+        (b"\xa4", false),      // not a Latin-1 character; POINT needs data
+        (b"\xa4\xc0A", true),
+        (b"\xa4A", false),  // low-half text cannot supply picture data
+        (b"\x1b%@", false), // no alternative-code segment to leave
+        (b"\x87", false),   // address byte is not a preceding graphic
+        (b" \x87", true),
+        (b"X\x7f\x87", false),
+        (b"\xa4\xc0\x87", false),
+        (b"\x1f@\x1c!!A", true),
+        (b"\x1f@\x1c!", false),
+        (b"\x0fX", false),
+    ] {
+        assert_eq!(
+            ok(&[terminal.as_slice(), suffix].concat()),
+            valid,
+            "{suffix:?}"
+        );
     }
     assert!(!ok(b"\x1b!K\x07\x1b(vB\x1f@@")); // cannot finish an accent
+    // G1 was locked into GL: 30 was a hole in IR 155, now a primary digit.
+    assert!(!ok(b"\x1b-Q\x0e@0"));
+    assert!(ok(b"\x1b-Q\x0e@\x1b!K\x1f@@0"));
     assert!(ok(b"\x1b!I\x1f@@A")); // IR 132 can continue under the original registers
     assert!(ok(b"A")); // a new value starts independently
+}
+
+#[test]
+fn ir135_resets_picture_width_at_each_reset() {
+    let check = |parts: &[&[u8]]| {
+        let body = [b"\x1b!K\x1f@@".as_slice(), &parts.concat()].concat();
+        GeneralString.from_contents(&body, body.len()).is_ok()
+    };
+    for width in 1u8..=8 {
+        let format = [0xa1, 0xc0 + (width - 1) * 4];
+        let mut line = [0xaa].to_vec();
+        for count in 0..=32 {
+            // Each pair needs a full start and at least one endpoint byte.
+            let paired = |w| count > 0 && (count - 1) % (2 * w) >= w;
+            assert_eq!(check(&[&format, &line]), paired(usize::from(width)));
+            assert_eq!(check(&[&format, b"\x1f@@", &line]), paired(3));
+            line.push(0xc1);
+        }
+    }
+    let chain = b"\x1f@@".repeat(4096);
+    assert!(check(&[&chain, b"A"]));
+    assert!(!check(&[&chain, b"\x1f@"]));
 }
 
 #[test]

@@ -228,8 +228,12 @@ completed multibyte or accented graphic can precede a repeat; the final byte
 of a cursor address, control sequence or earlier repeat cannot. The external
 IR 134 witness round-trips the maximum count without expanding it.
 For IR 135 NSR the standalone suite checks all byte pairs at first and
-subsequent use, every one-byte suffix after a terminal reset, tag scope
-and truncation. IR 134 APA has negative fixtures for both proposed address
+subsequent use, every one-byte suffix after a reset, tag scope and truncation.
+It distinguishes restored primary text, picture instructions and C1 controls
+from three different pre-reset assignments. At each of eight operand widths
+the SET-and-LINE test checks 0–32 data bytes both before and after a second
+reset. A 4,096-reset chain checks iteration and rejects a truncated last reset.
+IR 134 APA has negative fixtures for both proposed address
 widths and the alternative coding-system prefix. These tests enforce the
 context-free API boundary; they do not establish device emulation.
 IR 36/140 and T.101 single shifts are checked with every operand in four

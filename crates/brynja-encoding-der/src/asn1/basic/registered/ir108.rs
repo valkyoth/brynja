@@ -234,6 +234,59 @@ fn pdi_item<'a>(
     Ok(Some(tail))
 }
 
+// IR 135 sheet 4.101 / T.101 §D.6.1.6.5. Two graphic bytes delimit the
+// address even when they do not position the cursor. A control interrupts
+// either slot and remains input for the *post-reset* decoder.
+fn after_reset_address(rest: &[u8]) -> Result<&[u8], BasicError> {
+    match rest {
+        [
+            0x20..=0x7f | 0xa0..=0xff,
+            0x20..=0x7f | 0xa0..=0xff,
+            tail @ ..,
+        ] => Ok(tail),
+        [0x00..=0x1f | 0x80..=0x9f, ..] => Ok(rest),
+        [0x20..=0x7f | 0xa0..=0xff, control @ ..]
+            if matches!(control.first(), Some(0x00..=0x1f | 0x80..=0x9f)) =>
+        {
+            Ok(control)
+        }
+        _ => Err(BasicError::UnsupportedRepertoire),
+    }
+}
+
+// An IR 135 control in GeneralString did not enter the alternative coding
+// system. Do not recognize its return delimiter, alternate locks or escapes.
+// Consume the entire suffix: the outer decoder's registers are now stale.
+pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
+    let mut body = after_reset_address(rest)?;
+    let mut domain = Domain::INITIAL;
+    let mut previous = Previous::Control;
+    while let [byte, tail @ ..] = body {
+        let next = match byte {
+            0x1f => {
+                domain = Domain::INITIAL;
+                after_reset_address(tail)?
+            }
+            0x20..=0x7e => {
+                previous = Previous::Graphic;
+                body = tail;
+                continue;
+            }
+            0x7f => tail, // DELETE, not a graphic for repeat
+            // DOMAIN and the POINT/LINE family; only GR supplies picture data.
+            0xa1 | 0xa4..=0xab => pdi_item(body, &mut domain, false, true)?
+                .ok_or(BasicError::UnsupportedRepertoire)?,
+            0x00..=0x1a | 0x1c..=0x1e | 0x80..=0x9f => {
+                after_control(body, previous).ok_or(BasicError::UnsupportedRepertoire)?
+            }
+            _ => return Err(BasicError::UnsupportedRepertoire),
+        };
+        previous = Previous::Control;
+        body = next;
+    }
+    Ok(body)
+}
+
 /// Consume one segment. Return is recognized only between complete items:
 /// never inside a graphic or a format effector's operands.
 pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), BasicError> {
@@ -251,23 +304,7 @@ pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), Basi
     let mut mode = Body::Segment;
     loop {
         if let [0x1f, rest @ ..] = body {
-            // §6.1.6.5: position only if BOTH graphics are coordinate bytes.
-            // The wire boundary is two graphics in either case. A C0/C1
-            // interrupts instead and is processed under the restored state.
-            body = match rest {
-                [
-                    0x20..=0x7f | 0xa0..=0xff,
-                    0x20..=0x7f | 0xa0..=0xff,
-                    tail @ ..,
-                ] => tail,
-                [0x00..=0x1f | 0x80..=0x9f, ..] => rest,
-                [0x20..=0x7f | 0xa0..=0xff, control @ ..]
-                    if matches!(control.first(), Some(0x00..=0x1f | 0x80..=0x9f)) =>
-                {
-                    control
-                }
-                _ => return Err(BasicError::UnsupportedRepertoire),
-            };
+            body = after_reset_address(rest)?;
             registers = Registers::INITIAL;
             domain = Domain::INITIAL;
             previous = Previous::Control;

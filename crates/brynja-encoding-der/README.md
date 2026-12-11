@@ -194,6 +194,12 @@ For example, `b"\x1b!K\x1c\xff\x20"` is an IR 135 cursor address: its
 two coordinate bytes are preserved, not rendered. Changing the designation
 to IR 132 (`I`) makes that address invalid because its coordinates use
 only bytes in the range 40–7F hex.
+IR 135's non-selective reset also changes how subsequent bytes are read.
+In `b"\x1b!K\x1f@@A\xa4\xc0"`, the two `@` bytes are the address, `A` is
+primary text, and `A4 C0` (hex) is a POINT instruction with one data byte.
+The codec preserves these bytes; it does not draw the point. In this
+post-reset subset, primary text, selected direct controls and two-dimensional
+DOMAIN/POINT/LINE instructions are supported. Shifts and redesignations are not.
 
 GeneralString has no initial C1 set. Use `b"\x1b\x22A\x81"` for its first
 IR 73 red-foreground attribute. In VideotexString the same attribute is just

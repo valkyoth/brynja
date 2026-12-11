@@ -82,7 +82,7 @@ fn ansel_two_marks_follow_visual_order_without_crossing_a_base() {
     let marks = (0x60..=0x7b).chain([0x7e]);
     for hi in marks.clone() {
         for lo in marks.clone() {
-            let expected = b"`abcdefghij".contains(&hi) && b"pqrstuvwxy".contains(&lo);
+            let expected = b"`abcdefghijmno~".contains(&hi) && b"pqrstuvwxy".contains(&lo);
             for kind in KINDS {
                 let broad = matches!(kind, GeneralString | GraphicString | ObjectDescriptor);
                 for base in [&b"%"[..], b"\x1b(Ba"] {
@@ -109,5 +109,65 @@ fn ansel_two_marks_follow_visual_order_without_crossing_a_base() {
             GeneralString.from_contents(wire, wire.len()).is_err(),
             "{wire:?}"
         );
+    }
+}
+
+#[test]
+fn ansel_below_marks_preserve_each_spanning_half_and_base() {
+    let below = || core::iter::once(None).chain((0x70..=0x79).map(Some));
+    for (left, right) in [(0x6b, 0x6c), (0x7a, 0x7b)] {
+        for first in below() {
+            for second in below() {
+                for (left_base, right_base) in [
+                    (&b"!"[..], &b"1"[..]),
+                    (&b"\x1b(Bi\x1b(!E"[..], &b"\x1b(Ba"[..]),
+                ] {
+                    let wire = [
+                        &b"\x1b(!E"[..],
+                        &[left],
+                        first.as_slice(),
+                        left_base,
+                        &[right],
+                        second.as_slice(),
+                        right_base,
+                    ]
+                    .concat();
+                    for kind in KINDS {
+                        assert_eq!(
+                            kind.from_contents(&wire, wire.len()).is_ok(),
+                            matches!(kind, GeneralString | GraphicString | ObjectDescriptor),
+                            "{kind:?} {wire:?}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+    // After selecting ASCII, 'r' is the second letter, not an ANSEL mark.
+    let ascii = b"\x1b(!Eks!l\x1b(Br1";
+    assert!(GraphicString.from_contents(ascii, ascii.len()).is_ok());
+    for suffix in [
+        &b"ks"[..],
+        b"ks!",
+        b"ks!lr",
+        b"ks!{r1",
+        b"ks!lr(",
+        b"ks(!lr1",
+        b"sk!lr1",
+        b"ks!rl1",
+        b"kss!lr1",
+        b"ks!lrr1",
+        b"ls!",
+        b"ks!l\x1b(B1",
+        b"zs!\x1b(Or1",
+        b"ks!lr\x1b(B1",
+    ] {
+        let body = [&b"\x1b(!E"[..], suffix].concat();
+        for kind in [GraphicString, GeneralString, ObjectDescriptor] {
+            assert!(
+                kind.from_contents(&body, body.len()).is_err(),
+                "{kind:?} {body:?}"
+            );
+        }
     }
 }

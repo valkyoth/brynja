@@ -332,7 +332,10 @@ but a dollar sign is not. In `b"\x1b(!Eb\x1b(Be"`, the ANSEL acute accent
 precedes the ASCII `e`; the intervening escape selects ASCII. ANSEL's
 ligature and double tilde each need matching halves on two letters.
 One above-letter mark followed by a below-letter mark is supported for
-the reviewed cells; arbitrary stacks are not.
+the reviewed cells. Each half of a spanning mark may also precede one
+below-letter mark on its own letter. For example, in `b"\x1b(!Eks!lr1"`
+the ligature spans Ł and ł, with two dots below Ł and one dot below ł.
+Arbitrary stacks are not supported.
 All five registered string types accept Japanese graphics in two-byte pairs.
 For example, `b"\x1b$B$\x22"` designates IR 87 and encodes hiragana あ.
 IR 168 starts with `b"\x1b&@\x1b$B"`; compared with IR 87 it adds two

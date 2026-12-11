@@ -170,15 +170,6 @@ impl Pending {
     }
 
     fn consume(self, set: G0, first: u8, rest: &[u8]) -> Result<(Self, &[u8]), BasicError> {
-        // Z39.47: marks are transmitted in visual order. Admit this fixed
-        // above/below pair only; the base is still required in its actual G0.
-        if self == Self::None
-            && set == G0::Ir231
-            && matches!(first, 0x60..=0x6a)
-            && let [0x70..=0x79, tail @ ..] = rest
-        {
-            return Ok((Self::Letter(G0::Ir231), tail));
-        }
         if self == Self::None
             && let G0::SpacingChart(selector @ (b'X' | b'S')) = set
         {
@@ -197,7 +188,18 @@ impl Pending {
             }
             Ok((Self::None, remaining))
         } else {
-            Ok((self.graphic(set, first)?, rest))
+            let next = self.graphic(set, first)?;
+            // ANSEL visual order: one below-letter mark can follow an above
+            // mark (including either span half). Keep the original obligation.
+            if set == G0::Ir231
+                && matches!(next, Self::Letter(G0::Ir231) | Self::FirstLetter(_))
+                && matches!(first, 0x60..=0x6f | 0x7a..=0x7b | 0x7e)
+                && let [0x70..=0x79, tail @ ..] = rest
+            {
+                Ok((next, tail))
+            } else {
+                Ok((next, rest))
+            }
         }
     }
 

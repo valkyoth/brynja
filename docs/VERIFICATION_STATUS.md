@@ -30,7 +30,10 @@ and verify the matching second half and both letters for spanning marks.
 The external fixture round-trips both spanning forms and rejects mixed
 halves and a base in the wrong register. A separate test checks all 29 × 29
 ordered mark pairs; the packaged example of circumflex above and dot below
-also rejects the reversed order. The original 18 wire
+also rejects the reversed order. For both spanning marks the suite checks
+all 121 combinations of no lower mark or one of ten lower marks on each
+letter, using both ANSEL and ASCII bases. The packaged consumer rejects
+a mixed pair of halves and a nonletter under a marked right half. The original 18 wire
 witnesses (six sets × three tags) also matched pyasn1 DER framing. GNU iconv
 accepted all 94 Cuban graphic cells; the IR 232 mapping independently
 confirmed its 61 assigned cells. Neither check validates designation syntax.

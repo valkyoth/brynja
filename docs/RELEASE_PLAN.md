@@ -8063,7 +8063,8 @@ have paired read/write checks for selected single backspaced accents in
 either order; other bases and stacked forms are not qualified.
 All seven section 2.2 registrations now have
 packaged examples; ANSEL single and spanning marks have packaged tests;
-selected above/below pairs are supported, other stacks remain open. All 43 section 2.3
+above/below pairs include one lower mark on either or both halves of a
+spanning sign; same-side and longer stacks remain open. All 43 section 2.3
 registrations also have packaged examples. IR 142 letter accents and ten spacing
 forms are supported, as is underline before a complete admitted graphic.
 Three deprecated spacing forms remain unsupported.

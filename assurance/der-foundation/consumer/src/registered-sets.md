@@ -39,6 +39,8 @@ an underlined accented letter with its base in IR 2.
 All section 2.2 entries have witnesses. The inventory row uses an IR 231
 spacing character. Separate external fixtures exercise its acute accent
 and both two-letter marks, plus a circumflex/dot-below stack on ASCII a.
+Each spanning sign also has a round-trip fixture with lower marks on both
+letters; negative fixtures change the second half or replace its base with a symbol.
 
 All 43 section 2.3 entries have witnesses. These show one valid character
 per registration, not that every assigned sequence works. IR 142 also has

@@ -106,6 +106,7 @@ def main():
                          'ansel::ansel_single_marks_require_a_letter_in_the_invoked_alphabet',
                          'ansel::ansel_spanning_marks_require_matching_halves_and_two_bases',
                          'ansel::ansel_two_marks_follow_visual_order_without_crossing_a_base',
+                         'ansel::ansel_below_marks_preserve_each_spanning_half_and_base',
                          'escapes_are_scoped_and_never_treated_as_text', 'supplementary_positions_controls_and_g0_switches',
                          'katakana_cells_and_videotex_attributes_are_set_scoped', 'greek_primary_cells_and_extended_designation',
                          'japanese_cells_distinguish_editions', 'japanese_designation_and_pair_boundaries',

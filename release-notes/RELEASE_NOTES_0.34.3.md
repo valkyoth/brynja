@@ -401,10 +401,12 @@ be a letter in the current set. The ligature (6B/6C) and double tilde
 (7A/7B) require left half, first letter, matching right half, second
 letter, as described in the [Library of Congress account of the double-wide marks](https://www.loc.gov/marc/marbi/2004/2004-08.html).
 For stacks, the [visual-order rule](https://www.loc.gov/marc/specifications/speccharmarc8.html)
-supports an adjacent above-letter mark (60–6A) followed by a below-letter
+supports an adjacent above-letter mark (60–6A, 6D–6F or 7E) followed by a below-letter
 mark (70–79) before the base. For example, 63 72 followed by an IR 6
-small a denotes circumflex above and dot below. Other placements, longer
-stacks and stacks on either half of a spanning mark remain outside this subset.
+small a denotes circumflex above and dot below. The [ANSEL chart](https://www.loc.gov/marc/specifications/codetables/ExtendedLatin.html)
+identifies both spanning signs as above-letter marks: either or both halves
+may likewise precede one lower mark before their respective letters. This
+does not admit two marks on the same side of a letter or longer stacks.
 Validation preserves bytes; it does not certify spelling, normalize, or render them.
 
 All five types admit two Japanese editions. IR 87 designates G0 with

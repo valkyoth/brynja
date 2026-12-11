@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- DER GraphicString, GeneralString and ObjectDescriptor now preserve one ANSEL below-letter mark on either or both letters under a spanning ligature or double tilde. Both matching halves and both letters are still required.
 - DER GeneralString now preserves ISO 6630 sorting joins and cyclic permutation markers between complete graphics. A permutation without an explicit end must extend to the end of the value. The codec does not reorder text or generate filing keys.
 - DER GeneralString preserves delimited typesetting instructions from the IR 7 and IR 26 newspaper sets. Their text must contain complete graphics from the selected character sets; the codec does not interpret it as a typesetter command.
 - DER GeneralString now reads and writes the four IR 77 command-string forms. It validates their contents and closing byte without interpreting device, operating-system, privacy or application commands.

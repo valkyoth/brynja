@@ -169,6 +169,9 @@ mod tests {
             (GraphicString, b"\x19\x09\x1b(!Eb\x1b(Be"),
             (GraphicString, b"\x19\x0a\x1b(!Ecr\x1b(Ba"),
             (GeneralString, b"\x1b\x08\x1b(!Ek%l<"),
+            (GeneralString, b"\x1b\x0a\x1b(!Eks!lr1"),
+            (ObjectDescriptor, b"\x07\x0a\x1b(!Ezp!{y1"),
+            (GraphicString, b"\x19\x07\x1b(!E~r%"),
             (GraphicString, b"\x19\x10\x1b(O]\x1b(Ki\x1b(O^\x1b(Ka"),
             (ObjectDescriptor, b"\x07\x10\x1b(P]\x1b(@n\x1b(P_\x1b(@g"),
             (GeneralString, b"\x1b\x07\x1b(P]f^v"),
@@ -383,6 +386,8 @@ mod tests {
             (GeneralString, b"\x1b\x09\x1b\"F\x90\x1b(I!\x87"), // wrong spacing set
             (GeneralString, b"\x1b\x09\x1b\x22F\x80 A\x84E\x85"),
             (GraphicString, b"\x19\x08\x1b(!Ek%{<"),
+            (GraphicString, b"\x19\x0a\x1b(!Eks!{r1"),
+            (GeneralString, b"\x1b\x0a\x1b(!Ezp!{y("),
             (GraphicString, b"\x19\x0a\x1b(O]a\x1b(P^q"),
             (GeneralString, b"\x1b\x08\x1b(PI\x1b(@i"),
             (GraphicString, b"\x19\x09\x1b(PVC\x1b(@a"),

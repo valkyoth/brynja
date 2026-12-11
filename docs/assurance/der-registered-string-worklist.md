@@ -31,9 +31,10 @@ remain open.
 
 IR 231 now covers single modifiers and both paired two-letter marks on
 IR 6 letters and reviewed ANSEL letter cells. For stacked marks the
-reviewed subset is one 60–6A above-letter mark followed by one 70–79
-below-letter mark. Other stacks, including around spanning marks, remain
-open; another single-mark witness cannot establish their ordering.
+reviewed subset is one above-letter mark (60–6A, 6D–6F or 7E) followed
+by one below-letter mark (70–79). Either or both halves of a spanning
+mark may likewise precede one below-letter mark on its own base. Two marks
+on the same side of one base and longer stacks remain open.
 
 IR 38 and IR 53 now have packaged witnesses for both spanning signs:
 one common left half, a letter, a right half from the originating chart,

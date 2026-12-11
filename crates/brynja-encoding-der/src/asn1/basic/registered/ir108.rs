@@ -25,13 +25,29 @@ enum Previous {
     Control,
 }
 
-// X3.110 §4.3.3: ESC Fe is an alternative spelling of a C1 code even
-// in the eight-bit environment. Never consume a lock or ESC % @ here.
-fn c1(body: &[u8]) -> Option<(u8, &[u8])> {
-    match body {
-        [code @ 0x80..=0x9f, tail @ ..] => Some((*code, tail)),
-        [0x1b, fe @ 0x40..=0x5f, tail @ ..] => Some((0x80 | (fe & 0x1f), tail)),
-        _ => None,
+#[derive(Clone, Copy)]
+enum Controls {
+    Ir136,
+    Naplps,
+}
+
+impl Controls {
+    fn c1(self, body: &[u8]) -> Option<(u8, &[u8])> {
+        match (self, body) {
+            (_, [code @ 0x80..=0x9f, tail @ ..]) => Some((*code, tail)),
+            // X3.110 §4.3.3 permits ESC Fe inside the alternative system.
+            (Self::Naplps, [0x1b, fe @ 0x40..=0x5f, tail @ ..]) => Some((0x80 | (fe & 0x1f), tail)),
+            _ => None,
+        }
+    }
+
+    // Definition names and REP counts: IR 136 sheets 4.104–106 specify
+    // octets; X3.110 §§6.2.2–4, 6.2.7 specifies the low seven bits.
+    fn operand(self, byte: u8) -> u8 {
+        match self {
+            Self::Ir136 => byte,
+            Self::Naplps => byte & 0x7f,
+        }
     }
 }
 
@@ -47,6 +63,7 @@ enum Body {
 impl Body {
     fn boundary<'a>(
         &mut self,
+        controls: Controls,
         code: u8,
         data: &'a [u8],
         registers: &mut Registers,
@@ -59,15 +76,16 @@ impl Body {
             *registers = saved;
             *domain = format;
         }
+        let valid_name = |byte: u8| (0x20..=0x7f).contains(&controls.operand(byte));
         let (next, tail) = match (code, data) {
-            (0x80 | 0x82, [name, tail @ ..]) if name & 0x7f >= 0x20 => {
+            (0x80 | 0x82, [name, tail @ ..]) if valid_name(*name) => {
                 (Self::Stored(*registers, *domain), tail)
             }
-            (0x81, [name, tail @ ..]) if name & 0x7f >= 0x20 => (Self::PresentedMacro, tail),
+            (0x81, [name, tail @ ..]) if valid_name(*name) => (Self::PresentedMacro, tail),
             // §6.2.3: consecutive DEFD advances the slot without a name.
             (0x83, tail) if *self == Self::Glyph => (Self::Glyph, tail),
-            (0x83, [name, tail @ ..]) if name & 0x7f >= 0x20 => (Self::Glyph, tail),
-            (0x84, [name, tail @ ..]) if (0x41..=0x44).contains(&(name & 0x7f)) => {
+            (0x83, [name, tail @ ..]) if valid_name(*name) => (Self::Glyph, tail),
+            (0x84, [name, tail @ ..]) if (0x41..=0x44).contains(&controls.operand(*name)) => {
                 (Self::Texture, tail)
             }
             (0x85, tail) if *self != Self::Segment => (Self::Segment, tail),
@@ -78,15 +96,16 @@ impl Body {
     }
 }
 
-fn after_control(body: &[u8], previous: Previous) -> Option<&[u8]> {
-    if let Some((code, data)) = c1(body) {
+fn after_control(controls: Controls, body: &[u8], previous: Previous) -> Option<&[u8]> {
+    if let Some((code, data)) = controls.c1(body) {
         return match (code, data) {
-            // §6.2.7: ignore bit 8 of the repeat count. Never expand it.
-            (0x86, [0x40..=0x7f | 0xc0..=0xff, tail @ ..]) | (0x87, tail)
-                if previous == Previous::Graphic =>
+            (0x86, [count, tail @ ..])
+                if previous == Previous::Graphic
+                    && (0x40..=0x7f).contains(&controls.operand(*count)) =>
             {
                 Some(tail)
             }
+            (0x87, tail) if previous == Previous::Graphic => Some(tail),
             // Text, blink and field protection; no device-specific EDCs.
             (0x88..=0x90 | 0x95..=0x9f, tail) => Some(tail),
             _ => None,
@@ -262,8 +281,12 @@ pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
     let mut registers = Registers::INITIAL;
     let mut domain = Domain::INITIAL;
     let mut previous = Previous::Control;
+    let mut mode = Body::Segment;
     while let [byte, tail @ ..] = body {
         let next = match byte {
+            0x80..=0x85 => {
+                mode.boundary(Controls::Ir136, *byte, tail, &mut registers, &mut domain)?
+            }
             0x1f => {
                 registers = Registers::INITIAL;
                 domain = Domain::INITIAL;
@@ -287,12 +310,17 @@ pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
                 (previous, body) = registers.item(body, &mut domain, previous, false)?;
                 continue;
             }
-            _ => after_control(body, previous).ok_or(BasicError::UnsupportedRepertoire)?,
+            _ => after_control(Controls::Ir136, body, previous)
+                .ok_or(BasicError::UnsupportedRepertoire)?,
         };
         previous = Previous::Control;
         body = next;
     }
-    Ok(body)
+    if mode == Body::Segment {
+        Ok(body)
+    } else {
+        Err(BasicError::UnsupportedRepertoire)
+    }
 }
 
 /// Consume one segment. Return is recognized only between complete items:
@@ -318,12 +346,12 @@ pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), Basi
             previous = Previous::Control;
             continue;
         }
-        if let Some((code @ 0x80..=0x85, data)) = c1(body) {
-            body = mode.boundary(code, data, &mut registers, &mut domain)?;
+        if let Some((code @ 0x80..=0x85, data)) = Controls::Naplps.c1(body) {
+            body = mode.boundary(Controls::Naplps, code, data, &mut registers, &mut domain)?;
             previous = Previous::Control;
             continue;
         }
-        if let Some(tail) = after_control(body, previous) {
+        if let Some(tail) = after_control(Controls::Naplps, body, previous) {
             previous = Previous::Control;
             body = tail;
             continue;

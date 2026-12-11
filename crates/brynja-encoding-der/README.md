@@ -206,8 +206,13 @@ bytes). SHIFT OUT also selects it for GL (low bytes), so either half can
 supply data until another lock changes that half. For example, after
 `ESC | FF` (hex FF selects a mosaic), the next high byte is no longer
 available to finish a picture instruction. Another non-selective reset
-restores both halves. Redesignations and macro bodies remain unsupported
-after reset; the codec neither draws nor waits.
+restores both halves. A macro, downloadable glyph or texture definition
+can contain supported instructions. For example, in
+`b"\x1b!K\x1f@@\x80A\x1bo!\x85@"` the mosaic shift is inside a stored
+macro, so the final `@` is still primary text. Changing `80` to `81`
+(define and present) keeps the shift, and that same `@` is rejected as a
+reserved mosaic cell. The codec does not execute, expand or transmit
+macros. Post-reset redesignations remain unsupported.
 
 GeneralString has no initial C1 set. Use `b"\x1b\x22A\x81"` for its first
 IR 73 red-foreground attribute. In VideotexString the same attribute is just

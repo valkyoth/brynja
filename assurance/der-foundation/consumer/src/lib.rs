@@ -294,6 +294,9 @@ mod tests {
             (GeneralString, b"\x1b\x0f\x1b!K\x1f@@\x1b|\xff\x0e=\\A\xff\x87"),
             (GeneralString, b"\x1b\x0e\x1b!K\x1f@@\xa1\xc3\xa0\xc0\xbe\xc1\xc2\xc3"),
             (GeneralString, b"\x1b\x0c\x1b!K\x1f@@\x1bnH\x0fe\x87"),
+            (GeneralString, b"\x1b\x10\x1b!K\x1f@@\x80A\x1bo!\x82B@\x85@"),
+            (GeneralString, b"\x1b\x0e\x1b!K\x1f@@\x81A\xa1\xc0\x85\xaa\xc0\xc1"),
+            (GeneralString, b"\x1b\x0f\x1b!K\x1f@@\x83A\x83\xa4\xc0\x84D!\x85"),
             (GeneralString, b"\x1b\x13\x1b!K\x1f\xa0\xff\xa1\xc0\xaa\xc0\xc1\x1f@@\xaa\xc0\xc1\xc2\xc3"),
             (GeneralString, b"\x1b\x0b\x1b\x22D\x90H\x90_\x91C\x91F"),
             (GeneralString, b"\x1b\x0d\x1b\x22D\x95@ A\x95B\x7fB\x95O"),
@@ -421,6 +424,10 @@ mod tests {
             (GeneralString, b"\x1b\x0d\x1b!K\x1f@@\x1b|\xff\x0e=\\\xff"), // GR is mosaic, not WAIT data
             (GeneralString, b"\x1b\x0e\x1b!K\x1f@@\xa1\xc3\xa0\xc1\xbe\xc1\xc2\xc3"), // reset to one-byte addresses
             (GeneralString, b"\x1b\x09\x1b!K\x1f@@\x1bm\xff"), // alternative lock spelling
+            (GeneralString, b"\x1b\x0e\x1b!K\x1f@@\x80A\xa1\xc0\x85\xaa\xc0\xc1"), // width change was stored, not presented
+            (GeneralString, b"\x1b\x09\x1b!K\x1f@@\x84\xc1\x85"), // high-bit mask identifier
+            (GeneralString, b"\x1b\x09\x1b!K\x1f@@X\x86\xc0"), // high-bit REP count
+            (GeneralString, b"\x1b\x0a\x1b!K\x1f@@\x82A\x1bE"), // not a registered END
             (GeneralString, b"\x1b\x05\x1b\x22D\x90G"),
             (GeneralString, b"\x1b\x07\x1b\x22D\x95!A!"),
             (GeneralString, b"\x1b\x08\x1b\x22D\x95@!\x95B"),

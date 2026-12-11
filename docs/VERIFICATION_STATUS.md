@@ -242,6 +242,11 @@ each of the 32 picture opcodes and reject each shorter operand prefix
 in GR, GL and with both halves active. Separate cases check WAIT's fixed
 byte, colour packing, BLINK and SELECT address widths, unfinished motion
 modifiers, persistence of independent locks and their restoration by NSR.
+For each post-reset definition command and for REP, the suite compares all
+256 operand bytes against the registered and alternative-system ranges.
+Mixed cases distinguish stored and presented changes to locks and DOMAIN
+at END and at a following definition. A 6,144-definition chain requires
+a final END; an escaped END and incomplete picture or accent are rejected.
 IR 134 APA has negative fixtures for both proposed address
 widths and the alternative coding-system prefix. These tests enforce the
 context-free API boundary; they do not establish device emulation.

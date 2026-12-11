@@ -661,7 +661,16 @@ is reserved. No display operation is executed, including waits or blinking.
 SI/SO and the five ordinary ESC locks (n, o, ~, }, |) require immediate
 use of the selected half. The byte 7F is DELETE in primary or supplementary
 GL but a spacing cell in mosaic GL. Another NSR resets both locks and DOMAIN.
-Alternative lock spellings, redesignations and macro bodies are not supported here.
+Direct IR 136 definition commands (80–84) accept bodies of complete,
+supported items. END or another definition closes a body; the last body
+must close before the string ends. DEF/DEFT restore their entry locks and
+DOMAIN before the next item. DEFP, glyph and texture definitions retain
+changes. Only consecutive glyph definitions omit the second name.
+Names must be 20–7F, texture masks 41–44 and REP counts 40–7F
+([IR 136 sheets 4.104–106](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/136.pdf)).
+Earlier post-reset handling incorrectly accepted C0–FF as REP counts.
+IR 108 still accepts the high-bit forms within its alternative coding system.
+Alternative lock spellings, redesignations and live macro calls remain unsupported here.
 This is a GeneralString control, not entry to the IR 108 alternative coding
 system: `ESC % @` is not a return from NSR.
 

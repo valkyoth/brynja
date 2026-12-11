@@ -109,7 +109,12 @@ Package tests cover primary text, direct controls, both single shifts,
 SI/SO and the five standard ESC locking shifts of Table D.2. All 32
 two-dimensional picture opcodes have a wire witness in GR, GL and with
 both halves active. The tests distinguish selective DOMAIN reset from NSR,
-which also restores the register locks. Further designations, macro bodies
+which also restores the register locks. Under the restored IR 136 C1 set,
+all five definition commands now accept bodies made up of supported items.
+DEF/DEFT discard local changes at END or the next definition; DEFP, glyphs
+and textures retain changes. IR 136 sheets 4.104–106 govern names, masks and
+repeat counts here, not the high-bit aliases of the IR 108 alternative
+system. Further designations, live calls, context-dependent stored payloads
 and additional invocation spellings in this suffix remain open.
 IR 134 APA still requires a display format (2 or 4 coordinate bytes).
 The same four bytes can be either one address or an address and two letters;

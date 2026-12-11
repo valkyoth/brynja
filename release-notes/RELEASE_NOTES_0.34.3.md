@@ -980,8 +980,10 @@ Macro calls and embedded controls in macro bodies remain unsupported.
 
 DEF DRCS (83) takes a glyph name from the same range; DEF TEXTURE (84)
 takes mask A–D (41–44 or C1–C4). The body may be empty (clear), or use
-the supported picture instructions in the currently invoked halves. A
-DOMAIN change remains active after the definition. Consecutive DRCS
+the same supported presentation items as the surrounding segment: text,
+shifts, controls and picture instructions. Character-set designations,
+locks and DOMAIN changes remain active after END. A return to the outer
+coding system cannot stand in for END. Consecutive DRCS
 commands advance the glyph slot and do not take a second name
 (X3.110 §§6.2.2–5). No glyph, texture, macro table or display is created.
 These are structural checks, not support for arbitrary presentation code.
@@ -1289,7 +1291,7 @@ values of this type supported?”.
 | Registered-string family | Current coverage against X.680 Table 8 | What is still open |
 | --- | --- | --- |
 | TeletexString (20) | Each of the 14 named registrations has at least one admitted form. | Controls and combinations remain restricted; recognizing a registration is not validating its entire repertoire. |
-| VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers text, supplementary and mosaic graphics, format effectors, reset-aware re-entry, plain-text macro definitions, and structural forms for all 32 two-dimensional picture opcodes in GL and GR. | Macro calls, richer definitions and additional invocation and operand spellings remain unsupported; the other registrations also retain the profile limits above. |
+| VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers text, supplementary and mosaic graphics, format effectors, reset-aware re-entry, plain-text macros and structural forms for all 32 two-dimensional picture opcodes in GL and GR. Glyph and texture definitions use the same supported items as the segment. | Macro calls, non-text macro bodies and additional invocation and operand spellings remain unsupported; the other registrations also retain the profile limits above. |
 | GraphicString (25) and ObjectDescriptor (7) | All 132 graphic registrations have a working example; ObjectDescriptor uses GraphicString contents. | Not every character combination or invocation in those sets is supported. |
 | GeneralString (27) | All 132 graphic sets, all 13 primary control sets and nine supplementary control sets have working examples. IR 105 is not applicable to canonical GeneralString. | The examples do not cover every graphic combination or control; unsupported forms are not passed through. |
 

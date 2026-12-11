@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- DER VideotexString accepts text, character-set changes and controls alongside picture instructions inside NAPLPS glyph and texture definitions. Changes to the active character sets persist after the definition ends. Stored macro bodies still accept plain primary text only.
 - DER GeneralString now validates forward repeats in the active T.101 I graphic sets and backward repeats of T.101 III text and mosaics. It preserves plain-text glyph and texture definitions, including name-free continuations, without creating glyphs or expanding repeats.
 - DER GeneralString preserves selected national ISO 646 accents in either backspace order. A directly encoded é, É or ç is not accepted in overstrike form in a chart that already contains it.
 - DER GeneralString now accepts ESC as the first use of any newly selected primary control set when it introduces a supported graphic or supplementary-control designation. The designated set must actually be used.

@@ -56,7 +56,7 @@ fn named_clears_and_chained_definitions_validate_the_next_command() {
         &b"\x80!abc\x80"[..],
         b"\x80!\x84E\x85",
         b"\x80!\x1b%@A\x85",
-        b"\x83!A\x85",
+        b"\x83!\x7f\x85",
         b"\x84A\x83\x85",
         b"\x1b@!\x1b",
         b"\x81!a\x85\x87",
@@ -104,12 +104,42 @@ fn graphic_definitions_use_the_active_picture_grammar_and_keep_domain() {
         assert!(admits(&[open, name, 0xa1, 0xc0, 0x85, 0xaa, 0xc1, 0xc2]));
         assert!(!admits(&[open, name, 0xa1, 0xc0, 0x85, 0xaa, 0xc1]));
     }
-    // An implicit next slot (including wrap after 7F) starts with an opcode,
+    // An implicit next slot (including wrap after 7F) starts with body data,
     // not another name. A texture-to-glyph transition does need a name.
     assert!(admits(b"\x83\x7f\xb8\x1bC\xa4\xff\x84A\xbc\x85"));
-    assert!(!admits(b"\x83\x7f\xb8\x1bC!\x85"));
+    assert!(admits(b"\x83\x7f\xb8\x1bC!\x85"));
+    assert!(!admits(b"\x83\x7f\xb8\x1bC\xbd\x85"));
     assert!(admits(b"\x84B\x83!\xbd\xdc\xff\x85"));
     assert!(!admits(b"\x83!\xbd\xdc\x84A\x85"));
     assert!(admits(b"\x1bm\xff\x0e<\x83!$@\x85\x0fA"));
     assert!(!admits(b"\x1bm\xff\x0e<\x83!$\xff\x85"));
+}
+
+#[test]
+fn graphic_definitions_stream_text_shifts_and_controls_without_leaking_boundaries() {
+    for intro in [&b"\x83!"[..], b"\x1bC!", b"\x84A", b"\x1bDA"] {
+        for end in [&b"\x85"[..], b"\x1bE"] {
+            let wrap = |data: &[u8], after: &[u8]| admits(&[intro, data, end, after].concat());
+            assert!(wrap(b"A\x87\x19He\x1d\xff\xb8\x1c@@", b"A"));
+            // After END, G2 is still DRCS: C8 is now a complete glyph,
+            // not a supplementary accent waiting for its base.
+            assert!(wrap(b"\x1b.{\x19\xff", b"\x19\xc8"));
+            assert!(!wrap(b"A", b"\x19\xc8"));
+            assert!(wrap(b"\x1bo!", b"\x7f"));
+            assert!(!wrap(b"\x1bo!", b"@")); // mosaic hole, valid in primary
+            assert!(wrap(b"\x1bo!\x1f@@", b"@")); // NSR restores primary
+            for bad in [&b"\x87"[..], b"\x19H", b"\x1b.{", b"\x1b%@", b"\x1c@"] {
+                assert!(!wrap(bad, b""));
+            }
+            assert!(!wrap(b"A", b"\x87"));
+            assert!(!admits(&[intro, b"\x1f@@"].concat())); // NSR is not END
+        }
+    }
+    // Macro definitions keep their own text-only grammar in both directions.
+    assert!(admits(b"\x83!A\x80!text\x84A\x1d\xff\x85"));
+    assert!(!admits(b"\x83!A\x80!\x1d\xff\x85"));
+    assert!(!admits(b"\x83!A\x84A\x83\x07\x85"));
+    let slots = b"\x83A".repeat(4096);
+    assert!(admits(&[&b"\x83!"[..], &slots, b"\x85"].concat()));
+    assert!(!admits(&[&b"\x83!"[..], &slots].concat()));
 }

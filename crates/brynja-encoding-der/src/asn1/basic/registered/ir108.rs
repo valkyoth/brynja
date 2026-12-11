@@ -35,62 +35,59 @@ fn c1(body: &[u8]) -> Option<(u8, &[u8])> {
     }
 }
 
-fn definition<'a>(
-    code: u8,
-    data: &'a [u8],
-    left: Set,
-    gr_picture: bool,
-    domain: &mut Domain,
-) -> Option<&'a [u8]> {
+// Stored macro bodies have a narrower profile than streamed glyph/texture data.
+fn text_macro(data: &[u8], left: Set) -> Option<&[u8]> {
     let [name, payload @ ..] = data else {
         return None;
     };
-    match code {
-        // §6.2.2: delete or define a macro using only primary text. DEFP
-        // would also display the text; the codec neither displays nor stores.
-        0x80..=0x82 if name & 0x7f >= 0x20 => {
-            let n = payload.iter().position(|b| !(0x20..=0x7e).contains(b))?;
-            if n != 0 && left != Set::Primary {
-                return None;
-            }
-            let terminator = payload.get(n..)?;
-            return match c1(terminator)? {
-                (0x85, tail) => Some(tail),
-                // A new definition ends this macro, but the new command
-                // (including its name and eventual terminator) must still parse.
-                (0x80..=0x84, _) => Some(terminator),
-                _ => None,
-            };
-        }
-        0x83 if name & 0x7f >= 0x20 => (),
-        0x84 if (0x41..=0x44).contains(&(name & 0x7f)) => (),
-        _ => return None,
+    let n = payload.iter().position(|b| !(0x20..=0x7e).contains(b))?;
+    if name & 0x7f < 0x20 || (n != 0 && left != Set::Primary) {
+        return None;
     }
-    // §§6.2.3–4: validate picture instructions without creating a glyph
-    // or mask. Changes to the DOMAIN survive END. An immediately repeated
-    // DEF DRCS advances the character slot rather than consuming a new name.
-    let mut body = payload;
-    loop {
-        match c1(body) {
-            Some((0x85, tail)) => return Some(tail),
-            Some((0x83, next)) if code == 0x83 => body = next,
-            Some((0x80..=0x84, _)) => return Some(body),
-            Some(_) => return None,
-            None => body = pdi_item(body, domain, left == Set::Picture, gr_picture).ok()??,
-        }
+    let terminator = payload.get(n..)?;
+    match c1(terminator)? {
+        (0x85, tail) => Some(tail),
+        (0x80..=0x84, _) => Some(terminator),
+        _ => None,
     }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Body {
+    Segment,
+    Glyph,
+    Texture,
 }
 
 fn after_control<'a>(
     body: &'a [u8],
     previous: Previous,
     left: Set,
-    gr_picture: bool,
-    domain: &mut Domain,
+    mode: &mut Body,
 ) -> Option<&'a [u8]> {
     if let Some((code, data)) = c1(body) {
         return match (code, data) {
-            (0x80..=0x84, _) => definition(code, data, left, gr_picture, domain),
+            (0x80..=0x82, _) => {
+                let tail = text_macro(data, left)?;
+                *mode = Body::Segment;
+                Some(tail)
+            }
+            // §§6.2.3–4: stream the ordinary presentation grammar until
+            // END or the next definition. Consecutive DEFD advances the slot
+            // without a name. Registers and DOMAIN are not saved/restored.
+            (0x83, tail) if *mode == Body::Glyph => Some(tail),
+            (0x83, [name, tail @ ..]) if name & 0x7f >= 0x20 => {
+                *mode = Body::Glyph;
+                Some(tail)
+            }
+            (0x84, [name, tail @ ..]) if (0x41..=0x44).contains(&(name & 0x7f)) => {
+                *mode = Body::Texture;
+                Some(tail)
+            }
+            (0x85, tail) if *mode != Body::Segment => {
+                *mode = Body::Segment;
+                Some(tail)
+            }
             // §6.2.7: ignore bit 8 of the repeat count. Never expand it.
             (0x86, [0x40..=0x7f | 0xc0..=0xff, tail @ ..]) | (0x87, tail)
                 if previous == Previous::Graphic =>
@@ -258,6 +255,7 @@ pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), Basi
     }
     let mut registers = Registers::INITIAL;
     let mut domain = Domain::INITIAL;
+    let mut mode = Body::Segment;
     loop {
         if let [0x1f, rest @ ..] = body {
             // §6.1.6.5: match coordinate pairs or ignored pairs in either
@@ -286,19 +284,13 @@ pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), Basi
             previous = Previous::Control;
             continue;
         }
-        if let Some(tail) = after_control(
-            body,
-            previous,
-            registers.left(),
-            registers.right_picture(),
-            &mut domain,
-        ) {
+        if let Some(tail) = after_control(body, previous, registers.left(), &mut mode) {
             previous = Previous::Control;
             body = tail;
             continue;
         }
         if let [0x1b, b'%', b'@', tail @ ..] = body {
-            if previous == Previous::Start {
+            if previous == Previous::Start || mode != Body::Segment {
                 return Err(BasicError::UnsupportedRepertoire);
             }
             let entry = if registers == Registers::INITIAL && domain == Domain::INITIAL {

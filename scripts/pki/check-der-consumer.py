@@ -224,6 +224,7 @@ def main():
                     raise ValueError(f'missing packaged DER Videotex coordinate test: {version} {name}')
             for name in ('c1_spellings_share_operands_not_just_the_opcode',
                          'named_clears_and_chained_definitions_validate_the_next_command',
+                         'graphic_definitions_stream_text_shifts_and_controls_without_leaking_boundaries',
                          'alternate_right_locks_select_the_same_set_and_cannot_relock_it',
                          'graphic_definitions_use_the_active_picture_grammar_and_keep_domain'):
                 if f'test asn1::basic::registered::ir108::control_tests::{name} ... ok' not in writer:

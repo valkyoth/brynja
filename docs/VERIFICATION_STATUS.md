@@ -139,6 +139,9 @@ right-hand locks with their usual spellings, require complete termination
 of a 512-definition chain, and compare picture instructions in glyph and
 texture definitions with the same instructions at top level. Tests also
 check inherited DOMAIN width after END and consecutive DRCS slot selection.
+Glyph and texture fixtures mix text, shifts and controls with picture data.
+They check that END retains the active character sets, that NSR resets them
+without closing a definition, and that macro bodies still reject controls.
 Arc and polygon tests check implicit versus explicit start points at all eight
 widths. Incremental tests check all 64 packing-counter codes and enumerate
 all 4,096 two-byte move payloads separately for line and filled polygon.

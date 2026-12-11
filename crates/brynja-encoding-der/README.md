@@ -158,7 +158,9 @@ mosaic graphics on the right, `ESC ~` restores the picture set and must be
 followed by a picture instruction. With primary text selected on the left,
 DEF, DEFP and DEFT can carry plain text. END closes a definition; a new
 definition can also end the previous one. Downloadable glyph and texture
-definitions can be empty or contain supported picture instructions. For
+definitions can be empty or mix supported text, shifts, controls and picture
+instructions. A character-set change inside a definition still applies to
+the next item after END, as does a change to the picture operand width. For
 example, `84 41 BC 85` defines texture A with the operand-free SET COLOR
 instruction followed by END. The codec does not draw the texture, store
 a macro table, expand calls or transmit data.

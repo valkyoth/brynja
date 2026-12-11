@@ -47,8 +47,10 @@ in both orders on small u and dot above/caron on capital S.
 All 43 section 2.3 entries have witnesses. These show one valid character
 per registration, not that every assigned sequence works. IR 142 also has
 fixtures for letter and spacing accents and underlined graphics; the deprecated spacing
-grave, circumflex and tilde remain outside the profile. For IR 158,
-167 and 180 the parser distinguishes assigned but unsupported marks from
+grave, circumflex and tilde remain outside the profile. IR 167 fixtures
+preserve an isolated vocalization mark and a marked letter in both left
+and right invocations. IR 158 fixtures preserve the acute and high ogonek
+without requiring a base. For IR 180 the parser distinguishes assigned but unsupported marks from
 unassigned cells. Neither is passed through. Separate IR 234 fixtures
 preserve direction marks, embeddings, overrides and pop without rendering.
 

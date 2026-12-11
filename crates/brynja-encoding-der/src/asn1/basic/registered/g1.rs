@@ -97,17 +97,11 @@ impl G1 {
                 0xa0..=0xa3 | 0xa5 | 0xa7..=0xbf | 0xd0..=0xd7 | 0xdc..=0xe4 | 0xe6..=0xff => true,
                 _ => false,
             },
-            Self::Ir158 => match octet {
-                // Letter repertoire only; accent and high ogonek not admitted.
-                0xa0 | 0xb0 => return Err(BasicError::UnsupportedRepertoire),
-                _ => matches!(octet, 0xc0..=0xcf | 0xe0..=0xef),
-            },
+            Self::Ir158 => matches!(octet, 0xa0 | 0xb0 | 0xc0..=0xcf | 0xe0..=0xef),
             Self::Ir164 => matches!(octet, 0xe0..=0xfa),
             Self::Ir166 => matches!(octet, 0xa0..=0xda | 0xdf..=0xfb),
-            Self::Ir167 => match octet {
-                0xeb..=0xf2 => return Err(BasicError::UnsupportedRepertoire),
-                _ => matches!(octet, 0xa0 | 0xa4 | 0xa8..=0xea | 0xfb..=0xff),
-            },
+            // IR 167 sheet 3.548 assigns vocalization marks to individual cells.
+            Self::Ir167 => matches!(octet, 0xa0 | 0xa4 | 0xa8..=0xf2 | 0xfb..=0xff),
             Self::Ir180 => match octet {
                 0xb0..=0xb4 => return Err(BasicError::UnsupportedRepertoire),
                 _ => octet >= 0xa0,

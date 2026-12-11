@@ -398,8 +398,12 @@ three types. Some have only a few occupied positions: for example,
 that string to `0xcf` selects an unassigned cell. For an IR 142 acute accent
 on a Latin letter, use e.g. `b"\x1b-J\x1b~\xc2e"`. Prefix that letter with
 underline (`b"\x1b-J\x1b~\xcc\xc2e"`) to underline the accented character.
-The deprecated two-byte spacing grave, circumflex and tilde are not supported. Assigned marks
-that the codec cannot validate in IR 158, 167 and 180 return
+The deprecated two-byte spacing grave, circumflex and tilde are not supported.
+In IR 167, `b"\x1b-U\x1b~\xc8\xee"` encodes Arabic BEH followed by FATHA.
+All eight vocalization marks are individual graphic characters; the codec
+preserves their order without checking Arabic spelling or shaping the text.
+IR 158 likewise encodes the spacing acute and high ogonek individually at
+GR bytes A0 and B0. Assigned tones that the codec cannot validate in IR 180 return
 `UnsupportedRepertoire`. This is not a Unicode converter.
 These three types also accept ten Latin
 registrations. For example, `b"\x1b-A\x1b~\xa4\x1b-b\xa4"` encodes

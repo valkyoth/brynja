@@ -246,6 +246,13 @@ five string tags. The underline tests check all 96 supplementary positions
 in both invocation areas and reject incomplete or interrupted graphics. The
 external fixture round-trips an underlined accent and a supplementary symbol
 in right-hand invocation, and a left-hand underline and accent followed by a shift to its base.
+For IR 158 the package exercises the spacing acute and high ogonek in both
+invocation areas. For IR 167 it tests all eight vocalization marks individually
+and all 64 ordered pairs, including tag restrictions and unassigned neighbors.
+A separate public-API sweep matched all 192 G1 positions against the two
+registered charts, using Python's ISO-8859-6 decoder as a second reference
+for the shared Arabic ranges C1–DA and E0–FA. This checks byte assignments,
+not Arabic rendering or a Unicode mapping for the Sámi signs.
 For IR 105, the package-external consumer checks the lower-register form of
 each of the 132 positive graphic examples and rejects both single shifts
 after each through the decoder and value constructor. The packaged unit test

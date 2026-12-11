@@ -1307,8 +1307,24 @@ sequence. An accent still needs its own valid base. A lone or repeated
 underline, an intervening control, or a switch to an unrelated repertoire
 cannot complete it. The codec preserves the bytes; it does not render underlining.
 
-The IR 158 accent and high ogonek, IR 167
-vocalization marks and IR 180 combining tones return
+IR 167 assigns FATHATAN through SUKUN to cells 6/11–7/2 (GR bytes EB–F2).
+The registration's sheet 3.548 lists each as a graphic and prescribes no
+base or mark order. The contemporary [ECMA-114 (1986), §7](https://ecma-international.org/wp-content/uploads/ECMA-114_1st_edition_june_1986.pdf#page=7)
+likewise lists the marks individually. The three broad string types preserve
+the encoded marks, including an isolated mark; this is not a rule about
+Arabic spelling, glyph positioning or Unicode normalization. Cells 7/3–7/10
+remain unassigned, and neither TeletexString nor VideotexString admits IR 167.
+
+IR 158 sheet 3.556 assigns the acute accent and high ogonek at 2/0 and
+3/0 with no operand. [RFC 1345's latin-lap table](https://www.rfc-editor.org/rfc/rfc1345#page-76)
+independently identifies the acute as the spacing character; its *letter*
+rows differ from the final registration, so they are not used as an oracle.
+The [historical account of the high ogonek](https://unicode.org/mail-arch/unicode-ml/Archives-Old/UML013/0211.html)
+also distinguishes this sign from a combining diacritic. The codec preserves
+both single cells without assigning a Unicode equivalent. The registration
+lists a G1 designation in addition to the G2/G3 use described for Latin-6.
+
+IR 180 combining tones return
 `UnsupportedRepertoire`. Unassigned cells remain
 invalid. A following graphic does not turn an unsupported byte into an
 admitted sequence. No shaping, text layout or Unicode conversion is performed.

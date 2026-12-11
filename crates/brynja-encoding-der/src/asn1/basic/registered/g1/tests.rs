@@ -36,8 +36,8 @@ const CHARTS: [(u8, [u16; 6]); 43] = [
     (b'N', [0xf400, 0x0400, 0, 0xf030, 0xf4c1, 0x34c0]),      // 152
     (b'P', [0xffdc, 0xfffc, 0xfffe, 0xffff, 0xffff, 0xffff]), // 154
     (b'Q', [0, 0, 0x7fff, 0x3fff, 0, 0]),                     // 155
-    (b'X', [0, 0, 0xffff, 0, 0xffff, 0]),                     // 158 letters
-    (b'U', [0xff11, 0xffff, 0xffff, 0xffff, 0x07ff, 0xf800]), // 167 excluding vowel marks
+    (b'X', [1, 1, 0xffff, 0, 0xffff, 0]),                     // 158
+    (b'U', [0xff11, 0xffff, 0xffff, 0xffff, 0xffff, 0xf807]), // 167
     (b'Z', [0xffff, 0xffe0, 0xffff, 0xffff, 0xffff, 0xffff]), // 180 precomposed
     (b'[', [0x7fff, 0xffff, 0x4ffb, 0xffeb, 0x7ffe, 0x1ffb]), // 181
     (b'\\', [0xffff; 6]),                                     // 182
@@ -82,12 +82,8 @@ fn unknown_finals_marks_and_holes_stay_distinct() {
     }
     for (selector, marks, holes) in [
         (b'J', &[][..], &[0xc0, 0xc9][..]),
-        (b'X', &[0xa0, 0xb0], &[0xa1]),
-        (
-            b'U',
-            &[0xeb, 0xec, 0xed, 0xee, 0xef, 0xf0, 0xf1, 0xf2],
-            &[0xf3],
-        ),
+        (b'X', &[], &[0xa1, 0xaf, 0xb1, 0xbf]),
+        (b'U', &[], &[0xf3, 0xfa]),
         (b'Z', &[0xb0, 0xb1, 0xb2, 0xb3, 0xb4], &[]),
         (b'j', &[], &[0xde]),
         (b'N', &[], &[0xa0]),
@@ -111,6 +107,71 @@ fn unknown_finals_marks_and_holes_stay_distinct() {
                 }
             }
         }
+    }
+}
+
+#[test]
+fn ir158_spacing_signs_use_the_invoked_chart() {
+    for cell in [0xa0, 0xb0] {
+        let right = [27, b'-', b'X', 27, b'~', cell];
+        let left = [27, b'-', b'X', 14, cell & 0x7f, 15, b'!'];
+        for kind in [
+            GraphicString,
+            GeneralString,
+            ObjectDescriptor,
+            TeletexString,
+            VideotexString,
+        ] {
+            assert_eq!(
+                kind.from_contents(&right, right.len()).is_ok(),
+                admits(kind, b'X')
+            );
+        }
+        assert!(GeneralString.from_contents(&left, left.len()).is_ok());
+        // The same G1 cell cannot supply a base for a T.61 prefix in G0.
+        let pending = [&right[..], b"\x1b(vB", &[cell]].concat();
+        assert!(
+            GeneralString
+                .from_contents(&pending, pending.len())
+                .is_err()
+        );
+    }
+}
+
+#[test]
+fn ir167_vocalization_marks_are_characters_not_prefixes() {
+    for first in 0xeb..=0xf2 {
+        for second in 0xeb..=0xf2 {
+            let right = [27, b'-', b'U', 27, b'~', first, second];
+            for kind in [
+                GraphicString,
+                GeneralString,
+                ObjectDescriptor,
+                TeletexString,
+                VideotexString,
+            ] {
+                for body in [&right[..6], &right[..]] {
+                    assert_eq!(
+                        kind.from_contents(body, body.len()).is_ok(),
+                        admits(kind, b'U')
+                    );
+                }
+            }
+            let left = [27, b'-', b'U', 14, first & 0x7f, second & 0x7f, 15, b'X'];
+            assert!(GeneralString.from_contents(&left, left.len()).is_ok());
+        }
+    }
+    for bad in [
+        &b"\xee"[..],
+        b"\x1b-U\xee",
+        b"\x1b-U\x1b~\xee\xf3",
+        b"\x1b-U\x0en{z",
+        b"\x1b-U\x1b~\xee\x1b(vB\xee",
+    ] {
+        assert!(
+            GeneralString.from_contents(bad, bad.len()).is_err(),
+            "{bad:?}"
+        );
     }
 }
 

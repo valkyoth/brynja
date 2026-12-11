@@ -14,7 +14,7 @@ the source sheets, current accepted forms and tag restrictions.
 | --- | --- |
 | A1. Backspace and overstrikes | IR 2/25/121/122: distinguish a spacing punctuation mark from its diacritic use in either order with BACKSPACE. Check the active C0 meaning and prefer a directly assigned character where required. Do not extend BACKSPACE to graphic-only tags. |
 | A2. Bibliographic combining marks | IR 31/55 Greek accents and numeric primes; IR 38/53 Latin marks and split ligatures; IR 231 ANSEL combining marks. Establish base, ordering and multi-character rules from each registration, not from a generic Unicode combining-class test. |
-| A3. Other script-specific marks | IR 59/167 Arabic vocalization, IR 158 marks, IR 180 Vietnamese tones. Check operand eligibility and the actual invocation/escape spelling; a charted mark alone is not a valid sequence. |
+| A3. Other script-specific marks | IR 158 and 167 closed: the Sámi signs and Arabic vocalization marks are individual graphics, tested in both invocations. IR 59 Arabic vocalization and IR 180 Vietnamese tones remain open. Check each registration's own operand and invocation rules; do not transfer the IR 167 result. |
 | A4. Blissymbol indicators | IR 169: match its 19 indicator positions to permitted base symbols and exclude combinations already directly encoded. The multibyte occupancy test establishes neither. |
 | A5. Overlays and spacing alternatives | Separate listed characters from optional display effects in IR 70/90/99/128/142/156 and T.61. Record each reviewed restriction as a sending rule, a profile limit or an implementation gap; do not broaden acceptance simply to make every assigned byte pass. |
 

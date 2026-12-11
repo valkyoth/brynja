@@ -199,6 +199,12 @@ mod tests {
             (GraphicString, b"\x19\x0c\x1b-j\x1b~\xfb\xfc\xdb\xdc\xdd\xfd\xfe"),
             (ObjectDescriptor, b"\x07\x07\x1b-j\x1b~\xddX"),
             (GeneralString, b"\x1b\x08\x1b-j\x0e\x5c\x60\x5d\x7b"),
+            (GraphicString, b"\x19\x08\x1b-U\x1b~\xc8\xf1\xee"), // BEH, SHADDA, FATHA
+            (GraphicString, b"\x19\x06\x1b-X\x1b~\xb0"), // high ogonek alone
+            (ObjectDescriptor, b"\x07\x07\x1b-X\x1b~\xa0\xb0"),
+            (GeneralString, b"\x1b\x08\x1b-X\x0e 0\x0fX"), // 20 is the acute sign, not SPACE
+            (ObjectDescriptor, b"\x07\x06\x1b-U\x1b~\xf2"), // isolated SUKUN
+            (GeneralString, b"\x1b\x09\x1b-U\x0eHqn\x0fX"), // same Arabic cells in GL, then ASCII
             (GraphicString, b"\x19\x0f\x1b-J\x1b~\xcc\xc2\x1b(@g\xce \xcc\xd5"),
             (GeneralString, b"\x1b\x08\x1b-J\x0eLB\x0fe"),
             (GraphicString, b"\x19\x0d\x1b$B$\x22\x1b&@\x1b$Bt%"),

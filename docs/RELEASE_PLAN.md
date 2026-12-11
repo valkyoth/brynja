@@ -8053,8 +8053,9 @@ reviewed ISO 6937/2 accent pairs and underline. Contextual marks in
 IR 38 and 53 remain open except for the reviewed split ligature and double tilde
 and selected IR 53 single accents and above/below pairs on basic Latin letters.
 IR 59 and 68 have packaged examples. IR 59 vocalization signs remain open.
-All 63 section 2.1 registrations now have examples. The backspaced
-diacritic forms of IR 2, 25, 121 and 122 are not admitted.
+All 63 section 2.1 registrations now have examples. IR 2, 25, 121 and 122
+have paired read/write checks for selected single backspaced accents in
+either order; other bases and stacked forms are not qualified.
 All seven section 2.2 registrations now have
 packaged examples; ANSEL single and spanning marks have packaged tests;
 selected above/below pairs are supported, other stacks remain open. All 43 section 2.3

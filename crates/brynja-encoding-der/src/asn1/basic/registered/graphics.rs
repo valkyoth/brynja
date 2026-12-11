@@ -94,7 +94,9 @@ pub(super) enum Adjacent {
     Other,
     Graphic,
     PlainSpace,
-    DualUse,
+    DualUse(u8, u8),
+    NationalLetter(u8, u8),
+    Overstrike,
     Backspace,
 }
 
@@ -108,30 +110,67 @@ impl Adjacent {
     }
 
     pub(super) fn is_graphic(self) -> bool {
-        matches!(self, Self::Graphic | Self::DualUse | Self::PlainSpace)
+        !matches!(self, Self::Other | Self::Backspace)
     }
 
-    pub(super) fn graphic(self, set: G0, octet: u8) -> Result<Self, BasicError> {
-        let dual = matches!(
-            (set, octet),
-            (G0::National646(b'@' | b'R' | b'w' | b'x'), 0x27 | 0x2c)
-                | (G0::National646(b'@' | b'w' | b'x'), 0x22)
-                | (G0::National646(b'@' | b'R'), 0x5e)
-        );
-        match (dual, self) {
-            (true, Self::Backspace) => Err(BasicError::UnsupportedRepertoire),
-            (true, _) => Ok(Self::DualUse),
-            // LS0 can also restore G0 immediately before DELETE.
-            (false, _) if octet == 0x7f => Ok(Self::Other),
-            (false, _) => Ok(Self::Graphic),
+    pub(super) fn graphic(self, set: G0, octet: u8, plain: bool) -> Result<Self, BasicError> {
+        if let G0::National646(chart @ (b'@' | b'R' | b'w' | b'x')) = set {
+            if matches!(octet, 0x27 | 0x2c)
+                || (octet == 0x22 && chart != b'R')
+                || (octet == 0x5e && matches!(chart, b'@' | b'R'))
+            {
+                if matches!(self, Self::Backspace) {
+                    return Err(BasicError::UnsupportedRepertoire);
+                }
+                return Ok(if plain {
+                    Self::DualUse(chart, octet)
+                } else {
+                    Self::Overstrike
+                });
+            }
+            if plain && octet.is_ascii_alphabetic() && !matches!(self, Self::Backspace) {
+                return Ok(Self::NationalLetter(chart, octet));
+            }
         }
+        // LS0 can also restore G0 immediately before DELETE.
+        Ok(if octet == 0x7f {
+            Self::Other
+        } else {
+            Self::Graphic
+        })
     }
 
-    pub(super) fn backspace(self) -> Result<Self, BasicError> {
+    pub(super) fn backspace(self, rest: &[u8]) -> Result<(Self, &[u8]), BasicError> {
+        // The middle byte was decoded as BS (not APB) by the active C0.
+        // Consume only an adjacent single-byte operand in the same chart.
+        if let Some((&next, tail)) = rest.split_first() {
+            let pair = match self {
+                Self::DualUse(chart, mark) => Some((chart, mark, next)),
+                Self::NationalLetter(chart, base) => Some((chart, next, base)),
+                _ => None,
+            };
+            if let Some((chart, mark, base)) = pair
+                && national_pair(chart, mark, base)
+            {
+                return Ok((Self::Overstrike, tail));
+            }
+        }
         match self {
-            Self::DualUse => Err(BasicError::UnsupportedRepertoire),
-            _ => Ok(Self::Backspace),
+            Self::DualUse(..) | Self::Overstrike => Err(BasicError::UnsupportedRepertoire),
+            _ => Ok((Self::Backspace, rest)),
         }
+    }
+}
+
+// Single-accent profile: chart-specific punctuation and ordinary Latin
+// letters only. Avoid the directly encoded é, É or ç where present.
+fn national_pair(chart: u8, mark: u8, base: u8) -> bool {
+    match mark {
+        b'"' => chart != b'R' && b"EeIiUu".contains(&base),
+        0x27 => (base == b'E' && chart != b'x') || (base == b'e' && chart == b'@'),
+        b',' => base == b'C' || (base == b'c' && chart == b'@'),
+        b'^' => matches!(chart, b'@' | b'R') && b"AaEeIiOoUu".contains(&base),
+        _ => false,
     }
 }
 

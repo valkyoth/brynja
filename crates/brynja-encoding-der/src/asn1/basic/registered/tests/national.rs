@@ -156,11 +156,11 @@ fn national_backspace_forms_do_not_pass_as_spacing_punctuation() {
     ] {
         for ch in 0x21..=0x7e {
             for wire in [
-                &[27, b'(', set, ch, 8, b'e'][..],
-                &[27, b'(', set, b'e', 8, ch],
+                &[27, b'(', set, ch, 8, b'z'][..],
+                &[27, b'(', set, b'z', 8, ch],
                 &[8, 27, b'(', set, ch],
                 &[27, b'(', set, ch, 27, b'!', b'C', 8],
-                &[27, b'(', set, b'e', 27, b'!', b'C', 8, ch],
+                &[27, b'(', set, b'z', 27, b'!', b'C', 8, ch],
             ] {
                 let result = GeneralString.from_contents(wire, wire.len());
                 if marked.contains(&ch) {
@@ -198,6 +198,58 @@ fn national_backspace_forms_do_not_pass_as_spacing_punctuation() {
             GeneralString.from_contents(wire, wire.len()).err(),
             Some(BasicError::UnsupportedRepertoire),
             "{wire:?}"
+        );
+    }
+}
+
+#[test]
+fn national_single_accents_use_the_active_chart_in_either_order() {
+    // Independent table of admitted bases; a directly assigned small ç or
+    // é is not encoded as an overstrike. Only IR 122 also has capital É.
+    for (chart, mark, bases) in [
+        (b'@', b'"', &b"EIUeiu"[..]),
+        (b'@', 39, b"Ee"),
+        (b'@', b',', b"Cc"),
+        (b'@', b'^', b"AEIOUaeiou"),
+        (b'R', 39, b"E"),
+        (b'R', b',', b"C"),
+        (b'R', b'^', b"AEIOUaeiou"),
+        (b'w', b'"', b"EIUeiu"),
+        (b'w', 39, b"E"),
+        (b'w', b',', b"C"),
+        (b'x', b'"', b"EIUeiu"),
+        (b'x', 39, b""),
+        (b'x', b',', b"C"),
+    ] {
+        for base in (b'A'..=b'Z').chain(b'a'..=b'z') {
+            for (first, last) in [(mark, base), (base, mark)] {
+                let body = [27, b'(', chart, first, 8, last];
+                for kind in KINDS {
+                    assert_eq!(
+                        kind.from_contents(&body, body.len()).is_ok(),
+                        kind == GeneralString && bases.contains(&base),
+                        "{kind:?} {body:?}"
+                    );
+                }
+            }
+        }
+    }
+    for (body, ok) in [
+        (&b"\x1b(@E\x1b!C\x08'"[..], true), // real BS first in IR 26
+        (b"\x1b(@'\x1b!C\x08E", true),
+        (b"\x1b(@A\x1b-A\x0eA\x0fE\x08'", true), // LS0 restores IR 2
+        (b"\x1b(@A\x1b-A\x0eE\x08\x0f'", false), // base actually in G1
+        (b"\x1b(@'\x08\x1b(BE", false),          // not a same-chart pair
+        (b"\x1b(@E\x08'\x08C", false),           // no stacked overstrikes
+        (b"\x1b\"C\x86\x1b(@E\x08'\x87", false), // no BS in a graphic-only span
+        (b"\x1b(PB\x1b(@E\x08'", false),         // decorated E is not a plain base
+        (b"\x1b(@E\x08'A\x08^", true),           // two independent characters
+        (b"\x1b(R'\x1b!I\x08e", true),           // APB does not compose é
+    ] {
+        assert_eq!(
+            GeneralString.from_contents(body, body.len()).is_ok(),
+            ok,
+            "{body:?}"
         );
     }
 }

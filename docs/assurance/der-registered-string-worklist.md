@@ -98,8 +98,11 @@ including after a switch to Japanese graphics. No CEX deferral is approved.
 
 A1 progress: the three T.101 C0 sets assign APB (cursor movement) at
 08 hex. Only a decoded BACKSPACE can start or finish a national overstrike.
-The paired codec preserves spacing punctuation beside APB in either order;
-the actual diacritic/base combinations remain open.
+The paired codec preserves spacing punctuation beside APB and now handles
+the [reviewed single-accent pairs](../../release-notes/RELEASE_NOTES_0.34.3.md#registered-graphic-strings)
+in both BS orders across IR 2/25/121/122. It excludes available single-byte
+spellings. Other bases, stacked marks and switches between BS and its
+operand remain outside this subset; A1 is not closed.
 
 ### Stop condition
 

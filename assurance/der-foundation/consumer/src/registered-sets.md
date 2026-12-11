@@ -31,7 +31,9 @@ and VideotexString remain in the release notes.
 
 All 63 section 2.1 registrations have a graphic witness. The examples for
 IR 2, 25, 121 and 122 use spacing characters; they do not establish support
-for backspaced diacritics. IR 90 has a separate external fixture for
+for backspaced diacritics. Separate external fixtures exercise single
+accents in both orders and reject directly encoded alternatives.
+IR 90 has a separate external fixture for
 an underlined accented letter with its base in IR 2.
 
 All section 2.2 entries have witnesses. The inventory row uses an IR 231

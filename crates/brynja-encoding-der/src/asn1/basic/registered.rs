@@ -258,6 +258,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
     while let Some((&octet, rest)) = bytes.split_first() {
         bytes = rest;
         let previous = adjacent;
+        let plain = pending == Pending::None;
         adjacent = Adjacent::Other;
         if area.delimiter(
             supplementary,
@@ -313,7 +314,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 adjacent = if first == 0x20 {
                     space
                 } else {
-                    previous.graphic(current, first)?
+                    previous.graphic(current, first, plain)?
                 };
                 g1 = State::Saved(set);
             }
@@ -321,7 +322,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
             0x00..=0x1a | 0x1c..=0x1f => {
                 bytes = primary.consume(octet, rest, pending, previous)?;
                 if primary.is_backspace(octet) {
-                    adjacent = previous.backspace()?;
+                    (adjacent, bytes) = previous.backspace(bytes)?;
                 }
             }
             0x80..=0x9f => {
@@ -457,12 +458,12 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 };
                 let (&first, remaining) = rest.split_first().ok_or(INVALID)?;
                 (pending, bytes) = pending.consume(next, first, remaining)?;
-                adjacent = previous.graphic(next, first)?;
+                adjacent = previous.graphic(next, first, plain)?;
                 current = next;
             }
             0x21..=0x7e => {
                 (pending, bytes) = pending.consume(current, octet, rest)?;
-                adjacent = previous.graphic(current, octet)?;
+                adjacent = previous.graphic(current, octet, plain)?;
             }
             0x7f => return Err(INVALID),
             0xa0..=0xff => {

@@ -148,6 +148,13 @@ mod tests {
             (GraphicString, b"\x19\x0a\x1b-A\x1b~\xa4\x1b-b\xa4"),
             (GeneralString, b"\x1b\x07\x1b-f\x0e$\x0f!"),
             (GraphicString, b"\x19\x08\x1b(J\\\x1b(K["),
+            // Same-chart overstrikes: keep the mark/base order on write.
+            (GeneralString, b"\x1b\x09\x1b(@c\x08,'\x08e"),
+            (GeneralString, b"\x1b\x09\x1b(R^\x08eE\x08'"),
+            (GeneralString, b"\x1b\x06\x1b(wE\x08'"),
+            (GeneralString, b"\x1b\x06\x1b(x\"\x08i"),
+            // Dedicated cells that must not be replaced with an overstrike.
+            (GeneralString, b"\x1b\x10\x1b(R\\{\x1b(w\\{\x1b(x\\^{"),
             (GeneralString, b"\x1b\x12\x1b(Y]\x1b(f{\x1b(t@ B\x1b(Bg"),
             (GraphicString, b"\x19\x0d\x1b(u!\x1b(lLB\x1b(@g"),
             (GraphicString, b"\x19\x09\x1b-R\x1b~\xc2g\xd5\xff"),
@@ -327,6 +334,9 @@ mod tests {
             (GraphicString, b"\x19\x06\x1b$(R!!"),
             (GeneralString, b"\x1b\x06\x1b$(R!!"),
             (GeneralString, b"\x1b\x02A\x10"),
+            (GeneralString, b"\x1b\x06\x1b(R'\x08e"), // é has its own byte
+            (GeneralString, b"\x1b\x06\x1b(xE\x08'"), // so does É in IR 122
+            (GeneralString, b"\x1b\x06\x1b(w,\x08c"), // ç is directly encoded
             (GeneralString, b"\x1b\x07\x1b\x22C\x9b03K"),
             (GeneralString, b"\x1b\x09\x1b\x22C\x9b1;00f"),
             (GeneralString, b"\x1b\x0a\x1b\x22C\x9b31;38m"),

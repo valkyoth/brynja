@@ -239,8 +239,10 @@ the same byte without that designation is a backslash in the initial IR 6.
 The codec preserves those bytes rather than converting them to Unicode.
 In IR 2, 25, 121 and 122, some punctuation changes meaning next to BACKSPACE.
 For example, the comma is spacing punctuation on its own but represents a
-cedilla next to BACKSPACE. These diacritic forms return `UnsupportedRepertoire`;
-use the directly assigned character where available.
+cedilla next to BACKSPACE. In GeneralString, `b"\x1b(@c\x08,"` and
+`b"\x1b(@,\x08c"` both represent ç in IR 2. The writer preserves the
+input order. In IR 25, ç has its own byte: use that instead. Only selected
+single-accent combinations are supported; no normalization is performed.
 They also accept the Japanese OCR sets and the E13B magnetic-ink alphabet.
 For example, `b"\x1b(q%"` encodes a reverse solidus: byte 25 hex is the only
 graphic in IR 95. This is a byte codec, not a recognizer for scanned text.

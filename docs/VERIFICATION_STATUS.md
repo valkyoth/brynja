@@ -93,6 +93,13 @@ under each of the five tags, including rejection when the second designation
 repeats the first. Tests cover every first-use octet and every graphic position
 after a valid first use. For IR 2, 25, 121 and 122 they also check each
 graphic on both sides of BACKSPACE, including designations and G0 restoration.
+For the four national charts, 13 chart/mark combinations are checked with
+all 52 ASCII letters in both orders under all five string tags. Additional
+cases distinguish a true BS from cursor movement, and a plain base from an
+already accented letter. External fixtures check exact bytes in both orders.
+GNU iconv independently mapped all 94 spacing cells for IR 25, 121 and 122:
+for the selected combinations, ç is at 5C and é at 7B in all three, and
+IR 122 also has É at 5E. This checks direct alternatives, not DER ordering.
 The tests distinguish
 single-octet controls from code extension and check that controls preserve the
 current G0 set. The packaged tests check each of the 13 diacritics against

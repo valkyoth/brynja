@@ -114,6 +114,7 @@ def main():
                          'japanese::x0213_registered_grids_and_pair_boundaries',
                          'national::national_graphics_and_replacement_are_type_scoped',
                          'national::national_backspace_forms_do_not_pass_as_spacing_punctuation',
+                         'national::national_single_accents_use_the_active_chart_in_either_order',
                          'national::extended_g0_charts_and_designations_are_type_scoped',
                          'spacing_charts::machine_readable_charts_at_first_and_subsequent_use',
                          'spacing_charts::machine_readable_designations_keep_identity_and_require_a_graphic',

@@ -157,13 +157,19 @@ the ISO 646 assignments.
 
 The four remaining ISO 646 charts admit all 94 spacing positions but give
 some punctuation a second meaning when it precedes or follows BACKSPACE.
-The parser does not compose these diacritics. In GeneralString it returns
-`UnsupportedRepertoire` for the marked positions adjacent to an admitted
-BACKSPACE in either order. The meaning of 08 hex depends on the active C0:
+GeneralString preserves either order of a single base and mark separated by
+BACKSPACE, without converting the result to Unicode. The supported bases are
+E/e for acute, C/c for cedilla, E/e, I/i and U/u for diaeresis, and
+A/a, E/e, I/i, O/o and U/u for circumflex, subject to the chart's mark
+assignments below. Omit small é and ç in IR 25/121/122 and capital É in
+IR 122: use their dedicated cells. IR 25 explicitly requires this in note 2;
+the Canadian cases are conservative profile limits, not a claim that those
+sheets impose the same prohibition. The base must be an unmodified letter
+in the mark's chart. Other bases, stacked overstrikes and a switch between
+BS and its operand are not qualified. The meaning of 08 hex depends on the active C0:
 IR 132/134/135 assign cursor movement (APB), not BACKSPACE. APB separates
 the graphics; designation and invocation alone do not break adjacency.
-This keeps IR 25's overstrike from substituting for a directly assigned
-accented letter. GraphicString and ObjectDescriptor do not admit BACKSPACE.
+GraphicString and ObjectDescriptor do not admit BACKSPACE.
 
 | ISO-IR sheet | G0 final | Dual-use bytes (hex) | Packaged spacing example | PDF SHA-256 |
 | --- | --- | --- | --- | --- |

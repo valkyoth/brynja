@@ -302,6 +302,10 @@ not the Latin letter. IR 38 and 53 also support a sign spanning two letters:
 5D hex precedes the first letter, then 5E (ligature) or 5F (double tilde)
 precedes the second. Both halves must come from the same registration,
 even if the letters come from a companion alphabet.
+For IR 38, `b"\x1b(OB\x1b(Ke"` is é: the first designation selects
+the acute accent, the second selects German IR 21 for the letter. Using
+ASCII instead is outside this profile. Use the directly assigned IR 21
+letters for Ä, Ö, Ü and their lowercase forms.
 For IR 53 single accents, `b"\x1b(PH\x1b(@i"` encodes i with diaeresis;
 `b"\x1b(PI\x1b(@u"` encodes u with umlaut. The mark precedes the
 letter, and the designation between them selects the letter's alphabet.

@@ -53,6 +53,20 @@ pub(super) fn greek_accent(mark: u8, octet: u8) -> bool {
     }
 }
 
+// IR 38 sheet 3.120: note 5 (nonspacing) applies to these cells. Use only
+// the listed marks; e.g. 49 and 57 are a middle bar and an oblique stroke.
+pub(super) fn din31624_mark(mark: u8) -> bool {
+    matches!(mark, 0x41..=0x48 | 0x4a | 0x4d..=0x50 | 0x53..=0x54 | 0x56 | 0x5b)
+}
+
+pub(super) fn din31624_letter(mark: u8, base: u8) -> bool {
+    if mark == 0x48 {
+        // IR 38 trema, excluding Ä/Ö/Ü (and lowercase) encoded in IR 21.
+        return b"EHIWXY".contains(&base.to_ascii_uppercase()) || base == b't';
+    }
+    din31624_mark(mark) && iso5426_letter(mark, None, base)
+}
+
 // ISO 5426:1980 §§4.2, 5.1. Only the companion alphabet supplies these bases.
 pub(super) fn iso5426_letter(mark: u8, second: Option<u8>, base: u8) -> bool {
     iso5426_bases(mark, second).contains(&base.to_ascii_uppercase())

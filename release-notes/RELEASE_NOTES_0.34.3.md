@@ -294,6 +294,21 @@ IRV letters in IR 2 or IR 6 for IR 53. Stacks on a spanning sign are
 not admitted. See also [ISO 5426:1980](https://cdn.standards.iteh.ai/samples/3468/048539960c084c5f9378fffb7aa4db36/ISO-5426-1980.pdf#page=8)
 for the IR 53 mark-before-letter rule.
 
+For **IR 38 single accents**, sheet 3.120 lists the mark positions and
+note 5 on sheet 3.122 says they leave the active position unchanged. The
+following spacing letter occupies that position (see the [CEN character-set
+guide, §5.2.3](https://open-std.org/CEN/TC304/guidecharactersets/guideannexa.html)).
+The base in this profile must be an A–Z/a–z letter in the registered
+companion, DIN 66003 (IR 21, `ESC ( K`). The 17 supported mark bytes
+are 41–48, 4A, 4D–50, 53–54, 56 and 5B hex. Corresponding combining
+scalars, in order, are 0300–0304, 0306–0308, 030A, 030B, 031B, 030C,
+0327, 0328, 0325, 0323 and 032D hex. Admitting only a case-sensitive
+base/mark with a one-character Unicode 3.2 NFC witness, and using the direct
+IR 21 cells for Ä/Ö/Ü and ä/ö/ü, gives 301 spellings. NFC is used to
+choose test witnesses, not by the codec. In particular 49 is **middle bar**
+and 57 is **oblique stroke**; neither inherits the IR 53 meaning. Other
+marks, spacing alternatives and multi-accent spellings are not qualified.
+
 The single IR 53 accent profile admits 320 spellings: 158 mark/base pairs
 in both cases and four case-specific forms (İ, ẘ, ẙ and ǰ). To reproduce the
 selection, take the **Final** combining character for cells 40–5B hex in
@@ -327,7 +342,8 @@ and in IR 6 for ANSEL. For example, IR 53 45 48 before small u gives
 (umlaut) is not substituted for 48 (diaeresis). These are witnesses for
 the modifiers, not a DER oracle: the DER tests separately require the
 right designations and preserve the original bytes. Other stacks, including
-combinations with an off-centre horn, and IR 38 single accents remain open.
+combinations with an off-centre horn, remain open. No stack order is inferred
+for IR 38 from these tables.
 
 IR 90 sheet 3.292 specifies ISO 6937/2 annexes B and C for its 13 accent
 prefixes and underline (4C). As for IR 142, ten marks can precede SPACE;

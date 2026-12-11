@@ -34,6 +34,7 @@ enum Pending {
     Ir156Accent(u8),
     Ir70Accent(u8),
     Iso5426Accent(u8, Option<u8>),
+    Din31624Accent(u8),
     AnselAsciiBase(u8, u8),
     Letter(G0),
     FirstLetter(Span),
@@ -44,6 +45,11 @@ enum Pending {
 impl Pending {
     fn graphic(self, set: G0, octet: u8) -> Result<Self, BasicError> {
         match self {
+            Self::Din31624Accent(mark)
+                if set == G0::National646(b'K') && graphics::din31624_letter(mark, octet) =>
+            {
+                return Ok(Self::None);
+            }
             Self::Iso5426Accent(mark, None)
                 if set == G0::SpacingChart(b'P')
                     && !graphics::iso5426_bases(mark, Some(octet)).is_empty() =>
@@ -71,6 +77,7 @@ impl Pending {
                 return Ok(Self::Letter(span.origin()));
             }
             Self::Iso5426Accent(..)
+            | Self::Din31624Accent(_)
             | Self::AnselAsciiBase(..)
             | Self::Letter(_)
             | Self::FirstLetter(_)
@@ -146,6 +153,11 @@ impl Pending {
             (G0::SpacingChart(b'O'), 0x5d) if self == Self::None => {
                 Ok(Self::FirstLetter(Span::Din31624))
             }
+            (G0::SpacingChart(b'O'), mark)
+                if self == Self::None && graphics::din31624_mark(mark) =>
+            {
+                Ok(Self::Din31624Accent(mark))
+            }
             (G0::SpacingChart(b'P'), 0x5d) if self == Self::None => {
                 Ok(Self::FirstLetter(Span::Iso5426))
             }
@@ -207,24 +219,14 @@ impl Pending {
     fn control(self) -> Result<(), BasicError> {
         match self {
             Self::None | Self::Underline => Ok(()),
-            Self::Ir90Underline
-            | Self::Iso5426Accent(..)
-            | Self::AnselAsciiBase(..)
-            | Self::Letter(_)
-            | Self::FirstLetter(_)
-            | Self::RightHalf(_)
-            | Self::Ir142Underline
-            | Self::Accent(_)
-            | Self::Iso6937Part2Accent(_)
-            | Self::Ir156Accent(_)
-            | Self::Ir70Accent(_)
-            | Self::X3110Mark(_) => Err(INVALID),
+            _ => Err(INVALID),
         }
     }
 
     fn space(self) -> Result<Self, BasicError> {
         match self {
             Self::Iso5426Accent(..)
+            | Self::Din31624Accent(_)
             | Self::AnselAsciiBase(..)
             | Self::Letter(_)
             | Self::FirstLetter(_)

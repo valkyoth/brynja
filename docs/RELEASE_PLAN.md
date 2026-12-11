@@ -8054,9 +8054,10 @@ IR 47, 70, 71, 99, 137 and 173 have packaged examples. IR 70 supports
 reviewed Latin and Greek accents; IR 99 supports the X3.110 Latin and spacing
 combinations, not arbitrary graphic overlays. The shared IR 72/173 designation is tag-dependent.
 IR 38, 39, 53 and 90 also have packaged witnesses. IR 90 supports the
-reviewed ISO 6937/2 accent pairs and underline. Contextual marks in
-IR 38 and 53 remain open except for the reviewed split ligature and double tilde
-and 320 IR 53 single-accent spellings plus selected above/below and two-above pairs on basic Latin letters.
+reviewed ISO 6937/2 accent pairs and underline. IR 38 and 53 support the
+reviewed split ligature and double tilde. IR 38 admits 301 single-accent
+spellings on German IR 21 letters; IR 53 admits 320 plus selected above/below
+and two-above pairs. Other contextual marks remain open.
 IR 59 and 68 have packaged examples. IR 59 vocalization signs remain open.
 All 63 section 2.1 registrations now have examples. IR 2, 25, 121 and 122
 have paired read/write checks for selected single backspaced accents in

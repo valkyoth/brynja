@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added 301 single-accent spellings for German bibliographic IR 38 in DER GraphicString, GeneralString and ObjectDescriptor. The base must come from German IR 21; middle bar is not an alias for umlaut.
 - Added 74 Latin spellings with two above-letter accents in each of ISO 5426 and ANSEL. The DER reader and writer preserve their order, including the two different macron/diaeresis spellings on U.
 - Expanded DER’s ISO 5426 single-accent coverage to 320 Latin spellings, including ơ, Ț, ṋ and ǰ, without changing existing encodings or broadening stacked accents.
 - DER GraphicString, GeneralString and ObjectDescriptor now preserve one ANSEL below-letter mark on either or both letters under a spanning ligature or double tilde. Both matching halves and both letters are still required.

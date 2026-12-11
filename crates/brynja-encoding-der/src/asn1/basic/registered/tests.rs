@@ -6,6 +6,7 @@ mod bliss_kps;
 mod chinese;
 mod cns;
 mod controls;
+mod din31624;
 mod greek_numbers;
 mod ir31;
 mod ir55;

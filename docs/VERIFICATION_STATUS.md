@@ -78,6 +78,11 @@ For IR 38 and 53 the span tests sweep the two letter slots and the
 right-half slot, reject each nonempty truncation of the valid fixtures,
 and reject mixed charts. The external reader/writer round-trips both
 spanning signs across designations as well as a pair using IR 53 IJ/ij.
+The IR 38 public API matched all 29,120 accept/reject decisions for 28
+candidate marks, 52 letters, four base designations and five tags against
+the Unicode 3.2 witness recipe in the release notes. The package fixtures
+preserve acute, trema and dot below; negative cases distinguish middle bar
+from umlaut, direct umlaut letters from composites, and IR 21 from IR 6.
 The IR 53 single-accent test checks all 28 mark positions against all
 52 ASCII letters, both companion designations and all five string tags.
 The by-letter expectations cover 158 case-paired combinations and four

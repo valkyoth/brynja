@@ -133,6 +133,8 @@ def main():
                          'ir55::ir55_mark_clusters_require_an_eligible_base_in_the_selected_chart',
                          'spacing_charts::bibliographic_latin_and_african_cells_match_their_charts',
                          'spacing_charts::bibliographic_nonspacing_marks_are_not_chart_holes',
+                         'din31624::single_marks_require_the_witnessed_letter_in_ir21',
+                         'din31624::unfinished_marks_and_direct_umlaut_letters_are_distinct',
                          'spacing_charts::bibliographic_spans_bind_both_halves_to_the_original_chart',
                          'spacing_charts::iso5426_single_accents_require_their_companion_letter',
                          'spacing_charts::iso5426_stacks_preserve_visual_order_and_chart_identity',

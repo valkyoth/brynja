@@ -9,6 +9,9 @@ import tomllib
 from pathlib import Path
 
 
+# The registry reads these literal Path declarations without importing this
+# policy. For a new source, also update verification_script_bindings.py and
+# regenerate verification/extra-checks.json.
 LIB = Path("crates/brynja-pki/src/lib.rs")
 ASN1 = Path("crates/brynja-encoding-der/src/asn1.rs")
 BASIC = Path("crates/brynja-encoding-der/src/asn1/basic.rs")
@@ -18,7 +21,7 @@ GENERAL_DATE = Path("crates/brynja-encoding-der/src/asn1/basic/general_time/date
 INTERVAL = Path("crates/brynja-encoding-der/src/asn1/basic/general_time/interval.rs")
 REGISTERED = Path("crates/brynja-encoding-der/src/asn1/basic/registered.rs")
 GRAPHICS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/graphics.rs")
-STACKS = GRAPHICS.with_name("stacks.rs")
+STACKS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/stacks.rs")
 C0 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/c0.rs")
 C1 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/c1.rs")
 G1 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/g1.rs")
@@ -82,8 +85,8 @@ EXPECTED_SHA256 = {
     LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
     ASN1: "29ce934648d631ecda008fbe941fc372ce4a1603bda0f61a9b2e2740a8a0262b",
     BASIC: "275257be8f7907016666f8f8f0e011956ad5c665b84f07d9d4bde8f5808472e7",
-    REGISTERED: "99f7305fa8512ff737a03c839b4ffc5eea9210aa37affe2ad8247f7e7b5aef2f",
-    GRAPHICS: "9a0ae9ebecd7a793245a3b00b18e697b58a28dc861ac4fe34d04ad3862a39b5c",
+    REGISTERED: "534e56b479fb83834abff60b29f6b5877ee0a2079e8c61c2ca6880f80f850e61",
+    GRAPHICS: "5632a6d65bcffa3691c41adeb30b8af9d0ca0583f44988a2c2b3960735e12d65",
     STACKS: "17e7f38065c489c0dedba920f9d3ed1d85f1d8bc7cc829b93523e97a9a36abde",
     C1: "7c813f60c9384bee3aca70ff274618531ae622a70cc4d6db1661feab6081ed0b",
     IR77: "3babd31b92f194edfe20f316340f9c19c3a4837d6127a92a75dc029246964d0f",

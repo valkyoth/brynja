@@ -42,8 +42,11 @@ one common left half, a letter, a right half from the originating chart,
 and a second letter. IR 53 additionally supports 320 single-accent spellings
 on companion letters (including caron, horn and comma below) and
 seven above/below pairs plus the 74 two-above spellings listed in the
-release notes. Other IR 53 stacks, other base/mark pairs and IR 38 single marks
-and stacks remain open.
+release notes. IR 38 admits 301 spellings with one of 17 nonspacing
+accents on a German IR 21 letter. The two charts differ even at assigned
+positions (e.g. 49 and 57). Other base/mark pairs and stacks remain open;
+IR 38 note 5 establishes nonspacing behavior but not an order between
+multiple marks on one letter.
 
 ### B. Controls, designation and invocation
 

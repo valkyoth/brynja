@@ -173,6 +173,9 @@ mod tests {
             (ObjectDescriptor, b"\x07\x0a\x1b(!Ezp!{y1"),
             (GraphicString, b"\x19\x07\x1b(!E~r%"),
             (GraphicString, b"\x19\x10\x1b(O]\x1b(Ki\x1b(O^\x1b(Ka"),
+            (GraphicString, b"\x19\x08\x1b(OB\x1b(Ke"), // IR 38 acute on IR 21 e
+            (GeneralString, b"\x1b\x08\x1b(OH\x1b(Kt"), // trema on lowercase t
+            (ObjectDescriptor, b"\x07\x08\x1b(OV\x1b(Ks"), // dot below
             (ObjectDescriptor, b"\x07\x10\x1b(P]\x1b(@n\x1b(P_\x1b(@g"),
             (GeneralString, b"\x1b\x07\x1b(P]f^v"),
             (GraphicString, b"\x19\x08\x1b(PH\x1b(@i"),
@@ -399,6 +402,9 @@ mod tests {
             (GraphicString, b"\x19\x0a\x1b(!Eks!{r1"),
             (GeneralString, b"\x1b\x0a\x1b(!Ezp!{y("),
             (GraphicString, b"\x19\x0a\x1b(O]a\x1b(P^q"),
+            (GeneralString, b"\x1b\x08\x1b(OI\x1b(Ku"), // IR 38 middle bar, not umlaut
+            (GraphicString, b"\x19\x08\x1b(OH\x1b(Ku"), // use the direct IR 21 cell
+            (ObjectDescriptor, b"\x07\x08\x1b(OB\x1b(Be"), // IR 6, not IR 21
             (GeneralString, b"\x1b\x08\x1b(PI\x1b(@i"),
             (GraphicString, b"\x19\x08\x1b(PN\x1b(@a"), // not a horn base
             (ObjectDescriptor, b"\x07\x08\x1b(PO\x1b(@J"),

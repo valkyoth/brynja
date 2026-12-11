@@ -237,6 +237,11 @@ Both post-reset single shifts are tested with every byte; mixed sequences
 check accent completion, repeat eligibility, and that GL/GR and DOMAIN do
 not change. ARC through FIELD are tested at all eight coordinate widths,
 including empty FIELD, short final operands and excess numeric bytes.
+After NSR, the packaged tests require an accepted minimum example for
+each of the 32 picture opcodes and reject each shorter operand prefix
+in GR, GL and with both halves active. Separate cases check WAIT's fixed
+byte, colour packing, BLINK and SELECT address widths, unfinished motion
+modifiers, persistence of independent locks and their restoration by NSR.
 IR 134 APA has negative fixtures for both proposed address
 widths and the alternative coding-system prefix. These tests enforce the
 context-free API boundary; they do not establish device emulation.

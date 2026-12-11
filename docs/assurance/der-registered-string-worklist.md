@@ -105,10 +105,12 @@ and parses the suffix using [T.101 (1994), Annex D](https://www.itu.int/rec/T-RE
 `335be37da6279d45011a9425a35517a1f77043607ab51f1fa57c495e4fdd55a2`).
 For eight-bit input, GL becomes primary G0 and GR becomes pictorial G1,
 not the previously invoked chart; G2/G3 become supplementary/mosaic.
-Package tests cover primary text, direct controls, SS2/SS3, DOMAIN, POINT,
-LINE, ARC, RECTANGLE, POLYGON and FIELD, including restored operand widths
-after consecutive resets. Other picture commands, locking shifts and
-further designations in this suffix remain open.
+Package tests cover primary text, direct controls, both single shifts,
+SI/SO and the five standard ESC locking shifts of Table D.2. All 32
+two-dimensional picture opcodes have a wire witness in GR, GL and with
+both halves active. The tests distinguish selective DOMAIN reset from NSR,
+which also restores the register locks. Further designations, macro bodies
+and additional invocation spellings in this suffix remain open.
 IR 134 APA still requires a display format (2 or 4 coordinate bytes).
 The same four bytes can be either one address or an address and two letters;
 inferring the width from remaining input is not a solution. Neither

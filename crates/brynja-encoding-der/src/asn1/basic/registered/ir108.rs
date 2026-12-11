@@ -259,35 +259,35 @@ fn after_reset_address(rest: &[u8]) -> Result<&[u8], BasicError> {
 // Consume the entire suffix: the outer decoder's registers are now stale.
 pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
     let mut body = after_reset_address(rest)?;
+    let mut registers = Registers::INITIAL;
     let mut domain = Domain::INITIAL;
     let mut previous = Previous::Control;
     while let [byte, tail @ ..] = body {
         let next = match byte {
             0x1f => {
+                registers = Registers::INITIAL;
                 domain = Domain::INITIAL;
                 after_reset_address(tail)?
             }
-            0x20..=0x7e => {
-                previous = Previous::Graphic;
-                body = tail;
+            // T.101 §D.4.4: DELETE only when a 94-cell set is in GL.
+            0x7f if matches!(
+                registers.left(),
+                registers::Set::Primary | registers::Set::Supplementary
+            ) =>
+            {
+                tail
+            }
+            // Table D.2: only the ordinary ISO 2022 lock spellings in this
+            // GeneralString profile. Do not hand arbitrary ESC to item():
+            // an alternative coding segment also permits redesignations.
+            0x1b if !matches!(tail, [b'n' | b'o' | b'|' | b'}' | b'~', ..]) => {
+                return Err(BasicError::UnsupportedRepertoire);
+            }
+            0x0e | 0x0f | 0x19 | 0x1b | 0x1d | 0x20..=0x7f | 0xa0..=0xff => {
+                (previous, body) = registers.item(body, &mut domain, previous, false)?;
                 continue;
             }
-            0x7f => tail, // DELETE, not a graphic for repeat
-            // T.101 §D.4.3.3: G2/G3 are supplementary/mosaic. The shift
-            // uses one cell; its high bit does not change GL or GR.
-            0x19 | 0x1d => {
-                let mut initial = Registers::INITIAL;
-                (previous, body) = initial.item(body, &mut domain, previous, false)?;
-                continue;
-            }
-            // DOMAIN, basic geometric instructions and FIELD (§D.5.3.3).
-            // Only GR supplies picture data.
-            0xa1 | 0xa4..=0xb8 => pdi_item(body, &mut domain, false, true)?
-                .ok_or(BasicError::UnsupportedRepertoire)?,
-            0x00..=0x1a | 0x1c..=0x1e | 0x80..=0x9f => {
-                after_control(body, previous).ok_or(BasicError::UnsupportedRepertoire)?
-            }
-            _ => return Err(BasicError::UnsupportedRepertoire),
+            _ => after_control(body, previous).ok_or(BasicError::UnsupportedRepertoire)?,
         };
         previous = Previous::Control;
         body = next;

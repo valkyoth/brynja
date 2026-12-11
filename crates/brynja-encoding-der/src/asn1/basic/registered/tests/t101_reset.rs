@@ -15,15 +15,18 @@ fn ir135_reset_address_and_interruptions_use_the_restored_sets() {
     let ok = |wire: &[u8]| GeneralString.from_contents(wire, wire.len()).is_ok();
     let graphic = |b| matches!(b, 0x20..=0x7f | 0xa0..=0xff);
     let standalone = |b| matches!(b, 7..=13 | 24 | 26 | 30 | 0x88..=0x90 | 0x95..=0x9f);
+    let empty_picture = |gr| matches!(gr, 0xa0 | 0xb8 | 0xbc | 0xbe | 0xbf);
     for row in 0..=u8::MAX {
         assert_eq!(ok(&[27, 33, b'K', 31, row]), standalone(row));
         for col in 0..=u8::MAX {
             let expected = if graphic(row) {
                 graphic(col) || standalone(col)
             } else if standalone(row) {
-                (0x20..=0x7f).contains(&col) || col == 0xb8 || standalone(col)
+                (0x20..=0x7f).contains(&col) || empty_picture(col) || standalone(col)
             } else {
-                (row == 31 && standalone(col)) || shifted_spacing(row, col)
+                (row == 31 && standalone(col))
+                    || shifted_spacing(row, col)
+                    || (row == 14 && col < 0x80 && empty_picture(col | 0x80))
             };
             assert_eq!(ok(&[27, 33, b'K', 31, row, col]), expected);
             assert_eq!(ok(&[27, 33, b'K', 7, 31, row, col]), expected);
@@ -42,7 +45,7 @@ fn ir135_reset_address_and_interruptions_use_the_restored_sets() {
     for b in 0..=u8::MAX {
         assert_eq!(
             ok(&[terminal.as_slice(), &[b]].concat()),
-            (0x20..=0x7f).contains(&b) || b == 0xb8 || standalone(b)
+            (0x20..=0x7f).contains(&b) || empty_picture(b) || standalone(b)
         );
     }
     for (suffix, valid) in [

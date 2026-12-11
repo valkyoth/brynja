@@ -200,9 +200,14 @@ primary text, and `A4 C0` (hex) is a POINT instruction with one data byte.
 The codec preserves these bytes; it does not draw the point. In this
 post-reset subset, SS2 and SS3 select one supplementary or mosaic character.
 For example, `b"\x1b!K\x1f@@\x19He"` encodes “ë”: SS2 selects the diaeresis
-and the following `e` is primary text again. DOMAIN, POINT, LINE, ARC,
-RECTANGLE, POLYGON and FIELD accept two-dimensional picture data in GR.
-Locking shifts and redesignations after reset are not supported.
+and the following `e` is primary text again. All 32 two-dimensional picture
+opcodes have a supported wire form. Picture data normally uses GR (high
+bytes). SHIFT OUT also selects it for GL (low bytes), so either half can
+supply data until another lock changes that half. For example, after
+`ESC | FF` (hex FF selects a mosaic), the next high byte is no longer
+available to finish a picture instruction. Another non-selective reset
+restores both halves. Redesignations and macro bodies remain unsupported
+after reset; the codec neither draws nor waits.
 
 GeneralString has no initial C1 set. Use `b"\x1b\x22A\x81"` for its first
 IR 73 red-foreground attribute. In VideotexString the same attribute is just

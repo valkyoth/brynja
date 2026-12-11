@@ -17,6 +17,7 @@ mod regional;
 mod spacing_charts;
 mod supplementary;
 mod t101_c1;
+mod t101_picture;
 mod t101_reset;
 
 const KINDS: [BasicType; 5] = [

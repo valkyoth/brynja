@@ -650,14 +650,18 @@ complete address. The codec does not distinguish cursor positions on a screen.
 After NSR, [T.101 Annex D §§D.4.3, D.5.3 and D.6.1.6.5](https://www.itu.int/rec/T-REC-T.101-199411-I/en)
 puts primary text in GL and picture instructions in GR. The supported suffix
 contains SPACE, primary text, DELETE, direct format/text controls (including
-APS and repeat), additional resets, and the two-dimensional DOMAIN, POINT,
-LINE, ARC, RECTANGLE, POLYGON and FIELD forms. It starts with a three-byte
-coordinate width. A later DOMAIN
-changes the width and another NSR restores it. A low-half letter cannot
-complete a picture operand; an address, picture byte or DELETE is not a
+APS and repeat), additional resets, and structural forms for all 32
+two-dimensional picture opcodes. Only bytes in a half invoking the picture
+set can supply its numeric operands. DOMAIN starts with a three-byte
+coordinate width and a one-byte address width. Selective picture RESET
+restores both widths when bit 1 of its first operand is set; it does not
+change the register locks. An address, picture byte or DELETE is not a
 spacing byte for repeat. FIELD without operands is valid; a third operand
-is reserved. No display operation is executed. Other picture commands,
-locking shifts, designations and macro bodies are not supported here.
+is reserved. No display operation is executed, including waits or blinking.
+SI/SO and the five ordinary ESC locks (n, o, ~, }, |) require immediate
+use of the selected half. The byte 7F is DELETE in primary or supplementary
+GL but a spacing cell in mosaic GL. Another NSR resets both locks and DOMAIN.
+Alternative lock spellings, redesignations and macro bodies are not supported here.
 This is a GeneralString control, not entry to the IR 108 alternative coding
 system: `ESC % @` is not a return from NSR.
 

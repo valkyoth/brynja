@@ -289,6 +289,8 @@ mod tests {
             (GeneralString, b"\x1b\x0c\x1b\x22D\x8bE\x91G\x92O\x98\x7fX"),
             (GeneralString, b"\x1b\x14\x1b(I!\x1b-A\x1b~\xa1\x1b!K\x1f@@`\xa4\xc0A"),
             (GeneralString, b"\x1b\x08\x1b!K\x1f@\x90X\x87"), // interrupt with PRO; repeat X
+            (GeneralString, b"\x1b\x0c\x1b!K\x1f@@\x19\xc8e\x1d\xff\x87"),
+            (GeneralString, b"\x1b\x0c\x1b!K\x1f@@\xa1\xc0\xb2\xc0\xc1\xb8"),
             (GeneralString, b"\x1b\x13\x1b!K\x1f\xa0\xff\xa1\xc0\xaa\xc0\xc1\x1f@@\xaa\xc0\xc1\xc2\xc3"),
             (GeneralString, b"\x1b\x0b\x1b\x22D\x90H\x90_\x91C\x91F"),
             (GeneralString, b"\x1b\x0d\x1b\x22D\x95@ A\x95B\x7fB\x95O"),
@@ -410,6 +412,9 @@ mod tests {
             (GeneralString, b"\x1b\x0e\x1b!K\x1f@@\xa1\xc0\x1f@@\xaa\xc0\xc1"), // second reset restores width three
             (GeneralString, b"\x1b\x09\x1b!K\x1f@@\x1b%@"), // no alternative coding system to leave
             (GeneralString, b"\x1b\x07\x1b!K\x1f@@\xc0"), // GR data without an opcode
+            (GeneralString, b"\x1b\x09\x1b!K\x1f@@\x19\xc8\xe5"), // base letter is not in GL
+            (GeneralString, b"\x1b\x08\x1b!K\x1f@@\x1d@"), // reserved mosaic cell
+            (GeneralString, b"\x1b\x0d\x1b!K\x1f@@\xb6\xc0\xc0\xc0\xc0\xc0\xc0"), // missing vertex
             (GeneralString, b"\x1b\x05\x1b\x22D\x90G"),
             (GeneralString, b"\x1b\x07\x1b\x22D\x95!A!"),
             (GeneralString, b"\x1b\x08\x1b\x22D\x95@!\x95B"),

@@ -198,8 +198,11 @@ IR 135's non-selective reset also changes how subsequent bytes are read.
 In `b"\x1b!K\x1f@@A\xa4\xc0"`, the two `@` bytes are the address, `A` is
 primary text, and `A4 C0` (hex) is a POINT instruction with one data byte.
 The codec preserves these bytes; it does not draw the point. In this
-post-reset subset, primary text, selected direct controls and two-dimensional
-DOMAIN/POINT/LINE instructions are supported. Shifts and redesignations are not.
+post-reset subset, SS2 and SS3 select one supplementary or mosaic character.
+For example, `b"\x1b!K\x1f@@\x19He"` encodes “ë”: SS2 selects the diaeresis
+and the following `e` is primary text again. DOMAIN, POINT, LINE, ARC,
+RECTANGLE, POLYGON and FIELD accept two-dimensional picture data in GR.
+Locking shifts and redesignations after reset are not supported.
 
 GeneralString has no initial C1 set. Use `b"\x1b\x22A\x81"` for its first
 IR 73 red-foreground attribute. In VideotexString the same attribute is just

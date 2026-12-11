@@ -233,6 +233,10 @@ It distinguishes restored primary text, picture instructions and C1 controls
 from three different pre-reset assignments. At each of eight operand widths
 the SET-and-LINE test checks 0–32 data bytes both before and after a second
 reset. A 4,096-reset chain checks iteration and rejects a truncated last reset.
+Both post-reset single shifts are tested with every byte; mixed sequences
+check accent completion, repeat eligibility, and that GL/GR and DOMAIN do
+not change. ARC through FIELD are tested at all eight coordinate widths,
+including empty FIELD, short final operands and excess numeric bytes.
 IR 134 APA has negative fixtures for both proposed address
 widths and the alternative coding-system prefix. These tests enforce the
 context-free API boundary; they do not establish device emulation.

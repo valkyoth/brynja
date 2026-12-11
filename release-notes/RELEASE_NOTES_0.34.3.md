@@ -650,12 +650,14 @@ complete address. The codec does not distinguish cursor positions on a screen.
 After NSR, [T.101 Annex D §§D.4.3, D.5.3 and D.6.1.6.5](https://www.itu.int/rec/T-REC-T.101-199411-I/en)
 puts primary text in GL and picture instructions in GR. The supported suffix
 contains SPACE, primary text, DELETE, direct format/text controls (including
-APS and repeat), additional resets and the two-dimensional DOMAIN, POINT and
-LINE forms. It starts with a three-byte coordinate width. A later DOMAIN
+APS and repeat), additional resets, and the two-dimensional DOMAIN, POINT,
+LINE, ARC, RECTANGLE, POLYGON and FIELD forms. It starts with a three-byte
+coordinate width. A later DOMAIN
 changes the width and another NSR restores it. A low-half letter cannot
 complete a picture operand; an address, picture byte or DELETE is not a
-spacing byte for repeat. No display operation is executed. Other picture
-commands, shifts, designations and macro bodies are not supported here.
+spacing byte for repeat. FIELD without operands is valid; a third operand
+is reserved. No display operation is executed. Other picture commands,
+locking shifts, designations and macro bodies are not supported here.
 This is a GeneralString control, not entry to the IR 108 alternative coding
 system: `ESC % @` is not a return from NSR.
 
@@ -670,7 +672,9 @@ count cannot supply the preceding character. This is not the IR 136
 repeat function, which specifies particular sets and a preceding byte.
 SS2/SS3 require a designated G2/G3, not an available G0/G1; this is the
 same canonical-register constraint as for IR 105 before an IR 135 NSR.
-NSR designates G2/G3, but the post-reset decoder does not yet invoke them.
+After NSR, SS2/SS3 invoke one supplementary/mosaic cell. Bit 8 is ignored
+only on the shifted cell (§D.4.3.3), not on the primary base of an accent.
+The profile rejects reserved mosaic positions and interrupted shifts.
 In IR 36, 1C is SS2;
 in IR 74 it is JIS C 6225 control extension, not SS2 or a separator.
 The [IR 74 registration](https://itscj.ipsj.or.jp/ir/074.pdf) identifies

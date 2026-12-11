@@ -147,6 +147,8 @@ def main():
                          'controls::t101_addresses_consume_exactly_two_set_specific_operands',
                          't101_reset::ir135_reset_address_and_interruptions_use_the_restored_sets',
                          't101_reset::ir135_resets_picture_width_at_each_reset',
+                         't101_reset::ir135_single_shifts_use_one_restored_cell',
+                         't101_reset::ir135_shape_operands_follow_domain_width_in_gr_only',
                          't101_reset::ir134_address_does_not_infer_screen_size_from_remaining_input',
                          'controls::ir134_repeat_needs_a_complete_preceding_graphic_and_one_count',
                          'controls::primary_single_shifts_cannot_borrow_a_lower_graphic_register',

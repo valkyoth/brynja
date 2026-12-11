@@ -273,8 +273,16 @@ pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
                 continue;
             }
             0x7f => tail, // DELETE, not a graphic for repeat
-            // DOMAIN and the POINT/LINE family; only GR supplies picture data.
-            0xa1 | 0xa4..=0xab => pdi_item(body, &mut domain, false, true)?
+            // T.101 §D.4.3.3: G2/G3 are supplementary/mosaic. The shift
+            // uses one cell; its high bit does not change GL or GR.
+            0x19 | 0x1d => {
+                let mut initial = Registers::INITIAL;
+                (previous, body) = initial.item(body, &mut domain, previous, false)?;
+                continue;
+            }
+            // DOMAIN, basic geometric instructions and FIELD (§D.5.3.3).
+            // Only GR supplies picture data.
+            0xa1 | 0xa4..=0xb8 => pdi_item(body, &mut domain, false, true)?
                 .ok_or(BasicError::UnsupportedRepertoire)?,
             0x00..=0x1a | 0x1c..=0x1e | 0x80..=0x9f => {
                 after_control(body, previous).ok_or(BasicError::UnsupportedRepertoire)?

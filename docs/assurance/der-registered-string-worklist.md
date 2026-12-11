@@ -105,16 +105,17 @@ and parses the suffix using [T.101 (1994), Annex D](https://www.itu.int/rec/T-RE
 `335be37da6279d45011a9425a35517a1f77043607ab51f1fa57c495e4fdd55a2`).
 For eight-bit input, GL becomes primary G0 and GR becomes pictorial G1,
 not the previously invoked chart; G2/G3 become supplementary/mosaic.
-Package tests cover primary text, direct controls, DOMAIN, POINT and LINE,
-including restored operand widths after consecutive resets. Other picture
-commands, shifts and further designations in this suffix remain open.
+Package tests cover primary text, direct controls, SS2/SS3, DOMAIN, POINT,
+LINE, ARC, RECTANGLE, POLYGON and FIELD, including restored operand widths
+after consecutive resets. Other picture commands, locking shifts and
+further designations in this suffix remain open.
 IR 134 APA still requires a display format (2 or 4 coordinate bytes).
 The same four bytes can be either one address or an address and two letters;
 inferring the width from remaining input is not a solution. Neither
 remaining limitation has an approved deferral. Before an IR 135 reset, the IR 36/140 and T.101
 G2/G3 single shifts have no canonical operand under the existing
 [lower-register analysis](../../assurance/der-foundation/consumer/src/registered-sets.md#why-ir-105-has-no-positive-generalstring-example);
-after that reset, G2/G3 are designated but their invocation remains unsupported.
+after that reset, SS2/SS3 can invoke their designated supplementary/mosaic cells.
 IR 74 CEX (1C hex) is not a standalone control. The registration's last
 sheet delegates its grammar to JIS C 6225:1979 (later JIS X 0207:1979).
 The command table and operand rules are still needed before admission.

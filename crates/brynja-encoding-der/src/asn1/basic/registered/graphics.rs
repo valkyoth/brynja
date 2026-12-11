@@ -54,6 +54,15 @@ pub(super) fn greek_accent(mark: u8, octet: u8) -> bool {
 }
 
 // ISO 5426:1980 §§4.2, 5.1. Only the companion alphabet supplies these bases.
+pub(super) fn iso5426_letter(mark: u8, below: Option<u8>, base: u8) -> bool {
+    iso5426_bases(mark, below).contains(&base.to_ascii_uppercase())
+        || (below.is_none()
+            && matches!(
+                (mark, base),
+                (0x47, b'I') | (0x4a, b'w' | b'y') | (0x4f, b'j')
+            ))
+}
+
 pub(super) fn iso5426_bases(mark: u8, below: Option<u8>) -> &'static [u8] {
     if let Some(below) = below {
         // §5.1 visual order: above first, below second, base last.
@@ -68,21 +77,31 @@ pub(super) fn iso5426_bases(mark: u8, below: Option<u8>) -> &'static [u8] {
             _ => b"",
         };
     }
+    // Single marks: companion letters with witnesses in both cases (release
+    // notes). Unicode does not distinguish the two filing forms at 48 and 49.
     match mark {
-        0x41 => b"AEU",    // grave
-        0x42 => b"ACEIOU", // acute
-        0x43 => b"AEIOU",  // circumflex
-        0x44 => b"ANO",    // tilde
-        0x45 => b"O",      // macron
-        0x46 => b"AE",     // breve
-        0x47 => b"S",      // dot above
-        0x48 => b"EIU",    // diaeresis (not 4/9)
-        0x49 => b"AOU",    // umlaut (not 4/8)
-        0x4a => b"A",      // ring above
-        0x4d => b"OU",     // double acute
-        0x50 => b"CE",     // cedilla
-        0x53 => b"O",      // ogonek
-        0x56 => b"AELORS", // dot below
+        0x40 => b"AEIOUY", // low rising tone
+        0x41 => b"AEINOUWY",
+        0x42 => b"ACEGIKLMNOPRSUWYZ",
+        0x43 => b"ACEGHIJOSUWYZ",
+        0x44 => b"AEINOUVY",
+        0x45 => b"AEGIOUY",
+        0x46 => b"AEGIOU",
+        0x47 => b"ABCDEFGHMNOPRSTWXYZ",
+        0x48 => b"EIU",              // diaeresis (not 4/9)
+        0x49 => b"AOU",              // umlaut (not 4/8)
+        0x4a => b"AU",               // ring above
+        0x4d => b"OU",               // double acute
+        0x4e => b"OU",               // horn
+        0x4f => b"ACDEGHIKLNORSTUZ", // caron
+        0x50 => b"CDEGHKLNRST",
+        0x52 => b"ST", // comma below
+        0x53 => b"AEIOU",
+        0x54 => b"A", // ring below
+        0x55 => b"H", // breve below
+        0x56 => b"ABDEHIKLMNORSTUVWYZ",
+        0x57 => b"U",      // diaeresis below
+        0x5b => b"DELNTU", // circumflex below
         _ => b"",
     }
 }

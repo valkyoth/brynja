@@ -178,6 +178,10 @@ mod tests {
             (GraphicString, b"\x19\x08\x1b(PH\x1b(@i"),
             (ObjectDescriptor, b"\x07\x08\x1b(PI\x1b(Bu"),
             (GeneralString, b"\x1b\x08\x1b(PP\x1b(@C"),
+            (GeneralString, b"\x1b\x08\x1b(PN\x1b(@o"), // horn
+            (ObjectDescriptor, b"\x07\x08\x1b(PR\x1b(BT"), // comma below
+            (GraphicString, b"\x19\x08\x1b(P[\x1b(@n"), // circumflex below
+            (GraphicString, b"\x19\x08\x1b(PO\x1b(@j"), // ǰ; uppercase is not in this profile
             (GraphicString, b"\x19\x09\x1b(PCV\x1b(@a"),
             (GeneralString, b"\x1b\x09\x1b(PES\x1b(BO"),
             (ObjectDescriptor, b"\x07\x09\x1b(PBP\x1b(@c"),
@@ -390,6 +394,9 @@ mod tests {
             (GeneralString, b"\x1b\x0a\x1b(!Ezp!{y("),
             (GraphicString, b"\x19\x0a\x1b(O]a\x1b(P^q"),
             (GeneralString, b"\x1b\x08\x1b(PI\x1b(@i"),
+            (GraphicString, b"\x19\x08\x1b(PN\x1b(@a"), // not a horn base
+            (ObjectDescriptor, b"\x07\x08\x1b(PO\x1b(@J"),
+            (GeneralString, b"\x1b\x08\x1b(PR\x1b(KT"), // wrong companion chart
             (GraphicString, b"\x19\x09\x1b(PVC\x1b(@a"),
             (GraphicString, b"\x19\x0a\x1b(!Erc\x1b(Ba"),
             (GeneralString, b"\x1b\x09\x1b(!Eb\x1b(Sa"),

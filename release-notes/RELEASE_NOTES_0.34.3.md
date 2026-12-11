@@ -294,12 +294,18 @@ IRV letters in IR 2 or IR 6 for IR 53. Stacks on a spanning sign are
 not admitted. See also [ISO 5426:1980](https://cdn.standards.iteh.ai/samples/3468/048539960c084c5f9378fffb7aa4db36/ISO-5426-1980.pdf#page=8)
 for the IR 53 mark-before-letter rule.
 
-For single IR 53 accents, the current subset is given here by prefix (hex)
-and companion letters (either case): 41/AEU, 42/ACEIOU, 43/AEIOU, 44/ANO,
-45/O, 46/AE, 47/S, 48/EIU, 49/AOU, 4A/A, 4D/OU, 50/CE, 53/O and
-56/AELORS. Section 4.2 distinguishes diaeresis
-(48) from umlaut (49); neither reader nor writer substitutes one for the
-other. These are tested combinations, not an exhaustive orthography table.
+The single IR 53 accent profile admits 320 spellings: 158 mark/base pairs
+in both cases and four case-specific forms (İ, ẘ, ẙ and ǰ). To reproduce the
+selection, take the **Final** combining character for cells 40–5B hex in
+the [ISO 5426 mapping, pp. 3–4](https://www.unicode.org/L2/L2000/00220-map-5426.pdf).
+For each ASCII letter (case-sensitive), require the letter followed by
+that mark to compose to one character under Unicode 3.2 NFC
+(`unicodedata.ucd_3_2_0.normalize("NFC", letter + mark)` in Python).
+There are two explicit exceptions: retain E/I/U for diaeresis (48) and
+A/O/U for umlaut (49). Section 4.2 distinguishes those wire forms even
+though Unicode maps both to U+0308. This selects independently checkable
+examples; lack of a precomposed character does not make an IR 53 sequence
+invalid under the standard. The codec never normalizes input.
 The base must come from IR 2 or IR 6, not an ASCII-looking position still
 in IR 53. Section 5.1 gives the wire order for vertically separated marks:
 above, below, then base. The supported pairs (hex) and letters are

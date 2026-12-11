@@ -78,9 +78,15 @@ For IR 38 and 53 the span tests sweep the two letter slots and the
 right-half slot, reject each nonempty truncation of the valid fixtures,
 and reject mixed charts. The external reader/writer round-trips both
 spanning signs across designations as well as a pair using IR 53 IJ/ij.
-The IR 53 single-accent test checks both cases and companion designations,
-including the distinct diaeresis/umlaut cells. Archive fixtures check the
-exact encoded bytes and reject an unsupported mark/base pair.
+The IR 53 single-accent test checks all 28 mark positions against all
+52 ASCII letters, both companion designations and all five string tags.
+The by-letter expectations cover 158 case-paired combinations and four
+case-specific spellings, with a separate wire identity for diaeresis and
+umlaut. A separate public GraphicString API sweep matched all 2,912
+accept/reject decisions against the Unicode 3.2 witness recipe in the
+[release notes](../release-notes/RELEASE_NOTES_0.34.3.md). This checks
+the selected repertoire, not all linguistic uses of an accent. Archive fixtures include
+horn, comma below and circumflex below; they reject a wrong base or chart.
 For two IR 53 marks, the packaged test sweeps 40–5B hex in both positions
 against A–Z and a–z. It accepts only the listed above/below combinations;
 separate cases check truncation, interruptions, a third mark and wrong

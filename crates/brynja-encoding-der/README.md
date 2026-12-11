@@ -305,6 +305,9 @@ even if the letters come from a companion alphabet.
 For IR 53 single accents, `b"\x1b(PH\x1b(@i"` encodes i with diaeresis;
 `b"\x1b(PI\x1b(@u"` encodes u with umlaut. The mark precedes the
 letter, and the designation between them selects the letter's alphabet.
+The same rule applies to caron, horn and selected marks below a letter:
+`b"\x1b(PR\x1b(BT"` encodes T with comma below (Ț). These examples
+round-trip without changing the bytes; not every mark is admitted on every letter.
 A small set of stacked accents is also supported: `b"\x1b(PCV\x1b(@a"`
 encodes a with circumflex above and dot below (ậ). The above mark is sent
 first; the codec does not reorder marks or convert the bytes to Unicode.

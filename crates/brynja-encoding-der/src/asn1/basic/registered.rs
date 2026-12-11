@@ -50,8 +50,7 @@ impl Pending {
             }
             Self::Iso5426Accent(mark, below)
                 if matches!(set, G0::National646(b'@') | G0::Ir6)
-                    && graphics::iso5426_bases(mark, below)
-                        .contains(&octet.to_ascii_uppercase()) =>
+                    && graphics::iso5426_letter(mark, below, octet) =>
             {
                 return Ok(Self::None);
             }

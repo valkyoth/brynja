@@ -38,7 +38,8 @@ on the same side of one base and longer stacks remain open.
 
 IR 38 and IR 53 now have packaged witnesses for both spanning signs:
 one common left half, a letter, a right half from the originating chart,
-and a second letter. IR 53 additionally supports the single accents and
+and a second letter. IR 53 additionally supports 320 single-accent spellings
+on companion letters (including caron, horn and comma below) and
 seven above/below pairs listed in the release notes. Other IR 53 stacks
 (including two marks above), other base/mark pairs and IR 38 single marks
 and stacks remain open.

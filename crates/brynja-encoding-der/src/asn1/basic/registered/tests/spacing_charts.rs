@@ -213,19 +213,35 @@ fn bibliographic_nonspacing_marks_are_not_chart_holes() {
 fn iso5426_single_accents_require_their_companion_letter() {
     // Enumerate the admitted spelling by base, independently of the parser's
     // mark-indexed table. Keep 4/8 diaeresis distinct from 4/9 umlaut.
-    for (base, marks) in [
-        (b'A', &b"ABCDFIJV"[..]),
-        (b'E', &b"ABCFHPV"[..]),
-        (b'I', &b"BCH"[..]),
-        (b'O', &b"BCDEIMSV"[..]),
-        (b'U', &b"ABCHIM"[..]),
-        (b'N', &b"D"[..]),
-        (b'C', &b"BP"[..]),
-        (b'S', &b"GV"[..]),
-        (b'L', &b"V"[..]),
-        (b'R', &b"V"[..]),
-        (b'Z', &b""[..]),
-    ] {
+    let by_base: [&[u8]; 26] = [
+        b"@ABCDEFGIJOSTV",
+        b"GV",
+        b"BCGOP",
+        b"GOPV[",
+        b"@ABCDEFGHOPSV[",
+        b"G",
+        b"BCEFGOP",
+        b"CGOPUV",
+        b"@ABCDEFHOSV",
+        b"C",
+        b"BOPV",
+        b"BOPV[",
+        b"BGV",
+        b"ABDGOPV[",
+        b"@ABCDEFGIMNOSV",
+        b"BG",
+        b"",
+        b"BGOPV",
+        b"BCGOPRV",
+        b"GOPRV[",
+        b"@ABCDEFHIJMNOSVW[",
+        b"DV",
+        b"ABCGV",
+        b"G",
+        b"@ABCDEGV",
+        b"BCGOV",
+    ];
+    for (base, marks) in (b'A'..=b'Z').zip(by_base) {
         for letter in [base, base.to_ascii_lowercase()] {
             for mark in 0x40..=0x5b {
                 for companion in *b"@B" {
@@ -233,7 +249,11 @@ fn iso5426_single_accents_require_their_companion_letter() {
                     for kind in KINDS {
                         assert_eq!(
                             kind.from_contents(&wire, wire.len()).is_ok(),
-                            marks.contains(&mark)
+                            (marks.contains(&mark)
+                                || matches!(
+                                    (letter, mark),
+                                    (b'j', b'O') | (b'w' | b'y', b'J') | (b'I', b'G')
+                                ))
                                 && matches!(kind, GraphicString | GeneralString | ObjectDescriptor),
                             "{kind:?} {wire:?}"
                         );

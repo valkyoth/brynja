@@ -80,9 +80,11 @@ B2/B4: the [T.101 supplementary profiles](../../release-notes/RELEASE_NOTES_0.34
 now distinguish forward repeat in IR 133 from backward repeat in IR 136.
 The package tests cover parameter ranges, adjacent graphic state, switching
 between the sets, explicit and chained termination, and tag restrictions. Still open:
-other IR 133 attributes and repeat forms beyond a directly invoked cell
+IR 133 photo-macro bodies beyond plain IR 6, and repeat forms beyond a directly invoked cell
 or a single immediately completed prefix. IR 133 now covers multibyte G0
-and both G1 invocation areas. IR 136 covers repeats of
+and both G1 invocation areas. Its colour and flash selectors follow T.101
+Annex B; photo definitions can be empty, explicitly ended or chained.
+IR 136 covers repeats of
 SPACE, IR 6 primary text, IR 128 spacing graphics and IR 129 mosaics. Its
 glyph and texture definitions accept empty or plain IR 6 bodies, including
 consecutive glyph slots. Repeats of downloaded characters and general
@@ -100,6 +102,13 @@ repeat is covered, including its graphic predecessor and count.
 IR 135 NSR accepts two explicit low-half coordinates at end of contents;
 continuation needs T.101 Data Syntax III's post-reset C/G defaults and
 invocation state, **not** the pre-reset state or a fresh ASN.1 GeneralString.
+Those defaults are now located in [T.101 (1994), Annex D](https://www.itu.int/rec/T-REC-T.101-199411-I/en),
+§§D.4.3 and D.6.1.6.5 (part 3 PDF SHA-256
+`335be37da6279d45011a9425a35517a1f77043607ab51f1fa57c495e4fdd55a2`).
+For eight-bit input, GL becomes primary G0 and GR becomes pictorial G1,
+not the previously invoked chart; G2/G3 become supplementary/mosaic.
+Next: test a post-reset suffix where both old graphic sets would give a
+different result, including a picture operand using the reset DOMAIN.
 IR 134 APA still requires a display format (2 or 4 coordinate bytes).
 The same four bytes can be either one address or an address and two letters;
 inferring the width from remaining input is not a solution. Neither

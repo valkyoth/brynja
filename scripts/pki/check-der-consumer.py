@@ -166,6 +166,7 @@ def main():
                          'ir77::repeat_needs_a_complete_preceding_graphic_and_never_expands',
                          'supplementary::ir105_has_no_designated_single_shift_operand_in_general_string',
                          't101_c1::syntax_i_parameter_domains_and_forward_repeat',
+                         't101_c1::photo_definitions_keep_names_bodies_and_delimiters_separate',
                          't101_c1::forward_repeat_requires_a_complete_operand_in_its_invoked_set',
                          't101_c1::syntax_iii_definitions_use_local_names_and_an_explicit_end',
                          't101_c1::syntax_iii_repeat_needs_a_spacing_byte_from_the_registered_repertoire',

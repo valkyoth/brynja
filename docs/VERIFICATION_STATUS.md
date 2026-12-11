@@ -300,8 +300,11 @@ an escaped terminator, require a clean character boundary, and resume the
 prior graphic chart after ST. The package consumer round-trips the four
 forms and rejects an invalid interior byte and a missing terminator.
 For T.101 IR 133, packaged tests exercise all 65,536 count/graphic byte
-pairs for forward repeat and all operand bytes for the three reviewed
-display controls. Forward-repeat tests also enumerate each operand byte with
+pairs for forward repeat and all operand bytes for four display controls:
+size, colour, flash and conceal. The photo-macro tests sweep selectors,
+names and single body bytes, and reject truncation even after 4,096 chained
+definitions. The package consumer preserves colour, flash and chained macro
+bytes and rejects incomplete definitions. Forward-repeat tests also enumerate each operand byte with
 Katakana G0 and Latin-3 G1 in each invocation area; fixtures include an
 accent with its base and a two-byte cell, not just IR 6. Separate IR 136
 tests cover name, byte and terminator

@@ -685,24 +685,31 @@ does not render a videotex page or apply bibliographic sorting rules.
 | 67 (ISO 6630) | `ESC " B` | None in this subset | Sorting join; non-sorting, annotation, sorting interpolation, secondary sorting, keyword and explicit or end-of-value permutation spans |
 | 77 (ISO 6429) | `ESC " C` | 84–85, 88–8D, 93, 95 | The CSI profiles below; cancel after a graphic; selected and protected graphic areas |
 | 124 (revised ISO 6630) | `ESC & @ ESC " B` | 8B–8C | The same spans as IR 67; the original edition does not have these partial-line controls |
-| 133 (T.101 I) | `ESC " D` | 80–8A, 8E–8F, 99–9A, 9E–9F | Selected size, flash and conceal values; forward repeat in the invoked graphic set |
+| 133 (T.101 I) | `ESC " D` | 80–8A, 8E–8F, 99–9A, 9E–9F | Size, colour, flash and conceal values; forward repeat; empty or plain IR 6 photo definitions |
 | 136 (T.101 III) | `ESC " F` | 88–90, 95–9F | Spacing-byte repeats; macro, glyph and texture definitions with empty or plain IR 6 bodies |
 
 ### T.101 supplementary control operands
 
 [IR 133 sheets 4.90–92](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/133.pdf)
-and [T.101 (1988), Annex A §§A.3.9.3–5](https://www.itu.int/rec/dologin_pub.asp?id=T-REC-T.101-198811-S%21%21PDF-E&lang=e&type=items)
-give the following tested forms. Bytes are hexadecimal:
+identify the controls. [T.101 (1994), Annex B §§B.3.2.1–9](https://www.itu.int/rec/T-REC-T.101-199411-I/en)
+defines the Data Syntax I selectors directly, including inverted flash phases
+absent from the earlier interworking table. Part 1 PDF SHA-256:
+`86f32c0340be2c7e9803c8c9668a5d8107042b44351bd8d1e3934d243dc1b647`.
+Bytes are hexadecimal:
 
 | Control | Admitted operands |
 | --- | --- |
 | SZX (8B) | 41, 44 or 45 |
-| FLC (91) | 40, 41, 42, 44, 47 or 4F |
+| COL (90) | 48–4F for transparent/reduced foreground; 50–5F for background |
+| FLC (91) | 40–47 or 4F |
 | CDC (92) | 40 or 4F |
+| P-MACRO (95) | 40/41/42, one name (20–7F), then an empty or plain IR 6 body. Another definition or 95 4F ends it. The next definition must itself be complete. |
 | RPC (98) | One count 40–7F, **then** a directly invoked G-set character. The codec also recognizes a single nonspacing prefix with an immediately valid base. Count 40 needs no screen dimensions to round-trip. |
 
-Values outside these mappings are not necessarily reserved. General colour
-selection and photo macros remain outside this subset. RPC checks assignment
+Photo bodies that would require decoding other controls, shifted text or
+transparent commands are not supported. The parser does not execute or
+transmit macros. A name is a parameter even if its byte is 7F; that does not
+make 7F a printable body byte. RPC checks assignment
 in the active G0 or G1, including both bytes of a multibyte cell and both
 invocation areas of a 96-position set. A saved set is not invoked. RPC
 does not search through controls or designations to finish an operand or

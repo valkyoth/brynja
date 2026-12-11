@@ -10,7 +10,12 @@ fn accepts(parts: &[&[u8]]) -> bool {
 
 #[test]
 fn syntax_i_parameter_domains_and_forward_repeat() {
-    for (command, selectors) in [(0x8b, &b"ADE"[..]), (0x91, b"@ABDGO"), (0x92, b"@O")] {
+    for (command, selectors) in [
+        (0x8b, &b"ADE"[..]),
+        (0x90, b"HIJKLMNOPQRSTUVWXYZ[\\]^_"),
+        (0x91, b"@ABCDEFGO"),
+        (0x92, b"@O"),
+    ] {
         for b in 0..=u8::MAX {
             let valid = selectors.contains(&b);
             assert_eq!(accepts(&[I, &[command, b]]), valid);
@@ -29,6 +34,73 @@ fn syntax_i_parameter_domains_and_forward_repeat() {
     assert!(!accepts(&[I, b"\x98@"]));
     assert!(accepts(&[b"\x1b(I!", I, b"\x98@A"])); // assigned Katakana cell
     assert!(!accepts(&[I, b"\x81\x1b(vB\x98@A\x1b(ue"])); // unfinished accent
+}
+
+#[test]
+fn photo_definitions_keep_names_bodies_and_delimiters_separate() {
+    for cmd in 0x40..=0x42 {
+        for b in 0..=u8::MAX {
+            let end = b"\x95O";
+            assert_eq!(
+                accepts(&[I, &[0x95, cmd, b], end]),
+                (0x20..=0x7f).contains(&b)
+            );
+            assert_eq!(
+                accepts(&[I, &[0x95, cmd, b'!', b], end]),
+                (0x20..=0x7e).contains(&b)
+            );
+        }
+        for next in 0x40..=0x42 {
+            assert!(accepts(&[
+                I,
+                &[0x95, cmd, b' ', 0x95, next, 0x7f],
+                b"A\x95O"
+            ]));
+        }
+    }
+    for b in 0..=u8::MAX {
+        assert_eq!(
+            accepts(&[I, &[0x95, b, b'A'], b"\x95O"]),
+            (0x40..=0x42).contains(&b)
+        );
+    }
+    for bad in [
+        &b"\x95O"[..],
+        b"\x95@",
+        b"\x95@A",
+        b"\x95@A\x95",
+        b"\x95@A\x95B",
+        b"\x95@A\x95C",
+        b"\x95@A\x85",
+        b"\x95@A\x1bUO",
+        b"\x95@A\x95O\x95O",
+    ] {
+        assert!(!accepts(&[I, bad]));
+    }
+    for setup in [&b"\x1b(I!"[..], b"\x1b-A\x0e!"] {
+        assert!(accepts(&[setup, I, b"\x95@\x7f\x95O"]));
+        assert!(!accepts(&[setup, I, b"\x95@\x7fA\x95O"]));
+    }
+    assert!(accepts(&[b"\x1b(I!", I, b"\x90_\x91F_"]));
+    assert!(!accepts(&[b"\x1b(I!", I, b"\x90_\x91F`"])); // subsequent byte still uses Katakana
+    for body in [b"\x95@Axyz\x95O".as_slice(), b"\x90I\x91E"] {
+        let value = [I, body].concat();
+        for kind in KINDS {
+            assert_eq!(
+                kind.from_contents(&value, value.len()).is_ok(),
+                kind == GeneralString
+            );
+        }
+        assert!(
+            GeneralString
+                .from_contents(&value, value.len() - 1)
+                .is_err()
+        );
+        assert!(!accepts(&[I, b"\x81\x1b(vB", body, b"\x1b(ue"])); // pending accent
+    }
+    let many = b"\x95@A".repeat(4096);
+    assert!(accepts(&[I, &many, b"\x95O"]));
+    assert!(!accepts(&[I, &many]));
 }
 
 #[test]

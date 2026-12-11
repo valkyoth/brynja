@@ -117,6 +117,24 @@ impl Area {
     }
 }
 
+// IR 133, T.101 Annex B §B.3.2.9. Only plain IR 6 text (or an empty body)
+// is supported. A subsequent definition terminates this one; leave its
+// introducer for the main decoder to check the new selector and name.
+fn photo_definition(rest: &[u8], ir6_in_gl: bool) -> Result<&[u8], BasicError> {
+    let [0x40..=0x42, 0x20..=0x7f, body @ ..] = rest else {
+        return Err(BasicError::UnsupportedRepertoire);
+    };
+    let n = body
+        .iter()
+        .take_while(|&&b| ir6_in_gl && (0x20..=0x7e).contains(&b))
+        .count();
+    match body.get(n..) {
+        Some([0x95, 0x4f, tail @ ..]) => Ok(tail),
+        Some(next @ [0x95, 0x40..=0x42, ..]) => Ok(next),
+        _ => Err(BasicError::UnsupportedRepertoire),
+    }
+}
+
 // IR 136 sheets 4.104–105. The single-byte identifiers are independent
 // of the invoked graphic set; a nonempty body here must be plain IR 6.
 fn definition(command: u8, rest: &[u8], ir6_in_gl: bool) -> Result<&[u8], BasicError> {
@@ -216,14 +234,19 @@ impl Set {
                 [0x40..=0x7f, tail @ ..] if rpc_operand(sets, tail) => Ok(tail),
                 _ => Err(BasicError::UnsupportedRepertoire),
             },
-            // T.101 (1988), Annex A §§A.3.9.3–5 explicitly maps these
-            // size, flash and conceal selectors. Not all of Annex B.
-            (Self::Ir133, 0x8b | 0x91 | 0x92) if pending == Pending::None => match (first, rest) {
+            // T.101 (1994), Annex B §§B.3.2.1–4, B.3.2.7. Parameters are
+            // literal control operands, independent of the invoked graphic set.
+            (Self::Ir133, 0x8b | 0x90..=0x92) if pending == Pending::None => match (first, rest) {
                 (0x8b, [0x41 | 0x44 | 0x45, tail @ ..])
-                | (0x91, [0x40..=0x42 | 0x44 | 0x47 | 0x4f, tail @ ..])
+                | (0x90, [0x48..=0x5f, tail @ ..])
+                | (0x91, [0x40..=0x47 | 0x4f, tail @ ..])
                 | (0x92, [0x40 | 0x4f, tail @ ..]) => Ok(tail),
                 _ => Err(BasicError::UnsupportedRepertoire),
             },
+            (Self::Ir133, 0x95) if pending == Pending::None => photo_definition(
+                rest,
+                sets.0 == G0::Ir6 && !matches!(sets.1, g1::State::Left(_)),
+            ),
             // IR 136 sheet 4.106: the preceding byte must itself have
             // represented SPACE or a spacing character of the right set.
             (Self::Ir136, 0x86 | 0x87) if matches!(previous, Adjacent::Ir136Spacing) => {

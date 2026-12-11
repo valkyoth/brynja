@@ -239,6 +239,11 @@ definitions admit empty bodies or printable IR 6 text. For example,
 `b"\x1b\"F\x83\x7fA\x83B\x85"` defines slot 7F with text A, continues
 at slot 20 with text B, and ends the definition. The codec preserves these
 instructions without storing or rendering either glyph.
+In IR 133, `b"\x1b\"D\x90H\x91C"` selects a transparent foreground and
+inverted three-phase flashing. A photo definition such as
+`b"\x1b\"D\x95@!ABC\x95O"` carries the name `!` and body `ABC`.
+Only empty or plain IR 6 bodies are supported. The codec preserves them;
+it does not store, call or transmit macros.
 GeneralString also supports selected bibliographic and terminal controls.
 For example, `b"\x1b\"B\x88The\x89"` marks “The” as non-sorting text
 in IR 67. The bytes are preserved; the crate does not sort records or

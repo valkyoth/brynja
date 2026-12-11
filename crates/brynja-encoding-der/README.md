@@ -123,7 +123,8 @@ data: `BD DC C3` (hex), for example, preserves a wait interval but never
 delays the application. Neither command changes the graphic sets. The
 separate non-selective reset (NSR, `1F`) does restore both sets. The codec
 accepts two address bytes in `40–7F` or `C0–FF` (either half per byte).
-Two non-address graphics denote a reset without positioning. A control
+If either graphic is not an address byte, the pair denotes a reset without
+positioning; neither byte starts another instruction. A control
 in either position ends the reset and must itself be valid.
 After returning to Videotex, a later segment may start normally if the
 previous segment left all four slot assignments, both active slots and the
@@ -166,7 +167,10 @@ instructions. A character-set change inside a glyph or texture still applies to
 the next item after END, as does a change to the picture operand width. For
 example, `84 41 BC 85` defines texture A with the operand-free SET COLOR
 instruction followed by END. The codec does not draw the texture, store
-a macro table, expand calls or transmit data.
+a macro table, expand calls or transmit data. Inside DEF and DEFT only,
+the macro set can supply a stored reference. For example, `1B 2D 7A FF`
+selects the macro set in G1 and refers to its last name. The same bytes at
+segment level are rejected: a live call could change how later bytes decode.
 
 Inside IR 108, `ESC k/l/m` are the alternate spellings of the three
 right-hand locks. Supported C1 controls also accept their two-byte escape

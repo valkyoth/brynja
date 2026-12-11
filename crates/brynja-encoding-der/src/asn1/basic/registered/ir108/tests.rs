@@ -359,10 +359,7 @@ fn reset_restores_both_inner_charts_but_not_the_outer_registers() {
     for row in (0x20..=0x7f).chain(0xa0..=0xff) {
         for col in (0x20..=0x7f).chain(0xa0..=0xff) {
             let body = [27, 37, 65, 31, row, col, 27, 37, 64];
-            assert_eq!(
-                VideotexString.from_contents(&body, body.len()).is_ok(),
-                (row & 0x7f >= 0x40) == (col & 0x7f >= 0x40)
-            );
+            assert!(VideotexString.from_contents(&body, body.len()).is_ok());
         }
     }
     for (wire, ok) in [
@@ -374,6 +371,9 @@ fn reset_restores_both_inner_charts_but_not_the_outer_registers() {
         (b"\x1b%A\x1bo!\x1b}\xa1\x1f@@\xa1\x1b%@", false),
         (b"\x1b%A\x1bo!\x1f@@\x7f\x1b%@", false),
         (b"\x1b%A\x1f@@\x87\x1b%@", false),
+        (b"\x1b%A\x1bo!\x1f\xa0\xff@\x1b%@", true), // GL is primary again
+        (b"\x1b%A\xa1\xc0\x1f\xff!\xaa\xc1\xc2\x1b%@", false), // DOMAIN reset to width 3
+        (b"\x1b%A\x1f!\xff\x87\x1b%@", false),      // FF is not a preceding graphic
         (b"\x1b%A\x1f\x08A\x1b%@", true),
         (b"\x1b%A\x1f\x19He\x1b%@", true),
         (b"\x1b%A\x1f\x19H\x1b%@", false),
@@ -395,7 +395,12 @@ fn successive_segments_require_unambiguous_invocation_and_complete_items() {
         (b"\x1b|\xff", false),
         (b"\x1bn!\x1b}\xa1", false),
     ] {
-        for (next, reset) in [(&b"A"[..], false), (b"\x1f@@A", true), (b"\x1f\x1d!", true)] {
+        for (next, reset) in [
+            (&b"A"[..], false),
+            (b"\x1f@@A", true),
+            (b"\x1f\xff!A", true),
+            (b"\x1f\x1d!", true),
+        ] {
             let wire = [
                 &b"\x1b(I!\x1b%A"[..],
                 inner,
@@ -418,7 +423,7 @@ fn successive_segments_require_unambiguous_invocation_and_complete_items() {
             }
         }
     }
-    for tail in [&b"\x87"[..], b"\x19H", b"\x1fA!", b"", b"\x1b%AX"] {
+    for tail in [&b"\x87"[..], b"\x19H", b"\x1fA!\x19H", b"", b"\x1b%AX"] {
         let wire = [&b"\x1b%AX\x1b%@\x1b%A"[..], tail, b"\x1b%@"].concat();
         assert!(VideotexString.from_contents(&wire, wire.len()).is_err());
     }

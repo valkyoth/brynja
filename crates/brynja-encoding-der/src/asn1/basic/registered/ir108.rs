@@ -251,17 +251,13 @@ pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), Basi
     let mut mode = Body::Segment;
     loop {
         if let [0x1f, rest @ ..] = body {
-            // §6.1.6.5: match coordinate pairs or ignored pairs in either
-            // half. A control in either position must be dispatched afresh.
+            // §6.1.6.5: position only if BOTH graphics are coordinate bytes.
+            // The wire boundary is two graphics in either case. A C0/C1
+            // interrupts instead and is processed under the restored state.
             body = match rest {
                 [
-                    0x40..=0x7f | 0xc0..=0xff,
-                    0x40..=0x7f | 0xc0..=0xff,
-                    tail @ ..,
-                ]
-                | [
-                    0x20..=0x3f | 0xa0..=0xbf,
-                    0x20..=0x3f | 0xa0..=0xbf,
+                    0x20..=0x7f | 0xa0..=0xff,
+                    0x20..=0x7f | 0xa0..=0xff,
                     tail @ ..,
                 ] => tail,
                 [0x00..=0x1f | 0x80..=0x9f, ..] => rest,
@@ -298,6 +294,11 @@ pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), Basi
             };
             return Ok((entry, tail));
         }
-        (previous, body) = registers.item(body, &mut domain, previous)?;
+        (previous, body) = registers.item(
+            body,
+            &mut domain,
+            previous,
+            matches!(mode, Body::Stored(..)),
+        )?;
     }
 }

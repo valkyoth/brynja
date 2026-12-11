@@ -41,6 +41,54 @@ fn designation_table_checks_every_final_and_requires_immediate_use() {
 }
 
 #[test]
+fn macro_references_are_data_only_in_stored_bodies() {
+    for (intermediate, shift) in [
+        (b')', &b"\x0e"[..]),
+        (b'-', &b""[..]),
+        (b'*', &b"\x19"[..]),
+        (b'.', &b"\x1b}"[..]),
+        (b'+', &b"\x1d"[..]),
+        (b'/', &b"\x1bo"[..]),
+    ] {
+        for byte in 0..=u8::MAX {
+            let position = (byte & 0x7f) >= 0x20
+                && match shift {
+                    b"\x0e" | b"\x1bo" => byte < 0x80,
+                    b"" | b"\x1b}" => byte >= 0x80,
+                    _ => true,
+                };
+            for (op, name, stored) in [
+                (0x80, b'!', true),
+                (0x82, b'!', true),
+                (0x81, b'!', false),
+                (0x83, b'!', false),
+                (0x84, b'A', false),
+            ] {
+                let items = [
+                    &[op, name, 27, intermediate, b'z'][..],
+                    shift,
+                    &[byte, 0x85],
+                ]
+                .concat();
+                assert_eq!(admits(&items), stored && position);
+            }
+        }
+    }
+    // Chained definitions start with the live registers, not the stored chart.
+    assert!(admits(b"\x80!\x1b.z\x19\xc8\x81!\x19He\x85"));
+    assert!(!admits(b"\x82!\x1b.z\x19\xc8\x81!\x19\xc8\x85"));
+    for bad in [
+        &b"\x80!\x1b(z!\x85"[..],
+        b"\x80!\x1b.z\x1d!\x85",
+        b"\x82!\x1b-z\xff\x87\x85",
+        b"\x1b-z\xff",
+        b"\x80!\x1b-z\xff",
+    ] {
+        assert!(!admits(bad));
+    }
+}
+
+#[test]
 fn active_designation_updates_both_halves_and_accent_base_selection() {
     // G1 invoked in both halves. Redesignate it to primary, then mosaic,
     // then back to pictures. Each immediate use occurs in a different half.

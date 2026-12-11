@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- DER VideotexString now preserves mixed NAPLPS reset operands and accepts references to the 96 macro names inside stored definitions. The same references are rejected where they would invoke a live macro.
 - DER VideotexString checks NAPLPS macro bodies containing supported text, shifts, controls and picture instructions. DEF and DEFT leave the surrounding decoder unchanged; DEFP preserves character-set and operand-width changes without executing a macro.
 - DER VideotexString accepts text, character-set changes and controls alongside picture instructions inside NAPLPS glyph and texture definitions. Changes to the active character sets persist after the definition ends.
 - DER GeneralString now validates forward repeats in the active T.101 I graphic sets and backward repeats of T.101 III text and mosaics. It preserves plain-text glyph and texture definitions, including name-free continuations, without creating glyphs or expanding repeats.

@@ -883,14 +883,17 @@ selecting the set. The earlier shift examples use the initial assignments.
 | --- | --- | --- |
 | Primary (`B`), supplementary (`\|`) | G0–G3 | 28, 29, 2A, 2B hex |
 | Pictures (`W`), mosaic (`}`), downloadable glyphs (`{`) | G1–G3 only | 29/2D, 2A/2E, 2B/2F hex |
+| Macro names (`z`), only inside DEF or DEFT bodies | G1–G3 only | 29/2D, 2A/2E, 2B/2F hex |
 
 This profile requires a changed assignment and immediate use of that slot,
 directly or by a shift. Both byte areas see the same assignment if both
 select the slot. SS2/SS3 may use a picture opcode only if it needs no numeric
 operand. An accent base may be in the high half only if it selects primary
 text. All 96 downloadable glyph cells are spacing references, even if a
-terminal would display an undefined glyph as SPACE. The codec neither looks
-up glyphs nor admits the macro-call set. These are inner NAPLPS assignments;
+terminal would display an undefined glyph as SPACE. The codec does not look
+up glyphs. In DEF/DEFT, a macro name is a stored reference, not a call;
+it cannot supply a known spacing graphic for REPEAT. Live calls remain
+unsupported ([X3.110 §§5.5, 6.2.2](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf#page=110)). These are inner NAPLPS assignments;
 they never redesignate an outer ASN.1 string register.
 
 All eight format effectors from ANSI X3.110 §6.1.2 are accepted as data.
@@ -910,11 +913,10 @@ the graphic selections. No repetition or display operation is performed.
 
 **Reset and re-entry.** X3.110 §6.1.6.5 distinguishes NSR (1F) from selective
 RESET: NSR restores the inner graphic designations and both invocation areas.
-Each coordinate may come from 40–7F or C0–FF. A pair with both bytes from
-20–3F or A0–BF is consumed without positioning. A control in either slot
+Each coordinate may come from 40–7F or C0–FF. A graphic pair with either
+byte from 20–3F or A0–BF is consumed without positioning. A control in either slot
 terminates NSR and is parsed with restored state, even if it is the ESC of
-the standard return. A pair with one coordinate-class graphic and one
-non-coordinate graphic is outside this profile. BEL, CAN and SDC (§6.1.6.2–4)
+the standard return. BEL, CAN and SDC (§6.1.6.2–4)
 are preserved at item boundaries, not executed. Standard return restores the
 outer Videotex coding state, not the inner locks. Segments may recur. When
 a previous segment exited with a non-default slot assignment, lock or DOMAIN format, the next must begin with

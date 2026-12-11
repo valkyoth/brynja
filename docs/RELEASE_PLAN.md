@@ -8034,7 +8034,7 @@ and INCREMENTAL, including FIELD) have packaged wire tests. SO selects G1 into G
 Direct and escaped C1 forms share one operand grammar. DEF/DEFT preserve the surrounding decoding state; DEFP retains the body's changes. Macros,
 chained definitions and glyph/texture bodies using the supported segment grammar are preserved, not executed. Re-entry
 after a non-default inner designation, lock or operand format requires explicit non-selective reset.
-Table 1 slot assignments are supported for primary, supplementary, picture, mosaic and downloadable glyph sets; macro invocation is not implied.
+Table 1 slot assignments are supported for primary, supplementary, picture, mosaic and downloadable glyph sets. DEF/DEFT additionally accept stored macro references in G1–G3; live invocation is not supported.
 The three types admitting all graphic sets also support spacing graphics from
 twenty ISO 646 repertoires and the seven machine-readable graphic sets
 (IR 91–96 and 98), as well as the three INIS bibliographic sets (IR 49–51).

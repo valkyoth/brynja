@@ -230,6 +230,7 @@ def main():
                 if f'test asn1::basic::registered::ir108::control_tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER Videotex control test: {version} {name}')
             for name in ('designation_table_checks_every_final_and_requires_immediate_use',
+                         'macro_references_are_data_only_in_stored_bodies',
                          'active_designation_updates_both_halves_and_accent_base_selection',
                          'single_shifted_pictures_and_saved_designations_do_not_leak'):
                 if f'test asn1::basic::registered::ir108::designation_tests::{name} ... ok' not in writer:

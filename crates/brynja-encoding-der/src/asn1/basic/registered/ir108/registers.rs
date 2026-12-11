@@ -10,6 +10,7 @@ pub(super) enum Set {
     Picture,
     Mosaic,
     Drcs,
+    Macro,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -65,6 +66,7 @@ impl Registers {
             b'W' if slot != Slot::G0 => Set::Picture,
             b'}' if slot != Slot::G0 => Set::Mosaic,
             b'{' if slot != Slot::G0 => Set::Drcs,
+            b'z' if slot != Slot::G0 => Set::Macro,
             _ => return Err(Invalid),
         };
         if *old == new {
@@ -108,6 +110,7 @@ impl Registers {
         body: &'a [u8],
         domain: &mut Domain,
         previous: Previous,
+        stored_macro: bool,
     ) -> Result<(Previous, &'a [u8]), BasicError> {
         let (required, body) = match body {
             [0x1b, i @ (b'('..=b'+' | b'-'..=b'/'), f, tail @ ..] => {
@@ -153,6 +156,10 @@ impl Registers {
         };
         let cell = byte & 0x7f;
         let rest = match self.set(slot) {
+            // §§5.5, 6.2.2: DEF/DEFT store a reference without invoking it.
+            // Its expansion is not known to be a spacing graphic for REPEAT.
+            // Outside stored bodies we cannot predict a live call's effects.
+            Set::Macro if stored_macro => return Ok((Previous::Control, tail)),
             Set::Picture => {
                 // §4.3.2: a single-shifted picture opcode has no associated
                 // operand; the next byte belongs to the ordinary active set.

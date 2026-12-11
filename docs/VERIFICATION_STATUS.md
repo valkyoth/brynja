@@ -130,7 +130,8 @@ exact bytes and reject a partial SET and LINE without its end coordinate.
 The SO tests compare all 32 picture opcodes against the default GR decoder
 using low, high and mixed numeric bytes; negative cases switch one half to
 mosaics so it cannot complete an operand. NSR tests enumerate the graphic
-row/column pairs and exercise control interruptions. Stored and transmit
+row/column pairs (all 36,864 graphic-byte combinations) and exercise control
+interruptions, restored state and the first item after a mixed pair. Stored and transmit
 macro definition tests enumerate every byte as name and as body byte,
 including explicit END, empty bodies and rejected incomplete items.
 All 32 C1 positions are checked in direct and escaped form, with identical
@@ -145,6 +146,9 @@ without closing a definition. Macro fixtures distinguish DEF/DEFT from DEFP
 using character-set designations, left-hand locks, picture widths and
 return/re-entry. They check both explicit END and chained definitions from
 non-default state; incomplete operands and segment return inside a body fail.
+The six macro-set designations are tested against every possible operand in
+stored, presented, glyph and texture bodies. A live call is rejected even
+when the same reference round-trips inside DEF or DEFT.
 Arc and polygon tests check implicit versus explicit start points at all eight
 widths. Incremental tests check all 64 packing-counter codes and enumerate
 all 4,096 two-byte move payloads separately for line and filled polygon.

@@ -7998,7 +7998,9 @@ has read/write witnesses for all 13 primary control sets in ISO-IR §2.5
 select nine of ten supplementary control sets. IR 105 has no canonical
 G2/G3 operand in the pinned GeneralString inventory (89 G0 and 43 G1
 graphic entries). The accepted inventory is 154 witnessed registrations and
-one not applicable; this closes the count, not the repertoire gaps. TeletexString and IR 107
+one not applicable; this closes the count, not the repertoire gaps. For IR 67/124,
+packaged fixtures cover a sorting join and a cyclic permutation extending to the
+end of GeneralString. Neither operation performs catalogue filing. TeletexString and IR 107
 GeneralString admit seven T.61 presentation commands with defaults and
 bounded rendition lists. IR 77 GeneralString now has a tested operand profile
 for every one of the 51 CSI function names in the 1979 tables. This is not

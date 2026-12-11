@@ -20,23 +20,43 @@ pub(super) enum Set {
 // the outer decoder's live G0/G1 and pending-mark state; no nested parser.
 pub(super) enum Area {
     Outside,
-    Inside { end: u8, nonempty: bool },
+    AfterJoin,
+    Inside {
+        end: u8,
+        nonempty: bool,
+        cyclic: bool,
+    },
 }
 
 impl Area {
+    pub(super) fn may_finish(&self, last: Adjacent) -> bool {
+        match self {
+            Self::Outside => true,
+            Self::AfterJoin => last.is_graphic(),
+            Self::Inside {
+                cyclic, nonempty, ..
+            } => *cyclic && *nonempty && last.is_graphic(),
+        }
+    }
+
     // True consumes a delimiter. False delegates the ordinary byte to the
     // decoder, which still checks the repertoire and the whole character.
     pub(super) fn delimiter(
         &mut self,
-        set: Set,
+        (set, primary): (Set, super::c0::Set),
         octet: u8,
         rest: &[u8],
         pending: Pending,
         g1_left: bool,
-        primary: super::c0::Set,
+        previous: Adjacent,
     ) -> Result<bool, BasicError> {
-        if let Self::Inside { end, nonempty } = self {
-            if octet == *end {
+        if matches!(self, Self::AfterJoin) && pending == Pending::None && previous.is_graphic() {
+            *self = Self::Outside;
+        }
+        if !matches!(self, Self::Outside) {
+            if let Self::Inside { end, nonempty, .. } = self
+                && octet == *end
+            {
                 if !*nonempty || pending != Pending::None {
                     return Err(INVALID);
                 }
@@ -56,8 +76,19 @@ impl Area {
             if !graphic {
                 return Err(INVALID);
             }
-            *nonempty = true;
+            if let Self::Inside { nonempty, .. } = self {
+                *nonempty = true;
+            }
             return Ok(false);
+        }
+        if set.filing_operand(octet) && octet == 0x87 {
+            // CUS joins two strings for filing. Require its next character
+            // to complete in the live graphic decoder, not just look graphic.
+            if pending != Pending::None || !previous.is_graphic() {
+                return Err(INVALID);
+            }
+            *self = Self::AfterJoin;
+            return Ok(true);
         }
         let end = match (set, octet) {
             _ if primary.starts_instruction(octet) => 0x0b, // NATS typesetting instruction
@@ -78,6 +109,9 @@ impl Area {
         *self = Self::Inside {
             end,
             nonempty: false,
+            // IR 67/124 allow PSB without PSE. In this profile the second
+            // part must then run to the end of the DER value.
+            cyclic: set.filing_operand(octet) && octet == 0x9e && previous.is_graphic(),
         };
         Ok(true)
     }
@@ -142,6 +176,10 @@ fn rpc_operand(sets: (G0, g1::State), bytes: &[u8]) -> bool {
 }
 
 impl Set {
+    pub(super) fn filing_operand(self, byte: u8) -> bool {
+        matches!(self, Self::Ir67 | Self::Ir124) && matches!(byte, 0x87 | 0x9e)
+    }
+
     pub(super) fn initial(kind: BasicType) -> Self {
         match kind {
             BasicType::VideotexString => Self::Ir73,

@@ -62,6 +62,48 @@ fn long_span_requires_its_last_delimiter_and_the_full_contents_budget() {
 }
 
 #[test]
+fn filing_join_and_cyclic_permutation_require_two_complete_sides() {
+    for select in [&b"\x1b\"B"[..], b"\x1b&@\x1b\"B"] {
+        for marker in [0x87, 0x9e] {
+            let check =
+                |left: &[u8], right: &[u8]| accepted(&[left, select, &[marker], right].concat());
+            for byte in 0..=u8::MAX {
+                // X and the single-byte operand are in primary IR 6.
+                assert_eq!(check(b"X", &[byte]), (0x20..=0x7e).contains(&byte));
+            }
+            assert!(check(b"\x1b(I!", b"_"));
+            assert!(!check(b"\x1b(I!", b"~"));
+            assert!(check(b"A", b"\x1b$B$\x22"));
+            assert!(!check(b"A", b"\x1b$B$"));
+            assert!(check(b"\x1b-J\x1b~\xc2e", b"\xc2e"));
+            assert!(!check(b"\x1b-J\x1b~\xc2", b"e"));
+            assert!(!check(b"\x1b-J\x1b~\xc2e", b"\xc2"));
+            for left in [&b""[..], b"A\x07", b"A\x7f"] {
+                assert!(!check(left, b"B"));
+            }
+            for right in [&b""[..], b"\x07", b"\x7f", b"\x1b\"C\x93"] {
+                assert!(!check(b"A", right));
+            }
+            let wire = [&b"A"[..], select, &[marker], b"B"].concat();
+            for kind in super::KINDS {
+                assert_eq!(
+                    kind.from_contents(&wire, wire.len()).is_ok(),
+                    kind == GeneralString
+                );
+            }
+            assert!(GeneralString.from_contents(&wire, wire.len() - 1).is_err());
+        }
+        let body = |tail: &[u8]| accepted(&[select, tail].concat());
+        assert!(body(b"\x88X\x89a\x87b\x87c\x9ed"));
+        assert!(!body(b"\x88X\x89a\x87\x87b"));
+        assert!(body(b"\x9eX\x9f")); // explicit PSE still needs no earlier text
+        assert!(!body(b"\x88X\x89a\x9eb\x07")); // no guessed inner boundary
+        assert!(body(b"\x88X\x89a\x9eb\x9f\x07"));
+    }
+    assert!(!accepted(b"A\x1b\"E\x9eB")); // IR 40 requires PSE
+}
+
+#[test]
 fn newspaper_instructions_bind_delimiters_to_the_active_primary_set() {
     for selector in *b"AC" {
         let open = [27, b'!', selector, 12];

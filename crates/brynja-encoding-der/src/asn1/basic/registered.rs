@@ -261,12 +261,12 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
         let plain = pending == Pending::None;
         adjacent = Adjacent::Other;
         if area.delimiter(
-            supplementary,
+            (supplementary, primary),
             octet,
             rest,
             pending,
             matches!(g1, State::Left(_)),
-            primary,
+            previous,
         )? {
             continue;
         }
@@ -349,6 +349,10 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 }
                 if let Some((next, tail)) = c1::Set::designation(intermediate, rest)? {
                     (supplementary, bytes) = supplementary.replace(next, tail, kind, pending)?;
+                    // This designation selects the filing marker, not a new text operand.
+                    if bytes.first().is_some_and(|&b| next.filing_operand(b)) {
+                        adjacent = previous;
+                    }
                     continue;
                 }
                 if intermediate == b'-' {
@@ -477,7 +481,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
             }
         }
     }
-    if pending == Pending::None && matches!(area, c1::Area::Outside) {
+    if pending == Pending::None && area.may_finish(adjacent) {
         Ok(())
     } else {
         Err(INVALID)

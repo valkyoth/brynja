@@ -243,10 +243,14 @@ GeneralString also supports selected bibliographic and terminal controls.
 For example, `b"\x1b\"B\x88The\x89"` marks “The” as non-sorting text
 in IR 67. The bytes are preserved; the crate does not sort records or
 execute display commands. Each span must enclose at least one complete
-graphic and end with its matching delimiter. The active graphic set still
+graphic. Normally it ends with its matching delimiter. The active graphic set still
 applies inside the span: Japanese two-byte characters, for example, cannot
 be split by its end marker. Graphic designations and shifts persist after
-the span. Nested spans and implicit ends are not supported.
+the span. Nested spans are not supported. IR 67 and IR 124 have one exception
+to the explicit-end rule: in `b"A\x1b\"B\x9eBC"`, the suffix `BC` runs to
+the end of the value. The reader preserves the marker and the writer does
+not add a terminator. The same registrations accept CUS (87 hex) between
+two graphic strings to mark a sorting join; neither string is removed.
 GraphicString, ObjectDescriptor and GeneralString accept spacing graphics from twenty
 ISO 646 sets, including the Swedish basic and names variants, Norwegian
 versions 1 and 2, and the Olivetti and IBM Portuguese and Spanish variants.

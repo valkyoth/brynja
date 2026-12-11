@@ -173,6 +173,7 @@ def main():
                          'areas::span_graphics_obey_the_designated_chart_in_both_invocation_areas',
                          'areas::span_switches_consume_graphics_and_preserve_the_outer_state',
                          'areas::long_span_requires_its_last_delimiter_and_the_full_contents_budget',
+                         'areas::filing_join_and_cyclic_permutation_require_two_complete_sides',
                          'controls::teletex_defaults_lists_and_optional_page_commands',
                          'chinese::chinese_cells_match_converter_and_chart', 'chinese::chinese_pairs_and_designations_are_indivisible',
                          'regional::gb2312_and_korean_registered_cells_are_type_scoped',

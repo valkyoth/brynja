@@ -257,6 +257,8 @@ mod tests {
             (GeneralString, b"\x1b\x0b\x1b(I!\x1b\"B\x88!_\x89"),
             (GeneralString, b"\x1b\x0c\x1b$B$\x22\x1b\"E\x9e$\x22\x9f"),
             (GeneralString, b"\x1b\x0f\x1b&@\x1b\"B\x9e\x1b-J\x1b~\xc2e\x9f"),
+            (GeneralString, b"\x1b\x0bfirst\x1b\"B\x87xy"),
+            (GeneralString, b"\x1b\x0aA\x1b&@\x1b\"B\x9eBC"),
             (GeneralString, b"\x1b\x0c\x1b\"C\x96\x1b-A\x0e\x7f\x0fA\x97"),
             (GeneralString, b"\x1b\x0c\x1b\x22D\x8bE\x91G\x92O\x98\x7fX"),
             (GeneralString, b"\x1b\x0d\x1b-J\x1b~\xa0\x1b\"D\x98@\xc2e"),
@@ -321,7 +323,8 @@ mod tests {
         }
         // These are framed strings, not validated values. In particular,
         // locating the IR 108 return switch does not validate its payload.
-        for wire in [&b"\x1b\x0a\x1b!A\x0c\x1b(D[\x0b0"[..], b"\x1b\x08\x1b!C\x0ctext"] {
+        for wire in [&b"\x1b\x0a\x1b!A\x0c\x1b(D[\x0b0"[..], b"\x1b\x08\x1b!C\x0ctext",
+                     b"\x1b\x06A\x1b\"B\x87\x7f", b"\x1b\x07A\x1b\"B\x9eB\x07"] {
             let element = first(wire, l).map_err(|_| "framing")?.ok_or("element")?;
             assert_eq!(element.encoded(), wire);
             assert!(decode_basic(GeneralString, wire, l).is_err());

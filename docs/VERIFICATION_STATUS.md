@@ -257,6 +257,11 @@ from 0–255 at the beginning, middle and end of a list; the external fixture
 preserves empty/default fields. Area and cancel controls likewise round-trip
 without changing their surrounding text. No device action, lookup or output
 expansion is performed.
+For IR 67 and IR 124, the packaged tests enumerate all 256 possible single
+suffix bytes after a sorting join or cyclic permutation marker. They also
+check complete versus truncated multibyte and accented operands, use on
+the first designation and later, and explicit versus end-of-value closure.
+The external read/write fixtures preserve the original order and length.
 All four IR 77 command-string introducers are checked against each possible
 body byte, alone and between valid bytes. Tests distinguish ST from BEL and
 an escaped terminator, require a clean character boundary, and resume the

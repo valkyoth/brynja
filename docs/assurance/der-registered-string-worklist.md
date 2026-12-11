@@ -65,7 +65,10 @@ command-string grammar; their application-defined meanings are not decoded. See 
 B2/B4: all 19 explicitly paired forms across IR 40/67/77/124 now use the
 active graphic decoder, including graphic-set changes and shifts. The
 [area profile](../../release-notes/RELEASE_NOTES_0.34.3.md#bibliographic-and-ir-77-area-spans)
-does not cover nested controls or the IR 67/124 cyclic filing form without PSE.
+now also covers IR 67/124 CUS between complete graphic operands and the
+cyclic filing form without PSE when the suffix runs to the end of the DER
+value. Nested controls and implicit internal catalogue boundaries remain
+outside this profile.
 
 B2/B4: the [T.101 supplementary profiles](../../release-notes/RELEASE_NOTES_0.34.3.md#t101-supplementary-control-operands)
 now distinguish forward repeat in IR 133 from backward repeat in IR 136.

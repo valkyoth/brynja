@@ -973,10 +973,13 @@ Both spellings have identical operands and preserve the original bytes.
 An escaped END cannot end the IR 108 segment. EDC1–4 remain reserved.
 
 DEF, DEFP and DEFT MACRO (80–82) accept a name in 20–7F or A0–FF and
-zero or more primary-text bytes in 20–7E. Nonempty text requires primary
-GL. END (85) or the start of another definition terminates the current
-one; the latter must itself be valid. An empty body spells deletion.
-Macro calls and embedded controls in macro bodies remain unsupported.
+a body of complete, supported presentation items at the definition's entry
+state. DEF and DEFT validate shifts and picture formats privately. DEFP
+retains those changes in the surrounding stream. END (85) or a new definition
+closes the current one; stored state is restored before the new name is read.
+An empty body spells deletion. This does not admit arbitrary stored octets
+or validate a macro for later invocation under different registers. The codec
+does not store, invoke or transmit macros ([X3.110 §6.2.2](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf#page=117)).
 
 DEF DRCS (83) takes a glyph name from the same range; DEF TEXTURE (84)
 takes mask A–D (41–44 or C1–C4). The body may be empty (clear), or use
@@ -1291,7 +1294,7 @@ values of this type supported?”.
 | Registered-string family | Current coverage against X.680 Table 8 | What is still open |
 | --- | --- | --- |
 | TeletexString (20) | Each of the 14 named registrations has at least one admitted form. | Controls and combinations remain restricted; recognizing a registration is not validating its entire repertoire. |
-| VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers text, supplementary and mosaic graphics, format effectors, reset-aware re-entry, plain-text macros and structural forms for all 32 two-dimensional picture opcodes in GL and GR. Glyph and texture definitions use the same supported items as the segment. | Macro calls, non-text macro bodies and additional invocation and operand spellings remain unsupported; the other registrations also retain the profile limits above. |
+| VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers text, supplementary and mosaic graphics, format effectors, reset-aware re-entry and structural forms for all 32 two-dimensional picture opcodes in GL and GR. Macro, glyph and texture definitions use the supported segment grammar. | Macro calls, stored payloads not valid at definition entry and additional invocation and operand spellings remain unsupported; the other registrations also retain the profile limits above. |
 | GraphicString (25) and ObjectDescriptor (7) | All 132 graphic registrations have a working example; ObjectDescriptor uses GraphicString contents. | Not every character combination or invocation in those sets is supported. |
 | GeneralString (27) | All 132 graphic sets, all 13 primary control sets and nine supplementary control sets have working examples. IR 105 is not applicable to canonical GeneralString. | The examples do not cover every graphic combination or control; unsupported forms are not passed through. |
 

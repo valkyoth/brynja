@@ -155,11 +155,14 @@ the application. Palette addresses use a separate DOMAIN width (one to
 four bytes). For example, `BE C1 C2` selects drawing and background
 addresses at the default one-byte width. After selecting supplementary or
 mosaic graphics on the right, `ESC ~` restores the picture set and must be
-followed by a picture instruction. With primary text selected on the left,
-DEF, DEFP and DEFT can carry plain text. END closes a definition; a new
-definition can also end the previous one. Downloadable glyph and texture
+followed by a picture instruction. DEF, DEFP and DEFT macro bodies are
+checked from the character sets and picture widths active at their start.
+DEF and DEFT store rather than present: a shift inside either body does
+not change the meaning of the next byte after END. DEFP keeps the shift.
+END closes a definition; a new definition can also end the previous one.
+Downloadable glyph and texture
 definitions can be empty or mix supported text, shifts, controls and picture
-instructions. A character-set change inside a definition still applies to
+instructions. A character-set change inside a glyph or texture still applies to
 the next item after END, as does a change to the picture operand width. For
 example, `84 41 BC 85` defines texture A with the operand-free SET COLOR
 instruction followed by END. The codec does not draw the texture, store

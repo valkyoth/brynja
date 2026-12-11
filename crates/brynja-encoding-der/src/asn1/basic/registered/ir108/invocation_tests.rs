@@ -77,7 +77,8 @@ fn macro_definitions_check_name_text_and_explicit_end_without_expansion() {
             assert_eq!(admits(&[opcode, byte, 0x85]), byte & 0x7f >= 0x20);
             assert_eq!(
                 admits(&[opcode, b'!', byte, 0x85]),
-                (0x20..=0x7e).contains(&byte)
+                matches!(byte, 0x07..=0x0d | 0x18 | 0x1a | 0x1e..=0x7e |
+                    0x88..=0x90 | 0x95..=0x9f | 0xa0 | 0xb8 | 0xbc | 0xbe..=0xbf)
             );
         }
     }
@@ -86,10 +87,38 @@ fn macro_definitions_check_name_text_and_explicit_end_without_expansion() {
     for bad in [
         &b"\x80!abc"[..],
         b"\x80!a\x85\x87",
-        b"\x81!x\x19!\x85",
+        b"\x81!x\x19H\x85",
         b"\x0e<\x82!abc\x85",
         b"\x80!a\x1b%@A\x1b%Ab\x85",
     ] {
         assert!(!admits(bad));
     }
+}
+
+#[test]
+fn macro_boundaries_restore_stored_state_but_keep_presented_state() {
+    for (code, live) in [(0x80, false), (0x81, true), (0x82, false)] {
+        for intro in [&[code, b'!'][..], &[0x1b, code - 0x40, b'!']] {
+            for boundary in [&b"\x85"[..], b"\x1bE", b"\x84A\x85", b"\x81!\x85"] {
+                let check = |before: &[u8], data: &[u8], after: &[u8]| {
+                    admits(&[before, intro, data, boundary, after].concat())
+                };
+                assert!(check(b"", b"A\x87\x19He\x1d\xff\x07", b"A"));
+                // In the body, G2 is DRCS, not a pending supplementary accent.
+                assert!(check(b"", b"\x1b.{\x19\xff\x19\xc8", b"A"));
+                assert_eq!(check(b"", b"\x1b.{\x19\xff", b"\x19\xc8"), live);
+                // Private NSR restores defaults inside the body, not in the caller.
+                assert_eq!(check(b"\x1bo!", b"\x1f@@A", b"@"), live);
+                // SET and LINE has two operands only at the new one-byte width.
+                assert_eq!(check(b"", b"\xa1\xc0\xaa\xc1\xc2", b"\xaa\xc1\xc2"), live);
+                assert_eq!(check(b"", b"\x1bo!", b"\x1b%@A\x1b%AA"), !live);
+                for bad in [&b"\x87"[..], b"\x19H", b"\x1b.{", b"\xbd\xdc", b"\x1b%@"] {
+                    assert!(!check(b"", bad, b""));
+                }
+            }
+        }
+    }
+    // Drop the first snapshot before taking the next; definitions never nest.
+    assert!(admits(b"\x80!\x1bo!\x82!@\x81!\x1bo!\x80!\x1f@@A\x85\x7f"));
+    assert!(!admits(b"\x80!\x1bo!\x82!@\x81!\x1bo!\x80!\x1f@@A\x85@"));
 }

@@ -132,7 +132,7 @@ using low, high and mixed numeric bytes; negative cases switch one half to
 mosaics so it cannot complete an operand. NSR tests enumerate the graphic
 row/column pairs and exercise control interruptions. Stored and transmit
 macro definition tests enumerate every byte as name and as body byte,
-including explicit END, empty bodies and rejected embedded controls.
+including explicit END, empty bodies and rejected incomplete items.
 All 32 C1 positions are checked in direct and escaped form, with identical
 inputs before and after the control. Tests compare all three alternate
 right-hand locks with their usual spellings, require complete termination
@@ -141,7 +141,10 @@ texture definitions with the same instructions at top level. Tests also
 check inherited DOMAIN width after END and consecutive DRCS slot selection.
 Glyph and texture fixtures mix text, shifts and controls with picture data.
 They check that END retains the active character sets, that NSR resets them
-without closing a definition, and that macro bodies still reject controls.
+without closing a definition. Macro fixtures distinguish DEF/DEFT from DEFP
+using character-set designations, left-hand locks, picture widths and
+return/re-entry. They check both explicit END and chained definitions from
+non-default state; incomplete operands and segment return inside a body fail.
 Arc and polygon tests check implicit versus explicit start points at all eight
 widths. Incremental tests check all 64 packing-counter codes and enumerate
 all 4,096 two-byte move payloads separately for line and filled polygon.

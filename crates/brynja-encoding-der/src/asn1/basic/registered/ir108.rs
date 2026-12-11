@@ -16,7 +16,7 @@ mod invocation_tests;
 mod tests;
 
 mod registers;
-use registers::{Registers, Set};
+use registers::Registers;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Previous {
@@ -35,59 +35,52 @@ fn c1(body: &[u8]) -> Option<(u8, &[u8])> {
     }
 }
 
-// Stored macro bodies have a narrower profile than streamed glyph/texture data.
-fn text_macro(data: &[u8], left: Set) -> Option<&[u8]> {
-    let [name, payload @ ..] = data else {
-        return None;
-    };
-    let n = payload.iter().position(|b| !(0x20..=0x7e).contains(b))?;
-    if name & 0x7f < 0x20 || (n != 0 && left != Set::Primary) {
-        return None;
-    }
-    let terminator = payload.get(n..)?;
-    match c1(terminator)? {
-        (0x85, tail) => Some(tail),
-        (0x80..=0x84, _) => Some(terminator),
-        _ => None,
-    }
-}
-
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Body {
     Segment,
+    Stored(Registers, Domain),
+    PresentedMacro,
     Glyph,
     Texture,
 }
 
-fn after_control<'a>(
-    body: &'a [u8],
-    previous: Previous,
-    left: Set,
-    mode: &mut Body,
-) -> Option<&'a [u8]> {
+impl Body {
+    fn boundary<'a>(
+        &mut self,
+        code: u8,
+        data: &'a [u8],
+        registers: &mut Registers,
+        domain: &mut Domain,
+    ) -> Result<&'a [u8], BasicError> {
+        // §6.2.2: DEF and DEFT store but do not present their contents.
+        // Discard the body's private decoding state before the next definition
+        // takes its snapshot. DEFP, glyphs and textures retain live changes.
+        if let Self::Stored(saved, format) = *self {
+            *registers = saved;
+            *domain = format;
+        }
+        let (next, tail) = match (code, data) {
+            (0x80 | 0x82, [name, tail @ ..]) if name & 0x7f >= 0x20 => {
+                (Self::Stored(*registers, *domain), tail)
+            }
+            (0x81, [name, tail @ ..]) if name & 0x7f >= 0x20 => (Self::PresentedMacro, tail),
+            // §6.2.3: consecutive DEFD advances the slot without a name.
+            (0x83, tail) if *self == Self::Glyph => (Self::Glyph, tail),
+            (0x83, [name, tail @ ..]) if name & 0x7f >= 0x20 => (Self::Glyph, tail),
+            (0x84, [name, tail @ ..]) if (0x41..=0x44).contains(&(name & 0x7f)) => {
+                (Self::Texture, tail)
+            }
+            (0x85, tail) if *self != Self::Segment => (Self::Segment, tail),
+            _ => return Err(BasicError::UnsupportedRepertoire),
+        };
+        *self = next;
+        Ok(tail)
+    }
+}
+
+fn after_control(body: &[u8], previous: Previous) -> Option<&[u8]> {
     if let Some((code, data)) = c1(body) {
         return match (code, data) {
-            (0x80..=0x82, _) => {
-                let tail = text_macro(data, left)?;
-                *mode = Body::Segment;
-                Some(tail)
-            }
-            // §§6.2.3–4: stream the ordinary presentation grammar until
-            // END or the next definition. Consecutive DEFD advances the slot
-            // without a name. Registers and DOMAIN are not saved/restored.
-            (0x83, tail) if *mode == Body::Glyph => Some(tail),
-            (0x83, [name, tail @ ..]) if name & 0x7f >= 0x20 => {
-                *mode = Body::Glyph;
-                Some(tail)
-            }
-            (0x84, [name, tail @ ..]) if (0x41..=0x44).contains(&(name & 0x7f)) => {
-                *mode = Body::Texture;
-                Some(tail)
-            }
-            (0x85, tail) if *mode != Body::Segment => {
-                *mode = Body::Segment;
-                Some(tail)
-            }
             // §6.2.7: ignore bit 8 of the repeat count. Never expand it.
             (0x86, [0x40..=0x7f | 0xc0..=0xff, tail @ ..]) | (0x87, tail)
                 if previous == Previous::Graphic =>
@@ -284,7 +277,12 @@ pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), Basi
             previous = Previous::Control;
             continue;
         }
-        if let Some(tail) = after_control(body, previous, registers.left(), &mut mode) {
+        if let Some((code @ 0x80..=0x85, data)) = c1(body) {
+            body = mode.boundary(code, data, &mut registers, &mut domain)?;
+            previous = Previous::Control;
+            continue;
+        }
+        if let Some(tail) = after_control(body, previous) {
             previous = Previous::Control;
             body = tail;
             continue;

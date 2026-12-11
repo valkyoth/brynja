@@ -20,7 +20,7 @@ enum Slot {
     G3,
 }
 
-#[derive(PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) struct Registers {
     slots: [Set; 4],
     gl: Slot,

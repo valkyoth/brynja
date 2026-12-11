@@ -237,6 +237,7 @@ def main():
             for name in ('all_picture_opcodes_have_the_same_grammar_in_either_half',
                          'shift_out_preserves_independent_graphics_and_operand_boundaries',
                          'interrupted_reset_dispatches_its_control_in_the_restored_state',
+                         'macro_boundaries_restore_stored_state_but_keep_presented_state',
                          'macro_definitions_check_name_text_and_explicit_end_without_expansion'):
                 if f'test asn1::basic::registered::ir108::invocation_tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER Videotex invocation test: {version} {name}')

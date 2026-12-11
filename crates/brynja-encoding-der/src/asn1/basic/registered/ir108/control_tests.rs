@@ -135,9 +135,10 @@ fn graphic_definitions_stream_text_shifts_and_controls_without_leaking_boundarie
             assert!(!admits(&[intro, b"\x1f@@"].concat())); // NSR is not END
         }
     }
-    // Macro definitions keep their own text-only grammar in both directions.
+    // Crossing definition boundaries still requires a complete shifted graphic.
     assert!(admits(b"\x83!A\x80!text\x84A\x1d\xff\x85"));
-    assert!(!admits(b"\x83!A\x80!\x1d\xff\x85"));
+    assert!(admits(b"\x83!A\x80!\x1d\xff\x85"));
+    assert!(!admits(b"\x83!A\x80!\x1d@\x85"));
     assert!(!admits(b"\x83!A\x84A\x83\x07\x85"));
     let slots = b"\x83A".repeat(4096);
     assert!(admits(&[&b"\x83!"[..], &slots, b"\x85"].concat()));

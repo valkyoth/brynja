@@ -248,7 +248,12 @@ mod tests {
             (GeneralString, b"\x1b\x0f\x1b&@\x1b\"B\x9e\x1b-J\x1b~\xc2e\x9f"),
             (GeneralString, b"\x1b\x0c\x1b\"C\x96\x1b-A\x0e\x7f\x0fA\x97"),
             (GeneralString, b"\x1b\x0c\x1b\x22D\x8bE\x91G\x92O\x98\x7fX"),
+            (GeneralString, b"\x1b\x0d\x1b-J\x1b~\xa0\x1b\"D\x98@\xc2e"),
+            (GeneralString, b"\x1b\x0c\x1b$B$\"\x1b\"D\x98\x7f$\""),
             (GeneralString, b"\x1b\x0a\x1b\x22F\x90 \x86@ \x87\x9f"),
+            (GeneralString, b"\x1b\x07\x1b\"F\x90A\x86@"),
+            (GeneralString, b"\x1b\x11\x1b\"F\x90\x1b(|!\x86@\x1b-}\x1b~\xff\x87"),
+            (GeneralString, b"\x1b\x0c\x1b\"F\x83\x7fA\x83B\x84CX\x85"),
             (GeneralString, b"\x1b\x12\x1b\x22F\x80 A\x85\x81\x7f\x85\x82Zok\x85\x84D\x85"),
             (GeneralString, b"\x1b\x0f\x1b\x22F\x80 A\x84D\x82Zok\x81\x7f\x85"),
             (GeneralString, b"\x1b\x0d\x1b\x22H\x8b2\x8c\x1b\x22A\x9b6AX"),
@@ -346,8 +351,10 @@ mod tests {
             (GeneralString, b"\x1b\x07\x1b\"C\x86X\x87\x94"), // CCH follows an end marker
             (GeneralString, b"\x1b\x05\x1b\x22D\x92G"),
             (GeneralString, b"\x1b\x05\x1b\x22D\x98@"),
-            (GeneralString, b"\x1b\x07\x1b\x22F\x90A\x86@"),
-            (GeneralString, b"\x1b\x07\x1b\x22F\x84AX\x85"),
+            (GeneralString, b"\x1b\x0c\x1b-J\x1b~\xa0\x1b\"D\x98@\xc2"),
+            (GeneralString, b"\x1b\x07\x1b\"F\x90A\x86?"), // invalid count
+            (GeneralString, b"\x1b\x07\x1b\"F\x84A\x83\x85"), // missing glyph name
+            (GeneralString, b"\x1b\x09\x1b\"F\x90\x1b(I!\x87"), // wrong spacing set
             (GeneralString, b"\x1b\x09\x1b\x22F\x80 A\x84E\x85"),
             (GraphicString, b"\x19\x08\x1b(!Ek%{<"),
             (GraphicString, b"\x19\x0a\x1b(O]a\x1b(P^q"),

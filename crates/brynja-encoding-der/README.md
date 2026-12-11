@@ -220,9 +220,13 @@ use the same graphic validation as the bibliographic spans below.
 T.101 repeat has different operands in its two control sets:
 `b"\x1b\"D\x98\x42X"` carries a count before the IR 6 letter X, while
 `b"\x1b\"F\x90 \x86\x42"` takes the preceding SPACE as its operand.
-Both round-trip without expanding the text. IR 136 also admits plain-text
-macro definitions, either singly or in chains ending in END; the codec never
-executes their bodies.
+Both round-trip without expanding the text. IR 136 can also repeat a spacing
+byte from its primary, supplementary or mosaic set. A byte that merely looks
+like a letter inside a command does not qualify. Its macro, glyph and texture
+definitions admit empty bodies or printable IR 6 text. For example,
+`b"\x1b\"F\x83\x7fA\x83B\x85"` defines slot 7F with text A, continues
+at slot 20 with text B, and ends the definition. The codec preserves these
+instructions without storing or rendering either glyph.
 GeneralString also supports selected bibliographic and terminal controls.
 For example, `b"\x1b\"B\x88The\x89"` marks “The” as non-sorting text
 in IR 67. The bytes are preserved; the crate does not sort records or

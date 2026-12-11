@@ -245,10 +245,17 @@ without changing their surrounding text. No device action, lookup or output
 expansion is performed.
 For T.101 IR 133, packaged tests exercise all 65,536 count/graphic byte
 pairs for forward repeat and all operand bytes for the three reviewed
-display controls. Separate IR 136 tests cover name, byte and terminator
-boundaries, non-IR-6 contexts, and a count or address byte that must not
-be mistaken for a preceding SPACE. The external fixture checks exact
-encodings and rejects malformed controls.
+display controls. Forward-repeat tests also enumerate each operand byte with
+Katakana G0 and Latin-3 G1 in each invocation area; fixtures include an
+accent with its base and a two-byte cell, not just IR 6. Separate IR 136
+tests cover name, byte and terminator
+boundaries and non-IR-6 contexts. Both repeat commands are tested against
+all 256 preceding byte values in primary, supplementary, mosaic-left and
+mosaic-right configurations. A count or coordinate cannot supply a spacing
+byte. Glyph and texture tests distinguish named introductions from glyph
+continuations, including an unterminated chain and 4,096 consecutive
+continuations. The external fixture checks exact bytes and rejects malformed
+counts, missing names and repeats under an unrelated graphic set.
 For IR 234 the package checks that the seven direction characters leave the
 selected graphics unchanged, cannot finish an accent, and do not hide an
 unassigned byte. External fixtures cover right-hand invocation in GraphicString

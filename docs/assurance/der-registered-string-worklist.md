@@ -69,8 +69,13 @@ B2/B4: the [T.101 supplementary profiles](../../release-notes/RELEASE_NOTES_0.34
 now distinguish forward repeat in IR 133 from backward repeat in IR 136.
 The package tests cover parameter ranges, adjacent graphic state, switching
 between the sets, explicit and chained termination, and tag restrictions. Still open:
-other IR 133 attributes and repeat operands, other IR 136 repeatable cells,
-and IR 136 downloaded-character definitions and general definition bodies.
+other IR 133 attributes and repeat forms beyond a directly invoked cell
+or a single immediately completed prefix. IR 133 now covers multibyte G0
+and both G1 invocation areas. IR 136 covers repeats of
+SPACE, IR 6 primary text, IR 128 spacing graphics and IR 129 mosaics. Its
+glyph and texture definitions accept empty or plain IR 6 bodies, including
+consecutive glyph slots. Repeats of downloaded characters and general
+presentation-code bodies remain outside this subset.
 
 B1/B4 progress: ESC-first graphic and C1 designations are now checked for
 all 13 C0 sets, including revision prefixes, redundant changes and invalid

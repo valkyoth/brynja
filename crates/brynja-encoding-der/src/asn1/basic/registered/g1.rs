@@ -135,6 +135,18 @@ pub(super) enum State {
     Saved(G1), // Still designated, but LS0 restored G0 to GL.
 }
 
+impl State {
+    // Called only after decoding an assigned G1 cell. The 96-position
+    // IR 129 mosaic has the same repeat eligibility in GL and GR.
+    pub(super) fn adjacency(self) -> super::Adjacent {
+        if matches!(self, Self::Left(G1::Ir129) | Self::Right(G1::Ir129)) {
+            super::Adjacent::Ir136Spacing
+        } else {
+            super::Adjacent::Graphic
+        }
+    }
+}
+
 pub(super) fn designate(
     kind: BasicType,
     active: State,

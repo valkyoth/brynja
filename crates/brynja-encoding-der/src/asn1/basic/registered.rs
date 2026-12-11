@@ -275,10 +275,9 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 return Err(INVALID);
             }
             pending = set.left_graphic(octet)?;
-            adjacent = Adjacent::Graphic;
+            adjacent = g1.adjacency();
             continue;
         }
-        let ir6_in_gl = current == G0::Ir6 && !matches!(g1, State::Left(_));
         match octet {
             // SPACE is independent of G0: it can be underlined or turn a
             // pending diacritic into its separate graphic (T.61 §4.1.3.1).
@@ -295,9 +294,9 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 }
                 let (&first, remaining) = rest.split_first().ok_or(INVALID)?;
                 pending = set.left_graphic(first)?;
-                adjacent = Adjacent::Graphic;
                 bytes = remaining;
                 g1 = State::Left(set);
+                adjacent = g1.adjacency();
             }
             0x0f if primary.locking_shifts() => {
                 let State::Left(set) = g1 else {
@@ -326,7 +325,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 }
             }
             0x80..=0x9f => {
-                bytes = supplementary.consume(octet, rest, pending, ir6_in_gl, previous)?
+                bytes = supplementary.consume(octet, rest, pending, (current, g1), previous)?
             }
             0x7f if has_delete && pending == Pending::None => (),
             0x1b => {
@@ -357,7 +356,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                         return Err(BasicError::UnsupportedRepertoire);
                     }
                     (g1, pending, bytes) = g1::designate(kind, g1, primary.locking_shifts(), rest)?;
-                    adjacent = Adjacent::Graphic;
+                    adjacent = g1.adjacency();
                     continue;
                 }
                 let (next, rest) = if intermediate == b'(' {
@@ -474,7 +473,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                     return Err(BasicError::UnsupportedRepertoire);
                 }
                 pending = set.graphic(octet)?;
-                adjacent = Adjacent::Graphic;
+                adjacent = g1.adjacency();
             }
         }
     }

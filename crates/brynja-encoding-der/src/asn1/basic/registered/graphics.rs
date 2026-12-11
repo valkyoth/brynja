@@ -93,7 +93,7 @@ pub(super) fn iso5426_bases(mark: u8, below: Option<u8>) -> &'static [u8] {
 pub(super) enum Adjacent {
     Other,
     Graphic,
-    PlainSpace,
+    Ir136Spacing, // A single spacing byte in the T.101 III repertoire.
     DualUse(u8, u8),
     NationalLetter(u8, u8),
     Overstrike,
@@ -103,7 +103,7 @@ pub(super) enum Adjacent {
 impl Adjacent {
     pub(super) fn space(pending: super::Pending) -> Self {
         if pending == super::Pending::None {
-            Self::PlainSpace
+            Self::Ir136Spacing
         } else {
             Self::Graphic
         }
@@ -114,6 +114,12 @@ impl Adjacent {
     }
 
     pub(super) fn graphic(self, set: G0, octet: u8, plain: bool) -> Result<Self, BasicError> {
+        if plain
+            && matches!((set, octet), (G0::Ir6, 0x21..=0x7e)
+            | (G0::Ir128, 0x21..=0x3f | 0x50..=0x7e))
+        {
+            return Ok(Self::Ir136Spacing);
+        }
         if let G0::National646(chart @ (b'@' | b'R' | b'w' | b'x')) = set {
             if matches!(octet, 0x27 | 0x2c)
                 || (octet == 0x22 && chart != b'R')

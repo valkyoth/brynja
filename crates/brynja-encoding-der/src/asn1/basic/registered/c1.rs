@@ -1,6 +1,6 @@
 //! Supplementary controls: the same octet can mean different things in each set.
 
-use super::{Adjacent, BasicError, BasicType, INVALID, Pending, ir73, ir77, ir107};
+use super::{Adjacent, BasicError, BasicType, G0, INVALID, Pending, g1, ir73, ir77, ir107};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Set {
@@ -82,15 +82,61 @@ impl Area {
     }
 }
 
-// IR 136 sheets 4.104–105: END is consumed, but a new definition both
-// terminates this one and must itself be parsed. The caller has consumed
-// at least the previous introduction and identifier, so no recursion or
-// zero-progress transition is possible. DEFD is not implemented.
-fn definition_end(bytes: &[u8]) -> Result<&[u8], BasicError> {
-    match bytes {
-        [0x85, rest @ ..] => Ok(rest),
-        [0x80..=0x82 | 0x84, ..] => Ok(bytes),
-        _ => Err(BasicError::UnsupportedRepertoire),
+// IR 136 sheets 4.104–105. The single-byte identifiers are independent
+// of the invoked graphic set; a nonempty body here must be plain IR 6.
+fn definition(command: u8, rest: &[u8], ir6_in_gl: bool) -> Result<&[u8], BasicError> {
+    let mut body = match (command, rest) {
+        (0x80..=0x83, [0x20..=0x7f, tail @ ..]) | (0x84, [0x41..=0x44, tail @ ..]) => tail,
+        _ => return Err(BasicError::UnsupportedRepertoire),
+    };
+    loop {
+        let n = body
+            .iter()
+            .position(|b| !ir6_in_gl || !(0x20..=0x7e).contains(b))
+            .ok_or(BasicError::UnsupportedRepertoire)?;
+        let (_, delimiter) = body.split_at(n);
+        match delimiter {
+            [0x85, tail @ ..] => return Ok(tail),
+            // Only a consecutive DEFD advances the slot without a name.
+            [0x83, next @ ..] if command == 0x83 => body = next,
+            [0x80..=0x84, ..] => return Ok(delimiter),
+            _ => return Err(BasicError::UnsupportedRepertoire),
+        }
+    }
+}
+
+// IR 133 sheet 4.92: one transmitted G-set character, or a non-spacing
+// character and its following base. No scan across controls/designations.
+fn rpc_unit((g0, g1): (G0, g1::State), prefix: Pending, bytes: &[u8]) -> Option<(Pending, &[u8])> {
+    let (&byte, rest) = bytes.split_first()?;
+    let next = match (g1, byte) {
+        (g1::State::Left(set), 0x20..=0x7f) if set.accepts_prefix(prefix, byte | 0x80) => {
+            set.left_graphic(byte).ok()?
+        }
+        (g1::State::Left(_), 0x20..=0x7f) => return None,
+        (g1::State::Right(set), 0xa0..=0xff) if set.accepts_prefix(prefix, byte) => {
+            set.graphic(byte).ok()?
+        }
+        (_, 0x20) if prefix != Pending::None => prefix.space().ok()?,
+        (_, 0x21..=0x7e) => {
+            let (next, tail) = prefix.consume(g0, byte, rest).ok()?;
+            // A multibyte cell is one character. Do not treat multi-mark
+            // clusters consumed in a single parser step as one operand.
+            if matches!(g0, G0::Multibyte(_)) || tail.len() == rest.len() {
+                return Some((next, tail));
+            }
+            return None;
+        }
+        _ => return None,
+    };
+    Some((next, rest))
+}
+
+fn rpc_operand(sets: (G0, g1::State), bytes: &[u8]) -> bool {
+    match rpc_unit(sets, Pending::None, bytes) {
+        Some((Pending::None, _)) => true,
+        Some((prefix, tail)) => matches!(rpc_unit(sets, prefix, tail), Some((Pending::None, _))),
+        None => false,
     }
 }
 
@@ -108,7 +154,7 @@ impl Set {
         first: u8,
         rest: &[u8],
         pending: Pending,
-        ir6_in_gl: bool,
+        sets: (G0, g1::State),
         previous: Adjacent,
     ) -> Result<&[u8], BasicError> {
         match (self, first) {
@@ -124,8 +170,8 @@ impl Set {
             (Self::Ir77, 0x94) if pending == Pending::None && previous.is_graphic() => Ok(rest),
             // IR 133 sheet 4.92: RPC's *following* graphic is the operand.
             // Leave it for the ordinary graphic decoder and its adjacency rules.
-            (Self::Ir133, 0x98) if ir6_in_gl && pending == Pending::None => match rest {
-                [0x40..=0x7f, tail @ ..] if matches!(tail, [0x21..=0x7e, ..]) => Ok(tail),
+            (Self::Ir133, 0x98) if pending == Pending::None => match rest {
+                [0x40..=0x7f, tail @ ..] if rpc_operand(sets, tail) => Ok(tail),
                 _ => Err(BasicError::UnsupportedRepertoire),
             },
             // T.101 (1988), Annex A §§A.3.9.3–5 explicitly maps these
@@ -136,31 +182,20 @@ impl Set {
                 | (0x92, [0x40 | 0x4f, tail @ ..]) => Ok(tail),
                 _ => Err(BasicError::UnsupportedRepertoire),
             },
-            // IR 136 sheet 4.106: only an actual preceding SPACE in this
-            // profile, not an arbitrary graphic, shifted cell or parameter.
-            (Self::Ir136, 0x86 | 0x87) if matches!(previous, Adjacent::PlainSpace) => {
+            // IR 136 sheet 4.106: the preceding byte must itself have
+            // represented SPACE or a spacing character of the right set.
+            (Self::Ir136, 0x86 | 0x87) if matches!(previous, Adjacent::Ir136Spacing) => {
                 match (first, rest) {
                     (0x86, [0x40..=0x7f, tail @ ..]) => Ok(tail),
                     (0x87, _) => Ok(rest),
                     _ => Err(BasicError::UnsupportedRepertoire),
                 }
             }
-            // Only plain IR 6 text or an empty definition; never interpret the body.
-            (Self::Ir136, 0x80..=0x82) if pending == Pending::None => match rest {
-                [0x20..=0x7f, body @ ..] => {
-                    let end = body
-                        .iter()
-                        .position(|b| !ir6_in_gl || !(0x20..=0x7e).contains(b))
-                        .ok_or(BasicError::UnsupportedRepertoire)?;
-                    let (_, delimiter) = body.split_at(end);
-                    definition_end(delimiter)
-                }
-                _ => Err(BasicError::UnsupportedRepertoire),
-            },
-            (Self::Ir136, 0x84) if pending == Pending::None => match rest {
-                [0x41..=0x44, delimiter @ ..] => definition_end(delimiter), // clear texture A–D
-                _ => Err(BasicError::UnsupportedRepertoire),
-            },
+            (Self::Ir136, 0x80..=0x84) if pending == Pending::None => definition(
+                first,
+                rest,
+                sets.0 == G0::Ir6 && !matches!(sets.1, g1::State::Left(_)),
+            ),
             // Standalone presentation controls. Do not consume a parameter,
             // execute a display command or reinterpret a shifted graphic set.
             (Self::Ir40, 0x8a)

@@ -27,18 +27,59 @@ fn syntax_i_parameter_domains_and_forward_repeat() {
         }
     }
     assert!(!accepts(&[I, b"\x98@"]));
-    assert!(!accepts(&[b"\x1b(I!", I, b"\x98@A"])); // supported profile is IR 6
+    assert!(accepts(&[b"\x1b(I!", I, b"\x98@A"])); // assigned Katakana cell
     assert!(!accepts(&[I, b"\x81\x1b(vB\x98@A\x1b(ue"])); // unfinished accent
 }
 
 #[test]
+fn forward_repeat_requires_a_complete_operand_in_its_invoked_set() {
+    for cell in 0..=u8::MAX {
+        let assigned = !matches!(cell | 0x80, 0xa5 | 0xae | 0xbe | 0xc3 | 0xd0 | 0xe3 | 0xf0);
+        for (setup, ok) in [
+            (&b"\x1b(I!"[..], (0x21..=0x5f).contains(&cell)),
+            (b"\x1b-C\x0e!", (0x20..=0x7f).contains(&cell) && assigned),
+            (
+                b"\x1b-C\x1b~\xa1",
+                (0x21..=0x7e).contains(&cell) || cell >= 0xa0 && assigned,
+            ),
+        ] {
+            assert_eq!(
+                accepts(&[setup, I, &[0x98, 0x40, cell]]),
+                ok,
+                "{setup:?} {cell}"
+            );
+        }
+    }
+    for (setup, operand, ok) in [
+        (&b"\x1b$B$\""[..], &b"$\""[..], true),
+        (b"\x1b$B$\"", b"$", false),
+        (b"\x1b$B$\"", b"$\x7f", false),
+        (b"\x1b-J\x1b~\xa0", b"\xc2e", true), // GR accent, primary base
+        (b"\x1b-J\x1b~\xa0", b"\xc2 ", true),
+        (b"\x1b-J\x1b~\xa0", b"\xc2", false),
+        (b"\x1b-J\x1b~\xa0", b"\xc2!", false),
+        (b"\x1b-J\x1b~\xa0", b"\xc2\x1b(@e", false), // no look through a switch
+        (b"\x1b-J\x1b~\xa0", b"\xcc\xc2e", false),   // more than one prefix
+        (b"\x1b-J\x0e!", b"Be", false),              // e is in G1, not IR 6
+        (b"\x1b-C\x0e!\x0fA", b"\xa1", false),       // saved is not invoked
+        (b"\x1b(I!", b"\x1b(BA", false),
+    ] {
+        assert_eq!(
+            accepts(&[setup, I, b"\x98\x7f", operand]),
+            ok,
+            "{setup:?} {operand:?}"
+        );
+    }
+}
+
+#[test]
 fn syntax_iii_definitions_use_local_names_and_an_explicit_end() {
-    for cmd in 0x80..=0x82 {
+    for cmd in 0x80..=0x83 {
         for b in 0..=u8::MAX {
             assert_eq!(accepts(&[III, &[cmd, b, 0x85]]), (0x20..=0x7f).contains(&b));
             assert_eq!(
                 accepts(&[III, &[cmd, b'A', b, 0x85]]),
-                (0x20..=0x7e).contains(&b)
+                (0x20..=0x7e).contains(&b) || (cmd == 0x83 && b == 0x83)
             );
             assert_eq!(accepts(&[III, &[cmd, b'A', b'X', b]]), b == 0x85);
         }
@@ -52,13 +93,13 @@ fn syntax_iii_definitions_use_local_names_and_an_explicit_end() {
     for b in 0..=u8::MAX {
         assert_eq!(accepts(&[III, &[0x84, b, 0x85]]), b"ABCD".contains(&b));
     }
-    for invalid in [&b"\x84AX\x85"[..], b"\x84A", b"\x83A\x85", b"\x85"] {
+    for invalid in [&b"\x84A\x7f\x85"[..], b"\x84A", b"\x83\xff\x85", b"\x85"] {
         assert!(!accepts(&[III, invalid]));
     }
 }
 
 #[test]
-fn syntax_iii_repeat_needs_a_literal_space_not_an_operand_byte() {
+fn syntax_iii_repeat_needs_a_spacing_byte_from_the_registered_repertoire() {
     for count in 0..=u8::MAX {
         assert_eq!(
             accepts(&[III, &[0x90, b' ', 0x86, count]]),
@@ -68,7 +109,7 @@ fn syntax_iii_repeat_needs_a_literal_space_not_an_operand_byte() {
     assert!(accepts(&[III, b"\x90 \x87"]));
     assert!(accepts(&[III, b"\x90\x1b-A\x0e!\x0f \x87"]));
     for body in [
-        &b"\x90A\x87"[..],
+        &b"\x90\x1b(I!\x87"[..],
         b"\x90 \x86",
         b"\x90 \x86@\x87",
         b"\x90 \x87\x87",
@@ -83,17 +124,78 @@ fn syntax_iii_repeat_needs_a_literal_space_not_an_operand_byte() {
 }
 
 #[test]
+fn repeat_checks_primary_supplementary_and_both_mosaic_areas() {
+    for byte in 0..=u8::MAX {
+        let mosaic = |cell| matches!(cell, 0xa0..=0xbf | 0xdf..=0xff);
+        for (setup, ok) in [
+            (&b"\x90"[..], (0x20..=0x7e).contains(&byte)),
+            (b"\x90\x1b(|!", matches!(byte, 0x20..=0x3f | 0x50..=0x7e)),
+            (
+                b"\x90\x1b-}\x0e!",
+                (0x20..=0x7f).contains(&byte) && mosaic(byte | 0x80),
+            ),
+            (
+                b"\x90\x1b-}\x1b~\xa1",
+                (0x20..=0x7e).contains(&byte) || mosaic(byte),
+            ),
+        ] {
+            for repeat in [&b"\x86\x7f"[..], b"\x87"] {
+                assert_eq!(
+                    accepts(&[III, setup, &[byte], repeat]),
+                    ok,
+                    "{setup:?} {byte}"
+                );
+            }
+        }
+    }
+    for (wire, ok) in [
+        (&b"\x90\x1b-}\x0e\x20\x87"[..], true), // first cell in GL is a mosaic, not SPACE
+        (b"\x90\x1b-}\x1b~\xff\x87", true),
+        (b"\x90\x1b-}\x0e!\x0fA\x0e\x7f\x87", true), // restored G1
+        (b"\x90\x1b(|!\x86@", true),
+        (b"\x90\x1b-A\x0e!\x87", false), // not the Syntax III mosaic
+        (b"\x90\x1b(@A\x87", false),     // not its primary set
+        (b"\x90\x1b(|B\x1b(Be\x87", false), // complete accent, not one spacing byte
+        (b"\x90\x1b$B$A\x87", false),    // last byte of a multibyte cell
+    ] {
+        assert_eq!(accepts(&[III, wire]), ok, "{wire:?}");
+    }
+}
+
+#[test]
+fn glyph_continuations_are_nameless_and_only_follow_a_glyph() {
+    for byte in 0..=u8::MAX {
+        let body = &b"\x83\x7fX\x83"[..];
+        assert_eq!(
+            accepts(&[III, body, &[byte, 0x85]]),
+            (0x20..=0x7e).contains(&byte) || byte == 0x83
+        );
+        assert_eq!(
+            accepts(&[III, b"\x84A", &[byte, 0x85]]),
+            (0x20..=0x7e).contains(&byte)
+        );
+    }
+    // At 7F the next slot wraps to 20; no second identifier is present.
+    // An empty glyph body is independent of which G-set is in GL.
+    let many = [0x83; 4096];
+    assert!(accepts(&[b"\x1b(I!", III, b"\x83\x7f", &many, b"\x85"]));
+    assert!(!accepts(&[III, b"\x83\x7f", &many]));
+    assert!(!accepts(&[b"\x1b(I!", III, b"\x83\x7f\x83A\x85"]));
+    assert!(!accepts(&[b"\x1b(I!", III, b"\x84AX\x85"]));
+    assert!(!accepts(&[III, b"\x84A\x83\x85"])); // after DEFX, DEFD needs a name
+}
+
+#[test]
 fn next_definition_is_a_delimiter_and_must_be_valid_in_its_own_right() {
-    let definitions: &[&[u8]] = &[b"\x80 A", b"\x81\x7f", b"\x82Zok", b"\x84D"];
+    let definitions: &[&[u8]] = &[b"\x80 A", b"\x81\x7f", b"\x82Zok", b"\x83A", b"\x84D"];
     for first in definitions {
         for next in definitions {
             assert!(accepts(&[III, first, next, b"\x85"]));
             assert!(!accepts(&[III, first, next])); // no final terminator
         }
-        for cmd in [0x80, 0x81, 0x82, 0x84] {
+        for cmd in 0x80..=0x84 {
             assert!(!accepts(&[III, first, &[cmd, 0x01, 0x85]]));
         }
-        assert!(!accepts(&[III, first, b"\x83A\x85"]));
     }
     // Chaining is iterative even for thousands of consecutive definitions.
     let many = b"\x81A".repeat(4096);

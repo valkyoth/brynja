@@ -638,8 +638,8 @@ does not render a videotex page or apply bibliographic sorting rules.
 | 67 (ISO 6630) | `ESC " B` | None in this subset | Non-sorting, annotation, sorting interpolation, secondary sorting, keyword and explicitly ended permutation spans |
 | 77 (ISO 6429) | `ESC " C` | 84–85, 88–8D, 93, 95 | The CSI profiles below; cancel after a graphic; selected and protected graphic areas |
 | 124 (revised ISO 6630) | `ESC & @ ESC " B` | 8B–8C | The same spans as IR 67; the original edition does not have these partial-line controls |
-| 133 (T.101 I) | `ESC " D` | 80–8A, 8E–8F, 99–9A, 9E–9F | Selected size, flash and conceal values; forward repeat with an IR 6 graphic |
-| 136 (T.101 III) | `ESC " F` | 88–90, 95–9F | SPACE repeat, macro definitions and texture clears |
+| 133 (T.101 I) | `ESC " D` | 80–8A, 8E–8F, 99–9A, 9E–9F | Selected size, flash and conceal values; forward repeat in the invoked graphic set |
+| 136 (T.101 III) | `ESC " F` | 88–90, 95–9F | Spacing-byte repeats; macro, glyph and texture definitions with empty or plain IR 6 bodies |
 
 ### T.101 supplementary control operands
 
@@ -652,27 +652,37 @@ give the following tested forms. Bytes are hexadecimal:
 | SZX (8B) | 41, 44 or 45 |
 | FLC (91) | 40, 41, 42, 44, 47 or 4F |
 | CDC (92) | 40 or 4F |
-| RPC (98) | One count 40–7F, **then** a graphic from 21–7E with IR 6 active on the left. Count 40 needs no screen dimensions to round-trip. |
+| RPC (98) | One count 40–7F, **then** a directly invoked G-set character. The codec also recognizes a single nonspacing prefix with an immediately valid base. Count 40 needs no screen dimensions to round-trip. |
 
 Values outside these mappings are not necessarily reserved. General colour
-selection, photo macros and RPC with a nonspacing character remain outside
-this subset.
+selection and photo macros remain outside this subset. RPC checks assignment
+in the active G0 or G1, including both bytes of a multibyte cell and both
+invocation areas of a 96-position set. A saved set is not invoked. RPC
+does not search through controls or designations to finish an operand or
+accept a stack of marks as a single prefix. The ordinary decoder still
+consumes the original bytes; the count never expands the input.
 
 In [IR 136 sheets 4.103–109](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/136.pdf),
 REP (86) and REPE (87) instead refer to the **preceding** byte. The supported
-operand is an actual SPACE, not a byte inside a command, a shifted graphic
-cell or a SPACE completing an accent. Only REP takes a count (40–7F).
+operand is an actual SPACE, an IR 6 graphic, an IR 128 spacing graphic
+(21–3F or 50–7E), or an assigned [IR 129 mosaic](https://itscj.ipsj.or.jp/ir/129.pdf)
+in the invoked left or right area. A command operand, the last byte of a
+multibyte cell, a base completing an accent, or a cell in an unrelated set
+is not admitted. Only REP takes a count (40–7F).
 PRO (90) and UNP (9F) are preserved as field attributes, not access checks.
 
 DEFM, DEFP and DEFT take a name (20–7F) followed by an empty body or printable
-IR 6 text with IR 6 active on the left. DEFX takes a texture identifier
-(41–44) and an empty body to clear the texture. A definition ends at END
-(85) or at the next supported definition. In the latter case the codec
-validates the new definition in full; a chain needs an END before ordinary
-text resumes.
-GeneralString does not store, invoke, transmit or delete macros at runtime.
-Arbitrary command bodies, downloaded characters and nonempty texture
-definitions are not implemented.
+IR 6 text with IR 6 active on the left. DEFD takes a glyph name (20–7F);
+DEFX takes a texture identifier (41–44). Both accept the same body subset.
+A definition ends at END (85) or at the next definition. One transition
+changes the grammar: DEFD immediately terminating another DEFD advances
+the glyph slot modulo 96, so the following byte starts its body, not a new
+name. A DEFD after a macro or texture still needs its name. An empty glyph
+or texture can terminate without IR 6 in the left area. The codec validates
+the complete chain iteratively without allocating slots or executing text.
+See [X3.110 §§6.2.3–4](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf#page=118).
+Invocation of downloaded glyphs in GeneralString, arbitrary presentation-code
+bodies and visual results are not qualified.
 
 ### IR 77 CSI operand profiles
 

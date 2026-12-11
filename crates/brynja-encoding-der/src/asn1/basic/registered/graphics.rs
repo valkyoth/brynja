@@ -318,12 +318,9 @@ pub(super) fn bibliographic_letter(origin: G0, set: G0, octet: u8) -> bool {
 
 pub(super) fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
     match (set, octet) {
-        // IR 59 CODAR-U: keep the nineteen vocalization signs outside the
-        // spacing subset. They are assigned, not holes in the Arabic chart.
-        (G0::SpacingChart(b'_'), 0x41..=0x53) => Err(BasicError::UnsupportedRepertoire),
-        (G0::SpacingChart(b'_'), 0x21..=0x40 | 0x54..=0x7e)
-        // IR 68 APL workspace interchange fills all 94 graphic positions.
-        | (G0::SpacingChart(b'e'), 0x21..=0x7e) => Ok(()),
+        // IR 59 sheet 3.209 codes each barred, unbarred or combined sign in
+        // one cell. IR 68 APL also assigns all 94 positions.
+        (G0::SpacingChart(b'_' | b'e'), 0x21..=0x7e) => Ok(()),
         // IR 38 (DIN 31624) and IR 53 (ISO 5426): the split ligature
         // signs and other non-spacing marks are assigned; 5/12 is not.
         (G0::SpacingChart(b'O' | b'P'), 0x40..=0x5b | 0x5d..=0x5f) => {

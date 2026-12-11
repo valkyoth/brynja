@@ -104,8 +104,15 @@ For IR 90, the accent tests cover 13 prefixes, SPACE and both cases of all
 26 Latin letters in IR 2 and IR 6. The external fixture round-trips the
 underline, accent and base designation without changing the bytes.
 The CODAR-U and APL tests check all first bytes and subsequent graphic
-positions. They also check all 19 unsupported CODAR-U vocalization signs
-both on designation and after alif.
+positions, including all 19 CODAR-U vocalization signs on designation and
+after alif. Switching from each sign to Katakana admits its first graphic but
+rejects an unassigned cell there. The archive round-trips barred and unbarred forms.
+For IR 180, the 12 uppercase vowels by five tones are checked under all three
+broad tags: 16 direct forms are admitted and none of the 60 bare base–tone
+pairs substitutes for a registered composite escape.
+An independent check against system iconv's TCVN5712-1 G1 mapping and Unicode
+normalization matched all 16 cells and five tone names. This verifies the
+shared assignments, not the composite escape for VN2.
 The twenty ISO 646 variants are tested for all 400 pairwise transitions
 under each of the five tags, including rejection when the second designation
 repeats the first. Tests cover every first-use octet and every graphic position

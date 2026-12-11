@@ -200,6 +200,10 @@ mod tests {
             (ObjectDescriptor, b"\x07\x07\x1b-j\x1b~\xddX"),
             (GeneralString, b"\x1b\x08\x1b-j\x0e\x5c\x60\x5d\x7b"),
             (GraphicString, b"\x19\x08\x1b-U\x1b~\xc8\xf1\xee"), // BEH, SHADDA, FATHA
+            (GraphicString, b"\x19\x04\x1b(_A"), // single CODAR-U fatha with shadda on bar
+            (ObjectDescriptor, b"\x07\x05\x1b(_`H"), // ba then unbarred fatha
+            (GeneralString, b"\x1b\x08\x1b(_S\x1b(B!"), // standalone sign then ASCII
+            (GraphicString, b"\x19\x09\x1b-Z\x1b~\xaf\xba\xbf\xc0"), // uppercase Ă with four direct tones
             (GraphicString, b"\x19\x06\x1b-X\x1b~\xb0"), // high ogonek alone
             (ObjectDescriptor, b"\x07\x07\x1b-X\x1b~\xa0\xb0"),
             (GeneralString, b"\x1b\x08\x1b-X\x0e 0\x0fX"), // 20 is the acute sign, not SPACE
@@ -410,6 +414,8 @@ mod tests {
             (GraphicString, b"\x19\x0a\x1b(O]a\x1b(P^q"),
             (GeneralString, b"\x1b\x08\x1b(OI\x1b(Ku"), // IR 38 middle bar, not umlaut
             (GraphicString, b"\x19\x08\x1b(OH\x1b(Ku"), // use the direct IR 21 cell
+            (GraphicString, b"\x19\x07\x1b-Z\x1b~\xa1\xb0"), // Ă + grave: use the direct AF
+            (ObjectDescriptor, b"\x07\x08\x1b-Z\x1b~\xa0A\xb0"), // A + grave needs the VN2 composite mechanism
             (ObjectDescriptor, b"\x07\x08\x1b(OB\x1b(Be"), // IR 6, not IR 21
             (GeneralString, b"\x1b\x08\x1b(PI\x1b(@i"),
             (GraphicString, b"\x19\x08\x1b(PN\x1b(@a"), // not a horn base

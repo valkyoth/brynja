@@ -139,6 +139,43 @@ fn ir158_spacing_signs_use_the_invoked_chart() {
 }
 
 #[test]
+fn ir180_direct_uppercase_tones_are_not_bare_two_byte_composites() {
+    // Columns: grave, hook, tilde, acute, dot. A zero is no single G1
+    // cell in sheets 3.776–778, not a byte to send to the decoder.
+    let vowels = [
+        (b'A', [0; 5]),
+        (0xa1, [0xaf, 0xba, 0xbf, 0xc0, 0]),
+        (0xa2, [0xc1, 0xc2, 0xc3, 0xc4, 0]),
+        (b'E', [0; 5]),
+        (0xa3, [0xc5, 0xcd, 0xd9, 0xda, 0]),
+        (b'I', [0; 5]),
+        (b'O', [0; 5]),
+        (0xa4, [0xdb, 0xe0, 0xf0, 0xff, 0]),
+        (0xa5, [0; 5]),
+        (b'U', [0; 5]),
+        (0xa6, [0; 5]),
+        (b'Y', [0; 5]),
+    ];
+    for (base, direct) in vowels {
+        for (tone, cell) in (0xb0..=0xb4).zip(direct) {
+            for kind in [GraphicString, GeneralString, ObjectDescriptor] {
+                if cell != 0 {
+                    let wire = [27, b'-', b'Z', 27, b'~', cell];
+                    assert!(kind.from_contents(&wire, wire.len()).is_ok());
+                }
+                // Invoke G1 with NBSP first; ASCII bases still use G0.
+                let wire = [27, b'-', b'Z', 27, b'~', 0xa0, base, tone];
+                assert!(kind.from_contents(&wire[..7], 7).is_ok());
+                assert_eq!(
+                    kind.from_contents(&wire, wire.len()).err(),
+                    Some(super::BasicError::UnsupportedRepertoire)
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn ir167_vocalization_marks_are_characters_not_prefixes() {
     for first in 0xeb..=0xf2 {
         for second in 0xeb..=0xf2 {

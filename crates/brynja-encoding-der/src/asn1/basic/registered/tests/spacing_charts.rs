@@ -411,25 +411,18 @@ fn bibliographic_spans_bind_both_halves_to_the_original_chart() {
 
 #[test]
 fn codar_and_apl_graphics_follow_their_own_charts() {
-    let charts = [
-        (
-            b'_',
-            0x5f,
-            75,
-            [0xfffe, 0xffff, 0x0001, 0xfff0, 0xffff, 0x7fff],
-        ),
-        (b'e', 0x4c, 94, FULL),
-    ];
+    let charts = [(b'_', 0x5f, 94, FULL), (b'e', 0x4c, 94, FULL)];
     check_cells(&charts);
     check_transitions(&charts);
-    for kind in [GraphicString, GeneralString, ObjectDescriptor] {
-        for mark in 0x41..=0x53 {
-            for wire in [&[27, b'(', b'_', mark][..], &[27, b'(', b'_', 0x5f, mark]] {
-                assert_eq!(
-                    kind.from_contents(wire, wire.len()).err(),
-                    Some(super::BasicError::UnsupportedRepertoire)
-                );
-            }
+    // Chart switches preserve the wire, not a pending vowel or joining state.
+    for mark in 0x41..=0x53 {
+        let switched = [27, b'(', b'_', mark, 27, b'(', b'I', 0x21];
+        for kind in KINDS {
+            let broad = matches!(kind, GraphicString | GeneralString | ObjectDescriptor);
+            assert_eq!(kind.from_contents(&switched, switched.len()).is_ok(), broad);
+            let mut hole = switched;
+            hole[7] = 0x60; // unassigned in the newly designated Katakana set
+            assert!(kind.from_contents(&hole, hole.len()).is_err());
         }
     }
 }

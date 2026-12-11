@@ -1342,6 +1342,11 @@ In particular, [TCVN 5712:1993 §5.2](https://thuvienphapluat.vn/TCVN/Dien-dien-
 specifies an ISO 2022 escape for composite VN2 uppercase letters without a
 precomposed representation. A generic Unicode vowel-plus-tone rule does not
 establish that wire encoding; the five IR 180 tone cells remain unsupported.
+Of the twelve uppercase vowels with five possible tones each, Ă, Â, Ê and Ô
+each have four directly encoded forms (grave, hook, tilde and acute) in
+sheets 3.776–778. The other 44 need the composite mechanism. The tests
+exercise all 16 direct cells and reject bare base–tone input for all 60.
+VN1's C0/C1 assignments are not substitutes for these missing VN2 spellings.
 
 All 43 designation finals matched the archived index. pyasn1 0.6.5
 round-tripped all 129 literal DER encodings (43 sets × 3 tags); this checks
@@ -1351,9 +1356,13 @@ with matching system iconv names (111, 139, 143, 155, 197 and 209), all
 
 For the three broad string types, the [IR 59 CODAR-U chart](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/059.pdf)
 (SHA-256 `fcbf4dfa7d522a9332ef6cd1cb73c7ab2531fdccbbd1b330dca2bd7e47d23862`)
-assigns all 94 graphic positions. The spacing subset admits 75 of them:
-21–40 and 54–7E hex. The 19 vocalization signs at 41–53 return
-`UnsupportedRepertoire`, even after a letter. The [IR 68 APL chart](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/068.pdf)
+assigns all 94 graphic positions. Sheet 3.209 lists 19 signs at 41–53 hex:
+the barred and unbarred forms and shadda/vowel combinations have separate
+single codes, with no wire operand specified. The decoder preserves these
+distinctions; it neither checks spelling nor joins letters for display.
+The [1982 Eurab account, figures 5–10](https://epizodsspace.airbase.ru/bibl/inostr-yazyki/esa/bill/1982/1982-30.pdf#page=65)
+illustrates the distinction between encoded input and contextual display;
+it is not a replacement code table for IR 59. The [IR 68 APL chart](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/068.pdf)
 (SHA-256 `c07da20254a648cdfc79e15a0ed4757163a6766943e375f16b2f1893228fb1f4`)
 admits all 94 individually encoded graphics. Its printing notes describe
 overstriking symbols; the codec preserves bytes, not a rendered APL glyph.

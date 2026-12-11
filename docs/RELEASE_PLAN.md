@@ -8058,7 +8058,7 @@ reviewed ISO 6937/2 accent pairs and underline. IR 38 and 53 support the
 reviewed split ligature and double tilde. IR 38 admits 301 single-accent
 spellings on German IR 21 letters; IR 53 admits 320 plus selected above/below
 and two-above pairs. Other contextual marks remain open.
-IR 59 and 68 have packaged examples. IR 59 vocalization signs remain open.
+IR 59 and 68 have packaged examples, including exact-byte CODAR-U vocalization signs.
 All 63 section 2.1 registrations now have examples. IR 2, 25, 121 and 122
 have paired read/write checks for selected single backspaced accents in
 either order; other bases and stacked forms are not qualified.

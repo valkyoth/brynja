@@ -319,7 +319,9 @@ Order matters for marks on the same side, too: in IR 53,
 `b"\x1b(PEH\x1b(Bu"` encodes ǖ, while `b"\x1b(PHE\x1b(Bu"` encodes ṻ.
 ANSEL uses `eh` and `he` for the same two stacks after its own designation.
 For Arabic CODAR-U, `b"\x1b(__"` encodes alif (IR 59). Its 19 vocalization
-signs are assigned but not yet supported. In APL workspace interchange,
+signs are individual graphic cells: `b"\x1b(_A"` encodes fatha with shadda
+on a bar. The codec preserves the selected form without shaping Arabic text.
+In APL workspace interchange,
 `b"\x1b(eL"` encodes quad (IR 68). The codec does not render overstrikes.
 In the Greek and mixed Latin/Greek sets (IR 18, 19, 27 and 88), a letter
 need not occupy the same byte as in another Greek set. In IR 18, for

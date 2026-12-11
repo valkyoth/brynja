@@ -206,6 +206,7 @@ def main():
                          'unknown_finals_marks_and_holes_stay_distinct', 'ir142_underline_needs_one_complete_graphic',
                          'ir234_directional_graphics_do_not_change_decoder_state',
                          'ir167_vocalization_marks_are_characters_not_prefixes',
+                         'ir180_direct_uppercase_tones_are_not_bare_two_byte_composites',
                          'ir158_spacing_signs_use_the_invoked_chart',
                          'locking_shift_uses_the_designated_chart_in_gl', 'locking_shifts_restore_g0_and_require_a_real_graphic',
                          'inactive_registers_require_the_matching_shift_and_graphic'):

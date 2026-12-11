@@ -88,9 +88,13 @@ accept/reject decisions against the Unicode 3.2 witness recipe in the
 the selected repertoire, not all linguistic uses of an accent. Archive fixtures include
 horn, comma below and circumflex below; they reject a wrong base or chart.
 For two IR 53 marks, the packaged test sweeps 40–5B hex in both positions
-against A–Z and a–z. It accepts only the listed above/below combinations;
+against A–Z and a–z. It checks both the above/below and the two-above subsets;
 separate cases check truncation, interruptions, a third mark and wrong
-registers. External fixtures check exact bytes in all three admitted tags.
+registers. For the two-above subset a public API sweep matched all 94,380
+decisions against the two pinned encoder tables: 11 × 11 mark pairs,
+52 letters, three chart/companion combinations and five tags. The archive
+fixtures round-trip both orders of macron/diaeresis on U and reject a
+wrong caron order or an umlaut substituted for diaeresis.
 For IR 90, the accent tests cover 13 prefixes, SPACE and both cases of all
 26 Latin letters in IR 2 and IR 6. The external fixture round-trips the
 underline, accent and base designation without changing the bytes.

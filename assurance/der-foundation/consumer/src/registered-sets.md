@@ -41,6 +41,8 @@ spacing character. Separate external fixtures exercise its acute accent
 and both two-letter marks, plus a circumflex/dot-below stack on ASCII a.
 Each spanning sign also has a round-trip fixture with lower marks on both
 letters; negative fixtures change the second half or replace its base with a symbol.
+For IR 53 and IR 231, the two-above fixtures preserve macron/diaeresis
+in both orders on small u and dot above/caron on capital S.
 
 All 43 section 2.3 entries have witnesses. These show one valid character
 per registration, not that every assigned sequence works. IR 142 also has

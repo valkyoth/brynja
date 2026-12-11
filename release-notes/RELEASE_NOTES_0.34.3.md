@@ -311,7 +311,23 @@ in IR 53. Section 5.1 gives the wire order for vertically separated marks:
 above, below, then base. The supported pairs (hex) and letters are
 45+53/O, 42+50/C, 46+50/E, 45+56/LR, 47+56/S, 43+56/AEO and 46+56/A.
 For example, U+1EAD (ậ) witnesses the base and the two marks, **not**
-their wire order. Other IR 53 stacks and IR 38 single accents remain open.
+their wire order.
+
+For two marks **above** an ASCII letter, IR 53 and ANSEL each support 74
+case-sensitive spellings (22 ordered mark pairs). Besides the visual-order
+rule in §5.1, the wire witnesses come from the separate ISO 5426 and MARC
+encoder tables in [smc.bibencodings 0.1](https://pypi.org/project/smc.bibencodings/0.1/),
+source ZIP SHA-256 `6a0a4d6cc688cbe9d1f2ac1163ffa7d2c1d74b97827f39ab3b60b8c0ddd13225`.
+To reproduce the corpus, select three-byte entries from each module's
+`unicodemap`: two modifiers followed by an ASCII letter. Subtract 80 hex
+from each modifier to get its GL cell. Keep IR 53 cells 40–48, 4A and
+4F, or ANSEL cells 60–6A. The base must be in IR 2 or IR 6 for IR 53,
+and in IR 6 for ANSEL. For example, IR 53 45 48 before small u gives
+ǖ; 48 45 gives ṻ. ANSEL uses 65 68 and 68 65 respectively. IR 53 49
+(umlaut) is not substituted for 48 (diaeresis). These are witnesses for
+the modifiers, not a DER oracle: the DER tests separately require the
+right designations and preserve the original bytes. Other stacks, including
+combinations with an off-centre horn, and IR 38 single accents remain open.
 
 IR 90 sheet 3.292 specifies ISO 6937/2 annexes B and C for its 13 accent
 prefixes and underline (4C). As for IR 142, ten marks can precede SPACE;
@@ -411,8 +427,9 @@ supports an adjacent above-letter mark (60–6A, 6D–6F or 7E) followed by a be
 mark (70–79) before the base. For example, 63 72 followed by an IR 6
 small a denotes circumflex above and dot below. The [ANSEL chart](https://www.loc.gov/marc/specifications/codetables/ExtendedLatin.html)
 identifies both spanning signs as above-letter marks: either or both halves
-may likewise precede one lower mark before their respective letters. This
-does not admit two marks on the same side of a letter or longer stacks.
+may likewise precede one lower mark before their respective letters. The
+74 two-above spellings described with IR 53 apply only to a single IR 6
+base; they cannot replace a span half or introduce a third mark.
 Validation preserves bytes; it does not certify spelling, normalize, or render them.
 
 All five types admit two Japanese editions. IR 87 designates G0 with

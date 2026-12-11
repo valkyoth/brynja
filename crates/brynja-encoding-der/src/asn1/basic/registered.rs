@@ -10,6 +10,7 @@ mod ir108;
 mod ir73;
 mod ir77;
 mod multibyte;
+mod stacks;
 
 #[cfg(test)]
 mod marks_tests;
@@ -33,6 +34,7 @@ enum Pending {
     Ir156Accent(u8),
     Ir70Accent(u8),
     Iso5426Accent(u8, Option<u8>),
+    AnselAsciiBase(u8, u8),
     Letter(G0),
     FirstLetter(Span),
     RightHalf(Span),
@@ -48,9 +50,14 @@ impl Pending {
             {
                 return Ok(Self::Iso5426Accent(mark, Some(octet)));
             }
-            Self::Iso5426Accent(mark, below)
+            Self::Iso5426Accent(mark, second)
                 if matches!(set, G0::National646(b'@') | G0::Ir6)
-                    && graphics::iso5426_letter(mark, below, octet) =>
+                    && graphics::iso5426_letter(mark, second, octet) =>
+            {
+                return Ok(Self::None);
+            }
+            Self::AnselAsciiBase(a, b)
+                if set == G0::Ir6 && stacks::above(a, b).contains(&octet.to_ascii_uppercase()) =>
             {
                 return Ok(Self::None);
             }
@@ -64,6 +71,7 @@ impl Pending {
                 return Ok(Self::Letter(span.origin()));
             }
             Self::Iso5426Accent(..)
+            | Self::AnselAsciiBase(..)
             | Self::Letter(_)
             | Self::FirstLetter(_)
             | Self::RightHalf(_) => {
@@ -188,14 +196,8 @@ impl Pending {
             Ok((Self::None, remaining))
         } else {
             let next = self.graphic(set, first)?;
-            // ANSEL visual order: one below-letter mark can follow an above
-            // mark (including either span half). Keep the original obligation.
-            if set == G0::Ir231
-                && matches!(next, Self::Letter(G0::Ir231) | Self::FirstLetter(_))
-                && matches!(first, 0x60..=0x6f | 0x7a..=0x7b | 0x7e)
-                && let [0x70..=0x79, tail @ ..] = rest
-            {
-                Ok((next, tail))
+            if set == G0::Ir231 {
+                Ok(stacks::ansel(self, next, first, rest))
             } else {
                 Ok((next, rest))
             }
@@ -207,6 +209,7 @@ impl Pending {
             Self::None | Self::Underline => Ok(()),
             Self::Ir90Underline
             | Self::Iso5426Accent(..)
+            | Self::AnselAsciiBase(..)
             | Self::Letter(_)
             | Self::FirstLetter(_)
             | Self::RightHalf(_)
@@ -222,6 +225,7 @@ impl Pending {
     fn space(self) -> Result<Self, BasicError> {
         match self {
             Self::Iso5426Accent(..)
+            | Self::AnselAsciiBase(..)
             | Self::Letter(_)
             | Self::FirstLetter(_)
             | Self::RightHalf(_) => Err(BasicError::UnsupportedRepertoire),

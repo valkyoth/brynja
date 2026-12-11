@@ -282,16 +282,25 @@ fn iso5426_single_accents_require_their_companion_letter() {
 
 #[test]
 fn iso5426_stacks_preserve_visual_order_and_chart_identity() {
-    // Independent witnesses by base letter (both cases): U+01EC, 1E08,
-    // 1E1C, 1E38, 1E5C, 1E68, 1EAC, 1EC6, 1ED8 and 1EB6.
+    // Independent IR 53 ordered wire pairs grouped by the final base.
     for base in b'A'..=b'Z' {
         let pairs: &[[u8; 2]] = match base {
-            b'A' => &[*b"CV", *b"FV"],
+            b'A' => &[
+                *b"CV", *b"FV", *b"@C", *b"@F", *b"AC", *b"AF", *b"BC", *b"BF", *b"BJ", *b"DC",
+                *b"DF", *b"EG", *b"EH",
+            ],
             b'C' => &[*b"BP"],
-            b'E' => &[*b"FP", *b"CV"],
+            b'E' => &[
+                *b"FP", *b"CV", *b"@C", *b"AC", *b"AE", *b"BC", *b"BE", *b"DC",
+            ],
+            b'I' => &[*b"BH"],
             b'L' | b'R' => &[*b"EV"],
-            b'O' => &[*b"ES", *b"CV"],
-            b'S' => &[*b"GV"],
+            b'O' => &[
+                *b"ES", *b"CV", *b"@C", *b"AC", *b"AE", *b"BC", *b"BD", *b"BE", *b"DC", *b"ED",
+                *b"EG", *b"EH", *b"HD",
+            ],
+            b'S' => &[*b"GV", *b"GB", *b"GO"],
+            b'U' => &[*b"AH", *b"BD", *b"BH", *b"EH", *b"HE", *b"OH"],
             _ => &[],
         };
         for upper in 0x40..=0x5b {

@@ -183,6 +183,12 @@ mod tests {
             (GraphicString, b"\x19\x08\x1b(P[\x1b(@n"), // circumflex below
             (GraphicString, b"\x19\x08\x1b(PO\x1b(@j"), // ǰ; uppercase is not in this profile
             (GraphicString, b"\x19\x09\x1b(PCV\x1b(@a"),
+            (GraphicString, b"\x19\x09\x1b(PEH\x1b(@u"), // ǖ
+            (ObjectDescriptor, b"\x07\x09\x1b(PHE\x1b(Bu"), // ṻ
+            (GeneralString, b"\x1b\x09\x1b(PGO\x1b(BS"), // Ṧ
+            (GeneralString, b"\x1b\x0a\x1b(!Eeh\x1b(Bu"), // ǖ
+            (GraphicString, b"\x19\x0a\x1b(!Ehe\x1b(Bu"), // ṻ
+            (ObjectDescriptor, b"\x07\x0a\x1b(!Egi\x1b(BS"), // Ṧ
             (GeneralString, b"\x1b\x09\x1b(PES\x1b(BO"),
             (ObjectDescriptor, b"\x07\x09\x1b(PBP\x1b(@c"),
             (ObjectDescriptor, b"\x07\x12\x1b(!Ez\x1b(Bn\x1b(!E{\x1b(Bg"),
@@ -398,6 +404,8 @@ mod tests {
             (ObjectDescriptor, b"\x07\x08\x1b(PO\x1b(@J"),
             (GeneralString, b"\x1b\x08\x1b(PR\x1b(KT"), // wrong companion chart
             (GraphicString, b"\x19\x09\x1b(PVC\x1b(@a"),
+            (GeneralString, b"\x1b\x09\x1b(PEI\x1b(Bu"), // umlaut is not diaeresis
+            (GraphicString, b"\x19\x0a\x1b(!Eig\x1b(BS"), // reversed caron/dot
             (GraphicString, b"\x19\x0a\x1b(!Erc\x1b(Ba"),
             (GeneralString, b"\x1b\x09\x1b(!Eb\x1b(Sa"),
             (TeletexString, b"\x14\x05\x9b0;4m"),

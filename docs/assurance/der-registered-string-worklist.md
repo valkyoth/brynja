@@ -33,15 +33,16 @@ IR 231 now covers single modifiers and both paired two-letter marks on
 IR 6 letters and reviewed ANSEL letter cells. For stacked marks the
 reviewed subset is one above-letter mark (60–6A, 6D–6F or 7E) followed
 by one below-letter mark (70–79). Either or both halves of a spanning
-mark may likewise precede one below-letter mark on its own base. Two marks
-on the same side of one base and longer stacks remain open.
+mark may likewise precede one below-letter mark on its own base. A separate
+set of 74 spellings has two marks above an IR 6 letter. Other same-side
+combinations and longer stacks remain open.
 
 IR 38 and IR 53 now have packaged witnesses for both spanning signs:
 one common left half, a letter, a right half from the originating chart,
 and a second letter. IR 53 additionally supports 320 single-accent spellings
 on companion letters (including caron, horn and comma below) and
-seven above/below pairs listed in the release notes. Other IR 53 stacks
-(including two marks above), other base/mark pairs and IR 38 single marks
+seven above/below pairs plus the 74 two-above spellings listed in the
+release notes. Other IR 53 stacks, other base/mark pairs and IR 38 single marks
 and stacks remain open.
 
 ### B. Controls, designation and invocation

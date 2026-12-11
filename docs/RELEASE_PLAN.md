@@ -8056,7 +8056,7 @@ combinations, not arbitrary graphic overlays. The shared IR 72/173 designation i
 IR 38, 39, 53 and 90 also have packaged witnesses. IR 90 supports the
 reviewed ISO 6937/2 accent pairs and underline. Contextual marks in
 IR 38 and 53 remain open except for the reviewed split ligature and double tilde
-and 320 IR 53 single-accent spellings plus selected above/below pairs on basic Latin letters.
+and 320 IR 53 single-accent spellings plus selected above/below and two-above pairs on basic Latin letters.
 IR 59 and 68 have packaged examples. IR 59 vocalization signs remain open.
 All 63 section 2.1 registrations now have examples. IR 2, 25, 121 and 122
 have paired read/write checks for selected single backspaced accents in
@@ -8064,7 +8064,8 @@ either order; other bases and stacked forms are not qualified.
 All seven section 2.2 registrations now have
 packaged examples; ANSEL single and spanning marks have packaged tests;
 above/below pairs include one lower mark on either or both halves of a
-spanning sign; same-side and longer stacks remain open. All 43 section 2.3
+spanning sign; 74 two-above spellings on IR 6 letters are covered. Other
+same-side and longer stacks remain open. All 43 section 2.3
 registrations also have packaged examples. IR 142 letter accents and ten spacing
 forms are supported, as is underline before a complete admitted graphic.
 Three deprecated spacing forms remain unsupported.

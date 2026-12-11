@@ -311,6 +311,9 @@ round-trip without changing the bytes; not every mark is admitted on every lette
 A small set of stacked accents is also supported: `b"\x1b(PCV\x1b(@a"`
 encodes a with circumflex above and dot below (ậ). The above mark is sent
 first; the codec does not reorder marks or convert the bytes to Unicode.
+Order matters for marks on the same side, too: in IR 53,
+`b"\x1b(PEH\x1b(Bu"` encodes ǖ, while `b"\x1b(PHE\x1b(Bu"` encodes ṻ.
+ANSEL uses `eh` and `he` for the same two stacks after its own designation.
 For Arabic CODAR-U, `b"\x1b(__"` encodes alif (IR 59). Its 19 vocalization
 signs are assigned but not yet supported. In APL workspace interchange,
 `b"\x1b(eL"` encodes quad (IR 68). The codec does not render overstrikes.

@@ -54,19 +54,18 @@ pub(super) fn greek_accent(mark: u8, octet: u8) -> bool {
 }
 
 // ISO 5426:1980 §§4.2, 5.1. Only the companion alphabet supplies these bases.
-pub(super) fn iso5426_letter(mark: u8, below: Option<u8>, base: u8) -> bool {
-    iso5426_bases(mark, below).contains(&base.to_ascii_uppercase())
-        || (below.is_none()
+pub(super) fn iso5426_letter(mark: u8, second: Option<u8>, base: u8) -> bool {
+    iso5426_bases(mark, second).contains(&base.to_ascii_uppercase())
+        || (second.is_none()
             && matches!(
                 (mark, base),
                 (0x47, b'I') | (0x4a, b'w' | b'y') | (0x4f, b'j')
             ))
 }
 
-pub(super) fn iso5426_bases(mark: u8, below: Option<u8>) -> &'static [u8] {
-    if let Some(below) = below {
-        // §5.1 visual order: above first, below second, base last.
-        return match (mark, below) {
+pub(super) fn iso5426_bases(mark: u8, second: Option<u8>) -> &'static [u8] {
+    if let Some(second) = second {
+        return match (mark, second) {
             (0x45, 0x53) => b"O",   // macron + ogonek
             (0x42, 0x50) => b"C",   // acute + cedilla
             (0x46, 0x50) => b"E",   // breve + cedilla
@@ -74,7 +73,7 @@ pub(super) fn iso5426_bases(mark: u8, below: Option<u8>) -> &'static [u8] {
             (0x47, 0x56) => b"S",   // dot above + dot below
             (0x43, 0x56) => b"AEO", // circumflex + dot below
             (0x46, 0x56) => b"A",   // breve + dot below
-            _ => b"",
+            _ => super::stacks::above(mark, second),
         };
     }
     // Single marks: companion letters with witnesses in both cases (release

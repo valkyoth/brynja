@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- Added 74 Latin spellings with two above-letter accents in each of ISO 5426 and ANSEL. The DER reader and writer preserve their order, including the two different macron/diaeresis spellings on U.
 - Expanded DER’s ISO 5426 single-accent coverage to 320 Latin spellings, including ơ, Ț, ṋ and ǰ, without changing existing encodings or broadening stacked accents.
 - DER GraphicString, GeneralString and ObjectDescriptor now preserve one ANSEL below-letter mark on either or both letters under a spanning ligature or double tilde. Both matching halves and both letters are still required.
 - DER GeneralString now preserves ISO 6630 sorting joins and cyclic permutation markers between complete graphics. A permutation without an explicit end must extend to the end of the value. The codec does not reorder text or generate filing keys.

@@ -154,12 +154,11 @@ impl Set {
         // ECMA-35 §8.5.1: designation also invokes C0. X.690 §11.4:
         // require immediate use before accepting the change.
         let (&first, tail) = rest.split_first().ok_or(INVALID)?;
-        // A shift needs the live G0/G1 state, and IR 104's only control is
-        // ESC. Leave the entire first use to the outer parser in these cases.
-        // Restrict ESC-first use to graphic designations, not a chain of
-        // unused C0 changes. A truncated or redundant designation still fails.
+        // ECMA-35 §6.4.2 assigns ESC to every primary set, not just IR 104.
+        // Replay the complete graphic/C1 designation (including revision
+        // prefixes) with the live registers. Do not admit unused C0 chains.
         if (next.locking_shifts() && matches!(first, 0x0e | 0x0f))
-            || (next == Self::Ir104 && matches!(rest, [0x1b, b'(' | b'-' | b'$', ..]))
+            || matches!(rest, [0x1b, b'(' | b'-' | b'$' | b'"' | b'&', ..])
         {
             return Ok((next, rest));
         }

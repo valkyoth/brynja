@@ -52,7 +52,10 @@ sequence validation; they are not admitted as standalone graphics.
 
 All 13 primary control sets in section 2.5 have witnesses. IR 104 has only
 ESC; its witness uses ESC to designate Katakana and then encodes a graphic.
-The other witnesses do not establish support for all terminal commands.
+The package consumer also pairs each C0 change with every explicit graphic
+and C1 designation in the inventory and checks exact-byte reading and writing.
+IR 6 starts designated, so its plain ASCII witness is not an ESC-first case.
+These witnesses do not establish support for all terminal commands.
 
 Nine of ten §2.6 sets have witnesses. IR 124's revision prefix distinguishes
 its partial-line controls from the older IR 67.

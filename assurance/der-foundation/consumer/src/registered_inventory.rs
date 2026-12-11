@@ -22,6 +22,30 @@ fn check_lower_slot(section: &str, id: &str, contents: &[u8]) {
     assert!(matches, "review the lowest graphic register for IR {id}");
 }
 
+// Compose each explicit graphic/C1 inventory witness with each C0 change.
+// The IR 1 restoration needs a non-default C0 first. IR 6, initially G0,
+// has no explicit designation and cannot provide this ESC-first witness.
+fn check_escape_first(contents: &[u8], limits: DerLimits) {
+    for selector in b'@'..=b'L' {
+        let setup: &[u8] = if selector == b'@' { b"\x1b!E\x1a" } else { b"" };
+        let body = [setup, &[27, b'!', selector], contents].concat();
+        let mut wire = std::vec![27, u8::try_from(body.len()).unwrap()];
+        wire.extend_from_slice(&body);
+        for value in [
+            decode_basic(GeneralString, &wire, limits).unwrap(),
+            GeneralString.from_contents(&body, body.len()).unwrap(),
+        ] {
+            let mut out = std::vec![0x55; wire.len()];
+            value
+                .plan::<4>(limits)
+                .unwrap()
+                .write_exact(&mut out)
+                .unwrap();
+            assert_eq!(out, wire);
+        }
+    }
+}
+
 pub(super) fn check(limits: DerLimits) {
     let mut ids = BTreeSet::new();
     let mut rows = include_str!("registered-sets.md")
@@ -66,6 +90,9 @@ pub(super) fn check(limits: DerLimits) {
                         "IR {id}"
                     );
                 }
+            }
+            if (graphic && id != "6") || section == "2.6" {
+                check_escape_first(&contents, limits);
             }
             let len = u8::try_from(contents.len()).unwrap();
             assert!(len < 128, "fixture expects short-form length");

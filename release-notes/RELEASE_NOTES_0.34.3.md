@@ -565,11 +565,18 @@ shifts, not arbitrary following data: a usable graphic must follow each shift.
 | 7 / 26 (newspaper text) | Both: 07–0A, 0D, 18, 1D–1F. IR 7 also: 0E–0F; IR 26 also: 11–13. | No for 7 (upper/lower rail); yes for 26 |
 | 36 / 74 | 07–0D, 1D–1F | Yes; 1C is not an information separator |
 | 48 (bibliographic records) | 1D, 1E | No |
-| 104 (minimum C0) | None. Its only control is ESC; the profile requires an immediately used graphic designation on entry. | No |
+| 104 (minimum C0) | None. Its only control is ESC; the profile accepts an immediately used graphic or C1 designation on entry. | No |
 | 130 (ISO 646 without shifts) | 07–0D, 1C–1F | No |
 | 132 / 135 (videotex) | 07–0D, 18, 1E; IR 135 also 1A | Yes; address operands are described below |
 | 134 (videotex) | 00, 08–0D, 11, 14, 18, 1E | Yes |
 | 140 | 07–0D, 1C–1F | Yes; the single shift at 19 is not admitted |
+
+[ECMA-35 §6.4.2](https://ecma-international.org/wp-content/uploads/ECMA-35_6th_edition_december_1994.pdf#page=21)
+assigns ESC to every primary set. On a C0 change the decoder can therefore
+use ESC first for any supported G0, G1 or C1 designation, including the
+revision spellings of IR 168 and IR 124. It checks the entire designation
+and its operand against the live registers. A second C0 change before use,
+a redundant designation, or an unfinished multibyte character is not admitted.
 
 These are not full newspaper, bibliographic or videotex application profiles.
 For IR 7 and 26, the paired codec preserves formatting, line justification,

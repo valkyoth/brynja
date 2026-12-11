@@ -247,7 +247,7 @@ fn primary_registration_charts_and_immediate_use() {
         }
     }
     // IR 104 contains only ESC. Its first use must itself be parsed, not
-    // swallowed: only a complete supported graphic designation is admitted.
+    // swallowed: a graphic designation still needs an assigned operand.
     for (wire, ok) in [
         (&b"\x1b!G\x1b(I!"[..], true),
         (b"\x1b!G\x1b-S\x1b~\xe0", true),
@@ -266,6 +266,55 @@ fn primary_registration_charts_and_immediate_use() {
                 ok && kind == GeneralString
             );
         }
+    }
+}
+
+#[test]
+fn primary_escape_first_use_rechecks_registers_and_operands() {
+    for selector in b'@'..=b'L' {
+        // IR 1 starts designated: move away before testing the switch back.
+        let setup: &[u8] = if selector == b'@' { b"\x1b!E\x1a" } else { b"" };
+        let prefix = [setup, &[27, b'!', selector]].concat();
+        for (tail, ok) in [
+            (&b"\x1b(I!"[..], true),            // G0
+            (b"\x1b-A\x1b~\xa1", true),         // G1
+            (b"\x1b$B\x24\x22", true),          // multibyte G0
+            (b"\x1b&@\x1b$B\x74\x25", true),    // revised G0
+            (b"\x1b\"H\x8b", true),             // C1
+            (b"\x1b&@\x1b\"B\x8b", true),       // revised C1
+            (b"\x1b(B!", false),                // already designated
+            (b"\x1b-A\xa1", false),             // not invoked
+            (b"\x1b$B\x24", false),             // incomplete cell
+            (b"\x1b\"H\x89", false),            // unassigned C1 control
+            (b"\x1b&@\x1b\"B", false),          // unused revised set
+            (b"\x1b&@\x1b\"H\x8b", false),      // unknown revision
+            (b"\x1b\"H\x8b\x1b\"H\x8b", false), // redundant C1
+            (b"\x1b!D\x07", false),             // unused C0 chain
+            (b"\x1b%AA\x1b%@", false),          // other coding system
+        ] {
+            let wire = [&prefix[..], tail].concat();
+            for kind in KINDS {
+                assert_eq!(
+                    kind.from_contents(&wire, wire.len()).is_ok(),
+                    ok && kind == GeneralString,
+                    "{kind:?} {wire:?}"
+                );
+            }
+        }
+    }
+    // Keep live assignments across both switches. With G1 in GL, using
+    // a new G0 needs LS0 from the *new* primary set. IR 26 has it; IR 7
+    // assigns lower rail to the same byte. C1 never changes GL.
+    for (wire, ok) in [
+        (&b"\x1b-A\x0e!\x1b!C\x1b(I\x0f!"[..], true),
+        (b"\x1b-A\x0e!\x1b!A\x1b(I\x0f!", false),
+        (b"\x1b(I!\x1b-A\x0e!\x1b!B\x1b\"H\x8b\x60", true),
+        (b"\x1b(I!\x1b!B\x1b\"H\x8b\x60", false),
+        (b"\x1b\"H\x8b\x1b!B\x1b\"H\x8b", false),
+        (b"\x1b(I!\x1b!B\x1b(I!", false),
+        (b"\x1b-A\x1b~\xa1\x1b!B\x1b-A\x1b~\xa1", false),
+    ] {
+        assert_eq!(GeneralString.from_contents(wire, wire.len()).is_ok(), ok);
     }
 }
 

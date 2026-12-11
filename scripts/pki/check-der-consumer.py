@@ -136,6 +136,7 @@ def main():
                          'spacing_charts::codar_and_apl_graphics_follow_their_own_charts',
                          'controls::primary_controls_follow_the_current_registration',
                          'controls::primary_registration_charts_and_immediate_use',
+                         'controls::primary_escape_first_use_rechecks_registers_and_operands',
                          'controls::newspaper_type_controls_preserve_graphic_state_and_bytes',
                          'controls::t101_addresses_consume_exactly_two_set_specific_operands',
                          't101_reset::ir135_terminal_reset_never_reuses_pre_reset_designations',

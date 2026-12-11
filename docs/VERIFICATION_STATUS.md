@@ -171,6 +171,9 @@ For the other 11 C0 registrations the packaged suite enumerates all 256
 first-use bytes under all five tags, then tests complete escapes and the four
 G0/G1 paths affected by locking shifts. The external reader/writer round-trips
 a literal for every §2.5 entry, including an actual ESC use for IR 104.
+It also round-trips 1,820 combinations: each of the 13 C0 changes followed
+by each of the 131 explicit graphic and nine C1 inventory witnesses. These
+are codec regression checks, not an independent implementation comparison.
 For IR 132 APS/NSR and IR 135 APS, the tests enumerate all 65,536 row/column
 pairs both as first and subsequent uses. Negative cases cover truncation,
 unfinished graphics and address forms belonging to a different registration.

@@ -72,6 +72,12 @@ between the sets, explicit and chained termination, and tag restrictions. Still 
 other IR 133 attributes and repeat operands, other IR 136 repeatable cells,
 and IR 136 downloaded-character definitions and general definition bodies.
 
+B1/B4 progress: ESC-first graphic and C1 designations are now checked for
+all 13 C0 sets, including revision prefixes, redundant changes and invalid
+operands. The archive consumer pairs each C0 change with the inventory's
+explicit graphic and C1 witnesses. This does not resolve the remaining
+transport or operand-bearing controls.
+
 B1 progress: the packaged inventory exercises all three T.101 C0 sets.
 IR 132 APS/NSR and IR 135 APS validate fixed-width coordinates. IR 134
 repeat is covered, including its graphic predecessor and count.

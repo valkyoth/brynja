@@ -173,6 +173,9 @@ record and unit separators as data, not actions. Only GeneralString can
 change its primary control set: `b"\x1b!E\x1a\x1b!@\x07"` selects IR 106
 for SUB, then restores IR 1 for BEL. Each change must be followed by a
 control from the selected set; a new value starts again in its initial set.
+That first control may be ESC: for example, `b"\x1b!G\x1b\"H\x8b"`
+selects the ESC-only IR 104, designates IR 107 and uses its partial-line-down
+control. A designation without its first use is still rejected.
 All 13 primary registrations have read/write examples. For example,
 `b"\x1b!B\x1d\x1e"` carries the group and record separators of IR 48.
 It does not split a Rust slice into records. The same registration does not

@@ -139,6 +139,7 @@ def main():
                          'controls::primary_registration_charts_and_immediate_use',
                          'controls::primary_escape_first_use_rechecks_registers_and_operands',
                          'controls::newspaper_type_controls_preserve_graphic_state_and_bytes',
+                         'areas::newspaper_instructions_bind_delimiters_to_the_active_primary_set',
                          'controls::t101_addresses_consume_exactly_two_set_specific_operands',
                          't101_reset::ir135_terminal_reset_never_reuses_pre_reset_designations',
                          't101_reset::ir134_address_does_not_infer_screen_size_from_remaining_input',

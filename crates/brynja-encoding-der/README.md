@@ -275,6 +275,12 @@ The four Nordic newspaper (NATS) sets are distinct too. For example,
 `b"\x1b(D["` encodes Æ in the Finnish/Swedish additional set, while
 `b"\x1b(F["` encodes Ä in the Danish/Norwegian additional set.
 Both additional sets reject ordinary digits; the primary sets accept them.
+In GeneralString, the newspaper control sets IR 7 and IR 26 can enclose
+instruction text between SCD (0C hex) and ECD (0B hex). For example,
+`b"\x1b!A\x0ctext\x0b"` preserves the four letters as instruction text.
+The codec checks the graphic spelling, not what a typesetter would do.
+With the initial IR 1 controls the same two delimiter bytes instead mean
+form feed and vertical tab.
 For mosaics, the ASN.1 tag matters: `b"\x1b(d!"` encodes a graphic added
 by IR 173 and is accepted in GraphicString, GeneralString and ObjectDescriptor.
 VideotexString names the older IR 72 and rejects that same byte sequence.

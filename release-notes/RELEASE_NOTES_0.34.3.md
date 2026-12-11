@@ -568,7 +568,7 @@ shifts, not arbitrary following data: a usable graphic must follow each shift.
 
 | ISO-IR | Standalone subset | LS1/LS0 |
 | --- | --- | --- |
-| 7 / 26 (newspaper text) | Both: 07–0A, 0D, 18, 1D–1F. IR 7 also: 0E–0F; IR 26 also: 11–13. | No for 7 (upper/lower rail); yes for 26 |
+| 7 / 26 (newspaper text) | Both: 07–0A, 0D, 18, 1D–1F; SCD (0C) paired with ECD (0B). IR 7 also: 0E–0F; IR 26 also: 11–13. | No for 7 (upper/lower rail); yes for 26 |
 | 36 / 74 | 07–0D, 1D–1F | Yes; 1C is not an information separator |
 | 48 (bibliographic records) | 1D, 1E | No |
 | 104 (minimum C0) | None. Its only control is ESC; the profile accepts an immediately used graphic or C1 designation on entry. | No |
@@ -587,8 +587,14 @@ a redundant designation, or an unfinished multibyte character is not admitted.
 These are not full newspaper, bibliographic or videotex application profiles.
 For IR 7 and 26, the paired codec preserves formatting, line justification,
 kill-word and typeface controls: it neither deletes a word nor changes a font.
-Neither newspaper set admits opaque typographic instructions (SCD/ECD) or
-the operand-bearing super-shift (SS). Videotex controls are not executed either.
+The [IR 7](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/007.pdf) and
+[IR 26](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/026.pdf)
+registrations name SCD (0C) and ECD (0B) as the typesetting instruction
+delimiters. The supported body is nonempty graphic text, not an opaque
+typesetter program. A graphic-set change inside it remains active after
+ECD. Neither nesting nor a change of control set inside the instruction
+is admitted. The operand-bearing super-shift (SS) remains outside this
+profile. Videotex controls are not executed either.
 The finite TeletexString and VideotexString lists do not gain any C0 designations.
 
 T.101 cursor addresses in GeneralString are data, not graphics or display

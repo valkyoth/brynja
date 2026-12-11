@@ -266,7 +266,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
             rest,
             pending,
             matches!(g1, State::Left(_)),
-            primary.locking_shifts(),
+            primary,
         )? {
             continue;
         }

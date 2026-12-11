@@ -60,3 +60,50 @@ fn long_span_requires_its_last_delimiter_and_the_full_contents_budget() {
         Some(BasicError::ContentsLimit)
     );
 }
+
+#[test]
+fn newspaper_instructions_bind_delimiters_to_the_active_primary_set() {
+    for selector in *b"AC" {
+        let open = [27, b'!', selector, 12];
+        for cell in 0..=u8::MAX {
+            let body = [cell, 11];
+            // IR 13 Katakana ends at 5F. Adjacent command bytes are not text.
+            let wire = [&b"\x1b(I!"[..], &open, &body].concat();
+            assert_eq!(accepted(&wire), (0x20..=0x5f).contains(&cell));
+        }
+        for (contents, ok) in [
+            (&b"\x1b(D[\x0bA"[..], true),
+            (b"\x1b(D[\x0b0", false), // sparse NATS G0 persists after ECD
+            (b"\x1b$B$\x22\x0b", true),
+            (b"\x1b$B$\x0b", false),
+            (b"\x1b-J\x1b~\xc2\x0be", false), // ECD cannot finish an accent
+            (b"\x0b", false),
+            (b"text", false),
+            (b"A\x0cB\x0b\x0b", false),
+            (b"A\x1b!@\x07B\x0b", false),
+            (b"A\x0b\x0b", false),
+            (b"A\x0b\x0cB\x0b", true),
+        ] {
+            assert_eq!(accepted(&[&open[..], contents].concat()), ok);
+        }
+        let bytes = [&open[..], b"text\x0b"].concat();
+        for kind in super::KINDS {
+            assert_eq!(
+                kind.from_contents(&bytes, bytes.len()).is_ok(),
+                kind == GeneralString
+            );
+        }
+        assert!(
+            GeneralString
+                .from_contents(&bytes, bytes.len() - 1)
+                .is_err()
+        );
+        // IR 26 invokes G1 with SO; in IR 7 the same byte changes typeface.
+        let wire = [&b"\x1b-A\x0e!\x0fA"[..], &open, b"\x0e\x7f\x0fA\x0b"].concat();
+        assert_eq!(accepted(&wire), selector == b'C');
+        let unfinished = [&b"\x1b\"C\x86A"[..], &open, b"B\x0b\x87"].concat();
+        assert!(!accepted(&unfinished));
+    }
+    // In default IR 1 these bytes are form feed and vertical tab, not SCD/ECD.
+    assert!(accepted(b"\x0c\x0b"));
+}

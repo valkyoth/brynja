@@ -2,6 +2,7 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
+- DER GeneralString preserves delimited typesetting instructions from the IR 7 and IR 26 newspaper sets. Their text must contain complete graphics from the selected character sets; the codec does not interpret it as a typesetter command.
 - DER GeneralString now reads and writes the four IR 77 command-string forms. It validates their contents and closing byte without interpreting device, operating-system, privacy or application commands.
 - DER VideotexString now preserves mixed NAPLPS reset operands and accepts references to the 96 macro names inside stored definitions. The same references are rejected where they would invoke a live macro.
 - DER VideotexString checks NAPLPS macro bodies containing supported text, shifts, controls and picture instructions. DEF and DEFT leave the surrounding decoder unchanged; DEFP preserves character-set and operand-width changes without executing a macro.

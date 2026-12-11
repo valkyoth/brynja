@@ -61,6 +61,12 @@ impl Set {
         )
     }
 
+    // Both NATS registrations assign SCD at 0/12 and ECD at 0/11.
+    // Other primary sets can use the same bytes as standalone controls.
+    pub(super) fn starts_instruction(self, octet: u8) -> bool {
+        octet == 0x0c && matches!(self, Self::Ir7 | Self::Ir26)
+    }
+
     pub(super) fn consume(
         self,
         octet: u8,
@@ -157,7 +163,8 @@ impl Set {
         // ECMA-35 §6.4.2 assigns ESC to every primary set, not just IR 104.
         // Replay the complete graphic/C1 designation (including revision
         // prefixes) with the live registers. Do not admit unused C0 chains.
-        if (next.locking_shifts() && matches!(first, 0x0e | 0x0f))
+        if next.starts_instruction(first)
+            || (next.locking_shifts() && matches!(first, 0x0e | 0x0f))
             || matches!(rest, [0x1b, b'(' | b'-' | b'$' | b'"' | b'&', ..])
         {
             return Ok((next, rest));

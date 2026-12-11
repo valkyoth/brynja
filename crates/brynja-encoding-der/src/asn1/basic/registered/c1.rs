@@ -33,7 +33,7 @@ impl Area {
         rest: &[u8],
         pending: Pending,
         g1_left: bool,
-        has_shifts: bool,
+        primary: super::c0::Set,
     ) -> Result<bool, BasicError> {
         if let Self::Inside { end, nonempty } = self {
             if octet == *end {
@@ -49,8 +49,8 @@ impl Area {
                 0x20..=0x7e | 0xa0..=0xff => true,
                 0x7f => g1_left,
                 0x1b => matches!(rest, [b'(' | b'-' | b'$', ..]) || rest.starts_with(b"&@\x1b$B"),
-                0x0e => has_shifts,
-                0x0f => has_shifts && matches!(rest, [0x20..=0x7e, ..]),
+                0x0e => primary.locking_shifts(),
+                0x0f => primary.locking_shifts() && matches!(rest, [0x20..=0x7e, ..]),
                 _ => false,
             };
             if !graphic {
@@ -60,15 +60,16 @@ impl Area {
             return Ok(false);
         }
         let end = match (set, octet) {
+            _ if primary.starts_instruction(octet) => 0x0b, // NATS typesetting instruction
             (Set::Ir40 | Set::Ir67 | Set::Ir124, 0x88) => 0x89, // non-sorting
             (Set::Ir40 | Set::Ir67 | Set::Ir124, 0x91) => 0x92, // annotation
-            (Set::Ir40, 0x93) => 0x94,                          // item specification
-            (Set::Ir67 | Set::Ir124, 0x95) => 0x96,             // sorting interpolation
-            (Set::Ir67 | Set::Ir124, 0x97) => 0x98,             // secondary sorting
+            (Set::Ir40, 0x93) => 0x94,                      // item specification
+            (Set::Ir67 | Set::Ir124, 0x95) => 0x96,         // sorting interpolation
+            (Set::Ir67 | Set::Ir124, 0x97) => 0x98,         // secondary sorting
             (Set::Ir40 | Set::Ir67 | Set::Ir124, 0x9c) => 0x9d, // keyword
             (Set::Ir40 | Set::Ir67 | Set::Ir124, 0x9e) => 0x9f, // permutation
-            (Set::Ir77, 0x86) => 0x87,                          // selected area
-            (Set::Ir77, 0x96) => 0x97,                          // protected area
+            (Set::Ir77, 0x86) => 0x87,                      // selected area
+            (Set::Ir77, 0x96) => 0x97,                      // protected area
             _ => return Ok(false),
         };
         if pending != Pending::None {

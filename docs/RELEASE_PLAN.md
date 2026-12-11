@@ -8041,6 +8041,8 @@ twenty ISO 646 repertoires and the seven machine-readable graphic sets
 (IR 91–96 and 98), as well as the three INIS bibliographic sets (IR 49–51).
 The Cyrillic sets IR 37, 54, 146 and 147 also have packaged witnesses.
 The four NATS registrations (IR 8-1, 8-2, 9-1 and 9-2) have separate witnesses.
+GeneralString also has packaged witnesses for IR 7 and IR 26 SCD/ECD
+instruction text, using the active graphic registers rather than an opaque payload.
 The six Greek registrations (IR 18, 19, 27, 31, 55 and 88) also have witnesses;
 IR 55 admits the reviewed adjacent mark/letter combinations. IR 31 and 55
 admit adjacent numeric signs with the reviewed unaccented numeral letters;

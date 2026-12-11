@@ -194,6 +194,8 @@ mod tests {
             (VideotexString, b"\x15\x02A "),
             (VideotexString, b"\x15\x05\x07\x1c\x1d\x1e\x1f"),
             (GeneralString, b"\x1b\x19A\x1b!E\x1a\x1b!@\x07\x1b!A\x0eX\x0f\x1d\x1b!C\x12a b\x18\x1f"),
+            (GeneralString, b"\x1b\x0a\x1b!A\x0c\x1b(D[\x0bA"),
+            (GeneralString, b"\x1b\x0c\x1b!C\x07\x0ctext\x0b\x1dX"),
             (VideotexString, b"\x15\x09X\x1b%A~\\\x1b%@"),
             (VideotexString, b"\x15\x0d\x1b%A\x1bo!\x1f\xa0\xff@\x1b%@"),
             (VideotexString, b"\x15\x11\x1b%A\x80!\x1b.z\x19\xc8\x85\x19He\x1b%@"),
@@ -319,6 +321,12 @@ mod tests {
         }
         // These are framed strings, not validated values. In particular,
         // locating the IR 108 return switch does not validate its payload.
+        for wire in [&b"\x1b\x0a\x1b!A\x0c\x1b(D[\x0b0"[..], b"\x1b\x08\x1b!C\x0ctext"] {
+            let element = first(wire, l).map_err(|_| "framing")?.ok_or("element")?;
+            assert_eq!(element.encoded(), wire);
+            assert!(decode_basic(GeneralString, wire, l).is_err());
+            assert!(GeneralString.from_contents(element.contents(), element.contents().len()).is_err());
+        }
         for (kind, wire) in [
             (VideotexString, &b"\x15\x03\x1b%A"[..]),
             (VideotexString, b"\x15\x08\x1b%A\x1c\x36\x1b%@"),

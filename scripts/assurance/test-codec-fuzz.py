@@ -1,6 +1,9 @@
 """Runner policy tests; no network or long campaigns."""
+import contextlib
 import io
+import json
 import math
+import shlex
 import tarfile
 from pathlib import Path
 import tempfile
@@ -42,12 +45,53 @@ class Runner(unittest.TestCase):
 
     def test_explicit_alias_and_project_checkout(self):
         good = {"ssh_alias": "macosbuilder", "checkout": "/work/brynja"}
-        self.assertEqual(remote.builder({"mac": good}, "mac"), ("macosbuilder", "/work/brynja"))
+        result = remote.builder({"mac": good}, "mac")
+        self.assertEqual((result.destination, result.checkout), ("macosbuilder", "/work/brynja"))
         for key, value in (("ssh_alias", "-oProxyCommand=sh"), ("ssh_alias", "host;id"),
                            ("checkout", "/"), ("checkout", "/work/../brynja"),
                            ("checkout", "/work/not-brynja"), ("command", "arbitrary")):
             with self.assertRaises(ValueError):
                 remote.builder({"mac": dict(good, **{key: value})}, "mac")
+
+    def test_registered_ip_uses_private_key_and_managed_host_file(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+            remote, "managed_known_hosts", return_value=Path(tmp) / "known"
+        ):
+            key = Path(tmp) / "key"
+            key.touch()
+            row = {
+                "host": "192.0.2.1", "user": "ubuntu", "port": 2222,
+                "key": str(key), "checkout": "/home/ubuntu/brynja",
+                "fingerprint": "SHA256:" + "A" * 43,
+                "host_key": "[192.0.2.1]:2222 ssh-ed25519 fixture",
+            }
+            result = remote.builder({"aws": row}, "aws")
+            self.assertEqual(result.destination, "ubuntu@192.0.2.1")
+            self.assertIn("2222", result.ssh_options)
+            self.assertIn("2222", result.scp_options)
+            self.assertIn(str(key), result.ssh_options)
+
+    def test_registration_pins_the_live_ed25519_key(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+            remote, "CONFIG", Path(tmp) / "builders.json"
+        ), patch.object(
+            remote.subprocess, "check_output",
+            return_value="192.0.2.1 ssh-ed25519 AAAAfixture\n",
+        ), patch.object(remote, "fingerprint", return_value="SHA256:" + "A" * 43):
+            key = Path(tmp) / "key"
+            key.touch()
+            with contextlib.redirect_stdout(io.StringIO()):
+                remote.register("aws", "192.0.2.1", "ubuntu", 22, key,
+                                "/home/ubuntu/brynja", "SHA256:" + "A" * 43)
+            saved = json.loads(remote.CONFIG.read_text())["aws"]
+            self.assertEqual(saved["host"], "192.0.2.1")
+            self.assertEqual(saved["host_key"], "192.0.2.1 ssh-ed25519 AAAAfixture")
+            self.assertEqual(remote.CONFIG.stat().st_mode & 0o777, 0o600)
+            with patch.object(remote, "fingerprint", return_value="SHA256:" + "B" * 43):
+                with self.assertRaisesRegex(ValueError, "does not match"):
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        remote.register("bad", "192.0.2.1", "ubuntu", 22, key,
+                                        "/home/ubuntu/brynja", "SHA256:" + "A" * 43)
 
     def test_remote_is_fixed_and_commit_bound(self):
         result = remote.remote_command("/work/brynja", "start", "der_values", "a" * 40)
@@ -55,11 +99,22 @@ class Runner(unittest.TestCase):
         self.assertIn("github.com:valkyoth/brynja.git", result)
         self.assertIn("a" * 40, result)
         self.assertNotIn("assert ", result)
+        for action in remote.REMOTE_ACTIONS:
+            self.assertIn("scripts/assurance/codec_fuzz.py",
+                          remote.remote_command("/work/brynja", action, "der_frames", "a" * 40))
         for action, target, commit in (("exec", "all", "a" * 40),
                                       ("start", "anything", "a" * 40),
                                       ("start", "all", "main")):
             with self.assertRaises(ValueError):
                 remote.remote_command("/work/brynja", action, target, commit)
+        bootstrap = remote.prepare_command("/home/ubuntu/brynja", "a" * 40)
+        compile(shlex.split(bootstrap)[2], "<bootstrap>", "exec")
+        compile(shlex.split(result)[2], "<remote>", "exec")
+        self.assertIn("https://github.com/valkyoth/brynja.git", bootstrap)
+        self.assertIn("nightly-2026-12-01", bootstrap)
+        self.assertIn("cargo-fuzz", bootstrap)
+        self.assertNotIn("apt-get", bootstrap)
+        self.assertNotIn("'sudo'", bootstrap)
 
     def test_environment_omits_compiler_and_loader_overrides(self):
         with patch.dict(local.os.environ, {"RUSTFLAGS": "override", "LD_PRELOAD": "file",

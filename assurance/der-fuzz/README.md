@@ -55,29 +55,60 @@ against someone who can modify the checkout, compiler or stored records.
 
 ## Explicit remote builders
 
-First provision the same tools and **exact clean Brynja commit** on the builder.
-The launcher does not install software, clone, fetch, change branches or
-enroll SSH host keys. Verify the host key independently and configure its
-SSH alias normally. Only trusted build hosts belong in this local, ignored file:
-
-```json
-{
-  "apple": {
-    "ssh_alias": "macosbuilder",
-    "checkout": "/Users/YOUR_USER/work/brynja"
-  }
-}
-```
-
-Save that as `target/codec-fuzz-builders.json`. Then:
+The manager can take a changing AWS address directly. Obtain the ED25519
+fingerprint independently from the EC2 system log; do not copy it from the
+network connection being authenticated. Registration compares that value to
+the live key and writes a private, project-managed known-hosts entry:
 
 ```sh
-python3 scripts/assurance/codec_fuzz_remote.py start apple --target der_values
-python3 scripts/assurance/codec_fuzz_remote.py status apple --target der_values
-python3 scripts/assurance/codec_fuzz_remote.py collect apple --target der_values
+python3 scripts/assurance/codec_fuzz_remote.py register frames \
+  --host 203.0.113.10 --user ubuntu \
+  --key ~/.ssh/id_ed25519_aws_server_build_eldryoth \
+  --fingerprint 'SHA256:VALUE_FROM_EC2_SYSTEM_LOG'
 ```
 
-SSH uses strict host-key checking, batch authentication and no forwarding.
+The resulting `target/codec-fuzz-builders.json` and managed host keys are
+local, ignored and mode 0600. Re-register the same logical builder name when
+AWS assigns a new address. Private-key contents are neither copied nor logged.
+
+`launch` prepares only a dedicated path ending in `/brynja`: it clones the
+official repository if absent, fetches and detaches the exact local commit,
+installs the pinned Rust nightly, rust-src and cargo-fuzz, and fetches the
+locked fuzz dependencies. It does not use sudo or install OS packages; the
+builder must already have Git, Python, rustup, a C compiler and a C++ compiler.
+Use `--checkout /another/absolute/path/brynja` during registration when needed.
+
+Start one fixed target on each registered machine:
+
+```sh
+python3 scripts/assurance/codec_fuzz_remote.py launch frames --target der_frames
+python3 scripts/assurance/codec_fuzz_remote.py launch values --target der_values
+python3 scripts/assurance/codec_fuzz_remote.py launch schema --target der_schema
+```
+
+`launch` returns after the remote background job starts. Poll from any later
+terminal; the remote runner reports whether its worker PID still exists or
+whether matching release evidence is complete:
+
+```sh
+python3 scripts/assurance/codec_fuzz_remote.py status frames --target der_frames
+python3 scripts/assurance/codec_fuzz_remote.py status values --target der_values
+python3 scripts/assurance/codec_fuzz_remote.py status schema --target der_schema
+```
+
+After each reports PASS:
+
+```sh
+python3 scripts/assurance/codec_fuzz_remote.py collect frames --target der_frames
+python3 scripts/assurance/codec_fuzz_remote.py collect values --target der_values
+python3 scripts/assurance/codec_fuzz_remote.py collect schema --target der_schema
+python3 scripts/assurance/codec_fuzz.py verify
+```
+
+`list` shows registered public connection metadata. `prepare` performs only
+the fixed bootstrap, and `start` launches an already prepared checkout.
+SSH uses the project-managed known-hosts file, strict checking, the chosen
+identity, batch authentication and no forwarding.
 The remote starter checks the official Brynja origin, exact commit and clean
 worktree before launching the fixed runner. Collection accepts only regular,
 bounded evidence files, validates the campaign, and imports it under its source

@@ -22,6 +22,9 @@ SCHEMA_LIBRARY = {
     'schema::tests::replay_ceiling_covers_default_and_agreed_profiles',
 }
 SCHEMA_CONSUMER = {
+    'schema::conformance::primitive_examples_check_contents_independently_of_round_trips',
+    'schema::conformance::numeric_constructors_match_signed_widths_and_exact_real_octets',
+    'schema::conformance::tagged_choice_in_set_omits_default_inside_bounded_sequence',
     'schema::acceptance::record_ranges_and_explicit_extension_boundary',
     'schema::acceptance::finite_unrolling_does_not_authorize_another_level',
     'schema::acceptance::all_two_byte_signed_contents_match_the_minimal_width_rule',
@@ -53,6 +56,7 @@ SECRET_LIBRARY = {
     'schema::secret::tests::selected_leaf_policy_survives_choice_and_implicit_tagging',
 }
 SECRET_CONSUMER = {
+    'schema::conformance::guarded_collection_matches_public_order_and_clears_after_late_error',
     'schema::acceptance::guarded_binary_leaf_encodings_match_public_examples',
     'secret::tests::nested_private_octets_and_public_version',
     'secret::tests::long_form_and_late_failure',

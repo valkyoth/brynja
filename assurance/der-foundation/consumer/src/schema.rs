@@ -6,6 +6,7 @@ use brynja_encoding_der::{
     VideotexStringProfile, schema::*,
 };
 mod acceptance;
+mod conformance;
 mod strings;
 
 const INT: Schema<'static> = Schema::primitive(Integer);

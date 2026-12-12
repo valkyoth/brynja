@@ -1,8 +1,8 @@
 # v0.34.6 — DER public codec acceptance
 
-**In progress; not ready to tag.** Full parser/writer fuzz campaigns
-and independent release approval remain outstanding. The command below exercises the
-packages; it does not authorize a release.
+**In progress; not ready to tag.** The three one-hour runs are complete.
+Review of the coverage limits and independent release approval remain open.
+The command below exercises the packages; it does not authorize a release.
 
 Internal milestone, not a crates.io release. This is a package-level check
 of the scalar DER implementation from v0.34.0–5, not a change to the codec
@@ -45,6 +45,14 @@ executable examples, not a claim that every possible value has been tested.
 | Guarded destination | [Nested example](../assurance/der-foundation/consumer/src/secret.rs) and eight binary leaf examples use synthetic data. Compare exact output to public examples and check clearing on drop and wrong-sized destinations. These do not implement a private-key decoder. |
 | Compatibility | Replay 14 reader and nine typed cases per route through the DER leaf and PKI re-exports. The larger standalone schema API does not become a PKI dispatcher. |
 
+The [conformance examples](../assurance/der-foundation/consumer/src/schema/conformance.rs)
+check primitive acceptance and exact rejection reasons independently of round
+trips. They cover all one-octet BOOLEAN values, bit padding for each final byte,
+signed and unsigned conversions for all 65,536 two-octet inputs, and fixed
+REAL, NULL, ENUMERATED and OID examples. A bounded SEQUENCE OF SET exercises
+both tagged CHOICE arms and DEFAULT omission together. A mixed public/guarded
+SET OF checks ordering, a late workspace error, reuse of the child and clearing.
+
 ## Where application policy begins
 
 In the [example record](../assurance/der-foundation/consumer/src/schema/acceptance.rs),
@@ -64,9 +72,9 @@ instruction extension or accelerated implementation to select or qualify.
 This describes source-level selection, not compiler instruction selection.
 
 Both toolchains ran 273 ordinary library tests, three reader contracts and
-27 public consumer cases. With guarded output, the runs add 11 library and
-three consumer tests. The [pre-review platform record](../assurance/der-foundation/v0.34.6-platforms.tsv)
-at `85742926` covers the earlier 28-case consumer, not the revised 30. It
+30 public consumer cases. With guarded output, the runs add 11 library and
+four consumer tests. The [pre-review platform record](../assurance/der-foundation/v0.34.6-platforms.tsv)
+at `85742926` covers the earlier 28-case consumer, not the revised 34. It
 separates native execution, the host-CPU Windows guest and QEMU replays.
 It records 50 distinct target/compiler/suite combinations and 20 additional
 QEMU executions of the same ARM64 and RISC-V Linux binaries. Verifying its
@@ -83,3 +91,12 @@ The [test-only runner](../assurance/der-fuzz/README.md) provides bounded
 libFuzzer targets, local/remote startup, restart and validated collection.
 It replaces the temporary manual report requirement, not the independent
 review gate. Its smoke results are not release-duration results.
+
+At `33dba5ab`, the local records for source digest
+`3f68acb5d45f453bf2b308e25fa27f6f4eb5bd4580a29b5ff7cb014fa4aed765`
+reported 112,071,178 frame, 74,754,340 value and 57,429,035 schema executions.
+These records are self-reported, not independently signed. The value round
+trip can preserve an incorrectly admitted body. The schema run uses a narrow
+descriptor and does not cover guarded output. The additional package tests
+above are deterministic examples, not expanded campaign coverage. The retest
+through `33dba5ab` did not review those additions or approve this release.

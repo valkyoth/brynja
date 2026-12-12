@@ -23,9 +23,11 @@ CEX commands require explicit agreement. All other CEX commands stay out of
 scope until the original JIS tables are available.
 
 The [acceptance examples](consumer/src/schema/acceptance.rs) add six public
-cases and one guarded-output case. See the [coverage and caller obligations](../../release-notes/RELEASE_NOTES_0.34.6.md)
+cases and one guarded-output case. The [conformance examples](consumer/src/schema/conformance.rs)
+add three public cases and one guarded collection, with expected encodings
+independent of the codec. See the [coverage and caller obligations](../../release-notes/RELEASE_NOTES_0.34.6.md)
 and the [pre-review hosted execution record](v0.34.6-platforms.tsv).
-That record covers the 28 consumer tests at `85742926`, not the revised 30.
+That record covers the 28 consumer tests at `85742926`, not the revised 34.
 Checking the record does not rerun the binaries.
 
 ### Separate v0.34.6 release prerequisite
@@ -185,7 +187,7 @@ From that directory run `python3 der_hosted.py` for the native target.
 The runner checks Cargo's resolved paths and all five optimized test
 executables: 14 framing and 9 typed-value cases on each of the leaf and PKI
 paths, plus 6 external-consumer reader cases, 4 framing writer cases,
-1 standalone basic value case, 16 schema cases and 3 typed secret-output cases.
+1 standalone basic value case, 19 schema cases and 4 typed secret-output cases.
 It reports the SHA-256 of
 each executable alongside its compiler, target, suite and passing count.
 

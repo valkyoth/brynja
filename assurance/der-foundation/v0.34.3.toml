@@ -24,9 +24,6 @@ B4 = "basic::registered::tests::t101_macro_controls::text_definition_reset_uses_
 # Only the unresolved portion of a family goes here. Move the same key
 # to [resolved] with an authority, disposition and new shipped test.
 [remaining]
-A3a = "IR 180: resolve 44 uppercase VN2 tone combinations versus direct cells."
-A4a = "IR 169: identify valid indicator and base sequences and directly encoded alternatives."
-A5a = "IR 70/90/99/128/142/156 and T.61: distinguish spacing forms, accents and display-only overlays."
 B1a = "C0: separate transport and presentation from character syntax, including NATS and IR 1."
 B1b = "IR 74: identify CEX syntax from JIS C 6225:1979 or justify inapplicability."
 B1c = "IR 134: resolve APA operand width without guessing from the remaining string length."
@@ -45,3 +42,6 @@ A1a = { authority = "ISO 646:1973 §5.2, ECMA-6 §7 and B.2.3; ISO-IR 2/25 note 
 A2a = { authority = "ISO-IR 31 sheets 3.107–111, ISO-IR 55 notes 1–11 and ISO 5428:1980 §5.2; Pike 8.0 map_ISO_5428_bibl and f_drain_rfc1345 (order only)", disposition = "implemented", test = "basic::registered::tests::ir31::over_letter_marks_are_transmitted_before_the_ir31_base" }
 A2b = { authority = "IR 38 sheets 3.120–122 notes 3–6 and DIN 66003, IR 53 sheets 3.171–173; ISO 5426:1980 §§4–5", disposition = "implemented", test = "basic::registered::tests::latin_stacks::din_and_iso_registered_bases_and_long_stacks" }
 A2c = { authority = "ISO-IR 231 notes and combining columns 6–7; ANSI Z39.47 §4.3, LoC MARC-8 Combining characters and 2004-08 double-wide forms", disposition = "implemented", test = "basic::registered::tests::latin_stacks::ansel_long_stacks_keep_both_halves_and_reject_truncation" }
+A3a = { authority = "IR 180 sheets 3.774–778, TCVN 5712:1993 §§4.4, 4.7 and 5.2; X.690 §§8.23.5 and 11.4; ECMA-35 §§6.3.3(b), 7.3 (registered G1 only)", disposition = "implemented", test = "basic::registered::tests::vietnamese::vn2_tones_follow_only_the_44_non_precomposed_uppercase_bases" }
+A4a = { authority = "ISO-IR 169 §§1.2, 1.4 and sheets 3.627–729, note 2 with exceptions 3–10; base-first profile", disposition = "implemented", test = "basic::registered::tests::bliss_kps::bliss_indicator_exclusions_and_complete_pairs" }
+A5a = { authority = "ISO 6937-2:1983 §4 and 1994 §8.3(b); IR 70/90/142/156; IR 99/128 X3.110 §7.1 and Tables 26–27; T.61 §3.2.3.9", disposition = "implemented", test = "basic::registered::marks_tests::spacing_forms_follow_the_designated_edition_and_overlay_repertoire" }

@@ -463,9 +463,13 @@ registered character of plane 2; replacing `D` with `E` is invalid.
 These are not EUC-TW bytes. No transcoding or display is performed.
 The same three types admit KPS 9566-97 with `ESC $ ( N`. Its local-use
 positions are invalid for interchange. For Blissymbols, `b"\x1b$(FH+"`
-encodes the directly assigned zoo symbol (row 40, cell 11). The 19
-indicators that modify base symbols return `UnsupportedRepertoire`;
-the codec does not silently drop them or guess their combinations.
+encodes the directly assigned zoo symbol (row 40, cell 11).
+Brynja reads a Blissymbol as a base followed immediately by at most one
+of the 19 indicators, where IR 169 note 2 permits it and notes 3–9 do not
+require a direct code instead. For example, `b"\x1b$(FH+#3"` adds Plural.
+This order is a profile choice; the registration gives a combination
+table but does not state the serialization order. Blank notes do not
+authorize a modifier. Indicators never stand alone.
 Those same three types accept the original Japanese 1978 set with
 `b"\x1b$@"` and the separate JIS X 0212 supplementary set with
 `b"\x1b$(D"`. Supply two graphic bytes per character: for example,
@@ -497,13 +501,22 @@ three types. Some have only a few occupied positions: for example,
 that string to `0xcf` selects an unassigned cell. For an IR 142 acute accent
 on a Latin letter, use e.g. `b"\x1b-J\x1b~\xc2e"`. Prefix that letter with
 underline (`b"\x1b-J\x1b~\xcc\xc2e"`) to underline the accented character.
-The deprecated two-byte spacing grave, circumflex and tilde are not supported.
+IR 70, 90 and 142 preserve all thirteen accent-plus-SPACE forms, including
+the deprecated spacing grave, circumflex and tilde. For new text prefer
+their single IR 6 bytes. IR 156 uses the later 1994 edition and rejects
+these three two-byte forms. This distinction does not apply to T.61's
+thirteen separate marks or the three X3.110 display overlays: IR 99 and
+128 require SPACE after a vector overbar, slant or underline to encode a
+repertoire character; drawing it over another graphic is not such a character.
 In IR 167, `b"\x1b-U\x1b~\xc8\xee"` encodes Arabic BEH followed by FATHA.
 All eight vocalization marks are individual graphic characters; the codec
 preserves their order without checking Arabic spelling or shaping the text.
 IR 158 likewise encodes the spacing acute and high ogonek individually at
-GR bytes A0 and B0. Assigned tones that the codec cannot validate in IR 180 return
-`UnsupportedRepertoire`. This is not a Unicode converter.
+GR bytes A0 and B0. In IR 180, use the direct cell for one of the 16
+precomposed uppercase tones. The remaining 44 take a single tone after
+their base: `b"A\x1b-Z\x1b~\xb0"` denotes À. The designation selects
+the Vietnamese chart in G1. An isolated tone, a second tone, or
+a two-cell alternative for a directly assigned form is rejected.
 These three types also accept ten Latin
 registrations. For example, `b"\x1b-A\x1b~\xa4\x1b-b\xa4"` encodes
 the currency sign (Latin-1) followed by the euro sign (Latin-9). The same

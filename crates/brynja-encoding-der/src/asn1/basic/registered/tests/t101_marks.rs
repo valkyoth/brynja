@@ -75,7 +75,7 @@ fn companion_designations_and_spanning_marks_survive_the_reset() {
         (b"\x1b(!Ek\x1b(Bi\x1b(!E{\x1b(Ba", false),
         (b"\x1b(!Eb\x1b$B!!", false),
         (b"\x1b(lH ", true),
-        (b"\x1b(lA ", false),
+        (b"\x1b(lA ", true),
         (b"\x1b(lL\x1b(Be", true),
         (b"\x1b(lL\x1b(I!", false),
     ] {

@@ -54,11 +54,57 @@ fn bliss_and_kps_grids_at_first_and_subsequent_use() {
 }
 
 #[test]
+fn bliss_indicator_exclusions_and_complete_pairs() {
+    // All 2,267 symbols, including those without a note licensing an
+    // indicator. An independent consumer checks each cell's exact list.
+    for (col, count) in (0x21..=0x33).zip([
+        1463, 1595, 1595, 1587, 1592, 1542, 1595, 1595, 1595, 1595, 1594, 1595, 1595, 1595, 1595,
+        1595, 1586, 1595, 1588,
+    ]) {
+        let mut accepted = 0;
+        for row in 0x30..=0x48 {
+            let last = if row == 0x48 { 0x2b } else { 0x7e };
+            for cell in 0x21..=last {
+                let body = [27, b'$', b'(', b'F', row, cell, b'#', col];
+                if GraphicString.from_contents(&body, body.len()).is_ok() {
+                    accepted += 1;
+                }
+            }
+        }
+        assert_eq!(accepted, count, "{col}");
+    }
+    for kind in KINDS {
+        let broad = !matches!(kind, TeletexString | VideotexString);
+        for body in [
+            &b"\x1b$(F0!#!"[..], // note 3 does not rule out Action
+            b"\x1b$(F0\"#&H+#3", // two separate composites
+            b"\x1b$(F0!#!0\"\x1b(BA",
+        ] {
+            assert_eq!(kind.from_contents(body, body.len()).is_ok(), broad);
+        }
+        for body in [
+            &b"\x1b$(F0!#&"[..], // note 3: directly coded
+            b"\x1b$(F0-#!",      // note 4
+            b"\x1b$(F00#!",      // blank notes
+            b"\x1b$(F!!#!",      // punctuation/general row
+            b"\x1b$(F0!#!#3",    // orphan after a complete composite
+            b"\x1b$(F0! #!",
+            b"\x1b$(F0!#",
+        ] {
+            assert!(
+                kind.from_contents(body, body.len()).is_err(),
+                "{kind:?}: {body:?}"
+            );
+        }
+    }
+}
+
+#[test]
 fn bliss_indicators_and_kps_boundaries_do_not_pass_through() {
     for col in 0x21..=0x33 {
         for body in [
             &[27, b'$', b'(', b'F', 0x23, col][..],
-            &[27, b'$', b'(', b'F', 0x30, 0x21, 0x23, col],
+            &[27, b'$', b'(', b'F', 0x34, 0x46, 0x23, col],
             &[27, b'$', b'(', b'F', 0x23, col, 0x30, 0x21],
         ] {
             assert_eq!(

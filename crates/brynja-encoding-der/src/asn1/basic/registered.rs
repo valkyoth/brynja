@@ -1,6 +1,7 @@
 //! Reviewed ISO 2022 graphics and initial controls, X.680 Table 8 / §48 and X.690 Table 3 / §11.4.
 
 use super::{Asn1Error, BasicError, BasicType};
+mod bliss;
 mod c0;
 mod c1;
 mod definition;
@@ -147,7 +148,7 @@ impl Pending {
         }
         if let G0::Multibyte(set) = set {
             let (&second, remaining) = rest.split_first().ok_or(INVALID)?;
-            set.check_pair(first, second)?;
+            let remaining = set.consume_pair(first, second, remaining)?;
             if self != Self::None {
                 return Err(BasicError::UnsupportedRepertoire);
             }
@@ -167,11 +168,11 @@ impl Pending {
     fn space(self) -> Result<Self, BasicError> {
         match self {
             Self::Stack(_) => Err(BasicError::UnsupportedRepertoire),
-            // ISO 6937-2:1983 permits but deprecates the two-byte alternatives.
             Self::Ir70Accent(0x40) => Err(INVALID), // Greek-only; no SPACE base.
-            Self::Iso6937Part2Accent(0x41 | 0x43 | 0x44) | Self::Ir70Accent(0x41 | 0x43 | 0x44) => {
-                Err(BasicError::UnsupportedRepertoire)
-            }
+            // ISO 6937-2:1983 permits all thirteen mark + SPACE forms,
+            // including the deprecated alternatives for grave, circumflex
+            // and tilde. X.690 §11.4 does not replace the chosen register.
+            Self::Iso6937Part2Accent(_) | Self::Ir70Accent(_) => Ok(Self::None),
             // ISO 6937:1994 §8.3(b) specifies the single-byte IR 6 forms instead.
             Self::Ir156Accent(0x41 | 0x43 | 0x44) => Err(INVALID),
             _ => Ok(Self::None),
@@ -300,8 +301,8 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
             if !set.accepts_prefix(pending, octet | 0x80) {
                 return Err(INVALID);
             }
-            pending = set.left_graphic(octet)?;
-            adjacent = g1.adjacency();
+            pending = set.following(octet | 0x80, previous)?;
+            adjacent = set.adjacency(octet | 0x80);
             continue;
         }
         match octet {
@@ -394,8 +395,8 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 if !set.accepts_prefix(pending, octet) {
                     return Err(BasicError::UnsupportedRepertoire);
                 }
-                pending = set.graphic(octet)?;
-                adjacent = g1.adjacency();
+                pending = set.following(octet, previous)?;
+                adjacent = set.adjacency(octet);
             }
         }
     }

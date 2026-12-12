@@ -27,6 +27,7 @@ mod t101_marks;
 mod t101_picture;
 mod t101_primary;
 mod t101_reset;
+mod vietnamese;
 
 fn after_nsr(contents: &[u8]) -> bool {
     let b = [b"\x1b!K\x1f@@".as_slice(), contents].concat();

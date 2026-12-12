@@ -8017,8 +8017,9 @@ using the registered interchange positions. These three types also admit the two
 JIS X 0213:2000 planes (IR 228/229) and amended plane one (IR 233).
 They also admit the seven registered CNS planes (IR 171/172, 183–187).
 All 19 multibyte registrations have packaged examples, including directly
-encoded Blissymbols (IR 169) and KPS 9566-97 (IR 202). Blissymbol indicator
-combinations remain open; the witnesses do not establish full DER support.
+encoded Blissymbols (IR 169) and KPS 9566-97 (IR 202). The IR 169 profile tests
+all base/indicator pairs against the symbol list, using base first. The
+list specifies permitted combinations, not historical interchange order.
 G1 right-half coverage includes IR 126, 129, 144, 153, 156 and 164
 where the string type admits them; GeneralString, TeletexString and
 VideotexString can instead shift G1 into the left half and restore G0.
@@ -8072,12 +8073,13 @@ All seven section 2.2 registrations now have
 packaged examples; ANSEL single and spanning marks have packaged tests;
 same-side and long stacks include marks on both halves of a spanning
 sign, preserving the 74 two-above witnesses. All 43 section 2.3
-registrations also have packaged examples. IR 142 letter accents and ten spacing
-forms are supported, as is underline before a complete admitted graphic.
-Three deprecated spacing forms remain unsupported.
+registrations also have packaged examples. IR 142 letter accents and all
+thirteen spacing forms are supported, as is underline before a complete
+admitted graphic. IR 70/90/142 retain the 1983 spacing alternatives; IR
+156 follows the 1994 edition.
 IR 234 directional characters are validated as encoded graphics, not rendered.
 The IR 158 acute and high ogonek and IR 167 vocalization marks are individual
-registered graphics. IR 180 tones still lack sequence validation. Track the broad types against the
+registered graphics. IR 180 distinguishes 16 direct and 44 composite uppercase forms. Track the broad types against the
 [fixed six-section register inventory](../assurance/der-foundation/consumer/src/registered-sets.md),
 distinct from the list of universal tags. Wider NAPLPS and register coverage and final acceptance remain open.
 Track those gaps by family in the [v0.34.3 registered-string worklist](assurance/der-registered-string-worklist.md).

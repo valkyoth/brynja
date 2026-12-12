@@ -34,6 +34,8 @@ mod registered_controls;
 #[cfg(test)]
 mod registered_inventory;
 #[cfg(test)]
+mod bliss_inventory;
+#[cfg(test)]
 mod writer;
 
 /// Cross the crate boundary in both input and output types, without conversion.
@@ -88,6 +90,7 @@ mod tests {
         use brynja_encoding_der::BasicType::*;
         let l = limits().map_err(|_| "limits")?;
         super::registered_inventory::check(l);
+        super::bliss_inventory::check(l);
         super::registered_controls::check(l);
         let mut staging = [0; 4];
         let positive =
@@ -175,6 +178,13 @@ mod tests {
             (GraphicString, b"\x19\x08\x1b(Sa4 5a"),
             (ObjectDescriptor, b"\x07\x0a\x1b(Xa_\x1b(S5a"),
             (GraphicString, b"\x19\x07\x1b(X7A>T"),
+            (GraphicString, b"\x19\x05\x1b(bC "),
+            (GeneralString, b"\x1b\x06\x1b(lLA "),
+            (ObjectDescriptor, b"\x07\x08\x1b-J\x1b~\xcc\xc4 "),
+            (ObjectDescriptor, b"\x07\x08\x1b-Z\x1b~\xa0A\xb0"),
+            (GraphicString, b"\x19\x07A\x1b-Z\x1b~\xb0"),
+            (GeneralString, b"\x1b\x09\x1b-Z\x1b~\xa1\xb4\xa6\xb3"),
+            (GeneralString, b"\x1b\x06\x1b-Z\x0e%2"),
             (GeneralString, b"\x1b\x08\x1b(OI\x1b(Ku"),
             (GraphicString, b"\x19\x08\x1b(OH\x1b(Ku"),
             (GeneralString, b"\x1b\x08\x1b(PI\x1b(@i"),
@@ -476,6 +486,10 @@ mod tests {
             (GeneralString, b"\x1b\x09\x1b!K\x1f@@\x84\xc1\x85"), // high-bit mask identifier
             (GeneralString, b"\x1b\x09\x1b!K\x1f@@X\x86\xc0"), // high-bit REP count
             (GeneralString, b"\x1b\x0a\x1b!K\x1f@@\x82A\x1bE"), // not a registered END
+            (GeneralString, b"\x1b\x08\x1b(tL\x1b(Ba"),
+            (GraphicString, b"\x19\x08\x1b(|I\x1b(Ba"),
+            (GraphicString, b"\x19\x07\x1b-Z\x1b~\xa1\xb2"),
+            (GeneralString, b"\x1b\x08\x1b-Z\x1b~\xa5\xb4\xb2"),
             (GeneralString, b"\x1b\x0b\x1b(OVIEB\x1b(K@"),
             (ObjectDescriptor, b"\x07\x0a\x1b(PB]VaEVq"),
             (GraphicString, b"\x19\x0c\x1b(!Ebksp!c{<"),
@@ -498,7 +512,7 @@ mod tests {
             (GeneralString, b"\x1b\x0a\x1b(!Ezp!{y("),
             (GraphicString, b"\x19\x0a\x1b(O]a\x1b(P^q"),
             (GraphicString, b"\x19\x07\x1b-Z\x1b~\xa1\xb0"), // Ă + grave: use the direct AF
-            (ObjectDescriptor, b"\x07\x08\x1b-Z\x1b~\xa0A\xb0"), // A + grave needs the VN2 composite mechanism
+            (ObjectDescriptor, b"\x07\x08\x1b-Z\x1b~\xa0a\xb0"), // already encoded directly
             (ObjectDescriptor, b"\x07\x08\x1b(OB\x1b(Be"), // IR 6, not IR 21
             (GeneralString, b"\x1b\x08\x1b(PR\x1b(KT"), // wrong companion chart
             (GraphicString, b"\x19\x09\x1b(PVC\x1b(@a"),

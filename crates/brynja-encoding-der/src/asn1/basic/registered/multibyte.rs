@@ -66,16 +66,18 @@ pub(super) fn designation(
 }
 
 impl Set {
-    pub(super) fn check_pair(self, row: u8, col: u8) -> Result<(), BasicError> {
-        // IR 169 sheet 3.729: indicator combinations depend on the base
-        // symbol's notes. Recognizing their cells is not sequence validation.
+    pub(super) fn consume_pair(self, row: u8, col: u8, rest: &[u8]) -> Result<&[u8], BasicError> {
+        // IR 169 indicators are suffixes, never standalone cells.
         if self == Self::Ir169 && row == 0x23 && (0x21..=0x33).contains(&col) {
             return Err(BasicError::UnsupportedRepertoire);
         }
-        if self.direct_graphic(row, col) {
-            Ok(())
+        if !self.direct_graphic(row, col) {
+            return Err(INVALID);
+        }
+        if self == Self::Ir169 {
+            super::bliss::suffix(row, col, rest)
         } else {
-            Err(INVALID)
+            Ok(rest)
         }
     }
 

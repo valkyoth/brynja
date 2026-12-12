@@ -184,17 +184,23 @@ impl Body {
                 Ok(rest)
             }
             _ => {
+                if self.graphics.vn2_at(code) {
+                    let chart = g1::G1::Ir180;
+                    chart.following(code | 0x80, previous)?;
+                    self.previous = chart.adjacency(code | 0x80);
+                    return Ok(tail);
+                }
                 let rest = self
                     .graphics
                     .character(bytes, true)
                     .ok_or(BasicError::UnsupportedRepertoire)?;
                 self.previous = match self.graphics {
                     _ if rest.len() != tail.len() => Adjacent::Graphic,
-                    GraphicContext::Ordinary(_, state @ g1::State::Left(_)) if code < 0x80 => {
-                        state.adjacency()
+                    GraphicContext::Ordinary(_, g1::State::Left(set)) if code < 0x80 => {
+                        set.adjacency(code | 0x80)
                     }
-                    GraphicContext::Ordinary(_, state @ g1::State::Right(_)) if code >= 0xa0 => {
-                        state.adjacency()
+                    GraphicContext::Ordinary(_, g1::State::Right(set)) if code >= 0xa0 => {
+                        set.adjacency(code)
                     }
                     GraphicContext::Ordinary(..) if code == b' ' => Adjacent::space(Pending::None),
                     GraphicContext::Ordinary(g0, _) => previous.graphic(g0, code, true)?,

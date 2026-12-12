@@ -68,6 +68,15 @@ impl Registers {
         self.set(self.gl)
     }
 
+    pub(in super::super) fn vn2_at(self, byte: u8) -> bool {
+        let set = match byte {
+            0x20..=0x7f => self.left(),
+            0xa0..=0xff => self.set(self.gr),
+            _ => return false,
+        };
+        set == Set::RegisteredG1(g1::G1::Ir180)
+    }
+
     pub(in super::super) fn graphic_at_delete(self) -> bool {
         !self.left().has_space_delete()
     }
@@ -360,6 +369,9 @@ impl Registers {
     ) -> Result<(Previous, &'a [u8]), BasicError> {
         let cell = byte & 0x7f;
         let rest = match set {
+            Set::Primary if b"AEIOUY".contains(&cell) => {
+                return Ok((Previous::Registered(Adjacent::Ir6Vowel), tail));
+            }
             Set::Primary if (0x21..=0x7e).contains(&cell) => tail,
             Set::Supplementary if matches!(cell,0x21..=0x3f | 0x50..=0x7e) => tail,
             Set::Supplementary if (0x40..=0x4f).contains(&cell) => {
@@ -378,7 +390,11 @@ impl Registers {
                 ));
             }
             Set::RegisteredG1(chart) => {
-                return self.finish_registered(chart.graphic(cell | 0x80)?, tail, primary);
+                let pending = chart.following(cell | 0x80, previous.adjacent())?;
+                if chart == g1::G1::Ir180 {
+                    return Ok((Previous::Registered(chart.adjacency(cell | 0x80)), tail));
+                }
+                return self.finish_registered(pending, tail, primary);
             }
             _ => return Err(Invalid),
         };

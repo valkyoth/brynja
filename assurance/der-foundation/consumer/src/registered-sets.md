@@ -60,13 +60,17 @@ fixtures for letter and spacing accents and underlined graphics; the deprecated 
 grave, circumflex and tilde remain outside the profile. IR 167 fixtures
 preserve an isolated vocalization mark and a marked letter in both left
 and right invocations. IR 158 fixtures preserve the acute and high ogonek
-without requiring a base. For IR 180 the parser distinguishes assigned but unsupported marks from
-unassigned cells. Neither is passed through. Separate IR 234 fixtures
+without requiring a base. IR 180 has a separate 16-direct/44-composite test;
+its five combining tones cannot stand alone. Separate IR 234 fixtures
 preserve direction marks, embeddings, overrides and pop without rendering.
 
 All 19 section 2.4 entries have witnesses. The Blissymbol witness is a
-directly encoded base symbol. Its 19 indicators still require separate
-sequence validation; they are not admitted as standalone graphics.
+directly encoded base symbol. The [base/indicator matrix](ir169-notes.txt)
+also checks every pair on all three broad types. Each line is a numbered
+row of the IR 169 symbol list, in column order. A dash denotes an empty
+Notes cell; other tokens give the printed note numbers in order. The
+consumer interprets these numbers separately from the compact library
+lookup. Indicators are not admitted as standalone graphics.
 
 All 13 primary control sets in section 2.5 have witnesses. IR 104 has only
 ESC; its witness uses ESC to designate Katakana and then encodes a graphic.

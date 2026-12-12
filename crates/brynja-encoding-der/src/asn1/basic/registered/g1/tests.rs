@@ -166,10 +166,16 @@ fn ir180_direct_uppercase_tones_are_not_bare_two_byte_composites() {
                 // Invoke G1 with NBSP first; ASCII bases still use G0.
                 let wire = [27, b'-', b'Z', 27, b'~', 0xa0, base, tone];
                 assert!(kind.from_contents(&wire[..7], 7).is_ok());
-                assert_eq!(
-                    kind.from_contents(&wire, wire.len()).err(),
-                    Some(super::BasicError::UnsupportedRepertoire)
-                );
+                let bare = [base, tone];
+                assert!(kind.from_contents(&bare, bare.len()).is_err());
+                if cell == 0 {
+                    assert!(kind.from_contents(&wire, wire.len()).is_ok());
+                } else {
+                    assert_eq!(
+                        kind.from_contents(&wire, wire.len()).err(),
+                        Some(super::BasicError::UnsupportedRepertoire)
+                    );
+                }
             }
         }
     }
@@ -251,6 +257,7 @@ fn ir142_underline_needs_one_complete_graphic() {
         &b"\x1b-J\x1b~\xcc "[..],
         b"\x1b-J\x1b~\xcc\xc2g",
         b"\x1b-J\x1b~\xcc\xce ",
+        b"\x1b-J\x1b~\xcc\xc1 ",
         b"\x1b-J\x1b~\xcc\x1b(@A",
     ] {
         for kind in [
@@ -270,7 +277,6 @@ fn ir142_underline_needs_one_complete_graphic() {
         &b"\x1b-J\x1b~\xcc"[..],
         b"\x1b-J\x1b~\xcc\xccA",
         b"\x1b-J\x1b~\xcc\xc2!",
-        b"\x1b-J\x1b~\xcc\xc1 ",
         b"\x1b-J\x1b~\xcc\x0dA",
         b"\x1b-J\x1b~\xcc\x7fA",
         b"\x1b-J\x1b~\xcc\x1b(!@A",
@@ -315,7 +321,7 @@ fn all_g1_graphics_at_first_use_and_after_replacement() {
                     assert_eq!(
                         kind.from_contents(&still_active, still_active.len())
                             .is_ok(),
-                        allowed && bit
+                        allowed && (bit || (next == b'Z' && (0xb0..=0xb4).contains(&byte)))
                     );
                 }
             }

@@ -17,9 +17,9 @@ the source sheets, current accepted forms and tag restrictions.
 | --- | --- |
 | A1. Backspace and overstrikes | Closed at the wire layer. See A1 below for the IR 25 exception and display boundary. |
 | A2. Bibliographic combining marks | IR 31/55 Greek accents and numeric primes; IR 38/53 Latin marks and split ligatures; IR 231 ANSEL combining marks. Establish base, ordering and multi-character rules from each registration, not from a generic Unicode combining-class test. |
-| A3. Other script-specific marks | IR 59, 158 and 167 closed at the encoded-repertoire level. Only IR 180 remains: 16 of 60 toned uppercase vowels have direct cells; the other 44 need the VN2 composite spelling. Obtain the actual ESC sequence or a verifiable implementation before admitting it. |
-| A4. Blissymbol indicators | IR 169: match its 19 indicator positions to permitted base symbols and exclude combinations already directly encoded. The multibyte occupancy test establishes neither. |
-| A5. Overlays and spacing alternatives | Separate listed characters from optional display effects in IR 70/90/99/128/142/156 and T.61. Record each reviewed restriction as a sending rule, a profile limit or an implementation gap; do not broaden acceptance simply to make every assigned byte pass. |
+| A3. Other script-specific marks | IR 59, 158 and 167 closed at the encoded-repertoire level. IR 180 uses the registered G1 designation and VN2 base-then-tone rule for the 44 uppercase combinations without a dedicated cell. This is the X.690 registration profile, not a general VN2 file decoder. |
+| A4. Blissymbol indicators | Closed for the documented base-first profile. IR 169 sheets 3.628–729 supply 2,267 annotation cells, checked with each of 19 indicators and all three broad tags. The source does not specify byte order for combinations. |
+| A5. Overlays and spacing alternatives | Closed. IR 70/90/142 preserve the 1983 alternatives; IR 156 follows 1994. T.61 admits all thirteen separate marks, and its underline requires a complete graphic. IR 99/128 preserve the three Table 27 marks with SPACE only; §7.1 excludes the non-SPACE display effects from the repertoire. |
 
 A2a closed at the encoded-cluster level: the [two Greek charts](../../release-notes/RELEASE_NOTES_0.34.3.md)
 have distinct order, base, numeral and accent tests. IR 31's entry

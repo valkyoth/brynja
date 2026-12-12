@@ -26,10 +26,7 @@ fn all_latin_letter_and_spacing_accent_pairs() {
             let ir142 = [27, b'-', b'J', 27, b'~', high_mark, b' '];
             let ir90 = [27, b'(', b'l', mark, b' '];
             for wire in [&ir142[..], &ir90] {
-                assert_eq!(
-                    kind.from_contents(wire, wire.len()).is_ok(),
-                    broad && !matches!(mark, 0x41 | 0x43 | 0x44)
-                );
+                assert_eq!(kind.from_contents(wire, wire.len()).is_ok(), broad);
             }
             let space = [27, b'-', b'R', 27, b'~', high_mark, b' '];
             assert_eq!(
@@ -129,10 +126,7 @@ fn ir90_prefixes_cannot_be_dropped_or_reinterpreted_in_another_set() {
     }
     for mark in [0x41, 0x43, 0x44] {
         let body = [27, b'(', b'l', mark, b' '];
-        assert_eq!(
-            GeneralString.from_contents(&body, body.len()).err(),
-            Some(super::BasicError::UnsupportedRepertoire)
-        );
+        assert!(GeneralString.from_contents(&body, body.len()).is_ok());
     }
 }
 
@@ -152,10 +146,49 @@ fn ir142_accent_requires_its_base_across_invocations() {
     }
     for mark in [0xc1, 0xc3, 0xc4] {
         let spacing = [27, b'-', b'J', 27, b'~', mark, b' '];
+        assert!(GeneralString.from_contents(&spacing, spacing.len()).is_ok());
+    }
+}
+
+#[test]
+fn spacing_forms_follow_the_designated_edition_and_overlay_repertoire() {
+    for mark in *b"ACD" {
+        for bytes in [
+            &[27, b'(', b'b', mark, 32][..],
+            &[27, b'(', b'l', b'L', mark, 32],
+            &[27, b'(', b'v', b'L', mark, 32],
+            &[27, b'-', b'J', 27, b'~', 0xcc, mark | 0x80, 32],
+            &[27, b'-', b'J', 14, mark, 15, 32],
+        ] {
+            assert!(
+                GeneralString
+                    .from_contents(bytes, bytes.len())
+                    .is_ok_and(|v| v.contents() == bytes)
+            );
+            assert!(bytes.split_last().is_some_and(|(_, short)| {
+                GeneralString.from_contents(short, short.len()).is_err()
+            }));
+        }
+        let later = [27, b'-', b'R', 27, b'~', mark | 0x80, 32];
         assert_eq!(
-            GeneralString.from_contents(&spacing, spacing.len()).err(),
-            Some(super::BasicError::UnsupportedRepertoire)
+            GeneralString.from_contents(&later, later.len()).err(),
+            Some(super::INVALID)
         );
+    }
+    for selector in *b"t|" {
+        for mark in *b"@IL" {
+            let spacing = [27, b'(', selector, mark, 32];
+            assert!(GeneralString.from_contents(&spacing, spacing.len()).is_ok());
+            // X3.110 §7.1: presentation over a non-SPACE base does not
+            // add a character to the graphic repertoire.
+            for base in b'!'..=b'~' {
+                let overlay = [27, b'(', selector, mark, 27, b'(', b'B', base];
+                assert_eq!(
+                    GeneralString.from_contents(&overlay, overlay.len()).err(),
+                    Some(super::BasicError::UnsupportedRepertoire)
+                );
+            }
+        }
     }
 }
 

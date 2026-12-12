@@ -35,6 +35,15 @@ pub(super) enum GraphicContext {
 }
 
 impl GraphicContext {
+    pub(super) fn vn2_at(self, byte: u8) -> bool {
+        match self {
+            Self::Ordinary(_, g1::State::Left(g1::G1::Ir180)) => (0x20..=0x7f).contains(&byte),
+            Self::Ordinary(_, g1::State::Right(g1::G1::Ir180)) => byte >= 0xa0,
+            Self::Ordinary(..) => false,
+            Self::AfterReset(regs) => regs.vn2_at(byte),
+        }
+    }
+
     pub(super) fn change<'a>(
         &mut self,
         bytes: &'a [u8],
@@ -202,8 +211,8 @@ fn ir133_item(code: u8, rest: &[u8], graphics: GraphicContext) -> Result<&[u8], 
 fn ir136_item(code: u8, rest: &[u8], previous: Adjacent) -> Result<&[u8], BasicError> {
     match (code, rest) {
         (0x88..=0x90 | 0x95..=0x9f, _) => Ok(rest),
-        (0x86, [0x40..=0x7f, tail @ ..]) if matches!(previous, Adjacent::Ir136Spacing) => Ok(tail),
-        (0x87, _) if matches!(previous, Adjacent::Ir136Spacing) => Ok(rest),
+        (0x86, [0x40..=0x7f, tail @ ..]) if previous.ir136_spacing() => Ok(tail),
+        (0x87, _) if previous.ir136_spacing() => Ok(rest),
         _ => Err(BasicError::UnsupportedRepertoire),
     }
 }

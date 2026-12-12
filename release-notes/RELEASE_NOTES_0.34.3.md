@@ -402,8 +402,8 @@ portion is possible from bytes alone: reversing two marks can change the
 character. The filing distinction between 48 and 49 survives round-trip.
 
 IR 90 sheet 3.292 specifies ISO 6937/2 annexes B and C for its 13 accent
-prefixes and underline (4C). As for IR 142, ten marks can precede SPACE;
-the deprecated spacing grave, circumflex and tilde remain unsupported.
+prefixes and underline (4C). As for IR 142, all thirteen can precede
+SPACE, including the three deprecated alternatives.
 For a Latin letter the G0 designation must change from IR 90 to IR 2 or
 IR 6. Underline may also precede SPACE or an assigned IR 90 spacing cell.
 Positions 40 and 49 are unassigned, not accent prefixes.
@@ -425,8 +425,8 @@ absent from IR 72. A repeated designation still cannot switch editions.
 | [IR 173, third mosaic set](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/173.pdf) | d | 21–2D, 2F–7D | `ea156b45c3e9aa67b397a4cbdc9f2a776c21806a621a4dae7df0f4e18947318c` |
 
 Revised IR 70 admits its 13 ISO 6937 Latin accents with IR 2 or IR 6
-letters and ten marks with SPACE. The profile does not accept the alternative
-spacing grave, circumflex and tilde. With Greek IR 150, acute and diaeresis
+letters and all thirteen marks with SPACE. Sheet 3.232a specifies
+ISO 6937/2 plus Addendum 1 except at the indicated positions. With Greek IR 150, acute and diaeresis
 have their listed letter pairs; 40 hex (diaeresis with accent) takes only
 small iota or upsilon, not a Latin letter or SPACE. See
 [ETS 300 072](https://www.etsi.org/deliver/etsi_i_ets/300001_300099/300072/01_60/ets_300072e01p.pdf),
@@ -435,7 +435,7 @@ Part 1 pp. 28–30 (GI33 and GY33). IR 70 positions 49 and 4C remain unassigned.
 Withdrawn IR 99 uses the ANSI X3.110 Tables 18, 26–27 combinations described
 below for IR 128: all 16 marks with SPACE, and 13 marks with admitted IR 6
 or IR 102 Latin base letters. Overbar, slant and underline on non-SPACE
-graphics remain unsupported. Selection of IR 99 does not change it to IR 128.
+graphics are display combinations outside the repertoire (§7.1). Selection of IR 99 does not change it to IR 128.
 IR 99's fixture uses FULL CROSS at 65; the ISO sheet, not a
 generic iconv conversion, establishes that assignment. The independent
 pyasn1 round trips checked only the 18 DER frames, not their graphic cells.
@@ -576,9 +576,23 @@ GeneralString and ObjectDescriptor, not TeletexString or VideotexString:
 - [Blissymbol IR 169](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/169.pdf)
   (`ESC $ ( F`, PDF SHA-256 `4c3383874ef94677111b025ca9a56ddeee282fcad9b03d9cbf3fc3d73167a75e`):
   the name list on sheets 3.627–628 and 3.728 bounds the 18 general characters
-  and digits and the 2,267 directly encoded base symbols. The 19 indicators
-  are assigned but unsupported: sheet 3.729 restricts combinations by base
-  symbol, including combinations already represented by a single code.
+  and digits and the 2,267 directly encoded base symbols. For each of the 19
+  indicators, read the [Notes column](../assurance/der-foundation/consumer/src/ir169-notes.txt)
+  on sheets 3.628–728, using the key on 3.729. Note 2 permits one
+  indicator on the whole symbol. Notes 3–9 exclude respectively indicator
+  6, 1, 4, 11, 17, 5 or 19 where a direct code is specified. Do not infer
+  more aliases by comparing rendered shapes. One explicit note 10 and
+  671 blank entries give no permission. The consumer tests all 43,073
+  pairs per broad type (30,092 admitted), separately from the cell grid.
+  The transcription uses the grid positions on PDF pages 28–128, checked
+  against printed row/column numbers. Exception numbers were cross-checked
+  by digit shape and discrepant scans inspected directly, including the
+  faint punctuation at 18/68.
+  IR 169 §§1.2 and 1.4 give combination rules, not an octet order. The
+  Brynja profile uses a base immediately followed by one optional indicator.
+  [WG2 N5228 §§3 and 4.3](https://www.unicode.org/wg2/docs/n5228-blissymbols.pdf)
+  discusses old and proposed models; it is not an IR 169 wire standard.
+  No historical wire interoperability or glyph composition is asserted.
 - [Korean IR 202](https://itscj.ipsj.or.jp/ir/202.pdf)
   (`ESC $ ( N`, PDF SHA-256 of the ISO archive copy
   `a3a7ac70e9098fdc0e7974849149f61855cb93bf93449580e2b35e9ae7db3c98`):
@@ -1474,10 +1488,12 @@ They do not expand TeletexString or VideotexString.
 | [IR 234](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/234.pdf) | Latin/Hebrew | `6a` | `3f39ec74580d025aa81979ab67812632fa10916fda6338c8ecede623a34b2b84` |
 
 IR 142's 13 accent prefixes accept their assigned basic Latin letter pairs
-with IR 2 or the same letters in IR 6. Ten also accept SPACE. Under
+with IR 2 or the same letters in IR 6. All thirteen also accept SPACE. Under
 [ISO 6937-2:1983](https://cdn.standards.iteh.ai/samples/13467/bc4b11f99ffb4f11a07d28e4969d7689/ISO-6937-2-1983.pdf),
 the two-byte spacing grave, circumflex and tilde are deprecated alternatives;
-this profile returns `UnsupportedRepertoire` for them. The 1983 Table 4
+the 1983 edition explicitly permits them. Preserve them in IR 70, 90
+and 142. They are separate from the IR 156 rules in the 1994 edition.
+X.690 §11.4 concerns designation and invocation, not transcoding to IR 6. The 1983 Table 4
 codes small g with the acute prefix (C2 67), not CB 67. Across 689 letter and
 SPACE pairs, system iconv (`ISO_6937-2:1983`) differed on those two g pairs
 and accepted the deprecated tilde plus SPACE. The codec preserves encodings
@@ -1506,10 +1522,9 @@ also distinguishes this sign from a combining diacritic. The codec preserves
 both single cells without assigning a Unicode equivalent. The registration
 lists a G1 designation in addition to the G2/G3 use described for Latin-6.
 
-IR 180 combining tones return
-`UnsupportedRepertoire`. Unassigned cells remain
-invalid. A following graphic does not turn an unsupported byte into an
-admitted sequence. No shaping, text layout or Unicode conversion is performed.
+IR 180 tones require a preceding eligible vowel as described below.
+Unassigned cells remain invalid. No shaping, text layout or Unicode
+conversion is performed.
 
 IR 234 registers its direction marks, embeddings, overrides and pop as
 individual **graphics**. They are not ISO 2022 shifts or DER delimiters.
@@ -1520,14 +1535,25 @@ an unmatched pop has no display effect, and a paragraph ends an outstanding
 embedding. Neither requires rejecting the encoded value or adding a pop on
 write. Display or identifier policies can impose tighter restrictions.
 
-In particular, [TCVN 5712:1993 §5.2](https://thuvienphapluat.vn/TCVN/Dien-dien-tu/TCVN-5712-1993-Cong-nghe-thong-tin-Bo-ma-chuan-8-bit-ki-tu-Viet-906726.aspx)
-specifies an ISO 2022 escape for composite VN2 uppercase letters without a
-precomposed representation. A generic Unicode vowel-plus-tone rule does not
-establish that wire encoding; the five IR 180 tone cells remain unsupported.
-Of the twelve uppercase vowels with five possible tones each, Ă, Â, Ê and Ô
-each have four directly encoded forms (grave, hook, tilde and acute) in
-sheets 3.776–778. The other 44 need the composite mechanism. The tests
-exercise all 16 direct cells and reject bare base–tone input for all 60.
+[TCVN 5712:1993 §§4.4, 4.7 and 5.2](https://thuvienphapluat.vn/TCVN/Dien-dien-tu/TCVN-5712-1993-Cong-nghe-thong-tin-Bo-ma-chuan-8-bit-ki-tu-Viet-906726.aspx)
+defines a composite as a base followed by its combining tone and calls
+for an ISO 2022 escape. For DER we interpret that within the registered
+G-set, not as permission for a private per-letter escape. [IR 180
+sheet 3.774](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/180.pdf)
+has only G1/G2/G3 designations. X.690 §§8.23.5.1 and 11.4 select G1
+(`ESC - Z`) and prohibit repeating its designation while active.
+ECMA-35 §6.3.3(b) allows the registered combining graphics without a
+separate presentation command. For example, IR 6 A, `ESC - Z ESC ~`,
+B0 represents À; later IR 6 A and IR 180 B0 need no second ESC.
+A tone byte without the designated, invoked chart does **not** suffice.
+
+Sheets 3.776–778 encode 16 uppercase combinations directly (Ă, Â, Ê,
+Ô times grave, hook, tilde, acute). The remaining 44 use a single tone:
+B4 alone on those four bases, or B0–B4 on IR 6 A/E/I/O/U/Y or IR 180
+Ơ/Ư. The packaged matrix checks every candidate chart cell, including
+after NSR, not just those twelve bases. GNU iconv's TCVN5712-1:1993
+mapping for the shared graphic bytes and Unicode NFC agreed on all
+60 results. Neither tests VN2 escape syntax or national file formats.
 VN1's C0/C1 assignments are not substitutes for these missing VN2 spellings.
 
 All 43 designation finals matched the archived index. pyasn1 0.6.5

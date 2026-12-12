@@ -125,12 +125,12 @@ fn after_control(controls: Controls, body: &[u8], previous: Previous) -> Option<
     if let Some((code, data)) = controls.c1(body) {
         return match (code, data) {
             (0x86, [count, tail @ ..])
-                if previous == Previous::Graphic
+                if previous.adjacent().ir136_spacing()
                     && (0x40..=0x7f).contains(&controls.operand(*count)) =>
             {
                 Some(tail)
             }
-            (0x87, tail) if previous == Previous::Graphic => Some(tail),
+            (0x87, tail) if previous.adjacent().ir136_spacing() => Some(tail),
             // Text, blink and field protection; no device-specific EDCs.
             (0x88..=0x90 | 0x95..=0x9f, tail) => Some(tail),
             _ => None,

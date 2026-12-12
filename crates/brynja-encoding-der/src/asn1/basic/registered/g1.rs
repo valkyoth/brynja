@@ -1,6 +1,6 @@
 //! Reviewed 96-position G1 sets; at most one active G1 invocation area at a time.
 
-use super::{BasicError, BasicType, INVALID, Pending};
+use super::{Adjacent, BasicError, BasicType, INVALID, Pending};
 
 #[cfg(test)]
 mod tests;
@@ -50,6 +50,13 @@ impl G1 {
     }
 
     pub(super) fn graphic(self, octet: u8) -> Result<Pending, BasicError> {
+        self.following(octet, Adjacent::Other)
+    }
+
+    // IR 180 assigns B0–B4 to combining tones. TCVN 5712:1993 §§4.4,
+    // 4.7 and 5.2 put them AFTER the vowel, only if no direct VN2 cell
+    // exists. The caller has already designated and invoked the G1 set.
+    pub(super) fn following(self, octet: u8, previous: Adjacent) -> Result<Pending, BasicError> {
         let assigned = match self {
             Self::Ir109 => {
                 octet >= 0xa0 && !matches!(octet, 0xa5 | 0xae | 0xbe | 0xc3 | 0xd0 | 0xe3 | 0xf0)
@@ -103,7 +110,11 @@ impl G1 {
             // IR 167 sheet 3.548 assigns vocalization marks to individual cells.
             Self::Ir167 => matches!(octet, 0xa0 | 0xa4 | 0xa8..=0xf2 | 0xfb..=0xff),
             Self::Ir180 => match octet {
-                0xb0..=0xb4 => return Err(BasicError::UnsupportedRepertoire),
+                0xb0..=0xb4 => match previous {
+                    Adjacent::Ir6Vowel | Adjacent::Ir180Vowel { dot_only: false } => true,
+                    Adjacent::Ir180Vowel { dot_only: true } if octet == 0xb4 => true,
+                    _ => return Err(BasicError::UnsupportedRepertoire),
+                },
                 _ => octet >= 0xa0,
             },
             Self::Ir181 => {
@@ -129,14 +140,14 @@ pub(super) enum State {
     Saved(G1), // Still designated, but LS0 restored G0 to GL.
 }
 
-impl State {
-    // Called only after decoding an assigned G1 cell. The 96-position
-    // IR 129 mosaic has the same repeat eligibility in GL and GR.
-    pub(super) fn adjacency(self) -> super::Adjacent {
-        if matches!(self, Self::Left(G1::Ir129) | Self::Right(G1::Ir129)) {
-            super::Adjacent::Ir136Spacing
-        } else {
-            super::Adjacent::Graphic
+impl G1 {
+    // The logical chart position is independent of the invocation area.
+    pub(super) fn adjacency(self, gr: u8) -> Adjacent {
+        match (self, gr) {
+            (Self::Ir129, _) => Adjacent::Ir136Spacing,
+            (Self::Ir180, 0xa1..=0xa4) => Adjacent::Ir180Vowel { dot_only: true },
+            (Self::Ir180, 0xa5..=0xa6) => Adjacent::Ir180Vowel { dot_only: false },
+            _ => Adjacent::Graphic,
         }
     }
 }
@@ -185,8 +196,9 @@ pub(super) fn designate(
     kind: BasicType,
     active: State,
     has_shifts: bool,
+    previous: Adjacent,
     bytes: &[u8],
-) -> Result<(State, Pending, &[u8]), BasicError> {
+) -> Result<(State, Pending, Adjacent, &[u8]), BasicError> {
     let (&final_byte, rest) = bytes.split_first().ok_or(INVALID)?;
     let set = chart(final_byte)?;
     // Table 8 gives finite lists for the service string types. Only the
@@ -219,9 +231,17 @@ pub(super) fn designate(
         _ => return Err(INVALID),
     };
     let (&first, remaining) = rest.split_first().ok_or(INVALID)?;
-    if left {
-        Ok((State::Left(set), set.left_graphic(first)?, remaining))
+    let (active, gr) = if left && (0x20..=0x7f).contains(&first) {
+        (State::Left(set), first | 0x80)
+    } else if !left && first >= 0xa0 {
+        (State::Right(set), first)
     } else {
-        Ok((State::Right(set), set.graphic(first)?, remaining))
-    }
+        return Err(INVALID);
+    };
+    Ok((
+        active,
+        set.following(gr, previous)?,
+        set.adjacency(gr),
+        remaining,
+    ))
 }

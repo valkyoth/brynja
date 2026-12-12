@@ -147,7 +147,6 @@ fn supplementary_teletext_marks_are_distinct_from_holes() {
                 let space = [27, b'(', selector, byte, b' '];
                 let expected = match (selector, byte) {
                     (b'b', 0x40 | 0x49 | 0x4c) => invalid,
-                    (b'b', 0x41 | 0x43 | 0x44) => Some(BasicError::UnsupportedRepertoire),
                     _ => None,
                 };
                 assert_eq!(kind.from_contents(&space, space.len()).err(), expected);

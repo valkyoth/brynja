@@ -23,7 +23,14 @@ pub(super) fn change<'a>(
             }
             let (first, rest) = tail.split_first().ok_or(INVALID)?;
             *active = State::Left(set);
-            Ok((set.left_graphic(*first)?, active.adjacency(), rest))
+            if !(0x20..=0x7f).contains(first) {
+                return Err(INVALID);
+            }
+            Ok((
+                set.following(*first | 0x80, previous)?,
+                set.adjacency(*first | 0x80),
+                rest,
+            ))
         }
         [0x0f, tail @ ..] if primary.locking_shifts() => {
             let State::Left(set) = *active else {
@@ -47,9 +54,10 @@ pub(super) fn change<'a>(
             Ok((next, adjacent, end))
         }
         [0x1b, b'-', tail @ ..] if plain => {
-            let (state, next, rest) = g1::designate(kind, *active, primary.locking_shifts(), tail)?;
+            let (state, next, adjacent, rest) =
+                g1::designate(kind, *active, primary.locking_shifts(), previous, tail)?;
             *active = state;
-            Ok((next, state.adjacency(), rest))
+            Ok((next, adjacent, rest))
         }
         [0x1b, b'-', ..] => Err(BasicError::UnsupportedRepertoire),
         [0x1b, intermediate, tail @ ..] => {

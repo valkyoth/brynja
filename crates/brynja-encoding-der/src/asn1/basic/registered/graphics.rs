@@ -59,6 +59,10 @@ pub(super) fn greek_accent(mark: u8, octet: u8) -> bool {
 pub(super) enum Adjacent {
     Other,
     Graphic,
+    Ir6Vowel, // Also an IR 136 spacing graphic.
+    Ir180Vowel {
+        dot_only: bool,
+    },
     Ir136Spacing, // A single spacing byte in the T.101 III repertoire.
     DualUse(u8, u8),
     FrenchBase(u8),
@@ -81,7 +85,14 @@ impl Adjacent {
         !matches!(self, Self::Other | Self::Backspace { .. })
     }
 
+    pub(super) fn ir136_spacing(self) -> bool {
+        matches!(self, Self::Ir136Spacing | Self::Ir6Vowel)
+    }
+
     pub(super) fn graphic(self, set: G0, octet: u8, plain: bool) -> Result<Self, BasicError> {
+        if plain && set == G0::Ir6 && b"AEIOUY".contains(&octet) {
+            return Ok(Self::Ir6Vowel);
+        }
         if plain
             && matches!((set, octet), (G0::Ir6, 0x21..=0x7e)
             | (G0::Ir128, 0x21..=0x3f | 0x50..=0x7e))

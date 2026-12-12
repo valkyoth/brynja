@@ -13,10 +13,7 @@ fn domain_header_controls_its_own_pel_width() {
         let width = usize::from((format - 0xc0) / 4 % 8) + 1;
         for n in 0..=9 {
             let pel = [0xff].repeat(n);
-            assert_eq!(
-                admits(&[&[0xa1, format][..], &pel].concat()),
-                format < 0xe0 && n <= width
-            );
+            assert_eq!(admits(&[&[0xa1, format][..], &pel].concat()), n <= width);
         }
     }
     assert!(!admits(b"\xa1"));

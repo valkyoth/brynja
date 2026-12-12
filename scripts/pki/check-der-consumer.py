@@ -278,6 +278,13 @@ def main():
                          'three_name_call_graphs_agree_with_reachability'):
                 if f'test asn1::basic::registered::ir108::macro_sessions::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER Videotex session test: {version} {name}')
+            for name in ('transport_is_transparent_inside_commands_not_in_the_outer_string',
+                         'raw_limits_do_not_discount_ignored_bytes_or_padding',
+                         'both_domain_dimensions_keep_all_instruction_and_address_boundaries',
+                         'supplementary_mark_checks_the_invoked_base_in_every_slot',
+                         'presentation_invocations_and_table_27_overlays_are_opt_in'):
+                if f'test asn1::basic::registered::ir108::wire_tests::{name} ... ok' not in writer:
+                    raise ValueError(f'missing packaged DER Videotex wire test: {version} {name}')
             for name in ('domain_header_controls_its_own_pel_width',
                          'geometry_operands_at_all_widths_and_instruction_boundaries',
                          'coordinate_width_resets_only_at_the_defined_boundaries',

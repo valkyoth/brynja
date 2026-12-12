@@ -1,8 +1,6 @@
 //! X3.110 §§5.5, 6.1.6.3 and 6.2.2. Validate local and agreed
 //! references iteratively; never emit substituted or transmitted bytes.
-use super::{
-    BasicError, Controls, Domain, Previous, Registers, after_control, after_reset_address,
-};
+use super::{BasicError, Controls, Domain, Previous, Registers, after_control};
 use BasicError::UnsupportedRepertoire as Invalid;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -12,10 +10,18 @@ pub(super) struct State {
 }
 
 impl State {
-    pub(super) const INITIAL: Self = Self {
-        registers: Registers::INITIAL,
-        domain: Domain::INITIAL,
-    };
+    const INITIAL: Self = Self::new(false);
+
+    pub(super) const fn new(presentation: bool) -> Self {
+        Self {
+            registers: Registers::new(presentation),
+            domain: Domain::INITIAL,
+        }
+    }
+
+    fn reset(&mut self) {
+        *self = Self::new(self.registers.presentation());
+    }
 
     pub(super) fn step<'a>(
         &mut self,
@@ -23,8 +29,8 @@ impl State {
         previous: Previous,
     ) -> Result<(Previous, &'a [u8]), BasicError> {
         if let [0x1f, rest @ ..] = body {
-            *self = Self::INITIAL;
-            return Ok((Previous::Control, after_reset_address(rest)?));
+            self.reset();
+            return Ok((Previous::Control, Controls::Naplps.address(rest, true)?));
         }
         if let Some(tail) = after_control(Controls::Naplps, body, previous) {
             return Ok((Previous::Control, tail));
@@ -37,7 +43,11 @@ impl State {
     // depends on a different entry state must be checked when called.
     fn stored(mut self, mut bytes: &[u8]) -> Result<(), BasicError> {
         let mut previous = Previous::Control;
-        while !bytes.is_empty() {
+        loop {
+            bytes = Controls::Naplps.skip(bytes);
+            if bytes.is_empty() {
+                break;
+            }
             if interrupted_reset(bytes) {
                 break;
             }
@@ -48,7 +58,14 @@ impl State {
 }
 
 fn interrupted_reset(bytes: &[u8]) -> bool {
-    matches!(bytes, [0x1f] | [0x1f, 0x20..=0x7f | 0xa0..=0xff])
+    let [0x1f, rest @ ..] = bytes else {
+        return false;
+    };
+    match Controls::Naplps.skip(rest) {
+        [] => true,
+        [0x20..=0x7f | 0xa0..=0xff, tail @ ..] => Controls::Naplps.skip(tail).is_empty(),
+        _ => false,
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -137,10 +154,18 @@ impl<'a> Names<'a> {
         Ok(())
     }
 
-    pub(super) fn load(&mut self, mut declarations: &'a [u8]) -> Result<(), BasicError> {
+    pub(super) fn load(
+        &mut self,
+        mut declarations: &'a [u8],
+        presentation: bool,
+    ) -> Result<(), BasicError> {
         self.charge(declarations.len())?;
-        let mut initial = State::INITIAL;
-        while !declarations.is_empty() {
+        let mut initial = State::new(presentation);
+        loop {
+            declarations = Controls::Naplps.skip(declarations);
+            if declarations.is_empty() {
+                break;
+            }
             let Some((code @ (0x80 | 0x82), data)) = Controls::Naplps.c1(declarations) else {
                 return Err(Invalid);
             };
@@ -155,7 +180,7 @@ impl<'a> Names<'a> {
         data: &'a [u8],
         state: &mut State,
     ) -> Result<&'a [u8], BasicError> {
-        let (&raw, rest) = data.split_first().ok_or(Invalid)?;
+        let (&raw, rest) = Controls::Naplps.skip(data).split_first().ok_or(Invalid)?;
         let name = Name::new(raw)?;
         let bit = name.bit();
         if self.pending & bit != 0 {
@@ -183,7 +208,14 @@ impl<'a> Names<'a> {
             }
             _ => return Err(Invalid),
         }
-        *self.bodies.get_mut(name.slot()).ok_or(Invalid)? = payload;
+        // Protocol padding alone does not define a callable name. Keep
+        // real definitions intact so replay charges every stored octet.
+        *self.bodies.get_mut(name.slot()).ok_or(Invalid)? =
+            if Controls::Naplps.skip(payload).is_empty() {
+                &[]
+            } else {
+                payload
+            };
         Ok(tail)
     }
 
@@ -199,7 +231,7 @@ impl<'a> Names<'a> {
     // A PDI's numeric run ends only at a real boundary in the restored
     // context. A name cannot double as an operand of the preceding command.
     fn boundary(picture: bool, resume: &[u8], state: &State) -> Result<(), BasicError> {
-        if picture && state.registers.numeric(resume) {
+        if picture && state.registers.numeric(Controls::Naplps.skip(resume)) {
             Err(Invalid)
         } else {
             Ok(())
@@ -259,6 +291,7 @@ impl<'a> Names<'a> {
             if depth == 0 && installing.is_none() {
                 return Ok(());
             }
+            bytes = Controls::Naplps.skip(bytes);
             if bytes.is_empty() {
                 if depth == 0 {
                     return Ok(());
@@ -295,7 +328,7 @@ impl<'a> Names<'a> {
             }
 
             if depth == 0 && interrupted_reset(bytes) {
-                *state = State::INITIAL;
+                state.reset();
                 return Ok(());
             }
             if depth != 0

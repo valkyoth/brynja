@@ -40,8 +40,16 @@ truncation, and long inputs. There is no Unicode normalization gate.
 | --- | --- |
 | B1. Primary control sets (C0) | B1a closed: IR 1 data controls and the corresponding positions in IR 7, 26, 36, 74, 130 and 140 are preserved. Newspaper super-shift uses the unique other designation; IR 106 SS2/3 follow T.61 Annex A in the post-reset environment. IR 74 CEX and IR 134 APA have separate entries below. |
 | B2. Supplementary control sets (C1) and direction | B2a–c closed below, including IR 133/136. See the IR 77 inventory below. The separate IR 234 directionality subitem is complete: the three broad tags round-trip its assigned graphics without running a layout algorithm. IR 105 already has a documented non-applicability decision. |
-| B3. Videotex coding system | All 32 picture opcodes, slot assignments, NSR, escaped C1 and alternate right locks have wire tests. B3a closed for explicit, bounded calls (below). B3b tracks the remaining wire operands. EDC1–4 are reserved for later standardization. This coding system is outside the 155-set count. |
+| B3. Videotex coding system | All 32 picture opcodes, slot assignments, NSR, escaped C1 and alternate right locks have wire tests. B3a closed for explicit, bounded calls (below). B3b closed below for wire operands and presentation syntax. EDC1–4 are reserved for later standardization. This coding system is outside the 155-set count. |
 | B4. Cross-set and tag boundaries | Recheck switches, saved state and pending characters across G0/G1 and C0/C1 for the five string tags. TeletexString and VideotexString have finite registration lists; a positive GeneralString example cannot establish support in either one. |
+
+B3b closed: [X3.110 §§4.3–4.4, 5.3, 6.1 and 7](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf)
+separate presentation syntax from projection, geometry and display.
+The package checks 20,480 pairs of XY and XYZ commands, each transparent
+control inside valid and incomplete items, and [invocation contexts](../../release-notes/RELEASE_NOTES_0.34.3.md#naplps-slot-assignments)
+including the explicit presentation option. Outer switches are not
+presentation commands. GeneralString post-reset pictures share operand
+lengths but not the NAPLPS transport or presentation grammar.
 
 B3a closed: [X3.110 §§5.5, 6.1.6.3 and 6.2.2–4](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf#page=117)
 and [ECMA-35 §15.4.2](https://ecma-international.org/publications-and-standards/standards/ecma-35/)

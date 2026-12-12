@@ -5,6 +5,36 @@ use brynja_encoding_der::{
 };
 
 pub(super) fn check(limits: DerLimits) {
+    for (wire, valid) in [
+        (b"\x1b%A \x87\x7f\x1b%@".as_slice(), true),
+        (b"\x1b%A \x7f\x87\x1b%@", false),
+        (b"\x1b%A\xa1\xe0\xaa\xc1\x10\x00\xc2\x1b%@", true),
+        (b"\x1b%A\xa1\xe0\xaa\xc1\x10\x00\x1b%@", false),
+        (b"\x1b%A\x19H\x1b\x11+B\x1b|\xe5\x1b%@", true),
+        (b"\x1b%A\x19H\x1b\x11+B\x1b|\xe6\x1b%@", false),
+        (b"\x1b%A\x1b\x00@!A\x1b\x12E\x1b.z\x19!\x1b%@", true),
+        (b"\x1b%A\x1b\x00@!A\x1b\x12E\x1b.z\x19?\x1b%@", false),
+    ] {
+        check_wire(
+            VideotexString,
+            21,
+            wire,
+            limits,
+            "IR 108 presentation",
+            valid,
+        );
+    }
+    let picture = b"\x15\x0e\x1b%A\x1b+BX\x19I\x1dY\x1b%@";
+    let profile = Profile::new(0).with_presentation_sequences();
+    let value = profile.decode_exact::<4>(picture, limits).unwrap();
+    let mut output = [0xa5; 16];
+    value
+        .plan::<4>(limits)
+        .unwrap()
+        .write_exact(&mut output)
+        .unwrap();
+    assert_eq!(&output, picture);
+    assert!(VideotexString.decode_exact::<4>(picture, limits).is_err());
     // Shared child twice and then an intervening replacement.
     for (wire, valid) in [
         (

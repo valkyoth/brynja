@@ -1,8 +1,8 @@
 //! Graphic decoding shared by active, single-shifted and post-reset registers.
 use super::super::super::{Pending, accented};
 use super::{
-    Adjacent, BasicError, BasicType, G0, Invalid, Previous, Registers, Set, Slot, c0,
-    g0_designation, g1,
+    Adjacent, BasicError, BasicType, Controls, G0, Invalid, Previous, Registers, Set, Shift, Slot,
+    c0, g0_designation, g1,
 };
 
 impl Registers {
@@ -38,6 +38,50 @@ impl Registers {
         }
     }
 
+    // X3.110 §§7.2–3. The primary byte can follow invocation of any
+    // slot containing the primary chart, not just SI into the initial G0.
+    fn primary_letter<'a>(
+        &mut self,
+        mut mark: u8,
+        mut rest: &'a [u8],
+        primary: c0::Set,
+    ) -> Result<&'a [u8], BasicError> {
+        let c = Controls::Naplps;
+        loop {
+            rest = c.skip(rest);
+            if let Some(tail) = self.format(rest)? {
+                rest = tail;
+                continue;
+            }
+            let old_left = self.left();
+            let (required, body) = self.designation(rest)?;
+            let (set, bytes, shift) = self.select(required, body, c, primary)?;
+            let (&base, tail) = bytes.split_first().ok_or(Invalid)?;
+            if base == b' '
+                && set.has_space_delete()
+                && required.is_none()
+                && (shift == Shift::Direct
+                    || (shift == Shift::Locked && !old_left.has_space_delete()))
+            {
+                return Ok(tail);
+            }
+            let cell = base & 0x7f;
+            let overlay = self.presentation && matches!(mark, 0x40 | 0x49 | 0x4c);
+            // §7.1, Table 27. Presentation overlays precede a complete
+            // repertoire character, which can itself be accented. This
+            // does not turn the whole overprint into a new character.
+            match (set, cell) {
+                (Set::Primary, 0x21..=0x7e) if overlay || accented(mark, cell) => return Ok(tail),
+                (Set::Supplementary, 0x21..=0x3f | 0x50..=0x7e) if overlay => return Ok(tail),
+                (Set::Supplementary, 0x40..=0x4f) if overlay => {
+                    mark = cell;
+                    rest = tail;
+                }
+                _ => return Err(Invalid),
+            }
+        }
+    }
+
     pub(super) fn spacing<'a>(
         &mut self,
         set: Set,
@@ -45,6 +89,7 @@ impl Registers {
         tail: &'a [u8],
         previous: Previous,
         primary: c0::Set,
+        controls: Controls,
     ) -> Result<(Previous, &'a [u8]), BasicError> {
         let cell = byte & 0x7f;
         let rest = match set {
@@ -53,9 +98,10 @@ impl Registers {
             }
             Set::Primary if (0x21..=0x7e).contains(&cell) => tail,
             Set::Supplementary if matches!(cell,0x21..=0x3f | 0x50..=0x7e) => tail,
-            Set::Supplementary if (0x40..=0x4f).contains(&cell) => {
-                self.accent(cell, tail, primary)?
-            }
+            Set::Supplementary if (0x40..=0x4f).contains(&cell) => match controls {
+                Controls::Naplps => self.primary_letter(cell, tail, primary)?,
+                Controls::Ir136 => self.accent(cell, tail, primary)?,
+            },
             Set::Mosaic if matches!(cell,0x20..=0x3f | 0x5f..=0x7f) => tail,
             Set::Drcs => tail, // all 96 slots are spacing, including undefined slots (§5.6)
             Set::RegisteredG0(chart) if (0x21..=0x7e).contains(&byte) => {

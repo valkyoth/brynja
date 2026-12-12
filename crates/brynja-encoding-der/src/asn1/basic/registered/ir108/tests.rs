@@ -153,7 +153,7 @@ fn left_locks_select_only_the_left_area_and_si_restores_primary() {
                     ];
                     assert_eq!(
                         kind.from_contents(&later, later.len()).is_ok(),
-                        kind == VideotexString && (assigned || byte == b' ')
+                        kind == VideotexString && (assigned || matches!(byte, b' ' | 0x7f))
                     );
                 }
             }
@@ -341,7 +341,7 @@ fn supplementary_accents_and_mosaics_do_not_leak_shift_state() {
         b"\x1b%A\x1d\xff\xa1\x1b%@",
         b"\x1b%A\x19H\x1d!\x1b%@",
         b"\x1b%A\x1d\x1d!\x1b%@",
-        b"\x1b%A\x1d!\x7f\x1b%@",
+        b"\x1b%A\x1d!\x7f\x87\x1b%@", // DELETE cannot repeat
         b"\x1b%A\x19!\x0e!\x1b%@",
         b"\x1b%A\x1d!",
         b"\x1b%A\x19He\x1b%",
@@ -369,7 +369,7 @@ fn reset_restores_both_inner_charts_but_not_the_outer_registers() {
         ),
         (b"\x1b(I!\x1b%A\x1f@@A\x1b%@z", false),
         (b"\x1b%A\x1bo!\x1b}\xa1\x1f@@\xa1\x1b%@", false),
-        (b"\x1b%A\x1bo!\x1f@@\x7f\x1b%@", false),
+        (b"\x1b%A\x1bo!\x1f@@\x7f\x1b%@", true), // primary DELETE
         (b"\x1b%A\x1f@@\x87\x1b%@", false),
         (b"\x1b%A\x1bo!\x1f\xa0\xff@\x1b%@", true), // GL is primary again
         (b"\x1b%A\xa1\xc0\x1f\xff!\xaa\xc1\xc2\x1b%@", false), // DOMAIN reset to width 3

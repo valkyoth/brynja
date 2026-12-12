@@ -56,7 +56,7 @@ fn named_clears_and_chained_definitions_validate_the_next_command() {
         &b"\x80!abc\x80"[..],
         b"\x80!\x84E\x85",
         b"\x80!\x1b%@A\x85",
-        b"\x83!\x7f\x85",
+        b"\x83!\x7f\x87\x85", // DELETE is not repeatable
         b"\x84A\x83\x85",
         b"\x1b@!\x1b",
         b"\x81!a\x85\x87",

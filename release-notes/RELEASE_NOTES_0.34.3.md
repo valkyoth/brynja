@@ -727,7 +727,7 @@ After NSR, [T.101 Annex D §§D.4.3, D.5.3 and D.6.1.6.5](https://www.itu.int/re
 puts primary text in GL and picture instructions in GR. The supported suffix
 contains SPACE, primary text, DELETE, direct format/text controls (including
 APS and repeat), additional resets, and structural forms for all 32
-two-dimensional picture opcodes. Only bytes in a half invoking the picture
+picture opcodes with either XY or XYZ operands. Only bytes in a half invoking the picture
 set can supply its numeric operands. DOMAIN starts with a three-byte
 coordinate width and a one-byte address width. Selective picture RESET
 restores both widths when bit 1 of its first operand is set; it does not
@@ -1112,7 +1112,7 @@ All 16 marks also form repertoire characters with SPACE (Tables 26–27).
 Those include grave, circumflex and tilde, unlike the IR 156 spacing rules.
 The three Table 27 marks (vector overbar, slant, underline) on a non-SPACE base
 are display combinations outside the enumerated repertoire (§7.1); the
-codec does not admit them. No display attribute or format effector may
+IR 128 chart does not admit them. The IR 108 presentation option below is distinct. No display attribute or format effector may
 interrupt an IR 128 mark before its base. The accent/overbar and GeneralString C1 fixtures also matched
 pyasn1's DER framing; pyasn1 was not used to validate the repertoire.
 
@@ -1123,8 +1123,9 @@ its escape sequence. The entry does not designate a G or C slot. Within
 the switch, [ANSI X3.110-1983](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf)
 §§4.3–4.4 and 5.1–5.4 define the default primary, supplementary and mosaic
 graphics. Each admitted segment consists of `ESC % A`,
-one or more complete graphics or format effectors, then `ESC % @`. Ordinary primary text is
-21–7E hex; unshifted SPACE may follow the first item. The return restores the outer designation and invocation
+one or more complete items, then `ESC % @`. Primary cells span 21–7E hex.
+With a 94-cell set in GL, unshifted SPACE and DELETE are defined even
+in the first position. DELETE is not a spacing byte for REPEAT. The return restores the outer designation and invocation
 state ([ECMA-35](https://ecma-international.org/publications-and-standards/standards/ecma-35/),
 §15.4.2). No switch may interrupt a pending accent.
 
@@ -1141,7 +1142,7 @@ In the 8-bit environment, Table 2 and §4.3.3 allow LS2R (`ESC }`) and
 LS3R (`ESC |`) to invoke the supplementary or mosaic set respectively in
 GR (A0–FF). These shifts leave GL unchanged. With primary text in GL, after LS2R, C8 hex
 followed by lowercase e is “ë” (§5.2); after LS3R, FF is a solid mosaic.
-The profile requires an immediate, assigned graphic and rejects a repeated
+By default the codec requires an immediate, assigned graphic and rejects a repeated
 lock to the already active set. Before the first lock the default GR is the
 picture-instruction set, not a graphics shortcut; its admitted instructions
 are described below.
@@ -1152,8 +1153,8 @@ Table 2 also defines LS2 (`ESC n`) and LS3 (`ESC o`) for low bytes (GL),
 and SI (0F) for restoring primary text. The two areas are independent.
 A supplementary mark must be followed by actual SPACE or an admitted
 primary base letter, not merely a low byte with the same numeric value.
-If primary text is not active, SI can supply the needed change before the
-base. Under LS3, position 2/0 is the blank mosaic and cannot serve as SPACE.
+The primary base can use any slot, including an explicit designation
+and a single or locking shift after the mark (§§7.2–3). Under LS3, position 2/0 is the blank mosaic and cannot serve as SPACE.
 Under LS2, SPACE already has its ordinary meaning (§4.4); this profile does
 not accept a redundant SI just to encode a spacing mark.
 
@@ -1169,7 +1170,7 @@ selecting the set. The earlier shift examples use the initial assignments.
 | Pictures (`W`), mosaic (`}`), downloadable glyphs (`{`) | G1–G3 only | 29/2D, 2A/2E, 2B/2F hex |
 | Macro names (`z`), stored references or local calls | G1–G3 only | 29/2D, 2A/2E, 2B/2F hex |
 
-This profile requires a changed assignment and immediate use of that slot,
+The compact default requires a changed assignment and immediate use of that slot,
 directly or by a shift. Both byte areas see the same assignment if both
 select the slot. SS2/SS3 may use a picture opcode only if it needs no numeric
 operand. An accent base may be in the high half only if it selects primary
@@ -1179,6 +1180,22 @@ up glyphs. In DEF/DEFT, a macro name is a stored reference, not a call;
 it cannot supply a known spacing graphic for REPEAT. See [local calls](#local-ir-108-calls)
 for the supported invocation contexts. These are inner NAPLPS assignments;
 they never redesignate an outer ASN.1 string register.
+
+Use `VideotexStringProfile::with_presentation_sequences()` for the
+presentation syntax of §§4.3.2–3, 7.1 and Table 27. Designations and locking
+shifts may precede their first use or repeat an existing selection.
+An intervening C0 cancels SS2/3; an incomplete shift cannot cross
+standard return. Overbar, slant and underline can precede a complete
+repertoire character, including an accented one. These are display
+combinations, not new registered graphic characters. Neither profile
+opts into unregistered, mutually agreed extensions (§8.2.1).
+
+Within either IR 108 profile, NUL, transmission and device controls
+(00–06 and 10–17 hex, §§6.1.4–6.1.6.1) may separate presentation bytes.
+They do not consume operands, end a number, supply a graphic or
+cancel an accent. For example, `A1 E0 AA C1 10 00 C2` still has two
+one-byte coordinates. Preserve and charge the original bytes, including
+on replay. This is not a rule for the outer switch or for GeneralString.
 
 All eight format effectors from ANSI X3.110 §6.1.2 are accepted as data.
 APB, APF, APD, APU, CS and APR (08–0D hex), and APH (1E) are single
@@ -1198,7 +1215,7 @@ the graphic selections. No repetition or display operation is performed.
 **Reset and re-entry.** X3.110 §6.1.6.5 distinguishes NSR (1F) from selective
 RESET: NSR restores the inner graphic designations and both invocation areas.
 Each coordinate may come from 40–7F or C0–FF. A graphic pair with either
-byte from 20–3F or A0–BF is consumed without positioning. A control in either slot
+byte from 20–3F or A0–BF is consumed without positioning. A non-transparent control in either slot
 terminates NSR and is parsed with restored state, even if it is the ESC of
 the standard return. BEL, CAN and SDC (§6.1.6.2–4)
 are preserved at item boundaries, not executed. Standard return restores the
@@ -1213,12 +1230,14 @@ a third is reserved. The next nonnumeric byte starts a new item. Neither
 instruction supplies a preceding graphic for repeat, changes the invocation
 state, or causes a display operation or delay in the codec.
 
-In the same right-hand set the codec accepts two-dimensional DOMAIN
+In the same right-hand set the codec accepts DOMAIN
 (A1), POINT (A4–A7), LINE (A8–AB), RECTANGLE (B0–B3) and FIELD (B8).
 See [ANSI X3.110-1983 §§5.3.2.2 and 5.3.3](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf).
-The coordinate width defaults to three bytes; a DOMAIN header in C0–DF
+The coordinate width defaults to three bytes; a DOMAIN header in C0–FF
 selects one through eight and applies even to its own optional pixel-size
-operand. The final coordinate can be short. SET and LINE/RECTANGLE still
+operand. Bit 6 selects XY or XYZ without changing that byte count.
+§5.3.2.2.4 defines the wire mode, not complete 3D rendering.
+The same field widths apply after IR 135 NSR (T.101 §D.5.3.2.2.4). The final coordinate can be short. SET and LINE/RECTANGLE still
 need a second operand for each start. FIELD admits zero operands (unit
 screen), one (dimensions) or two (origin and dimensions). Selective RESET
 restores the default format only when its first operand requests DOMAIN
@@ -1242,7 +1261,7 @@ denotes cancellation. For a nonempty BLINK the profile requires an address
 and both ON and OFF interval bytes; the final start-delay byte may be
 omitted. Additional processes follow a complete record. The codec neither
 consults a palette nor runs a timer. After LS2R or LS3R, LS1R (`ESC ~`)
-can switch GR back to the picture set. The next item must use that set;
+can switch GR back to the picture set. By default the next item must use that set;
 the left graphic lock and DOMAIN stay unchanged.
 
 SO (0E) selects G1 into GL; its first instruction must use a low opcode
@@ -1252,7 +1271,7 @@ graphic chart cannot finish a picture operand. DOMAIN and the operand rules
 are shared between halves, and SI restores primary text without changing GR.
 
 X3.110 Table 2 also assigns `ESC k/l/m` to LS1R/LS2R/LS3R respectively.
-They must change and immediately use the selected set, just like their
+By default they must change and immediately use the selected set, just like their
 usual spellings. Under §4.3.3, the supported C1 controls (including
 PROTECT and UNPROTECT) can be sent directly or as ESC followed by 40–5F.
 Both spellings have identical operands and preserve the original bytes.
@@ -1668,7 +1687,7 @@ values of this type supported?”.
 | Registered-string family | Current coverage against X.680 Table 8 | What is still open |
 | --- | --- | --- |
 | TeletexString (20) | Each of the 14 named registrations has at least one admitted form. | Controls and combinations remain restricted; recognizing a registration is not validating its entire repertoire. |
-| VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers text, supplementary and mosaic graphics, format effectors, reset-aware re-entry and structural forms for all 32 two-dimensional picture opcodes in GL and GR. It checks definitions and bounded local calls. | Nested calls, references requiring external state or another body scan, and additional invocation and operand spellings remain unsupported; the other registrations also retain the profile limits above. |
+| VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers text, supplementary and mosaic graphics, format effectors, reset-aware re-entry and structural forms for all 32 picture opcodes in GL and GR with XY or XYZ coordinates. It checks nested calls and explicit protocol dictionaries within the work limit. | The presentation option accepts separate locks and Table 27 overlays; neither profile executes terminal commands or admits private extensions. Cross-set rules are tracked separately. |
 | GraphicString (25) and ObjectDescriptor (7) | All 132 graphic registrations have a working example; ObjectDescriptor uses GraphicString contents. | Not every character combination or invocation in those sets is supported. |
 | GeneralString (27) | All 132 graphic sets, all 13 primary control sets and nine supplementary control sets have working examples. IR 105 is not enabled in the reviewed profile. | The examples do not cover every graphic combination or control; unsupported forms are not passed through. |
 

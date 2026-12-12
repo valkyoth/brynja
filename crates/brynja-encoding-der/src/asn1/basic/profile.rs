@@ -158,6 +158,7 @@ pub struct VideotexStringProfile<'d> {
     pub(super) definitions: &'d [u8],
     pub(super) budget: usize,
     pub(super) reentry: VideotexReentry,
+    pub(super) presentation: bool,
 }
 
 impl<'d> VideotexStringProfile<'d> {
@@ -169,6 +170,7 @@ impl<'d> VideotexStringProfile<'d> {
             definitions: &[],
             budget: max_macro_octets,
             reentry: VideotexReentry::RequireReset,
+            presentation: false,
         }
     }
 
@@ -185,6 +187,29 @@ impl<'d> VideotexStringProfile<'d> {
     /// Select how subsequent IR 108 entries in this value are interpreted.
     pub const fn with_reentry(mut self, rule: VideotexReentry) -> Self {
         self.reentry = rule;
+        self
+    }
+
+    /// Accept NAPLPS presentation sequences inside IR 108.
+    ///
+    /// Normally each changed designation or locking shift must introduce
+    /// a character immediately, and miscellaneous nonspacing marks must
+    /// precede SPACE. This setting also accepts separate designation and
+    /// locking commands (including redundant ones) and the Table 27
+    /// overlays of X3.110 §7.1. It does not assign display semantics, enable
+    /// extensions from other protocols, or relax the outer ISO 2022 syntax.
+    ///
+    /// ```rust
+    /// use brynja_encoding_der::VideotexStringProfile;
+    /// // G2 primary, then an ordinary letter, then a single-shifted letter.
+    /// let body = b"\x1b%A\x1b*BX\x19Y\x1b%@";
+    /// let profile = VideotexStringProfile::new(0);
+    /// assert!(profile.from_contents(body, body.len()).is_err());
+    /// let full = profile.with_presentation_sequences();
+    /// assert_eq!(full.from_contents(body, body.len()).unwrap().contents(), body);
+    /// ```
+    pub const fn with_presentation_sequences(mut self) -> Self {
+        self.presentation = true;
         self
     }
 

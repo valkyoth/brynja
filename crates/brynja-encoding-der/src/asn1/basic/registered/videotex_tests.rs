@@ -137,12 +137,14 @@ fn ir108_primary_text_and_standard_return() {
             let standalone = matches!(byte, 0x07..=0x0d | 0x18 | 0x1a | 0x1e..=0x1f | 0x88..=0x90 | 0x95..=0x9f | 0xa0 | 0xb8 | 0xbc | 0xbe..=0xbf);
             assert_eq!(
                 kind.from_contents(&first, first.len()).is_ok(),
-                kind == VideotexString && (standalone || (0x21..=0x7e).contains(&byte))
+                kind == VideotexString && (standalone || (0x20..=0x7f).contains(&byte))
             );
             assert_eq!(
                 kind.from_contents(&next, next.len()).is_ok(),
                 kind == VideotexString
-                    && (standalone || byte == 0x87 || (0x20..=0x7e).contains(&byte))
+                    && (standalone
+                        || byte == 0x87
+                        || matches!(byte, 0..=6 | 0x10..=0x17 | 0x20..=0x7f))
             );
         }
     }

@@ -8039,14 +8039,16 @@ coverage. Videotex admits IR 108 segments with primary text, supplementary
 characters and mosaics via single shifts (low- or high-byte operands) or independent locking shifts
 (LS2/LS3 and LS2R/LS3R), SI to restore primary text, the eight X3.110
 §6.1.2 format effectors, the Figure 65 text and blink controls (including
-unexpanded repeats), WAIT, selective RESET and standard return. Two-dimensional
+unexpanded repeats), WAIT, selective RESET and standard return. Both XY and XYZ
 DOMAIN, TEXT, TEXTURE, SET COLOR, SELECT COLOR, BLINK and the six geometric families (POINT, LINE, ARC, RECTANGLE, POLYGON
 and INCREMENTAL, including FIELD) have packaged wire tests. SO selects G1 into GL and LS1R restores G1 into GR.
 Direct and escaped C1 forms share one operand grammar. DEF/DEFT preserve the surrounding decoding state; DEFP retains the body's changes. Macros,
 chained definitions and glyph/texture bodies using the supported segment grammar are preserved, not executed. Re-entry
 after a non-default inner designation, lock or operand format requires explicit non-selective reset
 unless a protocol selects fresh or retained state with `VideotexStringProfile`.
-Table 1 slot assignments are supported for primary, supplementary, picture, mosaic and downloadable glyph sets. DEF/DEFT additionally accept stored macro references in G1–G3. Local or explicitly supplied names can be called repeatedly or nested, in their invocation context and within the
+An explicit presentation option adds standalone designations, locks and
+Table 27 overlays. Protocol octets can interrupt presentation sequences
+without supplying operands. Table 1 slot assignments are supported for primary, supplementary, picture, mosaic and downloadable glyph sets. DEF/DEFT additionally accept stored macro references in G1–G3. Local or explicitly supplied names can be called repeatedly or nested, in their invocation context and within the
 [documented bounds](../release-notes/RELEASE_NOTES_0.34.3.md#local-ir-108-calls).
 The [progress gate](../assurance/der-foundation/README.md#resuming-v0343)
 keeps unresolved rules separate from previously tested cases.

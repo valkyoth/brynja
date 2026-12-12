@@ -9,7 +9,7 @@ fn admits(items: &[u8]) -> bool {
 fn palette_controls_follow_address_width_not_coordinate_width() {
     // Independent length oracle: list the valid endings of the first four
     // blink processes, with and without the final start delay.
-    for (format, address) in (0xc0..=0xdf).zip((1usize..=4).cycle()) {
+    for (format, address) in (0xc0..=0xff).zip((1usize..=4).cycle()) {
         let mut endings = [[0; 2]; 4];
         let mut next = 0;
         for [without_delay, with_delay] in &mut endings {

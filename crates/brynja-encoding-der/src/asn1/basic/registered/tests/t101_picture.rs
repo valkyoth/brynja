@@ -8,7 +8,7 @@ fn admits(suffix: &[u8]) -> bool {
 #[test]
 fn all_post_reset_picture_opcodes_have_a_bounded_operand_witness() {
     // T.101 Table D.3, §§D.5.3.2–3. With one-byte coordinates these
-    // are the shortest operands in the implemented two-dimensional profile.
+    // are the shortest operands in the implemented picture profile.
     let lengths = [
         0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 2, 2, 2, 3, 3, 0, 2, 2, 2, 0, 2,
         0, 0,
@@ -51,8 +51,8 @@ fn all_post_reset_picture_opcodes_have_a_bounded_operand_witness() {
 
 #[test]
 fn post_reset_attributes_and_incremental_data_end_at_the_right_byte() {
-    for (format, address) in (0xc0..=0xdf).zip((1usize..=4).cycle()) {
-        let coord = 1 + usize::from((format - 0xc0) / 4);
+    for (format, address) in (0xc0..=0xff).zip((1usize..=4).cycle()) {
+        let coord = 1 + usize::from((format - 0xc0) / 4 % 8);
         for n in 0..=20 {
             let group = address + 3;
             for (opcode, valid) in [

@@ -116,11 +116,12 @@ For low bytes use `ESC n` for supplementary or `ESC o` for mosaic
 graphics. Use SI (0F hex) to return to primary text. For example,
 `b"\x1bnH\x0fe"` also encodes “ë”: SI makes the final `e` a primary letter.
 The low-byte selection does not change how high bytes are read.
-Each locking shift must use the newly selected set immediately. SHIFT OUT
+By default, each locking shift must use the newly selected set immediately. SHIFT OUT
 (`0E`) selects the picture set for low bytes; for example, `0E 3D 5C C3`
 encodes WAIT using both halves while both select that set. SI restores
-primary text with the default G0 assignment. A plain SPACE cannot start
-the segment. The segment may start with a cursor or
+primary text with the default G0 assignment. When the active low set has
+94 cells, SPACE and DELETE are defined even at the start; DELETE is
+not a repeatable character. The segment may also start with a cursor or
 screen-format control. For example, `b"\x1c\x36\xff"` sets the cursor
 address to row 22, column 95 inside IR 108. The codec checks the two
 address bytes and preserves them; it does not operate a display or check
@@ -151,8 +152,8 @@ already active, its new meaning takes effect immediately. See the
 [assignment table](https://github.com/valkyoth/brynja/blob/main/release-notes/RELEASE_NOTES_0.34.3.md#naplps-slot-assignments)
 for the supported sets and restrictions.
 
-The codec also reads two-dimensional POINT, LINE, RECTANGLE and FIELD
-instructions without drawing or clipping. Coordinate operands normally
+The codec reads POINT, LINE, RECTANGLE and FIELD in both XY and XYZ
+form without drawing, projecting or clipping. Coordinate operands normally
 occupy three bytes. For example, `A1 C0 AA C1 C2` (hex) selects one-byte
 operands with DOMAIN and then gives SET and LINE an explicit start and end.
 The short form of the last operand is preserved, not padded on write.
@@ -212,6 +213,14 @@ NSR after non-default register or width changes. Standard return always
 restores the outer ISO 2022 state. No dictionary, rendering or transmission
 is included in the output, and GeneralString does not gain these calls.
 
+Use `with_presentation_sequences()` for NAPLPS streams that designate
+a slot in advance or use separate locking shifts. It also checks Table 27
+overlays (e.g. `19 4C 19 48 65`, underline followed by diaeresis and e)
+as presentation sequences, not as new alphabet entries. All IR 108
+profiles retain embedded protocol controls (00–06 and 10–17 hex) without
+counting them as operands. They still count toward byte and replay limits.
+A mark can select its primary base from any of the four slots.
+
 Inside IR 108, `ESC k/l/m` are the alternate spellings of the three
 right-hand locks. Supported C1 controls also accept their two-byte escape
 forms; e.g., `41 1B 46 43` carries the same repeat as `41 86 43`. Writing
@@ -258,8 +267,8 @@ primary text, and `A4 C0` (hex) is a POINT instruction with one data byte.
 The codec preserves these bytes; it does not draw the point. In this
 post-reset subset, SS2 and SS3 select one supplementary or mosaic character.
 For example, `b"\x1b!K\x1f@@\x19He"` encodes “ë”: SS2 selects the diaeresis
-and the following `e` is primary text again. All 32 two-dimensional picture
-opcodes have a supported wire form. Picture data normally uses GR (high
+and the following `e` is primary text again. All 32 picture opcodes
+have a supported wire form with either coordinate format. Picture data normally uses GR (high
 bytes). SHIFT OUT also selects it for GL (low bytes), so either half can
 supply data until another lock changes that half. For example, after
 `ESC | FF` (hex FF selects a mosaic), the next high byte is no longer

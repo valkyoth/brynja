@@ -39,6 +39,7 @@ IR108_REGISTERS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir1
 IR108_TEXT = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108/registers/text.rs")
 IR108_MACROS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108/macros.rs")
 IR108_RESET = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108/reset.rs")
+IR108_WIRE = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108/wire.rs")
 MULTIBYTE = Path("crates/brynja-encoding-der/src/asn1/basic/registered/multibyte.rs")
 BASIC_PROOFS = Path("crates/brynja-encoding-der/src/asn1/basic/proofs.rs")
 REAL = Path("crates/brynja-encoding-der/src/asn1/basic/real.rs")
@@ -86,6 +87,7 @@ SOURCES = (
     IR108_TEXT,
     IR108_MACROS,
     IR108_RESET,
+    IR108_WIRE,
     MULTIBYTE,
     BASIC_PROOFS,
     REAL,
@@ -119,16 +121,17 @@ EXPECTED_SHA256 = {
     IR77: "dcf1959197f9baefa6373e6db7024390e97be0036757290be34d0a4da5360ccd",
     IR107: "c322dbbc779409ccc3de3d2c81486748f625813d386d9a9e8b757c2fae1142c4",
     C0: "706cbc54c014a8e4451f24424e80a33cef93b43c96de6ee70d013b3155f72664",
-    IR108: "0d2bb8e945cab55f5ce06edee449508e116812fc45d63bc5ec48f234af61b816",
-    IR108_REGISTERS: "150cfc328566e45adf27447d9f99c8ae4d0652f852e47fa08aaa4766174d3b62",
-    IR108_TEXT: "e72173a6320ba337c0e0fae7aa3bcb40541a87157e00027666ea61d595f9f235",
-    IR108_MACROS: "e1cc76ffd7970417083930f1ada9c79da314c06a5031dc04d79cb7cfaa403ee7",
+    IR108: "7e6defde939770dbb8637133b11d9c0609bafc820ad76ec737134615a5b7ba7e",
+    IR108_REGISTERS: "00eecc954cfeb2c70ebb68356dee488857127021769252739a8ca289c527d04d",
+    IR108_TEXT: "56cca99f2df88f63fa931bba14e851f2e7723c69ae124c3aa02aedc221b05224",
+    IR108_MACROS: "396fcccb18529adda9012a3fc342f99d6836bd88aee412d19350b10fb02dd425",
     IR108_RESET: "61025ecaf8657af1cdcec23e1ae40c2959f4ec45599e9b5cba96293c0b7d755c",
+    IR108_WIRE: "405602bcb45c9500c2f6d675e52942979d4637d11c64b32fc80ffa983359f6b4",
     IR73: "dbcf891146720fb8d04920b40dde91566d23b68fc70923ca81379e0394c07962",
     MULTIBYTE: "c4e92f758d6689d99f0e58e0feac756b4eb9a6e395095d4127d317370c790b8d",
     G1: "4ae3d7aacdffa49d8ac8980a069c1b867c0f321648fd0b737a11cd7a4dbf3ad5",
     GENERAL_TIME: "a85fd77b7f20a84a6e52144341fb04e3a49938d4f5a34e1eac91505d6db70124",
-    PROFILE: "860ef521b3cdcbce27ddfde1a0c7077fbf13ecacb8f5a3dd231cff2ae3d285c2",
+    PROFILE: "cb32848521ee5d1d9a353b55ac38f89f083a27584ff68b44043501f4c02a7558",
     GENERAL_DATE: "7cfe18c07cc3a8976dfd68d8c4111aa5abe69d0636e6b1df162f13bc9d5d235f",
     INTERVAL: "93248ce9ae5b2ef6134b0ccde9ca48254b9009bcdc239882878445c28397b76b",
     DURATION: "a1060f3ac3bca8fc68929d2d26badf8cfc7520b33c3205ff5334fb883db0b576",

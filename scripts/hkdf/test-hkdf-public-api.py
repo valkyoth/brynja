@@ -214,7 +214,8 @@ class PublicApiTests(unittest.TestCase):
                 pkg = {'name': 'brynja-encoding-der', 'include': [*api.PACKAGE_INPUTS, *extra]}
                 with patch.object(api.tomllib, 'loads', return_value={'package': pkg}), self.assertRaises(ValueError):
                     api.package_files(crate)
-            for name, message in [(notice, notice), (test, 'standalone reader contract')]:
+            self.assertIn(Path('REFERENCE.md'), api.package_files(crate))
+            for name, message in [(notice, notice), (test, 'standalone reader contract'), ('REFERENCE.md', 'REFERENCE.md')]:
                 held = (crate / name).rename(crate / 'held')
                 self.assertRaisesRegex(ValueError, message, api.package_files, crate)
                 held.rename(crate / name)

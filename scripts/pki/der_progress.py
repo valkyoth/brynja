@@ -72,8 +72,12 @@ def require_passes(names, lines):
             raise ValueError(f'missing packaged DER checkpoint: {name}')
 
 
-def platform_report(data):
+def platform_report(data, milestone='0.34.3'):
     """Validate the frozen pre-review record, never infer a new native run."""
+    consumer, pin = {
+        '0.34.3': ('11', '05d6c3d86d6ee9e987c30118af259821bac3fa83fb91222e521ce58d664f9189'),
+        '0.34.4': ('21', '9ed20d26b8c7de8a8f6b052c7cb49f082328c054f67044f770280fb358e0e6db'),
+    }[milestone]
     targets = {
         'aarch64-apple-darwin': ('native',),
         'aarch64-unknown-linux-musl': ('native', 'qemu-user'),
@@ -81,7 +85,7 @@ def platform_report(data):
         'x86_64-pc-windows-msvc': ('host-cpu-kvm',),
         'x86_64-unknown-linux-gnu': ('native',),
     }
-    suites = {'der_foundation_consumer': '11', 'asn1': '9', 'direct_asn1': '9',
+    suites = {'der_foundation_consumer': consumer, 'asn1': '9', 'direct_asn1': '9',
               'der_reader': '14', 'direct_der_reader': '14'}
     expected = {(target, mode, version, name)
                 for target, modes in targets.items() for mode in modes
@@ -100,8 +104,8 @@ def platform_report(data):
             raise ValueError('different native and emulated DER executables')
     if expected:
         raise ValueError('missing DER platform result')
-    if hashlib.sha256(data).hexdigest() != '05d6c3d86d6ee9e987c30118af259821bac3fa83fb91222e521ce58d664f9189':
-        raise ValueError('frozen v0.34.3 DER platform record changed')
+    if hashlib.sha256(data).hexdigest() != pin:
+        raise ValueError(f'frozen v{milestone} DER platform record changed')
     return len(binaries)
 
 
@@ -118,6 +122,9 @@ def load(root, *, strict=False, full=False, verbose=False):
     print(f'DER v{VERSION} inventory: {len(TAGS)} tags, {len(names)} required witnesses, '
           f'{len(todo)} open for v{VERSION}.')
     print(f'  Frozen pre-review matrix (305111ac): {total} executables, not a new execution.')
+    if version >= (0, 34, 4):
+        count = platform_report((folder / 'v0.34.4-platforms.tsv').read_bytes(), '0.34.4')
+        print(f'  Frozen v0.34.4 schema matrix: {count} executables, not a new execution.')
     print(f"  B1b profile only; v{CEX['destination']} blocker: {CEX['blocker']}")
     if verbose:
         for key, item in todo.items():

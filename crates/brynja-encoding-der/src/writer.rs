@@ -128,6 +128,14 @@ impl<const STACK: usize> DerFramePlan<STACK> {
         self.encoded_len
     }
 
+    // Schema assembly stages a complete frame before checking its children.
+    pub(crate) fn prefix(&self) -> Result<&[u8], DerWriteError> {
+        self.header
+            .bytes
+            .get(..self.header.used)
+            .ok_or(DerError::LengthOverflow.into())
+    }
+
     /// Writes exactly one frame or leaves the entire destination unchanged.
     ///
     /// Pass an exact subslice if using a larger caller-owned buffer. Separate
@@ -151,11 +159,7 @@ impl<const STACK: usize> DerFramePlan<STACK> {
             let mut reader = Reader::inside_planned_root(PlannedChildren(contents, self))?;
             while reader.next_event()?.is_some() {}
         }
-        let header = self
-            .header
-            .bytes
-            .get(..self.header.used)
-            .ok_or(DerError::LengthOverflow)?;
+        let header = self.prefix()?;
         let (prefix, payload) = output
             .split_at_mut_checked(header.len())
             .ok_or(DerWriteError::DestinationLength)?;

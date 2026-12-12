@@ -205,6 +205,9 @@ def package_files(crate):
     if package.get('name') == 'brynja-encoding-der':
         contract = 'tests/reader_contract.rs'
         reviewed = [[*PACKAGE_INPUTS, 'LICENSE-UNICODE', contract]]
+        reviewed[0].insert(reviewed[0].index('README.md') + 1, 'REFERENCE.md')
+        if not (crate / 'REFERENCE.md').is_file():
+            raise ValueError('DER package lacks REFERENCE.md')
         if not (crate / contract).is_file() or 'exclude' in package:
             raise ValueError('DER package must include the standalone reader contract')
         if not (crate / 'LICENSE-UNICODE').is_file():

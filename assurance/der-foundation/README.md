@@ -14,6 +14,20 @@ two primitive milestones in the same table. This proves at least one exact
 wire example per tag, not every permitted value. See the
 [repertoire limits and next gates](../../release-notes/RELEASE_NOTES_0.34.3.md#coverage-and-remaining-work).
 
+## Checking v0.34.4 schemas
+
+The [schema tests](consumer/src/schema.rs) use only the packaged public
+API. The [string cases](consumer/src/schema/strings.rs) distinguish a
+field's selected alternatives from the unchanged PKI compatibility table.
+Run `python3 scripts/pki/check-der-consumer.py --require-complete` to
+require all ten named schema consumer cases and three schema library tests
+alongside the previous witnesses. See the [schema notes](../../release-notes/RELEASE_NOTES_0.34.4.md).
+
+The [v0.34.4 platform file](v0.34.4-platforms.tsv) records 50 optimized
+executables and 20 emulated runs using the same Linux ARM64/RV64 binaries.
+Each compiler and target ran 21 consumer cases and the 46 original
+direct and compatibility cases. The earlier matrix stays separate.
+
 ## Resuming v0.34.3
 
 Run `python3 scripts/pki/der_progress.py` first. The
@@ -119,7 +133,7 @@ From that directory run `python3 der_hosted.py` for the native target.
 The runner checks Cargo's resolved paths and all five optimized test
 executables: 14 framing and 9 typed-value cases on each of the leaf and PKI
 paths, plus 6 external-consumer reader cases, 4 framing writer cases and
-1 standalone basic value case.
+1 standalone basic value case and 10 schema cases.
 It reports the SHA-256 of
 each executable alongside its compiler, target, suite and passing count.
 

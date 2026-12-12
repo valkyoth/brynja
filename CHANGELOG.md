@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.34.3 Canonical DER extended value codecs (in development)
+## 0.34.4 Schema-aware constructed DER codecs (in development)
+
+- Added caller-defined schemas for bounded public DER reading and writing,
+  including field-local choices, tags, defaults, constraints and ordering.
+  The original PKI reader and its closed type inventory are unchanged.
+- Moved the detailed [DER reference](crates/brynja-encoding-der/REFERENCE.md)
+  out of the crate overview. See [scope and evidence](release-notes/RELEASE_NOTES_0.34.4.md).
+
+## 0.34.3 Canonical DER extended value codecs (internally tagged)
 
 - Added paired, bounded DER readers and transactional writers for the 22
   extended primitive tags. They preserve canonical wire bytes and require

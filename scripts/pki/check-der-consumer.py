@@ -11,6 +11,24 @@ import der_progress
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'cryptography'))
 from math_archive import ENDPOINTS, ROOT, archived_math, require_archive_graph
 
+SCHEMA_LIBRARY = {
+    'schema::tests::nested_schema_preserves_original_and_limits_depth',
+    'schema::tests::set_of_all_small_permutations_and_fixed_commit',
+    'schema::tests::schema_budget_shared_across_children',
+}
+SCHEMA_CONSUMER = {
+    'schema::enumeration_and_named_bit_constraints',
+    'schema::external_and_instance_of_bind_identifier_and_encoding',
+    'schema::embedded_pdv_and_character_string_identifications',
+    'schema::sequence_optional_defaults_and_declared_field_identity',
+    'schema::ambiguous_schemas_are_rejected_before_use',
+    'schema::tagged_values_keep_original_bytes_and_selected_alternatives',
+    'schema::sets_order_by_selected_tag_and_count_choice_once',
+    'schema::collection_cardinality_sort_work_and_reader_limits',
+    'schema::strings::registered_opt_in_is_field_local_even_after_tagging',
+    'schema::strings::agreements_are_not_inferred_by_open_types',
+}
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -41,6 +59,8 @@ def main():
         # Isolate direct crate tests from the enclosing checkout's workspace
         # without modifying either unpacked package manifest.
         standalone = manifests[direct].parent
+        if (standalone / 'REFERENCE.md').read_bytes() != (ROOT / 'crates' / direct / 'REFERENCE.md').read_bytes():
+            raise ValueError('missing or changed DER encoding reference')
         if (standalone / 'LICENSE-UNICODE').read_bytes() != (ROOT / 'crates' / direct / 'LICENSE-UNICODE').read_bytes():
             raise ValueError('missing or changed Unicode data license in DER archive')
         (standalone.parent / 'Cargo.toml').write_text(
@@ -66,7 +86,7 @@ def main():
                     raise ValueError(f'missing standalone DER property: {version} {name}')
             writer = run(['cargo', '+' + version, 'test', *flags, '--release', '--lib'],
                          manifests[direct].parent, env).stdout.splitlines()
-            der_progress.require_passes(checkpoints, writer)
+            der_progress.require_passes(checkpoints | SCHEMA_LIBRARY, writer)
             for name in ('literal_high_tag_and_long_length',
                          'planned_root_shares_work_and_late_errors_preserve_output',
                          'rejects_depth_larger_than_static_stack', 'header_cursor_cannot_move_backwards',
@@ -333,17 +353,18 @@ def main():
                 if f'test asn1::basic::registered::ir108::colour_tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER Videotex palette test: {version} {name}')
             run(['cargo', '+' + version, 'test', *flags, '--doc'], manifests[direct].parent, env)
-            for target, count in ((['--lib'], 11), (['--test', 'der_reader'], 14), (['--test', 'asn1'], 9),
+            external = 11 + len(SCHEMA_CONSUMER)
+            for target, count in ((['--lib'], external), (['--test', 'der_reader'], 14), (['--test', 'asn1'], 9),
                                   (['--test', 'direct_der_reader'], 14), (['--test', 'direct_asn1'], 9)):
                 result = run(cargo + ['test', *flags, '--release', *target], consumer, env)
                 if target == ['--lib']:
-                    der_progress.require_passes({der_progress.EXTERNAL}, result.stdout.splitlines())
+                    der_progress.require_passes({der_progress.EXTERNAL} | SCHEMA_CONSUMER, result.stdout.splitlines())
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'missing packaged DER result: {version} {target}')
             run(cargo + ['check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
             registered = sum(line.startswith('test asn1::basic::registered::') and line.endswith(' ... ok') for line in writer)
             passed = sum(line.startswith('test ') and line.endswith(' ... ok') for line in writer)
-            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; '
+            print(f'DER archives {version}: framing 14 + values 9 per route, external {external}; Cortex-M PASS; '
                   f'standalone reader 3 and {passed} library tests (including {registered} registered strings); doctests PASS')
         if destination is not None:
             # Use paths relative to this external manifest, never back into the checkout.

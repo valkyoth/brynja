@@ -1,11 +1,13 @@
-//! Bounded DER framing and canonical basic value codecs for public data.
+//! Bounded DER framing, primitive codecs and explicit schemas for public data.
 //! [`BasicType`] validates exactly one primitive; [`BasicValue`] writes it transactionally.
-//! Framing preserves borrowed encodings; it does not validate schema or signatures.
+//! [`schema::Schema`] validates exactly one document against caller-declared types.
+//! Framing alone does not validate schemas. No layer verifies signatures.
 #![no_std]
 #![forbid(unsafe_code)]
 
 mod asn1;
 mod der;
+pub mod schema;
 mod writer;
 
 pub use asn1::basic::{

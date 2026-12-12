@@ -91,14 +91,18 @@ class ContentsTests(unittest.TestCase):
         test = "tests/reader_contract.rs"
         notice = "LICENSE-UNICODE"
         crate = {"name": "brynja-encoding-der", "include": [*contents.SOURCE_INCLUDE, notice, test]}
-        contents.validate(crate, self.members + [notice, test])
+        crate["include"].insert(crate["include"].index("README.md") + 1, "REFERENCE.md")
+        with self.assertRaisesRegex(ValueError, "reference missing"):
+            contents.validate(crate, self.members + [notice, test])
+        base = self.members + ["REFERENCE.md"]
+        contents.validate(crate, base + [notice, test])
         for members in ([test], [notice], [notice, "tests/other.rs"], [notice, test, "tests/other.rs"], [notice, test, "build.rs"]):
             with self.subTest(members=members), self.assertRaises(ValueError):
-                contents.validate(crate, self.members + members)
+                contents.validate(crate, base + members)
         for change in ({"include": [*contents.SOURCE_INCLUDE, test]}, {"include": [*contents.SOURCE_INCLUDE, notice, "tests/**/*.rs"]},
                        {"exclude": [test]}, {"name": "future-crate"}):
             with self.subTest(change=change), self.assertRaises(ValueError):
-                contents.validate({**crate, **change}, self.members + [notice, test])
+                contents.validate({**crate, **change}, base + [notice, test])
 
 
 if __name__ == "__main__":

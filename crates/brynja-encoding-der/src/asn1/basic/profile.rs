@@ -191,7 +191,7 @@ pub enum VideotexReentry {
 /// ```
 #[derive(Clone, Copy)]
 pub struct VideotexStringProfile<'d> {
-    pub(super) definitions: &'d [u8],
+    pub(crate) definitions: &'d [u8],
     pub(super) budget: usize,
     pub(super) reentry: VideotexReentry,
     pub(super) presentation: bool,

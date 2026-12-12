@@ -128,7 +128,7 @@ pub enum BasicError {
 }
 
 impl BasicType {
-    const fn tag(self) -> u64 {
+    pub(crate) const fn tag(self) -> u64 {
         match self {
             Self::Boolean => 1,
             Self::Integer => 2,

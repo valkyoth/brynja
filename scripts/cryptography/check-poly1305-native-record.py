@@ -77,6 +77,9 @@ def validate(record, source, release):
         # Same reviewed DER-only helper. Relative to the row above the
         # only input change is brynja 0.34.2 -> 0.34.3 in Cargo.lock.
         ('0.34.3', '959c858a4c0792d33b7f8af53a504bba87e1e70c36f2edca587c64955674960b'),
+        # Facade version in Cargo.lock and a DER-only REFERENCE.md check
+        # in the shared packager. No Poly1305 graph or replay changes.
+        ('0.34.4', 'e8d400c93924bf2c831e7b64cc8964d5aa3c33e1ad5a5f0d1150211dd3f99fd0'),
     }
     if (release, source) in carry_forward:
         source = 'b23c9a46c3dfcdf8dee521f58fccd57a07539d1e5c868b1c2ed8d67fe15dc355'

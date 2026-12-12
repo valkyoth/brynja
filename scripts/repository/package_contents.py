@@ -46,11 +46,14 @@ def validate(package, members, sources=()):
         elif package["name"] == "brynja-encoding-der":
             contract = "tests/reader_contract.rs"
             notice = "LICENSE-UNICODE"
-            require(package.get("include") == [*SOURCE_INCLUDE, notice, contract] and "exclude" not in package,
+            expected = [*SOURCE_INCLUDE, notice, contract]
+            expected.insert(expected.index("README.md") + 1, "REFERENCE.md")
+            require(package.get("include") == expected and "exclude" not in package,
                     "DER manifest must name the exact reader contract")
             require(tests == {contract}, "DER archive must contain exactly the reader contract test")
             require(notice in members, "DER Unicode data license missing")
-            require(all(name in METADATA or name in (contract, notice) or (name.startswith("src/") and name.endswith(".rs"))
+            require("REFERENCE.md" in members, "DER encoding reference missing")
+            require(all(name in METADATA or name in (contract, notice, "REFERENCE.md") or (name.startswith("src/") and name.endswith(".rs"))
                         for name in members), "unexpected DER archive member")
             require(set(sources) <= set(members), "Rust source missing from DER archive")
             tests = set()

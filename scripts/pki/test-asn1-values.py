@@ -82,7 +82,11 @@ def main() -> int:
     reject("test corpus", lambda root: replace(root, policy.TEST, "fn exhaustive_boolean_bit_padding_and_two_octet_oid_corpora", "fn removed_exhaustive_corpus"))
     reject("oversized", lambda root: (root / policy.TIME).write_text((root / policy.TIME).read_text(encoding="utf-8") + "\n" * 501, encoding="utf-8"))
     reject("reviewed hash", lambda root: replace(root, policy.VALUE, "Closed dispatch", "Dispatch"))
-    print("ASN.1 value policy rejects 44 allocation, canonicality, overflow, ordering, package, size, test, and hash regressions")
+    reject("schema tag match", lambda root: replace(root, policy.SCHEMA_READ, "expected != tag", "expected == tag"))
+    reject("schema ordering", lambda root: replace(root, policy.SCHEMA_WRITE, "a.index > b.index", "a.index < b.index"))
+    reject("schema required fields", lambda root: replace(root, policy.SCHEMA, "Presence::Required,", "Presence::Optional,"))
+    reject("associated type tag", lambda root: replace(root, policy.ASSOCIATED, "universal(29,", "universal(28,"))
+    print("ASN.1 value policy rejects 48 allocation, canonicality, overflow, ordering, package, size, test, schema and hash regressions")
     return 0
 
 

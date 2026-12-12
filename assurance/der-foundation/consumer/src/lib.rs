@@ -30,6 +30,8 @@ pub fn write_sequence(
 }
 
 #[cfg(test)]
+mod schema;
+#[cfg(test)]
 mod registered_controls;
 #[cfg(test)]
 mod japan_marc;

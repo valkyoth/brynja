@@ -7980,7 +7980,7 @@ Exit criteria:
 
 ### v0.34.3 - Canonical DER Extended Value Codecs
 
-Status: in progress
+Status: released
 
 The [implementation to date](../release-notes/RELEASE_NOTES_0.34.3.md)
 pairs the seven existing string repertoires and the two existing time readers
@@ -8122,7 +8122,10 @@ Exit criteria:
 
 ### v0.34.4 - Schema-Aware Constructed DER Codecs
 
-Status: planned
+Status: in progress
+
+The [implementation and verification notes](../release-notes/RELEASE_NOTES_0.34.4.md)
+describe the explicit field contract, work bounds and remaining limits.
 
 Plan scope: Implement bounded public schema-aware DER SEQUENCE, SET, SEQUENCE OF, SET OF, CHOICE, explicit and implicit tags, OPTIONAL and DEFAULT handling plus remaining structured universal forms over the shared leaf; enforce exact canonical ordering, schema constraints and byte preservation for signed objects in both directions.
 

@@ -15,6 +15,10 @@ from pathlib import Path
 LIB = Path("crates/brynja-pki/src/lib.rs")
 ASN1 = Path("crates/brynja-encoding-der/src/asn1.rs")
 BASIC = Path("crates/brynja-encoding-der/src/asn1/basic.rs")
+SCHEMA = Path("crates/brynja-encoding-der/src/schema.rs")
+SCHEMA_READ = Path("crates/brynja-encoding-der/src/schema/read.rs")
+SCHEMA_WRITE = Path("crates/brynja-encoding-der/src/schema/write.rs")
+ASSOCIATED = Path("crates/brynja-encoding-der/src/schema/associated.rs")
 DURATION = Path("crates/brynja-encoding-der/src/asn1/basic/duration.rs")
 GENERAL_TIME = Path("crates/brynja-encoding-der/src/asn1/basic/general_time.rs")
 PROFILE = Path("crates/brynja-encoding-der/src/asn1/basic/profile.rs")
@@ -63,6 +67,10 @@ SOURCES = (
     LIB,
     ASN1,
     BASIC,
+    SCHEMA,
+    SCHEMA_READ,
+    SCHEMA_WRITE,
+    ASSOCIATED,
     DURATION,
     GENERAL_TIME,
     PROFILE,
@@ -108,7 +116,11 @@ SOURCES = (
 EXPECTED_SHA256 = {
     LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
     ASN1: "29ce934648d631ecda008fbe941fc372ce4a1603bda0f61a9b2e2740a8a0262b",
-    BASIC: "2de0815ae7f8e4e36eff172cb257bdf975161991824a1682e228e835dfccaca6",
+    BASIC: "ca725a8de89968920480cfd076eaf9636abb9eb5e6e138c1dfaf790941a098dd",
+    SCHEMA: "b7732c6ac8b262dc5e349a941f9292593090484d99e93578101b7846cde3d88e",
+    SCHEMA_READ: "e659028a5d225694433530bb6a9b73dd0e65d025c98cc2c50b571411f062e1da",
+    SCHEMA_WRITE: "221786c4417aec106f336e8f49ea7365738f052319e3fee71e6e314e6f06b2d3",
+    ASSOCIATED: "3ca80805e225c7a165c88b7cab42d86bc82c033a184816e459e2e9bb6c01ed43",
     REGISTERED: "7e16d2a06fe667401cf6354d9efb68095b17d3a8dc9a32a32a8f878b307165ef",
     GRAPHICS: "072796e1b4e669c562ce6557685ce8d427039d1cedef021ca15419d8585ad4bc",
     GREEK: "fe7b731dd4a3bf219009e5245a14fbcea2a1df5c7380a744a58187624e0b60fc",
@@ -131,7 +143,7 @@ EXPECTED_SHA256 = {
     MULTIBYTE: "c4e92f758d6689d99f0e58e0feac756b4eb9a6e395095d4127d317370c790b8d",
     G1: "a11564185eb099a5b2c7b204db18706b64e1d621f15857270e4f62800ed3dc2c",
     GENERAL_TIME: "a85fd77b7f20a84a6e52144341fb04e3a49938d4f5a34e1eac91505d6db70124",
-    PROFILE: "1f38ec4ecaee489267558a1aafb21a80714932fd663f4e07667cc61b4f1fee99",
+    PROFILE: "ecb7ba284bf5b8988f7b8435b21afcc8fef9c9d7e2d6610b03aa12f112501bfd",
     GENERAL_DATE: "7cfe18c07cc3a8976dfd68d8c4111aa5abe69d0636e6b1df162f13bc9d5d235f",
     INTERVAL: "93248ce9ae5b2ef6134b0ccde9ca48254b9009bcdc239882878445c28397b76b",
     DURATION: "89cabeb33326ee1a936e006410270a8a370a6f2090f4069417178f4ae85c5233",

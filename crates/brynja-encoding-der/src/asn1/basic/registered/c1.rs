@@ -35,36 +35,11 @@ pub(super) enum GraphicContext {
 }
 
 impl GraphicContext {
-    // Validate a definition against a private copy. Only a presented
-    // definition changes the registers used after END or at a chained name.
-    pub(super) fn definition<'a>(
-        &mut self,
-        command: u8,
-        rest: &'a [u8],
-        primary: super::c0::Set,
-    ) -> Result<&'a [u8], BasicError> {
-        let mut local = *self;
-        let (end, present) = if command == 0x95 {
-            (
-                photo_definition(rest, &mut local, primary)?,
-                rest.first() == Some(&0x41),
-            )
-        } else {
-            (
-                definition(command, rest, &mut local, primary)?,
-                !matches!(command, 0x80 | 0x82),
-            )
-        };
-        if present {
-            *self = local;
-        }
-        Ok(end)
-    }
-
-    fn change<'a>(
+    pub(super) fn change<'a>(
         &mut self,
         bytes: &'a [u8],
         primary: super::c0::Set,
+        previous: Adjacent,
     ) -> Result<(Adjacent, &'a [u8]), BasicError> {
         match self {
             Self::Ordinary(g0, g1) => {
@@ -73,7 +48,7 @@ impl GraphicContext {
                     primary,
                     (g0, g1),
                     Pending::None,
-                    Adjacent::Other,
+                    previous,
                     bytes,
                 )?;
                 if pending == Pending::None {
@@ -89,11 +64,11 @@ impl GraphicContext {
                 }
                 Ok((Adjacent::Graphic, rest))
             }
-            Self::AfterReset(registers) => registers.macro_graphic_change(bytes, primary),
+            Self::AfterReset(registers) => registers.macro_graphic_change(bytes, primary, previous),
         }
     }
 
-    fn character(self, bytes: &[u8], text: bool) -> Option<&[u8]> {
+    pub(super) fn character(self, bytes: &[u8], text: bool) -> Option<&[u8]> {
         match self {
             Self::Ordinary(_, g1)
                 if text && bytes.first() == Some(&b' ') && !matches!(g1, g1::State::Left(_)) =>
@@ -224,83 +199,12 @@ fn ir133_item(code: u8, rest: &[u8], graphics: GraphicContext) -> Result<&[u8], 
     }
 }
 
-// Annex B §B.3.2.9: a following definition terminates, rather than nests.
-// Leave its selector and name for the main loop. Admitted presentation
-// commands and graphic-set changes are parsed without invoking the macro.
-fn photo_definition<'a>(
-    rest: &'a [u8],
-    graphics: &mut GraphicContext,
-    primary: super::c0::Set,
-) -> Result<&'a [u8], BasicError> {
-    let [0x40..=0x42, 0x20..=0x7f, payload @ ..] = rest else {
-        return Err(BasicError::UnsupportedRepertoire);
-    };
-    let mut body = payload;
-    loop {
-        body = match body {
-            [0x95, 0x4f, tail @ ..] => return Ok(tail),
-            [0x95, 0x40..=0x42, ..] => return Ok(body),
-            [code @ 0x80..=0x9f, tail @ ..] => ir133_item(*code, tail, *graphics)?,
-            [0x00..=0x1f, ..] => graphics.change(body, primary)?.1,
-            _ => graphics
-                .character(body, true)
-                .ok_or(BasicError::UnsupportedRepertoire)?,
-        };
-    }
-}
-
 fn ir136_item(code: u8, rest: &[u8], previous: Adjacent) -> Result<&[u8], BasicError> {
     match (code, rest) {
         (0x88..=0x90 | 0x95..=0x9f, _) => Ok(rest),
         (0x86, [0x40..=0x7f, tail @ ..]) if matches!(previous, Adjacent::Ir136Spacing) => Ok(tail),
         (0x87, _) if matches!(previous, Adjacent::Ir136Spacing) => Ok(rest),
         _ => Err(BasicError::UnsupportedRepertoire),
-    }
-}
-
-fn definition<'a>(
-    command: u8,
-    rest: &'a [u8],
-    graphics: &mut GraphicContext,
-    primary: super::c0::Set,
-) -> Result<&'a [u8], BasicError> {
-    let mut body = match (command, rest) {
-        (0x80..=0x83, [0x20..=0x7f, tail @ ..]) | (0x84, [0x41..=0x44, tail @ ..]) => tail,
-        _ => return Err(BasicError::UnsupportedRepertoire),
-    };
-    let mut previous = Adjacent::Other;
-    loop {
-        match body {
-            [0x85, tail @ ..] => return Ok(tail),
-            // Only a consecutive DEFD advances the slot without a name.
-            [0x83, next @ ..] if command == 0x83 => body = next,
-            delimiter @ [0x80..=0x84, ..] => return Ok(delimiter),
-            [code @ 0x80..=0x9f, tail @ ..] => body = ir136_item(*code, tail, previous)?,
-            [0x00..=0x1f, ..] => {
-                (previous, body) = graphics.change(body, primary)?;
-                continue;
-            }
-            [byte, tail @ ..] => {
-                let GraphicContext::Ordinary(g0, g1) = *graphics else {
-                    // Post-reset IR 136 bodies have their own picture/domain state machine.
-                    return Err(BasicError::UnsupportedRepertoire);
-                };
-                body = graphics
-                    .character(body, true)
-                    .ok_or(BasicError::UnsupportedRepertoire)?;
-                previous = match (g1, byte) {
-                    _ if body.len() != tail.len() => Adjacent::Graphic,
-                    (g1::State::Left(_), 0x20..=0x7f) | (g1::State::Right(_), 0xa0..=0xff) => {
-                        g1.adjacency()
-                    }
-                    (_, 0x20) => Adjacent::space(Pending::None),
-                    _ => Adjacent::Other.graphic(g0, *byte, true)?,
-                };
-                continue;
-            }
-            [] => return Err(BasicError::UnsupportedRepertoire),
-        }
-        previous = Adjacent::Other;
     }
 }
 

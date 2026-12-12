@@ -96,6 +96,13 @@ without actually changing the register. After reset IR 128/129 use the
 already designated G2/G3 slots. Separate fixtures check which changes
 survive the end of a stored or presented macro.
 
+The control-set matrix places one independently chosen first use of each C0
+beside an example for each supported C1, then returns to the defining C1.
+It checks both explicit END and a chained definition. A second attempt to
+select the same C0 after the close must succeed for stored/transmit bodies
+and fail as redundant for presented bodies. IR 104 uses ESC itself; IR 135
+uses an address command so the experiment tests designation, not reset.
+
 ### Why IR 105 has no positive GeneralString example
 
 The package consumer also replays the four graphic rows after an IR 135

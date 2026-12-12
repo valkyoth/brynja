@@ -100,7 +100,6 @@ impl Set {
                     [0x40..=0x7f, tail @ ..] => Ok(tail),
                     _ => Err(BasicError::UnsupportedRepertoire),
                 },
-            (Self::Ir135, 0x1f) if pending == Pending::None => super::ir108::ir135_suffix(rest),
             // T.101 I: APS and NSR use columns 4–7. T.101 III: APS uses
             // columns 2–7 or 10–15. Never perform terminal recovery.
             (Self::Ir132, 0x1c | 0x1f) | (Self::Ir135, 0x1c) if pending == Pending::None => {
@@ -168,9 +167,9 @@ impl Set {
         Ok((next, rest))
     }
 
-    pub(super) fn replace_after_reset(self, bytes: &[u8]) -> Result<(Self, &[u8]), BasicError> {
+    pub(super) fn replace_for_replay(self, bytes: &[u8]) -> Result<(Self, &[u8]), BasicError> {
         let (next, rest) = self.designation(bytes)?;
-        // The reset decoder checks the actual first use in the live slots.
+        // The enclosing definition or reset decoder checks actual use in its live slots.
         // ESC may start a designation or lock, but not another unused C0 change.
         match rest {
             [0x00..=0x1a | 0x1c..=0x1f, ..]

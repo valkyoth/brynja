@@ -7,6 +7,7 @@ use brynja_encoding_der::BasicType::*;
 const RESET: &[u8] = b"\x1b!K\x1f@@";
 
 pub(super) fn check(limits: DerLimits) {
+    definition_switches(limits);
     for setup in [b"".as_slice(), RESET] {
         for first in [true, false] {
             for byte in 0..=0x1f {
@@ -55,6 +56,10 @@ pub(super) fn check(limits: DerLimits) {
                 // DI(T)/DI(T-CNT) in a T.101 envelope, ordinary ASCII in a string.
                 (b"0!?\x95O", true),
                 (b"0\x03\x00\x01X\x95O", false), // no length-delimited opaque-data escape
+                (b"\x1b!E\x1a\x1b\"A\x95A\x1b\"D\x95O", intro == 0x41),
+                (b"\x1b!E\x1a\x1b\"A\x95X\x1b\"D\x95O", true),
+                (b"\x1b\"B\x88text\x1b\"D\x95O", false),
+                (b"\x1b!K\x1f@@\x95O", false),
             ] {
                 macro_case(&[prefix.as_slice(), suffix].concat(), limits, ok);
             }
@@ -72,8 +77,97 @@ pub(super) fn check(limits: DerLimits) {
                 (b"\x1b(I!\x1b(BA\x87\x85", true),
                 (b"\x1b(I!\x87\x85", false),
                 (b"\x1b$B$\"\x87\x85", false),
+                (b"\x1b\"A\x85\x1b\"F\x85", !matches!(intro, 0x80 | 0x82)),
+                (b"\x1b!E\x1a\x1b\"H\x8b\x85", false), // END under the wrong set
             ] {
                 macro_case(&[prefix.as_slice(), suffix].concat(), limits, ok);
+            }
+        }
+    }
+}
+
+// Use distinct first-use witnesses, not just 13/9 different final bytes.
+// The IR 135 witness uses APS (not a switch to post-NSR picture mode).
+fn definition_switches(limits: DerLimits) {
+    for (selector, first) in [
+        (b'@', b"\x07".as_slice()),
+        (b'A', b"\x0e"),
+        (b'B', b"\x1e"),
+        (b'C', b"\x0c!\x0b"),
+        (b'D', b"\x1d"),
+        (b'E', b"\x1a"),
+        (b'F', b"\x1e"),
+        (b'G', b"\x1b(I!"),
+        (b'H', b"\x1c"),
+        (b'I', b"\x1c@@"),
+        (b'J', b"\x00"),
+        (b'K', b"\x1c\xa0\xff"),
+        (b'L', b"\x1f"),
+    ] {
+        for (next, change) in [
+            (b'E', b"\x1b\"E\x8a".as_slice()),
+            (b'@', b"\x1b\"@\x88"),
+            (b'B', b"\x1b\"B\x88!\x89"),
+            (b'A', b"\x1b\"A\x88"),
+            (b'C', b"\x1b\"C\x9b2C"),
+            (b'R', b"\x1b&@\x1b\"B\x8b"),
+            (b'D', b"\x1b\"D\x90H"),
+            (b'F', b"\x1b\"F\x88"),
+            (b'H', b"\x1b\"H\x8b"),
+        ] {
+            for reset in [false, true] {
+                for intro in [0x40, 0x41, 0x42, 0x80, 0x81, 0x82, 0x83, 0x84] {
+                    let photo = intro < 0x80;
+                    let owner = if photo { b'D' } else { b'F' };
+                    let mut body = std::vec::Vec::new();
+                    if reset {
+                        body.extend_from_slice(RESET);
+                    }
+                    if selector == if reset { b'K' } else { b'@' } {
+                        body.extend_from_slice(b"\x1b!E\x1a");
+                    }
+                    if photo || !reset {
+                        body.extend([27, b'"', owner]);
+                    }
+                    if photo {
+                        body.push(0x95);
+                    }
+                    body.extend([intro, b'A', 27, b'!', selector]);
+                    body.extend_from_slice(first);
+                    if next == owner {
+                        body.extend_from_slice(b"\x1b\"H\x8b");
+                    }
+                    body.extend_from_slice(change);
+                    if next != owner {
+                        body.extend([27, b'"', owner]);
+                    }
+                    for close in if photo {
+                        [b"\x95O".as_slice(), b"\x95@A\x95O"]
+                    } else {
+                        [b"\x85".as_slice(), b"\x80A\x85"]
+                    } {
+                        let mut wire = [body.as_slice(), close].concat();
+                        check_wire(
+                            GeneralString,
+                            27,
+                            &wire,
+                            limits,
+                            "definition switches",
+                            true,
+                        );
+                        // Same selector is necessary again only for stored/transmit bodies.
+                        wire.extend([27, b'!', selector]);
+                        wire.extend_from_slice(b"\x1b\"H\x8b");
+                        check_wire(
+                            GeneralString,
+                            27,
+                            &wire,
+                            limits,
+                            "C0 after close",
+                            matches!(intro, 0x40 | 0x42 | 0x80 | 0x82),
+                        );
+                    }
+                }
             }
         }
     }

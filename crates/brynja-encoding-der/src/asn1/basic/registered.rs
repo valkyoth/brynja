@@ -3,6 +3,7 @@
 use super::{Asn1Error, BasicError, BasicType};
 mod c0;
 mod c1;
+mod definition;
 mod g1;
 mod graphics;
 mod invocation;
@@ -387,6 +388,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 )?;
             }
             // ESC has its own parser below, even when no C0 set is designated.
+            0x1f if primary == c0::Set::Ir135 && plain => bytes = ir108::ir135_suffix(rest)?,
             0x00..=0x1a | 0x1c..=0x1f => {
                 bytes = primary.consume(octet, rest, pending, previous)?;
                 if primary.is_backspace(octet) {
@@ -395,7 +397,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
             }
             0x80..=0x9f if supplementary.definition_start(octet) && plain => {
                 let mut local = graphics;
-                bytes = local.definition(octet, rest, primary)?;
+                bytes = definition::read(octet, rest, &mut local, &mut primary)?;
                 if let c1::GraphicContext::Ordinary(next, state) = local {
                     (current, g1) = (next, state);
                 }

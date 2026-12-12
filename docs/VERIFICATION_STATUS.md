@@ -385,6 +385,14 @@ exact reproduction or rejection at both public entry points. Other tests
 contrast the old and new repertoires byte by byte inside and after a
 definition, and distinguish graphic changes from an RPC operand or a
 picture opcode. None of these tests execute a macro.
+For controls the packaged consumer crosses 13 primary sets with nine
+supplementary sets, eight definition kinds, two initial states and two
+endings: 3,744 combinations. Each is read and written, then followed by a
+second designation that distinguishes retained from discarded state.
+Controls cover all four two-byte IR 133 collection delimiters and all six
+single-byte IR 136 delimiters under a foreign C1. Long-chain, wrong-set
+END, missing operand, unfinished area, and nested-definition cases are
+checked separately.
 For IR 234 the package checks that the seven direction characters leave the
 selected graphics unchanged, cannot finish an accent, and do not hide an
 unassigned byte. External fixtures cover right-hand invocation in GraphicString

@@ -115,8 +115,10 @@ impl Registers {
         &mut self,
         bytes: &'a [u8],
         primary: c0::Set,
+        previous: Adjacent,
     ) -> Result<(Adjacent, &'a [u8]), BasicError> {
-        let (previous, rest) = self.registered_item(bytes, None, Previous::Control, primary)?;
+        let (previous, rest) =
+            self.registered_item(bytes, None, Previous::Registered(previous), primary)?;
         let adjacent = previous.adjacent();
         adjacent
             .is_graphic()

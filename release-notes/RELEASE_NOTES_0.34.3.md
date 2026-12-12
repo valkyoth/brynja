@@ -768,8 +768,14 @@ designations and shifts: a change must supply a graphic from the selected set.
 After IR 135 reset the additional G2/G3 slots are available too. P-DEF and
 P-DEFT discard local changes when the body ends; P-DEFP retains them, even
 when a new definition follows without an intervening END (Annex B §B.3.2.9).
-This does not admit a change of control set or a picture instruction as text
-inside a photo body. In particular, Annex B §§B.2.2 and B.2.4 distinguish
+The body can change C0 or C1 for a supported command. C0 changes have the
+same lifetime as graphic changes. After selecting a foreign C1, the body
+must reselect IR 133 before its delimiter. A stored body cannot hide a raw
+`95 40/41/42/4F` delimiter under a different meaning of 95, even if it
+later switches back. A presented body interprets the bytes in the selected
+set. These rules do not admit picture instructions as text. An IR 135 NSR
+or a foreign nested definition inside a photo body remains outside the
+profile. Annex B §§B.2.2 and B.2.4 distinguish
 the DI/LI envelope and its transparent-mode photographic data units from
 ISO 2022 character code. Selecting IR 133 does not switch the DER string
 to that transport protocol: bytes 30 and 3F remain graphic positions, not
@@ -796,8 +802,9 @@ PRO (90) and UNP (9F) are preserved as field attributes, not access checks.
 Before NSR, DEFM, DEFP and DEFT take a name (20–7F) followed by an empty body
 or a sequence of text, graphic-set changes and supported IR 136 commands.
 As after NSR, DEFM and DEFT discard local changes; DEFP, DEFD and DEFX
-retain them. A
-backward repeat requires a spacing byte in this body: the name, a count,
+retain them. Temporary changes to C1 must return to IR 136 before END or
+the next definition. Stored bodies reject raw 80–85 delimiters that would
+be reinterpreted under a foreign C1. A backward repeat requires a spacing byte in this body: the name, a count,
 a control or the last byte of a prior definition cannot supply it.
 DEFD takes a glyph name (20–7F);
 DEFX takes a texture identifier (41–44). Both accept the same body subset.

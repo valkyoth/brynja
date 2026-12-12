@@ -322,7 +322,7 @@ pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
             continue;
         }
         if let [0x1b, b'!', rest @ ..] = body {
-            (primary, body) = primary.replace_after_reset(rest)?;
+            (primary, body) = primary.replace_for_replay(rest)?;
             // Designation itself doesn't consume the operand of BS or RPT.
             continue;
         }
@@ -364,7 +364,7 @@ pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
             // never guess a graphic operand for a foreign C1 command.
             0x95 if c1 == c1::Set::Ir133 => {
                 let mut local = graphics;
-                let rest = local.definition(*byte, tail, primary)?;
+                let rest = super::definition::read(*byte, tail, &mut local, &mut primary)?;
                 if let c1::GraphicContext::AfterReset(next) = local {
                     registers = next;
                 }

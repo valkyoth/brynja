@@ -80,8 +80,8 @@ B2/B4: the [T.101 supplementary profiles](../../release-notes/RELEASE_NOTES_0.34
 now distinguish forward repeat in IR 133 from backward repeat in IR 136.
 The package tests cover parameter ranges, adjacent graphic state, switching
 between the sets, explicit and chained termination, and tag restrictions. Still open:
-IR 133 photo-macro bodies requiring other control-set changes or context-dependent
-payloads, and repeat forms beyond a directly invoked cell
+IR 133 photo-macro bodies requiring a foreign nested definition, a reset
+that changes the decoding system, or invocation-time context; also repeat forms beyond a directly invoked cell
 or a single immediately completed prefix. IR 133 now covers multibyte G0
 and both G1 invocation areas. Its colour and flash selectors follow T.101
 Annex B; photo definitions can be empty, explicitly ended or chained and
@@ -92,7 +92,18 @@ validates graphic changes locally; a presented body retains them at both
 END and a chained introduction. The package checks designation or invocation
 *inside* each form for all 132 graphic registrations, before and after reset.
 This closes the directly usable registered-graphic transition cases, not
-control-set changes in photo bodies or arbitrary shifts amid an unfinished mark.
+arbitrary shifts amid an unfinished mark.
+
+The control-set switch matrix is also complete for the reviewed commands.
+The packaged consumer pairs all 13 primary (C0) registrations with the nine
+supplementary (C1) registrations that have canonical examples, in all eight
+definition forms. It checks immediate use and which C0 survives each kind
+of close. The defining C1 must be active again for its END or chained
+introduction. In stored definitions the first raw delimiter must also be the
+one the body parser sees. This does not qualify every command in each set.
+An IR 135 NSR already supported inside a post-reset IR 136 definition
+remains supported; the text-mode body reader does not enter a new reset
+decoder or run a foreign nested definition.
 The T.101 transparent-mode **envelope** is not an implicit escape in a DER
 GeneralString. Annex B §§B.2.2 and B.2.4 put the DI/LI mode selector outside
 the character code and give photographic data units separate framing.

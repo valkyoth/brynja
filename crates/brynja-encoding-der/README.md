@@ -295,6 +295,13 @@ of a stored or transmit macro the caller's original set still applies; a
 presented macro leaves Katakana active. Forward repeat still needs a direct
 graphic, not a shift instruction. Transparent-data commands inside a photo
 body are not supported. The codec does not store, call or transmit macros.
+
+Definitions may switch control sets as well. In a photo body, for example,
+`1B 22 48 8B` selects IR 107 and uses one of its controls; `1B 22 44 95 4F`
+returns to IR 133 and ends the photo definition. An END byte under the
+wrong control set does not close the definition. A stored macro is also
+rejected if a switch would hide a raw terminator in the collected bytes.
+
 GeneralString also supports selected bibliographic and terminal controls.
 For example, `b"\x1b\"B\x88The\x89"` marks “The” as non-sorting text
 in IR 67. The bytes are preserved; the crate does not sort records or

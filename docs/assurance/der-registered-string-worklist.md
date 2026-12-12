@@ -114,8 +114,12 @@ all five definition commands now accept bodies made up of supported items.
 DEF/DEFT discard local changes at END or the next definition; DEFP, glyphs
 and textures retain changes. IR 136 sheets 4.104–106 govern names, masks and
 repeat counts here, not the high-bit aliases of the IR 108 alternative
-system. Further designations, live calls, context-dependent stored payloads
-and additional invocation spellings in this suffix remain open.
+system. Explicit graphic changes now use the ordinary GeneralString G0/G1
+charts, require immediate use, and reject a set already present in any slot.
+The inventory replays one complete graphic per registration after NSR,
+including multibyte pairs. Control-set changes, unfinished combining
+sequences across items, live calls, context-dependent stored payloads and
+additional invocation spellings in this suffix remain open.
 IR 134 APA still requires a display format (2 or 4 coordinate bytes).
 The same four bytes can be either one address or an address and two letters;
 inferring the width from remaining input is not a solution. Neither

@@ -70,6 +70,11 @@ its partial-line controls from the older IR 67.
 
 ### Why IR 105 has no positive GeneralString example
 
+The package consumer also replays the four graphic rows after an IR 135
+non-selective reset. It uses SS2/SS3 for the implicitly designated IR 128/129
+and omits the redundant right-lock for G1. These single shifts are provided
+by the reset C0 set; they are not positive witnesses for the IR 105 C1 set.
+
 1. [IR 105](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/105.pdf)
    assigns only SS2 and SS3. Each selects **one graphic from an already
    designated G2 or G3**. Neither is standalone data; neither designates a set.

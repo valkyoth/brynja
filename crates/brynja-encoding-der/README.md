@@ -212,7 +212,12 @@ can contain supported instructions. For example, in
 macro, so the final `@` is still primary text. Changing `80` to `81`
 (define and present) keeps the shift, and that same `@` is rejected as a
 reserved mosaic cell. The codec does not execute, expand or transmit
-macros. Post-reset redesignations remain unsupported.
+macros. Registered graphic sets can also change after reset. For example,
+in `b"\x1b!K\x1f@@\x1b(I!\x1b-A\xa0"` the low byte after the first
+designation is Katakana and the final high byte belongs to Latin-1. G1 is
+already active on the right, so an extra right-lock would be rejected.
+Post-reset control-set changes and sequences that leave a newly designated
+graphic incomplete are not supported.
 
 GeneralString has no initial C1 set. Use `b"\x1b\x22A\x81"` for its first
 IR 73 red-foreground attribute. In VideotexString the same attribute is just

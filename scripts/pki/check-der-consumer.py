@@ -155,6 +155,8 @@ def main():
                          't101_definition::registered_names_and_counts_are_octets_not_seven_bit_fields',
                          't101_definition::stored_bodies_restore_state_before_end_or_next_definition',
                          't101_definition::definition_delimiters_do_not_nest_or_supply_graphic_operands',
+                         't101_designation::graphic_changes_use_the_lowest_slot_and_need_a_complete_graphic',
+                         't101_designation::stored_and_presented_bodies_treat_graphic_designations_differently',
                          't101_reset::ir134_address_does_not_infer_screen_size_from_remaining_input',
                          'controls::ir134_repeat_needs_a_complete_preceding_graphic_and_one_count',
                          'controls::primary_single_shifts_cannot_borrow_a_lower_graphic_register',

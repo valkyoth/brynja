@@ -29,19 +29,58 @@ fn check_escape_first(contents: &[u8], limits: DerLimits) {
     for selector in b'@'..=b'L' {
         let setup: &[u8] = if selector == b'@' { b"\x1b!E\x1a" } else { b"" };
         let body = [setup, &[27, b'!', selector], contents].concat();
-        let mut wire = std::vec![27, u8::try_from(body.len()).unwrap()];
-        wire.extend_from_slice(&body);
-        for value in [
-            decode_basic(GeneralString, &wire, limits).unwrap(),
-            GeneralString.from_contents(&body, body.len()).unwrap(),
-        ] {
-            let mut out = std::vec![0x55; wire.len()];
-            value
-                .plan::<4>(limits)
-                .unwrap()
-                .write_exact(&mut out)
-                .unwrap();
-            assert_eq!(out, wire);
+        roundtrip(&body, limits, "C0 change");
+    }
+}
+
+fn roundtrip(body: &[u8], limits: DerLimits, label: &str) {
+    assert!(body.len() < 128);
+    let mut wire = std::vec![27, u8::try_from(body.len()).unwrap()];
+    wire.extend_from_slice(body);
+    for value in [
+        decode_basic(GeneralString, &wire, limits),
+        GeneralString.from_contents(body, body.len()),
+    ] {
+        let value = value.unwrap_or_else(|e| panic!("{label}: {e:?}"));
+        let mut out = std::vec![0x55; wire.len()];
+        value
+            .plan::<4>(limits)
+            .unwrap()
+            .write_exact(&mut out)
+            .unwrap();
+        assert_eq!(out, wire, "{label}");
+    }
+}
+
+fn check_after_reset(section: &str, id: &str, contents: &[u8], limits: DerLimits) {
+    let mut body = b"\x1b!K\x1f@@".to_vec();
+    match (section, id, contents) {
+        // NSR designates these charts in G2/G3: invoke, don't redesignate.
+        ("2.1", "128", [27, b'(', b'|', cell]) => body.extend([0x19, *cell]),
+        ("2.3", "129", [27, b'-', b'}', 27, b'~', cell]) => body.extend([0x1d, cell & 0x7f]),
+        // G1 already supplies GR; the original witness's lock is unnecessary.
+        ("2.3", _, [27, b'-', set, 27, b'~', cell]) => body.extend([27, b'-', *set, *cell]),
+        _ => body.extend_from_slice(contents),
+    }
+    roundtrip(&body, limits, id);
+
+    // Cross-check every single-cell position of explicitly redesignated
+    // single-byte charts against the ordinary GeneralString path. This tests
+    // invocation after reset, not the correctness of the shared chart tables.
+    let admits = |s: &[u8]| GeneralString.from_contents(s, s.len()).is_ok();
+    if matches!(section, "2.1" | "2.2" | "2.3") && !matches!(id, "6" | "128" | "129") {
+        let mut ordinary = contents.to_vec();
+        let right = section == "2.3";
+        for cell in if right { 0xa0..=0xff } else { 0x21..=0x7e } {
+            *ordinary.last_mut().unwrap() = cell;
+            *body.last_mut().unwrap() = cell;
+            let expected = admits(&ordinary);
+            assert_eq!(admits(&body), expected, "IR {id}, {cell:02x}");
+            if right {
+                let mut left = body[..body.len() - 1].to_vec();
+                left.extend([0x0e, cell & 0x7f]); // invoke the same G1 cell in GL
+                assert_eq!(admits(&left), expected, "IR {id} in GL, {cell:02x}");
+            }
         }
     }
 }
@@ -74,6 +113,7 @@ pub(super) fn check(limits: DerLimits) {
                 .collect();
             if graphic {
                 check_lower_slot(section, id, &contents);
+                check_after_reset(section, id, &contents, limits);
                 // A successfully used lower register cannot supply an IR 105
                 // operand. Check both public entry points on those same bytes.
                 for shift in [0x8e, 0x8f] {

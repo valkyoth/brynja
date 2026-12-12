@@ -247,6 +247,14 @@ For each post-reset definition command and for REP, the suite compares all
 Mixed cases distinguish stored and presented changes to locks and DOMAIN
 at END and at a following definition. A 6,144-definition chain requires
 a final END; an escaped END and incomplete picture or accent are rejected.
+The package consumer replays all 132 graphic-registration witnesses after
+NSR through both reading and construction, preserving the exact encoding.
+For explicitly changed single-byte charts it also compares each isolated
+cell with ordinary GeneralString, including G1 on both the left and right.
+The paths share chart tables; this checks invocation, not the tables
+independently or every multibyte and combining sequence.
+Separate cases check duplicate sets across slots, superfluous locks, a
+truncated multibyte graphic and restoration after a stored definition.
 IR 134 APA has negative fixtures for both proposed address
 widths and the alternative coding-system prefix. These tests enforce the
 context-free API boundary; they do not establish device emulation.

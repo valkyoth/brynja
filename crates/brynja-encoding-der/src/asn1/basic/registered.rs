@@ -243,15 +243,96 @@ impl Pending {
     }
 }
 
+fn g0_designation(
+    kind: BasicType,
+    intermediate: u8,
+    rest: &[u8],
+) -> Result<(G0, &[u8]), BasicError> {
+    use BasicType::{
+        GeneralString, GraphicString, ObjectDescriptor, TeletexString, VideotexString,
+    };
+    if intermediate != b'(' {
+        let (set, tail) = multibyte::designation(kind, intermediate, rest)?;
+        return Ok((G0::Multibyte(set), tail));
+    }
+    let (&selector, rest) = rest.split_first().ok_or(INVALID)?;
+    Ok(match selector {
+        b'!' => {
+            let (&final_byte, rest) = rest.split_first().ok_or(INVALID)?;
+            let next = match final_byte {
+                b'@' => G0::Ir150,
+                b'A'..=b'F'
+                    if !matches!(kind, GraphicString | ObjectDescriptor | GeneralString) =>
+                {
+                    return Err(INVALID);
+                }
+                b'A' => G0::Ir151,
+                b'B' => G0::Ir170,
+                b'C' => G0::Ir207,
+                b'D' => G0::Ir230,
+                b'E' => G0::Ir231,
+                b'F' => G0::Ir232,
+                _ => return Err(BasicError::UnsupportedRepertoire),
+            };
+            (next, rest)
+        }
+        b'B' if kind != VideotexString => (G0::Ir6, rest),
+        b'B' => return Err(INVALID),
+        id @ (b'C'..=b'F'
+        | b'M'..=b'Q'
+        | b'S'
+        | b'U'..=b'V'
+        | b'W'..=b'X'
+        | b'['..=b'_'
+        | b'b'..=b'c'
+        | b'e'
+        | b'j'
+        | b'l'..=b't'
+        | b'y'
+        | b'{'
+        | b'}') => {
+            if !matches!(kind, GraphicString | ObjectDescriptor | GeneralString) {
+                return Err(INVALID);
+            }
+            (G0::SpacingChart(id), rest)
+        }
+        // Keep each ISO 646 edition distinct even when its chart is full.
+        id @ (b'@'..=b'A'
+        | b'G'..=b'H'
+        | b'J'..=b'L'
+        | b'R'
+        | b'T'
+        | b'Y'..=b'Z'
+        | b'`'..=b'a'
+        | b'f'..=b'i'
+        | b'w'..=b'x'
+        | b'z') => {
+            if !matches!(kind, GraphicString | ObjectDescriptor | GeneralString) {
+                return Err(INVALID);
+            }
+            (G0::National646(id), rest)
+        }
+        b'I' if kind != TeletexString => (G0::Ir13, rest),
+        b'd' if kind == VideotexString => (G0::Ir72, rest),
+        b'd' if kind != TeletexString => (G0::SpacingChart(b'd'), rest),
+        b'k' if kind != TeletexString => (G0::Ir89, rest),
+        b'|' if kind != TeletexString => (G0::Ir128, rest),
+        b'I' | b'd' | b'k' | b'|' => return Err(INVALID),
+        b'u' => (G0::Ir102, rest),
+        b'v' if kind != VideotexString => (G0::Ir103, rest),
+        b'v' => return Err(INVALID),
+        _ => return Err(BasicError::UnsupportedRepertoire),
+    })
+}
+
 pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicError> {
     use BasicType::{
         GeneralString, GraphicString, ObjectDescriptor, TeletexString, VideotexString,
     };
-    let (mut current, has_delete, admits_ir6) = match kind {
-        GraphicString | ObjectDescriptor => (G0::Ir6, false, true),
-        GeneralString => (G0::Ir6, true, true),
-        TeletexString => (G0::Ir102, true, true),
-        VideotexString => (G0::Ir102, true, false),
+    let (mut current, has_delete) = match kind {
+        GraphicString | ObjectDescriptor => (G0::Ir6, false),
+        GeneralString => (G0::Ir6, true),
+        TeletexString | VideotexString => (G0::Ir102, true),
         _ => return Err(INVALID),
     };
     let mut pending = Pending::None;
@@ -370,85 +451,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                     adjacent = g1.adjacency();
                     continue;
                 }
-                let (next, rest) = if intermediate == b'(' {
-                    let (&selector, rest) = rest.split_first().ok_or(INVALID)?;
-                    match selector {
-                        b'!' => {
-                            let (&final_byte, rest) = rest.split_first().ok_or(INVALID)?;
-                            let next = match final_byte {
-                                b'@' => G0::Ir150,
-                                b'A'..=b'F'
-                                    if !matches!(
-                                        kind,
-                                        GraphicString | ObjectDescriptor | GeneralString
-                                    ) =>
-                                {
-                                    return Err(INVALID);
-                                }
-                                b'A' => G0::Ir151,
-                                b'B' => G0::Ir170,
-                                b'C' => G0::Ir207,
-                                b'D' => G0::Ir230,
-                                b'E' => G0::Ir231,
-                                b'F' => G0::Ir232,
-                                _ => return Err(BasicError::UnsupportedRepertoire),
-                            };
-                            (next, rest)
-                        }
-                        b'B' if admits_ir6 => (G0::Ir6, rest),
-                        b'B' => return Err(INVALID),
-                        id @ (b'C'..=b'F'
-                        | b'M'..=b'Q'
-                        | b'S'
-                        | b'U'..=b'V'
-                        | b'W'..=b'X'
-                        | b'['..=b'_'
-                        | b'b'..=b'c'
-                        | b'e'
-                        | b'j'
-                        | b'l'..=b't'
-                        | b'y'
-                        | b'{'
-                        | b'}') => {
-                            if !matches!(kind, GraphicString | ObjectDescriptor | GeneralString) {
-                                return Err(INVALID);
-                            }
-                            (G0::SpacingChart(id), rest)
-                        }
-                        // Fully occupied ISO 646 variants. Retain the final
-                        // byte: even two editions for the same language can
-                        // assign different characters to the same position.
-                        // Neither finite service-string list includes these.
-                        id @ (b'@'..=b'A'
-                        | b'G'..=b'H'
-                        | b'J'..=b'L'
-                        | b'R'
-                        | b'T'
-                        | b'Y'..=b'Z'
-                        | b'`'..=b'a'
-                        | b'f'..=b'i'
-                        | b'w'..=b'x'
-                        | b'z') => {
-                            if !matches!(kind, GraphicString | ObjectDescriptor | GeneralString) {
-                                return Err(INVALID);
-                            }
-                            (G0::National646(id), rest)
-                        }
-                        b'I' if kind != TeletexString => (G0::Ir13, rest),
-                        b'd' if kind == VideotexString => (G0::Ir72, rest),
-                        b'd' if kind != TeletexString => (G0::SpacingChart(b'd'), rest),
-                        b'k' if kind != TeletexString => (G0::Ir89, rest),
-                        b'|' if kind != TeletexString => (G0::Ir128, rest),
-                        b'I' | b'd' | b'k' | b'|' => return Err(INVALID),
-                        b'u' => (G0::Ir102, rest),
-                        b'v' if kind != VideotexString => (G0::Ir103, rest),
-                        b'v' => return Err(INVALID),
-                        _ => return Err(BasicError::UnsupportedRepertoire),
-                    }
-                } else {
-                    let (set, rest) = multibyte::designation(kind, intermediate, rest)?;
-                    (G0::Multibyte(set), rest)
-                };
+                let (next, rest) = g0_designation(kind, intermediate, rest)?;
                 // Designate only for an actual graphic in the new set.
                 // SPACE and DELETE do not need a different G0.
                 if current == next {

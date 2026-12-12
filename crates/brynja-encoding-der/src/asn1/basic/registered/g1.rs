@@ -141,14 +141,8 @@ impl State {
     }
 }
 
-pub(super) fn designate(
-    kind: BasicType,
-    active: State,
-    has_shifts: bool,
-    bytes: &[u8],
-) -> Result<(State, Pending, &[u8]), BasicError> {
-    let (&final_byte, rest) = bytes.split_first().ok_or(INVALID)?;
-    let set = match final_byte {
+pub(super) fn chart(final_byte: u8) -> Result<G1, BasicError> {
+    Ok(match final_byte {
         // All 96 cells assigned; identity is the final byte, not the shape.
         id @ (b'@'..=b'B'
         | b'D'..=b'E'
@@ -184,7 +178,17 @@ pub(super) fn designate(
         b'R' => G1::Ir156,
         b'S' => G1::Ir164,
         _ => return Err(BasicError::UnsupportedRepertoire),
-    };
+    })
+}
+
+pub(super) fn designate(
+    kind: BasicType,
+    active: State,
+    has_shifts: bool,
+    bytes: &[u8],
+) -> Result<(State, Pending, &[u8]), BasicError> {
+    let (&final_byte, rest) = bytes.split_first().ok_or(INVALID)?;
+    let set = chart(final_byte)?;
     // Table 8 gives finite lists for the service string types. Only the
     // three broad types may select every known registration.
     let permitted = match kind {

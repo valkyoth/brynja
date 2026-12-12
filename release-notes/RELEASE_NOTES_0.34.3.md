@@ -670,7 +670,10 @@ Names must be 20–7F, texture masks 41–44 and REP counts 40–7F
 ([IR 136 sheets 4.104–106](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/136.pdf)).
 Earlier post-reset handling incorrectly accepted C0–FF as REP counts.
 IR 108 still accepts the high-bit forms within its alternative coding system.
-Alternative lock spellings, redesignations and live macro calls remain unsupported here.
+Registered G0/G1 graphic changes are admitted after reset; already-designated
+sets, redundant locks and incomplete newly selected graphics are rejected.
+Control-set changes, alternative lock spellings and live macro calls remain
+unsupported here.
 This is a GeneralString control, not entry to the IR 108 alternative coding
 system: `ESC % @` is not a return from NSR.
 

@@ -108,7 +108,7 @@ fn post_reset_locks_change_only_one_area_until_the_next_reset() {
         (b"\x1bo!\x1b|\xff\x1f@\x90A\xbd\xdc\xc0", true),
         (b"\x1bo!\x1b|\xff\x1f@@\xff", false), // NSR restored pictorial GR
         (b"\x1b.%A", false),
-        (b"\x1b(I!", false),
+        (b"\x1b(I!", true),
         (b"\x1b%@", false),
         (b"\x1bm\xff", false),
         (b"\x1bH", false),

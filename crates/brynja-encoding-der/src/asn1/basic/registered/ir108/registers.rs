@@ -1,5 +1,6 @@
 //! X3.110 Table 1 designates a set in a slot; Table 2 invokes a slot in an area.
 
+use super::super::{BasicType, G0, Pending, g0_designation, g1};
 use super::{BasicError, Domain, Previous, pdi_item};
 use BasicError::UnsupportedRepertoire as Invalid;
 
@@ -11,6 +12,17 @@ pub(super) enum Set {
     Mosaic,
     Drcs,
     Macro,
+    RegisteredG0(G0),
+    RegisteredG1(g1::G1),
+}
+
+impl Set {
+    pub(super) fn has_space_delete(self) -> bool {
+        matches!(
+            self,
+            Self::Primary | Self::Supplementary | Self::RegisteredG0(_)
+        )
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -78,7 +90,7 @@ impl Registers {
 
     fn accent<'a>(&mut self, mark: u8, rest: &'a [u8]) -> Result<&'a [u8], BasicError> {
         let (base, tail) = match rest {
-            [b' ', tail @ ..] if matches!(self.left(), Set::Primary | Set::Supplementary) => {
+            [b' ', tail @ ..] if self.left().has_space_delete() => {
                 return Ok(tail);
             }
             [base @ 0x21..=0x7e, tail @ ..] if self.left() == Set::Primary => (*base, tail),
@@ -88,8 +100,7 @@ impl Registers {
             [0x0f, base @ 0x20..=0x7e, tail @ ..]
                 if self.gl != Slot::G0
                     && self.set(Slot::G0) == Set::Primary
-                    && (*base != b' '
-                        || !matches!(self.left(), Set::Primary | Set::Supplementary)) =>
+                    && (*base != b' ' || !self.left().has_space_delete()) =>
             {
                 self.gl = Slot::G0;
                 (*base, tail)
@@ -118,6 +129,67 @@ impl Registers {
             }
             _ => (None, body),
         };
+        self.invoked_item(required, body, domain, previous, stored_macro)
+    }
+
+    // Outside an IR 108 segment, use registered designations only. The
+    // reset assigns G2 and G3 implicitly; they are not free slots (§11.4).
+    pub(super) fn registered_item<'a>(
+        &mut self,
+        body: &'a [u8],
+        domain: &mut Domain,
+        previous: Previous,
+    ) -> Result<(Previous, &'a [u8]), BasicError> {
+        let (slot, new, rest) = match body {
+            [0x1b, i @ (b'(' | b'$' | b'&'), rest @ ..] => {
+                let (chart, rest) = g0_designation(BasicType::GeneralString, *i, rest)?;
+                let new = match chart {
+                    G0::Ir6 => Set::Primary,
+                    G0::Ir128 => Set::Supplementary,
+                    _ => Set::RegisteredG0(chart),
+                };
+                (Slot::G0, new, rest)
+            }
+            [0x1b, b'-', f, rest @ ..] => {
+                let new = match g1::chart(*f)? {
+                    g1::G1::Ir129 => Set::Mosaic,
+                    chart => Set::RegisteredG1(chart),
+                };
+                (Slot::G1, new, rest)
+            }
+            [0x1b, b'n' | b'o' | b'|' | b'}' | b'~', ..] => {
+                return self.invoked_item(None, body, domain, previous, false);
+            }
+            [0x1b, ..] => return Err(Invalid),
+            _ => return self.invoked_item(None, body, domain, previous, false),
+        };
+        if self.slots.contains(&new) {
+            return Err(Invalid);
+        }
+        let [g0, g1, ..] = &mut self.slots;
+        match slot {
+            Slot::G0 => *g0 = new,
+            Slot::G1 => *g1 = new,
+            _ => return Err(Invalid),
+        }
+        // A designation followed by an ESC must not smuggle in an alternate
+        // right-lock spelling. Only G1 can be newly invoked into GR here.
+        if (matches!(rest, [0x1b, ..]) && !rest.starts_with(b"\x1b~"))
+            || matches!((slot, rest), (Slot::G0, [0x0f, b' ', ..]))
+        {
+            return Err(Invalid);
+        }
+        self.invoked_item(Some(slot), rest, domain, previous, false)
+    }
+
+    fn invoked_item<'a>(
+        &mut self,
+        required: Option<Slot>,
+        body: &'a [u8],
+        domain: &mut Domain,
+        previous: Previous,
+        stored_macro: bool,
+    ) -> Result<(Previous, &'a [u8]), BasicError> {
         let old_left = self.left();
         let lock = match body {
             [0x0e, tail @ ..] => Some((true, Slot::G1, tail)),
@@ -177,13 +249,15 @@ impl Registers {
                 };
                 return Ok((Previous::Control, rest));
             }
-            Set::Primary | Set::Supplementary
-                if *byte == b' '
-                    && !single
-                    && ((lock.is_none() && required.is_none() && previous != Previous::Start)
-                        || (lock.is_some()
-                            && self.left() == Set::Primary
-                            && !matches!(old_left, Set::Primary | Set::Supplementary))) =>
+            set if *byte == b' '
+                && set.has_space_delete()
+                && !single
+                && ((lock.is_none() && required.is_none() && previous != Previous::Start)
+                    || (lock.is_some()
+                        && (self.left() == Set::Primary
+                            || (required.is_none()
+                                && matches!(self.left(), Set::RegisteredG0(_))))
+                        && !old_left.has_space_delete())) =>
             {
                 tail
             }
@@ -192,6 +266,16 @@ impl Registers {
             Set::Supplementary if (0x40..=0x4f).contains(&cell) => self.accent(cell, tail)?,
             Set::Mosaic if matches!(cell,0x20..=0x3f | 0x5f..=0x7f) => tail,
             Set::Drcs => tail, // all 96 slots are spacing, including undefined slots (§5.6)
+            Set::RegisteredG0(chart) if (0x21..=0x7e).contains(byte) => {
+                let (pending, rest) = Pending::None.consume(chart, *byte, tail)?;
+                if pending != Pending::None {
+                    return Err(Invalid);
+                }
+                return Ok((Previous::OtherGraphic, rest));
+            }
+            Set::RegisteredG1(chart) if chart.graphic(cell | 0x80)? == Pending::None => {
+                return Ok((Previous::OtherGraphic, tail));
+            }
             _ => return Err(Invalid),
         };
         Ok((Previous::Graphic, rest))

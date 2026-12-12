@@ -22,6 +22,7 @@ use registers::Registers;
 enum Previous {
     Start,
     Graphic,
+    OtherGraphic, // Not a repeatable T.101 repertoire byte.
     Control,
 }
 
@@ -293,21 +294,9 @@ pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
                 after_reset_address(tail)?
             }
             // T.101 §D.4.4: DELETE only when a 94-cell set is in GL.
-            0x7f if matches!(
-                registers.left(),
-                registers::Set::Primary | registers::Set::Supplementary
-            ) =>
-            {
-                tail
-            }
-            // Table D.2: only the ordinary ISO 2022 lock spellings in this
-            // GeneralString profile. Do not hand arbitrary ESC to item():
-            // an alternative coding segment also permits redesignations.
-            0x1b if !matches!(tail, [b'n' | b'o' | b'|' | b'}' | b'~', ..]) => {
-                return Err(BasicError::UnsupportedRepertoire);
-            }
+            0x7f if registers.left().has_space_delete() => tail,
             0x0e | 0x0f | 0x19 | 0x1b | 0x1d | 0x20..=0x7f | 0xa0..=0xff => {
-                (previous, body) = registers.item(body, &mut domain, previous, false)?;
+                (previous, body) = registers.registered_item(body, &mut domain, previous)?;
                 continue;
             }
             _ => after_control(Controls::Ir136, body, previous)

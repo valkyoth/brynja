@@ -37,6 +37,7 @@ pub(super) fn check(limits: DerLimits) {
             Some(BasicError::ContentsLimit)
         );
         for value in [decoded.unwrap(), built.unwrap()] {
+            assert!(value.uses_agreement());
             assert_eq!(value.kind(), BasicType::GeneralString);
             assert_eq!(value.contents(), body);
             let plan = value.plan::<4>(limits).unwrap();

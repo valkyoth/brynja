@@ -17,6 +17,9 @@
 - GeneralString can opt into explicit display dimensions, agreed private
   ISO 6429 forms and six JAPAN/MARC CEX controls. Other JIS C 6225
   commands remain blocked pending the original tables for v0.34.6.
+- Values and write plans report nonstandard string contexts through
+  `uses_agreement()`. Videotex replay remains bounded by the actual
+  contents and dictionary sizes even with an unlimited caller budget.
 - Added a [progress gate](assurance/der-foundation/README.md#resuming-v0343)
   tied to exact tests in the packaged crate. See the [release notes](release-notes/RELEASE_NOTES_0.34.3.md)
   for source editions, examples, compatibility and the remaining limits.

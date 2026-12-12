@@ -76,7 +76,8 @@ def main():
             for name in ('x690_literal_answers_both_directions', 'strict_type_form_and_canonical_contents',
                          'wide_values_and_explicit_integer_normalization', 'all_two_octet_integer_and_oid_contents',
                          'unsigned_magnitudes_preserve_value_and_workspace_on_error',
-                         'oid_profiles_agree_until_packed_group_exceeds_u64'):
+                         'oid_profiles_agree_until_packed_group_exceeds_u64',
+                         'profile_provenance_survives_planning_but_not_wire_encoding'):
                 if f'test asn1::basic::tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing standalone DER basic test: {version} {name}')
             for name in ('text_and_time_pairs_match_literal_encodings', 'malformed_text_and_times_are_never_repaired',
@@ -284,6 +285,7 @@ def main():
             for name in ('all_96_names_can_nest_and_share_completed_transitions',
                          'cached_calls_follow_redefinitions_cancellations_and_domain_changes',
                          'the_dictionary_is_validated_scoped_and_charged_at_each_entry',
+                         'replay_ceiling_uses_actual_sizes_once_per_value',
                          'standard_return_preserves_the_outer_decoder_not_an_implicit_session',
                          'presented_definitions_hide_the_name_being_installed_but_no_other_name',
                          'three_name_call_graphs_agree_with_reachability'):

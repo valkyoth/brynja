@@ -65,11 +65,15 @@ If the next layer needs numeric `u64` arcs, admit the framed element with
 group. Do not treat byte-oriented acceptance as success for the numeric API
 or retry a rejected OID under a different profile.
 
+**Validation is not display sanitization.** Text may contain controls, line
+breaks and invisible characters. Escape untrusted text for the destination
+before logging or displaying it. Never send raw contents to a terminal.
+
 For text, select `BasicType::CharacterString(CharacterStringKind::…)`:
 the constructor takes contents octets in that repertoire, not text to
 transcode. For example, “€” is `20 AC` in BMPString, not its UTF-8 bytes.
 The standalone UTF8String, BMPString and UniversalString codecs use the
-ISO 10646:2003 assignments referenced by X.680, including private use.
+ISO 10646:2003 assignments (Unicode 4.0) referenced by X.680, including private use.
 They do **not** accept every modern Rust `char`: U+1D11E is in that
 edition, U+1F600 is not. A leading U+FEFF is preserved as data, never
 stripped or used to select endianness. Neither these types nor IA5String
@@ -82,7 +86,7 @@ Standalone GeneralizedTime also admits 23:59:60 at a UTC month end and
 fractions with no trailing zero. This checks a possible spelling, **not**
 whether a leap second was inserted. The compatibility readers
 `GeneralizedTime::decode` and `CanonicalValue::decode_primitive` retain
-their 00–59 limit.
+their 00–59 limit. Validate with the profile that will consume the value.
 Invalid input is rejected, not normalized. No ISO 2022 repertoire is inferred.
 
 For `BasicType::ObjectDescriptor`, pass descriptive text in the admitted
@@ -202,9 +206,21 @@ the whole value allows eight body-replay octets per input octet. For a
 dictionary shared by a protocol, supply DEF/DEFT bytes to
 `VideotexStringProfile::new(max_macro_octets).with_definitions(bytes)`.
 The budget covers external bytes each time loaded plus the lengths of
-bodies scanned on cache misses. Exceeding it returns
+bodies scanned on cache misses. Nested calls can require repeated scans
+when the state changes. The limit for the whole value is the smaller of
+`max_macro_octets` and eight times the combined byte length of the actual
+contents and the supplied dictionary. Even `usize::MAX` keeps this cap.
+Exceeding it returns
 `BasicError::MacroWorkLimit`. Setting it to zero retains the ordinary
-wire checks but prevents any extra body scan.
+wire checks but prevents any extra body scan. On small targets, budget
+stack space for 96 names, cached transitions and iterative call frames.
+
+`BasicValue::kind()` identifies the universal type. Check `uses_agreement()`
+on the value or its write plan to tell whether a nonstandard GeneralString
+or VideotexString context was selected, even when the bytes also fit the
+ordinary grammar. A tighter work budget alone does not set the flag.
+The flag affects value equality but neither identifies the agreement nor
+travels on the wire. Revalidate under the receiving protocol's profile.
 
 `with_reentry(VideotexReentry::Retain)` keeps names, locks and DOMAIN
 between segments of **one** DER value. `Fresh` explicitly restarts them.
@@ -680,7 +696,9 @@ repertoire is pinned to assigned characters of ISO/IEC 10646:2011 within
 the X.660 label ranges; see the packaged LICENSE-UNICODE for the data notice.
 Successful decoding does not resolve a named arc, prove registration, or
 establish that two spellings name different objects. Resolve relative paths
-against the application's trusted starting node.
+against the application's trusted starting node. Labels may contain invisible
+or bidirectional formatting characters. Do not compare rendered labels to
+decide identity; use the resolved identifier.
 
 Supply all eight limits explicitly using `DerLimits::builder()`: input bytes,
 depth, nodes, children, identifier octets, length octets, value bytes and work.

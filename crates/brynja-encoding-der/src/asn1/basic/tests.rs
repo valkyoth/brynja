@@ -15,6 +15,51 @@ fn limits() -> Result<DerLimits, DerLimitBuildError> {
 }
 
 #[test]
+fn profile_provenance_survives_planning_but_not_wire_encoding() -> Result<(), &'static str> {
+    let l = limits().map_err(|_| "limits")?;
+    let standard = GeneralStringProfile::STANDARD;
+    let wire = b"\x1b\x01A";
+    let ordinary = BasicType::GeneralString
+        .decode_exact::<1>(wire, l)
+        .map_err(|_| "ordinary")?;
+    assert!(!ordinary.uses_agreement());
+    assert!(ordinary == standard.from_contents(b"A", 1).map_err(|_| "standard")?);
+    for profile in [
+        standard.with_private_iso6429(),
+        standard.with_japan_marc_cex(),
+        GeneralStringProfile::for_ir134(1, 1).ok_or("display")?,
+    ] {
+        let value = profile.decode_exact::<1>(wire, l).map_err(|_| "profile")?;
+        assert!(value.uses_agreement());
+        assert!(value != ordinary);
+        assert!(value == profile.from_contents(b"A", 1).map_err(|_| "contents")?);
+        let plan = value.plan::<1>(l).map_err(|_| "plan")?;
+        assert!(plan.uses_agreement());
+        let mut out = [0; 3];
+        plan.write_exact(&mut out).map_err(|_| "write")?;
+        assert_eq!(&out, wire);
+    }
+    let plain = VideotexStringProfile::new(0);
+    assert!(
+        !plain
+            .from_contents(b"A", 1)
+            .map_err(|_| "ordinary")?
+            .uses_agreement()
+    );
+    for profile in [
+        plain.with_definitions(b"\x80!X\x85"),
+        plain.with_presentation_sequences(),
+        plain.with_reentry(VideotexReentry::Fresh),
+        plain.with_reentry(VideotexReentry::Retain),
+    ] {
+        let value = profile.from_contents(b"A", 1).map_err(|_| "videotex")?;
+        assert!(value.uses_agreement());
+        assert!(value.plan::<1>(l).map_err(|_| "plan")?.uses_agreement());
+    }
+    Ok(())
+}
+
+#[test]
 fn x690_literal_answers_both_directions() -> Result<(), &'static str> {
     use BasicType::*;
     let l = limits().map_err(|_| "limits")?;
@@ -34,6 +79,7 @@ fn x690_literal_answers_both_directions() -> Result<(), &'static str> {
         (RelativeOid, &[0, 0x81, 0], &[13, 3, 0, 0x81, 0]),
     ] {
         let value = kind.decode_exact::<1>(wire, l).map_err(|_| "decode")?;
+        assert!(!value.uses_agreement());
         assert_eq!((value.kind(), value.contents()), (kind, contents));
         let plan = kind
             .from_contents(contents, 62)

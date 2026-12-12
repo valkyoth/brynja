@@ -66,6 +66,32 @@ fn cached_calls_follow_redefinitions_cancellations_and_domain_changes() {
 }
 
 #[test]
+fn replay_ceiling_uses_actual_sizes_once_per_value() {
+    // Nine independent 7-octet segments reload one dictionary nine times.
+    // 9 * 504 == 8 * (63 + 504). One more dictionary byte exceeds the
+    // allowance by one, irrespective of either caller-supplied ceiling.
+    let contents = b"\x1b%AX\x1b%@".repeat(9);
+    let exact = [b"\x80!".as_slice(), &[b'A'; 501], b"\x85"].concat();
+    let over = [b"\x80!".as_slice(), &[b'A'; 502], b"\x85"].concat();
+    let unlimited = Profile::new(usize::MAX);
+    assert!(
+        unlimited
+            .with_definitions(&exact)
+            .from_contents(&contents, usize::MAX)
+            .is_ok()
+    );
+    for profile in [
+        unlimited.with_definitions(&over),
+        Profile::new(9 * 504 - 1).with_definitions(&exact),
+    ] {
+        assert_eq!(
+            profile.from_contents(&contents, usize::MAX).err(),
+            Some(BasicError::MacroWorkLimit)
+        );
+    }
+}
+
+#[test]
 fn the_dictionary_is_validated_scoped_and_charged_at_each_entry() {
     // Explicit, checked names; no device lookup, no inferred effect.
     let entry = b"\x80!A\x85";

@@ -90,7 +90,9 @@ impl<'input> UtcTime<'input> {
 
 impl<'input> GeneralizedTime<'input> {
     /// Validates DER UTC termination, seconds (00–59), fraction, and calendar rules.
-    /// For the standalone profile including second 60 see `BasicType::GeneralizedTime`.
+    /// Unlike [`crate::BasicType::GeneralizedTime`], this compatibility profile
+    /// rejects second 60 even at UTC month end. Validate with the profile
+    /// that will consume the value.
     pub fn decode(element: DerElement<'input>) -> Result<Self, Asn1Error> {
         require_primitive(element, 24)?;
         Self::parse(element.contents(), Seconds::Ordinary)

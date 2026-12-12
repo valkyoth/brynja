@@ -204,6 +204,7 @@ impl RealParts<'_> {
         Ok(BasicValue {
             kind: BasicType::Real,
             contents: dest,
+            agreement: false,
         })
     }
 }

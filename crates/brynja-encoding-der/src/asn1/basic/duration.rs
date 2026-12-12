@@ -138,6 +138,7 @@ impl<'a> BasicValue<'a> {
         Ok(Self {
             kind: BasicType::Duration,
             contents,
+            agreement: false,
         })
     }
 }

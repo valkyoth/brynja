@@ -41,6 +41,22 @@ requires the 35 named library witnesses, the paired external inventory and
 the intact platform record. It does not replace the scoped review or
 turn the v0.34.6 CEX blocker into a full-repertoire claim.
 
+## Changes after the platform snapshot
+
+The explicit Videotex budget can now only tighten the input-relative
+ceiling. `BasicValue::uses_agreement()` and `BasicWritePlan::uses_agreement()`
+distinguish nonstandard string contexts without changing the universal
+tag or DER encoding. The flag participates in value equality but does not
+identify which dictionary or agreement was used. Revalidate under the
+intended context before exchanging values between protocols.
+`VideotexReentry` is non-exhaustive.
+
+The follow-up passed 266 library tests, three reader contracts, 16 doctests
+and 57 external cases per Rust endpoint. ARM64 and RV64 replayed the
+external cases under QEMU. Windows MSVC was cross-linked and macOS ARM64
+and Cortex-M were compile-checked. The earlier native runs above are not
+observations of this follow-up.
+
 ## Text and time repertoires
 
 UTCTime explicitly limits seconds to 00–59 (X.680 §47.3). GeneralizedTime
@@ -1358,12 +1374,13 @@ just the directly changed name.
 
 The iterative decoder supports 96 distinct active names, rejects active
 cycles (§5.5 assigns loop control to the application), and keeps one
-completed transition per name and input state. It never writes expanded
+completed transition per name, keyed by input state. It never writes expanded
 bytes. A replay requiring another scan consumes the entire body length
 before the scan begins. External DEF/DEFT declarations are charged when
 loaded. The default budget is eight times the contents length, saturating
-at the maximum machine word. Callers can set it explicitly with
-`VideotexStringProfile::new`. This is in addition to the framing work limit.
+at the maximum machine word. An explicit `VideotexStringProfile::new`
+budget can tighten but never exceed eight times the combined length of
+the contents and supplied dictionary. This is separate from the framing work limit.
 Unknown names and split operands are rejected. A terminal picture command
 cannot extend its numeric run into caller bytes. A name is not a REPEAT
 operand. Tests compare all three-name graphs and transmit masks against

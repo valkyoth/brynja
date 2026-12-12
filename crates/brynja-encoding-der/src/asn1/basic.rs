@@ -73,16 +73,23 @@ pub enum BasicType {
     /// date-times, intervals and recurrences. Does not resolve instants or expand a schedule.
     Time,
     /// Absolute slash-prefixed OID-IRI. Validates spelling, not arc registration.
+    /// Labels can include invisible or bidirectional formatting characters.
+    /// Do not use rendered text to compare identities.
     OidIri,
     /// Relative OID-IRI. The caller supplies the starting node when resolving it.
+    /// The same display limitations apply as for [`Self::OidIri`].
     RelativeOidIri,
     /// One of the seven admitted character repertoires, in its canonical contents encoding.
+    /// UTF8String, BMPString and UniversalString use ISO 10646:2003 assignments
+    /// (Unicode 4.0), not the latest Unicode repertoire. Escape controls
+    /// before writing decoded text to terminals or logs.
     CharacterString(CharacterStringKind),
     /// UTCTime with seconds and Z; the admitted profile excludes leap seconds.
     UtcTime,
     /// UTC GeneralizedTime with seconds and optional minimal fractional seconds.
     /// Accepts 23:59:60 at a UTC month end, without asserting an actual leap
-    /// insertion. The compatibility reader retains its 00–59 seconds profile.
+    /// insertion. [`crate::GeneralizedTime::decode`] only admits seconds 00–59.
+    /// Use the same profile to validate and consume a value.
     GeneralizedTime,
     /// Calendar DATE: eight ASCII digits YYYYMMDD, with a basic year (1582–9999).
     Date,
@@ -194,6 +201,7 @@ impl BasicType {
         Ok(BasicValue {
             kind: self,
             contents,
+            agreement: false,
         })
     }
 
@@ -253,6 +261,7 @@ impl BasicType {
 pub struct BasicValue<'a> {
     kind: BasicType,
     contents: &'a [u8],
+    agreement: bool,
 }
 
 impl<'a> BasicValue<'a> {
@@ -262,6 +271,7 @@ impl<'a> BasicValue<'a> {
         Self {
             kind: BasicType::Boolean,
             contents: if value { &[0xff] } else { &[0] },
+            agreement: false,
         }
     }
 
@@ -327,13 +337,24 @@ impl<'a> BasicValue<'a> {
         Ok(Self {
             kind: BasicType::Integer,
             contents,
+            agreement: false,
         })
     }
 
-    /// The validated type (never inferred from contents alone).
+    /// The universal type, not the validation profile. See [`Self::uses_agreement`].
     #[must_use]
     pub const fn kind(self) -> BasicType {
         self.kind
+    }
+
+    /// Whether validation used a nonstandard GeneralString or VideotexString
+    /// agreement, even if these particular bytes also fit the ordinary grammar.
+    /// Tightening only the work limit is not an agreement. This flag affects
+    /// equality but is not encoded in DER and does not identify the agreement.
+    /// At a protocol boundary, revalidate under the receiver's required profile.
+    #[must_use]
+    pub const fn uses_agreement(self) -> bool {
+        self.agreement
     }
 
     /// Exact canonical contents, excluding identifier and length.
@@ -357,6 +378,7 @@ impl<'a> BasicValue<'a> {
         Ok(BasicWritePlan {
             frame,
             contents: self.contents,
+            agreement: self.agreement,
         })
     }
 }
@@ -365,9 +387,16 @@ impl<'a> BasicValue<'a> {
 pub struct BasicWritePlan<'a, const STACK: usize> {
     frame: DerFramePlan<STACK>,
     contents: &'a [u8],
+    agreement: bool,
 }
 
 impl<const STACK: usize> BasicWritePlan<'_, STACK> {
+    /// The source value's [`BasicValue::uses_agreement`] flag, not part of the wire.
+    #[must_use]
+    pub const fn uses_agreement(&self) -> bool {
+        self.agreement
+    }
+
     /// Required size including tag and length.
     #[must_use]
     pub const fn encoded_len(&self) -> usize {

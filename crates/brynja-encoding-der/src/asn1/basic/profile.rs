@@ -109,7 +109,11 @@ impl GeneralStringProfile {
         }
         let kind = BasicType::GeneralString;
         registered::validate(kind, contents, Some(self))?;
-        Ok(BasicValue { kind, contents })
+        Ok(BasicValue {
+            kind,
+            contents,
+            agreement: self != Self::STANDARD,
+        })
     }
 
     /// Read exactly one primitive universal GeneralString using this agreement.
@@ -151,6 +155,7 @@ fn coordinate(bytes: &[u8], wide: bool) -> Result<(u16, &[u8]), BasicError> {
 /// Standard return always restores the enclosing ISO 2022 registers. This
 /// choice concerns the *other* coding system on a later entry (ECMA-35
 /// §15.4.2). No state crosses a DER value boundary.
+#[non_exhaustive]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum VideotexReentry {
     /// Start a new session. Require NSR first if register or picture
@@ -172,6 +177,8 @@ pub enum VideotexReentry {
 /// This is a wire-syntax check, **not** a terminal or a transmission engine.
 /// A plan writes only the original DER contents. Use the same agreement to
 /// read them. A cached transition does not expand or execute a macro.
+/// IR 108 uses stack storage for 96 names, cached transitions and call
+/// frames. Check stack capacity on small embedded targets.
 ///
 /// ```rust
 /// use brynja_encoding_der::{BasicType, VideotexStringProfile};
@@ -191,9 +198,13 @@ pub struct VideotexStringProfile<'d> {
 }
 
 impl<'d> VideotexStringProfile<'d> {
-    /// Set a cumulative limit for external definition bytes (each time
-    /// loaded) plus the lengths of called bodies that need scanning. Zero
-    /// disables all extra scans. The ordinary input limit still applies.
+    /// Limit external definition bytes (each time loaded) plus the lengths
+    /// of called bodies that need scanning. The effective limit per value
+    /// is the smaller of this argument and eight times the combined length
+    /// of the actual contents and supplied definitions (saturating).
+    /// Zero disables extra scans; even `usize::MAX` retains the linear cap.
+    /// Changing state can force repeated scans despite caching. Exceeding
+    /// the limit returns [`BasicError::MacroWorkLimit`].
     pub const fn new(max_macro_octets: usize) -> Self {
         Self {
             definitions: &[],
@@ -255,6 +266,9 @@ impl<'d> VideotexStringProfile<'d> {
         Ok(BasicValue {
             kind: BasicType::VideotexString,
             contents,
+            agreement: !self.definitions.is_empty()
+                || self.reentry != VideotexReentry::RequireReset
+                || self.presentation,
         })
     }
 

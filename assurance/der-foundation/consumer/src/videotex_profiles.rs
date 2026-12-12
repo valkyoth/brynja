@@ -27,6 +27,7 @@ pub(super) fn check(limits: DerLimits) {
     let picture = b"\x15\x0e\x1b%A\x1b+BX\x19I\x1dY\x1b%@";
     let profile = Profile::new(0).with_presentation_sequences();
     let value = profile.decode_exact::<4>(picture, limits).unwrap();
+    assert!(value.uses_agreement());
     let mut output = [0xa5; 16];
     value
         .plan::<4>(limits)
@@ -67,9 +68,11 @@ pub(super) fn check(limits: DerLimits) {
     let declarations = b"\x80!X\x85";
     let checked = Profile::new(5).with_definitions(declarations);
     let value = checked.decode_exact::<4>(wire, limits).unwrap();
+    assert!(value.uses_agreement());
     assert_eq!(value.kind(), VideotexString);
     let mut output = [0xa5; 13];
     let plan = value.plan::<4>(limits).unwrap();
+    assert!(plan.uses_agreement());
     plan.write_exact(&mut output).unwrap();
     assert_eq!(&output, wire);
     let mut short = [0xa5; 12];
@@ -93,6 +96,11 @@ pub(super) fn check(limits: DerLimits) {
             .is_err()
     );
     let retained = profile.with_reentry(VideotexReentry::Retain);
-    assert!(retained.from_contents(second, second.len()).is_ok());
+    assert!(
+        retained
+            .from_contents(second, second.len())
+            .unwrap()
+            .uses_agreement()
+    );
     assert!(retained.from_contents(second, second.len() - 1).is_err());
 }

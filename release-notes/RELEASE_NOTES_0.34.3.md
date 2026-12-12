@@ -773,9 +773,12 @@ same lifetime as graphic changes. After selecting a foreign C1, the body
 must reselect IR 133 before its delimiter. A stored body cannot hide a raw
 `95 40/41/42/4F` delimiter under a different meaning of 95, even if it
 later switches back. A presented body interprets the bytes in the selected
-set. These rules do not admit picture instructions as text. An IR 135 NSR
-or a foreign nested definition inside a photo body remains outside the
-profile. Annex B §§B.2.2 and B.2.4 distinguish
+set. IR 135 NSR restores the graphic registers and selects IR 136;
+it neither ends the photo body nor permits picture instructions as text.
+An explicit return to IR 133 is needed for the photo delimiter. A presented
+reset also restores the initial picture operand width; a stored one does
+not alter the enclosing width. Foreign nested definitions inside a photo
+body remain outside the profile. Annex B §§B.2.2 and B.2.4 distinguish
 the DI/LI envelope and its transparent-mode photographic data units from
 ISO 2022 character code. Selecting IR 133 does not switch the DER string
 to that transport protocol: bytes 30 and 3F remain graphic positions, not
@@ -802,7 +805,11 @@ PRO (90) and UNP (9F) are preserved as field attributes, not access checks.
 Before NSR, DEFM, DEFP and DEFT take a name (20–7F) followed by an empty body
 or a sequence of text, graphic-set changes and supported IR 136 commands.
 As after NSR, DEFM and DEFT discard local changes; DEFP, DEFD and DEFX
-retain them. Temporary changes to C1 must return to IR 136 before END or
+retain them. If IR 135 NSR occurs inside any of these five definitions,
+validate picture operands in the reset registers and domain. At the first
+raw END or new definition, a stored body returns control to its original
+text decoder; a presented one continues with the active picture registers.
+Temporary changes to C1 must return to IR 136 before END or
 the next definition. Stored bodies reject raw 80–85 delimiters that would
 be reinterpreted under a foreign C1. A backward repeat requires a spacing byte in this body: the name, a count,
 a control or the last byte of a prior definition cannot supply it.

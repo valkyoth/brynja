@@ -49,7 +49,7 @@ pub(in super::super) struct Registers {
 }
 
 impl Registers {
-    pub(super) const INITIAL: Self = Self {
+    pub(in super::super) const INITIAL: Self = Self {
         slots: [Set::Primary, Set::Picture, Set::Supplementary, Set::Mosaic],
         gl: Slot::G0,
         gr: Slot::G1,

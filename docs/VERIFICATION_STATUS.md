@@ -393,6 +393,14 @@ Controls cover all four two-byte IR 133 collection delimiters and all six
 single-byte IR 136 delimiters under a foreign C1. Long-chain, wrong-set
 END, missing operand, unfinished area, and nested-definition cases are
 checked separately.
+For IR 135 reset inside a definition the packaged consumer checks all
+eight forms, explicit and chained closes, both interrupted address slots,
+and which chart interprets the bytes after the close. The standalone
+suite compares 8,960 picture items (32 opcodes × eight width settings ×
+seven operand lengths × five IR 136 forms) with the top-level reset
+decoder. This is a consistency check, not an independent picture oracle.
+Separate expected-byte examples distinguish stored and presented picture
+widths after a nested photo reset and reject picture opcodes in photo text.
 For IR 234 the package checks that the seven direction characters leave the
 selected graphics unchanged, cannot finish an accent, and do not hide an
 unassigned byte. External fixtures cover right-hand invocation in GraphicString

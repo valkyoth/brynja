@@ -234,6 +234,14 @@ texture definitions keep them. To end a definition after switching C1,
 restore IR 136 first. A stored macro cannot rely on its own C1 change to
 reinterpret a definition delimiter as data. Incomplete graphics are rejected.
 
+A definition can also *contain* the first reset. For example, in
+`b"\x1b\"F\x80A\x1b!K\x1f@@\xa4\xc0\x85"`, the POINT instruction belongs
+to stored macro A. After END the ordinary character sets are back; appending
+another POINT would fail. Change the macro command from `80` to `81`
+(define and present) and a following POINT is valid. In a photographic
+definition, reset changes the character sets but does not permit picture
+instructions as text. Select IR 133 again to end that definition.
+
 GeneralString has no initial C1 set. Use `b"\x1b\x22A\x81"` for its first
 IR 73 red-foreground attribute. In VideotexString the same attribute is just
 `b"\x81"`: selecting the already active set again is rejected.

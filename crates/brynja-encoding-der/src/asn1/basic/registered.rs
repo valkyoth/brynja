@@ -388,7 +388,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 )?;
             }
             // ESC has its own parser below, even when no C0 set is designated.
-            0x1f if primary == c0::Set::Ir135 && plain => bytes = ir108::ir135_suffix(rest)?,
+            0x1f if primary == c0::Set::Ir135 && plain => bytes = ir108::ir135_suffix(rest, None)?,
             0x00..=0x1a | 0x1c..=0x1f => {
                 bytes = primary.consume(octet, rest, pending, previous)?;
                 if primary.is_backspace(octet) {
@@ -397,7 +397,13 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
             }
             0x80..=0x9f if supplementary.definition_start(octet) && plain => {
                 let mut local = graphics;
-                bytes = definition::read(octet, rest, &mut local, &mut primary)?;
+                bytes = match definition::read(octet, rest, &mut local, &mut primary)? {
+                    definition::Exit::Closed(rest) => rest,
+                    definition::Exit::Reset(scope, rest) => ir108::ir135_suffix(rest, Some(scope))?,
+                    definition::Exit::PresentedPhotoReset(registers, rest) => {
+                        ir108::after_presented_photo(rest, registers, primary)?
+                    }
+                };
                 if let c1::GraphicContext::Ordinary(next, state) = local {
                     (current, g1) = (next, state);
                 }

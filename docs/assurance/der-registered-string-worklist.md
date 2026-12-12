@@ -101,9 +101,12 @@ definition forms. It checks immediate use and which C0 survives each kind
 of close. The defining C1 must be active again for its END or chained
 introduction. In stored definitions the first raw delimiter must also be the
 one the body parser sees. This does not qualify every command in each set.
-An IR 135 NSR already supported inside a post-reset IR 136 definition
-remains supported; the text-mode body reader does not enter a new reset
-decoder or run a foreign nested definition.
+IR 135 NSR can occur inside all eight definition forms, including when
+the definition opened before the reset. Stored bodies restore their entry
+state at END or a chain; live bodies retain the reset and subsequent changes.
+An IR 133 photo body remains text, not a picture stream: it must switch
+back to IR 133 for its delimiter. A reset does not admit a live macro
+call or bytes whose meaning depends on an unknown invocation state.
 The T.101 transparent-mode **envelope** is not an implicit escape in a DER
 GeneralString. Annex B §§B.2.2 and B.2.4 put the DI/LI mode selector outside
 the character code and give photographic data units separate framing.

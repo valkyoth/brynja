@@ -102,6 +102,10 @@ It checks both explicit END and a chained definition. A second attempt to
 select the same C0 after the close must succeed for stored/transmit bodies
 and fail as redundant for presented bodies. IR 104 uses ESC itself; IR 135
 uses an address command so the experiment tests designation, not reset.
+Separate reset fixtures start each of the eight forms in an ordinary
+text chart, reset inside it, then probe the suffix with a letter, a
+primary control and a picture instruction. They distinguish retained state
+from restored state, not just acceptance of the reset bytes themselves.
 
 ### Why IR 105 has no positive GeneralString example
 

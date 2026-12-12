@@ -1,6 +1,6 @@
 //! ISO-IR 108; ANSI X3.110-1983 §§4.3–4.4, 5.1–5.4, 6.1–6.2. Syntax only.
 
-use super::{Adjacent, BasicError, BasicType, Pending, c0, c1};
+use super::{Adjacent, BasicError, c1};
 
 #[cfg(test)]
 mod colour_tests;
@@ -16,7 +16,9 @@ mod invocation_tests;
 mod tests;
 
 mod registers;
+mod reset;
 pub(super) use registers::Registers;
+pub(super) use reset::{after_presented_photo, ir135_suffix};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Previous {
@@ -269,7 +271,7 @@ fn pdi_item<'a>(
 // IR 135 sheet 4.101 / T.101 §D.6.1.6.5. Two graphic bytes delimit the
 // address even when they do not position the cursor. A control interrupts
 // either slot and remains input for the *post-reset* decoder.
-fn after_reset_address(rest: &[u8]) -> Result<&[u8], BasicError> {
+pub(super) fn after_reset_address(rest: &[u8]) -> Result<&[u8], BasicError> {
     match rest {
         [
             0x20..=0x7f | 0xa0..=0xff,
@@ -283,137 +285,6 @@ fn after_reset_address(rest: &[u8]) -> Result<&[u8], BasicError> {
             Ok(control)
         }
         _ => Err(BasicError::UnsupportedRepertoire),
-    }
-}
-
-// An IR 135 control in GeneralString did not enter the alternative coding
-// system. Do not recognize its return delimiter, alternate locks or escapes.
-// Consume the entire suffix: the outer decoder's registers are now stale.
-pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
-    let mut body = after_reset_address(rest)?;
-    let mut registers = Registers::INITIAL;
-    let mut domain = Domain::INITIAL;
-    let mut previous = Previous::Control;
-    let mut mode = Body::Segment;
-    let mut c1 = c1::Set::Ir136;
-    let mut primary = c0::Set::Ir135;
-    let mut stored_end = None;
-    let mut area = c1::Area::Outside;
-    while let [byte, tail @ ..] = body {
-        // A stored (not presented) macro does not execute its designations.
-        // Require collection under the entry C1 and validation under the
-        // body's selected C1 to agree on the first possible delimiter.
-        if stored_end
-            .is_some_and(|end| body.len() < end || (body.len() == end && c1 != c1::Set::Ir136))
-        {
-            return Err(BasicError::UnsupportedRepertoire);
-        }
-        let graphics = c1::GraphicContext::AfterReset(registers);
-        if area.delimiter(
-            (c1, primary),
-            *byte,
-            tail,
-            Pending::None,
-            graphics,
-            previous.adjacent(),
-        )? {
-            previous = Previous::Control;
-            body = tail;
-            continue;
-        }
-        if let [0x1b, b'!', rest @ ..] = body {
-            (primary, body) = primary.replace_for_replay(rest)?;
-            // Designation itself doesn't consume the operand of BS or RPT.
-            continue;
-        }
-        if let [0x1b, intermediate, rest @ ..] = body
-            && let Some((new, tail)) = c1::Set::designation(*intermediate, rest)?
-        {
-            (c1, body) = c1.replace(new, tail, BasicType::GeneralString, Pending::None)?;
-            if !body.first().is_some_and(|&b| c1.filing_operand(b)) {
-                previous = Previous::Control;
-            }
-            continue;
-        }
-        let next = match byte {
-            0x80..=0x85 if c1 == c1::Set::Ir136 => {
-                // Every recognized boundary has C1=IR 136 and no open
-                // area; only the primary control set needs an extra snapshot.
-                let rest = mode.boundary(
-                    Controls::Ir136,
-                    *byte,
-                    tail,
-                    &mut registers,
-                    &mut domain,
-                    &mut primary,
-                )?;
-                stored_end = if matches!(mode, Body::Stored(..)) {
-                    // Scan once per stored body; a valid boundary starts the
-                    // next scan after its name, never inside this payload.
-                    let n = rest
-                        .iter()
-                        .position(|b| (0x80..=0x85).contains(b))
-                        .ok_or(BasicError::UnsupportedRepertoire)?;
-                    Some(rest.split_at(n).1.len())
-                } else {
-                    None
-                };
-                rest
-            }
-            // The post-reset registers aren't the ordinary G0/G1 pair:
-            // never guess a graphic operand for a foreign C1 command.
-            0x95 if c1 == c1::Set::Ir133 => {
-                let mut local = graphics;
-                let rest = super::definition::read(*byte, tail, &mut local, &mut primary)?;
-                if let c1::GraphicContext::AfterReset(next) = local {
-                    registers = next;
-                }
-                rest
-            }
-            0x80..=0x9f if c1 != c1::Set::Ir136 => {
-                c1.consume(*byte, tail, Pending::None, graphics, previous.adjacent())?
-            }
-            0x1f if primary == c0::Set::Ir135 => {
-                registers = Registers::INITIAL;
-                domain = Domain::INITIAL;
-                c1 = c1::Set::Ir136;
-                after_reset_address(tail)?
-            }
-            // T.101 §D.4.4: DELETE only when a 94-cell set is in GL.
-            0x7f if registers.left().has_space_delete() => tail,
-            _ if matches!(byte, 0x1b | 0x20..=0x7f | 0xa0..=0xff)
-                || (primary.locking_shifts() && matches!(byte, 0x0e | 0x0f))
-                || primary.single_shift(*byte).is_some() =>
-            {
-                (previous, body) =
-                    registers.registered_item(body, Some(&mut domain), previous, primary)?;
-                // A picture opcode can look like graphic data but is not
-                // a character inside a filing/selection span or after CUS.
-                if !matches!(area, c1::Area::Outside) && !previous.adjacent().is_graphic() {
-                    return Err(BasicError::UnsupportedRepertoire);
-                }
-                continue;
-            }
-            0x80..=0x9f => after_control(Controls::Ir136, body, previous)
-                .ok_or(BasicError::UnsupportedRepertoire)?,
-            _ => {
-                let rest = primary.consume(*byte, tail, Pending::None, previous.adjacent())?;
-                if primary.is_backspace(*byte) {
-                    let (adjacent, rest) = previous.adjacent().backspace(rest)?;
-                    previous = Previous::Registered(adjacent);
-                    body = rest;
-                    continue;
-                }
-                rest
-            }
-        };
-        previous = Previous::Control;
-        body = next;
-    }
-    if mode == Body::Segment && area.may_finish(previous.adjacent()) {
-        Ok(body)
-    } else {
-        Err(BasicError::UnsupportedRepertoire)
     }
 }
 

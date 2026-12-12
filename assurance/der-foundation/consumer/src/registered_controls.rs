@@ -8,6 +8,7 @@ const RESET: &[u8] = b"\x1b!K\x1f@@";
 
 pub(super) fn check(limits: DerLimits) {
     definition_switches(limits);
+    definition_resets(limits);
     for setup in [b"".as_slice(), RESET] {
         for first in [true, false] {
             for byte in 0..=0x1f {
@@ -83,6 +84,48 @@ pub(super) fn check(limits: DerLimits) {
                 macro_case(&[prefix.as_slice(), suffix].concat(), limits, ok);
             }
         }
+    }
+}
+
+fn definition_resets(limits: DerLimits) {
+    for kind in [0x40, 0x41, 0x42, 0x80, 0x81, 0x82, 0x83, 0x84] {
+        let photo = kind < 0x80;
+        let stored = matches!(kind, 0x40 | 0x42 | 0x80 | 0x82);
+        let intro = if photo {
+            b"\x1b\"D\x95".as_slice()
+        } else {
+            b"\x1b\"F"
+        };
+        let head = [b"\x1b(I!".as_slice(), intro, &[kind, b'A'], b"\x1b!K\x1f"].concat();
+        let closes = if photo {
+            [b"\x1b\"D\x95O".as_slice(), b"\x1b\"D\x95@B\x95O"]
+        } else {
+            [b"\x85".as_slice(), b"\x80B\x85"]
+        };
+        for close in closes {
+            for address in [b"".as_slice(), b"@", b"@@", b"\xa0\xff"] {
+                // A control may interrupt either address slot. SS3 then
+                // takes its graphic from the reset mosaic chart.
+                let wire = [&head[..], address, b"\x1d!x", close].concat();
+                macro_case(&wire, limits, true);
+                for (probe, valid) in [
+                    (b"x".as_slice(), !stored),
+                    (b"\x1f", stored),
+                    (b"\xa4\xc0", !stored),
+                ] {
+                    macro_case(&[wire.as_slice(), probe].concat(), limits, valid);
+                }
+            }
+            for (middle, valid) in [
+                (b"@@\xb8".as_slice(), !photo),
+                (b"@@\xa4", false),
+                (b"@@\x87", false),
+                (b"@@\x19H", false),
+            ] {
+                macro_case(&[&head[..], middle, close].concat(), limits, valid);
+            }
+        }
+        macro_case(&[&head[..], b"@@A"].concat(), limits, false);
     }
 }
 

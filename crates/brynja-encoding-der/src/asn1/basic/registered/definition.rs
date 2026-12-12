@@ -1,6 +1,6 @@
 //! Text-mode T.101 definitions in GeneralString. A boundary belongs to its
 //! defining C1, not to whichever foreign control set uses the same octet.
-use super::{Adjacent, BasicError, BasicType, Pending, c0, c1, g1};
+use super::{Adjacent, BasicError, BasicType, Pending, c0, c1, g1, ir108};
 use BasicError::UnsupportedRepertoire;
 use c1::{Area, GraphicContext};
 
@@ -12,12 +12,27 @@ struct Body {
     area: Area,
 }
 
+// Only the ordinary decoder can hand off to the picture decoder. Return the
+// continuation rather than calling that decoder from a nested photo body.
+pub(super) enum Exit<'a> {
+    Closed(&'a [u8]),
+    Reset(ResetBody, &'a [u8]),
+    PresentedPhotoReset(ir108::Registers, &'a [u8]),
+}
+
+pub(super) enum ResetBody {
+    Stored { remaining_at_delimiter: usize },
+    Presented,
+    Glyph,
+    Texture,
+}
+
 pub(super) fn read<'a>(
     command: u8,
     rest: &'a [u8],
     graphics: &mut GraphicContext,
     primary: &mut c0::Set,
-) -> Result<&'a [u8], BasicError> {
+) -> Result<Exit<'a>, BasicError> {
     let (owner, stored, mut bytes) = match (command, rest) {
         (0x95, [selector @ 0x40..=0x42, 0x20..=0x7f, tail @ ..]) => {
             (c1::Set::Ir133, *selector != 0x41, tail)
@@ -50,6 +65,7 @@ pub(super) fn read<'a>(
         previous: Adjacent::Other,
         area: Area::Outside,
     };
+    let mut photo_reset = false;
     let end = loop {
         let (&code, tail) = bytes.split_first().ok_or(UnsupportedRepertoire)?;
         if raw_end.is_some_and(|end| {
@@ -83,12 +99,37 @@ pub(super) fn read<'a>(
                 _ => (),
             }
         }
+        if code == 0x1f && local.primary == c0::Set::Ir135 {
+            if owner == c1::Set::Ir133 {
+                // Still a photo text body: reset the charts but do not allow
+                // pictures as characters or IR 136 END as its delimiter.
+                local.graphics = GraphicContext::AfterReset(ir108::Registers::INITIAL);
+                local.supplementary = c1::Set::Ir136;
+                local.previous = Adjacent::Other;
+                photo_reset = true;
+                bytes = ir108::after_reset_address(tail)?;
+                continue;
+            }
+            let scope = match (command, raw_end) {
+                (0x80 | 0x82, Some(end)) => ResetBody::Stored {
+                    remaining_at_delimiter: end,
+                },
+                (0x81, None) => ResetBody::Presented,
+                (0x83, None) => ResetBody::Glyph,
+                (0x84, None) => ResetBody::Texture,
+                _ => return Err(UnsupportedRepertoire),
+            };
+            return Ok(Exit::Reset(scope, tail));
+        }
         bytes = local.item(code, bytes, tail)?;
     };
     if !stored {
         (*graphics, *primary) = (local.graphics, local.primary);
+        if photo_reset && let GraphicContext::AfterReset(registers) = local.graphics {
+            return Ok(Exit::PresentedPhotoReset(registers, end));
+        }
     }
-    Ok(end)
+    Ok(Exit::Closed(end))
 }
 
 impl Body {

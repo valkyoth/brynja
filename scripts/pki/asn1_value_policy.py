@@ -32,6 +32,7 @@ IR77 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir77.rs")
 IR107 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir107.rs")
 IR108 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108.rs")
 IR108_REGISTERS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108/registers.rs")
+IR108_RESET = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108/reset.rs")
 MULTIBYTE = Path("crates/brynja-encoding-der/src/asn1/basic/registered/multibyte.rs")
 BASIC_PROOFS = Path("crates/brynja-encoding-der/src/asn1/basic/proofs.rs")
 REAL = Path("crates/brynja-encoding-der/src/asn1/basic/real.rs")
@@ -70,6 +71,7 @@ SOURCES = (
     IR107,
     IR108,
     IR108_REGISTERS,
+    IR108_RESET,
     MULTIBYTE,
     BASIC_PROOFS,
     REAL,
@@ -89,17 +91,18 @@ EXPECTED_SHA256 = {
     LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
     ASN1: "29ce934648d631ecda008fbe941fc372ce4a1603bda0f61a9b2e2740a8a0262b",
     BASIC: "275257be8f7907016666f8f8f0e011956ad5c665b84f07d9d4bde8f5808472e7",
-    REGISTERED: "c51501ddc0110ae4be264cc3ad5170436a4cf403d38d5b15729b5502a8ba53e5",
+    REGISTERED: "2cd881eb2c7985b39129a89658f083b741745eceb963ebcfa8abcc9f14658d73",
     GRAPHICS: "9f2eef9576d85c74f8104c964792acf36a53c281dd133d7b7bd0231b601b29ad",
     STACKS: "17e7f38065c489c0dedba920f9d3ed1d85f1d8bc7cc829b93523e97a9a36abde",
     C1: "a486dc8d0c4e14696c01837e4d0d1489ebee38e3e1d333b326ec201d887d18fb",
-    DEFINITION: "703d0903249351104c5e6effa1f52e476e9125cf4ee0609e1ad72f76f181f8ff",
+    DEFINITION: "3d1387169a1dad85a6aff7e852b8794e0eb559c31ab263dbf2f5029106178d0e",
     INVOCATION: "681408b8de7dc43e9f8c9134a9b34f9514378bd6f1ee41b963c71521f17bb203",
     IR77: "3babd31b92f194edfe20f316340f9c19c3a4837d6127a92a75dc029246964d0f",
     IR107: "7cf47de19b07584a756680480d7cf7087f9c4d685da38c367666351d3ca2e12b",
     C0: "71fa73e283d8c78b3cbb4d82402e87fda4d99d3ee177dc3dd283a43d9616f355",
-    IR108: "74b438901576766ec87755c678e6f66aa77f9f9315cbcde126f57d629d936ffa",
-    IR108_REGISTERS: "e193dcc7128a02128b15c4139e37050baa03f419ba6018c4b8f6f452628c0f89",
+    IR108: "e474446e3938f2e27574d0074356ec8ffe11ec7eac598428dd8215aa8e5904c2",
+    IR108_REGISTERS: "47d5be9366169efcaf1996688f0a9bcd2d355e6ef3d7075903e8954df12b948a",
+    IR108_RESET: "ae411ccd45dabec1f04a534405a1fa2b37d2930b87a79dd52a463d13a9b57b32",
     IR73: "dbcf891146720fb8d04920b40dde91566d23b68fc70923ca81379e0394c07962",
     MULTIBYTE: "1138dbc5bffa2879657daf3a5f1ec1029636e58a8aae65b3909e03d3dfa6998e",
     G1: "7e3007c83211bb861814edbf40b3bfa92a3a5cc74e97ce9f87fdf267a3460ac1",

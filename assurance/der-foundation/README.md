@@ -25,10 +25,11 @@ scope until the original JIS tables are available.
 The [acceptance examples](consumer/src/schema/acceptance.rs) add six public
 cases and one guarded-output case. The [conformance examples](consumer/src/schema/conformance.rs)
 add three public cases and one guarded collection, with expected encodings
-independent of the codec. See the [coverage and caller obligations](../../release-notes/RELEASE_NOTES_0.34.6.md)
-and the [pre-review hosted execution record](v0.34.6-platforms.tsv).
-That record covers the 28 consumer tests at `85742926`, not the revised 34.
-Checking the record does not rerun the binaries.
+independent of the codec. See the [coverage and caller obligations](../../release-notes/RELEASE_NOTES_0.34.6.md).
+The [conformance record](v0.34.6-conformance-platforms.tsv) covers all 34
+consumer tests at `28205186`. The [pre-review record](v0.34.6-platforms.tsv)
+retains the earlier 28-test run at `85742926`. Checking either record does
+not rerun the binaries.
 
 ### Separate v0.34.6 release prerequisite
 

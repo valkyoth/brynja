@@ -73,12 +73,13 @@ This describes source-level selection, not compiler instruction selection.
 
 Both toolchains ran 273 ordinary library tests, three reader contracts and
 30 public consumer cases. With guarded output, the runs add 11 library and
-four consumer tests. The [pre-review platform record](../assurance/der-foundation/v0.34.6-platforms.tsv)
-at `85742926` covers the earlier 28-case consumer, not the revised 34. It
-separates native execution, the host-CPU Windows guest and QEMU replays.
-It records 50 distinct target/compiler/suite combinations and 20 additional
-QEMU executions of the same ARM64 and RISC-V Linux binaries. Verifying its
-digest is not a new execution.
+four consumer tests. The [conformance record](../assurance/der-foundation/v0.34.6-conformance-platforms.tsv)
+at `28205186` covers all 34 cases on native Linux x86-64, ARM64 and RV64,
+Apple Silicon and a host-CPU Windows x86-64 guest with VBS and Memory
+Integrity running. The 50 target/compiler/suite combinations include the
+compatibility suites. Another 20 QEMU runs used the same ARM64 and RV64
+Linux binaries as the native runs. The [pre-review record](../assurance/der-foundation/v0.34.6-platforms.tsv)
+at `85742926` covers only 28 consumer cases. Neither digest check reruns the tests.
 
 The [ownership and cleanup checks](../assurance/der-foundation/README.md)
 exercise the core path and optional adapter separately. Compiler checks are
@@ -98,5 +99,7 @@ reported 112,071,178 frame, 74,754,340 value and 57,429,035 schema executions.
 These records are self-reported, not independently signed. The value round
 trip can preserve an incorrectly admitted body. The schema run uses a narrow
 descriptor and does not cover guarded output. The additional package tests
-above are deterministic examples, not expanded campaign coverage. The retest
-through `33dba5ab` did not review those additions or approve this release.
+above are deterministic examples, not expanded campaign coverage. The
+follow-up review at `28205186` checked those examples and identified a stale
+API-profile pin for the updated package checker. The pin and derived policy
+digest were refreshed without changing the shipped codec or campaign inputs.

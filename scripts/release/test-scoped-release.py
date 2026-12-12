@@ -385,7 +385,8 @@ class ScopedRelease(unittest.TestCase):
                 progress.campaign_evidence(scoped.ROOT)
 
     def test_der_frozen_platform_record_keeps_each_execution_and_replay(self):
-        for milestone in ('0.34.3', '0.34.4', '0.34.4-schema-update', '0.34.4-open-pair', '0.34.5', '0.34.6'):
+        for milestone in ('0.34.3', '0.34.4', '0.34.4-schema-update', '0.34.4-open-pair',
+                          '0.34.5', '0.34.6', '0.34.6-conformance'):
             with self.subTest(milestone=milestone):
                 self.check_der_platform_record(milestone)
 
@@ -397,6 +398,10 @@ class ScopedRelease(unittest.TestCase):
         def verify(body):
             return progress.platform_report(body, milestone)
         self.assertEqual(verify(data), 50)
+        if milestone == '0.34.6-conformance':
+            for old_count in (b'28', b'30'):
+                with self.assertRaisesRegex(ValueError, 'incomplete'):
+                    verify(data.replace(b'\t34\t', b'\t' + old_count + b'\t', 1))
         rows = data.splitlines(keepends=True)
         for i in range(1, len(rows)):
             with self.subTest(row=i), self.assertRaisesRegex(ValueError, 'missing DER'):

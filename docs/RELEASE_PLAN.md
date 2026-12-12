@@ -8128,18 +8128,23 @@ Plan scope: Implement bounded public schema-aware DER SEQUENCE, SET, SEQUENCE OF
 
 Goal:
 
-Deliver schema-aware constructed der codecs as a separately usable, review-sized boundary with exact ownership and evidence before its named consumers.
+Let the caller's schema decide which values each field can carry. A wire tag may select among declared alternatives; it must never enable another decoder.
 
 Deliverables:
 
 - Use caller-owned schema descriptors and traversal workspace, bounded nesting and item counts, without recursive allocation or an ASN.1 compiler dependency.
 - Distinguish SET component ordering from SET OF encoded-octet ordering, omit DEFAULT values correctly, validate CHOICE/tag ambiguity and bind open types to explicit schemas.
+- Require each CHOICE field to list its allowed alternatives. Check the effective tag and form against that field before decoding, including nested and retagged values. Apply the same restrictions when writing. Never fall back to trying every universal type or retry under a broader profile.
+- Require explicit per-field selection of ObjectDescriptor (7), TeletexString (20), VideotexString (21), GraphicString (25) and GeneralString (27). Selecting one does not enable the others. Only the caller may supply a nonstandard string agreement. Preserve the existing work limits across nested decoding.
+- Keep `brynja-pki`'s compatibility decoder separate. A future DirectoryString schema may explicitly allow TeletexString without enabling VideotexString or its macro engine. No new Cargo feature is required: selecting compiled code is not a substitute for checking each field.
 - Model EXTERNAL, EMBEDDED PDV and CHARACTER STRING where the admitted type inventory requires them; opaque extension preservation never asserts semantic or canonical validation.
 
 Verification:
 
 - Test exact independent nested encodings, canonical re-encoding of admitted DER, explicit/implicit tagging, defaults and every structured inventory entry.
 - Reject duplicate/missing fields, invalid ordering, unknown critical schema choices, excessive depth, sorting-work exhaustion and trailing content.
+- In the packaged consumer, test a CHOICE admitting only UTF8String and PrintableString. Reject all five registered types before invoking their decoders. Enable each individually, round-trip it, and verify that the others and the same type in a sibling field remain disallowed. Repeat with explicit wrappers and implicit tags on alternatives.
+- Test that an unbound open type cannot select a registered decoder, that a missing agreement is never inferred from the bytes, and that [the PKI compatibility inventory](../assurance/der-foundation/consumer/src/universal-tags.md) still rejects all five tags.
 - Verify original signed input bytes remain available and are never silently replaced by normalized bytes during signature verification.
 
 Exit criteria:

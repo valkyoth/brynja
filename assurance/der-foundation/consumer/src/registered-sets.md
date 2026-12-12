@@ -88,6 +88,14 @@ IR 128/129 are locked for these post-reset operands: a single shift used in
 the earlier inventory witness has expired. This checks which set supplies
 the bytes, not whether an implementation can render or execute them.
 
+The consumer also puts the designation or shift *inside* each of the
+eight kinds of definition, before and after reset. It tests each of the
+132 graphic registrations with a complete operand and with the last byte
+removed. IR 6 is selected after leaving ASCII, so its example cannot pass
+without actually changing the register. After reset IR 128/129 use the
+already designated G2/G3 slots. Separate fixtures check which changes
+survive the end of a stored or presented macro.
+
 ### Why IR 105 has no positive GeneralString example
 
 The package consumer also replays the four graphic rows after an IR 135

@@ -146,7 +146,6 @@ fn directly_invoked_operands_use_the_live_half_and_stop_before_controls() {
         (b"\x1b|\xff", b"\xff", true),  // mosaic, not DELETE
         (b"\x1b|\xff", b"\xc0", false), // unassigned mosaic
         (b"", b"\xa4\xc0", false),      // POINT is not a character
-        (b"", b"\x19!", false),         // an explicit shift is not direct
     ] {
         for (command, end) in [(b"\x98@".as_slice(), b"".as_slice()), (b"\x95@A", b"\x95O")] {
             assert_eq!(
@@ -156,6 +155,9 @@ fn directly_invoked_operands_use_the_live_half_and_stop_before_controls() {
             );
         }
     }
+    // A shift is a separate photo-body item, never the direct operand of RPC.
+    assert!(reset(b"\x1b\"D\x95@A\x19!\x95O"));
+    assert!(!reset(b"\x1b\"D\x98@\x19!"));
     assert!(reset(b"\x1b\"D\x95A! \x95O")); // SPACE in photo text
     assert!(!reset(b"\x1b\"D\x98@ ")); // not an IR 133 G-set operand
     assert!(reset(b"\x1b-A\x0e \x1b\"D\x98@ ")); // a real G1 cell at 20

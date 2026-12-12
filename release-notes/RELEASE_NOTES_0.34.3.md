@@ -758,13 +758,22 @@ Bytes are hexadecimal:
 | COL (90) | 48–4F for transparent/reduced foreground; 50–5F for background |
 | FLC (91) | 40–47 or 4F |
 | CDC (92) | 40 or 4F |
-| P-MACRO (95) | 40/41/42, one name (20–7F), then zero or more directly invoked characters or admitted IR 133 presentation commands. Another definition or 95 4F ends it. The next definition must itself be complete. |
+| P-MACRO (95) | 40/41/42, one name (20–7F), then characters, supported graphic changes or admitted IR 133 presentation commands. Another definition or 95 4F ends it. The next definition must itself be complete. |
 | RPC (98) | One count 40–7F, **then** a directly invoked G-set character. The codec also recognizes a single nonspacing prefix with an immediately valid base. Count 40 needs no screen dimensions to round-trip. |
 
 Inside a photo body each display command consumes its own parameters.
 RPC cannot use END or another control in place of its graphic operand.
-Other controls, shifted text, graphic designations and transparent commands
-inside these bodies are not supported. The parser does not execute or
+Inside a photo definition the ordinary register rules apply to graphic
+designations and shifts: a change must supply a graphic from the selected set.
+After IR 135 reset the additional G2/G3 slots are available too. P-DEF and
+P-DEFT discard local changes when the body ends; P-DEFP retains them, even
+when a new definition follows without an intervening END (Annex B §B.3.2.9).
+This does not admit a change of control set or a picture instruction as text
+inside a photo body. In particular, Annex B §§B.2.2 and B.2.4 distinguish
+the DI/LI envelope and its transparent-mode photographic data units from
+ISO 2022 character code. Selecting IR 133 does not switch the DER string
+to that transport protocol: bytes 30 and 3F remain graphic positions, not
+length-prefixed escapes for arbitrary bytes. The parser does not execute or
 transmit macros. A name is a parameter even if its byte is 7F; that does not
 make 7F a printable body byte. Direct photo text can include a complete
 reviewed cluster (e.g. IR 142 underline, acute accent and letter). The
@@ -785,7 +794,9 @@ is not admitted. Only REP takes a count (40–7F).
 PRO (90) and UNP (9F) are preserved as field attributes, not access checks.
 
 Before NSR, DEFM, DEFP and DEFT take a name (20–7F) followed by an empty body
-or a sequence of directly invoked text and supported IR 136 commands. A
+or a sequence of text, graphic-set changes and supported IR 136 commands.
+As after NSR, DEFM and DEFT discard local changes; DEFP, DEFD and DEFX
+retain them. A
 backward repeat requires a spacing byte in this body: the name, a count,
 a control or the last byte of a prior definition cannot supply it.
 DEFD takes a glyph name (20–7F);

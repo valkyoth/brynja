@@ -123,6 +123,7 @@ fn check_after_reset(section: &str, id: &str, contents: &[u8], limits: DerLimits
         _ => body.extend_from_slice(contents),
     }
     roundtrip(&body, limits, id);
+    super::registered_controls::inside_definitions(id, contents, &body, limits);
     // The following operand must be directly invoked, not inherited from a
     // single shift that expired at the end of the inventory witness.
     let mut locked = body.clone();

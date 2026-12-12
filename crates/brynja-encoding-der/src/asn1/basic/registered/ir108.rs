@@ -362,6 +362,14 @@ pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
             }
             // The post-reset registers aren't the ordinary G0/G1 pair:
             // never guess a graphic operand for a foreign C1 command.
+            0x95 if c1 == c1::Set::Ir133 => {
+                let mut local = graphics;
+                let rest = local.definition(*byte, tail, primary)?;
+                if let c1::GraphicContext::AfterReset(next) = local {
+                    registers = next;
+                }
+                rest
+            }
             0x80..=0x9f if c1 != c1::Set::Ir136 => {
                 c1.consume(*byte, tail, Pending::None, graphics, previous.adjacent())?
             }
@@ -378,7 +386,7 @@ pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
                 || primary.single_shift(*byte).is_some() =>
             {
                 (previous, body) =
-                    registers.registered_item(body, &mut domain, previous, primary)?;
+                    registers.registered_item(body, Some(&mut domain), previous, primary)?;
                 // A picture opcode can look like graphic data but is not
                 // a character inside a filing/selection span or after CUS.
                 if !matches!(area, c1::Area::Outside) && !previous.adjacent().is_graphic() {

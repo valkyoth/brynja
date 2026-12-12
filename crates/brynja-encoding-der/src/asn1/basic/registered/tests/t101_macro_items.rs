@@ -2,6 +2,100 @@ use super::GeneralString;
 
 const RESET: &[u8] = b"\x1b!K\x1f@@";
 
+#[test]
+fn graphic_changes_have_definition_local_or_presented_lifetimes() {
+    for setup in [b"".as_slice(), RESET] {
+        let iii: &[u8] = if setup == RESET { b"" } else { b"\x1b\"F" };
+        for intro in [0x40, 0x41, 0x42, 0x80, 0x81, 0x82, 0x83, 0x84] {
+            let photo = intro < 0x80;
+            let c1: &[u8] = if photo { b"\x1b\"D\x95" } else { iii };
+            let start = [setup, c1, &[intro, b'A']].concat();
+            let end: &[u8] = if photo { b"\x95O" } else { b"\x85" };
+            let chain: &[u8] = if photo { b"\x95@A" } else { b"\x80A" };
+            let stored = matches!(intro, 0x40 | 0x42 | 0x80 | 0x82);
+            for change in [b"\x1b(I!".as_slice(), b"\x1b$B$\""] {
+                for (boundary, finish) in [(end, b"".as_slice()), (chain, end)] {
+                    // 'x' is plain ASCII, but neither a Katakana graphic nor a whole two-byte cell.
+                    assert_eq!(admits(&[&start, change, boundary, b"x", finish]), stored);
+                    assert_eq!(admits(&[&start, change, boundary, change, finish]), stored);
+                }
+                assert!(!admits(&[&start, change, change, end]));
+            }
+            // Withdraw Greek G1 into the saved state. Redesignation must
+            // still be necessary; a real shift, not its name, changes GL.
+            let locked = b"\x1b-F\x0e!\x0fA";
+            assert_eq!(
+                admits(&[&start, locked, end, locked]),
+                stored,
+                "{intro:x}/{setup:?}"
+            );
+            assert!(!admits(&[&start, locked, b"\x0e$", end])); // IR 126 A4 hole
+            assert!(admits(&[&start, locked, b"\x0e!\x0fA", end]));
+            assert!(!admits(&[&start, b"\x1b$B$", end]));
+        }
+    }
+}
+
+#[test]
+fn each_graphic_after_a_boundary_uses_the_retained_chart() {
+    for setup in [b"".as_slice(), RESET] {
+        let greek: &[u8] = if setup == RESET {
+            b"\x1b-F\xa1"
+        } else {
+            b"\x1b-F\x1b~\xa1"
+        };
+        for intro in [0x40, 0x41, 0x42, 0x80, 0x81, 0x82, 0x83, 0x84] {
+            let (c1, end): (&[u8], &[u8]) = if intro < 0x80 {
+                (b"\x1b\"D\x95", b"\x95O")
+            } else if setup == RESET {
+                (b"", b"\x85")
+            } else {
+                (b"\x1b\"F", b"\x85")
+            };
+            let start = [setup, greek, c1, &[intro, b'A']].concat();
+            let changes = b"\x1b(I!\x1b-C\xa1"; // IR 13 in GL and IR 109 in GR
+            let stored = matches!(intro, 0x40 | 0x42 | 0x80 | 0x82);
+            for byte in (0x21..=0x7e).chain(0xa0..=0xff) {
+                let old = !matches!(byte, 0xa4 | 0xa5 | 0xaa | 0xae | 0xd2 | 0xff);
+                let new = !matches!(
+                    byte,
+                    0x60..=0x7e | 0xa5 | 0xae | 0xbe | 0xc3 | 0xd0 | 0xe3 | 0xf0
+                );
+                assert_eq!(admits(&[&start, changes, &[byte], end]), new);
+                assert_eq!(
+                    admits(&[&start, changes, end, &[byte]]),
+                    if stored { old } else { new }
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn photo_shifts_require_live_slots_and_cannot_turn_picture_data_into_text() {
+    for intro in 0x40..=0x42 {
+        let start = [0x95, intro, b'A'];
+        for (setup, change, valid) in [
+            (b"".as_slice(), b"\x19!".as_slice(), false),
+            (RESET, b"\x19!", true),
+            (RESET, b"\x1d\x7f", true),
+            (RESET, b"\x1bn!\x1bo\x7f", true),
+            (RESET, b"\x1b}\xa1\x1b|\xff", true),
+            (RESET, b"\x1bk\xa4", false), // alternative-system lock
+            (RESET, b"\x0e$\xc0", false), // picture instruction
+            (RESET, b"\x19H", false),     // incomplete supplementary accent
+            (b"\x1b!G\x1b(I!", b"\x0e!", false), // C0 is ESC-only
+            (b"", b"\x1b-J\x1b~\xc2e", true),
+            (b"", b"\x1b-J\x1b~\xc2", false),
+        ] {
+            assert_eq!(
+                admits(&[setup, b"\x1b\"D", &start, change, b"\x95O"]),
+                valid
+            );
+        }
+    }
+}
+
 fn admits(parts: &[&[u8]]) -> bool {
     let b = parts.concat();
     GeneralString.from_contents(&b, b.len()).is_ok()

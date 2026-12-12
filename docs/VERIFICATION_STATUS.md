@@ -378,6 +378,13 @@ standalone tests enumerate every selector/count byte in the three photo
 introductions, and every count in the five pre-reset IR 136 introductions.
 The registration inventory separately checks 154 witnesses against five
 tag-specific expectations (770 cases), plus IR 105 and IR 108 controls.
+For registered graphic changes **inside** definition bodies, the external
+suite exercises 132 registrations × eight definition forms × two entry
+states: 2,112 complete changes and 2,112 truncated controls. It requires
+exact reproduction or rejection at both public entry points. Other tests
+contrast the old and new repertoires byte by byte inside and after a
+definition, and distinguish graphic changes from an RPC operand or a
+picture opcode. None of these tests execute a macro.
 For IR 234 the package checks that the seven direction characters leave the
 selected graphics unchanged, cannot finish an accent, and do not hide an
 unassigned byte. External fixtures cover right-hand invocation in GraphicString

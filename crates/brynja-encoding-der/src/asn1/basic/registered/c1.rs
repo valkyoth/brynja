@@ -35,6 +35,64 @@ pub(super) enum GraphicContext {
 }
 
 impl GraphicContext {
+    // Validate a definition against a private copy. Only a presented
+    // definition changes the registers used after END or at a chained name.
+    pub(super) fn definition<'a>(
+        &mut self,
+        command: u8,
+        rest: &'a [u8],
+        primary: super::c0::Set,
+    ) -> Result<&'a [u8], BasicError> {
+        let mut local = *self;
+        let (end, present) = if command == 0x95 {
+            (
+                photo_definition(rest, &mut local, primary)?,
+                rest.first() == Some(&0x41),
+            )
+        } else {
+            (
+                definition(command, rest, &mut local, primary)?,
+                !matches!(command, 0x80 | 0x82),
+            )
+        };
+        if present {
+            *self = local;
+        }
+        Ok(end)
+    }
+
+    fn change<'a>(
+        &mut self,
+        bytes: &'a [u8],
+        primary: super::c0::Set,
+    ) -> Result<(Adjacent, &'a [u8]), BasicError> {
+        match self {
+            Self::Ordinary(g0, g1) => {
+                let (mut pending, adjacent, mut rest) = super::invocation::change(
+                    BasicType::GeneralString,
+                    primary,
+                    (g0, g1),
+                    Pending::None,
+                    Adjacent::Other,
+                    bytes,
+                )?;
+                if pending == Pending::None {
+                    return adjacent
+                        .is_graphic()
+                        .then_some((adjacent, rest))
+                        .ok_or(INVALID);
+                }
+                // A mark cannot borrow a base from outside its definition.
+                while pending != Pending::None {
+                    (pending, rest) =
+                        direct_unit((*g0, *g1), pending, rest, true).ok_or(INVALID)?;
+                }
+                Ok((Adjacent::Graphic, rest))
+            }
+            Self::AfterReset(registers) => registers.macro_graphic_change(bytes, primary),
+        }
+    }
+
     fn character(self, bytes: &[u8], text: bool) -> Option<&[u8]> {
         match self {
             Self::Ordinary(_, g1)
@@ -168,8 +226,12 @@ fn ir133_item(code: u8, rest: &[u8], graphics: GraphicContext) -> Result<&[u8], 
 
 // Annex B §B.3.2.9: a following definition terminates, rather than nests.
 // Leave its selector and name for the main loop. Admitted presentation
-// commands do not change the graphic or control registers.
-fn photo_definition(rest: &[u8], graphics: GraphicContext) -> Result<&[u8], BasicError> {
+// commands and graphic-set changes are parsed without invoking the macro.
+fn photo_definition<'a>(
+    rest: &'a [u8],
+    graphics: &mut GraphicContext,
+    primary: super::c0::Set,
+) -> Result<&'a [u8], BasicError> {
     let [0x40..=0x42, 0x20..=0x7f, payload @ ..] = rest else {
         return Err(BasicError::UnsupportedRepertoire);
     };
@@ -178,7 +240,8 @@ fn photo_definition(rest: &[u8], graphics: GraphicContext) -> Result<&[u8], Basi
         body = match body {
             [0x95, 0x4f, tail @ ..] => return Ok(tail),
             [0x95, 0x40..=0x42, ..] => return Ok(body),
-            [code @ 0x80..=0x9f, tail @ ..] => ir133_item(*code, tail, graphics)?,
+            [code @ 0x80..=0x9f, tail @ ..] => ir133_item(*code, tail, *graphics)?,
+            [0x00..=0x1f, ..] => graphics.change(body, primary)?.1,
             _ => graphics
                 .character(body, true)
                 .ok_or(BasicError::UnsupportedRepertoire)?,
@@ -195,11 +258,12 @@ fn ir136_item(code: u8, rest: &[u8], previous: Adjacent) -> Result<&[u8], BasicE
     }
 }
 
-fn definition(command: u8, rest: &[u8], graphics: GraphicContext) -> Result<&[u8], BasicError> {
-    // The post-NSR decoder has its own register-changing definition bodies.
-    let GraphicContext::Ordinary(g0, g1) = graphics else {
-        return Err(BasicError::UnsupportedRepertoire);
-    };
+fn definition<'a>(
+    command: u8,
+    rest: &'a [u8],
+    graphics: &mut GraphicContext,
+    primary: super::c0::Set,
+) -> Result<&'a [u8], BasicError> {
     let mut body = match (command, rest) {
         (0x80..=0x83, [0x20..=0x7f, tail @ ..]) | (0x84, [0x41..=0x44, tail @ ..]) => tail,
         _ => return Err(BasicError::UnsupportedRepertoire),
@@ -212,7 +276,15 @@ fn definition(command: u8, rest: &[u8], graphics: GraphicContext) -> Result<&[u8
             [0x83, next @ ..] if command == 0x83 => body = next,
             delimiter @ [0x80..=0x84, ..] => return Ok(delimiter),
             [code @ 0x80..=0x9f, tail @ ..] => body = ir136_item(*code, tail, previous)?,
+            [0x00..=0x1f, ..] => {
+                (previous, body) = graphics.change(body, primary)?;
+                continue;
+            }
             [byte, tail @ ..] => {
+                let GraphicContext::Ordinary(g0, g1) = *graphics else {
+                    // Post-reset IR 136 bodies have their own picture/domain state machine.
+                    return Err(BasicError::UnsupportedRepertoire);
+                };
                 body = graphics
                     .character(body, true)
                     .ok_or(BasicError::UnsupportedRepertoire)?;
@@ -283,6 +355,13 @@ pub(super) fn direct_character<'a>(
 }
 
 impl Set {
+    pub(super) fn definition_start(self, byte: u8) -> bool {
+        matches!(
+            (self, byte),
+            (Self::Ir133, 0x95) | (Self::Ir136, 0x80..=0x84)
+        )
+    }
+
     pub(super) fn filing_operand(self, byte: u8) -> bool {
         matches!(self, Self::Ir67 | Self::Ir124) && matches!(byte, 0x87 | 0x9e)
     }
@@ -317,11 +396,7 @@ impl Set {
             // CCH has a defined graphic operand, including SPACE. Validate
             // the predecessor but preserve both it and CCH in the DER value.
             (Self::Ir77, 0x94) if pending == Pending::None && previous.is_graphic() => Ok(rest),
-            (Self::Ir133, 0x95) if pending == Pending::None => photo_definition(rest, graphics),
             (Self::Ir133, _) if pending == Pending::None => ir133_item(first, rest, graphics),
-            (Self::Ir136, 0x80..=0x84) if pending == Pending::None => {
-                definition(first, rest, graphics)
-            }
             (Self::Ir136, _) if pending == Pending::None => ir136_item(first, rest, previous),
             // Standalone presentation controls. Do not consume a parameter,
             // execute a display command or reinterpret a shifted graphic set.

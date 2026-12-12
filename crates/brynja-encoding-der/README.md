@@ -288,10 +288,13 @@ accented letter. Forward repeat takes just one character or one mark and
 its immediate base; it does not repeat that entire three-part sequence.
 Inside the photo definition, inserting `90 48` before `ABC` selects
 transparent foreground; inserting `98 42` before `A` repeats that letter.
-These are preserved instructions, not expanded text. A shift, graphic-set
-designation or transparent-data command inside a photo body is still
-unsupported. The codec preserves the bytes; it does not store, call or
-transmit macros.
+These are preserved instructions, not expanded text. A definition can also
+designate a different graphic set or shift to an available set. For example,
+`1B 28 49 21` switches to Katakana and supplies its first graphic. At the end
+of a stored or transmit macro the caller's original set still applies; a
+presented macro leaves Katakana active. Forward repeat still needs a direct
+graphic, not a shift instruction. Transparent-data commands inside a photo
+body are not supported. The codec does not store, call or transmit macros.
 GeneralString also supports selected bibliographic and terminal controls.
 For example, `b"\x1b\"B\x88The\x89"` marks “The” as non-sorting text
 in IR 67. The bytes are preserved; the crate does not sort records or

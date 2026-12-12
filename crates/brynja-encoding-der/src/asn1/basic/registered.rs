@@ -5,6 +5,7 @@ mod c0;
 mod c1;
 mod g1;
 mod graphics;
+mod invocation;
 mod ir107;
 mod ir108;
 mod ir73;
@@ -344,6 +345,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
     let mut ir108_entry = ir108::Entry::Default;
     let mut adjacent = Adjacent::Other;
     while let Some((&octet, rest)) = bytes.split_first() {
+        let item = bytes;
         bytes = rest;
         let previous = adjacent;
         let plain = pending == Pending::None;
@@ -374,43 +376,28 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 adjacent = Adjacent::space(pending);
                 pending = pending.space()?;
             }
-            0x0e if primary.locking_shifts() => {
-                let State::Saved(set) = g1 else {
-                    return Err(BasicError::UnsupportedRepertoire);
-                };
-                if pending != Pending::None {
-                    return Err(INVALID);
-                }
-                let (&first, remaining) = rest.split_first().ok_or(INVALID)?;
-                pending = set.left_graphic(first)?;
-                bytes = remaining;
-                g1 = State::Left(set);
-                adjacent = g1.adjacency();
-            }
-            0x0f if primary.locking_shifts() => {
-                let State::Left(set) = g1 else {
-                    return Err(BasicError::UnsupportedRepertoire);
-                };
-                let (&first, remaining) = rest.split_first().ok_or(INVALID)?;
-                let space = Adjacent::space(pending);
-                (pending, bytes) = match first {
-                    0x20 => (pending.space()?, remaining),
-                    0x21..=0x7e => pending.consume(current, first, remaining)?,
-                    0x7f if has_delete && pending == Pending::None => (Pending::None, remaining),
-                    _ => return Err(INVALID),
-                };
-                adjacent = if first == 0x20 {
-                    space
-                } else {
-                    previous.graphic(current, first, plain)?
-                };
-                g1 = State::Saved(set);
+            0x0e | 0x0f if primary.locking_shifts() => {
+                (pending, adjacent, bytes) = invocation::change(
+                    kind,
+                    primary,
+                    (&mut current, &mut g1),
+                    pending,
+                    previous,
+                    item,
+                )?;
             }
             // ESC has its own parser below, even when no C0 set is designated.
             0x00..=0x1a | 0x1c..=0x1f => {
                 bytes = primary.consume(octet, rest, pending, previous)?;
                 if primary.is_backspace(octet) {
                     (adjacent, bytes) = previous.backspace(bytes)?;
+                }
+            }
+            0x80..=0x9f if supplementary.definition_start(octet) && plain => {
+                let mut local = graphics;
+                bytes = local.definition(octet, rest, primary)?;
+                if let c1::GraphicContext::Ordinary(next, state) = local {
+                    (current, g1) = (next, state);
                 }
             }
             0x80..=0x9f => {
@@ -444,36 +431,14 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                     }
                     continue;
                 }
-                if intermediate == b'-' {
-                    if pending != Pending::None {
-                        return Err(BasicError::UnsupportedRepertoire);
-                    }
-                    (g1, pending, bytes) = g1::designate(kind, g1, primary.locking_shifts(), rest)?;
-                    adjacent = g1.adjacency();
-                    continue;
-                }
-                let (next, rest) = g0_designation(kind, intermediate, rest)?;
-                // Designate only for an actual graphic in the new set.
-                // SPACE and DELETE do not need a different G0.
-                if current == next {
-                    return Err(INVALID);
-                }
-                // ECMA-35 §14.3: designation alone does not invoke an
-                // inactive element. LS0 makes the new G0 available in GL;
-                // the old G1 designation remains available to a later LS1.
-                let rest = if let State::Left(set) = g1 {
-                    if !primary.locking_shifts() {
-                        return Err(BasicError::UnsupportedRepertoire);
-                    }
-                    g1 = State::Saved(set);
-                    rest.strip_prefix(&[0x0f]).ok_or(INVALID)?
-                } else {
-                    rest
-                };
-                let (&first, remaining) = rest.split_first().ok_or(INVALID)?;
-                (pending, bytes) = pending.consume(next, first, remaining)?;
-                adjacent = previous.graphic(next, first, plain)?;
-                current = next;
+                (pending, adjacent, bytes) = invocation::change(
+                    kind,
+                    primary,
+                    (&mut current, &mut g1),
+                    pending,
+                    previous,
+                    item,
+                )?;
             }
             0x21..=0x7e => {
                 (pending, bytes) = pending.consume(current, octet, rest)?;

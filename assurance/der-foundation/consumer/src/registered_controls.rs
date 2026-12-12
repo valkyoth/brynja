@@ -45,6 +45,16 @@ pub(super) fn check(limits: DerLimits) {
                 (b"\x90G\x95O", false), // invalid colour selector
                 (b"\x98@\x95O", false), // END isn't a repeat operand
                 (b"\x90_", false),      // complete command, missing END
+                (b"\x1b(I!\x95Ox", intro != 0x41),
+                (b"\x1b(I!\x95@Ax\x95O", intro != 0x41),
+                (b"\x1b(I!\x95O\x1b(BA", intro == 0x41),
+                (b"\x1b(I!\x98@x\x95O", false),
+                (b"\x19!\x95O", setup == RESET),
+                (b"\x19\x95O", false),
+                (b"\x0e$\xc0\x95O", false),
+                // DI(T)/DI(T-CNT) in a T.101 envelope, ordinary ASCII in a string.
+                (b"0!?\x95O", true),
+                (b"0\x03\x00\x01X\x95O", false), // no length-delimited opaque-data escape
             ] {
                 macro_case(&[prefix.as_slice(), suffix].concat(), limits, ok);
             }
@@ -57,11 +67,63 @@ pub(super) fn check(limits: DerLimits) {
                 (b"\x87\x85", false),      // name is not graphic text
                 (b"A\x88\x87\x85", false), // control broke adjacency
                 (b"A\x86\x3f\x85", false),
+                (b"\x1b(I!\x85x", matches!(intro, 0x80 | 0x82)),
+                (b"\x1b(I!\x80Ax\x85", matches!(intro, 0x80 | 0x82)),
+                (b"\x1b(I!\x1b(BA\x87\x85", true),
+                (b"\x1b(I!\x87\x85", false),
+                (b"\x1b$B$\"\x87\x85", false),
             ] {
                 macro_case(&[prefix.as_slice(), suffix].concat(), limits, ok);
             }
         }
     }
+}
+
+pub(super) fn inside_definitions(id: &str, contents: &[u8], body: &[u8], limits: DerLimits) {
+    // Put the designation/invocation *inside* the definition rather than
+    // only supplying a character from a chart selected before the name.
+    for (setup, operand, syntax_iii) in [
+        (b"".as_slice(), contents, b"\x1b\"F".as_slice()),
+        (RESET, body.strip_prefix(RESET).unwrap(), b"".as_slice()),
+    ] {
+        let away = if id == "6" {
+            b"\x1b(I!".as_slice()
+        } else {
+            b""
+        };
+        let change = if id == "6" {
+            b"\x1b(BA".as_slice()
+        } else {
+            operand
+        };
+        for intro in 0x40..=0x42 {
+            let start = [setup, away, b"\x1b\"D\x95", &[intro, b'A']].concat();
+            inside(&start, change, b"\x95O", limits, id);
+        }
+        for intro in 0x80..=0x84 {
+            let start = [setup, away, syntax_iii, &[intro, b'A']].concat();
+            inside(&start, change, b"\x85", limits, id);
+        }
+    }
+}
+
+fn inside(start: &[u8], change: &[u8], end: &[u8], limits: DerLimits, id: &str) {
+    check_wire(
+        GeneralString,
+        27,
+        &[start, change, end].concat(),
+        limits,
+        id,
+        true,
+    );
+    check_wire(
+        GeneralString,
+        27,
+        &[start, &change[..change.len() - 1], end].concat(),
+        limits,
+        id,
+        false,
+    );
 }
 
 fn macro_case(body: &[u8], limits: DerLimits, ok: bool) {

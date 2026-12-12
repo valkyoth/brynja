@@ -108,6 +108,22 @@ impl Registers {
         self.set(self.gr) == Set::Picture
     }
 
+    // Reuse the registered, not the alternative-system, shift grammar.
+    // Picture data is not text. With no picture domain even a valid opcode
+    // fails before any picture operand can be consumed.
+    pub(in super::super) fn macro_graphic_change<'a>(
+        &mut self,
+        bytes: &'a [u8],
+        primary: c0::Set,
+    ) -> Result<(Adjacent, &'a [u8]), BasicError> {
+        let (previous, rest) = self.registered_item(bytes, None, Previous::Control, primary)?;
+        let adjacent = previous.adjacent();
+        adjacent
+            .is_graphic()
+            .then_some((adjacent, rest))
+            .ok_or(Invalid)
+    }
+
     fn designate(&mut self, intermediate: u8, final_byte: u8) -> Result<Slot, BasicError> {
         let [a, b, c, d] = &mut self.slots;
         let (slot, old) = match intermediate {
@@ -185,7 +201,7 @@ impl Registers {
         self.invoked_item(
             required,
             body,
-            domain,
+            Some(domain),
             previous,
             stored_macro,
             c0::Set::Ir135,
@@ -197,7 +213,7 @@ impl Registers {
     pub(super) fn registered_item<'a>(
         &mut self,
         body: &'a [u8],
-        domain: &mut Domain,
+        domain: Option<&mut Domain>,
         previous: Previous,
         primary: c0::Set,
     ) -> Result<(Previous, &'a [u8]), BasicError> {
@@ -242,7 +258,7 @@ impl Registers {
         &mut self,
         required: Option<Slot>,
         body: &'a [u8],
-        domain: &mut Domain,
+        domain: Option<&mut Domain>,
         previous: Previous,
         stored_macro: bool,
         primary: c0::Set,
@@ -297,6 +313,7 @@ impl Registers {
             // Outside stored bodies we cannot predict a live call's effects.
             Set::Macro if stored_macro => Ok((Previous::Control, tail)),
             Set::Picture => {
+                let domain = domain.ok_or(Invalid)?;
                 // §4.3.2: a single-shifted picture opcode has no associated
                 // operand; the next byte belongs to the ordinary active set.
                 let rest = if single {

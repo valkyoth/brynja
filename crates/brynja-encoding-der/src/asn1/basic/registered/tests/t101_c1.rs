@@ -159,7 +159,8 @@ fn syntax_iii_definitions_use_local_names_and_an_explicit_end() {
         assert!(accepts(&[b"\x1b(I!", III, &[cmd, b'A', 0x85], b"_"]));
         assert!(accepts(&[b"\x1b(I!", III, &[cmd, b'A', b'X', 0x85]]));
         assert!(!accepts(&[b"\x1b(I!", III, &[cmd, b'A', b'x', 0x85]]));
-        assert!(!accepts(&[III, &[cmd, b'A', 0x1b, b'(', b'I', b'!', 0x85]]));
+        assert!(accepts(&[III, &[cmd, b'A', 0x1b, b'(', b'I', b'!', 0x85]]));
+        assert!(!accepts(&[III, &[cmd, b'A', 0x1b, b'(', b'I', b'x', 0x85]]));
         let body = [III, &[cmd, b'A'], &[b'X'; 2048], &[0x85]].concat();
         assert!(accepts(&[&body]));
         assert!(GeneralString.from_contents(&body, body.len() - 1).is_err());

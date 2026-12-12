@@ -24,6 +24,7 @@ GRAPHICS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/graphics.r
 STACKS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/stacks.rs")
 C0 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/c0.rs")
 C1 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/c1.rs")
+INVOCATION = Path("crates/brynja-encoding-der/src/asn1/basic/registered/invocation.rs")
 G1 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/g1.rs")
 IR73 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir73.rs")
 IR77 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir77.rs")
@@ -60,6 +61,7 @@ SOURCES = (
     STACKS,
     C0,
     C1,
+    INVOCATION,
     G1,
     IR73,
     IR77,
@@ -85,15 +87,16 @@ EXPECTED_SHA256 = {
     LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
     ASN1: "29ce934648d631ecda008fbe941fc372ce4a1603bda0f61a9b2e2740a8a0262b",
     BASIC: "275257be8f7907016666f8f8f0e011956ad5c665b84f07d9d4bde8f5808472e7",
-    REGISTERED: "3b7c7bbafddf7c9cce214ff6a01e6f859e7bd6a0665860cdd7ede91e1fb7d880",
+    REGISTERED: "382c60337eb192c6060922b1a621b5acd3ea3502c1db00d94de8a34612b03379",
     GRAPHICS: "9f2eef9576d85c74f8104c964792acf36a53c281dd133d7b7bd0231b601b29ad",
     STACKS: "17e7f38065c489c0dedba920f9d3ed1d85f1d8bc7cc829b93523e97a9a36abde",
-    C1: "ac6aa85e80b356fe885ad9378bab5c2661453792ba9714cedefabf9595a6bcab",
+    C1: "fd45c3dec596357adab6d0ad92636ebb7a7ecc153b9d61ffbefe4ddd59089482",
+    INVOCATION: "681408b8de7dc43e9f8c9134a9b34f9514378bd6f1ee41b963c71521f17bb203",
     IR77: "3babd31b92f194edfe20f316340f9c19c3a4837d6127a92a75dc029246964d0f",
     IR107: "7cf47de19b07584a756680480d7cf7087f9c4d685da38c367666351d3ca2e12b",
     C0: "0847ea389f8cfb27d7dff59e8e2fac7701acd261f93fea67dbea6c299ad72518",
-    IR108: "8a4b6805668ec0e6d9aa4f29f53f6a2ffa58c0f72b25cd3facdac530afc994a1",
-    IR108_REGISTERS: "740846ab1ba9c379b43c22afd205d52e9c6782f692024a10d349e98cbab2c14b",
+    IR108: "8b842c2b3143c5afe3ae53f2bf358393a03cb13162df7acaf4d3d2cb4378bdf6",
+    IR108_REGISTERS: "1fe1c33e63d1c87f92085a3a05de0439185af8bb46dd9eadb766561328aea201",
     IR73: "dbcf891146720fb8d04920b40dde91566d23b68fc70923ca81379e0394c07962",
     MULTIBYTE: "1138dbc5bffa2879657daf3a5f1ec1029636e58a8aae65b3909e03d3dfa6998e",
     G1: "7e3007c83211bb861814edbf40b3bfa92a3a5cc74e97ce9f87fdf267a3460ac1",

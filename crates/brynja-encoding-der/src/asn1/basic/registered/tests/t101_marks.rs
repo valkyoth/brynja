@@ -62,11 +62,13 @@ fn accent_and_underline_follow_the_live_registers_and_edition() {
 fn companion_designations_and_spanning_marks_survive_the_reset() {
     for (wire, valid) in [
         (&b"\x1b(OB\x1b(Ke"[..], true),
-        (b"\x1b(OH\x1b(KA", false),
+        (b"\x1b(OH\x1b(KA", true),
         (b"\x1b(OB\x1b(PB\x1b(Ke", false),
         (b"\x1b(OB\x08\x1b(Ke", false),
         (b"\x1b(PHE\x1b(Bu", true),
-        (b"\x1b(PHE\x1b(Bq", false),
+        (b"\x1b(PHE\x1b(Bq", true),
+        (b"\x1b(PVH\x1b(Bq", false),
+        (b"\x1b(OH\x1b(K@", false),
         (b"\x1b(!Ek%\x1b(!E l<", false),
         (b"\x1b(!Ek%l<", true),
         (b"\x1b(!Ek\x1b(Bi\x1b(!El\x1b(Ba", true),

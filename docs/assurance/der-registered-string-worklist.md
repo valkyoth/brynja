@@ -7,7 +7,7 @@ All 22 primitive tags in this milestone have packaged read/write examples.
 The [registration inventory](../../assurance/der-foundation/consumer/src/registered-sets.md)
 accounts for all 155 entries, **not** all legal byte sequences. The list
 below tracks the known gaps by wire rule rather than asking for one push per
-registration. Each row is open, including rows with partial implementations.
+registration. The queue names open subitems; the tables retain the original questions.
 The [release notes](../../release-notes/RELEASE_NOTES_0.34.3.md) identify
 the source sheets, current accepted forms and tag restrictions.
 
@@ -15,41 +15,24 @@ the source sheets, current accepted forms and tag restrictions.
 
 | Batch | What remains to decide or implement |
 | --- | --- |
-| A1. Backspace and overstrikes | IR 2/25/121/122: distinguish a spacing punctuation mark from its diacritic use in either order with BACKSPACE. Check the active C0 meaning and prefer a directly assigned character where required. Do not extend BACKSPACE to graphic-only tags. |
+| A1. Backspace and overstrikes | Closed at the wire layer. See A1 below for the IR 25 exception and display boundary. |
 | A2. Bibliographic combining marks | IR 31/55 Greek accents and numeric primes; IR 38/53 Latin marks and split ligatures; IR 231 ANSEL combining marks. Establish base, ordering and multi-character rules from each registration, not from a generic Unicode combining-class test. |
 | A3. Other script-specific marks | IR 59, 158 and 167 closed at the encoded-repertoire level. Only IR 180 remains: 16 of 60 toned uppercase vowels have direct cells; the other 44 need the VN2 composite spelling. Obtain the actual ESC sequence or a verifiable implementation before admitting it. |
 | A4. Blissymbol indicators | IR 169: match its 19 indicator positions to permitted base symbols and exclude combinations already directly encoded. The multibyte occupancy test establishes neither. |
 | A5. Overlays and spacing alternatives | Separate listed characters from optional display effects in IR 70/90/99/128/142/156 and T.61. Record each reviewed restriction as a sending rule, a profile limit or an implementation gap; do not broaden acceptance simply to make every assigned byte pass. |
 
-A2 progress: IR 55 accepts a bounded sequence of up to three adjacent marks
-before a letter of the same chart. The [release notes](../../release-notes/RELEASE_NOTES_0.34.3.md)
-list the supported orders and bases. IR 31 and IR 55 now also accept the
-reviewed adjacent numeral-letter/sign pairs, including each chart's distinct
-order for thousands. IR 31's eight capital breathing marks have adjacent
-base tests and packaged fixtures. For the 21–2F over-letter marks, the
-next evidence needed is a transmission-order rule or an independent
-IR 31 encoding example; the later IR 55 rule is not interchangeable.
-Other numeric spellings and multi-mark orders outside the reviewed subset
-remain open.
+A2a closed at the encoded-cluster level: the [two Greek charts](../../release-notes/RELEASE_NOTES_0.34.3.md)
+have distinct order, base, numeral and accent tests. IR 31's entry
+identifies ISO 5428 as its source; the Pike decoder independently confirms
+direction for the fifteen over-letter cells. This checks encoded forms,
+not Greek spelling, numeric evaluation or typesetting.
 
-IR 231 now covers single modifiers and both paired two-letter marks on
-IR 6 letters and reviewed ANSEL letter cells. For stacked marks the
-reviewed subset is one above-letter mark (60–6A, 6D–6F or 7E) followed
-by one below-letter mark (70–79). Either or both halves of a spanning
-mark may likewise precede one below-letter mark on its own base. A separate
-set of 74 spellings has two marks above an IR 6 letter. Other same-side
-combinations and longer stacks remain open.
-
-IR 38 and IR 53 now have packaged witnesses for both spanning signs:
-one common left half, a letter, a right half from the originating chart,
-and a second letter. IR 53 additionally supports 320 single-accent spellings
-on companion letters (including caron, horn and comma below) and
-seven above/below pairs plus the 74 two-above spellings listed in the
-release notes. IR 38 admits 301 spellings with one of 17 nonspacing
-accents on a German IR 21 letter. The two charts differ even at assigned
-positions (e.g. 49 and 57). Other base/mark pairs and stacks remain open;
-IR 38 note 5 establishes nonspacing behavior but not an order between
-multiple marks on one letter.
+A2b/c closed for the three Latin bibliographic charts. The byte parser
+tracks direction, origin, required half and letter across designations.
+IR 53 and ANSEL upper marks precede lower marks; IR 38 note 5 does
+not impose this order. Tests include all former composition witnesses,
+both bases of spanning signs, chart-specific letters, same-side stacks,
+truncation, and long inputs. There is no Unicode normalization gate.
 
 ### B. Controls, designation and invocation
 
@@ -199,13 +182,13 @@ The command table and operand rules are still needed before admission.
 The packaged tests distinguish this rejection from an IR 1 separator,
 including after a switch to Japanese graphics. No CEX deferral is approved.
 
-A1 progress: the three T.101 C0 sets assign APB (cursor movement) at
+A1: the three T.101 C0 sets assign APB (cursor movement) at
 08 hex. Only a decoded BACKSPACE can start or finish a national overstrike.
 The paired codec preserves spacing punctuation beside APB and now handles
-the [reviewed single-accent pairs](../../release-notes/RELEASE_NOTES_0.34.3.md#registered-graphic-strings)
-in both BS orders across IR 2/25/121/122. It excludes available single-byte
-spellings. Other bases, stacked marks and switches between BS and its
-operand remain outside this subset; A1 is not closed.
+the [registered overstrike rules](../../release-notes/RELEASE_NOTES_0.34.3.md#registered-graphic-strings)
+in both BS orders across IR 2/25/121/122. The tests cover all 52 Latin
+letters, stacked graphics, switches, incomplete operands and IR 25 note 2.
+What a terminal displays at a shared position is not part of DER.
 
 ### Stop condition
 

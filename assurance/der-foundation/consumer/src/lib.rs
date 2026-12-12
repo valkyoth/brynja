@@ -160,7 +160,11 @@ mod tests {
             (GeneralString, b"\x1b\x09\x1b(R^\x08eE\x08'"),
             (GeneralString, b"\x1b\x06\x1b(wE\x08'"),
             (GeneralString, b"\x1b\x06\x1b(x\"\x08i"),
-            // Dedicated cells that must not be replaced with an overstrike.
+            (GeneralString, b"\x1b\x06\x1b(xE\x08'"),
+            (GeneralString, b"\x1b\x06\x1b(w,\x08c"),
+            (GeneralString, b"\x1b\x08\x1b(@z\x08'\x08^"),
+            (GeneralString, b"\x1b\x09\x1b(@'\x08\x1b(BE"),
+            // Dedicated cells remain available independently of overprints.
             (GeneralString, b"\x1b\x10\x1b(R\\{\x1b(w\\{\x1b(x\\^{"),
             (GeneralString, b"\x1b\x12\x1b(Y]\x1b(f{\x1b(t@ B\x1b(Bg"),
             (GraphicString, b"\x19\x0d\x1b(u!\x1b(lLB\x1b(@g"),
@@ -171,6 +175,22 @@ mod tests {
             (GraphicString, b"\x19\x08\x1b(Sa4 5a"),
             (ObjectDescriptor, b"\x07\x0a\x1b(Xa_\x1b(S5a"),
             (GraphicString, b"\x19\x07\x1b(X7A>T"),
+            (GeneralString, b"\x1b\x08\x1b(OI\x1b(Ku"),
+            (GraphicString, b"\x19\x08\x1b(OH\x1b(Ku"),
+            (GeneralString, b"\x1b\x08\x1b(PI\x1b(@i"),
+            (GraphicString, b"\x19\x08\x1b(PN\x1b(@a"),
+            (ObjectDescriptor, b"\x07\x08\x1b(PO\x1b(@J"),
+            (GeneralString, b"\x1b\x09\x1b(PEI\x1b(Bu"),
+            (GraphicString, b"\x19\x0a\x1b(!Eig\x1b(BS"),
+            (GeneralString, b"\x1b\x0b\x1b(OVIEB\x1b(K~"),
+            (ObjectDescriptor, b"\x07\x0a\x1b(PB]VaE^q"),
+            (GraphicString, b"\x19\x0c\x1b(!Ebksp!cl<"),
+            (GeneralString, b"\x1b\x0b\x1b(!Ezq!a{y<"),
+            (GeneralString, b"\x1b\x06\x1b(X\x2d\x2ax"),
+            (ObjectDescriptor, b"\x07\x05\x1b(X\x2fi"),
+            (GraphicString, b"\x19\x07\x1b(S\x24\x26\x27A"),
+            (GeneralString, b"\x1b\x06\x1b(S\x23\x22l"),
+            (GraphicString, b"\x19\x05\x1b(X|_"),
             (GeneralString, b"\x1b\x0c\x1b(XA\x1b-A\x0e!\x0f6Q"),
             (ObjectDescriptor, b"\x07\x0a\x1b(X5X\x1b(S5a"),
             (GraphicString, b"\x19\x09\x1b(!Eb\x1b(Be"),
@@ -431,8 +451,8 @@ mod tests {
             (GeneralString, b"\x1b\x06\x1b$(R!!"),
             (GeneralString, b"\x1b\x02A\x10"),
             (GeneralString, b"\x1b\x06\x1b(R'\x08e"), // é has its own byte
-            (GeneralString, b"\x1b\x06\x1b(xE\x08'"), // so does É in IR 122
-            (GeneralString, b"\x1b\x06\x1b(w,\x08c"), // ç is directly encoded
+            (GeneralString, b"\x1b\x06\x1b(R,\x08c"), // IR 25 also requires ç
+            (GeneralString, b"\x1b\x05\x1b(@'\x08"), // missing right operand
             (GeneralString, b"\x1b\x07\x1b\x22C\x9b03K"),
             (GeneralString, b"\x1b\x08\x1b\"C\x9dA\x07B\x9c"),
             (GeneralString, b"\x1b\x06\x1b\"C\x90xy"),
@@ -456,6 +476,14 @@ mod tests {
             (GeneralString, b"\x1b\x09\x1b!K\x1f@@\x84\xc1\x85"), // high-bit mask identifier
             (GeneralString, b"\x1b\x09\x1b!K\x1f@@X\x86\xc0"), // high-bit REP count
             (GeneralString, b"\x1b\x0a\x1b!K\x1f@@\x82A\x1bE"), // not a registered END
+            (GeneralString, b"\x1b\x0b\x1b(OVIEB\x1b(K@"),
+            (ObjectDescriptor, b"\x07\x0a\x1b(PB]VaEVq"),
+            (GraphicString, b"\x19\x0c\x1b(!Ebksp!c{<"),
+            (GeneralString, b"\x1b\x0b\x1b(!Ezq!y{a<"),
+            (GraphicString, b"\x19\x05\x1b(X\x2eG"),
+            (ObjectDescriptor, b"\x07\x06\x1b(S\x26\x24a"),
+            (GeneralString, b"\x1b\x05\x1b(S\x25Y"),
+            (GraphicString, b"\x19\x05\x1b(X|^"),
             (GeneralString, b"\x1b\x05\x1b\x22D\x90G"),
             (GeneralString, b"\x1b\x07\x1b\x22D\x95!A!"),
             (GeneralString, b"\x1b\x08\x1b\x22D\x95@!\x95B"),
@@ -469,18 +497,11 @@ mod tests {
             (GraphicString, b"\x19\x0a\x1b(!Eks!{r1"),
             (GeneralString, b"\x1b\x0a\x1b(!Ezp!{y("),
             (GraphicString, b"\x19\x0a\x1b(O]a\x1b(P^q"),
-            (GeneralString, b"\x1b\x08\x1b(OI\x1b(Ku"), // IR 38 middle bar, not umlaut
-            (GraphicString, b"\x19\x08\x1b(OH\x1b(Ku"), // use the direct IR 21 cell
             (GraphicString, b"\x19\x07\x1b-Z\x1b~\xa1\xb0"), // Ă + grave: use the direct AF
             (ObjectDescriptor, b"\x07\x08\x1b-Z\x1b~\xa0A\xb0"), // A + grave needs the VN2 composite mechanism
             (ObjectDescriptor, b"\x07\x08\x1b(OB\x1b(Be"), // IR 6, not IR 21
-            (GeneralString, b"\x1b\x08\x1b(PI\x1b(@i"),
-            (GraphicString, b"\x19\x08\x1b(PN\x1b(@a"), // not a horn base
-            (ObjectDescriptor, b"\x07\x08\x1b(PO\x1b(@J"),
             (GeneralString, b"\x1b\x08\x1b(PR\x1b(KT"), // wrong companion chart
             (GraphicString, b"\x19\x09\x1b(PVC\x1b(@a"),
-            (GeneralString, b"\x1b\x09\x1b(PEI\x1b(Bu"), // umlaut is not diaeresis
-            (GraphicString, b"\x19\x0a\x1b(!Eig\x1b(BS"), // reversed caron/dot
             (GraphicString, b"\x19\x0a\x1b(!Erc\x1b(Ba"),
             (GeneralString, b"\x1b\x09\x1b(!Eb\x1b(Sa"),
             (TeletexString, b"\x14\x05\x9b0;4m"),

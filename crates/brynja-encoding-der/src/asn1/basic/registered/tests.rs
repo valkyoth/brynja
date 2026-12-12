@@ -12,6 +12,7 @@ mod ir31;
 mod ir55;
 mod ir77;
 mod japanese;
+mod latin_stacks;
 mod national;
 mod regional;
 mod spacing_charts;

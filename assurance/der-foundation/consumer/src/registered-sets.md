@@ -39,8 +39,8 @@ and VideotexString remain in the release notes.
 
 All 63 section 2.1 registrations have a graphic witness. The examples for
 IR 2, 25, 121 and 122 use spacing characters; they do not establish support
-for backspaced diacritics. Separate external fixtures exercise single
-accents in both orders and reject directly encoded alternatives.
+for backspaced diacritics. Separate external fixtures exercise both orders,
+stacks, switches and the two directly encoded exceptions in IR 25 note 2.
 IR 90 has a separate external fixture for
 an underlined accented letter with its base in IR 2.
 
@@ -50,7 +50,9 @@ and both two-letter marks, plus a circumflex/dot-below stack on ASCII a.
 Each spanning sign also has a round-trip fixture with lower marks on both
 letters; negative fixtures change the second half or replace its base with a symbol.
 For IR 53 and IR 231, the two-above fixtures preserve macron/diaeresis
-in both orders on small u and dot above/caron on capital S.
+in both orders on small u and dot above/caron on capital S. Longer
+stacks, including upper marks on the two halves, have matching negative
+controls for vertical order and missing or mismatched right halves.
 
 All 43 section 2.3 entries have witnesses. These show one valid character
 per registration, not that every assigned sequence works. IR 142 also has

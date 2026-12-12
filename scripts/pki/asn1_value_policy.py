@@ -21,6 +21,7 @@ GENERAL_DATE = Path("crates/brynja-encoding-der/src/asn1/basic/general_time/date
 INTERVAL = Path("crates/brynja-encoding-der/src/asn1/basic/general_time/interval.rs")
 REGISTERED = Path("crates/brynja-encoding-der/src/asn1/basic/registered.rs")
 GRAPHICS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/graphics.rs")
+GREEK = Path("crates/brynja-encoding-der/src/asn1/basic/registered/greek.rs")
 STACKS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/stacks.rs")
 C0 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/c0.rs")
 C1 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/c1.rs")
@@ -63,6 +64,7 @@ SOURCES = (
     INTERVAL,
     REGISTERED,
     GRAPHICS,
+    GREEK,
     STACKS,
     C0,
     C1,
@@ -97,11 +99,12 @@ EXPECTED_SHA256 = {
     LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
     ASN1: "29ce934648d631ecda008fbe941fc372ce4a1603bda0f61a9b2e2740a8a0262b",
     BASIC: "014ff7f666bbf21318682d4ed1bf7db7afa9b3d5c1f0d77aab006dcb5d13de00",
-    REGISTERED: "2cd881eb2c7985b39129a89658f083b741745eceb963ebcfa8abcc9f14658d73",
-    GRAPHICS: "9f2eef9576d85c74f8104c964792acf36a53c281dd133d7b7bd0231b601b29ad",
-    STACKS: "17e7f38065c489c0dedba920f9d3ed1d85f1d8bc7cc829b93523e97a9a36abde",
+    REGISTERED: "8ce7a81204a829e6a12bd6a22d15fa1bef19a3889be7a6a8eda612999997cfc5",
+    GRAPHICS: "ae112d903a3b7fcc21aeab0ece2e8dd2197dad6d308ed92ac59951fb3fe58d15",
+    GREEK: "fe7b731dd4a3bf219009e5245a14fbcea2a1df5c7380a744a58187624e0b60fc",
+    STACKS: "fe0788ea0d1fbce88bec940c43499d4134db2d737946d481338f32c0ebd2f421",
     C1: "a486dc8d0c4e14696c01837e4d0d1489ebee38e3e1d333b326ec201d887d18fb",
-    DEFINITION: "3d1387169a1dad85a6aff7e852b8794e0eb559c31ab263dbf2f5029106178d0e",
+    DEFINITION: "5c7ced8e1ed48d42a1eab9c6a6ad08072ab9ab1f56311f72ac9313b7bcbdd716",
     INVOCATION: "681408b8de7dc43e9f8c9134a9b34f9514378bd6f1ee41b963c71521f17bb203",
     IR77: "3babd31b92f194edfe20f316340f9c19c3a4837d6127a92a75dc029246964d0f",
     IR107: "7cf47de19b07584a756680480d7cf7087f9c4d685da38c367666351d3ca2e12b",
@@ -109,7 +112,7 @@ EXPECTED_SHA256 = {
     IR108: "c41c255665b6c3aaa7e56cdc89c0432fbfcba47cc4edd77ec89e5f2a13dd48d0",
     IR108_REGISTERS: "33f8e9c34567753117ade3d1f67ef97426cd9c81fbf971e72c9350630d156e50",
     IR108_MACROS: "9bb020907d3646d911f9d0e29088ec04ae60030a249b92398d8add861527ccf1",
-    IR108_RESET: "ae411ccd45dabec1f04a534405a1fa2b37d2930b87a79dd52a463d13a9b57b32",
+    IR108_RESET: "07eae67aa22ceec15d7d25579bc7d8ed94975d83e44d30e835842730cb39bb60",
     IR73: "dbcf891146720fb8d04920b40dde91566d23b68fc70923ca81379e0394c07962",
     MULTIBYTE: "1138dbc5bffa2879657daf3a5f1ec1029636e58a8aae65b3909e03d3dfa6998e",
     G1: "7e3007c83211bb861814edbf40b3bfa92a3a5cc74e97ce9f87fdf267a3460ac1",

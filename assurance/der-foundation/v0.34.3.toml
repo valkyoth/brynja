@@ -24,10 +24,6 @@ B4 = "basic::registered::tests::t101_macro_controls::text_definition_reset_uses_
 # Only the unresolved portion of a family goes here. Move the same key
 # to [resolved] with an authority, disposition and new shipped test.
 [remaining]
-A1a = "IR 2/25/121/122: remaining BACKSPACE bases, stacks and switches."
-A2a = "IR 31/55: over-letter transmission order, numeral and accent sequences."
-A2b = "IR 38/53: companion alphabets, nonspacing order and longer stacks."
-A2c = "IR 231: additional ANSEL stacks, spans and permitted bases."
 A3a = "IR 180: resolve 44 uppercase VN2 tone combinations versus direct cells."
 A4a = "IR 169: identify valid indicator and base sequences and directly encoded alternatives."
 A5a = "IR 70/90/99/128/142/156 and T.61: distinguish spacing forms, accents and display-only overlays."
@@ -45,3 +41,7 @@ B4a = "Cross-register pending characters, canonical shifts and tag boundaries be
 T1 = { authority = "X.680 (2021) §§46.3 and 47.3; X.690 §§11.7–8; ISO 8601:2004 §4.2.1, ITU-R TF.460-6 Annex 1 §2", disposition = "implemented", test = "basic::text_tests::generalized_utc_leap_slot_does_not_change_utc_time_or_pki" }
 T2 = { authority = "X.680 (2021) §§38.2–4 Tables 6–7; X.690 §§8.26, 11.9; ITU-R TF.460-6 Annex 1 §2", disposition = "implemented", test = "basic::general_time::interval::tests::leap_minutes_follow_explicit_and_inherited_offsets_without_losing_precision" }
 S1 = { authority = "X.680 (2021) §41; X.690 §8.23 Tables 3 and §§8.23.7–10; ISO/IEC 10646:2003 §§2, 7–10, 13–16, Annexes D and H", disposition = "implemented", test = "basic::text_tests::all_seven_repertoires_match_the_pinned_character_sets" }
+A1a = { authority = "ISO 646:1973 §5.2, ECMA-6 §7 and B.2.3; ISO-IR 2/25 note 2/121/122; X.690 §11.4", disposition = "implemented", test = "basic::registered::tests::national::national_overlays_keep_graphic_boundaries_and_chart_identity" }
+A2a = { authority = "ISO-IR 31 sheets 3.107–111, ISO-IR 55 notes 1–11 and ISO 5428:1980 §5.2; Pike 8.0 map_ISO_5428_bibl and f_drain_rfc1345 (order only)", disposition = "implemented", test = "basic::registered::tests::ir31::over_letter_marks_are_transmitted_before_the_ir31_base" }
+A2b = { authority = "IR 38 sheets 3.120–122 notes 3–6 and DIN 66003, IR 53 sheets 3.171–173; ISO 5426:1980 §§4–5", disposition = "implemented", test = "basic::registered::tests::latin_stacks::din_and_iso_registered_bases_and_long_stacks" }
+A2c = { authority = "ISO-IR 231 notes and combining columns 6–7; ANSI Z39.47 §4.3, LoC MARC-8 Combining characters and 2004-08 double-wide forms", disposition = "implemented", test = "basic::registered::tests::latin_stacks::ansel_long_stacks_keep_both_halves_and_reject_truncation" }

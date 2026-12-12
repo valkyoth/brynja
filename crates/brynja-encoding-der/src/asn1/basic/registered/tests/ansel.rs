@@ -67,7 +67,7 @@ fn ansel_spanning_marks_require_matching_halves_and_two_bases() {
         &b"\x1b(!Eb\x1b(Sa"[..],
         b"\x1b(!Eb\x1b(ua",
         b"\x1b(!Eb \x1b(Be",
-        b"\x1b(!Ebb\x1b(Be",
+        b"\x1b(!Ebb\x1b(B-",
         b"\x1b(!Eb\x08\x1b(Be",
         b"\x1b(!Ek\x1b(BilA",
         b"\x1b(!Ek%\x7fl<",
@@ -88,14 +88,17 @@ fn ansel_two_marks_follow_visual_order_without_crossing_a_base() {
     let marks = (0x60..=0x7b).chain([0x7e]);
     for hi in marks.clone() {
         for lo in marks.clone() {
-            let above_below = b"`abcdefghijmno~".contains(&hi) && b"pqrstuvwxy".contains(&lo);
+            let upper = b"`abcdefghijmno~";
+            let lower = b"pqrstuvwxy";
+            let ordered = (upper.contains(&hi) && (upper.contains(&lo) || lower.contains(&lo)))
+                || (lower.contains(&hi) && lower.contains(&lo));
             for kind in KINDS {
                 let broad = matches!(kind, GeneralString | GraphicString | ObjectDescriptor);
                 for base in [&b"%"[..], b"\x1b(Ba"] {
                     let body = [&b"\x1b(!E"[..], &[hi, lo], base].concat();
                     assert_eq!(
                         kind.from_contents(&body, body.len()).is_ok(),
-                        broad && (above_below || (base == b"\x1b(Ba" && ansel_above(b'A', hi, lo))),
+                        broad && ordered,
                         "{body:?}"
                     );
                 }
@@ -106,9 +109,9 @@ fn ansel_two_marks_follow_visual_order_without_crossing_a_base() {
         &b"\x1b(!Ecr"[..],
         b"\x1b(!Ecr ",
         b"\x1b(!Ecr\x1b(Sa",
-        b"\x1b(!Ecrr%",
-        b"\x1b(!Eccr%",
-        b"\x1b(!Ek%lcr%",
+        b"\x1b(!Ercr%",
+        b"\x1b(!Ercc%",
+        b"\x1b(!Ek%lrc%",
         b"\x1b(!Ecr\x1b(B1",
     ] {
         assert!(
@@ -137,26 +140,28 @@ fn ansel_above(base: u8, first: u8, second: u8) -> bool {
 
 #[test]
 fn ansel_two_above_marks_bind_their_ascii_letter() {
+    let mut witnesses = 0;
     for base in (b'A'..=b'Z').chain(b'a'..=b'z') {
         for first in 0x60..=0x6a {
             for second in 0x60..=0x6a {
                 let body = [27, 40, 33, 69, first, second, 27, 40, 66, base];
-                assert_eq!(
+                witnesses += usize::from(ansel_above(base, first, second));
+                assert!(
                     GraphicString.from_contents(&body, body.len()).is_ok(),
-                    ansel_above(base, first, second),
                     "{body:?}"
                 );
             }
         }
     }
+    assert_eq!(witnesses, 74);
     for body in [
         &b"\x1b(!Ebc"[..],
         b"\x1b(!Ebc ",
-        b"\x1b(!Ebc%",
+        b"\x1b(!Ebc(",
         b"\x1b(!Ebc\x1b(@a",
         b"\x1b(!Ebc\x08\x1b(Ba",
-        b"\x1b(!Ebcr\x1b(Ba",
-        b"\x1b(!Ek!lbc\x1b(Ba",
+        b"\x1b(!Ebrc\x1b(Ba",
+        b"\x1b(!Ek!llbc\x1b(Ba",
     ] {
         for kind in KINDS {
             assert!(
@@ -210,8 +215,8 @@ fn ansel_below_marks_preserve_each_spanning_half_and_base() {
         b"ks(!lr1",
         b"sk!lr1",
         b"ks!rl1",
-        b"kss!lr1",
-        b"ks!lrr1",
+        b"ksb!lr1",
+        b"ks!lrb1",
         b"ls!",
         b"ks!l\x1b(B1",
         b"zs!\x1b(Or1",

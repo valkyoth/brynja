@@ -179,9 +179,7 @@ impl Body {
             0..=0x1f => {
                 let rest = self.primary.consume(code, tail, Pending::None, previous)?;
                 if self.primary.is_backspace(code) {
-                    let (adjacent, end) = previous.backspace(rest)?;
-                    self.previous = adjacent;
-                    return Ok(end);
+                    self.previous = previous.backspace(self.primary, rest)?;
                 }
                 Ok(rest)
             }

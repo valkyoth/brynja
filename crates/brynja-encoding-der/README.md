@@ -357,8 +357,9 @@ In IR 2, 25, 121 and 122, some punctuation changes meaning next to BACKSPACE.
 For example, the comma is spacing punctuation on its own but represents a
 cedilla next to BACKSPACE. In GeneralString, `b"\x1b(@c\x08,"` and
 `b"\x1b(@,\x08c"` both represent ç in IR 2. The writer preserves the
-input order. In IR 25, ç has its own byte: use that instead. Only selected
-single-accent combinations are supported; no normalization is performed.
+input order. In IR 25, ç and é must use their own bytes. Register changes
+and stacked overprints keep their wire order. A valid sequence of graphics
+does not guarantee a particular display or a language-specific spelling.
 They also accept the Japanese OCR sets and the E13B magnetic-ink alphabet.
 For example, `b"\x1b(q%"` encodes a reverse solidus: byte 25 hex is the only
 graphic in IR 95. This is a byte codec, not a recognizer for scanned text.
@@ -407,8 +408,9 @@ For IR 53 single accents, `b"\x1b(PH\x1b(@i"` encodes i with diaeresis;
 letter, and the designation between them selects the letter's alphabet.
 The same rule applies to caron, horn and selected marks below a letter:
 `b"\x1b(PR\x1b(BT"` encodes T with comma below (Ț). These examples
-round-trip without changing the bytes; not every mark is admitted on every letter.
-A small set of stacked accents is also supported: `b"\x1b(PCV\x1b(@a"`
+round-trip without testing the spelling of a word. IR 38 and IR 53 can
+both stack marks on their own letters or those of the companion alphabet.
+For example, `b"\x1b(PCV\x1b(@a"`
 encodes a with circumflex above and dot below (ậ). The above mark is sent
 first; the codec does not reorder marks or convert the bytes to Unicode.
 Order matters for marks on the same side, too: in IR 53,
@@ -430,20 +432,19 @@ uses `b"\x1b(Xa_"` (sign last), but IR 55 uses `b"\x1b(S5a"` (sign first).
 The codec checks adjacent sign/letter pairs, not the value of a numeral
 or Greek spelling. IR 31 can encode a breathing and accent together:
 `b"\x1b(X7A"` is capital alpha with smooth breathing and acute. The `7`
-is a single mark in this chart. IR 31 marks printed over a letter remain
-unsupported.
+is a single mark in this chart. IR 31's over-letter marks also come first:
+`b"\x1b(X\x2fi"` encodes lowercase iota with acute and diaeresis.
 These same three string types accept the Cuban, ISO 646 invariant, Irish
 Gaelic and two Turkmen sets (IR 151, 170, 207, 230 and 232), plus the
-spacing characters and selected combining sequences of bibliographic ANSEL (IR 231). For example,
+spacing characters and combining sequences of bibliographic ANSEL (IR 231). For example,
 `ESC ( ! B` selects the invariant set: an underscore is valid there,
 but a dollar sign is not. In `b"\x1b(!Eb\x1b(Be"`, the ANSEL acute accent
 precedes the ASCII `e`; the intervening escape selects ASCII. ANSEL's
 ligature and double tilde each need matching halves on two letters.
-One above-letter mark followed by a below-letter mark is supported for
-the reviewed cells. Each half of a spanning mark may also precede one
-below-letter mark on its own letter. For example, in `b"\x1b(!Eks!lr1"`
+As in IR 53, each base can take several upper marks followed by several
+lower marks, including marks on each half of a spanning sign. For example, in `b"\x1b(!Eks!lr1"`
 the ligature spans Ł and ł, with two dots below Ł and one dot below ł.
-Arbitrary stacks are not supported.
+The sequence length is bounded by the input limit, not a mark buffer.
 All five registered string types accept Japanese graphics in two-byte pairs.
 For example, `b"\x1b$B$\x22"` designates IR 87 and encodes hiragana あ.
 IR 168 starts with `b"\x1b&@\x1b$B"`; compared with IR 87 it adds two

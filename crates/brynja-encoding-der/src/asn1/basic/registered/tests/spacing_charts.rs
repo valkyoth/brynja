@@ -211,8 +211,9 @@ fn bibliographic_nonspacing_marks_are_not_chart_holes() {
 
 #[test]
 fn iso5426_single_accents_require_their_companion_letter() {
-    // Enumerate the admitted spelling by base, independently of the parser's
-    // mark-indexed table. Keep 4/8 diaeresis distinct from 4/9 umlaut.
+    // Keep all 320 independently witnessed spellings, including 4/8 and 4/9.
+    // The register admits more than these one-scalar Unicode witnesses.
+    let mut witnesses = 0;
     let by_base: [&[u8]; 26] = [
         b"@ABCDEFGIJOSTV",
         b"GV",
@@ -246,17 +247,17 @@ fn iso5426_single_accents_require_their_companion_letter() {
             for mark in 0x40..=0x5b {
                 for companion in *b"@B" {
                     let wire = [27, b'(', b'P', mark, 27, b'(', companion, letter];
-                    let expected = marks.contains(&mark)
+                    let witnessed = marks.contains(&mark)
                         || matches!(
                             (letter, mark),
                             (b'j', b'O') | (b'w' | b'y', b'J') | (b'I', b'G')
                         );
-                    assert_eq!(super::after_nsr(&wire), expected, "{wire:?}");
+                    witnesses += usize::from(witnessed && companion == b'@');
+                    assert!(super::after_nsr(&wire), "{wire:?}");
                     for kind in KINDS {
                         assert_eq!(
                             kind.from_contents(&wire, wire.len()).is_ok(),
-                            expected
-                                && matches!(kind, GraphicString | GeneralString | ObjectDescriptor),
+                            matches!(kind, GraphicString | GeneralString | ObjectDescriptor),
                             "{kind:?} {wire:?}"
                         );
                     }
@@ -264,11 +265,12 @@ fn iso5426_single_accents_require_their_companion_letter() {
             }
         }
     }
+    assert_eq!(witnesses, 320);
     for bad in [
         &b"\x1b(PB"[..],
-        b"\x1b(PBa",
+        b"\x1b(PBg",
         b"\x1b(PB ",
-        b"\x1b(PBB\x1b(Be",
+        b"\x1b(PBB\x1b(B!",
         b"\x1b(PB\x08\x1b(Be",
         b"\x1b(PB\x1b(Ke",
         b"\x1b(OB\x1b(Be",
@@ -309,14 +311,14 @@ fn iso5426_stacks_preserve_visual_order_and_chart_identity() {
             for lower in 0x40..=0x5b {
                 for (companion, letter) in [(b'@', base), (b'B', base.to_ascii_lowercase())] {
                     let wire = [27, b'(', b'P', upper, lower, 27, b'(', companion, letter];
-                    assert_eq!(
-                        super::after_nsr(&wire),
-                        pairs.contains(&[upper, lower]),
-                        "{wire:?}"
-                    );
+                    let ordered = upper < 0x50 || lower >= 0x50;
+                    if pairs.contains(&[upper, lower]) {
+                        assert!(ordered, "lost a known spelling: {wire:?}");
+                    }
+                    assert_eq!(super::after_nsr(&wire), ordered, "{wire:?}");
                     assert_eq!(
                         GraphicString.from_contents(&wire, wire.len()).is_ok(),
-                        pairs.contains(&[upper, lower]),
+                        ordered,
                         "{wire:?}"
                     );
                 }
@@ -338,10 +340,10 @@ fn iso5426_stacks_preserve_visual_order_and_chart_identity() {
         prefix = shorter;
     }
     for bad in [
-        &b"\x1b(PCVV\x1b(@a"[..],
+        &b"\x1b(PVCV\x1b(@a"[..],
         b"\x1b(PC\x1b(OV\x1b(@a",
         b"\x1b(PCV\x1b(Ka",
-        b"\x1b(PCVa",
+        b"\x1b(PCVg",
         b"\x1b(PCV \x1b(@a",
         b"\x1b(PC\x08V\x1b(@a",
         b"\x1b(PCV\x1b-A\x0e!",

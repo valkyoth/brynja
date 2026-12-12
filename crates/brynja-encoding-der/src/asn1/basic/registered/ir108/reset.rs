@@ -163,7 +163,7 @@ fn run_suffix(
             _ => {
                 let rest = primary.consume(*byte, tail, Pending::None, previous.adjacent())?;
                 if primary.is_backspace(*byte) {
-                    let (adjacent, rest) = previous.adjacent().backspace(rest)?;
+                    let adjacent = previous.adjacent().backspace(primary, rest)?;
                     previous = Previous::Registered(adjacent);
                     body = rest;
                     continue;

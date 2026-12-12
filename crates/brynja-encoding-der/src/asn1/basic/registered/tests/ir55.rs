@@ -5,20 +5,30 @@ use super::{GeneralString, GraphicString, KINDS, ObjectDescriptor};
 #[test]
 fn ir55_mark_clusters_require_an_eligible_base_in_the_selected_chart() {
     let vowels: &[u8] = b"AFJLRY]afjlry}";
-    let breaths: &[u8] = b"AFJLR]afjlry}u";
-    let below: &[u8] = b"aj}";
+    let smooth: &[u8] = b"AFJLR]afjlry}u";
+    let rough: &[u8] = b"AFJLRUY]afjlruy}";
+    let below: &[u8] = b"AJ]aj}";
     for (prefix, allowed) in [
         (&[0x21][..], vowels),
         (&[0x22], vowels),
         (&[0x23], b"LYly"),
         (&[0x24], b"AJLY]ajly}"),
-        (&[0x25], breaths),
-        (&[0x26], breaths),
+        (&[0x25], smooth),
+        (&[0x26], rough),
+        (&[0x23, 0x21], b"LYly"),
+        (&[0x23, 0x22], b"LYly"),
+        (&[0x24, 0x23], b"LYly"),
+        (&[0x24, 0x25], b"AJL]ajly}"),
+        (&[0x24, 0x26], b"AJLY]ajly}"),
+        (&[0x24, 0x25, 0x27], below),
+        (&[0x24, 0x26, 0x27], below),
+        (&[0x25, 0x24], b""),
+        (&[0x26, 0x24], b""),
         (&[0x27], below),
         (&[0x25, 0x22], &b"AFJLR]afjlry}"[..]),
         (&[0x25, 0x21], b"AFJLR]afjlry}"),
-        (&[0x26, 0x21], b"AFJLR]afjlry}"),
-        (&[0x26, 0x22], b"AFJLR]afjlry}"),
+        (&[0x26, 0x21], vowels),
+        (&[0x26, 0x22], vowels),
         (&[0x21, 0x27], below),
         (&[0x22, 0x27], below),
         (&[0x24, 0x27], below),
@@ -58,7 +68,7 @@ fn ir55_mark_clusters_require_an_eligible_base_in_the_selected_chart() {
         b"\x1b(S\x25\x22\x08a",
         b"\x1b(S\x27 a",
         b"\x1b(S\x22a\x43",
-        b"\x1b(X\x22a",
+        b"\x1b(S\x23\x27a",
     ] {
         assert!(
             GeneralString.from_contents(body, body.len()).is_err(),

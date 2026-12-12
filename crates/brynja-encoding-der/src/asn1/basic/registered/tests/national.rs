@@ -129,16 +129,19 @@ fn national_overstrikes_depend_on_the_decoded_control() {
     ] {
         for g0 in *b"@Rwx" {
             let select = [27, 33, selector];
-            for body in [
-                [&[27, 40, g0, 39][..], &select, &[8]].concat(),
-                [&[27, 40, g0, 65][..], &select, &[8, 39]].concat(),
-                [&select[..], &[initial, 27, 40, g0, 39, 8]].concat(),
-                [&select[..], &[initial, 27, 40, g0, 65, 8, 39]].concat(),
+            for (body, ok) in [
+                ([&[27, 40, g0, 39][..], &select, &[8]].concat(), apb),
+                ([&[27, 40, g0, 65][..], &select, &[8, 39]].concat(), true),
+                ([&select[..], &[initial, 27, 40, g0, 39, 8]].concat(), apb),
+                (
+                    [&select[..], &[initial, 27, 40, g0, 65, 8, 39]].concat(),
+                    true,
+                ),
             ] {
                 let result = GeneralString.from_contents(&body, body.len());
                 assert_eq!(
                     result.err(),
-                    (!apb).then_some(BasicError::UnsupportedRepertoire),
+                    (!ok).then_some(BasicError::UnsupportedRepertoire),
                     "{body:?}"
                 );
             }
@@ -158,9 +161,16 @@ fn national_backspace_forms_do_not_pass_as_spacing_punctuation() {
             for wire in [
                 &[27, b'(', set, ch, 8, b'z'][..],
                 &[27, b'(', set, b'z', 8, ch],
-                &[8, 27, b'(', set, ch],
-                &[27, b'(', set, ch, 27, b'!', b'C', 8],
                 &[27, b'(', set, b'z', 27, b'!', b'C', 8, ch],
+            ] {
+                assert!(
+                    GeneralString.from_contents(wire, wire.len()).is_ok(),
+                    "{wire:?}"
+                );
+            }
+            for wire in [
+                &[8, 27, b'(', set, ch][..],
+                &[27, b'(', set, ch, 27, b'!', b'C', 8],
             ] {
                 let result = GeneralString.from_contents(wire, wire.len());
                 if marked.contains(&ch) {
@@ -191,45 +201,71 @@ fn national_backspace_forms_do_not_pass_as_spacing_punctuation() {
     }
     for wire in [
         &b"\x1b(@A\x1b-A\x0eA\x08\x0f'"[..],
-        b"\x1b(@A\x1b-A\x0eA\x0f'\x08",
+        b"\x1b(@A\x1b-A\x0eA\x0f'\x08b",
         b"\x1b(@A\x1b-A\x0eA\x08\x1b(R\x0f'",
     ] {
-        assert_eq!(
-            GeneralString.from_contents(wire, wire.len()).err(),
-            Some(BasicError::UnsupportedRepertoire),
+        assert!(
+            GeneralString.from_contents(wire, wire.len()).is_ok(),
             "{wire:?}"
         );
     }
 }
 
 #[test]
-fn national_single_accents_use_the_active_chart_in_either_order() {
-    // Independent table of admitted bases; a directly assigned small ç or
-    // é is not encoded as an overstrike. Only IR 122 also has capital É.
-    for (chart, mark, bases) in [
-        (b'@', b'"', &b"EIUeiu"[..]),
-        (b'@', 39, b"Ee"),
-        (b'@', b',', b"Cc"),
-        (b'@', b'^', b"AEIOUaeiou"),
-        (b'R', 39, b"E"),
-        (b'R', b',', b"C"),
-        (b'R', b'^', b"AEIOUaeiou"),
-        (b'w', b'"', b"EIUeiu"),
-        (b'w', 39, b"E"),
-        (b'w', b',', b"C"),
-        (b'x', b'"', b"EIUeiu"),
-        (b'x', 39, b""),
-        (b'x', b',', b"C"),
+fn national_overlays_keep_graphic_boundaries_and_chart_identity() {
+    for (wire, allowed) in [
+        (&b"\x1b(@z\x08'\x08^"[..], true),
+        (b"\x1b(@'\x08\x1b(BE", true),
+        (b"\x1b(@'\x08\x1b$B!!", true),
+        (b"\x1b(@'\x08\x1b$B!", false),
+        (b"\x1b(@'\x08\x1b$B!\x00", false),
+        (b"\x1b(@'\x08\x1b(@E", false), // redundant G0
+        (b"\x1b(@'\x08\x1b(B", false),
+        (b"\x1b(@'\x08\x1b!C\x0cTEXT\x0b", false),
+        (b"\x1b(@'\x08\x1b!C\x1b(BE", true),
+        (b"\x1b(@'\x08\x0eA", false), // no G1
+        (b"\x1b(@'\x08\xa1", false),
+        (b"\x1b(@'\x08\x0c", false),
+        (b"\x1b(@'\x08\x08E", false),
+        (b"\x1b(@'\x08\x7f", false),
+        (b"\x1b(R'\x08\x1b(Be", true), // e belongs to IR 6, not IR 25
+        (b"\x1b(R'\x1b!C\x08e", false),
+        (b"\x1b(Rc\x1b!C\x08,", false),
+        (b"\x1b(R'\x1b!I\x08e", true), // APB does not overprint
+        (b"\x1b(w,\x08c", true),
+        (b"\x1b(xE\x08'", true),
     ] {
-        for base in (b'A'..=b'Z').chain(b'a'..=b'z') {
-            for (first, last) in [(mark, base), (base, mark)] {
-                let body = [27, b'(', chart, first, 8, last];
-                for kind in KINDS {
-                    assert_eq!(
-                        kind.from_contents(&body, body.len()).is_ok(),
-                        kind == GeneralString && bases.contains(&base),
-                        "{kind:?} {body:?}"
-                    );
+        for kind in KINDS {
+            assert_eq!(
+                kind.from_contents(wire, wire.len()).is_ok(),
+                allowed && kind == GeneralString,
+                "{kind:?} {wire:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn national_single_accents_use_the_active_chart_in_either_order() {
+    // IR 25 note 2 alone prohibits the two spellings for é and ç.
+    for (chart, marks) in [
+        (b'@', &b"\"',^"[..]),
+        (b'R', b"',^"),
+        (b'w', b"\"',"),
+        (b'x', b"\"',"),
+    ] {
+        for &mark in marks {
+            for base in (b'A'..=b'Z').chain(b'a'..=b'z') {
+                let direct = chart == b'R' && matches!((mark, base), (39, b'e') | (44, b'c'));
+                for (first, last) in [(mark, base), (base, mark)] {
+                    let body = [27, b'(', chart, first, 8, last];
+                    for kind in KINDS {
+                        assert_eq!(
+                            kind.from_contents(&body, body.len()).is_ok(),
+                            kind == GeneralString && !direct,
+                            "{kind:?} {body:?}"
+                        );
+                    }
                 }
             }
         }
@@ -238,11 +274,11 @@ fn national_single_accents_use_the_active_chart_in_either_order() {
         (&b"\x1b(@E\x1b!C\x08'"[..], true), // real BS first in IR 26
         (b"\x1b(@'\x1b!C\x08E", true),
         (b"\x1b(@A\x1b-A\x0eA\x0fE\x08'", true), // LS0 restores IR 2
-        (b"\x1b(@A\x1b-A\x0eE\x08\x0f'", false), // base actually in G1
-        (b"\x1b(@'\x08\x1b(BE", false),          // not a same-chart pair
-        (b"\x1b(@E\x08'\x08C", false),           // no stacked overstrikes
+        (b"\x1b(@A\x1b-A\x0eE\x08\x0f'", true),  // graphic from G1
+        (b"\x1b(@'\x08\x1b(BE", true),           // switch to IR 6
+        (b"\x1b(@E\x08'\x08C", true),            // graphic overprint
         (b"\x1b\"C\x86\x1b(@E\x08'\x87", false), // no BS in a graphic-only span
-        (b"\x1b(PB\x1b(@E\x08'", false),         // decorated E is not a plain base
+        (b"\x1b(PB\x1b(@E\x08'", true),          // overprint on a complete cluster
         (b"\x1b(@E\x08'A\x08^", true),           // two independent characters
         (b"\x1b(R'\x1b!I\x08e", true),           // APB does not compose é
     ] {

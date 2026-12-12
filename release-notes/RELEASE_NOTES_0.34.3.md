@@ -196,16 +196,16 @@ the ISO 646 assignments.
 
 The four remaining ISO 646 charts admit all 94 spacing positions but give
 some punctuation a second meaning when it precedes or follows BACKSPACE.
-GeneralString preserves either order of a single base and mark separated by
-BACKSPACE, without converting the result to Unicode. The supported bases are
-E/e for acute, C/c for cedilla, E/e, I/i and U/u for diaeresis, and
-A/a, E/e, I/i, O/o and U/u for circumflex, subject to the chart's mark
-assignments below. Omit small é and ç in IR 25/121/122 and capital É in
-IR 122: use their dedicated cells. IR 25 explicitly requires this in note 2;
-the Canadian cases are conservative profile limits, not a claim that those
-sheets impose the same prohibition. The base must be an unmodified letter
-in the mark's chart. Other bases, stacked overstrikes and a switch between
-BS and its operand are not qualified. The meaning of 08 hex depends on the active C0:
+GeneralString preserves both orders, including combinations across chart
+changes and repeated overprints. [ISO 646:1973 §5.2](https://cdn.standards.iteh.ai/samples/2823/380b0375541d4a87baaaf782673762b1/ISO-646-1973.pdf#page=7)
+describes the three-character accent form. [ECMA-35 §6.3.3(a)](https://ecma-international.org/wp-content/uploads/ECMA-35_6th_edition_december_1994.pdf#page=20)
+and [ECMA-6 §7 and B.2.3](https://ecma-international.org/wp-content/uploads/ECMA-6_6th_edition_december_1991.pdf#page=16)
+distinguish overprinting graphics from negotiating a particular repertoire
+of glyphs. The codec requires a graphic operand, not an orthographic or NFC
+match. The complete next graphic goes through the active decoder; a chart
+change cannot stand in for its missing cell. IR 25 note 2 requires its
+single positions for é and ç instead of composing the IR 25 cells. The
+Canadian registrations have no such prohibition. The meaning of 08 hex depends on the active C0:
 IR 132/134/135 assign cursor movement (APB), not BACKSPACE. APB separates
 the graphics; designation and invocation alone do not break adjacency.
 GraphicString and ObjectDescriptor do not admit BACKSPACE.
@@ -274,6 +274,7 @@ recognizes adjacent pairs with unaccented numeral letters. For thousands,
 the operand is a letter for one through nine, including the archaic six
 forms. For the upper sign, alternate word forms are not admitted; IR 31's
 7C (sampi, printed as 9000 on the sheet) is not inferred to mean 900.
+Instead its documented thousands use takes 5F.
 No numeric value is computed or whole numeral spelling certified.
 
 IR 31 sheets 3.107–3.109 assign eight distinct cells (35–38 and 3B–3E
@@ -286,25 +287,34 @@ upsilon takes only rough breathing, and epsilon and omicron do not take
 circumflex. Rho takes only the unaccented rough breathing. This base list
 was cross-checked against the corresponding precomposed Greek capitals
 in Python's Unicode 15.1 database, not used to derive the wire order.
-The separate marks at 21–2F, described as printing **over** the letter,
-remain open: the registration alone does not establish their transmission
-order. The IR 55 order below is not evidence for the older chart.
+IR 31 cells 21–2F also precede the letter. For transmission order we
+cross-checked the 1976 chart's own ISO 5428 attribution against an
+independent implementation: Pike's [IR 31 map](https://github.com/pikelang/Pike/blob/9a400ec3213728c2991f49738007f0fbbe344ca3/src/modules/_Charset/tables.c#L422)
+classifies these cells as nonspacing, and its [decoder](https://github.com/pikelang/Pike/blob/9a400ec3213728c2991f49738007f0fbbe344ca3/src/modules/_Charset/charsetmod.c#L267)
+moves single and double marks past the following base. This comparison
+is about direction only, not Pike's accent identities or Unicode output.
+The double marks are encoded directly; 2A (iota subscript) is last
+before alpha, eta or omega. 24 29 is circumflex over diaeresis.
+Lowercase breathings 25–28 and 2B–2E are distinct from the capital
+cells. The tests sweep every candidate base for all fifteen marks.
 
 IR 55 assigns its seven marks to 21–27.
 [ISO 5428:1980 §§5.1–5.2](https://cdn.standards.iteh.ai/samples/11470/413672270b7f42a0aa68a73004a9b108/ISO-5428-1980.pdf#page=9)
 places diacritics before the letter, in visual order. The three broad
-string tags preserve these **adjacent IR 55 subsets**, not all Greek spellings:
+string tags preserve the adjacent encoded clusters. In particular:
 
 - Grave or acute on either case of the seven vowels; diaeresis on iota or
   upsilon; circumflex on alpha, eta, iota, upsilon or omega.
-- Either breathing on those seven vowels except capital upsilon, or on small
-  rho. A breathing on a vowel may be followed by grave or acute before the base.
-- Iota subscript on small alpha, eta or omega, alone or after grave, acute,
-  circumflex, either breathing, or breathing followed by grave or acute.
+- Notes 3 and 4 and the ISO table give 25 smooth and 26 rough, despite
+  the conflicting Latin names in the register. Capital upsilon and capital
+  rho take only the rough breathing. Either breathing can occur on small
+  rho; neither takes an accent there.
+- A breathing or diaeresis can precede grave or acute; circumflex
+  above either comes first. Iota subscript comes last **before** either
+  case of alpha, eta or omega, even when printed after a capital.
 
 A control, SPACE, a change of register or the end of contents cannot serve
-as the missing letter. Other spellings remain outside this subset rather
-than being normalized. The chart and tests do not establish Greek
+as the missing letter. The chart and tests do not establish Greek
 orthographic validity. GNU iconv was available for IR 18, 19, 27,
 55 and 88, but not IR 31; the registration sheets govern the byte checks.
 
@@ -329,26 +339,30 @@ the first letter; the right half (5E or 5F respectively) precedes the
 second. A right half in the other registration cannot complete the pair.
 The tested bases are the assigned letters in columns 6–7 of the originating
 chart or A–Z/a–z in its companion set: German IR 21 for IR 38, and the
-IRV letters in IR 2 or IR 6 for IR 53. Stacks on a spanning sign are
-not admitted. See also [ISO 5426:1980](https://cdn.standards.iteh.ai/samples/3468/048539960c084c5f9378fffb7aa4db36/ISO-5426-1980.pdf#page=8)
+IRV letters in IR 2 or IR 6 for IR 53. IR 21's seven national
+letter cells (5B–5D, 7B–7E) can also complete IR 38 sequences. Stacks
+are permitted on either half; a second span cannot take the place of
+the required right half. See also [ISO 5426:1980](https://cdn.standards.iteh.ai/samples/3468/048539960c084c5f9378fffb7aa4db36/ISO-5426-1980.pdf#page=8)
 for the IR 53 mark-before-letter rule.
 
 For **IR 38 single accents**, sheet 3.120 lists the mark positions and
 note 5 on sheet 3.122 says they leave the active position unchanged. The
 following spacing letter occupies that position (see the [CEN character-set
 guide, §5.2.3](https://open-std.org/CEN/TC304/guidecharactersets/guideannexa.html)).
-The base in this profile must be an A–Z/a–z letter in the registered
-companion, DIN 66003 (IR 21, `ESC ( K`). The 17 supported mark bytes
+All 28 marks (40–5B) can qualify a letter in the chart or its registered
+companion DIN 66003 (IR 21, `ESC ( K`). IR 38 does not impose IR 53's
+top-to-bottom order. IR 21's directly encoded umlauts and IR 38 trema
+combinations select different register cells (X.690 §11.4 note 2).
+The original 17 independently witnessed mark bytes
 are 41–48, 4A, 4D–50, 53–54, 56 and 5B hex. Corresponding combining
 scalars, in order, are 0300–0304, 0306–0308, 030A, 030B, 031B, 030C,
 0327, 0328, 0325, 0323 and 032D hex. Admitting only a case-sensitive
 base/mark with a one-character Unicode 3.2 NFC witness, and using the direct
 IR 21 cells for Ä/Ö/Ü and ä/ö/ü, gives 301 spellings. NFC is used to
 choose test witnesses, not by the codec. In particular 49 is **middle bar**
-and 57 is **oblique stroke**; neither inherits the IR 53 meaning. Other
-marks, spacing alternatives and multi-accent spellings are not qualified.
+and 57 is **oblique stroke**; neither inherits the IR 53 meaning. All remain nonspacing.
 
-The single IR 53 accent profile admits 320 spellings: 158 mark/base pairs
+The IR 53 regression corpus retains 320 single-accent witnesses: 158 mark/base pairs
 in both cases and four case-specific forms (İ, ẘ, ẙ and ǰ). To reproduce the
 selection, take the **Final** combining character for cells 40–5B hex in
 the [ISO 5426 mapping, pp. 3–4](https://www.unicode.org/L2/L2000/00220-map-5426.pdf).
@@ -360,14 +374,14 @@ A/O/U for umlaut (49). Section 4.2 distinguishes those wire forms even
 though Unicode maps both to U+0308. This selects independently checkable
 examples; lack of a precomposed character does not make an IR 53 sequence
 invalid under the standard. The codec never normalizes input.
-The base must come from IR 2 or IR 6, not an ASCII-looking position still
-in IR 53. Section 5.1 gives the wire order for vertically separated marks:
-above, below, then base. The supported pairs (hex) and letters are
+A base must be an actual IR 53 letter or a letter in IR 2 or IR 6,
+not just an ASCII-looking position in IR 53. Section 5.1 gives the wire order for vertically separated marks:
+above, below, then base. Witnessed pairs (hex) and letters include
 45+53/O, 42+50/C, 46+50/E, 45+56/LR, 47+56/S, 43+56/AEO and 46+56/A.
 For example, U+1EAD (ậ) witnesses the base and the two marks, **not**
 their wire order.
 
-For two marks **above** an ASCII letter, IR 53 and ANSEL each support 74
+For two marks **above** an ASCII letter, IR 53 and ANSEL share 74
 case-sensitive spellings (22 ordered mark pairs). Besides the visual-order
 rule in §5.1, the wire witnesses come from the separate ISO 5426 and MARC
 encoder tables in [smc.bibencodings 0.1](https://pypi.org/project/smc.bibencodings/0.1/),
@@ -380,9 +394,12 @@ and in IR 6 for ANSEL. For example, IR 53 45 48 before small u gives
 ǖ; 48 45 gives ṻ. ANSEL uses 65 68 and 68 65 respectively. IR 53 49
 (umlaut) is not substituted for 48 (diaeresis). These are witnesses for
 the modifiers, not a DER oracle: the DER tests separately require the
-right designations and preserve the original bytes. Other stacks, including
-combinations with an off-centre horn, remain open. No stack order is inferred
-for IR 38 from these tables.
+right designations and preserve the original bytes. The decoder takes any
+number of marks within the input limit. In IR 53 columns 4 and 5 give
+the upper and lower portions respectively; a spanning half is upper.
+The first lower mark ends the upper portion. No sorting within either
+portion is possible from bytes alone: reversing two marks can change the
+character. The filing distinction between 48 and 49 survives round-trip.
 
 IR 90 sheet 3.292 specifies ISO 6937/2 annexes B and C for its 13 accent
 prefixes and underline (4C). As for IR 142, ten marks can precede SPACE;
@@ -478,13 +495,13 @@ be a letter in the current set. The ligature (6B/6C) and double tilde
 (7A/7B) require left half, first letter, matching right half, second
 letter, as described in the [Library of Congress account of the double-wide marks](https://www.loc.gov/marc/marbi/2004/2004-08.html).
 For stacks, the [visual-order rule](https://www.loc.gov/marc/specifications/speccharmarc8.html)
-supports an adjacent above-letter mark (60–6A, 6D–6F or 7E) followed by a below-letter
-mark (70–79) before the base. For example, 63 72 followed by an IR 6
-small a denotes circumflex above and dot below. The [ANSEL chart](https://www.loc.gov/marc/specifications/codetables/ExtendedLatin.html)
-identifies both spanning signs as above-letter marks: either or both halves
-may likewise precede one lower mark before their respective letters. The
-74 two-above spellings described with IR 53 apply only to a single IR 6
-base; they cannot replace a span half or introduce a third mark.
+and [ANSI Z39.47 §4.3](https://chronoplexsoftware.com/gedcomvalidator/gedcom/ANSI%20Z39.47-1985.pdf#page=8)
+give the ordering. The [ANSEL chart](https://www.loc.gov/marc/specifications/codetables/ExtendedLatin.html)
+puts 60–6A, 6D–6F, 7E and both spanning signs above, 70–79 below.
+Any number of upper marks can precede any number of lower marks on
+either base. For example, 63 72 before IR 6 small a denotes circumflex
+above and dot below. The package checks long stacks and all truncated
+prefixes of two-letter sequences, including register changes.
 Validation preserves bytes; it does not certify spelling, normalize, or render them.
 
 All five types admit two Japanese editions. IR 87 designates G0 with

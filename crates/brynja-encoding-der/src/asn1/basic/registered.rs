@@ -6,6 +6,7 @@ mod c1;
 mod definition;
 mod g1;
 mod graphics;
+mod greek;
 mod invocation;
 mod ir107;
 mod ir108;
@@ -23,7 +24,7 @@ mod videotex_tests;
 
 const INVALID: BasicError = BasicError::Value(Asn1Error::InvalidCharacterString);
 
-use graphics::{Adjacent, G0, Span, accented, bibliographic_letter, graphic, greek_accent};
+use graphics::{Adjacent, G0, accented, graphic, greek_accent};
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum Pending {
@@ -35,58 +36,19 @@ enum Pending {
     Iso6937Part2Accent(u8), // IR 90 and IR 142 both specify the 1983 rules.
     Ir156Accent(u8),
     Ir70Accent(u8),
-    Iso5426Accent(u8, Option<u8>),
-    Din31624Accent(u8),
-    AnselAsciiBase(u8, u8),
-    Letter(G0),
-    FirstLetter(Span),
-    RightHalf(Span),
+    Stack(stacks::Stack),
     X3110Mark(u8), // IR 99 and its replacement IR 128, not their spacing charts.
 }
 
 impl Pending {
     fn graphic(self, set: G0, octet: u8) -> Result<Self, BasicError> {
-        match self {
-            Self::Din31624Accent(mark)
-                if set == G0::National646(b'K') && graphics::din31624_letter(mark, octet) =>
-            {
-                return Ok(Self::None);
-            }
-            Self::Iso5426Accent(mark, None)
-                if set == G0::SpacingChart(b'P')
-                    && !graphics::iso5426_bases(mark, Some(octet)).is_empty() =>
-            {
-                return Ok(Self::Iso5426Accent(mark, Some(octet)));
-            }
-            Self::Iso5426Accent(mark, second)
-                if matches!(set, G0::National646(b'@') | G0::Ir6)
-                    && graphics::iso5426_letter(mark, second, octet) =>
-            {
-                return Ok(Self::None);
-            }
-            Self::AnselAsciiBase(a, b)
-                if set == G0::Ir6 && stacks::above(a, b).contains(&octet.to_ascii_uppercase()) =>
-            {
-                return Ok(Self::None);
-            }
-            Self::Letter(origin) if bibliographic_letter(origin, set, octet) => {
-                return Ok(Self::None);
-            }
-            Self::FirstLetter(span) if bibliographic_letter(span.origin(), set, octet) => {
-                return Ok(Self::RightHalf(span));
-            }
-            Self::RightHalf(span) if span.right(set, octet) => {
-                return Ok(Self::Letter(span.origin()));
-            }
-            Self::Iso5426Accent(..)
-            | Self::Din31624Accent(_)
-            | Self::AnselAsciiBase(..)
-            | Self::Letter(_)
-            | Self::FirstLetter(_)
-            | Self::RightHalf(_) => {
-                return Err(BasicError::UnsupportedRepertoire);
-            }
-            _ => (),
+        if let Self::Stack(stack) = self {
+            return stack.consume(set, octet);
+        }
+        if self == Self::None
+            && let Some(result) = stacks::Stack::start(set, octet)
+        {
+            return result;
         }
         if set == G0::SpacingChart(b'l') && matches!(self, Self::None | Self::Ir90Underline) {
             return match octet {
@@ -147,27 +109,6 @@ impl Pending {
             };
         }
         match (set, octet) {
-            (G0::Ir231, 0x60..=0x6a | 0x6d..=0x79 | 0x7e) if self == Self::None => {
-                Ok(Self::Letter(G0::Ir231))
-            }
-            (G0::Ir231, 0x6b) if self == Self::None => Ok(Self::FirstLetter(Span::AnselLigature)),
-            (G0::Ir231, 0x7a) if self == Self::None => Ok(Self::FirstLetter(Span::AnselTilde)),
-            (G0::SpacingChart(b'O'), 0x5d) if self == Self::None => {
-                Ok(Self::FirstLetter(Span::Din31624))
-            }
-            (G0::SpacingChart(b'O'), mark)
-                if self == Self::None && graphics::din31624_mark(mark) =>
-            {
-                Ok(Self::Din31624Accent(mark))
-            }
-            (G0::SpacingChart(b'P'), 0x5d) if self == Self::None => {
-                Ok(Self::FirstLetter(Span::Iso5426))
-            }
-            (G0::SpacingChart(b'P'), _)
-                if self == Self::None && !graphics::iso5426_bases(octet, None).is_empty() =>
-            {
-                Ok(Self::Iso5426Accent(octet, None))
-            }
             (G0::Ir128 | G0::SpacingChart(b't'), 0x40..=0x4f) if self == Self::None => {
                 Ok(Self::X3110Mark(octet))
             }
@@ -195,9 +136,12 @@ impl Pending {
             && let G0::SpacingChart(selector @ (b'X' | b'S')) = set
         {
             if selector == b'S' && matches!(first, 0x21..=0x27) {
-                return Ok((Self::None, graphics::ir55_cluster(first, rest)?));
+                return Ok((Self::None, greek::ir55(first, rest)?));
             }
-            if let Some(tail) = graphics::greek_pair(selector, first, rest) {
+            if selector == b'X' && matches!(first, 0x21..=0x2f | 0x35..=0x38 | 0x3b..=0x3e) {
+                return Ok((Self::None, greek::ir31(first, rest)?));
+            }
+            if let Some(tail) = greek::numeral(selector, first, rest) {
                 return Ok((Self::None, tail));
             }
         }
@@ -209,12 +153,7 @@ impl Pending {
             }
             Ok((Self::None, remaining))
         } else {
-            let next = self.graphic(set, first)?;
-            if set == G0::Ir231 {
-                Ok(stacks::ansel(self, next, first, rest))
-            } else {
-                Ok((next, rest))
-            }
+            Ok((self.graphic(set, first)?, rest))
         }
     }
 
@@ -227,12 +166,7 @@ impl Pending {
 
     fn space(self) -> Result<Self, BasicError> {
         match self {
-            Self::Iso5426Accent(..)
-            | Self::Din31624Accent(_)
-            | Self::AnselAsciiBase(..)
-            | Self::Letter(_)
-            | Self::FirstLetter(_)
-            | Self::RightHalf(_) => Err(BasicError::UnsupportedRepertoire),
+            Self::Stack(_) => Err(BasicError::UnsupportedRepertoire),
             // ISO 6937-2:1983 permits but deprecates the two-byte alternatives.
             Self::Ir70Accent(0x40) => Err(INVALID), // Greek-only; no SPACE base.
             Self::Iso6937Part2Accent(0x41 | 0x43 | 0x44) | Self::Ir70Accent(0x41 | 0x43 | 0x44) => {
@@ -392,7 +326,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
             0x00..=0x1a | 0x1c..=0x1f => {
                 bytes = primary.consume(octet, rest, pending, previous)?;
                 if primary.is_backspace(octet) {
-                    (adjacent, bytes) = previous.backspace(bytes)?;
+                    adjacent = previous.backspace(primary, bytes)?;
                 }
             }
             0x80..=0x9f if supplementary.definition_start(octet) && plain => {

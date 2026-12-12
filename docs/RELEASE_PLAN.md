@@ -8054,24 +8054,24 @@ The six Greek registrations (IR 18, 19, 27, 31, 55 and 88) also have witnesses;
 IR 55 admits the reviewed adjacent mark/letter combinations. IR 31 and 55
 admit adjacent numeric signs with the reviewed unaccented numeral letters;
 IR 31 also admits its eight preposed capital breathing marks with the
-reviewed bases. IR 31's over-letter marks and other spellings remain open.
+reviewed bases. Its fifteen over-letter cells have separate tests for mark order,
+case, and combinations with iota subscript.
 IR 47, 70, 71, 99, 137 and 173 have packaged examples. IR 70 supports
 reviewed Latin and Greek accents; IR 99 supports the X3.110 Latin and spacing
 combinations, not arbitrary graphic overlays. The shared IR 72/173 designation is tag-dependent.
 IR 38, 39, 53 and 90 also have packaged witnesses. IR 90 supports the
 reviewed ISO 6937/2 accent pairs and underline. IR 38 and 53 support the
-reviewed split ligature and double tilde. IR 38 admits 301 single-accent
-spellings on German IR 21 letters; IR 53 admits 320 plus selected above/below
-and two-above pairs. Other contextual marks remain open.
+split ligature and double tilde, marks on the two halves and long
+stacks on their own or companion letters. The 301 DIN and 320 ISO
+single-accent witnesses remain regression cases, not an acceptance limit.
 IR 59 and 68 have packaged examples, including exact-byte CODAR-U vocalization signs.
 All 63 section 2.1 registrations now have examples. IR 2, 25, 121 and 122
-have paired read/write checks for selected single backspaced accents in
-either order; other bases and stacked forms are not qualified.
+have paired read/write checks for stacked backspaced graphics in either
+order, including the IR 25 direct-letter restriction. Rendering is out of scope.
 All seven section 2.2 registrations now have
 packaged examples; ANSEL single and spanning marks have packaged tests;
-above/below pairs include one lower mark on either or both halves of a
-spanning sign; 74 two-above spellings on IR 6 letters are covered. Other
-same-side and longer stacks remain open. All 43 section 2.3
+same-side and long stacks include marks on both halves of a spanning
+sign, preserving the 74 two-above witnesses. All 43 section 2.3
 registrations also have packaged examples. IR 142 letter accents and ten spacing
 forms are supported, as is underline before a complete admitted graphic.
 Three deprecated spacing forms remain unsupported.

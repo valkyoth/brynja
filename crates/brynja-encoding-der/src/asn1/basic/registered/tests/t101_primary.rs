@@ -27,7 +27,8 @@ fn primary_changes_preserve_graphics_and_use_the_new_control_meaning() {
         (b"A\x1b!J\x12@", true),
         (b"\xa4\xc0\x1b!J\x12@", false), // picture operand is not a character
         (b"\x1b(@'\x1b!@\x08e", true),   // BS completes a national overstrike
-        (b"\x1b(@'\x1b!@\x08x", false),
+        (b"\x1b(@'\x1b!@\x08x", true),
+        (b"\x1b(R'\x1b!@\x08e", false),
         (b"\x1b(@'\x08x", true), // APB does not overstrike
         (b"\x1b!C\x0cX\x0b", true),
         (b"\x1b!C\x0c\xa4\xc0\x0b", false),

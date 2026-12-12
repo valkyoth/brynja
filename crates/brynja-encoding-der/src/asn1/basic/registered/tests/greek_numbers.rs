@@ -11,7 +11,7 @@ fn greek_numeric_signs_follow_their_own_chart_and_operand_order() {
             &b"ABCDEFGHIJKLMNOPQRSTUVWXabcdefghijklmnopqrstuvwxz{}"[..],
             b'Y',
         ),
-        (b'X', b'_', false, &b"ABCDEFGHabcdefghz}"[..], b'Y'),
+        (b'X', b'_', false, &b"ABCDEFGHabcdefghz|}"[..], b'Y'),
         (
             b'S',
             b'4',

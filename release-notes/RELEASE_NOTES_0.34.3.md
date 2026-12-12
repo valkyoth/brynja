@@ -740,8 +740,8 @@ does not render a videotex page or apply bibliographic sorting rules.
 | 67 (ISO 6630) | `ESC " B` | None in this subset | Sorting join; non-sorting, annotation, sorting interpolation, secondary sorting, keyword and explicit or end-of-value permutation spans |
 | 77 (ISO 6429) | `ESC " C` | 84–85, 88–8D, 93, 95 | The CSI profiles below; cancel after a graphic; selected and protected graphic areas |
 | 124 (revised ISO 6630) | `ESC & @ ESC " B` | 8B–8C | The same spans as IR 67; the original edition does not have these partial-line controls |
-| 133 (T.101 I) | `ESC " D` | 80–8A, 8E–8F, 99–9A, 9E–9F | Size, colour, flash and conceal values; forward repeat; photo definitions with directly invoked text |
-| 136 (T.101 III) | `ESC " F` | 88–90, 95–9F | Spacing-byte repeats; macro, glyph and texture definitions with empty or directly invoked text bodies |
+| 133 (T.101 I) | `ESC " D` | 80–8A, 8E–8F, 99–9A, 9E–9F | Size, colour, flash, conceal and forward repeat; these and the standalone controls also work inside photo definitions |
+| 136 (T.101 III) | `ESC " F` | 88–90, 95–9F | Spacing-byte repeats; macro, glyph and texture definitions with text, field attributes and repeats |
 
 ### T.101 supplementary control operands
 
@@ -758,11 +758,13 @@ Bytes are hexadecimal:
 | COL (90) | 48–4F for transparent/reduced foreground; 50–5F for background |
 | FLC (91) | 40–47 or 4F |
 | CDC (92) | 40 or 4F |
-| P-MACRO (95) | 40/41/42, one name (20–7F), then zero or more directly invoked characters. Another definition or 95 4F ends it. The next definition must itself be complete. |
+| P-MACRO (95) | 40/41/42, one name (20–7F), then zero or more directly invoked characters or admitted IR 133 presentation commands. Another definition or 95 4F ends it. The next definition must itself be complete. |
 | RPC (98) | One count 40–7F, **then** a directly invoked G-set character. The codec also recognizes a single nonspacing prefix with an immediately valid base. Count 40 needs no screen dimensions to round-trip. |
 
-Photo bodies that would require decoding other controls, shifted text or
-transparent commands are not supported. The parser does not execute or
+Inside a photo body each display command consumes its own parameters.
+RPC cannot use END or another control in place of its graphic operand.
+Other controls, shifted text, graphic designations and transparent commands
+inside these bodies are not supported. The parser does not execute or
 transmit macros. A name is a parameter even if its byte is 7F; that does not
 make 7F a printable body byte. Direct photo text can include a complete
 reviewed cluster (e.g. IR 142 underline, acute accent and letter). The
@@ -783,7 +785,10 @@ is not admitted. Only REP takes a count (40–7F).
 PRO (90) and UNP (9F) are preserved as field attributes, not access checks.
 
 Before NSR, DEFM, DEFP and DEFT take a name (20–7F) followed by an empty body
-or directly invoked text from the active graphic registers. DEFD takes a glyph name (20–7F);
+or a sequence of directly invoked text and supported IR 136 commands. A
+backward repeat requires a spacing byte in this body: the name, a count,
+a control or the last byte of a prior definition cannot supply it.
+DEFD takes a glyph name (20–7F);
 DEFX takes a texture identifier (41–44). Both accept the same body subset.
 A definition ends at END (85) or at the next definition. One transition
 changes the grammar: DEFD immediately terminating another DEFD advances

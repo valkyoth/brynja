@@ -223,6 +223,9 @@ ECD, and reject nested, unfinished or empty instructions.
 For IR 132 APS/NSR and IR 135 APS, the tests enumerate all 65,536 row/column
 pairs both as first and subsequent uses. Negative cases cover truncation,
 unfinished graphics and address forms belonging to a different registration.
+The packaged IR 132 consumer checks all 32 primary positions in four contexts:
+first and subsequent use, with and without IR 135 reset. Before reset SS2/SS3
+lack a designated operand; after reset the same shifts can select graphics.
 For IR 134 repeat, the package tests all 256 counts after 21 prefixes. A
 completed multibyte or accented graphic can precede a repeat; the final byte
 of a cursor address, control sequence or earlier repeat cannot. The external
@@ -369,6 +372,12 @@ byte. Glyph and texture tests distinguish named introductions from glyph
 continuations, including an unterminated chain and 4,096 consecutive
 continuations. The external fixture checks exact bytes and rejects malformed
 counts, missing names and repeats under an unrelated graphic set.
+All eight T.101 definition kinds have external checks for commands inside
+their bodies, before and after reset, through all five string tags. The
+standalone tests enumerate every selector/count byte in the three photo
+introductions, and every count in the five pre-reset IR 136 introductions.
+The registration inventory separately checks 154 witnesses against five
+tag-specific expectations (770 cases), plus IR 105 and IR 108 controls.
 For IR 234 the package checks that the seven direction characters leave the
 selected graphics unchanged, cannot finish an accent, and do not hide an
 unassigned byte. External fixtures cover right-hand invocation in GraphicString

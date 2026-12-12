@@ -30,6 +30,8 @@ pub fn write_sequence(
 }
 
 #[cfg(test)]
+mod registered_controls;
+#[cfg(test)]
 mod registered_inventory;
 #[cfg(test)]
 mod writer;
@@ -86,6 +88,7 @@ mod tests {
         use brynja_encoding_der::BasicType::*;
         let l = limits().map_err(|_| "limits")?;
         super::registered_inventory::check(l);
+        super::registered_controls::check(l);
         let mut staging = [0; 4];
         let positive =
             brynja_encoding_der::BasicValue::unsigned_integer(&[0xc3, 0x11, 0x22], 4, &mut staging)

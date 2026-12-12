@@ -49,15 +49,6 @@ impl GraphicContext {
         }
     }
 
-    fn graphic_run(self, mut bytes: &[u8]) -> Result<&[u8], BasicError> {
-        while matches!(bytes.first(), Some(0x20..=0x7f | 0xa0..=0xff)) {
-            bytes = self
-                .character(bytes, true)
-                .ok_or(BasicError::UnsupportedRepertoire)?;
-        }
-        Ok(bytes)
-    }
-
     fn starts(self, primary: super::c0::Set, octet: u8, rest: &[u8]) -> bool {
         let reset = matches!(self, Self::AfterReset(_));
         match octet {
@@ -160,35 +151,84 @@ impl Area {
     }
 }
 
-// IR 133, T.101 Annex B §B.3.2.9. Body items here are complete, directly
-// invoked characters. A subsequent definition terminates this one; leave its
-// introducer for the main decoder to check the new selector and name.
-fn photo_definition(rest: &[u8], graphics: GraphicContext) -> Result<&[u8], BasicError> {
-    let [0x40..=0x42, 0x20..=0x7f, body @ ..] = rest else {
-        return Err(BasicError::UnsupportedRepertoire);
-    };
-    match graphics.graphic_run(body)? {
-        [0x95, 0x4f, tail @ ..] => Ok(tail),
-        next @ [0x95, 0x40..=0x42, ..] => Ok(next),
+// The same non-definition C1 grammar applies at top level and in a macro.
+// RPC validates the following graphic but leaves it to the caller's text
+// decoder. A selector/count is never interpreted as an independent graphic.
+fn ir133_item(code: u8, rest: &[u8], graphics: GraphicContext) -> Result<&[u8], BasicError> {
+    match (code, rest) {
+        (0x80..=0x8a | 0x8e..=0x8f | 0x99..=0x9a | 0x9e..=0x9f, _) => Ok(rest),
+        (0x8b, [0x41 | 0x44 | 0x45, tail @ ..])
+        | (0x90, [0x48..=0x5f, tail @ ..])
+        | (0x91, [0x40..=0x47 | 0x4f, tail @ ..])
+        | (0x92, [0x40 | 0x4f, tail @ ..]) => Ok(tail),
+        (0x98, [0x40..=0x7f, tail @ ..]) if graphics.character(tail, false).is_some() => Ok(tail),
         _ => Err(BasicError::UnsupportedRepertoire),
     }
 }
 
-// IR 136 sheets 4.104–105. The single-byte identifiers are independent
-// of the invoked graphic set, unlike the characters in a nonempty body.
+// Annex B §B.3.2.9: a following definition terminates, rather than nests.
+// Leave its selector and name for the main loop. Admitted presentation
+// commands do not change the graphic or control registers.
+fn photo_definition(rest: &[u8], graphics: GraphicContext) -> Result<&[u8], BasicError> {
+    let [0x40..=0x42, 0x20..=0x7f, payload @ ..] = rest else {
+        return Err(BasicError::UnsupportedRepertoire);
+    };
+    let mut body = payload;
+    loop {
+        body = match body {
+            [0x95, 0x4f, tail @ ..] => return Ok(tail),
+            [0x95, 0x40..=0x42, ..] => return Ok(body),
+            [code @ 0x80..=0x9f, tail @ ..] => ir133_item(*code, tail, graphics)?,
+            _ => graphics
+                .character(body, true)
+                .ok_or(BasicError::UnsupportedRepertoire)?,
+        };
+    }
+}
+
+fn ir136_item(code: u8, rest: &[u8], previous: Adjacent) -> Result<&[u8], BasicError> {
+    match (code, rest) {
+        (0x88..=0x90 | 0x95..=0x9f, _) => Ok(rest),
+        (0x86, [0x40..=0x7f, tail @ ..]) if matches!(previous, Adjacent::Ir136Spacing) => Ok(tail),
+        (0x87, _) if matches!(previous, Adjacent::Ir136Spacing) => Ok(rest),
+        _ => Err(BasicError::UnsupportedRepertoire),
+    }
+}
+
 fn definition(command: u8, rest: &[u8], graphics: GraphicContext) -> Result<&[u8], BasicError> {
+    // The post-NSR decoder has its own register-changing definition bodies.
+    let GraphicContext::Ordinary(g0, g1) = graphics else {
+        return Err(BasicError::UnsupportedRepertoire);
+    };
     let mut body = match (command, rest) {
         (0x80..=0x83, [0x20..=0x7f, tail @ ..]) | (0x84, [0x41..=0x44, tail @ ..]) => tail,
         _ => return Err(BasicError::UnsupportedRepertoire),
     };
+    let mut previous = Adjacent::Other;
     loop {
-        match graphics.graphic_run(body)? {
+        match body {
             [0x85, tail @ ..] => return Ok(tail),
             // Only a consecutive DEFD advances the slot without a name.
             [0x83, next @ ..] if command == 0x83 => body = next,
             delimiter @ [0x80..=0x84, ..] => return Ok(delimiter),
-            _ => return Err(BasicError::UnsupportedRepertoire),
+            [code @ 0x80..=0x9f, tail @ ..] => body = ir136_item(*code, tail, previous)?,
+            [byte, tail @ ..] => {
+                body = graphics
+                    .character(body, true)
+                    .ok_or(BasicError::UnsupportedRepertoire)?;
+                previous = match (g1, byte) {
+                    _ if body.len() != tail.len() => Adjacent::Graphic,
+                    (g1::State::Left(_), 0x20..=0x7f) | (g1::State::Right(_), 0xa0..=0xff) => {
+                        g1.adjacency()
+                    }
+                    (_, 0x20) => Adjacent::space(Pending::None),
+                    _ => Adjacent::Other.graphic(g0, *byte, true)?,
+                };
+                continue;
+            }
+            [] => return Err(BasicError::UnsupportedRepertoire),
         }
+        previous = Adjacent::Other;
     }
 }
 
@@ -277,42 +317,18 @@ impl Set {
             // CCH has a defined graphic operand, including SPACE. Validate
             // the predecessor but preserve both it and CCH in the DER value.
             (Self::Ir77, 0x94) if pending == Pending::None && previous.is_graphic() => Ok(rest),
-            // IR 133 sheet 4.92: RPC's *following* graphic is the operand.
-            // Leave it for the ordinary graphic decoder and its adjacency rules.
-            (Self::Ir133, 0x98) if pending == Pending::None => match rest {
-                [0x40..=0x7f, tail @ ..] if graphics.character(tail, false).is_some() => Ok(tail),
-                _ => Err(BasicError::UnsupportedRepertoire),
-            },
-            // T.101 (1994), Annex B §§B.3.2.1–4, B.3.2.7. Parameters are
-            // literal control operands, independent of the invoked graphic set.
-            (Self::Ir133, 0x8b | 0x90..=0x92) if pending == Pending::None => match (first, rest) {
-                (0x8b, [0x41 | 0x44 | 0x45, tail @ ..])
-                | (0x90, [0x48..=0x5f, tail @ ..])
-                | (0x91, [0x40..=0x47 | 0x4f, tail @ ..])
-                | (0x92, [0x40 | 0x4f, tail @ ..]) => Ok(tail),
-                _ => Err(BasicError::UnsupportedRepertoire),
-            },
             (Self::Ir133, 0x95) if pending == Pending::None => photo_definition(rest, graphics),
-            // IR 136 sheet 4.106: the preceding byte must itself have
-            // represented SPACE or a spacing character of the right set.
-            (Self::Ir136, 0x86 | 0x87) if matches!(previous, Adjacent::Ir136Spacing) => {
-                match (first, rest) {
-                    (0x86, [0x40..=0x7f, tail @ ..]) => Ok(tail),
-                    (0x87, _) => Ok(rest),
-                    _ => Err(BasicError::UnsupportedRepertoire),
-                }
-            }
+            (Self::Ir133, _) if pending == Pending::None => ir133_item(first, rest, graphics),
             (Self::Ir136, 0x80..=0x84) if pending == Pending::None => {
                 definition(first, rest, graphics)
             }
+            (Self::Ir136, _) if pending == Pending::None => ir136_item(first, rest, previous),
             // Standalone presentation controls. Do not consume a parameter,
             // execute a display command or reinterpret a shifted graphic set.
             (Self::Ir40, 0x8a)
             | (Self::Ir56, 0x88..=0x89 | 0x8c..=0x8f | 0x98..=0x9a | 0x9c..=0x9d)
             | (Self::Ir77, 0x84..=0x85 | 0x88..=0x8d | 0x93 | 0x95)
             | (Self::Ir124, 0x8b..=0x8c)
-            | (Self::Ir133, 0x80..=0x8a | 0x8e..=0x8f | 0x99..=0x9a | 0x9e..=0x9f)
-            | (Self::Ir136, 0x88..=0x90 | 0x95..=0x9f)
                 if pending == Pending::None =>
             {
                 Ok(rest)

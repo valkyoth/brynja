@@ -274,7 +274,8 @@ T.101 repeat has different operands in its two control sets:
 Both round-trip without expanding the text. IR 136 can also repeat a spacing
 byte from its primary, supplementary or mosaic set. A byte that merely looks
 like a letter inside a command does not qualify. Its macro, glyph and texture
-definitions admit empty bodies or text from the directly invoked graphic sets. For example,
+definitions admit empty bodies, directly invoked text and the same supported
+IR 136 display and repeat commands as at top level. For example,
 `b"\x1b\"F\x83\x7fA\x83B\x85"` defines slot 7F with text A, continues
 at slot 20 with text B, and ends the definition. The codec preserves these
 instructions without storing or rendering either glyph.
@@ -285,8 +286,11 @@ Photo bodies can also use an already selected graphic set, including
 complete multibyte characters and reviewed combinations such as an underlined
 accented letter. Forward repeat takes just one character or one mark and
 its immediate base; it does not repeat that entire three-part sequence.
-Shifts or commands embedded in photo text
-are not supported. The codec preserves the bytes; it does not store, call or
+Inside the photo definition, inserting `90 48` before `ABC` selects
+transparent foreground; inserting `98 42` before `A` repeats that letter.
+These are preserved instructions, not expanded text. A shift, graphic-set
+designation or transparent-data command inside a photo body is still
+unsupported. The codec preserves the bytes; it does not store, call or
 transmit macros.
 GeneralString also supports selected bibliographic and terminal controls.
 For example, `b"\x1b\"B\x88The\x89"` marks “The” as non-sorting text

@@ -3,7 +3,9 @@
 extern crate std;
 
 use super::{DerLimits, decode_basic};
-use brynja_encoding_der::BasicType::{GeneralString, GraphicString, ObjectDescriptor};
+use brynja_encoding_der::BasicType::{
+    self, GeneralString, GraphicString, ObjectDescriptor, TeletexString, VideotexString,
+};
 use std::{collections::BTreeSet, vec::Vec};
 
 // Check the lower-register premise of the IR 105 disposition against every
@@ -34,28 +36,37 @@ fn check_escape_first(contents: &[u8], limits: DerLimits) {
 }
 
 fn reject(body: &[u8], limits: DerLimits, label: &str) {
-    assert!(body.len() < 128);
-    let mut wire = std::vec![27, u8::try_from(body.len()).unwrap()];
-    wire.extend_from_slice(body);
-    assert!(
-        decode_basic(GeneralString, &wire, limits).is_err(),
-        "{label}"
-    );
-    assert!(
-        GeneralString.from_contents(body, body.len()).is_err(),
-        "{label}"
-    );
+    check_wire(GeneralString, 27, body, limits, label, false);
 }
 
 fn roundtrip(body: &[u8], limits: DerLimits, label: &str) {
+    check_wire(GeneralString, 27, body, limits, label, true);
+}
+
+pub(super) fn check_wire(
+    kind: BasicType,
+    tag: u8,
+    body: &[u8],
+    limits: DerLimits,
+    label: &str,
+    ok: bool,
+) {
     assert!(body.len() < 128);
-    let mut wire = std::vec![27, u8::try_from(body.len()).unwrap()];
+    let mut wire = std::vec![tag, u8::try_from(body.len()).unwrap()];
     wire.extend_from_slice(body);
     for value in [
-        decode_basic(GeneralString, &wire, limits),
-        GeneralString.from_contents(body, body.len()),
+        decode_basic(kind, &wire, limits),
+        kind.from_contents(body, body.len()),
     ] {
-        let value = value.unwrap_or_else(|e| panic!("{label}: {e:?}"));
+        if !ok {
+            assert!(
+                value.is_err(),
+                "{label}: {kind:?} unexpectedly accepted {body:02x?}"
+            );
+            continue;
+        }
+        let value = value.unwrap_or_else(|e| panic!("{label}: {kind:?}: {e:?} {body:02x?}"));
+        assert_eq!(value.contents(), body);
         let mut out = std::vec![0x55; wire.len()];
         value
             .plan::<4>(limits)
@@ -63,6 +74,41 @@ fn roundtrip(body: &[u8], limits: DerLimits, label: &str) {
             .write_exact(&mut out)
             .unwrap();
         assert_eq!(out, wire, "{label}");
+    }
+}
+
+// X.680 Table 8 gives finite service lists, not subsets inferred from
+// successful broad-tag examples. Count by registration, not by ESC final.
+const TELETEX: [&str; 14] = [
+    "6", "87", "102", "103", "106", "107", "126", "144", "150", "153", "156", "164", "165", "168",
+];
+const VIDEOTEX: [&str; 17] = [
+    "1", "13", "72", "73", "87", "89", "102", "108", "126", "128", "129", "144", "150", "153",
+    "164", "165", "168",
+];
+
+fn service_case(id: &str, contents: &[u8], limits: DerLimits) {
+    for (kind, tag, allowed) in [
+        (TeletexString, 20, TELETEX.contains(&id)),
+        (VideotexString, 21, VIDEOTEX.contains(&id)),
+    ] {
+        // Adapt only the designation, never the character being tested.
+        // IR 6 and IR 1 examples rely on GeneralString's initial registers.
+        // An initial service register must not be explicitly selected again.
+        let wire: &[u8] = match (kind, id) {
+            (_, "6") => b"\x1b(BA",
+            (_, "102") => b"A",
+            (TeletexString, "106" | "107") | (VideotexString, "73") => &contents[3..],
+            (TeletexString, "1") => b"\x1b!@\x07",
+            _ => contents,
+        };
+        check_wire(kind, tag, wire, limits, id, allowed);
+        if id == "102"
+            || (kind == TeletexString && matches!(id, "106" | "107"))
+            || (kind == VideotexString && id == "73")
+        {
+            check_wire(kind, tag, contents, limits, "redundant default", false);
+        }
     }
 }
 
@@ -205,32 +251,20 @@ pub(super) fn check(limits: DerLimits) {
             } else if section == "2.6" {
                 c1_cases.push((id, contents.clone()));
             }
-            let len = u8::try_from(contents.len()).unwrap();
-            assert!(len < 128, "fixture expects short-form length");
+            service_case(id, &contents, limits);
             for (kind, tag) in [
                 (GeneralString, 27),
                 (GraphicString, 25),
                 (ObjectDescriptor, 7),
             ] {
-                let mut wire = std::vec![tag, len];
-                wire.extend_from_slice(&contents);
-                let read = decode_basic(kind, &wire, limits);
-                let built = kind.from_contents(&contents, contents.len());
-                if !graphic && kind != GeneralString {
-                    assert!(read.is_err() && built.is_err(), "IR {id}: {kind:?}");
-                    continue;
-                }
-                for value in [read, built] {
-                    let value = value.unwrap_or_else(|e| panic!("IR {id}: {kind:?}: {e:?}"));
-                    assert_eq!(value.contents(), contents);
-                    let mut out = std::vec![0x55; wire.len()];
-                    value
-                        .plan::<4>(limits)
-                        .unwrap()
-                        .write_exact(&mut out)
-                        .unwrap();
-                    assert_eq!(out, wire, "IR {id}: {kind:?}");
-                }
+                check_wire(
+                    kind,
+                    tag,
+                    &contents,
+                    limits,
+                    id,
+                    graphic || kind == GeneralString,
+                );
             }
         }
         assert_eq!(
@@ -255,6 +289,40 @@ pub(super) fn check(limits: DerLimits) {
         assert_eq!(ids.len() - before, total, "incomplete section {section}");
     }
     assert!(rows.next().is_none());
+    // IR 108 is a coding system, not a row in the G/C inventory. IR 105 has
+    // no admitted canonical shift operand; neither is an invented graphic.
+    for (kind, tag) in [
+        (GeneralString, 27),
+        (GraphicString, 25),
+        (ObjectDescriptor, 7),
+        (TeletexString, 20),
+        (VideotexString, 21),
+    ] {
+        check_wire(
+            kind,
+            tag,
+            b"\x1b%AA\x1b%@",
+            limits,
+            "108",
+            kind == VideotexString,
+        );
+        for shift in [0x8e, 0x8f] {
+            check_wire(
+                kind,
+                tag,
+                &[27, b'"', b'G', shift, b'A'],
+                limits,
+                "105",
+                false,
+            );
+        }
+    }
+    assert!(
+        TELETEX
+            .iter()
+            .chain(&VIDEOTEX)
+            .all(|id| *id == "108" || ids.contains(id))
+    );
     assert_eq!(c0_cases.len(), 13);
     assert_eq!(c1_cases.len(), 9);
     transitions(&c0_cases, "135", b"\x1b!@\x07", limits);

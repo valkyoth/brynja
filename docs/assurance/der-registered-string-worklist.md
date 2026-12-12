@@ -80,14 +80,16 @@ B2/B4: the [T.101 supplementary profiles](../../release-notes/RELEASE_NOTES_0.34
 now distinguish forward repeat in IR 133 from backward repeat in IR 136.
 The package tests cover parameter ranges, adjacent graphic state, switching
 between the sets, explicit and chained termination, and tag restrictions. Still open:
-IR 133 photo-macro bodies containing shifts or commands, and repeat forms beyond a directly invoked cell
+IR 133 photo-macro bodies containing shifts, designations or transparent commands, and repeat forms beyond a directly invoked cell
 or a single immediately completed prefix. IR 133 now covers multibyte G0
 and both G1 invocation areas. Its colour and flash selectors follow T.101
-Annex B; photo definitions can be empty, explicitly ended or chained.
+Annex B; photo definitions can be empty, explicitly ended or chained and
+admit the reviewed standalone controls, selectors and forward repeat.
 IR 136 covers repeats of
 SPACE, IR 6 primary text, IR 128 spacing graphics and IR 129 mosaics. Its
-glyph and texture definitions accept empty or directly invoked text bodies, including
-consecutive glyph slots. Repeats of downloaded characters and general
+glyph and texture definitions accept directly invoked text, field attributes
+and backward repeats, including in consecutive glyph slots. The start of a
+new slot clears the repeat predecessor. Repeats of downloaded characters and general
 presentation-code bodies remain outside this subset.
 
 B1/B4 progress: ESC-first graphic and C1 designations are now checked for
@@ -96,7 +98,18 @@ operands. The archive consumer pairs each C0 change with the inventory's
 explicit graphic and C1 witnesses. This does not resolve the remaining
 transport or operand-bearing controls.
 
+B4: the packaged consumer checks the witnesses for 154 registrations under
+all five tags, using the service-specific initial registers and the separate
+TeletexString and VideotexString lists. This closes the per-registration
+tag matrix, not every transition or character within a registration.
+
 B1 progress: the packaged inventory exercises all three T.101 C0 sets.
+The [IR 132 registration](https://itscj.ipsj.or.jp/ir/132.pdf), sheets
+4.85–88 (SHA-256 `2aef31f1aba9864953f016d61a82fbdb2cae189a973d07094bb80740e5010619`),
+assigns 16 of 32 control positions. All 32 now have external tests at first
+use and later, both before and after the IR 135 reset. This closes the
+IR 132 position inventory; NUL and KMC from the later T.101 table are
+not assigned in this registration.
 IR 132 APS/NSR and IR 135 APS validate fixed-width coordinates. IR 134
 repeat is covered, including its graphic predecessor and count.
 IR 135 NSR now consumes the address or resumes at an interrupting control

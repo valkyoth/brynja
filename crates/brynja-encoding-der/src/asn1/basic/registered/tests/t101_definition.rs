@@ -82,3 +82,81 @@ fn definition_delimiters_do_not_nest_or_supply_graphic_operands() {
     assert!(reset(&[chain.as_slice(), b"\x85"].concat()));
     assert!(!reset(&chain));
 }
+
+#[test]
+fn primary_snapshot_and_c1_delimiters_follow_the_definition_kind() {
+    for (intro, stored) in [
+        (b"\x80A", true),
+        (b"\x81A", false),
+        (b"\x82A", true),
+        (b"\x83A", false),
+        (b"\x84A", false),
+    ] {
+        // Enter under the newspaper set, not the reset default. Switch to
+        // IR 1 and IR 73 in the body. Under IR 7, 0E is a standalone rail
+        // command; under IR 1 it needs to invoke a graphic.
+        for end in [&b"\x85"[..], b"\x80B\x85", b"\x81B\x85", b"\x84B\x85"] {
+            let prefix = [
+                b"\x1b!A\x07".as_slice(),
+                intro,
+                b"\x1b!@\x07\x1b\"A\x88\x1b\"F",
+                end,
+            ]
+            .concat();
+            assert_eq!(reset(&[prefix.as_slice(), b"\x0e"].concat()), stored);
+            assert_eq!(reset(&[prefix.as_slice(), b"\x1c"].concat()), !stored);
+        }
+        for collision in 0x80..=0x85 {
+            // These are IR 73 attributes here. A stored-only body may not
+            // rely on executing the switch to distinguish them from END/DEF.
+            let payload = [
+                intro.as_slice(),
+                b"\x1b\"A\x88",
+                &[collision],
+                b"\x1b\"F\x85",
+            ]
+            .concat();
+            assert_eq!(reset(&payload), !stored);
+            assert!(!reset(
+                &[intro.as_slice(), b"\x1b\"A\x88", &[collision]].concat()
+            ));
+        }
+        assert!(reset(&[intro.as_slice(), b"\x1b\"A\x88\x1f@\x85"].concat())); // NSR restores C1 before END
+        for unfinished in [&b"\x1b\"B\x88X"[..], b"\x1b!C\x0cX", b"\x19H"] {
+            assert!(!reset(&[intro.as_slice(), unfinished, b"\x85"].concat()));
+        }
+    }
+    let pairs = b"\x80A\x1b!@\x07\x1b\"A\x88\x1b\"F\x82B\x1f@@".repeat(4096);
+    assert!(reset(&[pairs.as_slice(), b"\x85"].concat()));
+    assert!(!reset(&pairs));
+}
+
+#[test]
+fn directly_invoked_operands_use_the_live_half_and_stop_before_controls() {
+    for (setup, operand, valid) in [
+        (b"\x1b$B$\x22".as_slice(), b"$\x22".as_slice(), true),
+        (b"\x1b$B$\x22", b"$", false), // no second byte before the delimiter
+        (b"\x1b(I!", b"x", false),     // unassigned Katakana
+        (b"\x1b-C\xa1", b"\xa5", false), // a hole in IR 109
+        (b"\x1b-C\x0e!", b"%", false), // same hole on the left
+        (b"\x1b-C\x0e!", b"!", true),
+        (b"\x1b}\xa1", b"\xc8e", true), // GR supplementary mark + primary base
+        (b"\x1b}\xa1", b"\xc8", false),
+        (b"\x1b}\xa1", b"\xc8\x0fe", false),
+        (b"\x1b|\xff", b"\xff", true),  // mosaic, not DELETE
+        (b"\x1b|\xff", b"\xc0", false), // unassigned mosaic
+        (b"", b"\xa4\xc0", false),      // POINT is not a character
+        (b"", b"\x19!", false),         // an explicit shift is not direct
+    ] {
+        for (command, end) in [(b"\x98@".as_slice(), b"".as_slice()), (b"\x95@A", b"\x95O")] {
+            assert_eq!(
+                reset(&[setup, b"\x1b\"D", command, operand, end].concat()),
+                valid,
+                "{setup:?}/{operand:?}"
+            );
+        }
+    }
+    assert!(reset(b"\x1b\"D\x95A! \x95O")); // SPACE in photo text
+    assert!(!reset(b"\x1b\"D\x98@ ")); // not an IR 133 G-set operand
+    assert!(reset(b"\x1b-A\x0e \x1b\"D\x98@ ")); // a real G1 cell at 20
+}

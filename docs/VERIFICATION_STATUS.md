@@ -265,6 +265,16 @@ The same package fixture checks all 169 primary-control transitions:
 The unit suite tries every following octet for eight set/shift pairings,
 distinguishes BS from cursor-back, and processes 4,096 changes away from
 and back into the IR 135 reset without recursive re-entry.
+The archive consumer crosses all 13 primary and nine supplementary control
+sets with the five definition commands. At both an explicit END and a chained
+definition, it checks whether the primary set was restored or retained. The
+standalone tests also try all six raw definition delimiters under a foreign C1.
+In a separate matrix, each of the 132 graphic-registration witnesses supplies
+the operand for IR 133 repeat, all three photo definitions and all five IR 136
+definitions, before and after reset. Removing the last operand byte must
+fail for repeat and, for all 19 multibyte sets, within each definition even
+when its terminator is present. These are public-API checks of known cells,
+not an independent decoder or proof of the complete presentation grammar.
 IR 134 APA has negative fixtures for both proposed address
 widths and the alternative coding-system prefix. These tests enforce the
 context-free API boundary; they do not establish device emulation.

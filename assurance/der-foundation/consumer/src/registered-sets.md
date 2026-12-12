@@ -71,6 +71,14 @@ Nine of ten §2.6 sets have witnesses. IR 124's revision prefix distinguishes
 its partial-line controls from the older IR 67.
 After IR 135 NSR the consumer composes all ordered pairs of these nine
 witnesses. Explicitly selecting the active set again must be rejected.
+The definition tests combine each of the 13 primary sets with each of the
+nine supplementary sets, close all five kinds of definition at END and at
+a following DEF, and check the primary set on the far side of the delimiter.
+The graphic rows also supply one directly invoked operand per registration
+for repeat, photo, macro, glyph and texture examples before and after reset.
+IR 128/129 are locked for these post-reset operands: a single shift used in
+the earlier inventory witness has expired. This checks which set supplies
+the bytes, not whether an implementation can render or execute them.
 
 ### Why IR 105 has no positive GeneralString example
 

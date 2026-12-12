@@ -22,9 +22,10 @@ fn c1_changes_use_the_selected_set_until_reset() {
         (b"\x1b\"D\x95@X\x95O", true),    // empty photo definition
         (b"\x1b\"D\x98@A", true),
         (b"\x1b\"D\x98@\xa4\xc0", false), // no RPC of a picture opcode
-        (b"\x1bo!\x1b\"D\x98@A", false),  // GL is mosaic, not primary
+        (b"\x1bo!\x1b\"D\x98@A", false),  // A is an unassigned mosaic cell
         (b"\x1b\"D\x95@XABC\x95O", true),
-        (b"\x1b(I!\x1b\"D\x95@XABC\x95O", false),
+        (b"\x1b(I!\x1b\"D\x95@XABC\x95O", true),
+        (b"\x1b(I!\x1b\"D\x95@XABc\x95O", false),
         (b"\x1b(I!\x1b\"D\x95@X\x95O", true), // empty needs no primary text
         (b"\x80X\x1b\"A\x81\x85", false),     // don't reinterpret a definition's END
         (b"\x1b\"H\x8b\x1b\"F\x86A", false),

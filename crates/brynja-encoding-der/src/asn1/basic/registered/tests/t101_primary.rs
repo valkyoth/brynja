@@ -32,7 +32,7 @@ fn primary_changes_preserve_graphics_and_use_the_new_control_meaning() {
         (b"\x1b!C\x0cX\x0b", true),
         (b"\x1b!C\x0c\xa4\xc0\x0b", false),
         (b"\x1b!C\x0c\x1b!@\x07\x0b", false),
-        (b"\x80A\x1b!@\x07\x85", false),
+        (b"\x80A\x1b!@\x07\x85", true),
         (b"\x1b!D\x1cHe", true),  // SS2, not APS
         (b"\x1b!F\x1cHe", false), // JIS CEX, not SS2
         (b"\x1b!B\x1d", true),    // standalone separator, not SS3

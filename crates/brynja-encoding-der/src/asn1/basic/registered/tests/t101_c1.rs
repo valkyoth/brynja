@@ -79,7 +79,8 @@ fn photo_definitions_keep_names_bodies_and_delimiters_separate() {
     }
     for setup in [&b"\x1b(I!"[..], b"\x1b-A\x0e!"] {
         assert!(accepts(&[setup, I, b"\x95@\x7f\x95O"]));
-        assert!(!accepts(&[setup, I, b"\x95@\x7fA\x95O"]));
+        assert!(accepts(&[setup, I, b"\x95@\x7fA\x95O"]));
+        assert!(!accepts(&[setup, I, b"\x95@\x7fA\x85"]));
     }
     assert!(accepts(&[b"\x1b(I!", I, b"\x90_\x91F_"]));
     assert!(!accepts(&[b"\x1b(I!", I, b"\x90_\x91F`"])); // subsequent byte still uses Katakana
@@ -156,7 +157,8 @@ fn syntax_iii_definitions_use_local_names_and_an_explicit_end() {
             assert_eq!(accepts(&[III, &[cmd, b'A', b'X', b]]), b == 0x85);
         }
         assert!(accepts(&[b"\x1b(I!", III, &[cmd, b'A', 0x85], b"_"]));
-        assert!(!accepts(&[b"\x1b(I!", III, &[cmd, b'A', b'X', 0x85]]));
+        assert!(accepts(&[b"\x1b(I!", III, &[cmd, b'A', b'X', 0x85]]));
+        assert!(!accepts(&[b"\x1b(I!", III, &[cmd, b'A', b'x', 0x85]]));
         assert!(!accepts(&[III, &[cmd, b'A', 0x1b, b'(', b'I', b'!', 0x85]]));
         let body = [III, &[cmd, b'A'], &[b'X'; 2048], &[0x85]].concat();
         assert!(accepts(&[&body]));
@@ -252,8 +254,10 @@ fn glyph_continuations_are_nameless_and_only_follow_a_glyph() {
     let many = [0x83; 4096];
     assert!(accepts(&[b"\x1b(I!", III, b"\x83\x7f", &many, b"\x85"]));
     assert!(!accepts(&[III, b"\x83\x7f", &many]));
-    assert!(!accepts(&[b"\x1b(I!", III, b"\x83\x7f\x83A\x85"]));
-    assert!(!accepts(&[b"\x1b(I!", III, b"\x84AX\x85"]));
+    assert!(accepts(&[b"\x1b(I!", III, b"\x83\x7f\x83A\x85"]));
+    assert!(!accepts(&[b"\x1b(I!", III, b"\x83\x7f\x83a\x85"]));
+    assert!(accepts(&[b"\x1b(I!", III, b"\x84AX\x85"]));
+    assert!(!accepts(&[b"\x1b(I!", III, b"\x84Ax\x85"]));
     assert!(!accepts(&[III, b"\x84A\x83\x85"])); // after DEFX, DEFD needs a name
 }
 

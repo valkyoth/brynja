@@ -31,39 +31,40 @@ pub(super) enum Area {
 #[derive(Clone, Copy)]
 pub(super) enum GraphicContext {
     Ordinary(G0, g1::State),
-    AfterReset {
-        graphic_at_delete: bool,
-        primary_text: bool,
-    },
+    AfterReset(super::ir108::Registers),
 }
 
 impl GraphicContext {
-    fn primary_text(self) -> bool {
+    fn character(self, bytes: &[u8], allow_space: bool) -> Option<&[u8]> {
         match self {
-            Self::Ordinary(g0, g1) => g0 == G0::Ir6 && !matches!(g1, g1::State::Left(_)),
-            Self::AfterReset { primary_text, .. } => primary_text,
+            Self::Ordinary(_, g1)
+                if allow_space
+                    && bytes.first() == Some(&b' ')
+                    && !matches!(g1, g1::State::Left(_)) =>
+            {
+                bytes.get(1..)
+            }
+            Self::Ordinary(g0, g1) => rpc_character((g0, g1), bytes),
+            Self::AfterReset(registers) => registers.character(bytes, allow_space),
         }
     }
 
-    fn repeat_operand(self, bytes: &[u8]) -> bool {
-        match self {
-            Self::Ordinary(g0, g1) => rpc_operand((g0, g1), bytes),
-            // Only a directly invoked IR 6 graphic is qualified here.
-            Self::AfterReset { primary_text, .. } => {
-                primary_text && matches!(bytes.first(), Some(0x21..=0x7e))
-            }
+    fn graphic_run(self, mut bytes: &[u8]) -> Result<&[u8], BasicError> {
+        while matches!(bytes.first(), Some(0x20..=0x7f | 0xa0..=0xff)) {
+            bytes = self
+                .character(bytes, true)
+                .ok_or(BasicError::UnsupportedRepertoire)?;
         }
+        Ok(bytes)
     }
 
     fn starts(self, primary: super::c0::Set, octet: u8, rest: &[u8]) -> bool {
-        let reset = matches!(self, Self::AfterReset { .. });
+        let reset = matches!(self, Self::AfterReset(_));
         match octet {
             0x20..=0x7e | 0xa0..=0xff => true,
             0x7f => match self {
                 Self::Ordinary(_, g1) => matches!(g1, g1::State::Left(_)),
-                Self::AfterReset {
-                    graphic_at_delete, ..
-                } => graphic_at_delete,
+                Self::AfterReset(registers) => registers.graphic_at_delete(),
             },
             0x1b => {
                 matches!(rest, [b'(' | b'-' | b'$', ..])
@@ -159,42 +160,33 @@ impl Area {
     }
 }
 
-// IR 133, T.101 Annex B §B.3.2.9. Only plain IR 6 text (or an empty body)
-// is supported. A subsequent definition terminates this one; leave its
+// IR 133, T.101 Annex B §B.3.2.9. Body items here are complete, directly
+// invoked characters. A subsequent definition terminates this one; leave its
 // introducer for the main decoder to check the new selector and name.
-fn photo_definition(rest: &[u8], ir6_in_gl: bool) -> Result<&[u8], BasicError> {
+fn photo_definition(rest: &[u8], graphics: GraphicContext) -> Result<&[u8], BasicError> {
     let [0x40..=0x42, 0x20..=0x7f, body @ ..] = rest else {
         return Err(BasicError::UnsupportedRepertoire);
     };
-    let n = body
-        .iter()
-        .take_while(|&&b| ir6_in_gl && (0x20..=0x7e).contains(&b))
-        .count();
-    match body.get(n..) {
-        Some([0x95, 0x4f, tail @ ..]) => Ok(tail),
-        Some(next @ [0x95, 0x40..=0x42, ..]) => Ok(next),
+    match graphics.graphic_run(body)? {
+        [0x95, 0x4f, tail @ ..] => Ok(tail),
+        next @ [0x95, 0x40..=0x42, ..] => Ok(next),
         _ => Err(BasicError::UnsupportedRepertoire),
     }
 }
 
 // IR 136 sheets 4.104–105. The single-byte identifiers are independent
-// of the invoked graphic set; a nonempty body here must be plain IR 6.
-fn definition(command: u8, rest: &[u8], ir6_in_gl: bool) -> Result<&[u8], BasicError> {
+// of the invoked graphic set, unlike the characters in a nonempty body.
+fn definition(command: u8, rest: &[u8], graphics: GraphicContext) -> Result<&[u8], BasicError> {
     let mut body = match (command, rest) {
         (0x80..=0x83, [0x20..=0x7f, tail @ ..]) | (0x84, [0x41..=0x44, tail @ ..]) => tail,
         _ => return Err(BasicError::UnsupportedRepertoire),
     };
     loop {
-        let n = body
-            .iter()
-            .position(|b| !ir6_in_gl || !(0x20..=0x7e).contains(b))
-            .ok_or(BasicError::UnsupportedRepertoire)?;
-        let (_, delimiter) = body.split_at(n);
-        match delimiter {
+        match graphics.graphic_run(body)? {
             [0x85, tail @ ..] => return Ok(tail),
             // Only a consecutive DEFD advances the slot without a name.
             [0x83, next @ ..] if command == 0x83 => body = next,
-            [0x80..=0x84, ..] => return Ok(delimiter),
+            delimiter @ [0x80..=0x84, ..] => return Ok(delimiter),
             _ => return Err(BasicError::UnsupportedRepertoire),
         }
     }
@@ -227,11 +219,13 @@ fn rpc_unit((g0, g1): (G0, g1::State), prefix: Pending, bytes: &[u8]) -> Option<
     Some((next, rest))
 }
 
-fn rpc_operand(sets: (G0, g1::State), bytes: &[u8]) -> bool {
-    match rpc_unit(sets, Pending::None, bytes) {
-        Some((Pending::None, _)) => true,
-        Some((prefix, tail)) => matches!(rpc_unit(sets, prefix, tail), Some((Pending::None, _))),
-        None => false,
+fn rpc_character(sets: (G0, g1::State), bytes: &[u8]) -> Option<&[u8]> {
+    match rpc_unit(sets, Pending::None, bytes)? {
+        (Pending::None, tail) => Some(tail),
+        (prefix, tail) => {
+            let (pending, end) = rpc_unit(sets, prefix, tail)?;
+            (pending == Pending::None).then_some(end)
+        }
     }
 }
 
@@ -273,7 +267,7 @@ impl Set {
             // IR 133 sheet 4.92: RPC's *following* graphic is the operand.
             // Leave it for the ordinary graphic decoder and its adjacency rules.
             (Self::Ir133, 0x98) if pending == Pending::None => match rest {
-                [0x40..=0x7f, tail @ ..] if graphics.repeat_operand(tail) => Ok(tail),
+                [0x40..=0x7f, tail @ ..] if graphics.character(tail, false).is_some() => Ok(tail),
                 _ => Err(BasicError::UnsupportedRepertoire),
             },
             // T.101 (1994), Annex B §§B.3.2.1–4, B.3.2.7. Parameters are
@@ -285,9 +279,7 @@ impl Set {
                 | (0x92, [0x40 | 0x4f, tail @ ..]) => Ok(tail),
                 _ => Err(BasicError::UnsupportedRepertoire),
             },
-            (Self::Ir133, 0x95) if pending == Pending::None => {
-                photo_definition(rest, graphics.primary_text())
-            }
+            (Self::Ir133, 0x95) if pending == Pending::None => photo_definition(rest, graphics),
             // IR 136 sheet 4.106: the preceding byte must itself have
             // represented SPACE or a spacing character of the right set.
             (Self::Ir136, 0x86 | 0x87) if matches!(previous, Adjacent::Ir136Spacing) => {
@@ -298,7 +290,7 @@ impl Set {
                 }
             }
             (Self::Ir136, 0x80..=0x84) if pending == Pending::None => {
-                definition(first, rest, graphics.primary_text())
+                definition(first, rest, graphics)
             }
             // Standalone presentation controls. Do not consume a parameter,
             // execute a display command or reinterpret a shifted graphic set.

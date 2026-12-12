@@ -33,6 +33,20 @@ fn check_escape_first(contents: &[u8], limits: DerLimits) {
     }
 }
 
+fn reject(body: &[u8], limits: DerLimits, label: &str) {
+    assert!(body.len() < 128);
+    let mut wire = std::vec![27, u8::try_from(body.len()).unwrap()];
+    wire.extend_from_slice(body);
+    assert!(
+        decode_basic(GeneralString, &wire, limits).is_err(),
+        "{label}"
+    );
+    assert!(
+        GeneralString.from_contents(body, body.len()).is_err(),
+        "{label}"
+    );
+}
+
 fn roundtrip(body: &[u8], limits: DerLimits, label: &str) {
     assert!(body.len() < 128);
     let mut wire = std::vec![27, u8::try_from(body.len()).unwrap()];
@@ -63,6 +77,51 @@ fn check_after_reset(section: &str, id: &str, contents: &[u8], limits: DerLimits
         _ => body.extend_from_slice(contents),
     }
     roundtrip(&body, limits, id);
+    // The following operand must be directly invoked, not inherited from a
+    // single shift that expired at the end of the inventory witness.
+    let mut locked = body.clone();
+    match id {
+        "128" => locked.extend_from_slice(b"\x1bn!"),
+        "129" => locked.extend_from_slice(b"\x1b|\xff"),
+        _ => {}
+    }
+    let cell = &contents[contents.len() - if section == "2.4" { 2 } else { 1 }..];
+    for (setup, c1) in [
+        (contents, b"\x1b\"F".as_slice()),
+        (locked.as_slice(), b"".as_slice()),
+    ] {
+        roundtrip(&[setup, b"\x1b\"D\x98@", cell].concat(), limits, id);
+        let incomplete = &cell[..cell.len() - 1];
+        reject(&[setup, b"\x1b\"D\x98@", incomplete].concat(), limits, id);
+        for cmd in 0x40..=0x42 {
+            roundtrip(
+                &[setup, b"\x1b\"D\x95", &[cmd, b'A'], cell, b"\x95O"].concat(),
+                limits,
+                id,
+            );
+            if !incomplete.is_empty() {
+                reject(
+                    &[setup, b"\x1b\"D\x95", &[cmd, b'A'], incomplete, b"\x95O"].concat(),
+                    limits,
+                    id,
+                );
+            }
+        }
+        for cmd in 0x80..=0x84 {
+            roundtrip(
+                &[setup, c1, &[cmd, b'A'], cell, b"\x85"].concat(),
+                limits,
+                id,
+            );
+            if !incomplete.is_empty() {
+                reject(
+                    &[setup, c1, &[cmd, b'A'], incomplete, b"\x85"].concat(),
+                    limits,
+                    id,
+                );
+            }
+        }
+    }
 
     // Cross-check every single-cell position of explicitly redesignated
     // single-byte charts against the ordinary GeneralString path. This tests
@@ -200,6 +259,55 @@ pub(super) fn check(limits: DerLimits) {
     assert_eq!(c1_cases.len(), 9);
     transitions(&c0_cases, "135", b"\x1b!@\x07", limits);
     transitions(&c1_cases, "136", b"\x1b\"A\x81", limits);
+    definition_controls(&c0_cases, &c1_cases, limits);
+}
+
+fn definition_controls(
+    primary: &[(&str, Vec<u8>)],
+    supplementary: &[(&str, Vec<u8>)],
+    limits: DerLimits,
+) {
+    for (id, c0) in primary {
+        for (next, c1) in supplementary {
+            // Use an assigned cell on every selected G0 chart. Avoid raw
+            // stored-macro delimiters in foreign C1s; those are negative tests.
+            let change: &[u8] = match *next {
+                "67" => b"\x1b\"B\x88!\x89",
+                "73" => b"\x1b\"A\x88",
+                "77" => b"\x1b\"C\x88",
+                "133" => b"\x1b\"D\x88",
+                _ => c1,
+            };
+            for cmd in 0x80..=0x84 {
+                let mut prefix = b"\x1b!K\x1f@@".to_vec();
+                if *id == "135" {
+                    prefix.extend_from_slice(b"\x1b!@\x07");
+                }
+                prefix.extend([cmd, b'A']);
+                prefix.extend_from_slice(c0);
+                if *next == "136" {
+                    prefix.extend_from_slice(b"\x1b\"A\x88");
+                }
+                prefix.extend_from_slice(change);
+                if *next != "136" {
+                    prefix.extend_from_slice(b"\x1b\"F");
+                }
+                for end in [b"\x85".as_slice(), b"\x80B\x85"] {
+                    let mut body = [prefix.as_slice(), end].concat();
+                    roundtrip(&body, limits, next);
+                    // A stored definition restored the original C0. In a
+                    // presented definition the very same change is redundant.
+                    body.extend_from_slice(&c0[..3]);
+                    body.extend_from_slice(b"\x1b\"H\x8b");
+                    if matches!(cmd, 0x80 | 0x82) {
+                        roundtrip(&body, limits, id);
+                    } else {
+                        reject(&body, limits, id);
+                    }
+                }
+            }
+        }
+    }
 }
 
 fn transitions(cases: &[(&str, Vec<u8>)], default: &str, away: &[u8], limits: DerLimits) {
@@ -225,16 +333,7 @@ fn transitions(cases: &[(&str, Vec<u8>)], default: &str, away: &[u8], limits: De
                 } else {
                     [prefix.as_slice(), b].concat()
                 };
-                let mut wire = std::vec![27, u8::try_from(body.len()).unwrap()];
-                wire.extend_from_slice(&body);
-                assert!(
-                    GeneralString.from_contents(&body, body.len()).is_err(),
-                    "{next}"
-                );
-                assert!(
-                    decode_basic(GeneralString, &wire, limits).is_err(),
-                    "{next}"
-                );
+                reject(&body, limits, next);
             }
         }
     }

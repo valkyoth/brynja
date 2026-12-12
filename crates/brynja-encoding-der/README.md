@@ -222,8 +222,11 @@ marks the letter X as non-sorting (IR 67); a picture instruction cannot
 replace X. Another IR 135 non-selective reset restores IR 136. A primary
 control-set change, in contrast, leaves both the graphics and C1 alone.
 For example, `b"\x1b!K\x1f@@\x1b!@\x1f"` ends in an IR 1 separator,
-not another reset needing an address. Control-set changes inside definitions
-and incomplete graphics remain unsupported in this suffix.
+not another reset needing an address. Inside a stored macro (DEF/DEFT),
+changes to the primary controls are local; define-and-present, glyph and
+texture definitions keep them. To end a definition after switching C1,
+restore IR 136 first. A stored macro cannot rely on its own C1 change to
+reinterpret a definition delimiter as data. Incomplete graphics are rejected.
 
 GeneralString has no initial C1 set. Use `b"\x1b\x22A\x81"` for its first
 IR 73 red-foreground attribute. In VideotexString the same attribute is just
@@ -265,15 +268,17 @@ T.101 repeat has different operands in its two control sets:
 Both round-trip without expanding the text. IR 136 can also repeat a spacing
 byte from its primary, supplementary or mosaic set. A byte that merely looks
 like a letter inside a command does not qualify. Its macro, glyph and texture
-definitions admit empty bodies or printable IR 6 text. For example,
+definitions admit empty bodies or text from the directly invoked graphic sets. For example,
 `b"\x1b\"F\x83\x7fA\x83B\x85"` defines slot 7F with text A, continues
 at slot 20 with text B, and ends the definition. The codec preserves these
 instructions without storing or rendering either glyph.
 In IR 133, `b"\x1b\"D\x90H\x91C"` selects a transparent foreground and
 inverted three-phase flashing. A photo definition such as
 `b"\x1b\"D\x95@!ABC\x95O"` carries the name `!` and body `ABC`.
-Only empty or plain IR 6 bodies are supported. The codec preserves them;
-it does not store, call or transmit macros.
+Photo bodies can also use an already selected graphic set, including
+complete multibyte characters. Shifts or commands embedded in photo text
+are not supported. The codec preserves the bytes; it does not store, call or
+transmit macros.
 GeneralString also supports selected bibliographic and terminal controls.
 For example, `b"\x1b\"B\x88The\x89"` marks “The” as non-sorting text
 in IR 67. The bytes are preserved; the crate does not sort records or

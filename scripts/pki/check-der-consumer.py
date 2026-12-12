@@ -155,6 +155,8 @@ def main():
                          't101_definition::registered_names_and_counts_are_octets_not_seven_bit_fields',
                          't101_definition::stored_bodies_restore_state_before_end_or_next_definition',
                          't101_definition::definition_delimiters_do_not_nest_or_supply_graphic_operands',
+                         't101_definition::primary_snapshot_and_c1_delimiters_follow_the_definition_kind',
+                         't101_definition::directly_invoked_operands_use_the_live_half_and_stop_before_controls',
                          't101_designation::graphic_changes_use_the_lowest_slot_and_need_a_complete_graphic',
                          't101_controls::c1_changes_use_the_selected_set_until_reset',
                          't101_primary::primary_changes_preserve_graphics_and_use_the_new_control_meaning',

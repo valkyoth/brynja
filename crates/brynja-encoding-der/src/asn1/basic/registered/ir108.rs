@@ -16,7 +16,7 @@ mod invocation_tests;
 mod tests;
 
 mod registers;
-use registers::Registers;
+pub(super) use registers::Registers;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Previous {
@@ -63,15 +63,15 @@ impl Controls {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Body {
+enum Body<C> {
     Segment,
-    Stored(Registers, Domain),
+    Stored(Registers, Domain, C),
     PresentedMacro,
     Glyph,
     Texture,
 }
 
-impl Body {
+impl<C: Copy + Eq> Body<C> {
     fn boundary<'a>(
         &mut self,
         controls: Controls,
@@ -79,18 +79,20 @@ impl Body {
         data: &'a [u8],
         registers: &mut Registers,
         domain: &mut Domain,
+        context: &mut C,
     ) -> Result<&'a [u8], BasicError> {
         // §6.2.2: DEF and DEFT store but do not present their contents.
         // Discard the body's private decoding state before the next definition
         // takes its snapshot. DEFP, glyphs and textures retain live changes.
-        if let Self::Stored(saved, format) = *self {
+        if let Self::Stored(saved, format, entry) = *self {
             *registers = saved;
             *domain = format;
+            *context = entry;
         }
         let valid_name = |byte: u8| (0x20..=0x7f).contains(&controls.operand(byte));
         let (next, tail) = match (code, data) {
             (0x80 | 0x82, [name, tail @ ..]) if valid_name(*name) => {
-                (Self::Stored(*registers, *domain), tail)
+                (Self::Stored(*registers, *domain, *context), tail)
             }
             (0x81, [name, tail @ ..]) if valid_name(*name) => (Self::PresentedMacro, tail),
             // §6.2.3: consecutive DEFD advances the slot without a name.
@@ -295,12 +297,18 @@ pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
     let mut mode = Body::Segment;
     let mut c1 = c1::Set::Ir136;
     let mut primary = c0::Set::Ir135;
+    let mut stored_end = None;
     let mut area = c1::Area::Outside;
     while let [byte, tail @ ..] = body {
-        let graphics = c1::GraphicContext::AfterReset {
-            graphic_at_delete: !registers.left().has_space_delete(),
-            primary_text: registers.left() == registers::Set::Primary,
-        };
+        // A stored (not presented) macro does not execute its designations.
+        // Require collection under the entry C1 and validation under the
+        // body's selected C1 to agree on the first possible delimiter.
+        if stored_end
+            .is_some_and(|end| body.len() < end || (body.len() == end && c1 != c1::Set::Ir136))
+        {
+            return Err(BasicError::UnsupportedRepertoire);
+        }
+        let graphics = c1::GraphicContext::AfterReset(registers);
         if area.delimiter(
             (c1, primary),
             *byte,
@@ -314,9 +322,6 @@ pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
             continue;
         }
         if let [0x1b, b'!', rest @ ..] = body {
-            if mode != Body::Segment {
-                return Err(BasicError::UnsupportedRepertoire);
-            }
             (primary, body) = primary.replace_after_reset(rest)?;
             // Designation itself doesn't consume the operand of BS or RPT.
             continue;
@@ -324,11 +329,6 @@ pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
         if let [0x1b, intermediate, rest @ ..] = body
             && let Some((new, tail)) = c1::Set::designation(*intermediate, rest)?
         {
-            // A definition must close under its own C1 set. The graphic
-            // area parser above also rejects a C1 change inside a span.
-            if mode != Body::Segment {
-                return Err(BasicError::UnsupportedRepertoire);
-            }
             (c1, body) = c1.replace(new, tail, BasicType::GeneralString, Pending::None)?;
             if !body.first().is_some_and(|&b| c1.filing_operand(b)) {
                 previous = Previous::Control;
@@ -337,7 +337,28 @@ pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
         }
         let next = match byte {
             0x80..=0x85 if c1 == c1::Set::Ir136 => {
-                mode.boundary(Controls::Ir136, *byte, tail, &mut registers, &mut domain)?
+                // Every recognized boundary has C1=IR 136 and no open
+                // area; only the primary control set needs an extra snapshot.
+                let rest = mode.boundary(
+                    Controls::Ir136,
+                    *byte,
+                    tail,
+                    &mut registers,
+                    &mut domain,
+                    &mut primary,
+                )?;
+                stored_end = if matches!(mode, Body::Stored(..)) {
+                    // Scan once per stored body; a valid boundary starts the
+                    // next scan after its name, never inside this payload.
+                    let n = rest
+                        .iter()
+                        .position(|b| (0x80..=0x85).contains(b))
+                        .ok_or(BasicError::UnsupportedRepertoire)?;
+                    Some(rest.split_at(n).1.len())
+                } else {
+                    None
+                };
+                rest
             }
             // The post-reset registers aren't the ordinary G0/G1 pair:
             // never guess a graphic operand for a foreign C1 command.
@@ -412,7 +433,15 @@ pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), Basi
             continue;
         }
         if let Some((code @ 0x80..=0x85, data)) = Controls::Naplps.c1(body) {
-            body = mode.boundary(Controls::Naplps, code, data, &mut registers, &mut domain)?;
+            // This alternative coding system has a fixed control grammar.
+            body = mode.boundary(
+                Controls::Naplps,
+                code,
+                data,
+                &mut registers,
+                &mut domain,
+                &mut (),
+            )?;
             previous = Previous::Control;
             continue;
         }

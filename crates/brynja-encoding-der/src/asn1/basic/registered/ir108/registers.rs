@@ -34,7 +34,7 @@ enum Slot {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) struct Registers {
+pub(in super::super) struct Registers {
     slots: [Set; 4],
     gl: Slot,
     gr: Slot,
@@ -58,6 +58,38 @@ impl Registers {
     }
     pub(super) fn left(&self) -> Set {
         self.set(self.gl)
+    }
+
+    pub(in super::super) fn graphic_at_delete(self) -> bool {
+        !self.left().has_space_delete()
+    }
+
+    // One immediately invoked graphic for an IR 133 operand. This is a
+    // read-only probe: no shift, picture instruction or macro is executed.
+    pub(in super::super) fn character(self, bytes: &[u8], allow_space: bool) -> Option<&[u8]> {
+        let (&byte, tail) = bytes.split_first()?;
+        let set = match byte {
+            0x20..=0x7f => self.left(),
+            0xa0..=0xff => self.set(self.gr),
+            _ => return None,
+        };
+        if byte == b' ' && set.has_space_delete() {
+            return allow_space.then_some(tail);
+        }
+        if matches!(set, Set::Picture | Set::Macro | Set::Drcs) {
+            return None;
+        }
+        // A multibyte cell or a single supplementary accent and its base
+        // can occupy two bytes. Never cross a control to find the base.
+        let mut probe = self;
+        let (_, end) = probe
+            .spacing(set, byte, tail, Previous::Control, c0::Set::Absent)
+            .ok()?;
+        (matches!(
+            set,
+            Set::RegisteredG0(G0::Multibyte(_)) | Set::Supplementary
+        ) || end.len() == tail.len())
+        .then_some(end)
     }
     pub(super) fn right_picture(&self) -> bool {
         self.set(self.gr) == Set::Picture
@@ -251,12 +283,11 @@ impl Registers {
         let [byte @ (0x20..=0x7f | 0xa0..=0xff), tail @ ..] = bytes else {
             return Err(Invalid);
         };
-        let cell = byte & 0x7f;
-        let rest = match self.set(slot) {
+        match self.set(slot) {
             // §§5.5, 6.2.2: DEF/DEFT store a reference without invoking it.
             // Its expansion is not known to be a spacing graphic for REPEAT.
             // Outside stored bodies we cannot predict a live call's effects.
-            Set::Macro if stored_macro => return Ok((Previous::Control, tail)),
+            Set::Macro if stored_macro => Ok((Previous::Control, tail)),
             Set::Picture => {
                 // §4.3.2: a single-shifted picture opcode has no associated
                 // operand; the next byte belongs to the ordinary active set.
@@ -272,7 +303,7 @@ impl Registers {
                     )?
                     .ok_or(Invalid)?
                 };
-                return Ok((Previous::Control, rest));
+                Ok((Previous::Control, rest))
             }
             set if *byte == b' '
                 && set.has_space_delete()
@@ -284,8 +315,22 @@ impl Registers {
                                 && matches!(self.left(), Set::RegisteredG0(_))))
                         && !old_left.has_space_delete())) =>
             {
-                tail
+                Ok((Previous::Graphic, tail))
             }
+            set => self.spacing(set, *byte, tail, previous, primary),
+        }
+    }
+
+    fn spacing<'a>(
+        &mut self,
+        set: Set,
+        byte: u8,
+        tail: &'a [u8],
+        previous: Previous,
+        primary: c0::Set,
+    ) -> Result<(Previous, &'a [u8]), BasicError> {
+        let cell = byte & 0x7f;
+        let rest = match set {
             Set::Primary if (0x21..=0x7e).contains(&cell) => tail,
             Set::Supplementary if matches!(cell,0x21..=0x3f | 0x50..=0x7e) => tail,
             Set::Supplementary if (0x40..=0x4f).contains(&cell) => {
@@ -293,13 +338,13 @@ impl Registers {
             }
             Set::Mosaic if matches!(cell,0x20..=0x3f | 0x5f..=0x7f) => tail,
             Set::Drcs => tail, // all 96 slots are spacing, including undefined slots (§5.6)
-            Set::RegisteredG0(chart) if (0x21..=0x7e).contains(byte) => {
-                let (pending, rest) = Pending::None.consume(chart, *byte, tail)?;
+            Set::RegisteredG0(chart) if (0x21..=0x7e).contains(&byte) => {
+                let (pending, rest) = Pending::None.consume(chart, byte, tail)?;
                 if pending != Pending::None {
                     return Err(Invalid);
                 }
                 return Ok((
-                    Previous::Registered(previous.adjacent().graphic(chart, *byte, true)?),
+                    Previous::Registered(previous.adjacent().graphic(chart, byte, true)?),
                     rest,
                 ));
             }

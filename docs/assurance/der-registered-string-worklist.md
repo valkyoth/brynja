@@ -80,13 +80,13 @@ B2/B4: the [T.101 supplementary profiles](../../release-notes/RELEASE_NOTES_0.34
 now distinguish forward repeat in IR 133 from backward repeat in IR 136.
 The package tests cover parameter ranges, adjacent graphic state, switching
 between the sets, explicit and chained termination, and tag restrictions. Still open:
-IR 133 photo-macro bodies beyond plain IR 6, and repeat forms beyond a directly invoked cell
+IR 133 photo-macro bodies containing shifts or commands, and repeat forms beyond a directly invoked cell
 or a single immediately completed prefix. IR 133 now covers multibyte G0
 and both G1 invocation areas. Its colour and flash selectors follow T.101
 Annex B; photo definitions can be empty, explicitly ended or chained.
 IR 136 covers repeats of
 SPACE, IR 6 primary text, IR 128 spacing graphics and IR 129 mosaics. Its
-glyph and texture definitions accept empty or plain IR 6 bodies, including
+glyph and texture definitions accept empty or directly invoked text bodies, including
 consecutive glyph slots. Repeats of downloaded characters and general
 presentation-code bodies remain outside this subset.
 
@@ -118,13 +118,15 @@ system. Explicit graphic changes now use the ordinary GeneralString G0/G1
 charts, require immediate use, and reject a set already present in any slot.
 The inventory replays one complete graphic per registration after NSR,
 including multibyte pairs. The nine C1 sets with inventory witnesses
-can now be selected outside definitions, including the IR 124 revision.
+can now be selected inside or outside definitions, including the IR 124 revision.
 IR 135 NSR restores IR 136 even after a C1 change. Post-reset IR 133 forward
-repeat and nonempty photo bodies support directly invoked IR 6 text, not
-arbitrary G-sets. After NSR all 13 C0 sets now have explicit-change witnesses.
+repeat and nonempty photo bodies use the actual invoked graphic registers,
+not the initial IR 6 assignment. After NSR all 13 C0 sets have explicit-change witnesses.
 The selected C0 determines whether a control is a separator, positioning
 command, locking shift or single shift; a change alone leaves the graphic
-and C1 registers intact. Control-set changes inside definitions, unfinished combining
+and C1 registers intact. DEF/DEFT restore C0; the other three definitions retain it.
+A stored body is rejected if its C1 changes would reinterpret a raw definition
+delimiter (80–85 hex). Unfinished combining
 sequences across items, live calls, context-dependent stored payloads and
 additional invocation spellings in this suffix remain open.
 IR 134 APA still requires a display format (2 or 4 coordinate bytes).

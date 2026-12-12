@@ -672,15 +672,18 @@ Earlier post-reset handling incorrectly accepted C0–FF as REP counts.
 IR 108 still accepts the high-bit forms within its alternative coding system.
 Registered G0/G1 graphic changes are admitted after reset; already-designated
 sets, redundant locks and incomplete newly selected graphics are rejected.
-C1 changes outside definitions use the same registered control operands and
+C1 changes use the same registered control operands and
 span delimiters as ordinary GeneralString. A span accepts actual characters
 from the current registers, not the picture instructions that can occupy
 the same byte positions. IR 135 NSR restores IR 136. All 13 C0 sets can be
-selected outside definitions after reset. The first control uses the new
+selected inside or outside definitions after reset. The first control uses the new
 set immediately. An IR 1 separator does not reset graphics or C1; likewise
-the IR 7 rail controls do not lock G1/G0. Control-set changes inside
-definitions, non-primary IR 133 repeat operands and photo bodies after NSR,
-alternative lock spellings and live macro calls remain unsupported here.
+the IR 7 rail controls do not lock G1/G0. DEF/DEFT restore the entry C0;
+DEFP, glyphs and textures retain changes. Under T.101 Annex D §§D.6.2.2–4,
+a stored-only macro does not execute its own designations at collection.
+The decoder rejects stored text if a raw delimiter (80–85) would instead
+be data under its changed C1. Alternative lock spellings and live macro
+calls remain unsupported here.
 This is a GeneralString control, not entry to the IR 108 alternative coding
 system: `ESC % @` is not a return from NSR.
 
@@ -730,8 +733,8 @@ does not render a videotex page or apply bibliographic sorting rules.
 | 67 (ISO 6630) | `ESC " B` | None in this subset | Sorting join; non-sorting, annotation, sorting interpolation, secondary sorting, keyword and explicit or end-of-value permutation spans |
 | 77 (ISO 6429) | `ESC " C` | 84–85, 88–8D, 93, 95 | The CSI profiles below; cancel after a graphic; selected and protected graphic areas |
 | 124 (revised ISO 6630) | `ESC & @ ESC " B` | 8B–8C | The same spans as IR 67; the original edition does not have these partial-line controls |
-| 133 (T.101 I) | `ESC " D` | 80–8A, 8E–8F, 99–9A, 9E–9F | Size, colour, flash and conceal values; forward repeat; empty or plain IR 6 photo definitions |
-| 136 (T.101 III) | `ESC " F` | 88–90, 95–9F | Spacing-byte repeats; macro, glyph and texture definitions with empty or plain IR 6 bodies |
+| 133 (T.101 I) | `ESC " D` | 80–8A, 8E–8F, 99–9A, 9E–9F | Size, colour, flash and conceal values; forward repeat; photo definitions with directly invoked text |
+| 136 (T.101 III) | `ESC " F` | 88–90, 95–9F | Spacing-byte repeats; macro, glyph and texture definitions with empty or directly invoked text bodies |
 
 ### T.101 supplementary control operands
 
@@ -748,7 +751,7 @@ Bytes are hexadecimal:
 | COL (90) | 48–4F for transparent/reduced foreground; 50–5F for background |
 | FLC (91) | 40–47 or 4F |
 | CDC (92) | 40 or 4F |
-| P-MACRO (95) | 40/41/42, one name (20–7F), then an empty or plain IR 6 body. Another definition or 95 4F ends it. The next definition must itself be complete. |
+| P-MACRO (95) | 40/41/42, one name (20–7F), then zero or more directly invoked characters. Another definition or 95 4F ends it. The next definition must itself be complete. |
 | RPC (98) | One count 40–7F, **then** a directly invoked G-set character. The codec also recognizes a single nonspacing prefix with an immediately valid base. Count 40 needs no screen dimensions to round-trip. |
 
 Photo bodies that would require decoding other controls, shifted text or
@@ -770,8 +773,8 @@ multibyte cell, a base completing an accent, or a cell in an unrelated set
 is not admitted. Only REP takes a count (40–7F).
 PRO (90) and UNP (9F) are preserved as field attributes, not access checks.
 
-DEFM, DEFP and DEFT take a name (20–7F) followed by an empty body or printable
-IR 6 text with IR 6 active on the left. DEFD takes a glyph name (20–7F);
+Before NSR, DEFM, DEFP and DEFT take a name (20–7F) followed by an empty body
+or directly invoked text from the active graphic registers. DEFD takes a glyph name (20–7F);
 DEFX takes a texture identifier (41–44). Both accept the same body subset.
 A definition ends at END (85) or at the next definition. One transition
 changes the grammar: DEFD immediately terminating another DEFD advances

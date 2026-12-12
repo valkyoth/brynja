@@ -105,6 +105,7 @@ impl GraphicContext {
                     || (reset && matches!(rest, [b'n' | b'o' | b'|' | b'}' | b'~', ..]))
             }
             byte if reset && primary.single_shift(byte).is_some() => true,
+            byte if !reset && primary.super_shift(byte) => true,
             0x0e => primary.locking_shifts(),
             0x0f => primary.locking_shifts() && matches!(rest, [0x20..=0x7e, ..]),
             _ => false,

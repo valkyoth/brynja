@@ -7994,7 +7994,8 @@ where permitted and the standalone attributes of Videotex's initial IR 73
 set. Videotex G0 coverage includes IR 72 mosaics, IR 89 Arabic and IR 128
 spacing graphics, Latin accent pairs and mark-plus-SPACE forms. GeneralString
 has read/write witnesses for all 13 primary control sets in ISO-IR §2.5
-(subsets, not complete terminal profiles) and can independently
+(not device emulation). GeneralStringProfile supplies explicit display
+dimensions for IR 134 APA. GeneralString can independently
 select nine of ten supplementary control sets, including after IR 135 NSR.
 The pinned graphic inventory provides 89 explicit G0 and 43 G1 designations,
 not explicit G2/G3 operands for IR 105. The T.101 reset assigns G2/G3

@@ -14,6 +14,7 @@ mod ir77;
 mod japanese;
 mod latin_stacks;
 mod national;
+mod primary_data;
 mod regional;
 mod spacing_charts;
 mod supplementary;
@@ -171,8 +172,8 @@ fn all_initial_octets_and_designated_graphic_cells() {
                 || (b == 0x7f && matches!(kind, TeletexString | VideotexString | GeneralString));
             let control = match kind {
                 TeletexString => [8, 10, 12, 13, 26, 139, 140].contains(&b),
-                VideotexString => matches!(b, 7..=13 | 28..=31 | 128..=154 | 156..=159),
-                GeneralString => matches!(b, 7..=13 | 28..=31),
+                VideotexString => matches!(b, 0..=13 | 16..=26 | 28..=31 | 128..=154 | 156..=159),
+                GeneralString => matches!(b, 0..=13 | 16..=26 | 28..=31),
                 _ => false,
             };
             assert_eq!(

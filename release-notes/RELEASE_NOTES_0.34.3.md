@@ -655,11 +655,12 @@ DELETE is not accepted while a graphic is incomplete.
 the codec cannot validate that input, **not** that it is valid elsewhere.
 
 GeneralString and VideotexString start with IR 1 in C0 (X.690 Table 3).
-They accept BEL (07 hex), the six format effectors (08–0D) and the four
-information separators (1C–1F). A separator is part of the ASN.1 value:
-it does not terminate the string. The codec does not sound a bell, split
-records, or interpret a transport protocol. Other IR 1 functions such as
-DLE are not admitted as standalone octets. TeletexString starts with IR 106
+X.680 Table 8 gives the initial control repertoire, not a transport
+protocol. ECMA-35 §6.4.2 represents a primary control as one code unit.
+IR 1 admits 00–0D, 10–1A and 1C–1F directly, including NUL, BEL, device and
+transmission controls and information separators. A DLE is not an escape
+for the following DER character; a CAN cannot discard malformed input.
+The remaining three cells are shifts and ESC. TeletexString starts with IR 106
 and admits BS, LF, FF, CR and SUB there, plus PLD/PLU from IR 107 in C1.
 
 GeneralString may select the same five IR 106 primary controls with
@@ -679,14 +680,14 @@ shifts, not arbitrary following data: a usable graphic must follow each shift.
 
 | ISO-IR | Standalone subset | LS1/LS0 |
 | --- | --- | --- |
-| 7 / 26 (newspaper text) | Both: 07–0A, 0D, 18, 1D–1F; SCD (0C) paired with ECD (0B). IR 7 also: 0E–0F; IR 26 also: 11–13. | No for 7 (upper/lower rail); yes for 26 |
-| 36 / 74 | 07–0D, 1D–1F | Yes; 1C is not an information separator |
+| 7 / 26 (newspaper text) | Both: 00–0A, 0D, 10–1A, 1D–1F; SCD (0C) paired with ECD (0B). IR 7 also: 0E–0F; 11–13 select fonts in IR 26. | No for 7 (upper/lower rail); yes for 26 |
+| 36 / 74 | 00–0D, 10–1A, 1D–1F | Yes; 1C is not an information separator |
 | 48 (bibliographic records) | 1D, 1E | No |
 | 104 (minimum C0) | None. Its only control is ESC; the profile accepts an immediately used graphic or C1 designation on entry. | No |
-| 130 (ISO 646 without shifts) | 07–0D, 1C–1F | No |
+| 130 (ISO 646 without shifts) | 00–0D, 10–1A, 1C–1F | No |
 | 132 / 135 (videotex) | 07–0D, 18, 1E; IR 135 also 1A | Yes; address operands are described below |
 | 134 (videotex) | 00, 08–0D, 11, 14, 18, 1E | Yes |
-| 140 | 07–0D, 1C–1F | Yes; the single shift at 19 is not admitted |
+| 140 | 00–0D, 10–18, 1A, 1C–1F | Yes; 19 is SS2, not EM |
 
 [ECMA-35 §6.4.2](https://ecma-international.org/wp-content/uploads/ECMA-35_6th_edition_december_1994.pdf#page=21)
 assigns ESC to every primary set. On a C0 change the decoder can therefore
@@ -704,8 +705,13 @@ registrations name SCD (0C) and ECD (0B) as the typesetting instruction
 delimiters. The supported body is nonempty graphic text, not an opaque
 typesetter program. A graphic-set change inside it remains active after
 ECD. Neither nesting nor a change of control set inside the instruction
-is admitted. The operand-bearing super-shift (SS) remains outside this
-profile. Videotex controls are not executed either.
+is admitted. Super-shift (1C, sheets 4.12 and 4.17) invokes one graphic from
+the other designated set in GL, preserving the previous lock. The ordinary
+two-register profile requires both G0 and G1. An ambiguous super-shift
+after NSR does not default to G2. [ECMA-35:1980 §5.2 note 2](https://ecma-international.org/wp-content/uploads/ECMA-35_2nd_edition_january_1980.pdf)
+identifies IR 36, not either newspaper registration, as assigning SS2.
+IR 106 SS2/SS3 require a live G2/G3 and positions 21–7E (T.61 Annex A).
+Videotex controls are not executed either.
 The finite TeletexString and VideotexString lists do not gain any C0 designations.
 
 T.101 cursor addresses in GeneralString are data, not graphics or display
@@ -768,7 +774,18 @@ IR 134's APA
 (1F) depends on the display dimensions; the codec does not guess whether
 two or four bytes follow: for example, four 41 hex octets after APA could
 be row 1/column 1 followed by two letters, or a single row 65/column 65
-address. IR 134's RPT (12) is unambiguous: it takes one count byte from
+address. Use `GeneralStringProfile::for_ir134(rows, columns)` when the
+protocol specifies its display. Both dimensions must be in 1–4095. If
+either exceeds 63, both fields use two six-bit digits in most-significant
+order. Otherwise each uses one. Digits are 40–7F hex. The normal display
+profile requires one-based coordinates within bounds, not private row
+zero or a switch to an alternative coding scheme. The agreement is local
+to the value and preserved through designation changes and resets.
+`BasicType::GeneralString` still rejects APA without an agreement.
+See IR 134 sheet 4.96 and [T.101 (11/94) Annex C p. 237](https://www.itu.int/rec/T-REC-T.101-199411-I/en)
+(part 2 PDF SHA-256 `bdf4c14adf77bb0577934076a0b39a392650681871730bce9b9e8ceb83a8a092`).
+
+IR 134's RPT (12) is unambiguous: it takes one count byte from
 40–7F after a complete graphic character (sheet 4.95). The codec preserves
 the count and never generates copies. A pending accent, control, or previous
 count cannot supply the preceding character. This is not the IR 136

@@ -1,6 +1,6 @@
 //! Reviewed ISO 2022 graphics and initial controls, X.680 Table 8 / §48 and X.690 Table 3 / §11.4.
 
-use super::{Asn1Error, BasicError, BasicType};
+use super::{Asn1Error, BasicError, BasicType, GeneralStringProfile};
 mod bliss;
 mod c0;
 mod c1;
@@ -262,7 +262,11 @@ fn g0_designation(
     })
 }
 
-pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicError> {
+pub(super) fn validate(
+    kind: BasicType,
+    mut bytes: &[u8],
+    profile: Option<GeneralStringProfile>,
+) -> Result<(), BasicError> {
     use BasicType::{
         GeneralString, GraphicString, ObjectDescriptor, TeletexString, VideotexString,
     };
@@ -273,7 +277,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
         _ => return Err(INVALID),
     };
     let mut pending = Pending::None;
-    let mut primary = c0::Set::initial(kind);
+    let mut primary = c0::Set::initial(kind, profile);
     use g1::State;
     let mut g1 = State::Empty;
     let mut supplementary = c1::Set::initial(kind);
@@ -312,7 +316,9 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 adjacent = Adjacent::space(pending);
                 pending = pending.space()?;
             }
-            0x0e | 0x0f if primary.locking_shifts() => {
+            b if primary.super_shift(b)
+                || (matches!(b, 0x0e | 0x0f) && primary.locking_shifts()) =>
+            {
                 (pending, adjacent, bytes) = invocation::change(
                     kind,
                     primary,
@@ -323,7 +329,9 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 )?;
             }
             // ESC has its own parser below, even when no C0 set is designated.
-            0x1f if primary == c0::Set::Ir135 && plain => bytes = ir108::ir135_suffix(rest, None)?,
+            0x1f if primary.is_ir135() && plain => {
+                bytes = ir108::ir135_suffix(rest, None, profile)?
+            }
             0x00..=0x1a | 0x1c..=0x1f => {
                 bytes = primary.consume(octet, rest, pending, previous)?;
                 if primary.is_backspace(octet) {
@@ -334,7 +342,9 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 let mut local = graphics;
                 bytes = match definition::read(octet, rest, &mut local, &mut primary)? {
                     definition::Exit::Closed(rest) => rest,
-                    definition::Exit::Reset(scope, rest) => ir108::ir135_suffix(rest, Some(scope))?,
+                    definition::Exit::Reset(scope, rest) => {
+                        ir108::ir135_suffix(rest, Some(scope), profile)?
+                    }
                     definition::Exit::PresentedPhotoReset(registers, rest) => {
                         ir108::after_presented_photo(rest, registers, primary)?
                     }

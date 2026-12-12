@@ -185,7 +185,7 @@ fn primary_controls_follow_the_current_registration() {
             let select = [27, b'!', b'E', b];
             let restore = [27, b'!', b'E', 26, 27, b'!', b'@', b];
             let ir106 = [8, 10, 12, 13, 26].contains(&b);
-            let ir1 = [7, 8, 9, 10, 11, 12, 13, 28, 29, 30, 31].contains(&b);
+            let ir1 = b < 32 && !matches!(b, 14 | 15 | 27);
             assert_eq!(
                 kind.from_contents(&select, select.len()).is_ok(),
                 kind == GeneralString && ir106
@@ -201,7 +201,7 @@ fn primary_controls_follow_the_current_registration() {
         b"\x1b!@\x07",
         b"\x1b!E\x08\x1b!E\x08",
         b"\x1b!E\x08\x07",
-        b"\x1b!E\x1a\x1b!@\x07\x1a",
+        b"\x1b!E\x1a\x1b!@\x07\x0e",
         b"\x1b!E\x1b!@\x07",
         b"\x1b!E\x19A",
         b"\x1b!M\x07",
@@ -221,18 +221,21 @@ fn primary_controls_follow_the_current_registration() {
 
 #[test]
 fn primary_registration_charts_and_immediate_use() {
-    let rows: &[(u8, &[u8])] = &[
-        (b'A', &[7, 8, 9, 10, 13, 14, 15, 24, 29, 30, 31]),
-        (b'B', &[29, 30]),
-        (b'C', &[7, 8, 9, 10, 13, 17, 18, 19, 24, 29, 30, 31]),
-        (b'D', &[7, 8, 9, 10, 11, 12, 13, 29, 30, 31]),
-        (b'F', &[7, 8, 9, 10, 11, 12, 13, 29, 30, 31]),
-        (b'G', &[]),
-        (b'H', &[7, 8, 9, 10, 11, 12, 13, 28, 29, 30, 31]),
-        (b'I', &[7, 8, 9, 10, 11, 12, 13, 24, 30]),
-        (b'J', &[0, 8, 9, 10, 11, 12, 13, 17, 20, 24, 30]),
-        (b'K', &[7, 8, 9, 10, 11, 12, 13, 24, 26, 30]),
-        (b'L', &[7, 8, 9, 10, 11, 12, 13, 28, 29, 30, 31]),
+    // Each bit represents a single-byte C0 character that completes
+    // without an operand. ESC, shifts, addresses and paired controls
+    // have their own positive and incomplete-sequence cases.
+    let rows: &[(u8, u32)] = &[
+        (b'A', 0xe7ff_e7ff),
+        (b'B', 0x6000_0000),
+        (b'C', 0xe7ff_27ff),
+        (b'D', 0xe7ff_3fff),
+        (b'F', 0xe7ff_3fff),
+        (b'G', 0x0000_0000),
+        (b'H', 0xf7ff_3fff),
+        (b'I', 0x4100_3f80),
+        (b'J', 0x4112_3f01),
+        (b'K', 0x4500_3f80),
+        (b'L', 0xf5ff_3fff),
     ];
     for &(selector, standalone) in rows {
         for kind in KINDS {
@@ -240,7 +243,7 @@ fn primary_registration_charts_and_immediate_use() {
                 let wire = [27, b'!', selector, byte];
                 assert_eq!(
                     kind.from_contents(&wire, wire.len()).is_ok(),
-                    kind == GeneralString && standalone.contains(&byte),
+                    kind == GeneralString && byte < 32 && standalone & (1 << byte) != 0,
                     "{kind:?} {wire:?}"
                 );
             }
@@ -389,19 +392,16 @@ fn newspaper_type_controls_preserve_graphic_state_and_bytes() {
     }
     // Subsequent use under each chart, including the reserved boundary
     // between typography and an instruction or an operand-bearing super-shift.
-    for (selector, assigned) in [
-        (b'A', &b"\x07\x08\x09\x0a\x0d\x0e\x0f\x18\x1d\x1e\x1f"[..]),
-        (
-            b'C',
-            &b"\x07\x08\x09\x0a\x0d\x11\x12\x13\x18\x1d\x1e\x1f"[..],
-        ),
-    ] {
+    for selector in *b"AC" {
         for b in 0..=31 {
-            assert_eq!(accepts(&[27, 33, selector, 7, b]), assigned.contains(&b));
-        }
-        for b in assigned {
+            let standalone =
+                !(matches!(b, 11 | 12 | 27 | 28) || selector == b'C' && matches!(b, 14 | 15));
+            assert_eq!(accepts(&[27, 33, selector, 7, b]), standalone);
+            if !standalone {
+                continue;
+            }
             let interrupted = [
-                27, 33, selector, 7, 27, 40, b'v', b'B', *b, 27, 40, b'u', b'e',
+                27, 33, selector, 7, 27, 40, b'v', b'B', b, 27, 40, b'u', b'e',
             ];
             assert!(!accepts(&interrupted));
         }
@@ -453,6 +453,8 @@ fn primary_single_shifts_cannot_borrow_a_lower_graphic_register() {
     // SS2 and SS3. None designates a set into the required register.
     for (selector, shift) in [
         (b'D', 28),
+        (b'E', 25),
+        (b'E', 29),
         (b'L', 25),
         (b'I', 25),
         (b'I', 29),

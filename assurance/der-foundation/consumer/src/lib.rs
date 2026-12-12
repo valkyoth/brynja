@@ -178,6 +178,10 @@ mod tests {
             (GraphicString, b"\x19\x08\x1b(Sa4 5a"),
             (ObjectDescriptor, b"\x07\x0a\x1b(Xa_\x1b(S5a"),
             (GraphicString, b"\x19\x07\x1b(X7A>T"),
+            (GeneralString, b"\x1b\x02A\x10"),
+            (VideotexString, b"\x15\x06\0\x01B\x10\x19Z"),
+            (GeneralString, b"\x1b\x0a\x1b!A\x07\x1b-S\x1c\x60A"),
+            (GeneralString, b"\x1b\x0b\x1b!K\x1f@@\x1b!E\x19!"),
             (GraphicString, b"\x19\x05\x1b(bC "),
             (GeneralString, b"\x1b\x06\x1b(lLA "),
             (ObjectDescriptor, b"\x07\x08\x1b-J\x1b~\xcc\xc4 "),
@@ -459,7 +463,7 @@ mod tests {
             (ObjectDescriptor, b"\x07\x06\x1b$(R!!"),
             (GraphicString, b"\x19\x06\x1b$(R!!"),
             (GeneralString, b"\x1b\x06\x1b$(R!!"),
-            (GeneralString, b"\x1b\x02A\x10"),
+            (GeneralString, b"\x1b\x06\x1b!G\x1b!@"),
             (GeneralString, b"\x1b\x06\x1b(R'\x08e"), // é has its own byte
             (GeneralString, b"\x1b\x06\x1b(R,\x08c"), // IR 25 also requires ç
             (GeneralString, b"\x1b\x05\x1b(@'\x08"), // missing right operand
@@ -486,6 +490,7 @@ mod tests {
             (GeneralString, b"\x1b\x09\x1b!K\x1f@@\x84\xc1\x85"), // high-bit mask identifier
             (GeneralString, b"\x1b\x09\x1b!K\x1f@@X\x86\xc0"), // high-bit REP count
             (GeneralString, b"\x1b\x0a\x1b!K\x1f@@\x82A\x1bE"), // not a registered END
+            (GeneralString, b"\x1b\x05\x1b!A\x1cA"),
             (GeneralString, b"\x1b\x08\x1b(tL\x1b(Ba"),
             (GraphicString, b"\x19\x08\x1b(|I\x1b(Ba"),
             (GraphicString, b"\x19\x07\x1b-Z\x1b~\xa1\xb2"),

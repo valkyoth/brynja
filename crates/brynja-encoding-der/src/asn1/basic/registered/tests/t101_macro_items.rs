@@ -76,7 +76,8 @@ fn photo_shifts_require_live_slots_and_cannot_turn_picture_data_into_text() {
     for intro in 0x40..=0x42 {
         let start = [0x95, intro, b'A'];
         for (setup, change, valid) in [
-            (b"".as_slice(), b"\x19!".as_slice(), false),
+            (b"".as_slice(), b"\x19!".as_slice(), true), // EM, then IR 6
+            (b"\x1b!L\x07", b"\x19!", false),            // SS2 without a designated G2
             (RESET, b"\x19!", true),
             (RESET, b"\x1d\x7f", true),
             (RESET, b"\x1bn!\x1bo\x7f", true),

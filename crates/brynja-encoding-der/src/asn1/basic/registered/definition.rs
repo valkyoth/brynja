@@ -99,7 +99,7 @@ pub(super) fn read<'a>(
                 _ => (),
             }
         }
-        if code == 0x1f && local.primary == c0::Set::Ir135 {
+        if code == 0x1f && local.primary.is_ir135() {
             if owner == c1::Set::Ir133 {
                 // Still a photo text body: reset the charts but do not allow
                 // pictures as characters or IR 136 END as its delimiter.
@@ -172,6 +172,7 @@ impl Body {
             }
             0x1b => self.changed(bytes, previous),
             b if (self.primary.locking_shifts() && matches!(b, 0x0e | 0x0f))
+                || self.primary.super_shift(b)
                 || self.primary.single_shift(b).is_some() =>
             {
                 self.changed(bytes, previous)

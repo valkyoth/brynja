@@ -48,6 +48,8 @@ fn primary_changes_preserve_graphics_and_use_the_new_control_meaning() {
 fn each_single_shift_uses_its_own_introducer_and_operand_area() {
     for (set, shift, mosaic) in [
         (b'D', 28, false),
+        (b'E', 25, false),
+        (b'E', 29, true),
         (b'L', 25, false),
         (b'I', 25, false),
         (b'I', 29, true),
@@ -64,11 +66,11 @@ fn each_single_shift_uses_its_own_introducer_and_operand_area() {
                 matches!(cell, 0x21..=0x3f | 0x50..=0x7e)
             };
             let item = [27, 33, set, shift, b];
-            // First select IR 1 so that all eight changes are necessary.
+            // First select IR 1 so that all changes are necessary.
             let body = [b"\x1b!@\x07".as_slice(), &item].concat();
             assert_eq!(
                 admits(&body),
-                spacing && (set == b'K' || b < 128),
+                spacing && (set == b'K' || b < 128) && (set != b'E' || (0x21..=0x7e).contains(&b)),
                 "{set}/{shift}/{b}"
             );
         }

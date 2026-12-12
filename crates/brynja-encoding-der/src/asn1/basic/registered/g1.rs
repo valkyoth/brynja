@@ -195,7 +195,7 @@ pub(super) fn chart(final_byte: u8) -> Result<G1, BasicError> {
 pub(super) fn designate(
     kind: BasicType,
     active: State,
-    has_shifts: bool,
+    primary: super::c0::Set,
     previous: Adjacent,
     bytes: &[u8],
 ) -> Result<(State, Pending, Adjacent, &[u8]), BasicError> {
@@ -223,9 +223,22 @@ pub(super) fn designate(
     }
     // X.690 Table 3 initializes GL, not GR. ECMA-35 §7.3: once G1
     // has shift status, designating a replacement invokes it immediately.
+    if let [ss, first @ 0x20..=0x7f, tail @ ..] = rest
+        && primary.super_shift(*ss)
+        && !matches!(active, State::Left(_))
+    {
+        let state = match active {
+            State::Right(_) => State::Right(set),
+            _ => State::Saved(set),
+        };
+        let gr = *first | 0x80;
+        return Ok((state, set.following(gr, previous)?, set.adjacency(gr), tail));
+    }
     let (left, rest) = match (active, rest) {
         (State::Empty | State::Saved(_), [0x1b, b'~', tail @ ..]) => (false, tail),
-        (State::Empty | State::Saved(_), [0x0e, tail @ ..]) if has_shifts => (true, tail),
+        (State::Empty | State::Saved(_), [0x0e, tail @ ..]) if primary.locking_shifts() => {
+            (true, tail)
+        }
         (State::Right(_), _) => (false, rest),
         (State::Left(_), _) => (true, rest),
         _ => return Err(INVALID),

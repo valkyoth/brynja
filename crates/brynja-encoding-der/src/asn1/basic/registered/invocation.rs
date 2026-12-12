@@ -14,6 +14,24 @@ pub(super) fn change<'a>(
     use g1::State;
     let plain = pending == Pending::None;
     match bytes {
+        [ss, first @ 0x20..=0x7f, tail @ ..] if primary.super_shift(*ss) => {
+            // Ordinary DER has just G0 and possibly G1. Shift a single
+            // character of the other designated set into GL, without
+            // changing the saved lock. No G2/G3 inference after NSR.
+            match *active {
+                State::Left(_) if (0x21..=0x7e).contains(first) => {
+                    let (next, end) = pending.consume(*current, *first, tail)?;
+                    Ok((next, previous.graphic(*current, *first, plain)?, end))
+                }
+                State::Saved(set) | State::Right(set)
+                    if set.accepts_prefix(pending, *first | 0x80) =>
+                {
+                    let gr = *first | 0x80;
+                    Ok((set.following(gr, previous)?, set.adjacency(gr), tail))
+                }
+                _ => Err(BasicError::UnsupportedRepertoire),
+            }
+        }
         [0x0e, tail @ ..] if primary.locking_shifts() => {
             let State::Saved(set) = *active else {
                 return Err(BasicError::UnsupportedRepertoire);
@@ -55,7 +73,7 @@ pub(super) fn change<'a>(
         }
         [0x1b, b'-', tail @ ..] if plain => {
             let (state, next, adjacent, rest) =
-                g1::designate(kind, *active, primary.locking_shifts(), previous, tail)?;
+                g1::designate(kind, *active, primary, previous, tail)?;
             *active = state;
             Ok((next, adjacent, rest))
         }
@@ -67,11 +85,14 @@ pub(super) fn change<'a>(
             }
             // ECMA-35 §14.3: designation alone cannot invoke an inactive G0.
             let rest = if let State::Left(set) = *active {
-                if !primary.locking_shifts() {
-                    return Err(BasicError::UnsupportedRepertoire);
+                match rest {
+                    [ss, tail @ ..] if primary.super_shift(*ss) => tail,
+                    [0x0f, tail @ ..] if primary.locking_shifts() => {
+                        *active = State::Saved(set);
+                        tail
+                    }
+                    _ => return Err(BasicError::UnsupportedRepertoire),
                 }
-                *active = State::Saved(set);
-                rest.strip_prefix(&[0x0f]).ok_or(INVALID)?
             } else {
                 rest
             };

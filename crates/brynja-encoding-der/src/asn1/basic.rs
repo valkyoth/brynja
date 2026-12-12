@@ -8,6 +8,8 @@ use crate::{DerError, DerEvent, DerFramePlan, DerLimits, DerWriteError, Reader, 
 
 mod duration;
 mod general_time;
+mod profile;
+pub use profile::GeneralStringProfile;
 mod iri;
 #[cfg(kani)]
 mod proofs;
@@ -44,7 +46,7 @@ pub enum BasicType {
     /// G1 graphics (IR 126/144/153/156/164), reviewed IR 106/107 controls and
     /// basic T.61 presentation sequences. Not Latin-1.
     TeletexString,
-    /// VideotexString: reviewed G0 graphics (IR 13/72/87/89/102/128/150/165/168), IR 1 format effectors, BEL and information separators,
+    /// VideotexString: reviewed G0 graphics (IR 13/72/87/89/102/128/150/165/168), IR 1 controls,
     /// G1 graphics (IR 126/129/144/153/164), IR 73 attributes and reviewed parallel control sequences.
     /// Also admits bounded IR 108 segments with reviewed graphics and controls. Re-entry
     /// after a non-default graphic lock or operand format requires NSR. Display commands are never executed.
@@ -52,9 +54,10 @@ pub enum BasicType {
     /// GraphicString: reviewed G0 graphics (IR 4/6/13/14/15/21/69/72/87/89/102/103/128/150/165/168),
     /// G1 graphics (IR 126/129/144/153/156/164) and SPACE.
     GraphicString,
-    /// GeneralString: the reviewed GraphicString graphics, SPACE, DELETE, initial IR 1
-    /// controls, optional IR 106 primary controls, and explicitly designated IR 73 or
-    /// IR 107 supplementary controls. Does not interpret page layout.
+    /// GeneralString: registered graphics, SPACE, DELETE and control sets,
+    /// initially IR 6 and IR 1. Data controls do not operate devices, start
+    /// transport protocols or truncate the value. Shifts require a designated
+    /// target and a complete operand. No terminal layout is performed.
     GeneralString,
     /// Exact binary, decimal, zero or special REAL; never converted to a host float.
     Real,
@@ -164,7 +167,7 @@ impl BasicType {
             | Self::GeneralString
             | Self::TeletexString
             | Self::VideotexString => {
-                registered::validate(self, contents)?;
+                registered::validate(self, contents, None)?;
                 Ok(())
             }
             Self::Null if !contents.is_empty() => return Err(BasicError::InvalidNull),
@@ -196,6 +199,15 @@ impl BasicType {
         wire: &[u8],
         limits: DerLimits,
     ) -> Result<BasicValue<'_>, BasicError> {
+        let contents = self.primitive_contents::<STACK>(wire, limits)?;
+        self.from_contents(contents, limits.value_bytes())
+    }
+
+    fn primitive_contents<const STACK: usize>(
+        self,
+        wire: &[u8],
+        limits: DerLimits,
+    ) -> Result<&[u8], BasicError> {
         let mut reader = Reader::<STACK>::new(wire, limits).map_err(BasicError::Framing)?;
         let Some(DerEvent::Primitive(element) | DerEvent::ConstructedStart(element)) =
             reader.next_event().map_err(BasicError::Framing)?
@@ -206,7 +218,7 @@ impl BasicType {
         if element.encoded().len() != wire.len() {
             return Err(BasicError::TrailingData);
         }
-        self.from_contents(element.contents(), limits.value_bytes())
+        Ok(element.contents())
     }
 }
 

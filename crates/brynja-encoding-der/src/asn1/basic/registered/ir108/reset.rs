@@ -10,13 +10,14 @@ use super::{Body, Controls, Domain, Previous, Registers, after_control, after_re
 pub(in super::super) fn ir135_suffix(
     rest: &[u8],
     scope: Option<definition::ResetBody>,
+    profile: Option<super::super::GeneralStringProfile>,
 ) -> Result<&[u8], BasicError> {
     run_suffix(
         after_reset_address(rest)?,
         scope,
         Registers::INITIAL,
         c1::Set::Ir136,
-        c0::Set::Ir135,
+        c0::Set::ir135(profile),
     )
 }
 
@@ -137,7 +138,7 @@ fn run_suffix(
             0x80..=0x9f if c1 != c1::Set::Ir136 => {
                 c1.consume(*byte, tail, Pending::None, graphics, previous.adjacent())?
             }
-            0x1f if primary == c0::Set::Ir135 => {
+            0x1f if primary.is_ir135() => {
                 registers = Registers::INITIAL;
                 domain = Domain::INITIAL;
                 c1 = c1::Set::Ir136;

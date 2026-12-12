@@ -24,9 +24,7 @@ B4 = "basic::registered::tests::t101_macro_controls::text_definition_reset_uses_
 # Only the unresolved portion of a family goes here. Move the same key
 # to [resolved] with an authority, disposition and new shipped test.
 [remaining]
-B1a = "C0: separate transport and presentation from character syntax, including NATS and IR 1."
 B1b = "IR 74: identify CEX syntax from JIS C 6225:1979 or justify inapplicability."
-B1c = "IR 134: resolve APA operand width without guessing from the remaining string length."
 B2a = "IR 40/56/67/124: permitted area contents, joins and delimiters."
 B2b = "IR 73/77/107: remaining parameters, repeat predecessors, defaults and private controls."
 B2c = "IR 133/136: foreign definitions, repeat operands and invocation-dependent forms."
@@ -45,3 +43,5 @@ A2c = { authority = "ISO-IR 231 notes and combining columns 6–7; ANSI Z39.47 �
 A3a = { authority = "IR 180 sheets 3.774–778, TCVN 5712:1993 §§4.4, 4.7 and 5.2; X.690 §§8.23.5 and 11.4; ECMA-35 §§6.3.3(b), 7.3 (registered G1 only)", disposition = "implemented", test = "basic::registered::tests::vietnamese::vn2_tones_follow_only_the_44_non_precomposed_uppercase_bases" }
 A4a = { authority = "ISO-IR 169 §§1.2, 1.4 and sheets 3.627–729, note 2 with exceptions 3–10; base-first profile", disposition = "implemented", test = "basic::registered::tests::bliss_kps::bliss_indicator_exclusions_and_complete_pairs" }
 A5a = { authority = "ISO 6937-2:1983 §4 and 1994 §8.3(b); IR 70/90/142/156; IR 99/128 X3.110 §7.1 and Tables 26–27; T.61 §3.2.3.9", disposition = "implemented", test = "basic::registered::marks_tests::spacing_forms_follow_the_designated_edition_and_overlay_repertoire" }
+B1a = { authority = "X.680 Table 8; ECMA-35 §6.4.2; IR 7/26 sheets 4.12/4.17; IR 36/106/140 and T.61 Annex A. Preserve data, require unambiguous SS and complete operands.", disposition = "implemented", test = "basic::registered::tests::primary_data::newspaper_super_shift_uses_the_unique_other_set_once" }
+B1c = { authority = "IR 134 sheet 4.96 and ITU-T T.101 (11/94) Annex C p. 237: explicit display dimensions; normal 1-based addresses only.", disposition = "implemented", test = "basic::registered::tests::primary_data::ir134_address_width_and_bounds_are_explicit" }

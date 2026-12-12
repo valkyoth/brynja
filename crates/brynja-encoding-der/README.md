@@ -202,8 +202,10 @@ right-hand locks. Supported C1 controls also accept their two-byte escape
 forms; e.g., `41 1B 46 43` carries the same repeat as `41 86 43`. Writing
 preserves the original spelling. These aliases do not apply outside IR 108.
 
-GeneralString and VideotexString accept the IR 1 bell and file, group,
-record and unit separators as data, not actions. Only GeneralString can
+GeneralString and VideotexString preserve the initial IR 1 controls as
+data. NUL and end-of-medium do not terminate a value; a data link escape
+does not quote a DER escape sequence. The codec does not execute device
+commands or process transport frames. Only GeneralString can
 change its primary control set: `b"\x1b!E\x1a\x1b!@\x07"` selects IR 106
 for SUB, then restores IR 1 for BEL. Each change must be followed by a
 control from the selected set; a new value starts again in its initial set.
@@ -219,6 +221,22 @@ For example, `b"\x1b!K\x1c\xff\x20"` is an IR 135 cursor address: its
 two coordinate bytes are preserved, not rendered. Changing the designation
 to IR 132 (`I`) makes that address invalid because its coordinates use
 only bytes in the range 40–7F hex.
+
+The display size is not present in the DER encoding. For IR 134 APA
+choose the agreed display explicitly; otherwise the address is rejected.
+Both coordinates widen when either dimension exceeds 63. Keep the same
+profile when reading and writing.
+
+```rust
+use brynja_encoding_der::{BasicType, GeneralStringProfile};
+
+let display = GeneralStringProfile::for_ir134(24, 40).unwrap();
+let body = b"\x1b!J\x1fAA"; // address row 1, column 1
+let value = display.from_contents(body, 6).unwrap();
+assert_eq!(value.kind(), BasicType::GeneralString);
+assert!(BasicType::GeneralString.from_contents(body, 6).is_err());
+```
+
 IR 135's non-selective reset also changes how subsequent bytes are read.
 In `b"\x1b!K\x1f@@A\xa4\xc0"`, the two `@` bytes are the address, `A` is
 primary text, and `A4 C0` (hex) is a POINT instruction with one data byte.
@@ -380,6 +398,10 @@ In GeneralString, the newspaper control sets IR 7 and IR 26 can enclose
 instruction text between SCD (0C hex) and ECD (0B hex). For example,
 `b"\x1b!A\x0ctext\x0b"` preserves the four letters as instruction text.
 The codec checks the graphic spelling, not what a typesetter would do.
+The newspaper super-shift (1C hex) invokes one graphic from the other
+designated set in GL, without changing the lock. For example,
+`b"\x1b!A\x07\x1b-S\x1c\x60A"` encodes BEL, a single Hebrew alef
+and an IR 6 A. A missing or ambiguous target is not inferred.
 With the initial IR 1 controls the same two delimiter bytes instead mean
 form feed and vertical tab.
 For mosaics, the ASN.1 tag matters: `b"\x1b(d!"` encodes a graphic added

@@ -7,6 +7,7 @@ use brynja_encoding_der::BasicType::*;
 const RESET: &[u8] = b"\x1b!K\x1f@@";
 
 pub(super) fn check(limits: DerLimits) {
+    ir134_addresses(limits);
     local_videotex_calls(limits);
     definition_switches(limits);
     definition_resets(limits);
@@ -52,12 +53,17 @@ pub(super) fn check(limits: DerLimits) {
                 (b"\x1b(I!\x95@Ax\x95O", intro != 0x41),
                 (b"\x1b(I!\x95O\x1b(BA", intro == 0x41),
                 (b"\x1b(I!\x98@x\x95O", false),
-                (b"\x19!\x95O", setup == RESET),
-                (b"\x19\x95O", false),
+                // IR 1 EM takes no operand. IR 135 SS2 requires one.
+                (b"\x19!\x95O", true),
+                (b"\x19\x95O", setup != RESET),
+                (b"\x1b!L\x19!\x95O", setup == RESET),
                 (b"\x0e$\xc0\x95O", false),
                 // DI(T)/DI(T-CNT) in a T.101 envelope, ordinary ASCII in a string.
                 (b"0!?\x95O", true),
-                (b"0\x03\x00\x01X\x95O", false), // no length-delimited opaque-data escape
+                // IR 1 assigns ETX/NUL/SOH. No opaque-data escape:
+                // each octet, including the last, is still checked.
+                (b"0\x03\x00\x01X\x95O", setup != RESET),
+                (b"0\x03\x00\x01\x1b\x95O", false),
                 (b"\x1b!E\x1a\x1b\"A\x95A\x1b\"D\x95O", intro == 0x41),
                 (b"\x1b!E\x1a\x1b\"A\x95X\x1b\"D\x95O", true),
                 (b"\x1b\"B\x88text\x1b\"D\x95O", false),
@@ -348,4 +354,53 @@ fn macro_case(body: &[u8], limits: DerLimits, ok: bool) {
             ok && kind == GeneralString,
         );
     }
+}
+
+fn ir134_addresses(limits: DerLimits) {
+    use brynja_encoding_der::{BasicError, GeneralStringProfile};
+    let small = GeneralStringProfile::for_ir134(24, 40).unwrap();
+    let large = GeneralStringProfile::for_ir134(65, 65).unwrap();
+    for (wire, short, long) in [
+        (b"\x1b\x06\x1b!J\x1fAA".as_slice(), true, false),
+        (b"\x1b\x08\x1b!J\x1f@A@A", false, true),
+        (b"\x1b\x08\x1b!J\x1fAAAA", true, true),
+        (b"\x1b\x08\x1b!J\x1fAAAB", true, false),
+        (b"\x1b\x08\x1b!J\x1f@A@?", false, false),
+        (b"\x1b\x0c\x1b!K\x1f@@\x1b!J\x1fAA", true, false),
+    ] {
+        assert!(GeneralString.decode_exact::<4>(wire, limits).is_err());
+        let contents = &wire[2..];
+        for (profile, valid) in [(small, short), (large, long)] {
+            let read = profile.decode_exact::<4>(wire, limits);
+            let built = profile.from_contents(contents, contents.len());
+            assert_eq!(read.is_ok(), valid);
+            assert_eq!(built.is_ok(), valid);
+            if valid {
+                for value in [read.unwrap(), built.unwrap()] {
+                    assert_eq!(value.kind(), GeneralString);
+                    assert_eq!(value.contents(), contents);
+                    let plan = value.plan::<4>(limits).unwrap();
+                    let mut short = std::vec![0x5a; wire.len() - 1];
+                    assert!(plan.write_exact(&mut short).is_err());
+                    assert!(short.iter().all(|b| *b == 0x5a));
+                    let mut out = std::vec![0; wire.len()];
+                    plan.write_exact(&mut out).unwrap();
+                    assert_eq!(out, wire);
+                }
+            }
+        }
+    }
+    for bad in [
+        b"\x19\x06\x1b!J\x1fAA".as_slice(), // wrong type
+        b"\x3b\x06\x1b!J\x1fAA",            // constructed
+        b"\x1b\x81\x06\x1b!J\x1fAA",        // nonminimal length
+        b"\x1b\x07\x1b!J\x1fAA",            // truncated
+    ] {
+        assert!(small.decode_exact::<4>(bad, limits).is_err());
+    }
+    let extra = b"\x1b\x06\x1b!J\x1fAA!";
+    assert_eq!(
+        small.decode_exact::<4>(extra, limits).err(),
+        Some(BasicError::TrailingData)
+    );
 }

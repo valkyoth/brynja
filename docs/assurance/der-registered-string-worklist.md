@@ -38,7 +38,7 @@ truncation, and long inputs. There is no Unicode normalization gate.
 
 | Batch | What remains to decide or implement |
 | --- | --- |
-| B1. Primary control sets (C0) | Compare all 13 implemented charts with their control definitions. IR 7/26 newspaper formatting, justification, font selectors and delimited graphic instruction text are covered. Super-shift and device-specific instruction contents are not. Check transport-only controls, operand-bearing shifts, and ESC-first use against canonical register availability. |
+| B1. Primary control sets (C0) | B1a closed: IR 1 data controls and the corresponding positions in IR 7, 26, 36, 74, 130 and 140 are preserved. Newspaper super-shift uses the unique other designation; IR 106 SS2/3 follow T.61 Annex A in the post-reset environment. IR 74 CEX and IR 134 APA have separate entries below. |
 | B2. Supplementary control sets (C1) and direction | Review remaining functions in IR 40/56/67/73/77/107/124/133/136, including the permitted contents of bibliographic spans and command parameters. See the IR 77 inventory below. The separate IR 234 directionality subitem is complete: the three broad tags round-trip its assigned graphics without running a layout algorithm. IR 105 already has a documented non-applicability decision. |
 | B3. Videotex coding system | All 32 picture opcodes, slot assignments, NSR, escaped C1 and alternate right locks have wire tests. Local macro calls now use the actual invocation context (below). Nested, externally supplied and repeated calls requiring a rescan remain outside this subset. Device-specific EDCs are not interpreted. This coding system is outside the 155-set count. |
 | B4. Cross-set and tag boundaries | Recheck switches, saved state and pending characters across G0/G1 and C0/C1 for the five string tags. TeletexString and VideotexString have finite registration lists; a positive GeneralString example cannot establish support in either one. |
@@ -117,8 +117,10 @@ presentation-code bodies remain outside this subset.
 B1/B4 progress: ESC-first graphic and C1 designations are now checked for
 all 13 C0 sets, including revision prefixes, redundant changes and invalid
 operands. The archive consumer pairs each C0 change with the inventory's
-explicit graphic and C1 witnesses. This does not resolve the remaining
-transport or operand-bearing controls.
+explicit graphic and C1 witnesses. The paired codec checks operand-bearing shifts against the live
+registers. NUL, EM, DLE and CAN are single characters in IR 1, not a way
+to terminate, quote or remove bytes in this DER value. No transport
+protocol, typesetter or device operation is performed.
 
 B4: the packaged consumer checks the witnesses for 154 registrations under
 all five tags, using the service-specific initial registers and the separate
@@ -169,10 +171,13 @@ body must introduce a graphic, not a picture opcode. Forward repeat does
 not accept multi-mark clusters. Other repertoire combinations without a
 reviewed rule, live calls, context-dependent stored payloads and
 additional invocation spellings in this suffix remain open.
-IR 134 APA still requires a display format (2 or 4 coordinate bytes).
-The same four bytes can be either one address or an address and two letters;
-inferring the width from remaining input is not a solution. Neither
-remaining limitation has an approved deferral. Before an IR 135 reset, the IR 36/140 and T.101
+B1c closed for [IR 134 APA](../../release-notes/RELEASE_NOTES_0.34.3.md#registered-graphic-strings):
+`GeneralStringProfile::for_ir134` supplies explicit dimensions. Both
+fields use 6 or 12 bits; the decoder cannot infer widths from the
+remaining input. Ordinary GeneralString still rejects APA without a
+profile. The private row and external data syntax are not normal addresses.
+
+Before an IR 135 reset, the IR 36/140 and T.101
 G2/G3 single shifts have no canonical operand under the existing
 [lower-register analysis](../../assurance/der-foundation/consumer/src/registered-sets.md#why-ir-105-has-no-positive-generalstring-example);
 after that reset, SS2/SS3 can invoke their designated supplementary/mosaic cells.

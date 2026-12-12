@@ -47,7 +47,7 @@ fn photo_definitions_keep_names_bodies_and_delimiters_separate() {
             );
             assert_eq!(
                 accepts(&[I, &[0x95, cmd, b'!', b], end]),
-                matches!(b, 7..=13 | 0x1c..=0x1f | 0x20..=0x7e | 0x80..=0x8a | 0x8e..=0x8f | 0x99..=0x9a | 0x9e..=0x9f)
+                matches!(b, 0..=13 | 16..=26 | 28..=31 | 0x20..=0x7e | 0x80..=0x8a | 0x8e..=0x8f | 0x99..=0x9a | 0x9e..=0x9f)
             );
         }
         for next in 0x40..=0x42 {
@@ -152,7 +152,7 @@ fn syntax_iii_definitions_use_local_names_and_an_explicit_end() {
             assert_eq!(accepts(&[III, &[cmd, b, 0x85]]), (0x20..=0x7f).contains(&b));
             assert_eq!(
                 accepts(&[III, &[cmd, b'A', b, 0x85]]),
-                matches!(b, 7..=13 | 0x1c..=0x1f | 0x20..=0x7e | 0x88..=0x90 | 0x95..=0x9f)
+                matches!(b, 0..=13 | 16..=26 | 28..=31 | 0x20..=0x7e | 0x88..=0x90 | 0x95..=0x9f)
                     || (cmd == 0x83 && b == 0x83)
             );
             assert_eq!(accepts(&[III, &[cmd, b'A', b'X', b]]), b == 0x85);
@@ -244,11 +244,11 @@ fn glyph_continuations_are_nameless_and_only_follow_a_glyph() {
         let body = &b"\x83\x7fX\x83"[..];
         assert_eq!(
             accepts(&[III, body, &[byte, 0x85]]),
-            matches!(byte, 7..=13 | 0x1c..=0x1f | 0x20..=0x7e | 0x83 | 0x88..=0x90 | 0x95..=0x9f)
+            matches!(byte, 0..=13 | 16..=26 | 28..=31 | 0x20..=0x7e | 0x83 | 0x88..=0x90 | 0x95..=0x9f)
         );
         assert_eq!(
             accepts(&[III, b"\x84A", &[byte, 0x85]]),
-            matches!(byte, 7..=13 | 0x1c..=0x1f | 0x20..=0x7e | 0x88..=0x90 | 0x95..=0x9f)
+            matches!(byte, 0..=13 | 16..=26 | 28..=31 | 0x20..=0x7e | 0x88..=0x90 | 0x95..=0x9f)
         );
     }
     // At 7F the next slot wraps to 20; no second identifier is present.
@@ -272,7 +272,13 @@ fn next_definition_is_a_delimiter_and_must_be_valid_in_its_own_right() {
             assert!(!accepts(&[III, first, next])); // no final terminator
         }
         for cmd in 0x80..=0x84 {
-            assert!(!accepts(&[III, first, &[cmd, 0x01, 0x85]]));
+            // A DEFD immediately following DEFD is nameless. SOH
+            // is then body text, not an invalid slot identifier.
+            assert_eq!(
+                accepts(&[III, first, &[cmd, 0x01, 0x85]]),
+                first.starts_with(&[0x83]) && cmd == 0x83
+            );
+            assert!(!accepts(&[III, first, &[cmd, 0x0e, 0x85]]));
         }
     }
     // Chaining is iterative even for thousands of consecutive definitions.

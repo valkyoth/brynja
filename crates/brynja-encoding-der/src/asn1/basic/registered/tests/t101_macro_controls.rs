@@ -66,7 +66,8 @@ fn primary_switches_bind_operands_and_preserve_macro_scope() {
             assert_eq!(ok(&[&start, middle, end]), valid, "{intro:x}/{middle:?}");
         }
         assert_eq!(ok(&[&start, b"\x1b!E\x1a", end, b"\x07"]), stored);
-        assert_eq!(ok(&[&start, b"\x1b!E\x1a", end, b"\x1a"]), !stored);
+        // SUB belongs to both IR 1 and IR 106, unlike BEL.
+        assert!(ok(&[&start, b"\x1b!E\x1a", end, b"\x1a"]));
         assert!(ok(&[&start, b"\x1b(@'\x08e", end]));
         assert!(ok(&[&start, b"\x1b(@'\x08q", end]));
         assert!(!ok(&[&start, b"\x1b(R'\x08e", end]));

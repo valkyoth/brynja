@@ -109,7 +109,7 @@ impl Registers {
         // can occupy two bytes. Never cross a control to find the base.
         let mut probe = self;
         let (_, end) = probe
-            .spacing(set, byte, tail, Previous::Control, c0::Set::Absent)
+            .spacing(set, byte, tail, Previous::Control, c0::Set::absent())
             .ok()?;
         Some(end)
     }
@@ -208,7 +208,14 @@ impl Registers {
         };
         // IR 108 uses the same SI/SO, SS2/SS3 positions and shifted
         // graphic-byte ranges as registered T.101 syntax III.
-        self.invoked_item(required, body, Some(domain), previous, true, c0::Set::Ir135)
+        self.invoked_item(
+            required,
+            body,
+            Some(domain),
+            previous,
+            true,
+            c0::Set::ir135(None),
+        )
     }
 
     // Outside an IR 108 segment, use registered designations only. The
@@ -296,7 +303,12 @@ impl Registers {
                         c0::SingleShift::G2 => Slot::G2,
                         c0::SingleShift::G3 => Slot::G3,
                     };
-                    if primary != c0::Set::Ir135 && !matches!(tail.first(), Some(0x20..=0x7f)) {
+                    // T.61 Annex A limits IR 106 SS2/SS3 to cells 2/1–7/14,
+                    // even if the current G3 chart assigns its edge cells.
+                    if primary.is_ir106() && !matches!(tail.first(), Some(0x21..=0x7e)) {
+                        return Err(Invalid);
+                    }
+                    if !primary.is_ir135() && !matches!(tail.first(), Some(0x20..=0x7f)) {
                         return Err(Invalid);
                     }
                     (slot, tail, true)

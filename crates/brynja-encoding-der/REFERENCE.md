@@ -715,6 +715,14 @@ The mapping chooses `Bound::Required(schema)`, `Bound::Optional(schema)`
 or `Bound::Absent`. Absent forbids even an explicit NULL. Use the complete
 SEQUENCE as a field when nesting; its components cannot be rearranged.
 The library does not choose a mapping from an untrusted tag.
+
+`OpenPair` only fits an identifier followed immediately by its value, if
+present. If another field can intervene, or the value has a DEFAULT, use
+`Schema::sequence` with an explicit field list. Pin the identifier with
+`exact_contents` to the same selector used to choose the value schema.
+Use `Field::defaulted` for a canonical default; `Bound::Optional` does not
+enforce default omission.
+
 `exact_contents` checks the constant when building the descriptor, including
 the field's profile, enumeration or named-bit constraint. Construction is
 outside the per-document budget. Use bounded, trusted descriptors and

@@ -55,6 +55,10 @@ against someone who can modify the checkout, compiler or stored records.
 
 ## Explicit remote builders
 
+For the complete local and remote operator workflow, including status,
+collection, troubleshooting and cleanup, see
+[DER fuzz campaign operations](../../docs/assurance/der-fuzz-operations.md).
+
 The manager can take a changing AWS address directly. Obtain the ED25519
 fingerprint independently from the EC2 system log; do not copy it from the
 network connection being authenticated. Registration compares that value to

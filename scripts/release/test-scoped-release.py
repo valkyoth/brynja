@@ -292,6 +292,27 @@ class ScopedRelease(unittest.TestCase):
                     runpy.run_path(str(gate), run_name='__main__')
                 check.assert_called_once_with(root)
 
+    def test_der_ownership_requires_the_expected_test_population(self):
+        gate = scoped.ROOT / 'scripts/pki/check-der-ownership.py'
+        with patch.object(sys, 'path', [str(gate.parent), *sys.path]):
+            verify = runpy.run_path(str(gate))['verify']
+        core = 'test tests::probe_clears_on_success_and_failure ... ok'
+        adapter = 'test tests::explicit_adapter_handoff_preserves_independent_ownership ... ok'
+
+        def result(n):
+            return f'test result: ok. {n} passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s'
+
+        verify('\n'.join([core, result(1), result(0)]), False)
+        verify('\n'.join([adapter, core, result(2), result(0)]), True)
+        for enabled, lines in (
+            (False, [result(0)]), (True, [core, result(1)]), (False, [core, adapter, result(2)]),
+            (True, [core, core, result(2)]), (True, [core, adapter.replace('ok', 'ignored'), result(2)]),
+            (True, [core, adapter.replace('ownership', 'ownership_copy'), result(2)]),
+            (True, [core, adapter, result(1)]), (True, [core, adapter, result(2), result(2)]),
+        ):
+            with self.subTest(enabled=enabled, lines=lines), self.assertRaises(ValueError):
+                verify('\n'.join(lines), enabled)
+
     def test_der_standalone_lock_is_exact_and_local(self):
         gate = scoped.ROOT / 'scripts/pki/check-der-consumer.py'
         with patch.object(sys, 'path', [str(gate.parent), *sys.path]):
@@ -422,8 +443,7 @@ class ScopedRelease(unittest.TestCase):
         self.assertEqual(commands['der-ownership'], ['python3', 'scripts/pki/check-der-consumer.py'])
         self.assertIn('der-ownership', plan['ci_checks'])
         self.assertEqual(commands['der-cleanup'], ['python3', 'scripts/pki/check-der-cleanup.py'])
-        fixture = ['cargo', 'test', '--locked', '--offline', '--release', '--manifest-path',
-                   'assurance/der-foundation/ownership/Cargo.toml']
+        fixture = ['python3', 'scripts/pki/check-der-ownership.py']
         self.assertEqual(commands['der-ownership-core'], fixture)
         self.assertEqual(commands['der-ownership-adapter'], fixture + ['--features', 'adapter'])
         for check in ('der-cleanup', 'der-ownership-core', 'der-ownership-adapter'):

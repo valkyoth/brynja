@@ -27,10 +27,12 @@ checks below. For a local replay, fetch the locked dependencies first.
 ```sh
 cargo fetch --locked --manifest-path assurance/der-foundation/ownership/Cargo.toml
 python3 scripts/pki/check-der-cleanup.py
-cargo test --locked --offline --release --manifest-path assurance/der-foundation/ownership/Cargo.toml
-cargo test --locked --offline --release --manifest-path assurance/der-foundation/ownership/Cargo.toml --features adapter
+python3 scripts/pki/check-der-ownership.py
+python3 scripts/pki/check-der-ownership.py --features adapter
 ```
 
+The ownership checks require the core test in both runs and the adapter
+handoff test only in the second. An empty test run does not pass.
 The cleanup check needs both Rust endpoints and all six target standard
 libraries. It inspects release compiler output, not the linked hosted suite.
 See the [ownership inventory](../../release-notes/RELEASE_NOTES_0.34.5.md).

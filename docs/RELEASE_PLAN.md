@@ -13210,6 +13210,13 @@ Plan scope: Implement bounded PKCS #8 PrivateKeyInfo and OneAsymmetricKey import
 Goal: complete the **Complete PKCS8 Unencrypted Private-Key Containers** boundary without conflating another container
 format, encryption layer, key family, or downstream acceptance gate.
 
+For each v0.90.x container, test the actual schema against the
+[DER secret-output contract](../release-notes/RELEASE_NOTES_0.34.5.md).
+Prefer mandatory fields in SEQUENCE for private values. Check that DEFAULT
+omission, SET OF ordering and exact-value comparisons operate only on
+metadata the container explicitly allows to be public. Test private leaves
+and public children against the admitted binary profile separately.
+
 Deliverables:
 
 - implement the exact Plan scope with canonical DER, bounded caller-owned

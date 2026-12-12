@@ -17,13 +17,13 @@ timeout_seconds = 300
 [[checks]]
 id = "der-ownership-core"
 fresh_cargo_target = true
-command = ["cargo","test","--locked","--offline","--release","--manifest-path","assurance/der-foundation/ownership/Cargo.toml"]
+command = ["python3","scripts/pki/check-der-ownership.py"]
 timeout_seconds = 180
 
 [[checks]]
 id = "der-ownership-adapter"
 fresh_cargo_target = true
-command = ["cargo","test","--locked","--offline","--release","--manifest-path","assurance/der-foundation/ownership/Cargo.toml","--features","adapter"]
+command = ["python3","scripts/pki/check-der-ownership.py","--features","adapter"]
 timeout_seconds = 180
 
 [[checks]]

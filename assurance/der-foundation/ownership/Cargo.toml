@@ -1,0 +1,20 @@
+[workspace]
+
+[package]
+name = "der-ownership"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+
+[features]
+adapter = ["dep:brynja-sanitization"]
+
+[dependencies]
+brynja-core = { path = "../../../crates/brynja-core", default-features = false }
+brynja-encoding-der = { path = "../../../crates/brynja-encoding-der", default-features = false, features = ["secret-output"] }
+brynja-sanitization = { path = "../../../crates/brynja-sanitization", default-features = false, optional = true }
+
+[profile.release]
+codegen-units = 1
+overflow-checks = true

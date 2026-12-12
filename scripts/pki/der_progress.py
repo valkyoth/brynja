@@ -79,6 +79,7 @@ def platform_report(data, milestone='0.34.3'):
         '0.34.4': ('21', '9ed20d26b8c7de8a8f6b052c7cb49f082328c054f67044f770280fb358e0e6db'),
         '0.34.4-schema-update': ('21', '0d20aafcb6ca18cfa99f98b498dbc58a2923cc9087049e307321b1d69dc44607'),
         '0.34.4-open-pair': ('21', '97b0fba04ea89449708852ebe46525e554e5e1a23ebfb773def37038a095fe99'),
+        '0.34.5': ('23', 'ae0ff1bc9356e9efde161bee6c8964b28dc1cc53a06d1e1de6183e7a2f9e07ba'),
     }[milestone]
     targets = {
         'aarch64-apple-darwin': ('native',),
@@ -128,6 +129,9 @@ def load(root, *, strict=False, full=False, verbose=False):
         for label in ('0.34.4', '0.34.4-schema-update', '0.34.4-open-pair'):
             count = platform_report((folder / f'v{label}-platforms.tsv').read_bytes(), label)
             print(f'  Frozen v{label} matrix: {count} executables, not a new execution.')
+    if version >= (0, 34, 5):
+        count = platform_report((folder / 'v0.34.5-platforms.tsv').read_bytes(), '0.34.5')
+        print(f'  Frozen v0.34.5 secret-output matrix: {count} executables, not a new execution.')
     print(f"  B1b profile only; v{CEX['destination']} blocker: {CEX['blocker']}")
     if verbose:
         for key, item in todo.items():

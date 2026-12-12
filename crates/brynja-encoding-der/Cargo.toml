@@ -11,6 +11,10 @@ include = ["Cargo.toml", "LICENSE-APACHE", "LICENSE-MIT", "README.md", "REFERENC
 
 [features]
 default = []
+secret-output = ["dep:brynja-core"]
+
+[dependencies]
+brynja-core = { workspace = true, optional = true }
 
 [lints]
 workspace = true

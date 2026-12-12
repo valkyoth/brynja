@@ -67,7 +67,7 @@ def boundary_definitions():
          'bounded DER-reader source policy: PASS',
          'DER-reader policy rejects thirty-three allocation, recursion, canonicality, bound, package, size, and hash regressions'),
         ('pki', 'asn1-values', 'asn1_value_policy', 'brynja-pki',
-         ['lib.rs', 'schema.rs', 'schema/read.rs', 'schema/write.rs', 'schema/associated.rs',
+         ['lib.rs', 'schema.rs', 'schema/read.rs', 'schema/write.rs', 'schema/secret.rs', 'schema/associated.rs',
           'asn1.rs', *['asn1/' + name + '.rs' for name in
           ('basic', 'basic/duration', 'basic/general_time', 'basic/profile', 'basic/general_time/date', 'basic/general_time/interval', 'basic/proofs', 'basic/real', 'basic/text', 'basic/text/repertoire', 'basic/registered', 'basic/registered/graphics', 'basic/registered/greek', 'basic/registered/bliss', 'basic/registered/stacks',
            'basic/registered/c0', 'basic/registered/c1', 'basic/registered/c1/areas', 'basic/registered/definition', 'basic/registered/invocation', 'basic/registered/g1', 'basic/registered/ir73', 'basic/registered/ir77', 'basic/registered/ir107', 'basic/registered/ir108', 'basic/registered/ir108/registers', 'basic/registered/ir108/registers/text', 'basic/registered/ir108/macros', 'basic/registered/ir108/reset', 'basic/registered/ir108/wire', 'basic/registered/multibyte', 'basic/iri', 'basic/iri/repertoire', 'bit_string', 'constructed', 'error', 'integer', 'object_identifier', 'string', 'time', 'time/useful', 'value')]],

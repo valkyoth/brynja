@@ -8,7 +8,7 @@ import shutil
 import subprocess
 
 
-SUITES = {'der_foundation_consumer': 21, 'asn1': 9, 'der_reader': 14,
+SUITES = {'der_foundation_consumer': 23, 'asn1': 9, 'der_reader': 14,
           'direct_asn1': 9, 'direct_der_reader': 14}
 ARM = 'aarch64-unknown-linux-musl'
 RV = 'riscv64gc-unknown-linux-gnu'
@@ -27,7 +27,7 @@ def main():
     if args.keep_qemu_binaries:
         args.keep_qemu_binaries.mkdir()
     root = Path(__file__).resolve().parent
-    names = ('brynja-pki', 'brynja-encoding-der')
+    names = ('brynja-pki', 'brynja-encoding-der', 'brynja-core')
     expected = {name: root / 'vendor' / name / 'Cargo.toml' for name in names}
     expected['der-foundation-consumer'] = root / 'Cargo.toml'
     home = root / 'empty-cargo-home'
@@ -64,12 +64,12 @@ def main():
         host, = (line[6:] for line in run(['rustc', '+' + version, '-vV']).splitlines() if line.startswith('host: '))
         target = args.qemu or (WIN if args.stage_windows else host)
         cargo = ['cargo', '+' + version]
-        flags = ['--locked', '--offline']
+        flags = ['--locked', '--offline', '--features', 'secret-output']
         graph = json.loads(run(cargo + ['metadata', *flags, '--format-version', '1']))
         if (len(graph['packages']) != len(expected) or any(
                 p['source'] is not None or Path(p['manifest_path']).resolve() != expected.get(p['name'])
                 for p in graph['packages'])):
-            raise ValueError('hosted dependencies are not the two exported archives')
+            raise ValueError('hosted dependencies are not the three exported archives')
         out = run(cargo + ['test', *flags, '--release', '--tests', '--no-run', '--target', target,
                            '--message-format=json'])
         seen = set()

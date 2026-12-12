@@ -32,6 +32,17 @@ SCHEMA_CONSUMER = {
     'schema::strings::registered_opt_in_is_field_local_even_after_tagging',
     'schema::strings::agreements_are_not_inferred_by_open_types',
 }
+SECRET_LIBRARY = {
+    'schema::secret::tests::cancel_replace_transfer_and_drop_clear_only_the_owned_range',
+    'schema::secret::tests::adjacent_cleanup_unwind_clears_partial_and_complete_values',
+    'schema::secret::tests::failure_before_during_and_after_initialization_clears_capacity',
+    'schema::secret::tests::nested_sort_and_late_slot_failure_preserve_child_owners',
+    'schema::secret::tests::selected_leaf_policy_survives_choice_and_implicit_tagging',
+}
+SECRET_CONSUMER = {
+    'secret::tests::nested_private_octets_and_public_version',
+    'secret::tests::long_form_and_late_failure',
+}
 
 
 def main():
@@ -46,7 +57,8 @@ def main():
     leaf = 'brynja-pki'
     fixture = ROOT / 'assurance/der-foundation/consumer'
     direct = 'brynja-encoding-der'
-    with archived_math(leaf, fixture, 'der-foundation-consumer', companion=direct) as (helpers, consumer, env, patches, manifests):
+    core = 'brynja-core'
+    with archived_math(leaf, fixture, 'der-foundation-consumer', companion=direct, extra=(core,)) as (helpers, consumer, env, patches, manifests):
         run = helpers['run']
         tests = consumer / 'tests'
         tests.mkdir()
@@ -69,26 +81,31 @@ def main():
             raise ValueError('missing or changed Unicode data license in DER archive')
         (standalone.parent / 'Cargo.toml').write_text(
             f'[workspace]\nmembers = ["{standalone.name}"]\nresolver = "3"\n')
-        shutil.copyfile(standalone / 'Cargo.lock', standalone.parent / 'Cargo.lock')
+        run(['cargo', '+' + ENDPOINTS[0], *patches, 'generate-lockfile', '--offline'], standalone, env)
         for version in ENDPOINTS:
             cargo = ['cargo', '+' + version, *patches]
             flags = ['--locked', '--offline']
             info = run(cargo + ['metadata', '--format-version=1', *flags], consumer, env)
             graph = json.loads(info.stdout)
-            require_archive_graph(graph, manifests)
+            require_archive_graph(graph, {k: v for k, v in manifests.items() if k != core})
             packages = {p['name']: p for p in graph['packages']}
-            if packages[direct]['dependencies'] or [d['name'] for d in packages[leaf]['dependencies']] != [direct]:
-                raise ValueError('DER leaf must be dependency-free and PKI must depend only on DER')
+            deps = packages[direct]['dependencies']
+            if ([(d['name'], d['optional']) for d in deps] != [(core, True)]
+                    or [d['name'] for d in packages[leaf]['dependencies']] != [direct]):
+                raise ValueError('DER allows only optional core; PKI must depend only on DER')
+            secret = ['--features', 'secret-output']
+            enabled = json.loads(run(cargo + ['metadata', '--format-version=1', *flags, *secret], consumer, env).stdout)
+            require_archive_graph(enabled, manifests)
             # Run the leaf's own test target in the unpacked crate, not from a
             # checkout copy. A missing/ignored target must fail the same gate.
-            properties = run(['cargo', '+' + version, 'test', *flags, '--release', '--test', 'reader_contract'],
+            properties = run(cargo + ['test', *flags, '--release', '--test', 'reader_contract'],
                              manifests[direct].parent, env).stdout
             for name in ('all_two_octet_inputs_and_structured_prefixes_are_transactional',
                          'work_is_per_reader_and_framing_is_not_value_validation',
                          'text_and_time_keep_profile_boundaries_visible'):
                 if f'test {name} ... ok' not in properties.splitlines():
                     raise ValueError(f'missing standalone DER property: {version} {name}')
-            writer = run(['cargo', '+' + version, 'test', *flags, '--release', '--lib'],
+            writer = run(cargo + ['test', *flags, '--release', '--lib'],
                          manifests[direct].parent, env).stdout.splitlines()
             der_progress.require_passes(checkpoints | SCHEMA_LIBRARY, writer)
             for name in ('literal_high_tag_and_long_length',
@@ -356,7 +373,13 @@ def main():
                          'right_pdi_lock_requires_use_and_preserves_left_chart_and_domain'):
                 if f'test asn1::basic::registered::ir108::colour_tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER Videotex palette test: {version} {name}')
-            run(['cargo', '+' + version, 'test', *flags, '--doc'], manifests[direct].parent, env)
+            run(cargo + ['test', *flags, '--doc'], standalone, env)
+            private = run(cargo + ['test', *flags, *secret, '--release', '--lib'], standalone, env)
+            der_progress.require_passes(SECRET_LIBRARY, private.stdout.splitlines())
+            run(cargo + ['test', *flags, *secret, '--doc'], standalone, env)
+            private_api = run(cargo + ['test', *flags, *secret, '--release', '--lib'], consumer, env)
+            der_progress.require_passes(SECRET_CONSUMER | SCHEMA_CONSUMER, private_api.stdout.splitlines())
+            run(cargo + ['check', *flags, *secret, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
             external = 11 + len(SCHEMA_CONSUMER)
             for target, count in ((['--lib'], external), (['--test', 'der_reader'], 14), (['--test', 'asn1'], 9),
                                   (['--test', 'direct_der_reader'], 14), (['--test', 'direct_asn1'], 9)):
@@ -369,17 +392,18 @@ def main():
             registered = sum(line.startswith('test asn1::basic::registered::') and line.endswith(' ... ok') for line in writer)
             passed = sum(line.startswith('test ') and line.endswith(' ... ok') for line in writer)
             print(f'DER archives {version}: framing 14 + values 9 per route, external {external}; Cortex-M PASS; '
-                  f'standalone reader 3 and {passed} library tests (including {registered} registered strings); doctests PASS')
+                  f'standalone reader 3 and {passed} library tests (including {registered} registered strings); '
+                  f'plus secret-output {len(SECRET_LIBRARY)} library and {len(SECRET_CONSUMER)} consumer cases; doctests PASS')
         if destination is not None:
             # Use paths relative to this external manifest, never back into the checkout.
             with (consumer / 'Cargo.toml').open('a') as manifest:
                 manifest.write('\n[patch.crates-io]\n')
-                for name in (leaf, direct):
+                for name in (leaf, direct, core):
                     manifest.write(f'{name} = {{ path = "vendor/{name}" }}\n')
             with tarfile.open(destination, 'x:') as archive:
                 for item in ('Cargo.toml', 'Cargo.lock', 'src', 'tests'):
                     archive.add(consumer / item, arcname=item)
-                for name in (leaf, direct):
+                for name in (leaf, direct, core):
                     archive.add(manifests[name].parent, arcname=f'vendor/{name}')
                 archive.add(Path(__file__).with_name('der_hosted.py'), arcname='der_hosted.py')
 

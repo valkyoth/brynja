@@ -14,6 +14,24 @@ two primitive milestones in the same table. This proves at least one exact
 wire example per tag, not every permitted value. See the
 [repertoire limits and next gates](../../release-notes/RELEASE_NOTES_0.34.3.md#coverage-and-remaining-work).
 
+## Checking v0.34.5 secret output
+
+The archive gate below runs public tests without core, then enables
+`secret-output` against the extracted core and DER crates. The hosted
+bundle now contains three archives. Its 23 consumer tests include the
+[two private-output cases](consumer/src/secret.rs). These use fixed test
+bytes, never keys. The optional storage adapter is a separate local consumer.
+
+```sh
+python3 scripts/pki/check-der-cleanup.py
+cargo test --locked --offline --release --manifest-path assurance/der-foundation/ownership/Cargo.toml
+cargo test --locked --offline --release --manifest-path assurance/der-foundation/ownership/Cargo.toml --features adapter
+```
+
+The cleanup check needs both Rust endpoints and all six target standard
+libraries. It inspects release compiler output, not the linked hosted suite.
+See the [ownership inventory](../../release-notes/RELEASE_NOTES_0.34.5.md).
+
 ## Checking v0.34.4 schemas
 
 The [schema tests](consumer/src/schema.rs) use only the packaged public
@@ -125,7 +143,7 @@ the text or figures in Git or a crate.
 ## Replaying the packaged platform checks
 
 Run `python3 scripts/pki/check-der-consumer.py --export /path/to/new-consumer.tar`.
-This first checks both archives, compiler endpoints and Cortex-M, then exports
+This first checks all three archives, compiler endpoints and Cortex-M, then exports
 the unpacked archives, fixture, original test corpora and offline lockfile.
 The output must be a new file. Transfer that bundle over a trusted channel
 and extract it into a fresh private directory. No Rust checkout or registry
@@ -134,8 +152,8 @@ access is needed on the test host; the toolchains must already be installed.
 From that directory run `python3 der_hosted.py` for the native target.
 The runner checks Cargo's resolved paths and all five optimized test
 executables: 14 framing and 9 typed-value cases on each of the leaf and PKI
-paths, plus 6 external-consumer reader cases, 4 framing writer cases and
-1 standalone basic value case and 10 schema cases.
+paths, plus 6 external-consumer reader cases, 4 framing writer cases,
+1 standalone basic value case, 10 schema cases and 2 typed secret-output cases.
 It reports the SHA-256 of
 each executable alongside its compiler, target, suite and passing count.
 
@@ -164,6 +182,9 @@ python3 release-reports/windows11-local-vm/launch.py --no-clipboard
 The launcher and disk are deliberately local: Git ignores `release-reports/`,
 and the launcher invokes QEMU directly, so an empty libvirt list is expected.
 Do not use `--install` or substitute another project's VM. If the launcher
-is missing, ask the maintainer for the existing lab guest. Before transferring
+is missing, ask the maintainer for the existing lab guest. For SSH, see the
+**NETWORK** section of the launcher's local `README.txt` for the forwarded
+port and configured identity file; the default SSH identity may not match.
+Use the development account, not the Windows display name. Before transferring
 binaries, verify the SSH host key, match the guest SMBIOS UUID to the launcher's
 saved identity, and confirm that VBS and Memory Integrity are running.

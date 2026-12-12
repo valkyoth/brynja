@@ -58,6 +58,8 @@ use crate::{
 
 mod associated;
 mod read;
+#[cfg(feature = "secret-output")]
+pub mod secret;
 mod write;
 pub use associated::{External, ExternalEncoding};
 pub use read::{Document, Node, Slot};

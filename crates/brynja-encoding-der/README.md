@@ -28,9 +28,9 @@
 > [Official Brynja crate directory](https://github.com/valkyoth/brynja#workspace) · [Modern façade on crates.io](https://crates.io/crates/brynja).
 > This standalone codec is unpublished. Existing applications can keep their `brynja_pki` imports.
 
-This dependency-free `no_std` crate reads and writes public DER values without
-heap allocation. You supply the schema, limits and buffers. `brynja-pki` still
-re-exports the original reader types.
+This `no_std` crate reads and writes DER without heap allocation. Public codecs
+have no dependencies by default. Select `secret-output` to use `brynja-core`
+clearing owners. `brynja-pki` still re-exports the original reader types.
 
 | Capability | Implemented | Independently verified |
 | --- | --- | --- |
@@ -46,6 +46,7 @@ re-exports the original reader types.
 | ObjectDescriptor, GraphicString, GeneralString, TeletexString and VideotexString: registered G0/G1 graphics and type-specific control profiles (not a general terminal emulator) | ✅ | ❌ |
 | OID-IRI and RELATIVE-OID-IRI: typed lexical read/write in the pinned character repertoire | ✅ | ❌ |
 | Schema-aware reading and writing of constructed values | ✅ | ❌ |
+| Opt-in typed DER output for secret-bearing structures | ✅ | ❌ |
 | BER and certificate verification | ❌ | ❌ |
 
 ## Implementation details
@@ -60,7 +61,8 @@ re-exports the original reader types.
 | Registered strings | ✅ | Each field opts into its own types and agreements. No automatic fallback. |
 | Japanese JAPAN/MARC controls | ✅ | By agreement only: six IR 74 CEX commands, `1C 4E` through `1C 53`, with JIS X 0208:1990 active. |
 | Full Japanese JIS C 6225:1979 CEX command and operand table | ❌ | Other CEX commands are rejected. The default profile rejects all CEX commands. |
-| Secret-key serialization | ❌ | Public values only. Staging buffers are not cleared. |
+| Secret output | ✅ | Exact-size guarded output for binary schemas. Tags, shape and lengths must be public. |
+| Private-key container formats | ❌ | No PKCS #8, SEC1 or PKCS #1 key import or export. |
 
 ## Which API should I use?
 
@@ -72,6 +74,9 @@ re-exports the original reader types.
   For signed data, use the original bytes from `Node::element().encoded()`.
 - **Framing only:** use `Reader` for events and `DerFramePlan` for one known-length
   frame. Framing alone does not validate field values or make a document ready to sign.
+- **Secret output:** enable `secret-output` and use `schema::secret::Destination`.
+  This clears the exact slice even on failure. Do not pass private values to
+  `Schema::prepare` or `Document::write_exact`; their buffers are public.
 
 **Validation is not display sanitization.** Never send raw contents to a terminal.
 Validate text with the profile that will consume it. A successful decode does

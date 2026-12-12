@@ -58,11 +58,31 @@ impl<'s> Schema<'s> {
     /// change on error. Use [Document::write_exact] for the final commit.
     pub fn prepare<'a, 'w, const STACK: usize>(
         self,
-        mut input: Input<'_, '_>,
+        input: Input<'_, '_>,
         mut limits: Limits,
         stage: &'a mut [u8],
         slots: &'w mut [Slot<'a>],
     ) -> Result<Document<'s, 'a, 'w>, Error> {
+        let stage_len = stage.len();
+        let mut tail = &mut *stage;
+        let len = self.emit::<STACK>(input, &mut limits, stage_len, |bytes| {
+            append(&mut tail, bytes)
+        })?;
+        if stage_len.checked_sub(tail.len()) != Some(len) {
+            return Err(Error::Workspace);
+        }
+        self.decode_exact::<STACK>(stage.get(..len).ok_or(Error::Workspace)?, limits, slots)
+    }
+
+    // Both destinations use the same order, omission, sizing and work rules.
+    // The secret sink is exclusively owned until the validation walk succeeds.
+    pub(super) fn emit<const STACK: usize>(
+        self,
+        mut input: Input<'_, '_>,
+        limits: &mut Limits,
+        capacity: usize,
+        mut write: impl FnMut(&[u8]) -> Result<(), Error>,
+    ) -> Result<usize, Error> {
         let Some(tag) = self.tag else {
             let Input::Choice(wire) = input else {
                 return Err(Error::Tag);
@@ -71,14 +91,16 @@ impl<'s> Schema<'s> {
                 return Err(crate::DerError::InputLimit.into());
             }
             limits.charge(wire.len())?;
-            let dst = stage.get_mut(..wire.len()).ok_or(Error::Workspace)?;
-            dst.copy_from_slice(wire);
-            return self.decode_exact::<STACK>(dst, limits, slots);
+            if wire.len() > capacity {
+                return Err(Error::Workspace);
+            }
+            write(wire)?;
+            return Ok(wire.len());
         };
         let len = match input {
             Input::Primitive(bytes) if !tag.is_constructed() => bytes.len(),
             Input::Children(ref mut children) if tag.is_constructed() => {
-                self.arrange::<STACK>(children, &mut limits)?
+                self.arrange::<STACK>(children, limits)?
             }
             _ => return Err(Error::Tag),
         };
@@ -90,24 +112,20 @@ impl<'s> Schema<'s> {
             limits.der,
         )?;
         limits.charge(plan.encoded_len())?;
-        let output = stage
-            .get_mut(..plan.encoded_len())
-            .ok_or(Error::Workspace)?;
-        let mut tail = &mut *output;
-        append(&mut tail, plan.prefix()?)?;
+        if plan.encoded_len() > capacity {
+            return Err(Error::Workspace);
+        }
+        write(plan.prefix()?)?;
         match input {
-            Input::Primitive(bytes) => append(&mut tail, bytes)?,
+            Input::Primitive(bytes) => write(bytes)?,
             Input::Children(items) => {
                 for item in items.iter().filter(|item| !item.omit) {
-                    append(&mut tail, item.bytes)?
+                    write(item.bytes)?
                 }
             }
             _ => return Err(Error::Tag),
         }
-        if !tail.is_empty() {
-            return Err(Error::Workspace);
-        }
-        self.decode_exact::<STACK>(output, limits, slots)
+        Ok(plan.encoded_len())
     }
 
     fn arrange<const STACK: usize>(

@@ -18,6 +18,7 @@ BASIC = Path("crates/brynja-encoding-der/src/asn1/basic.rs")
 SCHEMA = Path("crates/brynja-encoding-der/src/schema.rs")
 SCHEMA_READ = Path("crates/brynja-encoding-der/src/schema/read.rs")
 SCHEMA_WRITE = Path("crates/brynja-encoding-der/src/schema/write.rs")
+SCHEMA_SECRET = Path("crates/brynja-encoding-der/src/schema/secret.rs")
 ASSOCIATED = Path("crates/brynja-encoding-der/src/schema/associated.rs")
 DURATION = Path("crates/brynja-encoding-der/src/asn1/basic/duration.rs")
 GENERAL_TIME = Path("crates/brynja-encoding-der/src/asn1/basic/general_time.rs")
@@ -70,6 +71,7 @@ SOURCES = (
     SCHEMA,
     SCHEMA_READ,
     SCHEMA_WRITE,
+    SCHEMA_SECRET,
     ASSOCIATED,
     DURATION,
     GENERAL_TIME,
@@ -117,9 +119,10 @@ EXPECTED_SHA256 = {
     LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
     ASN1: "29ce934648d631ecda008fbe941fc372ce4a1603bda0f61a9b2e2740a8a0262b",
     BASIC: "637ba0d6bce4936b67a4f500bb08f1cc8c3b0d8f03a7a37d140ddcdc8eff5dec",
-    SCHEMA: "07a7a4b5a48350b6b2acb530cf91a0567626414ba3b57089fef1ca39043d9d21",
-    SCHEMA_READ: "696cae8bea8b3deea59664c379944c23a5a8c7f7a694e3a51b46107bce90816a",
-    SCHEMA_WRITE: "221786c4417aec106f336e8f49ea7365738f052319e3fee71e6e314e6f06b2d3",
+    SCHEMA: "732ea472e982744c6dd317d596ba43fd99e6aa1d28989968ca25e43fb270d678",
+    SCHEMA_READ: "417e897edd6778ccce1d78069b032dbf709d7fb055d559c3ee78455dd4bb9f38",
+    SCHEMA_WRITE: "7db4462daa84eaed2e6aef41e86c899c5ed377eaadee559eca4deca9fc21bed5",
+    SCHEMA_SECRET: "537dbdefc2c27320ecb7573a93df3f4bfedfa300691ef25d6de47c6d7b734499",
     ASSOCIATED: "8335a48485e2259a475e0bff57306ed3809c092bec637a8872b3086f5cae4b5a",
     REGISTERED: "17f9a42ff023991193ca76b583a43c6ba416f6d2850ac0ebeb63fb9543241a4b",
     GRAPHICS: "072796e1b4e669c562ce6557685ce8d427039d1cedef021ca15419d8585ad4bc",

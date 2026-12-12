@@ -160,8 +160,18 @@ impl<'s> Schema<'s> {
     pub fn decode_exact<'a, 'w, const STACK: usize>(
         self,
         wire: &'a [u8],
+        limits: Limits,
+        slots: &'w mut [Slot<'a>],
+    ) -> Result<Document<'s, 'a, 'w>, Error> {
+        self.walk::<STACK>(wire, limits, slots, |_| Ok(()))
+    }
+
+    pub(super) fn walk<'a, 'w, const STACK: usize>(
+        self,
+        wire: &'a [u8],
         mut limits: Limits,
         slots: &'w mut [Slot<'a>],
+        admit_primitive: impl Fn(Self) -> Result<(), Error>,
     ) -> Result<Document<'s, 'a, 'w>, Error> {
         let mut reader = Reader::<STACK>::new(wire, limits.der)?;
         let mut levels = [None::<Level<'s>>; STACK];
@@ -213,6 +223,7 @@ impl<'s> Schema<'s> {
                     required: 0,
                 });
             } else {
+                admit_primitive(schema)?;
                 node.value = Some(schema.primitive_value(
                     item.contents(),
                     limits.der.value_bytes(),

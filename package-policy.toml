@@ -186,7 +186,7 @@ features = ["runtime-execution", "sha256-batch"]
 class = "modern-shared"
 publish = "crates-io"
 required = []
-optional = {}
+optional = { secret-output = "brynja-core" }
 
 [packages.brynja-pki]
 class = "modern-shared"

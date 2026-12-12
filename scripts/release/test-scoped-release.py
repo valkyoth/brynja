@@ -173,8 +173,9 @@ class ScopedRelease(unittest.TestCase):
         record = gate['RECORD'].read_text()
         source = gate['source_digest'](scoped.ROOT)
         def validate(record, source):
-            gate['validate'](record, source, '0.34.4')
+            gate['validate'](record, source, '0.34.5')
         # Preserve the tagged inputs as well as the reviewed DER-only helper change.
+        gate['validate'](record, 'e8d400c93924bf2c831e7b64cc8964d5aa3c33e1ad5a5f0d1150211dd3f99fd0', '0.34.4')
         gate['validate'](record, '959c858a4c0792d33b7f8af53a504bba87e1e70c36f2edca587c64955674960b', '0.34.3')
         gate['validate'](record, 'f300961417ff63be0c8a50009d8df58c166b7cde65bfbaac5ecd75904f997365', '0.34.2')
         gate['validate'](record, 'bc8e3562d620a3c0fe1700add745e796f9c3fe6b148daf6b4a392c42634d0066', '0.34.2')
@@ -334,7 +335,7 @@ class ScopedRelease(unittest.TestCase):
                         progress.validate(modified, tags)
 
     def test_der_frozen_platform_record_keeps_each_execution_and_replay(self):
-        for milestone in ('0.34.3', '0.34.4', '0.34.4-schema-update', '0.34.4-open-pair'):
+        for milestone in ('0.34.3', '0.34.4', '0.34.4-schema-update', '0.34.4-open-pair', '0.34.5'):
             with self.subTest(milestone=milestone):
                 self.check_der_platform_record(milestone)
 
@@ -403,7 +404,7 @@ class ScopedRelease(unittest.TestCase):
                         progress.load(root)
 
     def test_fixed_limb_internal_milestone_is_scoped_and_does_not_publish(self):
-        plan = scoped.load('0.34.4')
+        plan = scoped.load('0.34.5')
         commands = {check['id']: check['command'] for check in plan['checks']}
         self.assertEqual(len(commands), 51)
         self.assertEqual(commands['der-ownership'], ['python3', 'scripts/pki/check-der-consumer.py'])
@@ -516,11 +517,11 @@ class ScopedRelease(unittest.TestCase):
                                  or 'check-aes-kani.py' in arg
                                  or 'check-aes-dataflow.py' in arg for arg in command))
         release = tomllib.loads((scoped.ROOT / 'release-crates.toml').read_text())
-        self.assertEqual(release['release']['version'], '0.34.4')
+        self.assertEqual(release['release']['version'], '0.34.5')
         self.assertEqual(release['release']['baseline'], '0.30.6')
-        self.assertEqual(release['crates']['brynja']['previous_version'], '0.34.3')
+        self.assertEqual(release['crates']['brynja']['previous_version'], '0.34.4')
         self.assertEqual(release['crates']['brynja']['change'], 'metadata')
-        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2', '0.31.3', '0.32.0', '0.32.1', '0.32.2', '0.33.0', '0.33.1', '0.33.2', '0.34.0', '0.34.1', '0.34.2', '0.34.3', '0.34.4'])
+        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2', '0.31.3', '0.32.0', '0.32.1', '0.32.2', '0.33.0', '0.33.1', '0.33.2', '0.34.0', '0.34.1', '0.34.2', '0.34.3', '0.34.4', '0.34.5'])
         self.assertIn('standalone portable Poly1305', plan['scope'])
         for name in ('brynja-cipher-aes', 'brynja-universal-hash-ghash'):
             self.assertLess(publisher.PUBLISH_ORDER.index(name), publisher.PUBLISH_ORDER.index('brynja-aead-gcm'))
@@ -900,7 +901,7 @@ class ScopedRelease(unittest.TestCase):
             self.assertNotEqual(first, second)
             self.assertFalse(second.exists())
         self.assertTrue((stale / 'old-test-binary').is_file())
-        plan = scoped.load('0.34.4')
+        plan = scoped.load('0.34.5')
         for name in ('prime-field-foundation', 'fixed-limb-foundation', 'chacha20poly1305-vectors', 'poly1305-vectors'):
             self.assertTrue(next(c for c in plan['checks'] if c['id'] == name)['fresh_cargo_target'])
 

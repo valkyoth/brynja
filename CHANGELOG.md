@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.34.4 Schema-aware constructed DER codecs (in development)
+## 0.34.5 Hardened DER secret-output ownership (in development)
+
+- Added the standalone DER `secret-output` feature. A single-use destination
+  emits and validates an exact encoding before handing off a clearing owner.
+  Public output and the PKI compatibility path retain their existing behavior.
+  See [scope and evidence](release-notes/RELEASE_NOTES_0.34.5.md).
+
+## 0.34.4 Schema-aware constructed DER codecs (internally tagged)
 
 - Added caller-defined schemas for bounded public DER reading and writing,
   including field-local choices, tags, defaults, constraints and ordering.

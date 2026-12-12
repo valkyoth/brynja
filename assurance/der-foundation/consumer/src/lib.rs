@@ -4,6 +4,9 @@
 
 use brynja_pki::{DerElement, DerError, DerEvent, DerLimits, Reader};
 
+#[cfg(feature = "secret-output")]
+pub mod secret;
+
 /// Validate exactly one public basic value using only the standalone API.
 pub fn decode_basic(
     kind: brynja_encoding_der::BasicType,

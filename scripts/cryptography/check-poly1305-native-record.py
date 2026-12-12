@@ -80,6 +80,9 @@ def validate(record, source, release):
         # Facade version in Cargo.lock and a DER-only REFERENCE.md check
         # in the shared packager. No Poly1305 graph or replay changes.
         ('0.34.4', 'e8d400c93924bf2c831e7b64cc8964d5aa3c33e1ad5a5f0d1150211dd3f99fd0'),
+        # Cargo.lock only: facade version and DER's optional core edge.
+        # Neither is in the Poly1305 replay graph. Retain the native record.
+        ('0.34.5', 'dc5ecf397574d87f0de587dfad7451833096908f2e44081c94a5f2b3203425af'),
     }
     if (release, source) in carry_forward:
         source = 'b23c9a46c3dfcdf8dee521f58fccd57a07539d1e5c868b1c2ed8d67fe15dc355'

@@ -8122,7 +8122,7 @@ Exit criteria:
 
 ### v0.34.4 - Schema-Aware Constructed DER Codecs
 
-Status: in progress
+Status: released
 
 The [implementation and verification notes](../release-notes/RELEASE_NOTES_0.34.4.md)
 describe the explicit field contract, work bounds and remaining limits.
@@ -8158,7 +8158,10 @@ Exit criteria:
 
 ### v0.34.5 - Hardened DER Secret-Output Ownership
 
-Status: planned
+Status: in progress
+
+The [implementation and verification notes](../release-notes/RELEASE_NOTES_0.34.5.md)
+describe the opt-in binary schema profile, ownership transitions and evidence limits.
 
 Plan scope: Add explicit hardened DER serialization profiles that clear every Brynja-owned secret temporary and partial output, transfer completed private encodings only into typed secret-owned destinations, and retain transactional public-output behavior; reuse the mandatory core clearing boundary and optional sanitization adapter only under its admitted contract.
 

@@ -7,6 +7,10 @@ edition = "2024"
 rust-version = "1.90"
 publish = false
 
+[features]
+secret-output = ["brynja-encoding-der/secret-output", "dep:brynja-core"]
+
 [dependencies]
+brynja-core = { version = "=0.11.0", default-features = false, optional = true }
 brynja-pki = { version = "=0.3.1", default-features = false }
 brynja-encoding-der = { version = "=0.1.0", default-features = false }

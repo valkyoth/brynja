@@ -28,6 +28,56 @@ pub(super) enum Area {
     },
 }
 
+#[derive(Clone, Copy)]
+pub(super) enum GraphicContext {
+    Ordinary(G0, g1::State),
+    AfterReset {
+        graphic_at_delete: bool,
+        primary_text: bool,
+    },
+}
+
+impl GraphicContext {
+    fn primary_text(self) -> bool {
+        match self {
+            Self::Ordinary(g0, g1) => g0 == G0::Ir6 && !matches!(g1, g1::State::Left(_)),
+            Self::AfterReset { primary_text, .. } => primary_text,
+        }
+    }
+
+    fn repeat_operand(self, bytes: &[u8]) -> bool {
+        match self {
+            Self::Ordinary(g0, g1) => rpc_operand((g0, g1), bytes),
+            // Only a directly invoked IR 6 graphic is qualified here.
+            Self::AfterReset { primary_text, .. } => {
+                primary_text && matches!(bytes.first(), Some(0x21..=0x7e))
+            }
+        }
+    }
+
+    fn starts(self, primary: super::c0::Set, octet: u8, rest: &[u8]) -> bool {
+        let reset = matches!(self, Self::AfterReset { .. });
+        match octet {
+            0x20..=0x7e | 0xa0..=0xff => true,
+            0x7f => match self {
+                Self::Ordinary(_, g1) => matches!(g1, g1::State::Left(_)),
+                Self::AfterReset {
+                    graphic_at_delete, ..
+                } => graphic_at_delete,
+            },
+            0x1b => {
+                matches!(rest, [b'(' | b'-' | b'$', ..])
+                    || rest.starts_with(b"&@\x1b$B")
+                    || (reset && matches!(rest, [b'n' | b'o' | b'|' | b'}' | b'~', ..]))
+            }
+            0x19 | 0x1d => reset, // implicitly assigned G2/G3
+            0x0e => primary.locking_shifts(),
+            0x0f => primary.locking_shifts() && matches!(rest, [0x20..=0x7e, ..]),
+            _ => false,
+        }
+    }
+}
+
 impl Area {
     pub(super) fn may_finish(&self, last: Adjacent) -> bool {
         match self {
@@ -47,7 +97,7 @@ impl Area {
         octet: u8,
         rest: &[u8],
         pending: Pending,
-        g1_left: bool,
+        invocation: GraphicContext,
         previous: Adjacent,
     ) -> Result<bool, BasicError> {
         if matches!(self, Self::AfterJoin) && pending == Pending::None && previous.is_graphic() {
@@ -65,15 +115,7 @@ impl Area {
             }
             // These designations and shifts require an actual first graphic
             // in the outer decoder. Never count DELETE after LS0 as one.
-            let graphic = match octet {
-                0x20..=0x7e | 0xa0..=0xff => true,
-                0x7f => g1_left,
-                0x1b => matches!(rest, [b'(' | b'-' | b'$', ..]) || rest.starts_with(b"&@\x1b$B"),
-                0x0e => primary.locking_shifts(),
-                0x0f => primary.locking_shifts() && matches!(rest, [0x20..=0x7e, ..]),
-                _ => false,
-            };
-            if !graphic {
+            if !invocation.starts(primary, octet, rest) {
                 return Err(INVALID);
             }
             if let Self::Inside { nonempty, .. } = self {
@@ -211,7 +253,7 @@ impl Set {
         first: u8,
         rest: &[u8],
         pending: Pending,
-        sets: (G0, g1::State),
+        graphics: GraphicContext,
         previous: Adjacent,
     ) -> Result<&[u8], BasicError> {
         match (self, first) {
@@ -231,7 +273,7 @@ impl Set {
             // IR 133 sheet 4.92: RPC's *following* graphic is the operand.
             // Leave it for the ordinary graphic decoder and its adjacency rules.
             (Self::Ir133, 0x98) if pending == Pending::None => match rest {
-                [0x40..=0x7f, tail @ ..] if rpc_operand(sets, tail) => Ok(tail),
+                [0x40..=0x7f, tail @ ..] if graphics.repeat_operand(tail) => Ok(tail),
                 _ => Err(BasicError::UnsupportedRepertoire),
             },
             // T.101 (1994), Annex B §§B.3.2.1–4, B.3.2.7. Parameters are
@@ -243,10 +285,9 @@ impl Set {
                 | (0x92, [0x40 | 0x4f, tail @ ..]) => Ok(tail),
                 _ => Err(BasicError::UnsupportedRepertoire),
             },
-            (Self::Ir133, 0x95) if pending == Pending::None => photo_definition(
-                rest,
-                sets.0 == G0::Ir6 && !matches!(sets.1, g1::State::Left(_)),
-            ),
+            (Self::Ir133, 0x95) if pending == Pending::None => {
+                photo_definition(rest, graphics.primary_text())
+            }
             // IR 136 sheet 4.106: the preceding byte must itself have
             // represented SPACE or a spacing character of the right set.
             (Self::Ir136, 0x86 | 0x87) if matches!(previous, Adjacent::Ir136Spacing) => {
@@ -256,11 +297,9 @@ impl Set {
                     _ => Err(BasicError::UnsupportedRepertoire),
                 }
             }
-            (Self::Ir136, 0x80..=0x84) if pending == Pending::None => definition(
-                first,
-                rest,
-                sets.0 == G0::Ir6 && !matches!(sets.1, g1::State::Left(_)),
-            ),
+            (Self::Ir136, 0x80..=0x84) if pending == Pending::None => {
+                definition(first, rest, graphics.primary_text())
+            }
             // Standalone presentation controls. Do not consume a parameter,
             // execute a display command or reinterpret a shifted graphic set.
             (Self::Ir40, 0x8a)

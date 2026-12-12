@@ -1,6 +1,6 @@
 //! ISO-IR 108; ANSI X3.110-1983 §§4.3–4.4, 5.1–5.4, 6.1–6.2. Syntax only.
 
-use super::BasicError;
+use super::{Adjacent, BasicError, BasicType, Pending, c0, c1};
 
 #[cfg(test)]
 mod colour_tests;
@@ -24,6 +24,16 @@ enum Previous {
     Graphic,
     OtherGraphic, // Not a repeatable T.101 repertoire byte.
     Control,
+}
+
+impl Previous {
+    fn adjacent(self) -> Adjacent {
+        match self {
+            Self::Graphic => Adjacent::Ir136Spacing,
+            Self::OtherGraphic => Adjacent::Graphic,
+            Self::Start | Self::Control => Adjacent::Other,
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -283,20 +293,63 @@ pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
     let mut domain = Domain::INITIAL;
     let mut previous = Previous::Control;
     let mut mode = Body::Segment;
+    let mut c1 = c1::Set::Ir136;
+    let mut area = c1::Area::Outside;
     while let [byte, tail @ ..] = body {
+        let graphics = c1::GraphicContext::AfterReset {
+            graphic_at_delete: !registers.left().has_space_delete(),
+            primary_text: registers.left() == registers::Set::Primary,
+        };
+        if area.delimiter(
+            (c1, c0::Set::Ir135),
+            *byte,
+            tail,
+            Pending::None,
+            graphics,
+            previous.adjacent(),
+        )? {
+            previous = Previous::Control;
+            body = tail;
+            continue;
+        }
+        if let [0x1b, intermediate, rest @ ..] = body
+            && let Some((new, tail)) = c1::Set::designation(*intermediate, rest)?
+        {
+            // A definition must close under its own C1 set. The graphic
+            // area parser above also rejects a C1 change inside a span.
+            if mode != Body::Segment {
+                return Err(BasicError::UnsupportedRepertoire);
+            }
+            (c1, body) = c1.replace(new, tail, BasicType::GeneralString, Pending::None)?;
+            if !body.first().is_some_and(|&b| c1.filing_operand(b)) {
+                previous = Previous::Control;
+            }
+            continue;
+        }
         let next = match byte {
-            0x80..=0x85 => {
+            0x80..=0x85 if c1 == c1::Set::Ir136 => {
                 mode.boundary(Controls::Ir136, *byte, tail, &mut registers, &mut domain)?
+            }
+            // The post-reset registers aren't the ordinary G0/G1 pair:
+            // never guess a graphic operand for a foreign C1 command.
+            0x80..=0x9f if c1 != c1::Set::Ir136 => {
+                c1.consume(*byte, tail, Pending::None, graphics, previous.adjacent())?
             }
             0x1f => {
                 registers = Registers::INITIAL;
                 domain = Domain::INITIAL;
+                c1 = c1::Set::Ir136;
                 after_reset_address(tail)?
             }
             // T.101 §D.4.4: DELETE only when a 94-cell set is in GL.
             0x7f if registers.left().has_space_delete() => tail,
             0x0e | 0x0f | 0x19 | 0x1b | 0x1d | 0x20..=0x7f | 0xa0..=0xff => {
                 (previous, body) = registers.registered_item(body, &mut domain, previous)?;
+                // A picture opcode can look like graphic data but is not
+                // a character inside a filing/selection span or after CUS.
+                if !matches!(area, c1::Area::Outside) && !previous.adjacent().is_graphic() {
+                    return Err(BasicError::UnsupportedRepertoire);
+                }
                 continue;
             }
             _ => after_control(Controls::Ir136, body, previous)
@@ -305,7 +358,7 @@ pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
         previous = Previous::Control;
         body = next;
     }
-    if mode == Body::Segment {
+    if mode == Body::Segment && area.may_finish(previous.adjacent()) {
         Ok(body)
     } else {
         Err(BasicError::UnsupportedRepertoire)

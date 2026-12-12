@@ -672,8 +672,12 @@ Earlier post-reset handling incorrectly accepted C0–FF as REP counts.
 IR 108 still accepts the high-bit forms within its alternative coding system.
 Registered G0/G1 graphic changes are admitted after reset; already-designated
 sets, redundant locks and incomplete newly selected graphics are rejected.
-Control-set changes, alternative lock spellings and live macro calls remain
-unsupported here.
+C1 changes outside definitions use the same registered control operands and
+span delimiters as ordinary GeneralString. A span accepts actual characters
+from the current registers, not the picture instructions that can occupy
+the same byte positions. NSR restores IR 136. C0 changes, C1 changes inside
+definitions, non-primary IR 133 repeat operands and photo bodies after NSR,
+alternative lock spellings and live macro calls remain unsupported here.
 This is a GeneralString control, not entry to the IR 108 alternative coding
 system: `ESC % @` is not a return from NSR.
 
@@ -860,7 +864,9 @@ IR 105 is
 still unsupported: both of its controls require an appropriately designated
 G2/G3 operand. The [inventory analysis](../assurance/der-foundation/consumer/src/registered-sets.md#why-ir-105-has-no-positive-generalstring-example)
 finds that every graphic entry in the pinned register has a lower designation;
-no operand can reach G2/G3 canonically in GeneralString. The accepted
+none can be explicitly designated first into G2/G3. IR 135 NSR does supply
+implicit G2/G3 operands, but does not itself specify the ISO 4873 Level 2/3
+profile named in the IR 105 registration. The accepted
 disposition is not a positive example or a change to the decoder.
 
 GeneralString can instead designate IR 107 with `ESC 2/2 4/8`, or switch
@@ -1427,7 +1433,7 @@ values of this type supported?”.
 | TeletexString (20) | Each of the 14 named registrations has at least one admitted form. | Controls and combinations remain restricted; recognizing a registration is not validating its entire repertoire. |
 | VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers text, supplementary and mosaic graphics, format effectors, reset-aware re-entry and structural forms for all 32 two-dimensional picture opcodes in GL and GR. Macro, glyph and texture definitions use the supported segment grammar. | Macro calls, stored payloads not valid at definition entry and additional invocation and operand spellings remain unsupported; the other registrations also retain the profile limits above. |
 | GraphicString (25) and ObjectDescriptor (7) | All 132 graphic registrations have a working example; ObjectDescriptor uses GraphicString contents. | Not every character combination or invocation in those sets is supported. |
-| GeneralString (27) | All 132 graphic sets, all 13 primary control sets and nine supplementary control sets have working examples. IR 105 is not applicable to canonical GeneralString. | The examples do not cover every graphic combination or control; unsupported forms are not passed through. |
+| GeneralString (27) | All 132 graphic sets, all 13 primary control sets and nine supplementary control sets have working examples. IR 105 is not enabled in the reviewed profile. | The examples do not cover every graphic combination or control; unsupported forms are not passed through. |
 
 These are implementation gaps under the current plan; the passing tag inventory
 does not defer them. The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)

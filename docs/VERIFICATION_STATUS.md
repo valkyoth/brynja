@@ -255,6 +255,11 @@ The paths share chart tables; this checks invocation, not the tables
 independently or every multibyte and combining sequence.
 Separate cases check duplicate sets across slots, superfluous locks, a
 truncated multibyte graphic and restoration after a stored definition.
+The packaged inventory also checks all 81 ordered transitions between the
+nine supported supplementary control sets after NSR. The 72 distinct-set
+cases round-trip; the nine self-transitions must fail in both public APIs.
+Span tests distinguish a picture opcode from a character at the same byte,
+including after a lock, and check that NSR restores IR 136.
 IR 134 APA has negative fixtures for both proposed address
 widths and the alternative coding-system prefix. These tests enforce the
 context-free API boundary; they do not establish device emulation.

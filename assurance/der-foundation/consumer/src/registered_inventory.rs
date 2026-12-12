@@ -87,6 +87,7 @@ fn check_after_reset(section: &str, id: &str, contents: &[u8], limits: DerLimits
 
 pub(super) fn check(limits: DerLimits) {
     let mut ids = BTreeSet::new();
+    let mut c1_cases = Vec::new();
     let mut rows = include_str!("registered-sets.md")
         .lines()
         .filter(|line| line.starts_with("| 2."));
@@ -133,6 +134,9 @@ pub(super) fn check(limits: DerLimits) {
             }
             if (graphic && id != "6") || section == "2.6" {
                 check_escape_first(&contents, limits);
+            }
+            if section == "2.6" {
+                c1_cases.push((id, contents.clone()));
             }
             let len = u8::try_from(contents.len()).unwrap();
             assert!(len < 128, "fixture expects short-form length");
@@ -184,4 +188,31 @@ pub(super) fn check(limits: DerLimits) {
         assert_eq!(ids.len() - before, total, "incomplete section {section}");
     }
     assert!(rows.next().is_none());
+    // Test every ordered change, including the edition prefix for IR 124.
+    // The nine self-transitions must fail even though each control is valid.
+    assert_eq!(c1_cases.len(), 9);
+    for (first, a) in &c1_cases {
+        let mut prefix = b"\x1b!K\x1f@@".to_vec();
+        if *first == "136" {
+            prefix.extend_from_slice(b"\x1b\"A\x81"); // IR 136 was the reset default
+        }
+        prefix.extend_from_slice(a);
+        for (next, b) in &c1_cases {
+            let body = [prefix.as_slice(), b].concat();
+            if first != next {
+                roundtrip(&body, limits, next);
+            } else {
+                let mut wire = std::vec![27, u8::try_from(body.len()).unwrap()];
+                wire.extend_from_slice(&body);
+                assert!(
+                    GeneralString.from_contents(&body, body.len()).is_err(),
+                    "{next}"
+                );
+                assert!(
+                    decode_basic(GeneralString, &wire, limits).is_err(),
+                    "{next}"
+                );
+            }
+        }
+    }
 }

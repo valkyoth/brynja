@@ -7995,9 +7995,11 @@ set. Videotex G0 coverage includes IR 72 mosaics, IR 89 Arabic and IR 128
 spacing graphics, Latin accent pairs and mark-plus-SPACE forms. GeneralString
 has read/write witnesses for all 13 primary control sets in ISO-IR §2.5
 (subsets, not complete terminal profiles) and can independently
-select nine of ten supplementary control sets. IR 105 has no canonical
-G2/G3 operand in the pinned GeneralString inventory (89 G0 and 43 G1
-graphic entries). The accepted inventory is 154 witnessed registrations and
+select nine of ten supplementary control sets, including after IR 135 NSR.
+The pinned graphic inventory provides 89 explicit G0 and 43 G1 designations,
+not explicit G2/G3 operands for IR 105. The T.101 reset assigns G2/G3
+implicitly but does not establish IR 105's ISO 4873 profile. The accepted
+inventory is 154 witnessed registrations and
 one not applicable; this closes the count, not the repertoire gaps. For IR 67/124,
 packaged fixtures cover a sorting join and a cyclic permutation extending to the
 end of GeneralString. Neither operation performs catalogue filing. TeletexString and IR 107

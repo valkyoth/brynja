@@ -216,8 +216,12 @@ macros. Registered graphic sets can also change after reset. For example,
 in `b"\x1b!K\x1f@@\x1b(I!\x1b-A\xa0"` the low byte after the first
 designation is Katakana and the final high byte belongs to Latin-1. G1 is
 already active on the right, so an extra right-lock would be rejected.
-Post-reset control-set changes and sequences that leave a newly designated
-graphic incomplete are not supported.
+To change the supplementary controls after reset, designate the new C1 set
+and use a control from it immediately. For example, `b"\x1b!K\x1f@@\x1b\"B\x88X\x89"`
+marks the letter X as non-sorting (IR 67); a picture instruction cannot
+replace X. Another non-selective reset restores IR 136. Primary control-set
+changes, C1 changes inside definitions, and incomplete graphics remain
+unsupported in this suffix.
 
 GeneralString has no initial C1 set. Use `b"\x1b\x22A\x81"` for its first
 IR 73 red-foreground attribute. In VideotexString the same attribute is just

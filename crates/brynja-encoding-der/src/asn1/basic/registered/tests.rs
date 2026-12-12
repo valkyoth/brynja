@@ -17,6 +17,7 @@ mod regional;
 mod spacing_charts;
 mod supplementary;
 mod t101_c1;
+mod t101_controls;
 mod t101_definition;
 mod t101_designation;
 mod t101_picture;

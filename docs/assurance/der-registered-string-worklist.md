@@ -117,7 +117,11 @@ repeat counts here, not the high-bit aliases of the IR 108 alternative
 system. Explicit graphic changes now use the ordinary GeneralString G0/G1
 charts, require immediate use, and reject a set already present in any slot.
 The inventory replays one complete graphic per registration after NSR,
-including multibyte pairs. Control-set changes, unfinished combining
+including multibyte pairs. The nine C1 sets with inventory witnesses
+can now be selected outside definitions, including the IR 124 revision.
+IR 135 NSR restores IR 136 even after a C1 change. Post-reset IR 133 forward
+repeat and nonempty photo bodies support directly invoked IR 6 text, not
+arbitrary G-sets. C0 changes, C1 changes inside definitions, unfinished combining
 sequences across items, live calls, context-dependent stored payloads and
 additional invocation spellings in this suffix remain open.
 IR 134 APA still requires a display format (2 or 4 coordinate bytes).

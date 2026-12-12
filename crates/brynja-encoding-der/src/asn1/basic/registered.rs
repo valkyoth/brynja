@@ -348,12 +348,13 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
         let previous = adjacent;
         let plain = pending == Pending::None;
         adjacent = Adjacent::Other;
+        let graphics = c1::GraphicContext::Ordinary(current, g1);
         if area.delimiter(
             (supplementary, primary),
             octet,
             rest,
             pending,
-            matches!(g1, State::Left(_)),
+            graphics,
             previous,
         )? {
             continue;
@@ -413,7 +414,7 @@ pub(super) fn validate(kind: BasicType, mut bytes: &[u8]) -> Result<(), BasicErr
                 }
             }
             0x80..=0x9f => {
-                bytes = supplementary.consume(octet, rest, pending, (current, g1), previous)?
+                bytes = supplementary.consume(octet, rest, pending, graphics, previous)?
             }
             0x7f if has_delete && pending == Pending::None => (),
             0x1b => {

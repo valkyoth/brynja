@@ -119,8 +119,8 @@ fn calls_are_local_bounded_and_do_not_splice_operands() {
     let call = b"\x1b.z\x19!";
     for body in [
         b"\x19!".as_slice(),
-        b"\x19?",
-        b"\x18",
+        b"\x19#",    // no definition
+        b"\x18\xa4", // CAN is not permission to hide an incomplete item
         b"\x1f@",
         b"\x1b%@",
         b"\x87",
@@ -141,9 +141,12 @@ fn calls_are_local_bounded_and_do_not_splice_operands() {
     let payload = b"A".repeat(4096);
     let calls = b"\x19!".repeat(4096);
     assert!(admits(&[b"\x80!", &payload, b"\x85", call, &calls]));
-    // No rescan in a different context, nor after a different name.
-    assert!(!admits(&[b"\x80!A\x85", call, b"\xa1\xc0\x19!"]));
-    assert!(!admits(&[b"\x80?X\x80!A\x85", call, b"\x19?\x19!"]));
+    // A changed DOMAIN uses another scan; another name retains the
+    // earlier result only when no definition or state has changed.
+    assert!(admits(&[b"\x80!A\x85", call, b"\xa1\xc0\x19!"]));
+    assert!(admits(&[b"\x80?X\x80!A\x85", call, b"\x19?\x19!"]));
+    assert!(admits(&[b"\x80?A\x80!\x19?\x85", call]));
+    assert!(admits(&[b"\x80!\x18\x85", call]));
     // A cached result cannot relax the boundary after a picture opcode.
     assert!(!admits(&[b"\x80!\xb8\x85", call, b"\x19!\xc0"]));
 }

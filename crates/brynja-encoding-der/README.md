@@ -187,15 +187,30 @@ macro set in G2 and calls that name by single shift. The DER output keeps
 both the definition and the call byte for byte. Validation uses the
 caller's active charts and picture widths. A stored DEF body that was
 not valid when defined must have a valid call before it is replaced,
-cleared or the segment ends. DEFT references have no presentation effect.
+cleared or the session ends. DEFT references have no presentation effect.
 
-The parser borrows up to 96 slices of the input per segment. It checks each
-presentation body at most once more at a call. It can reuse the most recent
-result for the same name and input state until another definition, clear
-or different presentation call. Unknown names, nested calls, further calls
-requiring a rescan, and operands split across a call boundary are rejected.
-This is a bounded syntax check, not a terminal emulator. It does not enable
-macro calls in GeneralString.
+The parser follows nested calls without recursion. It borrows up to 96
+bodies and remembers one completed transition per name. An intervening
+definition or clear invalidates those results. Repeated calls in a
+different state consume more of the caller's budget. Unresolved names,
+a cycle through an active name and instructions split across calls are
+rejected. CANCEL stops all active calls, not the surrounding input.
+
+**Agreed contexts.** By default each IR 108 segment starts without names;
+the whole value allows eight body-replay octets per input octet. For a
+dictionary shared by a protocol, supply DEF/DEFT bytes to
+`VideotexStringProfile::new(max_macro_octets).with_definitions(bytes)`.
+The budget covers external bytes each time loaded plus the lengths of
+bodies scanned on cache misses. Exceeding it returns
+`BasicError::MacroWorkLimit`. Setting it to zero retains the ordinary
+wire checks but prevents any extra body scan.
+
+`with_reentry(VideotexReentry::Retain)` keeps names, locks and DOMAIN
+between segments of **one** DER value. `Fresh` explicitly restarts them.
+The default `RequireReset` starts a new session and requires an initial
+NSR after non-default register or width changes. Standard return always
+restores the outer ISO 2022 state. No dictionary, rendering or transmission
+is included in the output, and GeneralString does not gain these calls.
 
 Inside IR 108, `ESC k/l/m` are the alternate spellings of the three
 right-hand locks. Supported C1 controls also accept their two-byte escape

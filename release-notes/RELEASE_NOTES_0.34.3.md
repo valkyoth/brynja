@@ -1202,7 +1202,7 @@ byte from 20–3F or A0–BF is consumed without positioning. A control in eithe
 terminates NSR and is parsed with restored state, even if it is the ESC of
 the standard return. BEL, CAN and SDC (§6.1.6.2–4)
 are preserved at item boundaries, not executed. Standard return restores the
-outer Videotex coding state, not the inner locks. Segments may recur. When
+outer Videotex coding state, not the inner locks. Segments may recur. In the default profile, when
 a previous segment exited with a non-default slot assignment, lock or DOMAIN format, the next must begin with
 NSR: the interpretation then does not depend on an implicit re-entry reset.
 
@@ -1280,7 +1280,7 @@ These are structural checks, not support for arbitrary presentation code.
 [X3.110 §5.5](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf#page=110)
 and [§§6.2.2–4](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf#page=117)
 distinguish definition, presentation and transmission. The codec borrows up
-to 96 body slices per segment (two machine words each), indexed by the low
+to 96 body slices per session (two machine words each), indexed by the low
 seven bits of the name. No output expansion, device state or transmission
 is involved. The first direct or escaped definition delimiter ends the
 body; standard return cannot substitute for it.
@@ -1290,20 +1290,41 @@ segment, the mosaic chart has no cell at 40. DEF stores that byte. SI
 restores primary text before the G2 reference, so the body now reads as
 `@`. Without that call the definition lacks a valid interpretation and
 the codec rejects it. A DEF that cannot be checked at entry must be checked
-before its name is replaced, deleted, cleared or the segment ends. DEFP
+before its name is replaced, deleted, cleared or its session ends. DEFP
 must already be valid at definition time. A DEFT reference does not change
 the caller's presentation state. RESET clears the names only when the second
 operand requests it ([Figure 29](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf#page=77)).
 
-Segment, glyph and texture calls check complete presentation items in the
-caller's registers and DOMAIN and retain resulting changes. The implementation
-allows one extra scan per definition. It can reuse the last presentation
-transition for the same name, registers and widths until a definition, clear
-or different presentation call. This bounds parsing work by input length.
-Unknown names, rescans, nested calls, CAN during replay, and incomplete
-operands crossing a call boundary are not admitted. A final variable-length
-picture run requires a following control; a call is not a REPEAT operand.
-These are codec limits, not requirements on a NAPLPS terminal.
+Segment, glyph, texture and DEFP calls check complete presentation items
+in the caller's registers and DOMAIN. The name currently being installed
+by DEFP is undefined during that presentation; a reference to it has no
+effect, including through another name. A subsequent call can no longer
+use that exception. CANCEL (§6.1.6.3) unwinds the active calls, preserving
+prior changes. A previously unresolved skipped suffix must still validate
+locally. Deletion or redefinition invalidates all cached transitions, not
+just the directly changed name.
+
+The iterative decoder supports 96 distinct active names, rejects active
+cycles (§5.5 assigns loop control to the application), and keeps one
+completed transition per name and input state. It never writes expanded
+bytes. A replay requiring another scan consumes the entire body length
+before the scan begins. External DEF/DEFT declarations are charged when
+loaded. The default budget is eight times the contents length, saturating
+at the maximum machine word. Callers can set it explicitly with
+`VideotexStringProfile::new`. This is in addition to the framing work limit.
+Unknown names and split operands are rejected. A terminal picture command
+cannot extend its numeric run into caller bytes. A name is not a REPEAT
+operand. Tests compare all three-name graphs and transmit masks against
+reachability, and require exactly 381 replay octets for a 96-name chain
+with a shared child at every level.
+
+ECMA-35 §15.4.2 restores the outer code state and does not specify a
+terminal session. The default agreement starts a new session at each
+entry, with the NSR guard described above. `Fresh` explicitly restarts
+without that guard; `Retain` carries names and decoder state only to a later
+segment in the same string. `with_definitions` provides checked initial
+names, never a live device. Exact output does not include that dictionary.
+Use matching agreements when reading and writing.
 
 #### Additional picture operands
 
@@ -1321,7 +1342,7 @@ These are encoding checks, not guarantees about positions, screen boundaries,
 intersection or fill. No renderer or geometry buffer is needed.
 
 Nonempty contents and explicit standard return remain requirements of this
-profile. Unsupported invocation and operand spellings, nested calls and arbitrary payloads
+profile. Unsupported invocation and operand spellings and arbitrary payloads
 are not validated or executed. The packaged tests check all 256 octets both
 as first and subsequent text under each of the five registered string tags,
 every proper nonempty prefix of a literal segment, and restoration of the

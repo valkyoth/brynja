@@ -264,8 +264,44 @@ fn g0_designation(
 
 pub(super) fn validate(
     kind: BasicType,
-    mut bytes: &[u8],
+    bytes: &[u8],
     profile: Option<GeneralStringProfile>,
+) -> Result<(), BasicError> {
+    if kind == BasicType::VideotexString {
+        return videotex(
+            bytes,
+            super::VideotexStringProfile::new(bytes.len().saturating_mul(8)),
+        );
+    }
+    walk(kind, bytes, profile, None)
+}
+
+pub(super) fn videotex(
+    bytes: &[u8],
+    profile: super::VideotexStringProfile<'_>,
+) -> Result<(), BasicError> {
+    if bytes.windows(3).any(|w| w == b"\x1b%A") {
+        return with_session(bytes, profile);
+    }
+    walk(BasicType::VideotexString, bytes, None, None)
+}
+
+// Reserve the fixed-size IR 108 dictionary only for strings that can use it.
+#[inline(never)]
+fn with_session<'a>(
+    bytes: &'a [u8],
+    profile: super::VideotexStringProfile<'a>,
+) -> Result<(), BasicError> {
+    let mut session = ir108::Session::new(profile);
+    walk(BasicType::VideotexString, bytes, None, Some(&mut session))?;
+    session.finish()
+}
+
+fn walk<'a>(
+    kind: BasicType,
+    mut bytes: &'a [u8],
+    profile: Option<GeneralStringProfile>,
+    mut session: Option<&mut ir108::Session<'a>>,
 ) -> Result<(), BasicError> {
     use BasicType::{
         GeneralString, GraphicString, ObjectDescriptor, TeletexString, VideotexString,
@@ -282,7 +318,6 @@ pub(super) fn validate(
     let mut g1 = State::Empty;
     let mut supplementary = c1::Set::initial(kind);
     let mut area = c1::Area::OUTSIDE;
-    let mut ir108_entry = ir108::Entry::Default;
     let mut adjacent = Adjacent::Other;
     while let Some((&octet, rest)) = bytes.split_first() {
         let item = bytes;
@@ -366,7 +401,10 @@ pub(super) fn validate(
                     }
                     // This is a whole coding system, not a G0 replacement.
                     // On standard return the outer G0, G1 and C1 stay intact.
-                    (ir108_entry, bytes) = ir108::segment(rest, ir108_entry)?;
+                    bytes = session
+                        .as_deref_mut()
+                        .ok_or(BasicError::UnsupportedRepertoire)?
+                        .segment(rest)?;
                     continue;
                 }
                 if let Some((next, tail)) = c1::Set::designation(intermediate, rest)? {

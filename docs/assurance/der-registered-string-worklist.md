@@ -40,16 +40,17 @@ truncation, and long inputs. There is no Unicode normalization gate.
 | --- | --- |
 | B1. Primary control sets (C0) | B1a closed: IR 1 data controls and the corresponding positions in IR 7, 26, 36, 74, 130 and 140 are preserved. Newspaper super-shift uses the unique other designation; IR 106 SS2/3 follow T.61 Annex A in the post-reset environment. IR 74 CEX and IR 134 APA have separate entries below. |
 | B2. Supplementary control sets (C1) and direction | B2a–c closed below, including IR 133/136. See the IR 77 inventory below. The separate IR 234 directionality subitem is complete: the three broad tags round-trip its assigned graphics without running a layout algorithm. IR 105 already has a documented non-applicability decision. |
-| B3. Videotex coding system | All 32 picture opcodes, slot assignments, NSR, escaped C1 and alternate right locks have wire tests. Local macro calls now use the actual invocation context (below). Nested, externally supplied and repeated calls requiring a rescan remain outside this subset. EDC1–4 are reserved for later standardization. This coding system is outside the 155-set count. |
+| B3. Videotex coding system | All 32 picture opcodes, slot assignments, NSR, escaped C1 and alternate right locks have wire tests. B3a closed for explicit, bounded calls (below). B3b tracks the remaining wire operands. EDC1–4 are reserved for later standardization. This coding system is outside the 155-set count. |
 | B4. Cross-set and tag boundaries | Recheck switches, saved state and pending characters across G0/G1 and C0/C1 for the five string tags. TeletexString and VideotexString have finite registration lists; a positive GeneralString example cannot establish support in either one. |
 
-B3 progress: [X3.110 §§5.5 and 6.2.2–4](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf#page=117)
-distinguish stored references from presentation and transmission. All 96
-names can be selected in G1–G3. A local call in a segment, glyph or texture
-can validate a DEF that needs different invocation registers or DOMAIN.
-One additional body scan per definition and reuse of the last matching
-transition keep work linear. See the [limits](../../release-notes/RELEASE_NOTES_0.34.3.md#local-ir-108-calls).
-No effect is assumed for an unknown name. B3 is not closed.
+B3a closed: [X3.110 §§5.5, 6.1.6.3 and 6.2.2–4](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf#page=117)
+and [ECMA-35 §15.4.2](https://ecma-international.org/publications-and-standards/standards/ecma-35/)
+distinguish stored references, live calls and the outer state. Names are
+local unless supplied explicitly; session retention within a value also
+requires explicit selection. The packaged tests cover all 96 levels,
+12,288 small call graphs, cumulative budgets and immutable exact writes.
+See the [work and context limits](../../release-notes/RELEASE_NOTES_0.34.3.md#local-ir-108-calls).
+No display or data transmission is part of the codec.
 
 B2b closed: all 58 ISO 6429:1983 CSI functions have packaged
 parameter and reserved-slot tests, including private forms by explicit

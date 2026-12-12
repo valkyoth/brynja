@@ -9,7 +9,7 @@ use crate::{DerError, DerEvent, DerFramePlan, DerLimits, DerWriteError, Reader, 
 mod duration;
 mod general_time;
 mod profile;
-pub use profile::GeneralStringProfile;
+pub use profile::{GeneralStringProfile, VideotexReentry, VideotexStringProfile};
 mod iri;
 #[cfg(kani)]
 mod proofs;
@@ -48,8 +48,10 @@ pub enum BasicType {
     TeletexString,
     /// VideotexString: reviewed G0 graphics (IR 13/72/87/89/102/128/150/165/168), IR 1 controls,
     /// G1 graphics (IR 126/129/144/153/164), IR 73 attributes and reviewed parallel control sequences.
-    /// Also admits bounded IR 108 segments with reviewed graphics and controls. Re-entry
-    /// after a non-default graphic lock or operand format requires NSR. Display commands are never executed.
+    /// Also admits bounded IR 108 segments. Each starts without external
+    /// definitions and requires NSR on re-entry after a non-default lock,
+    /// slot assignment or operand format. See [`VideotexStringProfile`]
+    /// for the replay limit and explicit context. No display commands are executed.
     VideotexString,
     /// GraphicString: reviewed G0 graphics (IR 4/6/13/14/15/21/69/72/87/89/102/103/128/150/165/168),
     /// G1 graphics (IR 126/129/144/153/156/164) and SPACE.
@@ -99,6 +101,8 @@ pub enum BasicError {
     Framing(DerError),
     /// Input or normalized contents exceed the constructor's explicit octet ceiling.
     ContentsLimit,
+    /// The cumulative IR 108 dictionary and macro replay budget was exceeded.
+    MacroWorkLimit,
     /// The caller's public staging buffer cannot hold the canonical contents.
     WorkspaceTooSmall,
     /// The input contains bytes beyond the requested single value.

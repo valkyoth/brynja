@@ -41,7 +41,7 @@ fn designation_table_checks_every_final_and_requires_immediate_use() {
 }
 
 #[test]
-fn macro_references_are_data_only_in_stored_bodies() {
+fn references_are_stored_or_resolved_with_the_defp_self_exception() {
     for (intermediate, shift) in [
         (b')', &b"\x0e"[..]),
         (b'-', &b""[..]),
@@ -70,7 +70,8 @@ fn macro_references_are_data_only_in_stored_bodies() {
                     &[byte, 0x85],
                 ]
                 .concat();
-                assert_eq!(admits(&items), stored && position);
+                let installing = op == 0x81 && (byte & 0x7f) == name;
+                assert_eq!(admits(&items), (stored || installing) && position);
             }
         }
     }

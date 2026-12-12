@@ -13,6 +13,8 @@ mod geometry_tests;
 #[cfg(test)]
 mod invocation_tests;
 #[cfg(test)]
+mod macro_sessions;
+#[cfg(test)]
 mod macro_tests;
 #[cfg(test)]
 mod tests;
@@ -75,42 +77,19 @@ impl Controls {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Body<C> {
+enum Body {
     Segment,
-    Stored(Registers, Domain, C),
-    PresentedMacro,
     Glyph,
     Texture,
 }
 
-impl<C: Copy + Eq> Body<C> {
-    fn boundary<'a>(
-        &mut self,
-        controls: Controls,
-        code: u8,
-        data: &'a [u8],
-        registers: &mut Registers,
-        domain: &mut Domain,
-        context: &mut C,
-    ) -> Result<&'a [u8], BasicError> {
-        // §6.2.2: DEF and DEFT store but do not present their contents.
-        // Discard the body's private decoding state before the next definition
-        // takes its snapshot. DEFP, glyphs and textures retain live changes.
-        if let Self::Stored(saved, format, entry) = *self {
-            *registers = saved;
-            *domain = format;
-            *context = entry;
-        }
-        let valid_name = |byte: u8| (0x20..=0x7f).contains(&controls.operand(byte));
+impl Body {
+    fn boundary<'a>(&mut self, code: u8, data: &'a [u8]) -> Result<&'a [u8], BasicError> {
         let (next, tail) = match (code, data) {
-            (0x80 | 0x82, [name, tail @ ..]) if valid_name(*name) => {
-                (Self::Stored(*registers, *domain, *context), tail)
-            }
-            (0x81, [name, tail @ ..]) if valid_name(*name) => (Self::PresentedMacro, tail),
             // §6.2.3: consecutive DEFD advances the slot without a name.
             (0x83, tail) if *self == Self::Glyph => (Self::Glyph, tail),
-            (0x83, [name, tail @ ..]) if valid_name(*name) => (Self::Glyph, tail),
-            (0x84, [name, tail @ ..]) if (0x41..=0x44).contains(&controls.operand(*name)) => {
+            (0x83, [name, tail @ ..]) if name & 0x7f >= 0x20 => (Self::Glyph, tail),
+            (0x84, [name, tail @ ..]) if (0x41..=0x44).contains(&(name & 0x7f)) => {
                 (Self::Texture, tail)
             }
             (0x85, tail) if *self != Self::Segment => (Self::Segment, tail),
@@ -158,11 +137,6 @@ fn after_control(controls: Controls, body: &[u8], previous: Previous) -> Option<
         ] => Some(tail),
         _ => None,
     }
-}
-
-pub(super) enum Entry {
-    Default,
-    NeedsReset,
 }
 
 // Figure 14 and Tables 4–5: retain the two-dimensional format byte.
@@ -308,61 +282,83 @@ pub(super) fn after_reset_address(rest: &[u8]) -> Result<&[u8], BasicError> {
     }
 }
 
-/// Consume one segment. Return is recognized only between complete items:
-/// never inside a graphic or a format effector's operands.
-pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), BasicError> {
-    let mut body = bytes
-        .strip_prefix(b"A")
-        .ok_or(BasicError::UnsupportedRepertoire)?;
-    let mut previous = Previous::Start;
-    // On re-entry do not guess whether the alternative system retained a
-    // previous lock or operand format. NSR makes both interpretations agree.
-    if matches!(entry, Entry::NeedsReset) && !body.starts_with(&[0x1f]) {
-        return Err(BasicError::UnsupportedRepertoire);
+pub(super) struct Session<'a> {
+    profile: super::super::VideotexStringProfile<'a>,
+    state: macros::State,
+    names: macros::Names<'a>,
+    entered: bool,
+}
+
+impl<'a> Session<'a> {
+    pub(super) fn new(profile: super::super::VideotexStringProfile<'a>) -> Self {
+        Self {
+            profile,
+            state: macros::State::INITIAL,
+            names: macros::Names::new(profile.budget),
+            entered: false,
+        }
     }
-    let mut state = macros::State::INITIAL;
-    let mut names = macros::Names::new();
-    let mut mode = Body::Segment;
-    loop {
-        if let Some((code @ 0x80..=0x85, data)) = Controls::Naplps.c1(body) {
-            if code <= 0x82 {
-                body = names.define(code, data, &mut state)?;
-                mode = Body::Segment;
-            } else {
-                body = mode.boundary(
-                    Controls::Naplps,
-                    code,
-                    data,
-                    &mut state.registers,
-                    &mut state.domain,
-                    &mut (),
-                )?;
+
+    pub(super) fn finish(&self) -> Result<(), BasicError> {
+        self.names.finish()
+    }
+
+    // ECMA-35 §15.4.2 restores the outer ISO 2022 state. The protocol
+    // must supply the lifetime of the separate NAPLPS presentation state.
+    fn start(&mut self, body: &[u8]) -> Result<(), BasicError> {
+        use super::super::VideotexReentry;
+        if self.entered {
+            match self.profile.reentry {
+                VideotexReentry::Retain => return Ok(()),
+                VideotexReentry::RequireReset
+                    if self.state != macros::State::INITIAL && !body.starts_with(&[0x1f]) =>
+                {
+                    return Err(BasicError::UnsupportedRepertoire);
+                }
+                _ => (),
             }
-            previous = Previous::Control;
-            continue;
+            self.names.clear()?;
+            self.state = macros::State::INITIAL;
         }
-        if let [0x1b, b'%', b'@', tail @ ..] = body {
-            if previous == Previous::Start || mode != Body::Segment {
-                return Err(BasicError::UnsupportedRepertoire);
-            }
-            names.finish()?;
-            let entry = if state == macros::State::INITIAL {
-                Entry::Default
-            } else {
-                Entry::NeedsReset
-            };
-            return Ok((entry, tail));
-        }
-        (previous, body) = state.step(body, previous)?;
-        match previous {
-            // Macro definitions are collected separately above. Glyphs and
-            // textures use the segment's presentation state (§§6.2.3–4).
-            Previous::Reference(name) => {
-                names.check_call(name, &mut state, body)?;
+        self.entered = true;
+        self.names.load(self.profile.definitions)
+    }
+
+    /// Return is recognized only between complete items, not inside
+    /// a graphic or a format effector's operands.
+    pub(super) fn segment(&mut self, bytes: &'a [u8]) -> Result<&'a [u8], BasicError> {
+        let mut body = bytes
+            .strip_prefix(b"A")
+            .ok_or(BasicError::UnsupportedRepertoire)?;
+        self.start(body)?;
+        let mut previous = Previous::Start;
+        let mut mode = Body::Segment;
+        loop {
+            if let Some((code @ 0x80..=0x85, data)) = Controls::Naplps.c1(body) {
+                if code <= 0x82 {
+                    body = self.names.define(code, data, &mut self.state)?;
+                    mode = Body::Segment;
+                } else {
+                    body = mode.boundary(code, data)?;
+                }
                 previous = Previous::Control;
+                continue;
             }
-            Previous::ClearMacros => names.clear()?,
-            _ => (),
+            if let [0x1b, b'%', b'@', tail @ ..] = body {
+                if previous == Previous::Start || mode != Body::Segment {
+                    return Err(BasicError::UnsupportedRepertoire);
+                }
+                return Ok(tail);
+            }
+            (previous, body) = self.state.step(body, previous)?;
+            match previous {
+                Previous::Reference(name) => {
+                    self.names.check_call(name, &mut self.state, body)?;
+                    previous = Previous::Control;
+                }
+                Previous::ClearMacros => self.names.clear()?,
+                _ => (),
+            }
         }
     }
 }

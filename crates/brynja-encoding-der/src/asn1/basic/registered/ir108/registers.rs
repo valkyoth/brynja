@@ -26,7 +26,6 @@ impl Set {
             _ => Self::RegisteredG0(chart),
         }
     }
-
     pub(super) fn has_space_delete(self) -> bool {
         matches!(
             self,
@@ -106,6 +105,14 @@ impl Registers {
             .ok()?;
         Some(end)
     }
+    pub(super) fn numeric(&self, bytes: &[u8]) -> bool {
+        match bytes {
+            [0x40..=0x7f, ..] => self.left() == Set::Picture,
+            [0xc0..=0xff, ..] => self.right_picture(),
+            _ => false,
+        }
+    }
+
     pub(super) fn right_picture(&self) -> bool {
         self.set(self.gr) == Set::Picture
     }

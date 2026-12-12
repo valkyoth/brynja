@@ -10,6 +10,7 @@ mod writer;
 
 pub use asn1::basic::{
     BasicError, BasicType, BasicValue, BasicWritePlan, GeneralStringProfile, RealParts,
+    VideotexReentry, VideotexStringProfile,
 };
 pub use writer::{DerFramePlan, DerWriteError};
 

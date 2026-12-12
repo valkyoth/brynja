@@ -270,6 +270,14 @@ def main():
                          'macro_clear_uses_only_the_second_consumed_reset_operand'):
                 if f'test asn1::basic::registered::ir108::macro_tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER Videotex macro test: {version} {name}')
+            for name in ('all_96_names_can_nest_and_share_completed_transitions',
+                         'cached_calls_follow_redefinitions_cancellations_and_domain_changes',
+                         'the_dictionary_is_validated_scoped_and_charged_at_each_entry',
+                         'standard_return_preserves_the_outer_decoder_not_an_implicit_session',
+                         'presented_definitions_hide_the_name_being_installed_but_no_other_name',
+                         'three_name_call_graphs_agree_with_reachability'):
+                if f'test asn1::basic::registered::ir108::macro_sessions::{name} ... ok' not in writer:
+                    raise ValueError(f'missing packaged DER Videotex session test: {version} {name}')
             for name in ('domain_header_controls_its_own_pel_width',
                          'geometry_operands_at_all_widths_and_instruction_boundaries',
                          'coordinate_width_resets_only_at_the_defined_boundaries',
@@ -287,7 +295,7 @@ def main():
                 if f'test asn1::basic::registered::ir108::control_tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER Videotex control test: {version} {name}')
             for name in ('designation_table_checks_every_final_and_requires_immediate_use',
-                         'macro_references_are_data_only_in_stored_bodies',
+                         'references_are_stored_or_resolved_with_the_defp_self_exception',
                          'active_designation_updates_both_halves_and_accent_base_selection',
                          'single_shifted_pictures_and_saved_designations_do_not_leak'):
                 if f'test asn1::basic::registered::ir108::designation_tests::{name} ... ok' not in writer:

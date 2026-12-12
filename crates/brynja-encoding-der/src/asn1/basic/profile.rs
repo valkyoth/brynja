@@ -1,4 +1,4 @@
-//! Out-of-band agreements for GeneralString; never selected from input lengths.
+//! Out-of-band agreements for GeneralString and VideotexString; never selected from input lengths.
 
 use super::{BasicError, BasicType, BasicValue, DerLimits, registered};
 
@@ -114,5 +114,103 @@ fn coordinate(bytes: &[u8], wide: bool) -> Result<(u16, &[u8]), BasicError> {
         }
         (false, [cell @ 0x40..=0x7f, rest @ ..]) => Ok((u16::from(cell & 0x3f), rest)),
         _ => Err(BasicError::UnsupportedRepertoire),
+    }
+}
+
+/// Which IR 108 state to use when a second segment occurs in the same string.
+///
+/// Standard return always restores the enclosing ISO 2022 registers. This
+/// choice concerns the *other* coding system on a later entry (ECMA-35
+/// §15.4.2). No state crosses a DER value boundary.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum VideotexReentry {
+    /// Start a new session. Require NSR first if register or picture
+    /// settings changed in the previous segment. This is the default.
+    RequireReset,
+    /// The protocol explicitly initializes a fresh session on every entry.
+    Fresh,
+    /// Resume the same session, including its names, locks and picture widths.
+    Retain,
+}
+
+/// Agreed IR 108 (NAPLPS) context for a VideotexString.
+///
+/// The default [`BasicType::VideotexString`] starts without externally
+/// defined names. It allows eight replay octets per input octet and uses
+/// [`VideotexReentry::RequireReset`]. This profile can instead supply a
+/// protocol dictionary, an explicit work limit or a re-entry rule.
+///
+/// This is a wire-syntax check, **not** a terminal or a transmission engine.
+/// A plan writes only the original DER contents. Use the same agreement to
+/// read them. A cached transition does not expand or execute a macro.
+///
+/// ```rust
+/// use brynja_encoding_der::{BasicType, VideotexStringProfile};
+///
+/// let profile = VideotexStringProfile::new(5)
+///     .with_definitions(b"\x80!A\x85"); // four definition bytes, one replay byte
+/// let body = b"\x1b%A\x1b.z\x19!\x1b%@";
+/// assert!(BasicType::VideotexString.from_contents(body, body.len()).is_err());
+/// assert_eq!(profile.from_contents(body, body.len()).unwrap().contents(), body);
+/// ```
+#[derive(Clone, Copy)]
+pub struct VideotexStringProfile<'d> {
+    pub(super) definitions: &'d [u8],
+    pub(super) budget: usize,
+    pub(super) reentry: VideotexReentry,
+}
+
+impl<'d> VideotexStringProfile<'d> {
+    /// Set a cumulative limit for external definition bytes (each time
+    /// loaded) plus the lengths of called bodies that need scanning. Zero
+    /// disables all extra scans. The ordinary input limit still applies.
+    pub const fn new(max_macro_octets: usize) -> Self {
+        Self {
+            definitions: &[],
+            budget: max_macro_octets,
+            reentry: VideotexReentry::RequireReset,
+        }
+    }
+
+    /// Initialize each new IR 108 session from complete DEF or DEFT
+    /// commands, including their terminating END. No segment wrappers,
+    /// presented definitions or standalone commands are permitted here.
+    /// The table is checked on use. A reference never consults an external
+    /// device or falls back to a previously decoded value.
+    pub const fn with_definitions(mut self, bytes: &'d [u8]) -> Self {
+        self.definitions = bytes;
+        self
+    }
+
+    /// Select how subsequent IR 108 entries in this value are interpreted.
+    pub const fn with_reentry(mut self, rule: VideotexReentry) -> Self {
+        self.reentry = rule;
+        self
+    }
+
+    /// Validate raw VideotexString contents under the agreed profile.
+    pub fn from_contents<'a>(
+        self,
+        contents: &'a [u8],
+        max_octets: usize,
+    ) -> Result<BasicValue<'a>, BasicError> {
+        if contents.len() > max_octets {
+            return Err(BasicError::ContentsLimit);
+        }
+        registered::videotex(contents, self)?;
+        Ok(BasicValue {
+            kind: BasicType::VideotexString,
+            contents,
+        })
+    }
+
+    /// Read exactly one primitive universal VideotexString (tag 21).
+    pub fn decode_exact<const STACK: usize>(
+        self,
+        wire: &[u8],
+        limits: DerLimits,
+    ) -> Result<BasicValue<'_>, BasicError> {
+        let contents = BasicType::VideotexString.primitive_contents::<STACK>(wire, limits)?;
+        self.from_contents(contents, limits.value_bytes())
     }
 }

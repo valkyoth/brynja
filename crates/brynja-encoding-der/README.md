@@ -68,6 +68,10 @@ clearing owners. `brynja-pki` still re-exports the original reader types.
 
 - **One primitive:** choose a `BasicType` and call `decode_exact`. To write,
   use `from_contents`, `plan` and `write_exact`. Wire decoding never normalizes.
+- **OID dispatch:** `BasicType` checks the canonical base-128 encoding and
+  preserves wide groups as octets. For numeric arcs, validate again with
+  `ObjectIdentifier::decode` (also re-exported by PKI): each encoded group,
+  including the packed first pair, must fit in `u64`.
 - **A structured document:** declare the allowed fields with `schema::Schema`.
   Use `decode_exact` to validate one document, or `prepare` to build it in
   scratch space. `Document::write_exact` leaves the destination unchanged on error.
@@ -77,6 +81,8 @@ clearing owners. `brynja-pki` still re-exports the original reader types.
 - **Secret output:** enable `secret-output` and use `schema::secret::Destination`.
   This clears the exact slice even on failure. Do not pass private values to
   `Schema::prepare` or `Document::write_exact`; their buffers are public.
+  Clearing does not make encoding constant-time. DEFAULT comparisons, SET OF
+  ordering, exact contents and enumerated membership can depend on values.
 
 **Validation is not display sanitization.** Never send raw contents to a terminal.
 Validate text with the profile that will consume it. A successful decode does

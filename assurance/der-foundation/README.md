@@ -22,10 +22,26 @@ crates, not an unrestricted historical character repertoire. Six JAPAN/MARC
 CEX commands require explicit agreement. All other CEX commands stay out of
 scope until the original JIS tables are available.
 
-The [acceptance examples](consumer/src/schema/acceptance.rs) add four public
+The [acceptance examples](consumer/src/schema/acceptance.rs) add six public
 cases and one guarded-output case. See the [coverage and caller obligations](../../release-notes/RELEASE_NOTES_0.34.6.md)
-and the [hosted execution record](v0.34.6-platforms.tsv). Checking the record
-does not rerun the binaries.
+and the [pre-review hosted execution record](v0.34.6-platforms.tsv).
+That record covers the 28 consumer tests at `85742926`, not the revised 30.
+Checking the record does not rerun the binaries.
+
+### Separate v0.34.6 release prerequisite
+
+`python3 scripts/pki/der_progress.py --require-evidence` prints the current
+source digest and checks the independent report before tagging. This is a
+final gate, not a push-CI requirement. The report is still outstanding.
+Do not count the deterministic examples or the hosted matrix as this report.
+
+The inputs are a reviewed, publishable `v0.34.6-independent.md` in this
+directory and a matching `v0.34.6-independent.toml`. The latter records
+`version` (0.34.6), `scope` (DER parser/writer differential fuzzing),
+`status`, `source_sha256` for the tested sources and `report_sha256` for
+the exact report bytes. All five fields are strings. Only a passing report
+for matching inputs qualifies. The digest check cannot assess the report's
+authorship, methodology or conclusions; independent review remains required.
 
 ## Checking v0.34.5 secret output
 
@@ -173,7 +189,7 @@ From that directory run `python3 der_hosted.py` for the native target.
 The runner checks Cargo's resolved paths and all five optimized test
 executables: 14 framing and 9 typed-value cases on each of the leaf and PKI
 paths, plus 6 external-consumer reader cases, 4 framing writer cases,
-1 standalone basic value case, 14 schema cases and 3 typed secret-output cases.
+1 standalone basic value case, 16 schema cases and 3 typed secret-output cases.
 It reports the SHA-256 of
 each executable alongside its compiler, target, suite and passing count.
 

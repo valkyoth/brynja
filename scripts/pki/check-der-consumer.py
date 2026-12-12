@@ -26,6 +26,8 @@ SCHEMA_CONSUMER = {
     'schema::acceptance::finite_unrolling_does_not_authorize_another_level',
     'schema::acceptance::all_two_byte_signed_contents_match_the_minimal_width_rule',
     'schema::acceptance::generated_octets_match_independent_length_headers',
+    'schema::acceptance::large_octets_cross_both_long_length_boundaries',
+    'schema::acceptance::oid_octet_and_numeric_profiles_have_distinct_bounds',
     'schema::enumeration_and_named_bit_constraints',
     'schema::external_and_instance_of_bind_identifier_and_encoding',
     'schema::embedded_pdv_and_character_string_identifications',

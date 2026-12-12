@@ -14,10 +14,13 @@ const ONE: &[u8] = &[2, 1, 1];
 const TRUE: &[u8] = &[1, 1, 255];
 const FALSE: &[u8] = &[1, 1, 0];
 fn limits() -> Limits {
+    sized_limits(8, 4096, 4)
+}
+fn sized_limits(depth: usize, bytes: usize, length_octets: usize) -> Limits {
     let der = DerLimits::builder()
-        .input_bytes(4096)
+        .input_bytes(bytes)
         .unwrap()
-        .depth(8)
+        .depth(depth)
         .unwrap()
         .nodes(64)
         .unwrap()
@@ -25,11 +28,11 @@ fn limits() -> Limits {
         .unwrap()
         .identifier_octets(11)
         .unwrap()
-        .length_octets(4)
+        .length_octets(length_octets)
         .unwrap()
-        .value_bytes(4096)
+        .value_bytes(bytes)
         .unwrap()
-        .work(32768)
+        .work(bytes * 8)
         .unwrap()
         .build()
         .unwrap();

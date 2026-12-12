@@ -10,6 +10,11 @@ command = ["python3","scripts/pki/check-der-consumer.py"]
 timeout_seconds = 180
 
 [[checks]]
+id = "der-acceptance-evidence"
+command = ["python3","scripts/pki/der_progress.py","--require-evidence"]
+timeout_seconds = 30
+
+[[checks]]
 id = "der-cleanup"
 command = ["python3","scripts/pki/check-der-cleanup.py"]
 timeout_seconds = 300

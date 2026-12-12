@@ -1,5 +1,9 @@
 # v0.34.6 — DER public codec acceptance
 
+**In progress; not ready to tag.** The independent parser/writer evidence
+and release approval remain outstanding. The command below exercises the
+packages; it does not authorize a release.
+
 Internal milestone, not a crates.io release. This is a package-level check
 of the scalar DER implementation from v0.34.0–5, not a change to the codec
 or to the narrower `brynja-pki` API. No new backend, ASN.1 compiler, BER/CER
@@ -36,7 +40,8 @@ executable examples, not a claim that every possible value has been tested.
 | Identifier, length, contents, depth, work and output | [Framing writer](../assurance/der-foundation/consumer/src/writer.rs): independent headers and all 65,536 two-octet child bodies compared with the full reader. A short destination cannot publish a prefix. |
 | Eight basic and 22 extended types | [Standalone consumer](../assurance/der-foundation/consumer/src/lib.rs): construct, write, read and check canonical bytes against fixed examples. The extended inventory also requires 35 named test witnesses. |
 | SEQUENCE, SET, collections, CHOICE, tagging, defaults and open encodings | [Schema cases](../assurance/der-foundation/consumer/src/schema.rs): membership, order, named bits, enumeration and bindings, including EXTERNAL, INSTANCE OF, EMBEDDED PDV and CHARACTER STRING. [String alternatives](../assurance/der-foundation/consumer/src/schema/strings.rs) require deliberate selection. |
-| Signed width and length transitions | [Generated cases](../assurance/der-foundation/consumer/src/schema/acceptance.rs): compare reader and writer with the signed-width rule for every two-octet INTEGER candidate. Check independent length headers for 1,025 OCTET STRING sizes (0–1,024), truncation and unchanged short output. |
+| Signed width and length transitions | [Generated cases](../assurance/der-foundation/consumer/src/schema/acceptance.rs): compare reader and writer with the signed-width rule for every two-octet INTEGER candidate. Check independent length headers for 1,025 OCTET STRING sizes (0–1,024), truncation and unchanged short output. Larger typed examples cover both sides of 2¹⁶ and 2²⁴ bytes. |
+| OBJECT IDENTIFIER | Byte-oriented codecs preserve canonical groups at 2⁶⁴−1 and 2⁶⁴. The numeric PKI reader accepts only the former. Revalidate before arc-level dispatch. |
 | Guarded destination | [Nested example](../assurance/der-foundation/consumer/src/secret.rs) and eight binary leaf examples use synthetic data. Compare exact output to public examples and check clearing on drop and wrong-sized destinations. These do not implement a private-key decoder. |
 | Compatibility | Replay 14 reader and nine typed cases per route through the DER leaf and PKI re-exports. The larger standalone schema API does not become a PKI dispatcher. |
 
@@ -51,11 +56,17 @@ are rejected. A two-level example accepts only its declared nesting, rejects
 a third level and fails with insufficient stack or node storage. Recursive
 types require a caller-chosen finite expansion.
 
-## Evidence boundaries
+## Execution policy and evidence boundaries
+
+**Disposition: scalar only.** The codec uses the portable implementation
+for every target. There is no DER-specific runtime dispatcher, required
+instruction extension or accelerated implementation to select or qualify.
+This describes source-level selection, not compiler instruction selection.
 
 Both toolchains ran 273 ordinary library tests, three reader contracts and
-25 public consumer cases. With guarded output, the runs add 11 library and
-three consumer tests. The hosted [platform record](../assurance/der-foundation/v0.34.6-platforms.tsv)
+27 public consumer cases. With guarded output, the runs add 11 library and
+three consumer tests. The [pre-review platform record](../assurance/der-foundation/v0.34.6-platforms.tsv)
+at `85742926` covers the earlier 28-case consumer, not the revised 30. It
 separates native execution, the host-CPU Windows guest and QEMU replays.
 It records 50 distinct target/compiler/suite combinations and 20 additional
 QEMU executions of the same ARM64 and RISC-V Linux binaries. Verifying its
@@ -65,4 +76,6 @@ The [ownership and cleanup checks](../assurance/der-foundation/README.md)
 exercise the core path and optional adapter separately. Compiler checks are
 structural evidence, not proof of physical erasure or timing properties.
 Generated comparisons here are finite and deterministic. They do not imply
-an external review, certification or permission to publish.
+an external review, certification or permission to publish. The separate
+[final evidence check](../assurance/der-foundation/README.md#separate-v0346-release-prerequisite)
+requires a source-matched report and is not part of push CI.

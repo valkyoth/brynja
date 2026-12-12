@@ -1,5 +1,6 @@
 //! Public, synthetic examples. Expected bytes are independent of Brynja's writer.
 use super::*;
+use brynja_encoding_der::BasicError;
 
 // Example record: SEQUENCE { revision INTEGER (0..127),
 //     payload OCTET STRING (SIZE(2)), note [0] IMPLICIT OCTET STRING OPTIONAL }.
@@ -43,10 +44,10 @@ fn record_ranges_and_explicit_extension_boundary() {
     ];
     emit(schema, Input::Children(&mut children), &wire);
     let base = Schema::sequence(&fields[..2]).unwrap();
-    assert!(read(base, &wire).is_err());
+    assert_eq!(read(base, &wire), Err(Error::Membership));
     let mut unknown = wire;
     unknown[9] = 0x81;
-    assert!(read(schema, &unknown).is_err());
+    assert_eq!(read(schema, &unknown), Err(Error::Membership));
     reject_write(
         schema,
         &mut [
@@ -86,15 +87,21 @@ fn finite_unrolling_does_not_authorize_another_level() {
         Input::Children(&mut [Child::field(0, ONE), Child::field(1, one)]),
         two,
     );
-    assert!(read(head, three).is_err());
+    assert_eq!(read(head, three), Err(Error::Membership));
     reject_write(head, &mut [Child::field(0, ONE), Child::field(1, two)]);
-    assert!(
-        head.decode_exact::<1>(two, limits(), &mut [Slot::EMPTY; 4])
-            .is_err()
+    // One constructed level admits the outer SEQUENCE but not the nested one.
+    let shallow = sized_limits(1, 4096, 4);
+    head.decode_exact::<1>(one, shallow, &mut [Slot::EMPTY; 4])
+        .unwrap();
+    assert_eq!(
+        head.decode_exact::<1>(two, shallow, &mut [Slot::EMPTY; 4])
+            .err(),
+        Some(Error::Framing(DerError::DepthLimit))
     );
-    assert!(
+    assert_eq!(
         head.decode_exact::<8>(two, limits(), &mut [Slot::EMPTY; 3])
-            .is_err()
+            .err(),
+        Some(Error::Workspace)
     );
 }
 
@@ -146,10 +153,9 @@ fn generated_octets_match_independent_length_headers() {
         wire[header.len()..end].copy_from_slice(contents);
         let value = OctetString.decode_exact::<8>(&wire[..end], l.der).unwrap();
         assert_eq!(value.contents(), contents);
-        assert!(
-            OctetString
-                .decode_exact::<8>(&wire[..end - 1], l.der)
-                .is_err()
+        assert_eq!(
+            OctetString.decode_exact::<8>(&wire[..end - 1], l.der).err(),
+            Some(BasicError::Framing(DerError::Truncated))
         );
         let plan = OctetString
             .from_contents(contents, payload.len())
@@ -157,10 +163,73 @@ fn generated_octets_match_independent_length_headers() {
             .plan::<8>(l.der)
             .unwrap();
         let mut out = [0x55; 1028];
-        assert!(plan.write_exact(&mut out[..end - 1]).is_err());
+        assert_eq!(
+            plan.write_exact(&mut out[..end - 1]),
+            Err(DerWriteError::DestinationLength)
+        );
         assert_eq!(out, [0x55; 1028]);
         plan.write_exact(&mut out[..end]).unwrap();
         assert_eq!(&out[..end], &wire[..end]);
+    }
+}
+
+#[test]
+fn large_octets_cross_both_long_length_boundaries() {
+    extern crate std;
+    for (size, header) in [
+        (65_535, &[4, 0x82, 0xff, 0xff][..]),
+        (65_536, &[4, 0x83, 1, 0, 0]),
+        (16_777_215, &[4, 0x83, 0xff, 0xff, 0xff]),
+        (16_777_216, &[4, 0x84, 1, 0, 0, 0]),
+    ] {
+        let total = size + header.len();
+        let limits = sized_limits(2, total, header.len() - 1).der;
+        let mut wire = std::vec![0x37; total];
+        wire[..header.len()].copy_from_slice(header);
+        let value = OctetString.decode_exact::<2>(&wire, limits).unwrap();
+        assert_eq!(value.contents(), &wire[header.len()..]);
+        let mut out = std::vec![0; total];
+        value
+            .plan::<2>(limits)
+            .unwrap()
+            .write_exact(&mut out)
+            .unwrap();
+        assert_eq!(out.as_slice(), wire.as_slice());
+    }
+}
+
+#[test]
+fn oid_octet_and_numeric_profiles_have_distinct_bounds() {
+    use brynja_pki::{Asn1Error, ObjectIdentifier};
+    // OID 1.2 followed by either 2^64 - 1 or 2^64.
+    for (group, fits) in [
+        ([0x81, 255, 255, 255, 255, 255, 255, 255, 255, 127], true),
+        ([0x82, 128, 128, 128, 128, 128, 128, 128, 128, 0], false),
+    ] {
+        let mut wire = [6, 11, 42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        wire[3..].copy_from_slice(&group);
+        emit(
+            Schema::primitive(BasicType::ObjectIdentifier),
+            Input::Primitive(&wire[2..]),
+            &wire,
+        );
+        let mut relative = [0; 12];
+        relative[..2].copy_from_slice(&[13, 10]);
+        relative[2..].copy_from_slice(&group);
+        emit(
+            Schema::primitive(BasicType::RelativeOid),
+            Input::Primitive(&group),
+            &relative,
+        );
+        let element = crate::first(&wire, sized_limits(4, 4096, 4).der)
+            .unwrap()
+            .unwrap();
+        let numeric = ObjectIdentifier::decode(element);
+        if fits {
+            assert!(numeric.unwrap().arcs().eq([1, 2, u64::MAX]));
+        } else {
+            assert_eq!(numeric.err(), Some(Asn1Error::InvalidObjectIdentifier));
+        }
     }
 }
 

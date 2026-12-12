@@ -368,6 +368,44 @@ class ScopedRelease(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         progress.validate(modified, tags)
 
+    def test_der_acceptance_evidence_tracks_sources_and_report(self):
+        with patch.object(sys, 'path', [str(scoped.ROOT / 'scripts/pki'), *sys.path]):
+            import der_progress as progress
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ('crates/brynja-core', 'crates/brynja-encoding-der', 'crates/brynja-pki',
+                         'assurance/der-foundation/consumer'):
+                (root / name / 'src').mkdir(parents=True)
+                (root / name / 'Cargo.toml').touch()
+            (root / 'scripts/pki').mkdir(parents=True)
+            (root / 'scripts/pki/check-der-consumer.py').touch()
+            (root / 'Cargo.lock').touch()
+            (root / 'Cargo.toml').touch()
+            leaf = root / 'crates/brynja-encoding-der/src/lib.rs'
+            leaf.write_text('fixture')
+            source = progress.acceptance_sources(root)
+            report = root / 'v0.34.6-independent.md'
+            record = root / 'v0.34.6-independent.toml'
+            with self.assertRaisesRegex(ValueError, 'missing independent'):
+                progress.independent_evidence(root, source)
+            report.write_bytes(b'unit test fixture only')
+            digest = hashlib.sha256(report.read_bytes()).hexdigest()
+            text = ('version = "0.34.6"\nscope = "DER parser/writer differential fuzzing"\n'
+                    f'status = "PASS"\nsource_sha256 = "{source}"\nreport_sha256 = "{digest}"\n')
+            for before, after in (('PASS', 'PENDING'), ('0.34.6', '0.34.5'),
+                                  ('parser/writer', 'reader'), (digest, '')):
+                record.write_text(text.replace(before, after))
+                with self.assertRaisesRegex(ValueError, 'incomplete or stale'):
+                    progress.independent_evidence(root, source)
+            record.write_text(text)
+            progress.independent_evidence(root, source)
+            leaf.write_text('changed')
+            with self.assertRaisesRegex(ValueError, 'incomplete or stale'):
+                progress.independent_evidence(root, progress.acceptance_sources(root))
+            report.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'incomplete or stale'):
+                progress.independent_evidence(root, source)
+
     def test_der_frozen_platform_record_keeps_each_execution_and_replay(self):
         for milestone in ('0.34.3', '0.34.4', '0.34.4-schema-update', '0.34.4-open-pair', '0.34.5', '0.34.6'):
             with self.subTest(milestone=milestone):
@@ -450,7 +488,9 @@ class ScopedRelease(unittest.TestCase):
     def test_fixed_limb_internal_milestone_is_scoped_and_does_not_publish(self):
         plan = scoped.load('0.34.6')
         commands = {check['id']: check['command'] for check in plan['checks']}
-        self.assertEqual(len(commands), 54)
+        self.assertEqual(len(commands), 55)
+        self.assertEqual(commands['der-acceptance-evidence'],
+                         ['python3', 'scripts/pki/der_progress.py', '--require-evidence'])
         self.assertEqual(commands['der-ownership'], ['python3', 'scripts/pki/check-der-consumer.py'])
         self.assertIn('der-ownership', plan['ci_checks'])
         self.assertEqual(commands['der-cleanup'], ['python3', 'scripts/pki/check-der-cleanup.py'])
@@ -508,7 +548,7 @@ class ScopedRelease(unittest.TestCase):
         self.assertEqual(set(plan['ci_checks']), set(commands) -
                          {'chacha20poly1305-packaged-endpoints', 'aes-leaf-identity', 'sbom', 'dependency-policy', 'advisories', 'gmac-public-consumer', 'aead-packaged-endpoints', 'ghash-package-controls', 'ghash-packaged-endpoints',
                           'ghash-packaged-runtime-x86', 'hkdf-package-runner-tests', 'hkdf-packaged-endpoints',
-                          'aes-downstream-endpoints', 'aes-consumer-format',
+                          'der-acceptance-evidence', 'aes-downstream-endpoints', 'aes-consumer-format',
                           'aes-consumer-lint-direct', 'aes-consumer-lint-facade'})
         self.assertEqual(commands['aes-owner-contract'],
                          ['python3', 'scripts/cryptography/test-aes-owner-contract.py'])

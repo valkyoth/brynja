@@ -3,11 +3,11 @@ use super::BasicError;
 
 pub(super) fn sequence(bytes: &[u8]) -> Result<&[u8], BasicError> {
     let unsupported = BasicError::UnsupportedRepertoire;
-    // At most five different rendition aspects, each at most two digits,
-    // and four separators. No other admitted command needs more parameters.
+    // T.61 Annex D §5.4.2 does not impose a count or execution
+    // order on variable-length selector lists. The public input limit
+    // bounds the scan; do not copy, sort, execute or deduplicate them.
     let end = bytes
         .iter()
-        .take(15)
         .position(|&b| !b.is_ascii_digit() && b != b';')
         .ok_or(unsupported)?;
     let (params, command) = bytes.split_at_checked(end).ok_or(unsupported)?;
@@ -33,24 +33,14 @@ fn rendition(params: &[u8]) -> bool {
     if matches!(params, b"" | b"0") {
         return true;
     }
-    // Default stands alone (Annex E, CP03 note 5). Only combine distinct
-    // aspects; this profile does not assign an order to conflicting actions.
-    let mut seen = 0u8;
-    for field in params.split(|&b| b == b';') {
-        let aspect = match field {
-            b"1" | b"22" => 1,
-            b"3" | b"23" => 2,
-            b"4" | b"24" => 4,
-            b"9" | b"29" => 8,
-            b"26" => 16,
-            _ => return false,
-        };
-        if seen & aspect != 0 {
-            return false;
-        }
-        seen |= aspect;
-    }
-    true
+    // CP03 Note 5: default stands alone. The presentation effects of
+    // repeated or competing selections are not an encoding constraint.
+    params.split(|&b| b == b';').all(|field| {
+        matches!(
+            field,
+            b"1" | b"3" | b"4" | b"9" | b"22" | b"23" | b"24" | b"26" | b"29"
+        )
+    })
 }
 
 fn size(params: &[u8]) -> bool {

@@ -17,7 +17,7 @@ A3 = "basic::registered::g1::tests::ir180_direct_uppercase_tones_are_not_bare_tw
 A4 = "basic::registered::tests::bliss_kps::bliss_indicators_and_kps_boundaries_do_not_pass_through"
 A5 = "basic::registered::marks_tests::all_latin_letter_and_spacing_accent_pairs"
 B1 = "basic::registered::tests::controls::primary_escape_first_use_rechecks_registers_and_operands"
-B2 = "basic::registered::tests::ir77::all_51_table_entries_have_a_witness_and_no_unassigned_final_does"
+B2 = "basic::registered::tests::ir77::all_58_table_entries_have_a_witness_and_no_unassigned_final_does"
 B3 = "basic::registered::ir108::macro_tests::reference_uses_callers_locks_slots_and_picture_widths"
 B4 = "basic::registered::tests::t101_macro_controls::text_definition_reset_uses_the_picture_domain_until_its_own_boundary"
 
@@ -25,8 +25,6 @@ B4 = "basic::registered::tests::t101_macro_controls::text_definition_reset_uses_
 # to [resolved] with an authority, disposition and new shipped test.
 [remaining]
 B1b = "IR 74: identify CEX syntax from JIS C 6225:1979 or justify inapplicability."
-B2a = "IR 40/56/67/124: permitted area contents, joins and delimiters."
-B2b = "IR 73/77/107: remaining parameters, repeat predecessors, defaults and private controls."
 B2c = "IR 133/136: foreign definitions, repeat operands and invocation-dependent forms."
 B3a = "IR 108: nested calls, repeated calls, presentation-state boundaries and externally defined names."
 B3b = "IR 108: remaining invocation and picture operands versus device-specific interpretation."
@@ -45,3 +43,5 @@ A4a = { authority = "ISO-IR 169 §§1.2, 1.4 and sheets 3.627–729, note 2 with
 A5a = { authority = "ISO 6937-2:1983 §4 and 1994 §8.3(b); IR 70/90/142/156; IR 99/128 X3.110 §7.1 and Tables 26–27; T.61 §3.2.3.9", disposition = "implemented", test = "basic::registered::marks_tests::spacing_forms_follow_the_designated_edition_and_overlay_repertoire" }
 B1a = { authority = "X.680 Table 8; ECMA-35 §6.4.2; IR 7/26 sheets 4.12/4.17; IR 36/106/140 and T.61 Annex A. Preserve data, require unambiguous SS and complete operands.", disposition = "implemented", test = "basic::registered::tests::primary_data::newspaper_super_shift_uses_the_unique_other_set_once" }
 B1c = { authority = "IR 134 sheet 4.96 and ITU-T T.101 (11/94) Annex C p. 237: explicit display dimensions; normal 1-based addresses only.", disposition = "implemented", test = "basic::registered::tests::primary_data::ir134_address_width_and_bounds_are_explicit" }
+B2a = { authority = "ISO-IR 40, 56, 67, 124 and ISO 6630:1986 §§6.1–6.3; UK CSI uses the shared ISO 6429 grammar in B2b", disposition = "implemented", test = "basic::registered::tests::areas::filing_attributes_keep_separate_nonempty_ranges_and_real_separator_cells" }
+B2b = { authority = "ISO 6429:1983 Tables 1–3, §§5.3–5.4,6.6; ECMA-48:1984 §8.2, IR 73/77/107, ETS 300 072 §§3.5–6 and T.61 Annexes D/E", disposition = "implemented", test = "basic::registered::tests::ir77::iso6429_registered_defaults_private_envelopes_and_repetition" }

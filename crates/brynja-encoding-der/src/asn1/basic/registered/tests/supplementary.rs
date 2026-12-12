@@ -8,14 +8,14 @@ fn ir77_cursor_sequences_require_the_selected_set_and_complete_parameters() {
     for (params, relative, position) in [
         (&b""[..], true, true),
         (b"01", true, true),
-        (b"0", true, false),
-        (b"000", true, false),
+        (b"0", true, true),
+        (b"000", true, true),
         (b";", false, true),
         (b";12", false, true),
         (b"001;", false, true),
         (b"03;0004", false, true),
-        (b"0;1", false, false),
-        (b"1;00", false, false),
+        (b"0;1", false, true),
+        (b"1;00", false, true),
         (b"1;;", false, false),
         (b"1:2", false, false),
         (b"?2", false, false),
@@ -23,23 +23,22 @@ fn ir77_cursor_sequences_require_the_selected_set_and_complete_parameters() {
     ] {
         for final_byte in 0..=u8::MAX {
             // Count, absolute column, and row/column have distinct arities.
-            let expected = (relative && b"@ABCDEFILMPSTUVXYZae".contains(&final_byte))
+            let expected = (relative && b"@ABCDEFILMPSTUVXYZaejk".contains(&final_byte))
                 || (matches!(
                     params,
                     b"" | b"01" | b"0" | b"000" | b";" | b"001;" | b"0;1" | b"1;00" | b"1;;"
                 ) && b"JKNO".contains(&final_byte))
-                || (params == b"2 " && b"@A".contains(&final_byte))
+                || (params == b"2 " && b"@ABCDEFHINOPQR".contains(&final_byte))
                 || (relative && position && b"G`d".contains(&final_byte))
                 || (position && b"HRf".contains(&final_byte));
             for prefix in [csi, b"\x1b\"C\x85A\x9b"] {
-                // Fixed independent answers for the other 1979 functions.
+                // Fixed independent answers for the other 1983 functions.
                 let additional: &[u8] = match params {
                     b"" | b"0" | b"000" => b"WgoinQmc",
-                    b"01" => b"WgoinQmhl",
-                    b";" | b"001;" | b"0;1" | b"1;00" | b"1;;" => b"WgoinQm",
-                    b";12" => b"m",
-                    b"03;0004" => b"Wgoinmhl",
-                    b"2 " => b"CEFHI",
+                    b"01" => b"WgoinQmhlc",
+                    b";" | b"001;" | b"0;1" | b"1;00" | b"1;;" => b"WgoinQmc",
+                    b";12" => b"mc",
+                    b"03;0004" => b"Wgoinmhlc",
                     _ => b"",
                 };
                 let repeat = relative && final_byte == b'b' && prefix != csi;
@@ -70,7 +69,9 @@ fn ir77_cursor_sequences_require_the_selected_set_and_complete_parameters() {
         let body = [&b"\x1b(I!\x1b\"C\x9b012"[..], &[final_byte]].concat();
         assert!(check(&[&body[..], b"_"].concat()));
         assert!(!check(&[&body[..], b"`"].concat()));
-        assert!(!check(&[&b"\x1b\"@\x89\x9b"[..], &[final_byte]].concat()));
+        // IR 56 explicitly refers CSI to ISO 6429, just like IR 77.
+        assert!(check(&[&b"\x1b\"@\x89\x9b"[..], &[final_byte]].concat()));
+        assert!(!check(&[&b"\x1b\"E\x8a\x9b"[..], &[final_byte]].concat()));
         assert!(!check(
             &[&b"\x1b\"C\x85\x1b(vB\x9b"[..], &[final_byte], b"\x1b(ue"].concat()
         ));
@@ -112,7 +113,8 @@ fn ir77_edit_and_scroll_separate_counts_selectors_and_intermediates() {
             assert!(!valid(&[csi, bad, cmd]));
         }
     }
-    for bad in [&b"2 "[..], b"2 B", b"3J", b"12K", b"2;3N", b"?0O"] {
+    assert!(valid(&[csi, b"2 B"])); // omitted trailing default
+    for bad in [&b"2 "[..], b"2;; B", b"3J", b"12K", b"2;3N", b"?0O"] {
         assert!(!valid(&[csi, bad]));
     }
     // Completing a command neither consumes a following graphic nor resets
@@ -136,13 +138,13 @@ fn ir77_page_and_position_functions_keep_their_own_parameter_rules() {
     for (fields, count, axis, pair) in [
         (&b""[..], true, true, true),
         (b"009", true, true, true),
-        (b"000", true, false, false),
+        (b"000", true, true, true),
         (b";", false, false, true),
         (b";09", false, false, true),
         (b"01;", false, false, true),
         (b"02;01", false, false, true),
-        (b"02;00", false, false, false),
-        (b"0;1", false, false, false),
+        (b"02;00", false, false, true),
+        (b"0;1", false, false, true),
         (b"1;2;", false, false, false),
         (b"?2", false, false, false),
     ] {
@@ -205,11 +207,13 @@ fn ir105_has_no_designated_single_shift_operand_in_general_string() {
 #[test]
 fn c1_charts_are_scoped_at_first_and_subsequent_use() {
     let rows: &[(&[u8], &[u8], &[u8])] = &[
-        (b"\x1b\"E", &[0x8a], &[0x8a]),
+        (b"\x1b\"E", &[0x8a, 0x8b, 0x8c], &[0x8a]),
         (
             b"\x1b\"@",
             &[
-                0x88, 0x89, 0x8c, 0x8d, 0x8e, 0x8f, 0x98, 0x99, 0x9a, 0x9c, 0x9d,
+                0x80, 0x81, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87, 0x88, 0x89, 0x8a, 0x8b, 0x8c, 0x8d,
+                0x8e, 0x8f, 0x90, 0x91, 0x92, 0x93, 0x94, 0x95, 0x96, 0x97, 0x98, 0x99, 0x9a, 0x9c,
+                0x9d, 0x9e, 0x9f,
             ],
             &[0x89],
         ),

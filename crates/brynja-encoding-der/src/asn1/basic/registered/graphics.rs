@@ -63,6 +63,7 @@ pub(super) enum Adjacent {
     Ir180Vowel {
         dot_only: bool,
     },
+    Space,        // The actual SPACE, not a 96-cell graphic or spacing accent.
     Ir136Spacing, // A single spacing byte in the T.101 III repertoire.
     DualUse(u8, u8),
     FrenchBase(u8),
@@ -75,7 +76,7 @@ pub(super) enum Adjacent {
 impl Adjacent {
     pub(super) fn space(pending: super::Pending) -> Self {
         if pending == super::Pending::None {
-            Self::Ir136Spacing
+            Self::Space
         } else {
             Self::Graphic
         }
@@ -86,7 +87,7 @@ impl Adjacent {
     }
 
     pub(super) fn ir136_spacing(self) -> bool {
-        matches!(self, Self::Ir136Spacing | Self::Ir6Vowel)
+        matches!(self, Self::Ir136Spacing | Self::Ir6Vowel | Self::Space)
     }
 
     pub(super) fn graphic(self, set: G0, octet: u8, plain: bool) -> Result<Self, BasicError> {

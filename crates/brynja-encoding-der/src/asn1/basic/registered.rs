@@ -281,7 +281,7 @@ pub(super) fn validate(
     use g1::State;
     let mut g1 = State::Empty;
     let mut supplementary = c1::Set::initial(kind);
-    let mut area = c1::Area::Outside;
+    let mut area = c1::Area::OUTSIDE;
     let mut ir108_entry = ir108::Entry::Default;
     let mut adjacent = Adjacent::Other;
     while let Some((&octet, rest)) = bytes.split_first() {
@@ -354,7 +354,7 @@ pub(super) fn validate(
                 }
             }
             0x80..=0x9f => {
-                bytes = supplementary.consume(octet, rest, pending, graphics, previous)?
+                bytes = supplementary.consume(octet, rest, pending, graphics, previous, primary)?
             }
             0x7f if has_delete && pending == Pending::None => (),
             0x1b => {

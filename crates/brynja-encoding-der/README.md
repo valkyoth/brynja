@@ -311,14 +311,18 @@ Page counts and position reports are also validated. For example,
 or writing it never asks a terminal for its position.
 IR 77 rendition lists are edition-specific: `b"\x1b\x22C\x9b1;31m"`
 round-trips the two selectors without styling any text. REP is admitted
-after a complete graphic and is never expanded. Non-default registry font
-and device identifiers are not validated; private CSI commands are not
-accepted. IR 77 also defines four strings (DCS, OSC, PM and APC). The codec
+after a complete graphic and is never expanded. The 58 ISO 6429:1983 commands use
+their own parameter defaults. A font or device identifier is checked for
+syntax, not registration. GeneralString rejects private commands by
+default. If a protocol has agreed on their use, pass
+`GeneralStringProfile::STANDARD.with_private_iso6429()` to read or build
+a value with PU1/PU2 or private CSI framing. This grants no new escapes
+to the other types. IR 77 also defines four strings (DCS, OSC, PM and APC). The codec
 preserves their bytes through ST (`9C` hex); it does not interpret their
 payload. A successful read does **not** make the bytes safe to print verbatim
 to a terminal. The non-CSI cancel-character control likewise preserves the
 preceding graphic instead of deleting it. Selected and protected areas
-use the same graphic validation as the bibliographic spans below.
+may overlap; command payload bytes do not count as text.
 T.101 repeat has different operands in its two control sets:
 `b"\x1b\"D\x98\x42X"` carries a count before the IR 6 letter X, while
 `b"\x1b\"F\x90 \x86\x42"` takes the preceding SPACE as its operand.
@@ -360,11 +364,18 @@ execute display commands. Each span must enclose at least one complete
 graphic. Normally it ends with its matching delimiter. The active graphic set still
 applies inside the span: Japanese two-byte characters, for example, cannot
 be split by its end marker. Graphic designations and shifts persist after
-the span. Nested spans are not supported. IR 67 and IR 124 have one exception
+the span. Different bibliographic attributes may overlap. Each needs
+its own matching end and actual text; a keyword can contain an annotation,
+but a keyword cannot open a second keyword. IR 67 and IR 124 have one exception
 to the explicit-end rule: in `b"A\x1b\"B\x9eBC"`, the suffix `BC` runs to
 the end of the value. The reader preserves the marker and the writer does
 not add a terminator. The same registrations accept CUS (87 hex) between
 two graphic strings to mark a sorting join; neither string is removed.
+IR 40 uses a SPACE after CUS, an optional syllable break between nonblank
+characters and an indicator before a non-standard character. The indicated
+character must still be representable. IR 56 preserves the UK display
+attributes; a colour or box control never assigns a graphic repertoire.
+
 GraphicString, ObjectDescriptor and GeneralString accept spacing graphics from twenty
 ISO 646 sets, including the Swedish basic and names variants, Norwegian
 versions 1 and 2, and the Olivetti and IBM Portuguese and Spanish variants.

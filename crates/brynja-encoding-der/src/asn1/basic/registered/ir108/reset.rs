@@ -49,7 +49,7 @@ fn run_suffix(
         Some(ResetBody::Texture) => (Body::Texture, None),
     };
     let mut stored_end = outer_end;
-    let mut area = c1::Area::Outside;
+    let mut area = c1::Area::OUTSIDE;
     while let [byte, tail @ ..] = body {
         // A stored (not presented) macro does not execute its designations.
         // Require collection under the entry C1 and validation under the
@@ -84,6 +84,12 @@ fn run_suffix(
             if !body.first().is_some_and(|&b| c1.filing_operand(b)) {
                 previous = Previous::Control;
             }
+            continue;
+        }
+        if c1.c1_shift(*byte) {
+            let (adjacent, end) = registers.c1_shift(*byte, tail, primary, previous.adjacent())?;
+            previous = Previous::Registered(adjacent);
+            body = end;
             continue;
         }
         let next = match byte {
@@ -135,9 +141,14 @@ fn run_suffix(
                 }
                 rest
             }
-            0x80..=0x9f if c1 != c1::Set::Ir136 => {
-                c1.consume(*byte, tail, Pending::None, graphics, previous.adjacent())?
-            }
+            0x80..=0x9f if c1 != c1::Set::Ir136 => c1.consume(
+                *byte,
+                tail,
+                Pending::None,
+                graphics,
+                previous.adjacent(),
+                primary,
+            )?,
             0x1f if primary.is_ir135() => {
                 registers = Registers::INITIAL;
                 domain = Domain::INITIAL;
@@ -154,7 +165,7 @@ fn run_suffix(
                     registers.registered_item(body, Some(&mut domain), previous, primary)?;
                 // A picture opcode can look like graphic data but is not
                 // a character inside a filing/selection span or after CUS.
-                if !matches!(area, c1::Area::Outside) && !previous.adjacent().is_graphic() {
+                if area.active() && !previous.adjacent().is_graphic() {
                     return Err(BasicError::UnsupportedRepertoire);
                 }
                 continue;

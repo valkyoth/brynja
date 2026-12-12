@@ -39,7 +39,7 @@ fn span_switches_consume_graphics_and_preserve_the_outer_state() {
         (b"\x1b\"C\x85\x1b-J\x1b~\xc2\x86e\x87", false),
         (b"\x1b\"C\x86X\x87\x94", false), // CCH sees the delimiter, not X
         (b"\x1b\"C\x86X\x87\x9b2b", false), // likewise REP
-        (b"\x1b\"C\x86X\x96Y\x97\x87", false), // nested
+        (b"\x1b\"C\x86X\x96Y\x97\x87", true), // selected and protected
         (b"\x1b\"B\x88X\x1b&@\x1b\"B\x8bY\x89", false), // C1 switch
         (b"\x1b\"B\x9eX\x9eY\x9f", false), // no implicit filing boundary
     ] {
@@ -148,4 +148,89 @@ fn newspaper_instructions_bind_delimiters_to_the_active_primary_set() {
     }
     // In default IR 1 these bytes are form feed and vertical tab, not SCD/ECD.
     assert!(accepted(b"\x0c\x0b"));
+}
+
+#[test]
+fn filing_attributes_keep_separate_nonempty_ranges_and_real_separator_cells() {
+    for prefix in [&b"\x1b\"E"[..], b"\x1b\"B", b"\x1b&@\x1b\"B"] {
+        let din = prefix.ends_with(b"E");
+        let starts = if din {
+            &b"\x88\x91\x93\x9c\x9e"[..]
+        } else {
+            b"\x88\x91\x95\x97\x9c\x9e"
+        };
+        let check = |body: &[u8]| accepted(&[prefix, body].concat());
+        for &a in starts {
+            for &b in starts {
+                let allowed =
+                    a != b && !matches!((a, b), (0x93, 0x9c | 0x9e) | (0x9c | 0x9e, 0x93));
+                for body in [[a, b, b'A', b + 1, a + 1], [a, b, b'A', a + 1, b + 1]] {
+                    assert_eq!(check(&body), allowed, "{body:?}");
+                }
+                assert!(!check(&[a, b'A', b, b + 1, a + 1]));
+                assert!(!check(&[a, b, b'A', a + 1, a + 1]));
+            }
+        }
+        // Keep the comma / SPACE: do not concatenate, refile or pad.
+        assert_eq!(check(b"\x9c1\x87,000\x87,000\x9d"), !din);
+        assert!(check(b"\x9cNew\x87 York\x9d"));
+        assert!(!check(b"\x9cNew\x87\x9d"));
+        assert!(!check(b"\x9cNew\x87\x1b$B$\x9d"));
+        // TCI/ICI in IR 40, PLD/PLU in IR 124; unassigned in IR 67.
+        assert_eq!(check(b"\x9cH\x8b2\x8cO\x9d"), din || prefix.len() == 6);
+        assert!(!check(b"\x9c\x8b\x8c\x9d"));
+        assert_eq!(check(b"\x9cA\x9dB\x9e\x91x\x92"), !din);
+    }
+    for setup in [&b""[..], b"\x1b!K\x1f@@"] {
+        for (text, ok) in [
+            (&b"A\x1b\"E\x87 B"[..], true),
+            (b"A\x1b\"E\x87 ", false),
+            (b"A\x1b\"E\x87X", false),
+            (b"A\x1b\"E\x87\x1b-A\x0e B", false), // 96-set cell, not SPACE
+            (b"A\x1b\"E\x87 \x1b(I!", true),
+            (b"A\x1b\"E\x87 \x1b(I~", false),
+            (b"com\x1b\"E\x8dpose", true),
+            (b"\x1b\"E\x8dpose", false),
+            (b"com\x1b\"E\x8d", false),
+            (b"\x1b\"E\x99\x1b$B$\x22", true),
+            (b"\x1b\"E\x99\x1b$B$", false),
+            (b"\x1b\"E\x99\x07", false),
+            (b"\x1b\"E\x9c\x8a\x9d", false),
+            (b"\x1b\"E\x91B\x8b012\x8cinfo\x92", true),
+        ] {
+            assert_eq!(accepted(&[setup, text].concat()), ok, "{setup:?} {text:?}");
+        }
+    }
+}
+
+#[test]
+fn ir40_shifts_and_uk_attributes_do_not_borrow_undesignated_graphics() {
+    let nsr = b"\x1b!K\x1f@@";
+    for code in [0x8e, 0x8f] {
+        for cell in 0..=u8::MAX {
+            let tail = [code, cell];
+            let assigned = match code {
+                0x8e => matches!(cell, 0x21..=0x3f|0x50..=0x7e),
+                _ => matches!(cell, 0x21..=0x3f|0x5f..=0x7e),
+            };
+            assert!(!accepted(&[&b"\x1b\"E"[..], &tail].concat()));
+            assert_eq!(accepted(&[&nsr[..], b"\x1b\"E", &tail].concat()), assigned);
+            assert_eq!(
+                accepted(&[&nsr[..], b"\x1b\"E\x9c", &tail, b"\x9d"].concat()),
+                assigned
+            );
+        }
+    }
+    assert!(accepted(b"\x1b!K\x1f@@\x1b\"E\x8eBeA"));
+    assert!(!accepted(b"\x1b!K\x1f@@\x1b\"E\x8eB\x8a"));
+    for b in 0x80..=0x9f {
+        let body = [0x1b, b'(', b'I', b'!', 0x1b, b'"', b'@', b];
+        for (tail, ok) in [(b"_", true), (b"~", false)] {
+            if b != 0x9b {
+                assert_eq!(accepted(&[&body[..], tail].concat()), ok);
+            }
+        }
+    }
+    assert!(accepted(b"\x1b\"@\x8b\x92X\x9e\x99\x9f\x8a\x9b2;3H"));
+    assert!(!accepted(b"\x1b\"@\x8b\x92\x9b2;3"));
 }

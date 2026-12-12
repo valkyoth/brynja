@@ -8001,14 +8001,16 @@ The pinned graphic inventory provides 89 explicit G0 and 43 G1 designations,
 not explicit G2/G3 operands for IR 105. The T.101 reset assigns G2/G3
 implicitly but does not establish IR 105's ISO 4873 profile. The accepted
 inventory is 154 witnessed registrations and
-one not applicable; this closes the count, not the repertoire gaps. For IR 67/124,
-packaged fixtures cover a sorting join and a cyclic permutation extending to the
-end of GeneralString. Neither operation performs catalogue filing. TeletexString and IR 107
+one not applicable; this closes the count, not the repertoire gaps.
+IR 40/67/124 support independent bibliographic ranges, filing joins and
+the two permutation forms where assigned. IR 56 preserves all 31
+presentation attributes and shares the ISO 6429 sequence grammar.
+The codec does not sort records or execute display controls. TeletexString and IR 107
 GeneralString admit seven T.61 presentation commands with defaults and
-bounded rendition lists. IR 77 GeneralString now has a tested operand profile
-for every one of the 51 CSI function names in the 1979 tables. This is not
-full operand coverage. IR 77 also validates the wire format of DCS, OSC, PM and APC;
-neither profile executes controls. VideotexString
+complete selector lists within the caller's byte budget. IR 77 now checks
+the 58 ISO 6429:1983 CSI functions and the wire format of DCS, OSC, PM
+and APC. Private CSI or PU1/PU2 requires an explicit protocol agreement;
+identifiers are checked for syntax, not membership. No control is executed. VideotexString
 and IR 73 GeneralString admit IR 73's standalone attributes and reviewed
 parallel CSI sequences, including bounded scrolling areas. All five types admit IR 150 Greek primary graphics and
 three multibyte registrations: Japanese IR 87 and IR 168, and Chinese IR 165.

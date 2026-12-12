@@ -94,6 +94,8 @@ fn teletex_defaults_lists_and_optional_page_commands() {
         b" B",
         b"15 J",
         b"3;4m",
+        b"4;24m",
+        b"4;4m",
         b"26;22;23;24;29m",
         b";50 B",
         b"100;200 B",
@@ -121,8 +123,6 @@ fn teletex_defaults_lists_and_optional_page_commands() {
         b"4;m",
         b"3;;4m",
         b"4;0m",
-        b"4;24m",
-        b"4;4m",
         b"2;4m",
         b"4:3m",
         b"22;23;24;26;29;m",
@@ -134,7 +134,7 @@ fn teletex_defaults_lists_and_optional_page_commands() {
         check(suffix, false);
     }
     // Test every pairing of the listed rendition parameters without using
-    // the implementation's masks. A list can address each aspect only once.
+    // the implementation's recognizer. T.61 CP03 forbids only combining default.
     let groups: &[&[&[u8]]] = &[
         &[b"1", b"22"],
         &[b"3", b"23"],
@@ -142,11 +142,11 @@ fn teletex_defaults_lists_and_optional_page_commands() {
         &[b"9", b"29"],
         &[b"26"],
     ];
-    for (i, &left) in groups.iter().enumerate() {
-        for (j, &right) in groups.iter().enumerate() {
+    for &left in groups {
+        for &right in groups {
             for &a in left {
                 for &b in right {
-                    check(&[a, b";", b, b"m"].concat(), i != j);
+                    check(&[a, b";", b, b"m"].concat(), true);
                 }
             }
         }

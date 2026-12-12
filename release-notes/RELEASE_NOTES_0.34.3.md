@@ -822,10 +822,10 @@ does not render a videotex page or apply bibliographic sorting rules.
 
 | ISO-IR | Designation | Standalone octets (hex) | Other accepted forms |
 | --- | --- | --- | --- |
-| 40 (DIN 31626) | `ESC " E` | 8A (fill character) | Non-sorting, annotation, item specification, keyword and explicitly ended permutation spans |
-| 56 (UK videotex) | `ESC " @` | 88–89, 8C–8F, 98–9A, 9C–9D | No implicit switch to a mosaic repertoire |
+| 40 (DIN 31626) | `ESC " E` | 8A–8C (fill and field references) | CUS, OSC, INC, post-reset SS2/3; non-sorting, annotation, item specification, keyword and explicitly ended permutation spans |
+| 56 (UK videotex) | `ESC " @` | 80–9A, 9C–9F | ISO 6429 CSI; no implicit change of G0/G1 |
 | 67 (ISO 6630) | `ESC " B` | None in this subset | Sorting join; non-sorting, annotation, sorting interpolation, secondary sorting, keyword and explicit or end-of-value permutation spans |
-| 77 (ISO 6429) | `ESC " C` | 84–85, 88–8D, 93, 95 | The CSI profiles below; cancel after a graphic; selected and protected graphic areas |
+| 77 (ISO 6429) | `ESC " C` | 84–85, 88–8D, 93, 95 | CSI; CCH after a graphic; overlapping selected/protected ranges; SS2/3 after reset; private PU1/PU2 only by agreement |
 | 124 (revised ISO 6630) | `ESC & @ ESC " B` | 8B–8C | The same spans as IR 67; the original edition does not have these partial-line controls |
 | 133 (T.101 I) | `ESC " D` | 80–8A, 8E–8F, 99–9A, 9E–9F | Size, colour, flash, conceal and forward repeat; these and the standalone controls also work inside photo definitions |
 | 136 (T.101 III) | `ESC " F` | 88–90, 95–9F | Spacing-byte repeats; macro, glyph and texture definitions with text, field attributes and repeats |
@@ -914,54 +914,50 @@ bodies and visual results are not qualified.
 
 ### IR 77 CSI operand profiles
 
-[IR 77](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/077.pdf) assigns
-CSI at 9B. For this subset, [ECMA-48](https://ecma-international.org/wp-content/uploads/ECMA-48_5th_edition_june_1991.pdf)
-§5.4.2 gives the numeric parameter syntax. The
-[1979 edition, Table 2](https://ecma-international.org/wp-content/uploads/ECMA-48_2nd_edition_august_1979.pdf#page=17)
-assigns the finals: A–F, I, Y and Z take a single decimal count or its
-default; G takes one absolute column. H takes row and column; either may default and
-the trailing separator may be omitted. This profile admits only positive or
-omitted absolute coordinates. Leading zeroes are preserved, counts never
-become machine integers, and no movement is executed.
+[IR 77](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/077.pdf) and
+IR 56 both delegate CSI (9B) to ISO 6429. Use the registration-era
+[ISO 6429:1983 Tables 2–3 and §§5.3–5.4](https://cdn.standards.iteh.ai/samples/12780/7eb8ef45214c4029ab5d8a4fb75a58bd/ISO-6429-1983.pdf#page=9)
+for the **58** assigned finals (43 without an intermediate, 15 with SP).
+The earlier ECMA-48:1979 inventory of 51 missed HPB, VPB, HTSA, IDCS,
+PPA, PPR and PPB. For parameter domains consult
+[ECMA-48, March 1984 §8.2](https://ecma-international.org/wp-content/uploads/ECMA-48_3rd_edition_march_1984.pdf#page=34)
+for the matching functions, not later additions to ISO 6429.
+The respective PDFs have SHA-256 `f95e821ce95065a7fc38c96d73de89d11f80ea9f6dc7505db6565532db88a84e`
+and `5153c01d64e7e4379289afe9d34df7877681a9489a478a6c3e72d9478d19cba4`.
 
-The same edition (Tables 2–3 and §7.2) defines five count-based edits
-(ICH, DCH, IL, DL, ECH) and four scroll directions (SU, SD, SL, SR).
-Horizontal scroll requires a SPACE intermediate before the final @ or A;
-without it those finals select insert-character or cursor-up. ED, EL, EF
-and EA instead accept lists of selectors 0, 1 or 2 (omitted means 0).
-Leading zeroes and empty fields are preserved. Every selector must be valid,
-including the last one; the codec does not perform any erasure.
+Numeric zero, leading zeroes, interior omissions and omitted trailing
+fields are checked against the function's defaults (§5.4.1). Spelling is
+preserved, not normalized. Counts and identifiers are not parsed as machine
+integers. Selective lists are checked to the last field but never executed.
 
-IR 77 NP/PP and HPR/VPR take one optional count. HPA/VPA take one
-absolute coordinate; HVP and CPR use a vertical then a horizontal
-coordinate, with the same positive-or-omitted policy as CUP. A position
-report is preserved as data, not generated from the host. A two-field
-IR 73 scrolling-region command ending in U must not be interpreted as
-an IR 77 next-page count merely because the final byte is the same.
-
-For the remaining 19 names, the parser uses the 1979 edition's parameter
-and function tables (§§4.4 and 7.2), not a modern terminal's command list:
-
-| Commands | Admitted fields |
+| Forms | Operand rules |
 | --- | --- |
-| CTC, TBC, DSR, DAQ, MC, SEE | Decimal selector lists: respectively 0–6, 0–4, 0–6, 0–9, 0–7 and 0–3. |
-| SGR, SM, RM | SGR: 0–8, 10–20, 30–37, 40–47. Set/reset mode: 1–7 or 10–19, no default. |
-| JFY, QUAD, SSU | Justification 0–8, quad 0–5, size unit 1–5. SSU has no default. |
-| GSM, GSS, SPI, TSS | GSM takes two percentage fields with defaults. GSS/TSS each need one positive size; SPI needs two. |
-| FNT, DA | FNT admits slots 0–9 and the default identifier only. DA admits the zero/default request, not an unverified device ID. |
-| REP | One count after a completed graphic in the active set. No expansion; control predecessors and first use on designation are not admitted. |
+| Table 2: @–G, I, L, M, P, S–V, X–Z, 60 hex, a, d, e, j, k | Single count or position with default, including horizontal and vertical backward movement. |
+| H, R, f | Row and column with defaults. Three fields are invalid. |
+| ED, EL, EF, EA | Selector list from 0–2. |
+| CTC, TBC, DAQ, DSR, MC, SEE | Lists from 0–6, 0–4, 0–10, 0–6, 0–7 and 0–3 respectively. |
+| SGR, SM, RM | SGR: 0–25, 27–37, 39–47 or 49. Mode: 1–7, 10–19 or 21; no default. The optional appendix convention for reserved mode 20 is not inferred. |
+| DA | Decimal identifiers or the default request. No lookup or request is made. |
+| REP | One count with default after a completed graphic, including SPACE. The 1984 §8.2.65 rule leaves a control predecessor undefined, unlike the 1979 wording. |
+| Table 3: SP @, A, P, Q, R | One optional count or position, including all three page positions. |
+| SP B, D | GSM takes two percentages with defaults. FNT takes a slot 0–9 and a decimal identifier. A trailing default may be omitted. |
+| SP C, E, G, N | GSS/TSS require one positive size, SPI two, HTSA one or more positions without defaults. |
+| SP F, H, I, O | JFY 0–8, QUAD 0–5, SSU 1–4, IDCS 1–2. SSU and IDCS have no default. |
 
-JFY, QUAD, SSU, GSM, GSS, SPI, TSS and FNT use the SPACE intermediate. Keep the semicolon
-when giving only one of the two GSM or FNT values. Empty/all-zero fields
-select a default only where admitted. Selective lists are checked to the
-last field; the codec does not resolve conflicting display effects.
-All 51 CSI names have a tested form; this does not add arbitrary private
-CSI commands or a terminal interpreter.
+Font and device identifiers are checked for syntax, not registry membership.
+`GeneralStringProfile::with_private_iso6429` is an explicit agreement for
+PU1/PU2 in IR 77 and private CSI in IR 56/77. A parameter string beginning
+with 3/12–3/15 has private syntax within column 3. Private finals are 70–7E
+hex with zero or more intermediate bytes (20–2F). The option does not
+admit reserved standard finals or unframed data. These are control functions
+for an application, not instructions to the codec. The default profile and
+the other four string types do not acquire this syntax.
 
-Outside CSI, STS and MW are standalone: decoding never transmits data or
-acknowledges a message. CCH must follow a completed graphic (including SPACE);
-reading or writing preserves both the graphic and CCH. SSA/ESA and SPA/EPA
-use the bounded span profile below.
+Outside CSI, STS and MW are standalone. CCH must follow a completed
+graphic; both are preserved. SS2 and SS3 use post-reset G2/G3 with
+21–7E operands. SSA/ESA and SPA/EPA can overlap (§6.6); each range must
+contain text, not just a command payload. A control sequence does not
+supply an operand for REP or CCH.
 
 For DCS (90), OSC (9D), PM (9E) and APC (9F), the [1983 registration,
 sheets 5 and 7](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/077.pdf#page=5)
@@ -980,7 +976,13 @@ A span encloses nonempty graphic text in the current G0 or invoked G1.
 The same decoder checks assignments, multibyte pairs and pending accents
 inside and outside the span. Graphic designations and locking shifts must
 supply their first graphic as usual; closing the span does not undo them.
-Other controls and nested spans are not admitted. An end marker cannot
+A bounded bit set tracks open bibliographic attributes independently. This
+permits keyword, annotation and filing ranges to overlap without treating
+one kind of end as another. Reopening the same attribute is ambiguous;
+IR 40 also excludes keyword or permutation information from item
+specifications. IR 124 partial-line controls, IR 40 field references and
+fillers can occur within text, but cannot supply the required graphic.
+No control-set change is inferred within an open range. An end marker cannot
 stand in for a missing second byte or the base of an accent.
 
 PSB/PSE (9E/9F) preserve a permutation span without reordering it.
@@ -994,6 +996,28 @@ graphic after it. An immediately used C1 designation does not supply or
 erase that left operand. For a cyclic permutation the suffix must be graphic
 text through the end of this DER value. No interior catalogue boundary is
 inferred. The earlier IR 40 profile still requires an explicit PSE.
+
+[ISO 6630:1986 §§6.1–6.3](https://cdn.standards.iteh.ai/samples/13047/36b69a2d1e284fc4b6923c762faf297d/SIST-ISO-6630-1996.pdf#page=8)
+shows CUS **before** the separator. An IR 67/124 separator is not
+necessarily SPACE; the registrations also allow adjoining strings. We
+preserve every supplied character, including a non-filing unit's own
+trailing SPACE; the encoder never adds display padding. The identity
+of a catalogue element and the choice of its separators are not in DER.
+Reviewed SIST reproduction SHA-256: `9c1bb9d6bcadc1f1f73f755cf6fce1d14a696a43a0f976467e585059b1bdd787`.
+
+For IR 40, CUS requires an actual SPACE between nonblank graphics.
+A shifted 96-cell graphic at 20 is not that SPACE. OSC marks a break
+between nonblank graphics, INC precedes a real character, and the control
+set does not define the catalogue record to which TCI/ICI refer. SS2/3
+select one assigned G2/G3 cell (21–7E) after NSR; an accent also needs a
+base. Neither control authorizes a new register or an unassigned cell.
+
+[IR 56](https://standards.iso.org/iso-iec/tr/2375/ed-1/en/056.pdf)
+defines display attributes including boxing and hold/release mosaic. The
+registration's final note makes them line attributes, not paired character
+payloads. The codec preserves them without simulating a device or
+designating new graphic charts. Only CSI consumes further bytes; its
+definition points to ISO 6429, so it shares the IR 77 sequence parser.
 
 IR 105 is
 still unsupported: both of its controls require an appropriately designated
@@ -1024,10 +1048,10 @@ parameters precede the suffix below. `SP` is one literal space octet.
 
 Omission selects the command default. For GSM an empty or zero field denotes
 100 and the trailing default may be omitted (Annex D). Leading zeroes are
-not accepted (§4.2.3.1). For SGR the default cannot appear in a list; this
-profile also excludes repeated or competing selections for the same aspect.
-For example, italic plus underline is accepted; underline plus cancel-underline
-in the same command is not. At most 14 parameter bytes are needed.
+not accepted (§4.2.3.1). For SGR the default cannot appear in a list.
+T.61 Annex D §5.4.2 does not impose a count or execution order on variable
+lists. Repeated selectors, including cancel selectors, are preserved. No
+display outcome is inferred. The input budget bounds the full scan.
 
 The codec preserves the wire form. It does not negotiate optional terminal
 capabilities, render a page, or claim that a size or direction is usable
@@ -1049,7 +1073,9 @@ The decoder compares the numeric bounds and the writer preserves their exact
 spelling. Verifying the rows fit a particular screen is not part of DER.
 The longest admitted CSI consumes nine octets including the introducer.
 Serial-only stop conceal (`CSI B`), seven-bit aliases and arbitrary terminal
-sequences are not admitted. No control changes the active graphic registers.
+sequences are not admitted. ETS 300 072 §§3.5.2 and 3.6.2 also describe
+screen/row and peripheral escape sequences; those are not ISO-IR
+designations allowed by X.690 §8.23.5.1. No control changes the active graphic registers.
 
 For IR 13 Katakana, designate G0 with `ESC ( I` and use positions 21–5F
 hex. VideotexString, GraphicString, ObjectDescriptor and GeneralString

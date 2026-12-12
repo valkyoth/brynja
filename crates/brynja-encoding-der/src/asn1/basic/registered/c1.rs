@@ -16,17 +16,8 @@ pub(super) enum Set {
     Ir136,
 }
 
-// An explicit begin/end pair encloses characters, not opaque bytes. Keep
-// the outer decoder's live G0/G1 and pending-mark state; no nested parser.
-pub(super) enum Area {
-    Outside,
-    AfterJoin,
-    Inside {
-        end: u8,
-        nonempty: bool,
-        cyclic: bool,
-    },
-}
+mod areas;
+pub(super) use areas::Area;
 
 #[derive(Clone, Copy)]
 pub(super) enum GraphicContext {
@@ -113,87 +104,6 @@ impl GraphicContext {
     }
 }
 
-impl Area {
-    pub(super) fn may_finish(&self, last: Adjacent) -> bool {
-        match self {
-            Self::Outside => true,
-            Self::AfterJoin => last.is_graphic(),
-            Self::Inside {
-                cyclic, nonempty, ..
-            } => *cyclic && *nonempty && last.is_graphic(),
-        }
-    }
-
-    // True consumes a delimiter. False delegates the ordinary byte to the
-    // decoder, which still checks the repertoire and the whole character.
-    pub(super) fn delimiter(
-        &mut self,
-        (set, primary): (Set, super::c0::Set),
-        octet: u8,
-        rest: &[u8],
-        pending: Pending,
-        invocation: GraphicContext,
-        previous: Adjacent,
-    ) -> Result<bool, BasicError> {
-        if matches!(self, Self::AfterJoin) && pending == Pending::None && previous.is_graphic() {
-            *self = Self::Outside;
-        }
-        if !matches!(self, Self::Outside) {
-            if let Self::Inside { end, nonempty, .. } = self
-                && octet == *end
-            {
-                if !*nonempty || pending != Pending::None {
-                    return Err(INVALID);
-                }
-                *self = Self::Outside;
-                return Ok(true);
-            }
-            // These designations and shifts require an actual first graphic
-            // in the outer decoder. Never count DELETE after LS0 as one.
-            if !invocation.starts(primary, octet, rest) {
-                return Err(INVALID);
-            }
-            if let Self::Inside { nonempty, .. } = self {
-                *nonempty = true;
-            }
-            return Ok(false);
-        }
-        if set.filing_operand(octet) && octet == 0x87 {
-            // CUS joins two strings for filing. Require its next character
-            // to complete in the live graphic decoder, not just look graphic.
-            if pending != Pending::None || !previous.is_graphic() {
-                return Err(INVALID);
-            }
-            *self = Self::AfterJoin;
-            return Ok(true);
-        }
-        let end = match (set, octet) {
-            _ if primary.starts_instruction(octet) => 0x0b, // NATS typesetting instruction
-            (Set::Ir40 | Set::Ir67 | Set::Ir124, 0x88) => 0x89, // non-sorting
-            (Set::Ir40 | Set::Ir67 | Set::Ir124, 0x91) => 0x92, // annotation
-            (Set::Ir40, 0x93) => 0x94,                      // item specification
-            (Set::Ir67 | Set::Ir124, 0x95) => 0x96,         // sorting interpolation
-            (Set::Ir67 | Set::Ir124, 0x97) => 0x98,         // secondary sorting
-            (Set::Ir40 | Set::Ir67 | Set::Ir124, 0x9c) => 0x9d, // keyword
-            (Set::Ir40 | Set::Ir67 | Set::Ir124, 0x9e) => 0x9f, // permutation
-            (Set::Ir77, 0x86) => 0x87,                      // selected area
-            (Set::Ir77, 0x96) => 0x97,                      // protected area
-            _ => return Ok(false),
-        };
-        if pending != Pending::None {
-            return Err(BasicError::UnsupportedRepertoire);
-        }
-        *self = Self::Inside {
-            end,
-            nonempty: false,
-            // IR 67/124 allow PSB without PSE. In this profile the second
-            // part must then run to the end of the DER value.
-            cyclic: set.filing_operand(octet) && octet == 0x9e && previous.is_graphic(),
-        };
-        Ok(true)
-    }
-}
-
 // The same non-definition C1 grammar applies at top level and in a macro.
 // RPC validates the following graphic but leaves it to the caller's text
 // decoder. A selector/count is never interpreted as an independent graphic.
@@ -276,8 +186,15 @@ impl Set {
         )
     }
 
+    pub(super) fn c1_shift(self, byte: u8) -> bool {
+        matches!(self, Self::Ir40 | Self::Ir77) && matches!(byte, 0x8e | 0x8f)
+    }
+
     pub(super) fn filing_operand(self, byte: u8) -> bool {
-        matches!(self, Self::Ir67 | Self::Ir124) && matches!(byte, 0x87 | 0x9e)
+        matches!(
+            (self, byte),
+            (Self::Ir67 | Self::Ir124, 0x87 | 0x9e) | (Self::Ir40, 0x87 | 0x8d)
+        )
     }
 
     pub(super) fn initial(kind: BasicType) -> Self {
@@ -295,6 +212,7 @@ impl Set {
         pending: Pending,
         graphics: GraphicContext,
         previous: Adjacent,
+        primary: super::c0::Set,
     ) -> Result<&[u8], BasicError> {
         match (self, first) {
             (Self::Ir73, _) if pending == Pending::None => ir73::consume(first, rest),
@@ -303,7 +221,12 @@ impl Set {
                 Ok(rest)
             }
             (Self::Ir107, 0x9b) if pending == Pending::None => ir107::sequence(rest),
-            (Self::Ir77, 0x9b) if pending == Pending::None => ir77::sequence(rest, previous),
+            (Self::Ir56 | Self::Ir77, 0x9b) if pending == Pending::None => {
+                ir77::sequence(rest, previous, primary.private_iso6429())
+            }
+            (Self::Ir77, 0x91 | 0x92) if pending == Pending::None && primary.private_iso6429() => {
+                Ok(rest)
+            }
             (Self::Ir77, 0x90 | 0x9d..=0x9f) if pending == Pending::None => {
                 ir77::command_string(rest)
             }
@@ -314,8 +237,8 @@ impl Set {
             (Self::Ir136, _) if pending == Pending::None => ir136_item(first, rest, previous),
             // Standalone presentation controls. Do not consume a parameter,
             // execute a display command or reinterpret a shifted graphic set.
-            (Self::Ir40, 0x8a)
-            | (Self::Ir56, 0x88..=0x89 | 0x8c..=0x8f | 0x98..=0x9a | 0x9c..=0x9d)
+            (Self::Ir40, 0x8a..=0x8c)
+            | (Self::Ir56, 0x80..=0x9a | 0x9c..=0x9f)
             | (Self::Ir77, 0x84..=0x85 | 0x88..=0x8d | 0x93 | 0x95)
             | (Self::Ir124, 0x8b..=0x8c)
                 if pending == Pending::None =>

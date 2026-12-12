@@ -2,7 +2,7 @@
 
 use super::{BasicError, BasicType, BasicValue, DerLimits, registered};
 
-/// Explicit GeneralString context for applications using IR 134 addresses.
+/// Explicit GeneralString context for display addresses and privately agreed controls.
 ///
 /// The context belongs to the calling protocol, not to the DER octets.
 /// Use the same agreement at both ends. Ordinary
@@ -21,18 +21,51 @@ use super::{BasicError, BasicType, BasicValue, DerLimits, registered};
 /// ```
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct GeneralStringProfile {
-    rows: u16,
-    columns: u16,
+    display: Option<(u16, u16)>,
+    pub(super) private_iso6429: bool,
 }
 
 impl GeneralStringProfile {
+    /// The same grammar as [`BasicType::GeneralString`], without private
+    /// control agreements or display dimensions.
+    pub const STANDARD: Self = Self {
+        display: None,
+        private_iso6429: false,
+    };
+
+    /// Admit the private-use wire forms of ISO 6429 in an agreed protocol.
+    ///
+    /// Enables PU1/PU2 in IR 77 and private CSI parameters or finals in
+    /// IR 56/77. This checks framing, **not** the meaning of private data.
+    /// No command is executed. Do not send untrusted values to a terminal.
+    /// This does not enable private forms for TeletexString or VideotexString.
+    ///
+    /// ```rust
+    /// use brynja_encoding_der::GeneralStringProfile;
+    /// let body = b"\x1b\x22C\x91";
+    /// let ordinary = GeneralStringProfile::STANDARD;
+    /// assert!(ordinary.from_contents(body, body.len()).is_err());
+    /// let agreed = ordinary.with_private_iso6429();
+    /// assert!(agreed.from_contents(body, body.len()).is_ok());
+    /// ```
+    #[must_use]
+    pub const fn with_private_iso6429(self) -> Self {
+        Self {
+            private_iso6429: true,
+            ..self
+        }
+    }
+
     /// Set the agreed IR 134 display dimensions (each 1–4095).
     /// When either exceeds 63, both coordinates use two six-bit digits.
     pub const fn for_ir134(rows: u16, columns: u16) -> Option<Self> {
         if rows == 0 || columns == 0 || rows > 4095 || columns > 4095 {
             return None;
         }
-        Some(Self { rows, columns })
+        Some(Self {
+            display: Some((rows, columns)),
+            ..Self::STANDARD
+        })
     }
 
     /// Check GeneralString contents (no TLV), enforcing the public byte ceiling.
@@ -63,10 +96,11 @@ impl GeneralStringProfile {
     // IR 134 sheet 4.96. A single high dimension widens BOTH fields.
     // Do not let a missing column fall through as ordinary text.
     pub(super) fn address(self, bytes: &[u8]) -> Result<&[u8], BasicError> {
-        let wide = self.rows > 63 || self.columns > 63;
+        let (rows, columns) = self.display.ok_or(BasicError::UnsupportedRepertoire)?;
+        let wide = rows > 63 || columns > 63;
         let (row, rest) = coordinate(bytes, wide)?;
         let (column, tail) = coordinate(rest, wide)?;
-        if row == 0 || column == 0 || row > self.rows || column > self.columns {
+        if row == 0 || column == 0 || row > rows || column > columns {
             return Err(BasicError::UnsupportedRepertoire);
         }
         Ok(tail)

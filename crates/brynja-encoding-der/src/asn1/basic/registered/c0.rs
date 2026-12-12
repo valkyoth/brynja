@@ -49,6 +49,10 @@ impl Set {
         }
     }
 
+    pub(super) fn private_iso6429(self) -> bool {
+        self.profile.is_some_and(|p| p.private_iso6429)
+    }
+
     pub(super) fn absent() -> Self {
         Self {
             chart: Chart::Absent,

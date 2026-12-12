@@ -63,7 +63,7 @@ pub(super) fn read<'a>(
         primary: *primary,
         supplementary: owner,
         previous: Adjacent::Other,
-        area: Area::Outside,
+        area: Area::OUTSIDE,
     };
     let mut photo_reset = false;
     let end = loop {
@@ -163,12 +163,25 @@ impl Body {
         }
         let previous = self.previous;
         self.previous = Adjacent::Other;
+        if self.supplementary.c1_shift(code)
+            && let GraphicContext::AfterReset(regs) = &mut self.graphics
+        {
+            let (adjacent, end) = regs.c1_shift(code, tail, self.primary, previous)?;
+            self.previous = adjacent;
+            return Ok(end);
+        }
         match code {
             0x80..=0x9f => {
                 // Consume only non-definition commands here. Do not recurse
                 // into a foreign live definition or a called macro.
-                self.supplementary
-                    .consume(code, tail, Pending::None, self.graphics, previous)
+                self.supplementary.consume(
+                    code,
+                    tail,
+                    Pending::None,
+                    self.graphics,
+                    previous,
+                    self.primary,
+                )
             }
             0x1b => self.changed(bytes, previous),
             b if (self.primary.locking_shifts() && matches!(b, 0x0e | 0x0f))

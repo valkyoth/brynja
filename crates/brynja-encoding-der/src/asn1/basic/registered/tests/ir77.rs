@@ -42,7 +42,8 @@ fn command_strings_do_not_reassign_registers_or_finish_pending_graphics() {
     assert!(accepts(&[chart, b"~\x09\x9c!"]));
     assert!(!accepts(&[chart, b"~\x09\x9c~"]));
     assert!(!accepts(&[b"\x1b\"C\x85\x1b(vB\x9dtext\x9ce"]));
-    assert!(!accepts(&[b"\x1b\"C\x86A\x9dtext\x9c\x87"])); // no nested control in area
+    assert!(accepts(&[b"\x1b\"C\x86A\x9dtext\x9c\x87"]));
+    assert!(!accepts(&[b"\x1b\"C\x86\x9dtext\x9c\x87"])); // command bytes aren't area text
     let payload = [b'X'; 4096];
     let bytes = [&b"\x1b\"C\x90"[..], &payload, b"\x9c\x9eok\x9c"].concat();
     assert!(GeneralString.from_contents(&bytes, bytes.len()).is_ok());
@@ -54,17 +55,70 @@ fn command_strings_do_not_reassign_registers_or_finish_pending_graphics() {
 }
 
 #[test]
-fn all_51_table_entries_have_a_witness_and_no_unassigned_final_does() {
-    // ECMA-48:1979 Tables 2 and 3. Include a graphic predecessor for REP.
+fn all_58_table_entries_have_a_witness_and_no_unassigned_final_does() {
+    // ISO 6429:1983 Tables 2 and 3. Include a graphic predecessor for REP.
     for (intermediate, finals) in [
-        (&b""[..], &b"@ABCDEFGHIJKLMNOPQRSTUVWXYZ`abcdefghilmno"[..]),
-        (b" ", b"@ABCDEFGHI"),
+        (
+            &b""[..],
+            &b"@ABCDEFGHIJKLMNOPQRSTUVWXYZ`abcdefghijklmno"[..],
+        ),
+        (b" ", b"@ABCDEFGHINOPQR"),
     ] {
         for code in 0x40..=0x7e {
             let found = [&b""[..], b"1", b"1;", b";1", b"1;2"]
                 .iter()
                 .any(|params| accepts(&[b"\x1b\"C\x85X\x9b", params, intermediate, &[code]]));
             assert_eq!(found, finals.contains(&code), "{intermediate:?} {code}");
+        }
+    }
+}
+
+#[test]
+fn teletex_and_parallel_videotex_do_not_inherit_iso6429_extensions() {
+    use crate::{BasicType::TeletexString, BasicType::VideotexString, GeneralStringProfile};
+    let selectors = b"1;22;3;3;4;24;9;29;26;".repeat(4096);
+    let valid = [b"\x9b".as_slice(), &selectors, b"4m"].concat();
+    let mut invalid = [b"\x9b".as_slice(), &selectors, b"0m"].concat();
+    for byte in *b"025" {
+        if let [.., last, _] = invalid.as_mut_slice() {
+            *last = byte;
+        }
+        assert!(
+            TeletexString
+                .from_contents(&invalid, invalid.len())
+                .is_err()
+        );
+    }
+    assert!(TeletexString.from_contents(&valid, valid.len()).is_ok());
+    assert!(
+        TeletexString
+            .from_contents(&valid, valid.len() - 1)
+            .is_err()
+    );
+    assert!(accepts(&[b"\x1b\"H", &valid]));
+    for tail in [
+        &b"\x9b?4m"[..],
+        b"\x9b9;17 D",
+        b"\x9b1j",
+        b"\x9b2 O",
+        b"\x9b!p",
+        b"\x1b# A",
+        b"\x1b#!A",
+        b"\x1b5",
+        b"\x1b/",
+        b"\x9bB",
+    ] {
+        for kind in [TeletexString, VideotexString] {
+            assert!(kind.from_contents(tail, tail.len()).is_err());
+        }
+        for select in [b"\x1b\"H", b"\x1b\"A"] {
+            let body = [select.as_slice(), tail].concat();
+            assert!(
+                GeneralStringProfile::STANDARD
+                    .with_private_iso6429()
+                    .from_contents(&body, body.len())
+                    .is_err()
+            );
         }
     }
 }
@@ -100,33 +154,39 @@ fn accepts(parts: &[&[u8]]) -> bool {
 }
 
 #[test]
-fn selector_domains_match_the_1979_edition() {
+fn selector_domains_match_the_registered_edition() {
     // Enumerate the named values independently of the parser's ranges.
     let cases: &[(&[u8], &[u8])] = &[
         (b"W", &[0, 1, 2, 3, 4, 5, 6]),
         (b"g", &[0, 1, 2, 3, 4]),
-        (b"o", &[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]),
+        (b"o", &[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
         (b"n", &[0, 1, 2, 3, 4, 5, 6]),
         (b"i", &[0, 1, 2, 3, 4, 5, 6, 7]),
         (b"Q", &[0, 1, 2, 3]),
         (
             b"h",
-            &[1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+            &[
+                1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21,
+            ],
         ),
         (
             b"l",
-            &[1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+            &[
+                1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21,
+            ],
         ),
         (
             b"m",
             &[
-                0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 30, 31, 32,
-                33, 34, 35, 36, 37, 40, 41, 42, 43, 44, 45, 46, 47,
+                0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
+                23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 41, 42, 43, 44, 45,
+                46, 47, 49,
             ],
         ),
         (b" F", &[0, 1, 2, 3, 4, 5, 6, 7, 8]),
         (b" H", &[0, 1, 2, 3, 4, 5]),
-        (b" I", &[1, 2, 3, 4, 5]),
+        (b" I", &[1, 2, 3, 4]),
+        (b" O", &[1, 2]),
     ];
     for &(command, values) in cases {
         for n in 0..=u8::MAX {
@@ -162,10 +222,10 @@ fn typesetting_fields_and_registry_boundaries() {
         (b"3;", true, true, false),
         (b"09;000", true, true, false),
         (b"10;", true, false, false),
-        (b";200", true, false, false),
-        (b"7;42", true, false, true),
-        (b"0;10", true, false, false),
-        (b"1", false, false, false),
+        (b";200", true, true, false),
+        (b"7;42", true, true, true),
+        (b"0;10", true, true, false),
+        (b"1", true, true, false),
         (b"10;20;", false, false, false),
     ] {
         for (command, expected) in [(b" B", gsm), (b" D", font), (b" G", increment)] {
@@ -185,7 +245,10 @@ fn typesetting_fields_and_registry_boundaries() {
         }
     }
     assert!(accepts(&[CSI, b"000c"]));
-    for bad in [&b"1c"[..], b";c", b"?0c", b"0;5c", b"001;42 D"] {
+    for id in [&b"1c"[..], b";c", b"0;5c", b"001;42 D"] {
+        assert!(accepts(&[CSI, id]));
+    }
+    for bad in [&b"?0c"[..], b"1:2c", b"10;42 D", b"1;42; D"] {
         assert!(!accepts(&[CSI, bad]));
     }
     // Exact boundary and type: a completed command cannot consume a
@@ -226,5 +289,106 @@ fn repeat_needs_a_complete_preceding_graphic_and_never_expands() {
         b"\x1b\"C\x85A\x08\x9bb",
     ] {
         assert!(!accepts(&[bad]), "{bad:?}");
+    }
+}
+
+#[test]
+fn iso6429_registered_defaults_private_envelopes_and_repetition() -> Result<(), &'static str> {
+    use crate::GeneralStringProfile as Profile;
+    let normal = Profile::STANDARD;
+    let agreed = normal.with_private_iso6429();
+    let wide = Profile::for_ir134(65, 65)
+        .ok_or("display")?
+        .with_private_iso6429();
+    for setup in [&b""[..], b"\x1b!K\x1f@@"] {
+        for chart in [&b"\x1b\"C"[..], b"\x1b\"@"] {
+            for (tail, standard, private) in [
+                (b"\x9b0;00H\x9b0000G\x9b00f".as_slice(), true, true),
+                (b"\x9b2j\x9b3k\x9b0 P\x9b Q\x9b R", true, true),
+                (b"\x9b1;3;0009 N\x9b1;2 O", true, true),
+                (b"\x9b N", false, false),
+                (b"\x9b1;00 N", false, false),
+                (b"\x9b1; O", false, false),
+                (b"\x9b3 O", false, false),
+                (b"\x9b2;3 P", false, false),
+                (b"\x9b0;3;21;29;39;49m", true, true),
+                (b"\x9b10o\x9b21h\x9b21l", true, true),
+                (b"\x9b9;426 D\x9b77c", true, true),
+                (b"\x9b5 I", false, false), // not in the 1984 size unit table
+                (b"\x9b26m", false, false),
+                (b"\x9b?1;2h", false, true),
+                (b"\x9b>?<:3;4 O", false, true),
+                (b"\x9b4;5 !/p", false, true),
+                (b"\x9b?1 J", false, false), // reserved standard final
+                (b"\x9b?1!m", false, false),
+                (b"\x9b?1\x7f", false, false),
+                (b"\x9b?1/", false, false),
+                (b"\x9b2?1h", false, false),
+                (b"\x9b2:1~", false, false),
+                (b"\x9b?1;\x1bh", false, false),
+                (b"\x9b0m\x9b3b", false, false),
+                (b"\x9b0m \x9b3b", true, true),
+            ] {
+                let wire = [setup, chart, tail].concat();
+                for (p, ok) in [(normal, standard), (agreed, private), (wide, private)] {
+                    assert_eq!(
+                        p.from_contents(&wire, wire.len()).is_ok(),
+                        ok,
+                        "{p:?} {wire:?}"
+                    );
+                    assert!(p.from_contents(&wire, wire.len() - 1).is_err());
+                }
+            }
+        }
+        // Single-octet private functions need the same prior agreement.
+        // IR 56 assigns these positions to presentation attributes instead.
+        for code in [0x91, 0x92] {
+            for (chart, public) in [(b'C', false), (b'@', true)] {
+                let wire = [setup, &[27, 34, chart, code]].concat();
+                assert_eq!(accepts(&[&wire]), public);
+                assert!(agreed.from_contents(&wire, wire.len()).is_ok());
+            }
+        }
+    }
+    for (wire, ok) in [
+        (b"\x1b!J\x1fAA\x1b\"C\x91".as_slice(), false),
+        (b"\x1b!J\x1fAAAA\x1b\"C\x91", true),
+        (b"\x1b!J\x1fAAAA\x1b\"C\x91\x9b2b", false),
+    ] {
+        assert_eq!(wide.from_contents(wire, wire.len()).is_ok(), ok);
+        assert!(agreed.from_contents(wire, wire.len()).is_err());
+    }
+    Ok(())
+}
+
+#[test]
+fn selected_positions_can_be_guarded_without_counting_a_command_as_text() {
+    for (tail, ok) in [
+        (&b"\x86\x96X\x97\x87"[..], true),
+        (b"\x96\x86X\x97\x87", true),
+        (b"\x96\x86X\x87", false),
+        (b"\x86\x96X\x87\x87", false),
+        (b"\x86\x86X\x87\x87", false),
+        (b"\x86A\x96\x9b31m\x97\x87", false),
+        (b"\x86A\x96\x9b31mB\x97\x87", true),
+        (b"\x96\x9b0;4H\x90x\x9c\x97", false),
+        (b"\x96\x9b0;4H\x90x\x9cY\x97", true),
+    ] {
+        assert_eq!(accepts(&[b"\x1b\"C", tail]), ok, "{tail:?}");
+    }
+    for shift in [0x8e, 0x8f] {
+        for cell in 0..=u8::MAX {
+            let item = [shift, cell];
+            let assigned = if shift == 0x8e {
+                matches!(cell,0x21..=0x3f|0x50..=0x7e)
+            } else {
+                matches!(cell,0x21..=0x3f|0x5f..=0x7e)
+            };
+            assert!(!accepts(&[b"\x1b\"C", &item]));
+            assert_eq!(
+                accepts(&[b"\x1b!K\x1f@@\x1b\"C\x86", &item, b"\x9b2b\x87"]),
+                assigned
+            );
+        }
     }
 }

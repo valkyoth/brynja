@@ -8,6 +8,8 @@ const RESET: &[u8] = b"\x1b!K\x1f@@";
 
 pub(super) fn check(limits: DerLimits) {
     ir134_addresses(limits);
+    cataloguing_and_display(limits);
+    registered_sequences(limits);
     local_videotex_calls(limits);
     definition_switches(limits);
     definition_resets(limits);
@@ -338,6 +340,10 @@ fn inside(start: &[u8], change: &[u8], end: &[u8], limits: DerLimits, id: &str) 
 }
 
 fn macro_case(body: &[u8], limits: DerLimits, ok: bool) {
+    general_only(body, limits, "T.101 definition", ok);
+}
+
+fn general_only(body: &[u8], limits: DerLimits, label: &str, ok: bool) {
     for (kind, tag) in [
         (GeneralString, 27),
         (GraphicString, 25),
@@ -345,14 +351,7 @@ fn macro_case(body: &[u8], limits: DerLimits, ok: bool) {
         (TeletexString, 20),
         (VideotexString, 21),
     ] {
-        check_wire(
-            kind,
-            tag,
-            body,
-            limits,
-            "T.101 definition",
-            ok && kind == GeneralString,
-        );
+        check_wire(kind, tag, body, limits, label, ok && kind == GeneralString);
     }
 }
 
@@ -403,4 +402,85 @@ fn ir134_addresses(limits: DerLimits) {
         small.decode_exact::<4>(extra, limits).err(),
         Some(BasicError::TrailingData)
     );
+}
+
+fn cataloguing_and_display(limits: DerLimits) {
+    general_only(b"\x1b\"E\x8e!", limits, "IR 40 before reset", false);
+    for (body, valid) in [
+        (b"\x1b\"E\x8a\x8b012\x8cabc".as_slice(), true),
+        (b"A\x1b\"E\x87 B\x8dC\x99D", true),
+        (b"A\x1b\"E\x87B", false),
+        (b"A\x1b\"E\x87 ", false),
+        (b"A\x1b\"E\x8d", false),
+        (b"\x1b\"E\x93\x9cX\x9d\x94", false),
+        (b"\x1b\"B\x9c\x88The \x89union\x9d", true),
+        (b"\x1b\"B\x9c1\x87,000\x87,000\x9d", true),
+        (b"\x1b\"B\x9c1\x87\x9d", false),
+        (b"A\x1b\"B\x9e\x91x\x92", true),
+        (b"A\x1b\"B\x9e\x91x", false),
+        (b"\x1b&@\x1b\"B\x9cH\x8b2\x8cO\x9d", true),
+        (b"\x1b&@\x1b\"B\x9c\x8b\x8c\x9d", false),
+        (b"\x1b\"B\x9cH\x8b2\x8cO\x9d", false),
+        (b"\x1b\"@\x8b\x92X\x9e\x99\x9f\x8a\x9b2;3H", true),
+        (b"\x1b\"@\x81\x9b2;3", false),
+    ] {
+        for setup in [b"".as_slice(), RESET] {
+            general_only(
+                &[setup, body].concat(),
+                limits,
+                "bibliographic / UK attribute",
+                valid,
+            );
+        }
+    }
+    for (tail, ok) in [
+        (b"\x8eBe\x8f!".as_slice(), true),
+        (b"\x8eB", false),
+        (b"\x8f ", false),
+        (b"\x8f\x7f", false),
+        (b"\x8f\x21", true),
+    ] {
+        general_only(&[RESET, b"\x1b\"E", tail].concat(), limits, "IR 40 SS", ok);
+    }
+}
+
+fn registered_sequences(limits: DerLimits) {
+    use brynja_encoding_der::GeneralStringProfile as Profile;
+    for (tail, ok) in [
+        (b"\x9b2j\x9b2k\x9b1;00f\x9b000H".as_slice(), true),
+        (b"\x9b1;003 N\x9b2 O\x9b P\x9b1 Q\x9b2 R", true),
+        (b"\x9b1;0 N", false),
+        (b"\x9b0 O", false),
+        (b"\x9b2;42 D\x9b99c\x9b100 B", true),
+        (b"\x9b5 I", false),
+        (b"\x9b4;24;49m", true),
+        (b"\x9b1j\x9b2b", false),
+    ] {
+        for chart in [b"\x1b\"C", b"\x1b\"@"] {
+            general_only(&[chart.as_slice(), tail].concat(), limits, "ISO 6429", ok);
+        }
+    }
+    let private = Profile::STANDARD.with_private_iso6429();
+    for (wire, ok) in [
+        (b"\x1b\x05\x1b\"C\x91\x92".as_slice(), true),
+        (b"\x1b\x07\x1b\"C\x9b?1h", true),
+        (b"\x1b\x07\x1b\"@\x9b?1h", true),
+        (b"\x1b\x07\x1b\"A\x9b?1h", false),
+        (b"\x1b\x07\x1b\"H\x9b?1h", false),
+        (b"\x1b\x07\x1b\"C\x9b?1/", false),
+        (b"\x1b\x07\x1b\"C\x9b?1[", false),
+    ] {
+        assert!(GeneralString.decode_exact::<4>(wire, limits).is_err());
+        let value = private.decode_exact::<4>(wire, limits);
+        assert_eq!(value.is_ok(), ok);
+        if let Ok(value) = value {
+            let mut out = std::vec![0;wire.len()];
+            value
+                .plan::<4>(limits)
+                .unwrap()
+                .write_exact(&mut out)
+                .unwrap();
+            assert_eq!(out, wire);
+        }
+    }
 }

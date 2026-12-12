@@ -1,4 +1,4 @@
-//! ISO-IR 77 CSI subset, ECMA-48:1979 Tables 2–3 and §§4.4, 7.2.
+//! ISO-IR 56/77 CSI: ISO 6429:1983 Tables 2–3, §§5.3–5.4 and ECMA-48:1984 §8.2.
 //! Recognise boundaries only. Counts never index memory or affect the host.
 use super::{Adjacent, BasicError};
 
@@ -20,8 +20,15 @@ fn positive(digits: &[u8]) -> bool {
     digits.iter().any(|&b| b != b'0')
 }
 
-fn coordinate(digits: &[u8]) -> bool {
-    digits.is_empty() || positive(digits)
+// ISO 6429:1983 §5.3 reserves unassigned column 4–6 finals, even
+// with private parameters. Column 7 (except DELETE) is private, with
+// or without intermediates. Nothing outside an agreed envelope is eaten.
+fn standard_final(intermediates: &[u8], code: u8) -> bool {
+    match intermediates {
+        b"" => matches!(code, b'@'..=b'Z' | b'`'..=b'o'),
+        b" " => matches!(code, b'@'..=b'I' | b'N'..=b'R'),
+        _ => false,
+    }
 }
 
 // Called only for a decimal field. Whitelist short selectors without parsing
@@ -40,66 +47,91 @@ fn selector(digits: &[u8]) -> Option<u8> {
     }
 }
 
-pub(super) fn sequence(bytes: &[u8], previous: Adjacent) -> Result<&[u8], BasicError> {
+pub(super) fn sequence(
+    bytes: &[u8],
+    previous: Adjacent,
+    private: bool,
+) -> Result<&[u8], BasicError> {
     let unsupported = BasicError::UnsupportedRepertoire;
     let end = bytes
         .iter()
-        .position(|b| !b.is_ascii_digit() && *b != b';')
+        .position(|b| !(0x30..=0x3f).contains(b))
         .ok_or(unsupported)?;
     let (params, command) = bytes.split_at(end);
-    let (space, final_and_rest) = match command.strip_prefix(b" ") {
-        Some(rest) => (true, rest),
-        None => (false, command),
-    };
+    let at = command
+        .iter()
+        .position(|b| !(0x20..=0x2f).contains(b))
+        .ok_or(unsupported)?;
+    let (intermediates, final_and_rest) = command.split_at(at);
     let (&code, tail) = final_and_rest.split_first().ok_or(unsupported)?;
+    let agreed_params = matches!(params.first(), Some(0x3c..=0x3f));
+    if !agreed_params && !params.iter().all(|b| b.is_ascii_digit() || *b == b';') {
+        return Err(unsupported);
+    }
+    if private && matches!(code, 0x70..=0x7e) {
+        return Ok(tail);
+    }
+    if !standard_final(intermediates, code) {
+        return Err(unsupported);
+    }
+    if agreed_params {
+        return if private { Ok(tail) } else { Err(unsupported) };
+    }
+    let space = !intermediates.is_empty();
     let mut fields = params.split(|&b| b == b';');
     let first = fields.next().ok_or(unsupported)?;
     let second = fields.next();
     let single = second.is_none();
     let pair = fields.next().is_none();
 
-    // Selective functions may carry several selectors (§4.4.2.2); validate
-    // all fields, including empty interior/trailing defaults. Reserved and
-    // private values are never silently skipped.
-    let list = |allowed: fn(u8) -> bool| {
-        params
-            .split(|&b| b == b';')
-            .all(|field| selector(field).is_some_and(allowed))
-    };
+    // Empty and zero numeric fields select the default. §5.4.1(h)
+    // permits omission of the last separator for a trailing default.
+    let all = || params.split(|&b| b == b';');
+    let list = |allowed: fn(u8) -> bool| all().all(|field| selector(field).is_some_and(allowed));
     let admitted = match (space, code) {
         (
             false,
-            b'@'..=b'F' | b'I' | b'L' | b'M' | b'P' | b'S'..=b'V' | b'X'..=b'Z' | b'a' | b'e',
+            b'@'..=b'G'
+            | b'I'
+            | b'L'
+            | b'M'
+            | b'P'
+            | b'S'..=b'V'
+            | b'X'..=b'Z'
+            | b'`'
+            | b'a'
+            | b'd'
+            | b'e'
+            | b'j'
+            | b'k',
         )
-        | (true, b'@' | b'A') => single,
+        | (true, b'@' | b'A' | b'P'..=b'R') => single,
         (false, b'J' | b'K' | b'N' | b'O') => list(|n| n <= 2), // ED/EL/EF/EA
-        (false, b'G' | b'`' | b'd') => single && coordinate(first),
-        (false, b'H' | b'R' | b'f') => pair && coordinate(first) && second.is_none_or(coordinate),
-        // REP: graphic predecessor only. Never count the introducing
-        // designation, incomplete graphic, preceding control or a REP itself.
+        (false, b'H' | b'R' | b'f') => pair,
+        // REP, §8.2.65: unlike ECMA-48:1979, a control predecessor
+        // has undefined effect. Do not execute or recursively repeat.
         (false, b'b') => single && previous.is_graphic(),
-        (false, b'c') => single && !positive(first), // DA solicitation only, not a device ID.
-        (false, b'W' | b'n') => list(|n| n <= 6),    // CTC / DSR
-        (false, b'g') => list(|n| n <= 4),           // TBC
-        (false, b'o') => list(|n| n <= 9),           // DAQ
-        (false, b'i') => list(|n| n <= 7),           // MC
-        (false, b'Q') => list(|n| n <= 3),           // SEE
-        (false, b'h' | b'l') => list(|n| matches!(n, 1..=7 | 10..=19)), // SM/RM: no default
-        (false, b'm') => list(|n| matches!(n, 0..=8 | 10..=20 | 30..=37 | 40..=47)), // SGR
-        (true, b'F') => list(|n| n <= 8),            // JFY
-        (true, b'H') => list(|n| n <= 5),            // QUAD
-        (true, b'I') => list(|n| matches!(n, 1..=5)), // SSU: no default
+        // DA(s...): no identifier registry is defined by this grammar.
+        // Parameters are opaque decimal identifiers, zero solicits a reply.
+        (false, b'c') => true,
+        (false, b'W' | b'n') => list(|n| n <= 6), // CTC / DSR
+        (false, b'g') => list(|n| n <= 4),        // TBC
+        (false, b'o') => list(|n| n <= 10),       // DAQ
+        (false, b'i') => list(|n| n <= 7),        // MC
+        (false, b'Q') => list(|n| n <= 3),        // SEE
+        (false, b'h' | b'l') => list(|n| matches!(n, 1..=7 | 10..=19 | 21)), // SM/RM: no default
+        (false, b'm') => list(|n| matches!(n, 0..=25 | 27..=37 | 39..=47 | 49)), // SGR
+        (true, b'F') => list(|n| n <= 8),         // JFY
+        (true, b'H') => list(|n| n <= 5),         // QUAD
+        (true, b'I') => list(|n| matches!(n, 1..=4)), // SSU: no default
         (true, b'C' | b'E') => single && positive(first), // GSS/TSS: no default
         (true, b'G') => pair && positive(first) && second.is_some_and(positive), // SPI
-        // GSM and FNT allow both defaults. When supplying just one explicit
-        // value keep the separator for the other (§4.4.2.1). For FNT we do
-        // not claim to validate non-default registry-assigned font IDs.
-        (true, b'B') => pair && (params.is_empty() || second.is_some()), // GSM
-        (true, b'D') => {
-            pair && (params.is_empty() || second.is_some())
-                && selector(first).is_some_and(|n| n <= 9)
-                && second.is_none_or(|f| !positive(f))
-        }
+        (true, b'B') => pair,                     // GSM
+        // FNT: only the font slot is enumerated. The second field is
+        // a decimal identifier; a DER reader cannot look up a font.
+        (true, b'D') => pair && selector(first).is_some_and(|n| n <= 9),
+        (true, b'N') => all().all(positive), // HTSA: no default
+        (true, b'O') => list(|n| matches!(n, 1 | 2)), // IDCS
         _ => false,
     };
     if admitted { Ok(tail) } else { Err(unsupported) }

@@ -27,6 +27,7 @@ BLISS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/bliss.rs")
 STACKS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/stacks.rs")
 C0 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/c0.rs")
 C1 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/c1.rs")
+C1_AREAS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/c1/areas.rs")
 DEFINITION = Path("crates/brynja-encoding-der/src/asn1/basic/registered/definition.rs")
 INVOCATION = Path("crates/brynja-encoding-der/src/asn1/basic/registered/invocation.rs")
 G1 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/g1.rs")
@@ -35,6 +36,7 @@ IR77 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir77.rs")
 IR107 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir107.rs")
 IR108 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108.rs")
 IR108_REGISTERS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108/registers.rs")
+IR108_TEXT = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108/registers/text.rs")
 IR108_MACROS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108/macros.rs")
 IR108_RESET = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108/reset.rs")
 MULTIBYTE = Path("crates/brynja-encoding-der/src/asn1/basic/registered/multibyte.rs")
@@ -72,6 +74,7 @@ SOURCES = (
     STACKS,
     C0,
     C1,
+    C1_AREAS,
     DEFINITION,
     INVOCATION,
     G1,
@@ -80,6 +83,7 @@ SOURCES = (
     IR107,
     IR108,
     IR108_REGISTERS,
+    IR108_TEXT,
     IR108_MACROS,
     IR108_RESET,
     MULTIBYTE,
@@ -103,26 +107,28 @@ EXPECTED_SHA256 = {
     LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
     ASN1: "29ce934648d631ecda008fbe941fc372ce4a1603bda0f61a9b2e2740a8a0262b",
     BASIC: "9dfbae4ba4ddf429d657e16d83a4074c70b9f5681e65edd38f8a334c3e235453",
-    REGISTERED: "b78568e6ba05cd9f21176926a14bbba934cd01efadee08737407f52481154906",
-    GRAPHICS: "3d416df193f373f89b30074f0e0136901ebddd09963370b6b872cad81c613ada",
+    REGISTERED: "e5dae0df89af0a142c9ed34d961beaa98d161d9d3e9027cda0c3ec7316f23161",
+    GRAPHICS: "a8d7a56a1f5e87a39de68bd55cf1dac08b6fa2ed6330f6dd8c127fd366801ff8",
     GREEK: "fe7b731dd4a3bf219009e5245a14fbcea2a1df5c7380a744a58187624e0b60fc",
     BLISS: "8f54237e9f332d0d4b9cfc95d57b6fa9cebeed8692108de6efcdfefcb9d73074",
     STACKS: "fe0788ea0d1fbce88bec940c43499d4134db2d737946d481338f32c0ebd2f421",
-    C1: "411aa51b0cb784f00ee541e1d332b87747a2372fabb9578f9fd6ffef79688c18",
-    DEFINITION: "28e2b4a257ed6aa1956e1582f6be137f510300637aeb7411d255158a8412ce08",
+    C1: "72511858069da0b61e476a6c9c891655a1ca279a163e1051870131fc6fc498e8",
+    C1_AREAS: "108efd718da55220442b7497439b11339c55382fe9afb64e4ccf57ea19ef58ad",
+    DEFINITION: "109589984ffc0914c61aa71d7bb2854e0c8fd61d3a1494e345690d0a7a267f33",
     INVOCATION: "d8146377f8466f0b4852668292cdab84a28adc006fb5bc2250db8e21cb80aaf1",
-    IR77: "3babd31b92f194edfe20f316340f9c19c3a4837d6127a92a75dc029246964d0f",
-    IR107: "7cf47de19b07584a756680480d7cf7087f9c4d685da38c367666351d3ca2e12b",
-    C0: "116ad7065a8fff21dcb057ca2a2e021ba3e3546075836441b0b7f790c1ee1f44",
+    IR77: "dcf1959197f9baefa6373e6db7024390e97be0036757290be34d0a4da5360ccd",
+    IR107: "c322dbbc779409ccc3de3d2c81486748f625813d386d9a9e8b757c2fae1142c4",
+    C0: "706cbc54c014a8e4451f24424e80a33cef93b43c96de6ee70d013b3155f72664",
     IR108: "a74e5a419113bb9e2e378d7bc2806bf18b026bc1a3d34abd17d10c9c4550c2f8",
-    IR108_REGISTERS: "ce2d05fafae51741d9d1644fc9b9ac8ebf217be82ffe884d27484ad247d34d22",
+    IR108_REGISTERS: "809ed087e7e66a213ea08eb88c8d543e612f36ad90ff1e6337781aff3681f0e9",
+    IR108_TEXT: "7f2193b7c7ff135807ee8e6165ad3a77b6257c138e02e3dea4ae6d1acf28e781",
     IR108_MACROS: "9bb020907d3646d911f9d0e29088ec04ae60030a249b92398d8add861527ccf1",
-    IR108_RESET: "b6b923491c295476b87a2ab795e1dce43e73144c3ef250ff2401786e48274260",
+    IR108_RESET: "ccacfda3c3ab24b984ca0ca4968507294e8967bed2ae4a7c44c047c0e33a8849",
     IR73: "dbcf891146720fb8d04920b40dde91566d23b68fc70923ca81379e0394c07962",
     MULTIBYTE: "c4e92f758d6689d99f0e58e0feac756b4eb9a6e395095d4127d317370c790b8d",
     G1: "4ae3d7aacdffa49d8ac8980a069c1b867c0f321648fd0b737a11cd7a4dbf3ad5",
     GENERAL_TIME: "a85fd77b7f20a84a6e52144341fb04e3a49938d4f5a34e1eac91505d6db70124",
-    PROFILE: "4c7d71f4e6c2b19530068df0fae53af5957052b098133a9cda3b2f723334fa37",
+    PROFILE: "6494605a85be40edff7f2a8c04325d92fb5c5b0e44f2896fd3a32dfcb2193bc5",
     GENERAL_DATE: "7cfe18c07cc3a8976dfd68d8c4111aa5abe69d0636e6b1df162f13bc9d5d235f",
     INTERVAL: "93248ce9ae5b2ef6134b0ccde9ca48254b9009bcdc239882878445c28397b76b",
     DURATION: "a1060f3ac3bca8fc68929d2d26badf8cfc7520b33c3205ff5334fb883db0b576",

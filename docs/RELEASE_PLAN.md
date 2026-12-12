@@ -8089,8 +8089,11 @@ IR 234 directional characters are validated as encoded graphics, not rendered.
 The IR 158 acute and high ogonek and IR 167 vocalization marks are individual
 registered graphics. IR 180 distinguishes 16 direct and 44 composite uppercase forms. Track the broad types against the
 [fixed six-section register inventory](../assurance/der-foundation/consumer/src/registered-sets.md),
-distinct from the list of universal tags. Wider NAPLPS and register coverage and final acceptance remain open.
-Track those gaps by family in the [v0.34.3 registered-string worklist](assurance/der-registered-string-worklist.md).
+distinct from the list of universal tags. The explicit NAPLPS profiles and cross-register matrix
+are covered. Track remaining rules, including the IR 74 CEX reference, in the
+[v0.34.3 registered-string worklist](assurance/der-registered-string-worklist.md)
+and [executable inventory](../assurance/der-foundation/v0.34.3.toml).
+Final acceptance is separate.
 
 Plan scope: Complete the remaining authenticated DER universal value codecs, including REAL, character-string families, object descriptors, time/date/duration and IRI forms where defined by the admitted ASN.1 edition, with matching strict decoders and canonical writers; close the full type inventory without substituting unchecked bytes or platform floating-point approximations.
 

@@ -41,7 +41,7 @@ truncation, and long inputs. There is no Unicode normalization gate.
 | B1. Primary control sets (C0) | B1a closed: IR 1 data controls and the corresponding positions in IR 7, 26, 36, 74, 130 and 140 are preserved. Newspaper super-shift uses the unique other designation; IR 106 SS2/3 follow T.61 Annex A in the post-reset environment. IR 74 CEX and IR 134 APA have separate entries below. |
 | B2. Supplementary control sets (C1) and direction | B2a–c closed below, including IR 133/136. See the IR 77 inventory below. The separate IR 234 directionality subitem is complete: the three broad tags round-trip its assigned graphics without running a layout algorithm. IR 105 already has a documented non-applicability decision. |
 | B3. Videotex coding system | All 32 picture opcodes, slot assignments, NSR, escaped C1 and alternate right locks have wire tests. B3a closed for explicit, bounded calls (below). B3b closed below for wire operands and presentation syntax. EDC1–4 are reserved for later standardization. This coding system is outside the 155-set count. |
-| B4. Cross-set and tag boundaries | Recheck switches, saved state and pending characters across G0/G1 and C0/C1 for the five string tags. TeletexString and VideotexString have finite registration lists; a positive GeneralString example cannot establish support in either one. |
+| B4. Cross-set and tag boundaries | B4a closed: exercised both designation orders, independent locks, pending characters, C1 code width and the separate five-tag admission lists. See the register matrix below. |
 
 B3b closed: [X3.110 §§4.3–4.4, 5.3, 6.1 and 7](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf)
 separate presentation syntax from projection, geometry and display.
@@ -132,10 +132,21 @@ registers. NUL, EM, DLE and CAN are single characters in IR 1, not a way
 to terminate, quote or remove bytes in this DER value. No transport
 protocol, typesetter or device operation is performed.
 
-B4: the packaged consumer checks the witnesses for 154 registrations under
-all five tags, using the service-specific initial registers and the separate
-TeletexString and VideotexString lists. This closes the per-registration
-tag matrix, not every transition or character within a registration.
+B4a: the [package-external register matrix](../../assurance/der-foundation/consumer/src/registered_inventory/pairs.rs)
+checks both designation orders and a dual-lock/restore sequence for
+89 G0 × 43 G1 examples across five tags. It also distinguishes the
+seven- and eight-bit columns for each supported C1. The checks use each
+service's initial state and its own list, not just GeneralString.
+[ECMA-35](https://ecma-international.org/wp-content/uploads/ECMA-35_6th_edition_december_1994.pdf)
+§§7.3, 8.3.3 (note 25) and 8.5.2 distinguish designation from invocation
+and the two C1 representations. G1 in both areas is permitted, though
+not recommended. A replacement changes both; LS0 restores only GL.
+Shipped tests exercise the 96 positions of every G1, replacing a shared
+chart, restoring a stored definition, retaining a presented one, reset,
+and marks crossing a lock. After NSR an IR 142 underline can change
+ranges to reach an accent on the same chart, but not change charts or
+lose a pending base. The matrix checks transitions, not every possible
+sequence of inputs.
 
 B1 progress: the packaged inventory exercises all three T.101 C0 sets.
 The [IR 132 registration](https://itscj.ipsj.or.jp/ir/132.pdf), sheets
@@ -179,7 +190,7 @@ designations and both halves of an ANSEL spanning mark. A prefix cannot
 cross an arbitrary control to find its base. A shift or designation in a photo
 body must introduce a graphic, not a picture opcode. Forward repeat does
 not accept multi-mark clusters. Other repertoire combinations without a
-reviewed rule are not inferred. B4 tracks cross-register composition.
+reviewed rule are not inferred. The B4a matrix above covers cross-register composition.
 B1c closed for [IR 134 APA](../../release-notes/RELEASE_NOTES_0.34.3.md#registered-graphic-strings):
 `GeneralStringProfile::for_ir134` supplies explicit dimensions. Both
 fields use 6 or 12 bits; the decoder cannot infer widths from the

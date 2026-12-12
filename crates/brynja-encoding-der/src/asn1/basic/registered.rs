@@ -336,12 +336,8 @@ fn walk<'a>(
         )? {
             continue;
         }
-        if let (State::Left(set), 0x20..=0x7f) = (g1, octet) {
-            if !set.accepts_prefix(pending, octet | 0x80) {
-                return Err(INVALID);
-            }
-            pending = set.following(octet | 0x80, previous)?;
-            adjacent = set.adjacency(octet | 0x80);
+        if g1.at(octet).is_some() {
+            (pending, adjacent, bytes) = g1.read(pending, previous, item)?;
             continue;
         }
         match octet {
@@ -430,16 +426,7 @@ fn walk<'a>(
                 adjacent = previous.graphic(current, octet, prefix)?;
             }
             0x7f => return Err(INVALID),
-            0xa0..=0xff => {
-                let State::Right(set) = g1 else {
-                    return Err(BasicError::UnsupportedRepertoire);
-                };
-                if !set.accepts_prefix(pending, octet) {
-                    return Err(BasicError::UnsupportedRepertoire);
-                }
-                pending = set.following(octet, previous)?;
-                adjacent = set.adjacency(octet);
-            }
+            0xa0..=0xff => return Err(BasicError::UnsupportedRepertoire),
         }
     }
     if pending == Pending::None && area.may_finish(adjacent) {

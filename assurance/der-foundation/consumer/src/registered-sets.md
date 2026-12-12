@@ -113,6 +113,16 @@ text chart, reset inside it, then probe the suffix with a letter, a
 primary control and a picture instruction. They distinguish retained state
 from restored state, not just acceptance of the reset bytes themselves.
 
+The [pairing matrix](registered_inventory/pairs.rs) combines the 89 G0
+examples with all 43 G1 examples under each of the five tags. It tries
+both designation orders, then a dual invocation followed by LS0, for
+57,405 cases. Each check uses the tag's initial chart and independent
+service lists. For graphic-only tags the third form must fail, even if
+both examples are admitted separately: these tags have no C0 for LS1.
+For the nine C1 entries, keeping operands but substituting the seven-bit
+ESC Fe spelling must fail in the outer eight-bit code. This says nothing
+about an independent coding system entered by a separate escape sequence.
+
 ### Why IR 105 has no positive GeneralString example
 
 The package consumer also replays the four graphic rows after an IR 135

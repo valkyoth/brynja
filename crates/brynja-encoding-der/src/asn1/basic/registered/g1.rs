@@ -41,14 +41,6 @@ impl G1 {
             || (self == Self::Ir142 && prefix == Pending::Ir142Underline && gr != 0xcc)
     }
 
-    pub(super) fn left_graphic(self, octet: u8) -> Result<Pending, BasicError> {
-        // ECMA-35 §8.3.1: both edge cells belong to a 96-position set.
-        if !(0x20..=0x7f).contains(&octet) {
-            return Err(INVALID);
-        }
-        self.graphic(octet | 0x80)
-    }
-
     pub(super) fn graphic(self, octet: u8) -> Result<Pending, BasicError> {
         self.following(octet, Adjacent::Other)
     }
@@ -137,7 +129,75 @@ pub(super) enum State {
     Empty,
     Right(G1),
     Left(G1),
-    Saved(G1), // Still designated, but LS0 restored G0 to GL.
+    Both(G1),
+    Saved(G1), // Still designated, but no longer invoked.
+}
+
+impl State {
+    // ISO 2022 (ECMA-35 §8.3.3, note 25) allows one register to
+    // be invoked in both halves. Designation changes that ONE chart.
+    pub(super) fn left(self) -> Option<G1> {
+        match self {
+            Self::Left(set) | Self::Both(set) => Some(set),
+            _ => None,
+        }
+    }
+
+    pub(super) fn right(self) -> Option<G1> {
+        match self {
+            Self::Right(set) | Self::Both(set) => Some(set),
+            _ => None,
+        }
+    }
+
+    pub(super) fn at(self, octet: u8) -> Option<G1> {
+        match octet {
+            0x20..=0x7f => self.left(),
+            0xa0..=0xff => self.right(),
+            _ => None,
+        }
+    }
+
+    pub(super) fn read(
+        self,
+        prefix: Pending,
+        previous: Adjacent,
+        bytes: &[u8],
+    ) -> Result<(Pending, Adjacent, &[u8]), BasicError> {
+        let (&first, tail) = bytes.split_first().ok_or(INVALID)?;
+        let set = self.at(first).ok_or(INVALID)?;
+        let cell = first | 0x80;
+        if !set.accepts_prefix(prefix, cell) {
+            return Err(INVALID);
+        }
+        Ok((set.following(cell, previous)?, set.adjacency(cell), tail))
+    }
+
+    pub(super) fn invoke(&mut self, left: bool, bytes: &[u8]) -> Result<(), BasicError> {
+        if bytes.first().is_none_or(|b| (*b < 0x80) != left) {
+            return Err(INVALID);
+        }
+        *self = self.invoked(left)?;
+        Ok(())
+    }
+
+    fn invoked(self, left: bool) -> Result<Self, BasicError> {
+        match (self, left) {
+            (Self::Saved(set), true) => Ok(Self::Left(set)),
+            (Self::Saved(set), false) => Ok(Self::Right(set)),
+            (Self::Right(set), true) | (Self::Left(set), false) => Ok(Self::Both(set)),
+            _ => Err(INVALID),
+        }
+    }
+
+    // LS0 affects GL only; the right lock survives unchanged.
+    pub(super) fn restore(self) -> Result<Self, BasicError> {
+        match self {
+            Self::Both(set) => Ok(Self::Right(set)),
+            Self::Left(set) => Ok(Self::Saved(set)),
+            _ => Err(INVALID),
+        }
+    }
 }
 
 impl G1 {
@@ -218,43 +278,41 @@ pub(super) fn designate(
     if !permitted {
         return Err(INVALID);
     }
-    if matches!(active, State::Right(old) | State::Left(old) | State::Saved(old) if old == set) {
+    if matches!(active, State::Right(old) | State::Left(old) | State::Both(old) | State::Saved(old) if old == set)
+    {
         return Err(INVALID);
     }
-    // X.690 Table 3 initializes GL, not GR. ECMA-35 §7.3: once G1
-    // has shift status, designating a replacement invokes it immediately.
+    // X.690 Table 3 initializes GL, not GR. ECMA-35 §7.3: designation
+    // replaces the chart everywhere that register already has shift status.
+    let mut active = match active {
+        State::Empty | State::Saved(_) => State::Saved(set),
+        State::Left(_) => State::Left(set),
+        State::Right(_) => State::Right(set),
+        State::Both(_) => State::Both(set),
+    };
     if let [ss, first @ 0x20..=0x7f, tail @ ..] = rest
         && primary.super_shift(*ss)
-        && !matches!(active, State::Left(_))
+        && active.left().is_none()
     {
-        let state = match active {
-            State::Right(_) => State::Right(set),
-            _ => State::Saved(set),
-        };
         let gr = *first | 0x80;
-        return Ok((state, set.following(gr, previous)?, set.adjacency(gr), tail));
+        return Ok((
+            active,
+            set.following(gr, previous)?,
+            set.adjacency(gr),
+            tail,
+        ));
     }
-    let (left, rest) = match (active, rest) {
-        (State::Empty | State::Saved(_), [0x1b, b'~', tail @ ..]) => (false, tail),
-        (State::Empty | State::Saved(_), [0x0e, tail @ ..]) if primary.locking_shifts() => {
-            (true, tail)
+    let rest = match rest {
+        [0x1b, b'~', tail @ ..] => {
+            active.invoke(false, tail)?;
+            tail
         }
-        (State::Right(_), _) => (false, rest),
-        (State::Left(_), _) => (true, rest),
-        _ => return Err(INVALID),
+        [0x0e, tail @ ..] if primary.locking_shifts() => {
+            active.invoke(true, tail)?;
+            tail
+        }
+        _ => rest,
     };
-    let (&first, remaining) = rest.split_first().ok_or(INVALID)?;
-    let (active, gr) = if left && (0x20..=0x7f).contains(&first) {
-        (State::Left(set), first | 0x80)
-    } else if !left && first >= 0xa0 {
-        (State::Right(set), first)
-    } else {
-        return Err(INVALID);
-    };
-    Ok((
-        active,
-        set.following(gr, previous)?,
-        set.adjacency(gr),
-        remaining,
-    ))
+    let (pending, adjacent, remaining) = active.read(Pending::None, previous, rest)?;
+    Ok((active, pending, adjacent, remaining))
 }

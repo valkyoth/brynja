@@ -251,6 +251,14 @@ def main():
                          'inactive_registers_require_the_matching_shift_and_graphic'):
                 if f'test asn1::basic::registered::g1::tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER G1 test: {version} {name}')
+            for name in ('simultaneous_locks_preserve_the_same_chart_in_both_areas',
+                         'replacing_a_shared_chart_updates_both_halves_and_keeps_g0',
+                         'only_a_real_shift_with_a_matching_operand_is_accepted',
+                         'prefixes_do_not_disappear_when_the_invocation_area_changes',
+                         'post_reset_underline_needs_the_same_live_chart_for_its_operand',
+                         'stored_definitions_and_coding_systems_restore_invocations_not_just_designations'):
+                if f'test asn1::basic::registered::g1::tests::transitions::{name} ... ok' not in writer:
+                    raise ValueError(f'missing packaged DER G1 transition test: {version} {name}')
             for name in ('single_shifts_check_every_operand_in_the_selected_set',
                          'supplementary_accents_and_mosaics_do_not_leak_shift_state',
                          'right_locking_shifts_use_the_selected_chart_until_replaced',

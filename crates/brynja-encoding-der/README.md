@@ -595,7 +595,11 @@ refer to its chart; they are not SPACE and DELETE. You can designate a new
 G0 while G1 is active on the left: follow its designation with LS0 and the
 first graphic of the new set. Once G0 is active again, a replacement G1
 can use the right half (`ESC ~`) or the left half (LS1).
-Simultaneous use of G1 in both halves is not supported.
+LS1 and LS1R can also put the same G1 chart on both sides. For example,
+`b"\x1b-L\x1b~\xb0\x0e0\x0fA\xb0"` encodes two Cyrillic capital Аs,
+a Latin A and another Cyrillic А. LS0 restores only the low range;
+replacing G1 changes all ranges where G1 is currently in use. Each
+selection must introduce an assigned graphic in the selected range.
 GraphicString can encode “é” using IR 156: `b"\x1b-R\x1b~\xc2e"`.
 The base letter comes from IR 6, GraphicString's initial G0. TeletexString
 must select IR 6 for that letter; VideotexString does not admit IR 156.

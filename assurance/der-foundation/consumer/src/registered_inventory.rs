@@ -2,6 +2,8 @@
 
 extern crate std;
 
+mod pairs;
+
 use super::{DerLimits, decode_basic};
 use brynja_encoding_der::BasicType::{
     self, GeneralString, GraphicString, ObjectDescriptor, TeletexString, VideotexString,
@@ -193,6 +195,8 @@ fn check_after_reset(section: &str, id: &str, contents: &[u8], limits: DerLimits
 
 pub(super) fn check(limits: DerLimits) {
     let mut ids = BTreeSet::new();
+    let mut g0_cases = Vec::new();
+    let mut g1_cases = Vec::new();
     let mut c0_cases = Vec::new();
     let mut c1_cases = Vec::new();
     let mut rows = include_str!("registered-sets.md")
@@ -221,6 +225,11 @@ pub(super) fn check(limits: DerLimits) {
                 .collect();
             if graphic {
                 check_lower_slot(section, id, &contents);
+                if section == "2.3" {
+                    g1_cases.push((id, contents.clone()));
+                } else {
+                    g0_cases.push((id, contents.clone()));
+                }
                 check_after_reset(section, id, &contents, limits);
                 // A successfully used lower register cannot supply an IR 105
                 // operand. Check both public entry points on those same bytes.
@@ -250,6 +259,7 @@ pub(super) fn check(limits: DerLimits) {
                 explicit.extend_from_slice(&contents);
                 c0_cases.push((id, explicit));
             } else if section == "2.6" {
+                pairs::control_columns(id, &contents, limits);
                 c1_cases.push((id, contents.clone()));
             }
             service_case(id, &contents, limits);
@@ -329,6 +339,7 @@ pub(super) fn check(limits: DerLimits) {
     transitions(&c0_cases, "135", b"\x1b!@\x07", limits);
     transitions(&c1_cases, "136", b"\x1b\"A\x81", limits);
     definition_controls(&c0_cases, &c1_cases, limits);
+    pairs::check(&g0_cases, &g1_cases, limits);
     check_marked_graphics(limits);
 }
 
@@ -372,6 +383,10 @@ fn check_marked_graphics(limits: DerLimits) {
     }
     for (wire, ok) in [
         (b"\x1b-J\xcc\xc2e".as_slice(), true),
+        (b"\x1b-J\xcc\x0eB\x0fe", true),
+        (b"\x1b-J\xcc\x0eB\x0f!", false),
+        (b"\x1b-J\xcc\x0eB", false),
+        (b"\x1b-J\xcc\x0e\xa1", false),
         (b"\x1b-J\xcc\xcc", false),
         (b"\x1b(OB\x1b(Ke", true),
         (b"\x1b(OH\x1b(KA", true),

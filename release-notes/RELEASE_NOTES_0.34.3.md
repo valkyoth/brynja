@@ -1397,7 +1397,10 @@ designate a different G1 and invoke it with LS1 for GL or LS1R for GR.
 Conversely, while G1 is active in GL, a new G0 designation followed by LS0
 can introduce the first graphic of that G0 without first emitting text
 from the old G0. A missing shift, incomplete graphic or redundant designation
-is rejected. The profile does not invoke G1 in both areas simultaneously.
+is rejected. LS1 and LS1R can invoke the same G1 in both areas, in either
+order. Replacing G1 then replaces the chart for both. LS0 restores only GL;
+GR remains in effect. A duplicate shift or a first use in the wrong
+area does not count as a fresh selection.
 GraphicString and ObjectDescriptor
 have no primary control set for explicit LS0/LS1.
 See [ECMA-35 §§7.3, 8.3 and 14.3](https://www.ecma-international.org/wp-content/uploads/ECMA-35_6th_edition_december_1994.pdf).
@@ -1684,20 +1687,23 @@ contents, and writes both results back to the exact expected bytes. This
 answers “is there a working read/write pair for this tag?”, not “are all
 values of this type supported?”.
 
-| Registered-string family | Current coverage against X.680 Table 8 | What is still open |
-| --- | --- | --- |
-| TeletexString (20) | Each of the 14 named registrations has at least one admitted form. | Controls and combinations remain restricted; recognizing a registration is not validating its entire repertoire. |
-| VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers text, supplementary and mosaic graphics, format effectors, reset-aware re-entry and structural forms for all 32 picture opcodes in GL and GR with XY or XYZ coordinates. It checks nested calls and explicit protocol dictionaries within the work limit. | The presentation option accepts separate locks and Table 27 overlays; neither profile executes terminal commands or admits private extensions. Cross-set rules are tracked separately. |
-| GraphicString (25) and ObjectDescriptor (7) | All 132 graphic registrations have a working example; ObjectDescriptor uses GraphicString contents. | Not every character combination or invocation in those sets is supported. |
-| GeneralString (27) | All 132 graphic sets, all 13 primary control sets and nine supplementary control sets have working examples. IR 105 is not enabled in the reviewed profile. | The examples do not cover every graphic combination or control; unsupported forms are not passed through. |
+The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)
+accounts for 155 G/C set entries. Of these, 154 have package-external
+witnesses. IR 105 has no first use in the pinned GeneralString environment
+and is not counted as a positive case. The pairing matrix checks 89 G0
+examples × 43 G1 examples × five tags in three sequences, including
+restoration of G0 with the right-hand invocation intact.
 
-These are implementation gaps under the current plan; the passing tag inventory
-does not defer them. The [registration inventory](../assurance/der-foundation/consumer/src/registered-sets.md)
-accounts for each of the 155 G/C set entries in the archived index. At this
-checkpoint, the registration inventory is closed: 154 have a package-external
-witness and IR 105 is recorded as not applicable, not as a successful test.
-Finishing a witnessed set's repertoire or a named Videotex coding system is
-separate work: neither adds a new G/C set to this count.
+| String family | Registered sets and limits |
+| --- | --- |
+| TeletexString (20) | Uses the 14 named registrations, the service's initial registers and the admitted rendition controls. |
+| VideotexString (21) | Uses the 17 named registrations. IR 108 covers all 32 picture opcodes in GL and GR, XY and XYZ coordinates and bounded macro calls. Separate locks and Table 27 overlays require the presentation option. Neither profile executes terminal commands. |
+| GraphicString (25) and ObjectDescriptor (7) | All 132 graphic registrations; no C0 locking shifts. ObjectDescriptor uses GraphicString contents. |
+| GeneralString (27) | All 132 graphic sets, 13 primary and nine usable supplementary control sets. Parameterized controls need their explicit context. The IR 74 CEX command table is still open. |
+
+See the [machine-checked inventory](../assurance/der-foundation/v0.34.3.toml)
+for rule-level status. A witness for a registration does not authorize
+other commands or imply that a private agreement is known.
 Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4
 schema milestone. Before tagging v0.34.3, settle the remaining registered-string
 scope, freeze the package, run the target matrix on both compiler endpoints,

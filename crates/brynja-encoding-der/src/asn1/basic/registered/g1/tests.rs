@@ -1,3 +1,5 @@
+mod transitions;
+
 use crate::BasicType;
 use crate::BasicType::{
     GeneralString, GraphicString, ObjectDescriptor, TeletexString, VideotexString,
@@ -492,7 +494,7 @@ fn locking_shifts_restore_g0_and_require_a_real_graphic() {
         b"\x1b-L\x0e0\x0e1",
         b"\x1b-L\x0e0\x0fA\x0fB",
         b"\x1b-L\x0e0\xb0",
-        b"\x1b-L\x1b~\xb0\x0e0",
+        b"\x1b-L\x1b~\xb0\x0e0\x0e1", // redundant second LS1
         b"\x1b-L\x0e0\x1b-L1",
         b"\x1b-L\x0e0\x0fA\x1b-S\x60",
         b"\x1b-R\x0eB\x0f!",

@@ -252,7 +252,7 @@ impl Set {
             || next.starts_instruction(first)
             || next.super_shift(first)
             || (next.locking_shifts() && matches!(first, 0x0e | 0x0f))
-            || matches!(rest, [0x1b, b'(' | b'-' | b'$' | b'"' | b'&', ..])
+            || matches!(rest, [0x1b, b'(' | b'-' | b'$' | b'"' | b'&' | b'~', ..])
         {
             return Ok((next, rest));
         }

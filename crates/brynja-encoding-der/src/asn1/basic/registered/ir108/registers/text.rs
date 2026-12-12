@@ -188,6 +188,14 @@ impl Registers {
                 if !matches!(rest.first(), Some(0x21..=0x7e)) {
                     return Err(Invalid);
                 }
+            } else if matches!(rest, [0x0e, ..] | [0x1b, b'~', ..]) {
+                // Both halves can invoke the same IR 142 chart. A lock
+                // changes only the area, not the pending underline.
+                let (set, data, _) = self.select(Some(Slot::G1), rest, Controls::Ir136, primary)?;
+                if !matches!(set, Set::RegisteredG1(g1::G1::Ir142)) {
+                    return Err(Invalid);
+                }
+                rest = data;
             } else if let [0x0f, data @ ..] = rest {
                 if !primary.locking_shifts()
                     || self.gl == Slot::G0

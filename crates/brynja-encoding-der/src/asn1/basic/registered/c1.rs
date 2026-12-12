@@ -40,13 +40,13 @@ impl GraphicContext {
         match octet {
             0x20..=0x7e | 0xa0..=0xff => true,
             0x7f => match self {
-                Self::Ordinary(_, g1) => matches!(g1, g1::State::Left(_)),
+                Self::Ordinary(_, g1) => g1.left().is_some(),
                 Self::AfterReset(registers) => registers.graphic_at_delete(),
             },
             0x1b => {
-                matches!(rest, [b'(' | b'-' | b'$', ..])
+                matches!(rest, [b'(' | b'-' | b'$' | b'~', ..])
                     || rest.starts_with(b"&@\x1b$B")
-                    || (reset && matches!(rest, [b'n' | b'o' | b'|' | b'}' | b'~', ..]))
+                    || (reset && matches!(rest, [b'n' | b'o' | b'|' | b'}', ..]))
             }
             byte if reset && primary.single_shift(byte).is_some() => true,
             byte if !reset && primary.super_shift(byte) => true,
@@ -80,14 +80,11 @@ fn direct_unit(
     bytes: &[u8],
 ) -> Option<(Pending, &[u8])> {
     let (&byte, rest) = bytes.split_first()?;
-    let next = match (g1, byte) {
-        (g1::State::Left(set), 0x20..=0x7f) if set.accepts_prefix(prefix, byte | 0x80) => {
-            set.left_graphic(byte).ok()?
+    let next = match (g1.at(byte), byte) {
+        (Some(set), _) if set.accepts_prefix(prefix, byte | 0x80) => {
+            set.graphic(byte | 0x80).ok()?
         }
-        (g1::State::Left(_), 0x20..=0x7f) => return None,
-        (g1::State::Right(set), 0xa0..=0xff) if set.accepts_prefix(prefix, byte) => {
-            set.graphic(byte).ok()?
-        }
+        (Some(_), _) => return None,
         (_, 0x20) if prefix != Pending::None => prefix.space().ok()?,
         (_, 0x21..=0x7e) => {
             let (next, tail) = prefix.consume(g0, byte, rest).ok()?;

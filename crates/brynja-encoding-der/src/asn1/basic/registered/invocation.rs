@@ -19,7 +19,7 @@ pub(super) fn change<'a>(
             // character of the other designated set into GL, without
             // changing the saved lock. No G2/G3 inference after NSR.
             match *active {
-                State::Left(_) if (0x21..=0x7e).contains(first) => {
+                State::Left(_) | State::Both(_) if (0x21..=0x7e).contains(first) => {
                     let (next, end) = pending.consume(*current, *first, tail)?;
                     Ok((next, previous.graphic(*current, *first, pending)?, end))
                 }
@@ -33,27 +33,15 @@ pub(super) fn change<'a>(
             }
         }
         [0x0e, tail @ ..] if primary.locking_shifts() => {
-            let State::Saved(set) = *active else {
-                return Err(BasicError::UnsupportedRepertoire);
-            };
-            if !plain {
-                return Err(INVALID);
-            }
-            let (first, rest) = tail.split_first().ok_or(INVALID)?;
-            *active = State::Left(set);
-            if !(0x20..=0x7f).contains(first) {
-                return Err(INVALID);
-            }
-            Ok((
-                set.following(*first | 0x80, previous)?,
-                set.adjacency(*first | 0x80),
-                rest,
-            ))
+            active.invoke(true, tail)?;
+            active.read(pending, previous, tail)
+        }
+        [0x1b, b'~', tail @ ..] => {
+            active.invoke(false, tail)?;
+            active.read(pending, previous, tail)
         }
         [0x0f, tail @ ..] if primary.locking_shifts() => {
-            let State::Left(set) = *active else {
-                return Err(BasicError::UnsupportedRepertoire);
-            };
+            let restored = active.restore()?;
             let (first, rest) = tail.split_first().ok_or(INVALID)?;
             let (next, end, adjacent) = match *first {
                 0x20 => (pending.space()?, rest, Adjacent::space(pending)),
@@ -68,7 +56,7 @@ pub(super) fn change<'a>(
                 }
                 _ => return Err(INVALID),
             };
-            *active = State::Saved(set);
+            *active = restored;
             Ok((next, adjacent, end))
         }
         [0x1b, b'-', tail @ ..] if plain => {
@@ -84,11 +72,11 @@ pub(super) fn change<'a>(
                 return Err(INVALID);
             }
             // ECMA-35 §14.3: designation alone cannot invoke an inactive G0.
-            let rest = if let State::Left(set) = *active {
+            let rest = if active.left().is_some() {
                 match rest {
                     [ss, tail @ ..] if primary.super_shift(*ss) => tail,
                     [0x0f, tail @ ..] if primary.locking_shifts() => {
-                        *active = State::Saved(set);
+                        *active = active.restore()?;
                         tail
                     }
                     _ => return Err(BasicError::UnsupportedRepertoire),
@@ -118,12 +106,8 @@ pub(super) fn text<'a>(
     loop {
         let (&code, tail) = bytes.split_first().ok_or(INVALID)?;
         (pending, previous, bytes) = match (*active, code) {
-            (g1::State::Left(set), 0x20..=0x7f) | (g1::State::Right(set), 0xa0..=0xff) => {
-                let gr = code | 0x80;
-                if !set.accepts_prefix(pending, gr) {
-                    return Err(INVALID);
-                }
-                (set.following(gr, previous)?, set.adjacency(gr), tail)
+            (register, byte) if register.at(byte).is_some() => {
+                register.read(pending, previous, bytes)?
             }
             (_, b' ') => (pending.space()?, Adjacent::space(pending), tail),
             (_, 0x21..=0x7e) => {

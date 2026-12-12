@@ -8090,10 +8090,11 @@ The IR 158 acute and high ogonek and IR 167 vocalization marks are individual
 registered graphics. IR 180 distinguishes 16 direct and 44 composite uppercase forms. Track the broad types against the
 [fixed six-section register inventory](../assurance/der-foundation/consumer/src/registered-sets.md),
 distinct from the list of universal tags. The explicit NAPLPS profiles and cross-register matrix
-are covered. Track remaining rules, including the IR 74 CEX reference, in the
+are covered. IR 74 CEX admits the six JAPAN/MARC pairs only under
+explicit agreement with JIS X 0208:1990 invoked. Track this limit in the
 [v0.34.3 registered-string worklist](assurance/der-registered-string-worklist.md)
 and [executable inventory](../assurance/der-foundation/v0.34.3.toml).
-Final acceptance is separate.
+The remaining CEX table blocks v0.34.6, not this milestone.
 
 Plan scope: Complete the remaining authenticated DER universal value codecs, including REAL, character-string families, object descriptors, time/date/duration and IRI forms where defined by the admitted ASN.1 edition, with matching strict decoders and canonical writers; close the full type inventory without substituting unchecked bytes or platform floating-point approximations.
 
@@ -8189,6 +8190,7 @@ Deliverables:
 
 - Expose one documented command for real structured-data and secret-container examples using only public leaf and brynja-pki compatibility APIs.
 - Reconcile every X.690 DER type/rule inventory entry with a usable paired codec, package path, authority and evidence; support required DER rules completely without claiming an ASN.1 compiler or BER/CER implementation.
+- Close B1b with the JIS C 6225:1979 / X 0207:1979 CEX command and operand tables. The v0.34.3 agreement covers only six JAPAN/MARC controls, not the complete table. `python3 scripts/pki/der_progress.py --require-full-repertoire` and the package gate must pass before this milestone; do not broaden a repertoire by treating unverified operands as opaque bytes.
 - Record a scalar-only codec disposition, combine portable and final acceptance here, and update implementation tables only after all earlier DER stops and this gate pass.
 
 Verification:

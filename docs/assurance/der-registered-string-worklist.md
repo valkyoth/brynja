@@ -201,11 +201,40 @@ Before an IR 135 reset, the IR 36/140 and T.101
 G2/G3 single shifts have no canonical operand under the existing
 [lower-register analysis](../../assurance/der-foundation/consumer/src/registered-sets.md#why-ir-105-has-no-positive-generalstring-example);
 after that reset, SS2/SS3 can invoke their designated supplementary/mosaic cells.
-IR 74 CEX (1C hex) is not a standalone control. The registration's last
-sheet delegates its grammar to JIS C 6225:1979 (later JIS X 0207:1979).
-The command table and operand rules are still needed before admission.
-The packaged tests distinguish this rejection from an IR 1 separator,
-including after a switch to Japanese graphics. No CEX deferral is approved.
+### B1b — Japanese control extension
+
+**Owner decision for v0.34.3:** admit the six JAPAN/MARC spellings by
+explicit agreement. Carry only the remaining JIS C 6225:1979 (later JIS X
+0207:1979) command and operand tables to **v0.34.6 as a blocker**, not an
+exemption from full DER acceptance. The archive gate checks this disposition.
+
+- [ISO-IR 74, p. 7](https://itscj.ipsj.or.jp/ir/074.pdf#page=7) assigns
+  1C hex to CEX and refers to JIS for syntax. The [control-picture proposal](https://www.columbia.edu/kermit//ftp/ucsterminal/control.txt)
+  describes a display symbol, not a second encoding or a table of commands.
+- The [National Diet Library format, note *2](https://dl.ndl.go.jp/view/download/digidepo_1001883_po_1.pdf?contentNo=1#page=3)
+  and its [pre-2011 conversion guide, §1](https://warp.da.ndl.go.jp/20140715/20140701143520/http://www.ndl.go.jp/jp/library/data/pdf/2010madeno_data_mojicode_henkan.pdf)
+  identify the two-byte mode as JIS X 0208:1990, with JIS X 0207 controls.
+  PDF SHA-256 respectively:
+  `2ef35c67dc2c2ef711b4bcf92fc46730c08a2481888aa8ad07ca308d8d5416bc`,
+  `e81f13a651ecfc780d2be5fb3219f30fc86adf71b2a6a3381bbefe13ca3129f8`.
+- [jmarcfilter](https://masao.jpn.org/software/jmarcfilter/),
+  2002-03-18, recognizes 1C 4E through 1C 53 in `jmarcfilter.c` and
+  `jmarc.pl`. These are two implementations in **one** project, not two
+  independent standards. [C archive](https://masao.jpn.org/software/archive/jmarc-C.20020318.tar.gz)
+  SHA-256 `b530de1eb80c1dab3820851bf54c995ff6890f4ee4da570e0a4579fcf7396e44`;
+  [Perl archive](https://masao.jpn.org/software/archive/jmarc-Perl.20020318.tar.gz)
+  SHA-256 `02a33f141d71f62bfc352ef3d8054477d5bbd0772f9146ea877743124c507386`.
+  [SuikaWiki entries 19–20](https://wiki.suikawiki.org/n/CEX#anchor-19)
+  helped locate this convention and a handbook excerpt, not the complete tables.
+
+The [external fixture](../../assurance/der-foundation/consumer/src/japan_marc.rs)
+checks all 256 selector bytes, the 1990-only suffix, wrong tags, limits,
+unmodified short outputs and exact DER. Unlike a display filter, the
+codec preserves the controls. It does not interpret their effects.
+`GeneralStringProfile::STANDARD.with_japan_marc_cex()` requires C0 IR 74
+and IR 168 live in GL. Ordinary GeneralString still rejects CEX. IR 1
+retains its own separator. Reopen B1b against the original tables, not
+an assumption that entire identifier columns are assigned.
 
 A1: the three T.101 C0 sets assign APB (cursor movement) at
 08 hex. Only a decoded BACKSPACE can start or finish a national overstrike.
@@ -222,7 +251,7 @@ packaged exact-byte read/write example plus negative boundary tests, (b) a
 source-backed reason the form is not applicable to canonical DER, or (c) an
 explicitly approved deferral with a named destination and an accurate public
 scope statement. A guarded rejection, a framing-only oracle or a green CI run
-does not close a repertoire gap. No new deferrals are approved by this list.
+does not close a repertoire gap. The B1b decision above is the only carry-forward.
 
 Once every row has a disposition, freeze one candidate. Run the package and
 platform matrix on both Rust endpoints, then the hostile-codec pentest and

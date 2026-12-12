@@ -29,7 +29,7 @@
 > This standalone codec is unpublished. Existing applications can keep their `brynja_pki` imports.
 
 This dependency-free, allocation-free `no_std` leaf owns the DER reader and
-public framing writer and basic value codecs. PKI re-exports the original reader types; it does not implement a second parser.
+public framing writer and typed primitive codecs. PKI re-exports the original reader types; it does not implement a second parser.
 
 | Capability | Implemented | Independently verified |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ public framing writer and basic value codecs. PKI re-exports the original reader
 | DATE, TIME-OF-DAY and DATE-TIME: basic calendar years and local whole-second clock values | ✅ | ❌ |
 | DURATION: canonical component encoding with exact final-unit precision | ✅ | ❌ |
 | TIME notation: dates, clocks, date-times, intervals and recurrences | ✅ | ❌ |
-| ObjectDescriptor, GraphicString, GeneralString, TeletexString and VideotexString: reviewed G0 graphics and type-specific controls (not the full ISO 2022 registry) | ✅ | ❌ |
+| ObjectDescriptor, GraphicString, GeneralString, TeletexString and VideotexString: registered G0/G1 graphics and type-specific control profiles (not a general terminal emulator) | ✅ | ❌ |
 | OID-IRI and RELATIVE-OID-IRI: typed lexical read/write in the pinned character repertoire | ✅ | ❌ |
 | Schema-aware writer, including SET / SET OF ordering, named bits and enumerator membership | ❌ | ❌ |
 | BER and certificate verification | ❌ | ❌ |
@@ -245,6 +245,14 @@ For example, `b"\x1b!K\x1c\xff\x20"` is an IR 135 cursor address: its
 two coordinate bytes are preserved, not rendered. Changing the designation
 to IR 132 (`I`) makes that address invalid because its coordinates use
 only bytes in the range 40–7F hex.
+
+JAPAN/MARC data has a special rule for the Japanese IR 74 control set.
+Use `GeneralStringProfile::STANDARD.with_japan_marc_cex()` **only** by
+agreement. With JIS X 0208:1990 (IR 168) active on the left,
+`b"\x1b&@\x1b$B!!\x1b!F\x1cN!!\x1cO"` contains two complete IR 74
+controls. Each is `1C` followed by one of `4E` through `53` (hex).
+The default reader rejects CEX. The option does not implement other JIS
+C 6225 commands, check display semantics or read whole MARC records.
 
 The display size is not present in the DER encoding. For IR 134 APA
 choose the agreed display explicitly; otherwise the address is rejected.

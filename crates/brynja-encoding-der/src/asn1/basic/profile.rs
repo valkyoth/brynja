@@ -2,7 +2,8 @@
 
 use super::{BasicError, BasicType, BasicValue, DerLimits, registered};
 
-/// Explicit GeneralString context for display addresses and privately agreed controls.
+/// Explicit GeneralString context for display addresses, private controls
+/// and the six JAPAN/MARC control extensions.
 ///
 /// The context belongs to the calling protocol, not to the DER octets.
 /// Use the same agreement at both ends. Ordinary
@@ -23,6 +24,7 @@ use super::{BasicError, BasicType, BasicValue, DerLimits, registered};
 pub struct GeneralStringProfile {
     display: Option<(u16, u16)>,
     pub(super) private_iso6429: bool,
+    pub(super) japan_marc_cex: bool,
 }
 
 impl GeneralStringProfile {
@@ -31,6 +33,7 @@ impl GeneralStringProfile {
     pub const STANDARD: Self = Self {
         display: None,
         private_iso6429: false,
+        japan_marc_cex: false,
     };
 
     /// Admit the private-use wire forms of ISO 6429 in an agreed protocol.
@@ -52,6 +55,32 @@ impl GeneralStringProfile {
     pub const fn with_private_iso6429(self) -> Self {
         Self {
             private_iso6429: true,
+            ..self
+        }
+    }
+
+    /// Admit the six JAPAN/MARC two-octet controls in a GeneralString.
+    ///
+    /// The caller must opt in. With IR 74 in C0 and JIS X 0208:1990
+    /// (IR 168) invoked on the left, 1C hex followed by 4E–53 hex is
+    /// one control. The identifier is not half a Japanese graphic.
+    /// This checks the spelling, not the presentation or pairing of
+    /// controls. It is neither the full JIS C 6225 command language nor
+    /// a decoder for complete bibliographic records.
+    ///
+    /// ```rust
+    /// use brynja_encoding_der::GeneralStringProfile;
+    /// let body = b"\x1b&@\x1b$B!!\x1b!F\x1cN!!\x1cO";
+    /// let ordinary = GeneralStringProfile::STANDARD;
+    /// assert!(ordinary.from_contents(body, body.len()).is_err());
+    /// let catalog = ordinary.with_japan_marc_cex();
+    /// let value = catalog.from_contents(body, body.len()).unwrap();
+    /// assert_eq!(value.contents(), body);
+    /// ```
+    #[must_use]
+    pub const fn with_japan_marc_cex(self) -> Self {
+        Self {
+            japan_marc_cex: true,
             ..self
         }
     }

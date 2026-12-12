@@ -331,6 +331,42 @@ class ScopedRelease(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         progress.validate(modified, tags)
 
+    def test_der_cex_carry_is_one_fixed_profile_and_blocks_full_acceptance(self):
+        root = scoped.ROOT
+        with patch.object(sys, 'path', [str(root / 'scripts/pki'), *sys.path]):
+            import der_progress as progress
+        directory = root / 'assurance/der-foundation'
+        records = tomllib.loads((directory / 'v0.34.3.toml').read_text())
+        tags = (directory / 'consumer/src/universal-tags.md').read_text()
+        names = progress.validate(records, tags, strict=True)
+        self.assertIn('asn1::basic::registered::tests::japanese::'
+                      'japan_marc_cex_consumes_only_the_six_parameterless_controls', names)
+        for field, value in (('destination', '0.34.7'), ('disposition', 'implemented'),
+                             ('blocker', 'All of GeneralString'), ('test', 'tests::other')):
+            altered = copy.deepcopy(records)
+            altered['resolved']['B1b'][field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'CEX scope'):
+                progress.validate(altered, tags, strict=True)
+        moved = copy.deepcopy(records)
+        moved['resolved']['B1a'] = moved['resolved']['B1b']
+        with self.assertRaisesRegex(ValueError, 'DER disposition'):
+            progress.validate(moved, tags, strict=True)
+        with self.assertRaisesRegex(ValueError, '0.34.6 DER blocker B1b'):
+            progress.validate(records, tags, full=True)
+        for version in ('0.34.3', '0.34.4', '0.34.5', '0.34.6-rc.1', '0.34.6', '0.35.0'):
+            original = Path.read_text
+            def read(path):
+                if path == root / 'release-crates.toml':
+                    return f'[release]\nversion = "{version}"\n'
+                return original(path)
+            with self.subTest(version=version), patch.object(Path, 'read_text', read):
+                if version in ('0.34.3', '0.34.4', '0.34.5'):
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        self.assertEqual(progress.load(root), names)
+                else:
+                    with self.assertRaisesRegex(ValueError, '0.34.6 DER blocker B1b'):
+                        progress.load(root)
+
     def test_fixed_limb_internal_milestone_is_scoped_and_does_not_publish(self):
         plan = scoped.load('0.34.2')
         commands = {check['id']: check['command'] for check in plan['checks']}

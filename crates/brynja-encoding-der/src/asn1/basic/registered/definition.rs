@@ -259,7 +259,9 @@ impl Body {
                 self.changed(bytes, previous)
             }
             0..=0x1f => {
-                let rest = self.primary.consume(code, tail, Pending::None, previous)?;
+                let rest =
+                    self.primary
+                        .consume(code, tail, Pending::None, previous, self.graphics)?;
                 if self.primary.is_backspace(code) {
                     self.previous = previous.backspace(self.primary, rest)?;
                 }

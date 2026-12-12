@@ -25,6 +25,120 @@ fn jis_control_extension_is_not_a_separator_or_graphic_prefix() {
     );
 }
 
+const JIS_1990: &[u8] = b"\x1b&@\x1b$B!!";
+const RESET: &[u8] = b"\x1b!K\x1f@@";
+
+fn cataloguing(body: &[u8]) -> bool {
+    crate::GeneralStringProfile::STANDARD
+        .with_japan_marc_cex()
+        .from_contents(body, body.len())
+        .is_ok()
+}
+
+#[test]
+fn japan_marc_cex_consumes_only_the_six_parameterless_controls() {
+    use crate::{BasicError, GeneralStringProfile};
+    for start in [&b""[..], RESET] {
+        for first in [&b"\x1b!F"[..], b"\x1b!F\x07"] {
+            let prefix = [start, JIS_1990, first, &[0x1c]].concat();
+            assert!(!cataloguing(&prefix));
+            for selector in 0..=u8::MAX {
+                let body = [&prefix[..], &[selector]].concat();
+                let valid = b"NOPQRS".contains(&selector);
+                assert_eq!(cataloguing(&body), valid, "{body:?}");
+                assert_eq!(
+                    GeneralStringProfile::STANDARD
+                        .from_contents(&body, body.len())
+                        .err(),
+                    Some(BasicError::UnsupportedRepertoire)
+                );
+                for kind in KINDS {
+                    assert!(kind.from_contents(&body, body.len()).is_err());
+                }
+                // Follow with a complete graphic or another control. A
+                // parameterless identifier must not consume any of either.
+                for suffix in [&b"t%"[..], b"\x1cS", b"\x1b(BA"] {
+                    assert_eq!(
+                        cataloguing(&[&body[..], suffix].concat()),
+                        valid,
+                        "{body:?}"
+                    );
+                }
+                for suffix in [&b"!"[..], b"\x1c", b"!\x1cN!", b"\x1b$"] {
+                    assert!(!cataloguing(&[&body[..], suffix].concat()));
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn japan_marc_cex_requires_ir74_and_ir168_in_the_live_left_area() {
+    let cex = &b"\x1b!F\x1cN"[..];
+    for start in [&b""[..], RESET] {
+        for wrong in [
+            &b""[..],
+            b"\x1b(I!",
+            b"\x1b(JA",
+            b"\x1b$@!!",
+            b"\x1b$B!!",
+            b"\x1b$A!!",
+            b"\x1b$(D0!",
+            b"\x1b$(O!!",
+        ] {
+            let lead = [start, wrong].concat();
+            // The same C0 selection with a plain separator is valid.
+            assert!(
+                cataloguing(&[&lead[..], b"\x1b!F\x1e"].concat()),
+                "{lead:?}"
+            );
+            assert!(!cataloguing(&[&lead[..], cex].concat()), "{lead:?}");
+        }
+        let prefix = [start, JIS_1990].concat();
+        for (suffix, ok) in [
+            (&b"\x1b!F\x1cN!!\x1cO"[..], true),
+            (b"\x1b!F\x1cN\x1b(BA\x1cO", false),
+            (b"\x1b!F\x1cN\x1b!@\x1c!!", true),
+            (b"\x1b!F\x1cN\x1b!@\x1cN", false),
+            (b"\x1b!F\x07!\x1cN!", false),
+            (b"\x1b!F\x1cN\x1b!F\x1cO", false),
+            (b"\x1b-A\x0e!\x1b!F\x1cN", false),
+            (b"\x1b-A\x0e!\x0f!!\x1b!F\x1cN", true),
+            // Reset has already invoked G1 on the right.
+            (b"\x1b-A\x1b~\xa1\x1b!F\x1cN", start.is_empty()),
+            (b"\x1b-A\xa1\x1b!F\x1cN", start == RESET),
+            (b"\x1b!K\x1f@@\x1b!F\x1cN", false),
+        ] {
+            let wire = [&prefix[..], suffix].concat();
+            assert_eq!(cataloguing(&wire), ok, "{wire:?}");
+        }
+    }
+}
+
+#[test]
+fn japan_marc_cex_obeys_saved_and_presented_definition_state() {
+    for start in [&b"\x1b\x22F"[..], RESET] {
+        for (intro, live) in [(&b"\x80A"[..], false), (b"\x81A", true), (b"\x82A", false)] {
+            let prefix = [start, intro, JIS_1990, b"\x1b!F\x1cN"].concat();
+            for (end, ok) in [
+                (&b"\x85"[..], true),
+                (b"\x1c\x85", false),
+                (b"!\x85", false),
+                // Restored IR 1 reads a separator plus ASCII N; restored
+                // IR 135 needs two APS coordinates. Live IR 74 takes N.
+                (b"\x85\x1cN", live || start != RESET),
+                (b"\x85\x1cT", !live && start != RESET),
+                (b"\x85\x1cTT", !live),
+                (b"\x85\x1cN!", !live),
+                (b"\x85\x1b!F\x1cN", false),
+            ] {
+                let wire = [&prefix[..], end].concat();
+                assert_eq!(cataloguing(&wire), ok, "{wire:?}");
+            }
+        }
+    }
+}
+
 // Row masks from strict ISO-2022-JP-3 and ISO-2022-JP-2004 decoding.
 // The low bit denotes column 1; do not treat EUC compatibility aliases
 // as occupied cells on the registered plane.

@@ -11,12 +11,21 @@ BASELINE = set('real strings iri date duration time registers A1 A2 A3 A4 A5 B1 
 RULES = set('T1 T2 S1 A1a A2a A2b A2c A3a A4a A5a B1a B1b B1c B2a B2b B2c B3a B3b B4a'.split())
 # Advance with reviewed closures. Editing a queue entry must not silently
 # reopen completed work, discard a requirement or declare it out of scope.
-CHECKPOINT = set('T1 T2 S1 A1a A2a A2b A2c A3a A4a A5a B1a B1c B2a B2b B2c B3a B3b B4a'.split())
+CHECKPOINT = set('T1 T2 S1 A1a A2a A2b A2c A3a A4a A5a B1a B1c B2a B2b B2c B3a B3b B4a B1b'.split())
 TAGS = {7, 9, 12, 14, *range(18, 29), *range(30, 37)}
 EXTERNAL = 'tests::basic_codecs_preserve_type_and_exact_public_bytes'
 
 
-def validate(records, inventory, *, strict=False):
+# This is an exact exception, not a way to move arbitrary rules to a later tag.
+CEX = {
+    'disposition': 'profile-only',
+    'blocker': 'JIS C 6225:1979 CEX command and operand tables beyond JAPAN/MARC 1C 4E–53',
+    'destination': '0.34.6',
+    'test': 'basic::registered::tests::japanese::japan_marc_cex_consumes_only_the_six_parameterless_controls',
+}
+
+
+def validate(records, inventory, *, strict=False, full=False):
     if set(records) != {'milestone', 'baseline', 'remaining', 'resolved'} or records['milestone'] != VERSION:
         raise ValueError('wrong DER progress schema or milestone')
     baseline, todo, done = (records[k] for k in ('baseline', 'remaining', 'resolved'))
@@ -35,15 +44,22 @@ def validate(records, inventory, *, strict=False):
         raise ValueError('DER extended tag ownership changed')
     names = list(baseline.values())
     for key, row in done.items():
-        if (not isinstance(row, dict) or set(row) != {'authority', 'disposition', 'test'}
-                or not all(isinstance(s, str) and s.strip() for s in row.values())
-                or row['disposition'] not in ('implemented', 'not-applicable')):
-            raise ValueError(f'missing DER disposition or authority: {key}')
+        if (not isinstance(row, dict) or 'authority' not in row
+                or not all(isinstance(s, str) and s.strip() for s in row.values())):
+            raise ValueError(f'missing DER authority: {key}')
+        if key == 'B1b':
+            if {k: v for k, v in row.items() if k != 'authority'} != CEX:
+                raise ValueError('unreviewed DER CEX scope or destination')
+        elif (set(row) != {'authority', 'disposition', 'test'}
+              or row['disposition'] not in ('implemented', 'not-applicable')):
+            raise ValueError(f'missing DER disposition: {key}')
         names.append(row['test'])
     if (any(not isinstance(n, str) or not re.fullmatch(r'(?:[a-z0-9_]+::)+[a-z0-9_]+', n) for n in names)
             or len(names) != len(set(names))):
         raise ValueError('duplicate or invalid DER test name')
-    if strict and todo:
+    if full and 'B1b' in done:
+        raise ValueError(f"v{CEX['destination']} DER blocker B1b: {CEX['blocker']}")
+    if (strict or full) and todo:
         raise ValueError('v0.34.3 incomplete: ' + ', '.join(todo))
     return {'asn1::' + name for name in names}
 
@@ -55,16 +71,18 @@ def require_passes(names, lines):
             raise ValueError(f'missing packaged DER checkpoint: {name}')
 
 
-def load(root, *, strict=False, verbose=False):
+def load(root, *, strict=False, full=False, verbose=False):
     folder = root / 'assurance/der-foundation'
     records = tomllib.loads((folder / f'v{VERSION}.toml').read_text())
     inventory = (folder / 'consumer/src/universal-tags.md').read_text()
     release = tomllib.loads((root / 'release-crates.toml').read_text())['release']
-    candidate = tuple(map(int, release['version'].split('.'))) >= (0, 34, 3)
-    names = validate(records, inventory, strict=strict or candidate)
+    version = tuple(map(int, release['version'].split('-', 1)[0].split('.')))
+    names = validate(records, inventory, strict=strict or version >= (0, 34, 3),
+                     full=full or version >= (0, 34, 6))
     todo = records['remaining']
     print(f'DER v{VERSION} inventory: {len(TAGS)} tags, {len(names)} required witnesses, '
-          f'{len(todo)} open rules. Next: {next(iter(todo), "verify final matrix")}')
+          f'{len(todo)} open for v{VERSION}. Next: {next(iter(todo), "verify final matrix")}')
+    print(f"  B1b profile only; v{CEX['destination']} blocker: {CEX['blocker']}")
     if verbose:
         for key, item in todo.items():
             print(f'  {key}: {item}')
@@ -74,7 +92,10 @@ def load(root, *, strict=False, verbose=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--require-complete', action='store_true')
+    parser.add_argument('--require-full-repertoire', action='store_true',
+                        help='also fail on the outstanding v0.34.6 CEX table')
+    args = parser.parse_args()
     try:
-        load(ROOT, strict=parser.parse_args().require_complete, verbose=True)
+        load(ROOT, strict=args.require_complete, full=args.require_full_repertoire, verbose=True)
     except ValueError as error:
         parser.error(str(error))

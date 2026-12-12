@@ -802,9 +802,13 @@ In IR 36, 1C is SS2;
 in IR 74 it is JIS C 6225 control extension, not SS2 or a separator.
 The [IR 74 registration](https://itscj.ipsj.or.jp/ir/074.pdf) identifies
 the introducer but delegates the command grammar to JIS C 6225:1979
-(JIS X 0207:1979). Until the command table and operand rules are reviewed,
-the codec returns `UnsupportedRepertoire` at CEX, even with a Japanese
-graphic set active. This is a codec limitation, not a DER prohibition.
+(JIS X 0207:1979). Ordinary GeneralString returns `UnsupportedRepertoire`
+at CEX. An explicit `GeneralStringProfile::STANDARD.with_japan_marc_cex()`
+admits 1C 4E through 1C 53 only when IR 168 (JIS X 0208:1990) is active
+in GL. The second byte completes the command: it is not the first byte
+of a graphic or a free-form parameter suffix. The [source record and owner
+decision](../docs/assurance/der-registered-string-worklist.md#b1b--japanese-control-extension)
+carry only the missing table to v0.34.6, where it blocks full acceptance.
 
 VideotexString starts with IR 73 already designated as C1. The codec
 preserves its 31 single-octet display attributes (80–9A and 9C–9F hex);
@@ -1699,13 +1703,12 @@ restoration of G0 with the right-hand invocation intact.
 | TeletexString (20) | Uses the 14 named registrations, the service's initial registers and the admitted rendition controls. |
 | VideotexString (21) | Uses the 17 named registrations. IR 108 covers all 32 picture opcodes in GL and GR, XY and XYZ coordinates and bounded macro calls. Separate locks and Table 27 overlays require the presentation option. Neither profile executes terminal commands. |
 | GraphicString (25) and ObjectDescriptor (7) | All 132 graphic registrations; no C0 locking shifts. ObjectDescriptor uses GraphicString contents. |
-| GeneralString (27) | All 132 graphic sets, 13 primary and nine usable supplementary control sets. Parameterized controls need their explicit context. The IR 74 CEX command table is still open. |
+| GeneralString (27) | All 132 graphic sets, 13 primary and nine usable supplementary control sets. Parameterized controls need their explicit context. IR 74 CEX is limited to the explicit six-command JAPAN/MARC profile. |
 
 See the [machine-checked inventory](../assurance/der-foundation/v0.34.3.toml)
 for rule-level status. A witness for a registration does not authorize
 other commands or imply that a private agreement is known.
 Tags 8, 11, 16, 17 and 29 belong to the separate v0.34.4
-schema milestone. Before tagging v0.34.3, settle the remaining registered-string
-scope, freeze the package, run the target matrix on both compiler endpoints,
+schema milestone. Before tagging v0.34.3, freeze the package, run the target matrix on both compiler endpoints,
 and complete the hostile-codec pentest and normal release gate. Full DER
 acceptance remains a separate v0.34.6 decision.

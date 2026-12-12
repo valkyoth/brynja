@@ -24,7 +24,6 @@ B4 = "basic::registered::tests::t101_macro_controls::text_definition_reset_uses_
 # Only the unresolved portion of a family goes here. Move the same key
 # to [resolved] with an authority, disposition and new shipped test.
 [remaining]
-B1b = "IR 74: identify CEX syntax from JIS C 6225:1979 or justify inapplicability."
 
 [resolved]
 T1 = { authority = "X.680 (2021) §§46.3 and 47.3; X.690 §§11.7–8; ISO 8601:2004 §4.2.1, ITU-R TF.460-6 Annex 1 §2", disposition = "implemented", test = "basic::text_tests::generalized_utc_leap_slot_does_not_change_utc_time_or_pki" }
@@ -45,3 +44,10 @@ B2c = { authority = "ISO-IR 133 sheets 4.90–92, IR 136 sheets 4.103–109; T.1
 B3a = { authority = "IR 108, ANSI X3.110:1983 §§5.5, 6.1.6.3, 6.2.2–4 and ECMA-35 §15.4.2; immutable dictionary, cumulative replay budget and explicit lifetime", disposition = "implemented", test = "basic::registered::ir108::macro_sessions::all_96_names_can_nest_and_share_completed_transitions" }
 B3b = { authority = "ANSI X3.110:1983 §§4.3–4.4, 5.3, 6.1 and 7; T.101 §D.5.3.2.2.4", disposition = "implemented", test = "basic::registered::ir108::wire_tests::both_domain_dimensions_keep_all_instruction_and_address_boundaries" }
 B4a = { authority = "ECMA-35:1994 §§7.3, 8.3.3 and 8.5.2; X.680 Table 8; X.690 §§8.23.5, 11.4", disposition = "implemented", test = "basic::registered::g1::tests::transitions::simultaneous_locks_preserve_the_same_chart_in_both_areas" }
+# Only the missing command and operand table is deferred by owner decision.
+[resolved.B1b]
+authority = "ISO-IR 74 p. 7; NDL JAPAN/MARC 2002 note *2 and pre-2011 data conversion §1; jmarcfilter 2002-03-18 (C and Perl)"
+disposition = "profile-only"
+test = "basic::registered::tests::japanese::japan_marc_cex_consumes_only_the_six_parameterless_controls"
+blocker = "JIS C 6225:1979 CEX command and operand tables beyond JAPAN/MARC 1C 4E–53"
+destination = "0.34.6"

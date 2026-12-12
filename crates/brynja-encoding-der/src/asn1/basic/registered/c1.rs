@@ -26,6 +26,14 @@ pub(super) enum GraphicContext {
 }
 
 impl GraphicContext {
+    // Look up the active chart, not a designation shadowed by a lock.
+    pub(super) fn invokes_registered_g0(self, chart: G0) -> bool {
+        match self {
+            Self::Ordinary(g0, g1) => g1.left().is_none() && g0 == chart,
+            Self::AfterReset(registers) => registers.invokes_registered_g0(chart),
+        }
+    }
+
     fn rpc_operand(self, bytes: &[u8]) -> Option<&[u8]> {
         match self {
             Self::Ordinary(g0, g1) => {

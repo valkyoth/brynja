@@ -29,8 +29,16 @@ change. Keep old witnesses. Exercise the public consumer too, including a
 negative boundary. `python3 scripts/pki/check-der-consumer.py` checks the
 names against passing unpacked tests on **both** Rust endpoints. The option
 `--require-complete` additionally rejects open rules; this is automatic
-when the release version reaches 0.34.3. No terminal behavior, future
-schema milestone or external review is inferred from this queue.
+when the release version reaches 0.34.3.
+
+B1b is the only approved `profile-only` disposition. The archive gate
+requires the JAPAN/MARC CEX tests and prints the outstanding command
+table even when there is no remaining v0.34.3 work. Run
+`python3 scripts/pki/der_progress.py --require-full-repertoire` to see
+the v0.34.6 blocker. It takes effect automatically from v0.34.6, including
+release candidates. Removing, widening, renaming or postponing this exception
+requires changing the gate and its regression tests. No terminal behavior,
+future schema milestone or external review is inferred from this queue.
 
 ## Rules without a unique universal tag
 

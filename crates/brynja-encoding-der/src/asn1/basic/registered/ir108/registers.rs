@@ -86,6 +86,10 @@ impl Registers {
         self.set(self.gl)
     }
 
+    pub(in super::super) fn invokes_registered_g0(self, chart: G0) -> bool {
+        self.left() == Set::RegisteredG0(chart)
+    }
+
     pub(in super::super) fn graphic_at_delete(self) -> bool {
         !self.left().has_space_delete()
     }

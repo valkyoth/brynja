@@ -53,13 +53,15 @@ pub enum BasicType {
     /// slot assignment or operand format. See [`VideotexStringProfile`]
     /// for the replay limit and explicit context. No display commands are executed.
     VideotexString,
-    /// GraphicString: reviewed G0 graphics (IR 4/6/13/14/15/21/69/72/87/89/102/103/128/150/165/168),
-    /// G1 graphics (IR 126/129/144/153/156/164) and SPACE.
+    /// GraphicString: registered G0 and G1 graphics and SPACE. Starts in
+    /// IR 6, without a primary control set for explicit LS0/LS1.
     GraphicString,
     /// GeneralString: registered graphics, SPACE, DELETE and control sets,
     /// initially IR 6 and IR 1. Data controls do not operate devices, start
     /// transport protocols or truncate the value. Shifts require a designated
-    /// target and a complete operand. No terminal layout is performed.
+    /// target and a complete operand. See [`GeneralStringProfile`] for
+    /// dimensions, private ISO 6429 controls and the six JAPAN/MARC CEX
+    /// controls. No terminal layout is performed.
     GeneralString,
     /// Exact binary, decimal, zero or special REAL; never converted to a host float.
     Real,

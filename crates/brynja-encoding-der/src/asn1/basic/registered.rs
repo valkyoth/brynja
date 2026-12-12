@@ -365,7 +365,7 @@ fn walk<'a>(
                 bytes = definition::read(item, supplementary, &mut local, &mut primary)?;
             }
             0x00..=0x1a | 0x1c..=0x1f => {
-                bytes = primary.consume(octet, rest, pending, previous)?;
+                bytes = primary.consume(octet, rest, pending, previous, graphics)?;
                 if primary.is_backspace(octet) {
                     adjacent = previous.backspace(primary, bytes)?;
                 }
@@ -387,7 +387,7 @@ fn walk<'a>(
                     if kind != GeneralString || pending != Pending::None {
                         return Err(BasicError::UnsupportedRepertoire);
                     }
-                    (primary, bytes) = primary.replace(rest, previous)?;
+                    (primary, bytes) = primary.replace(rest, previous, graphics)?;
                     adjacent = previous;
                     continue;
                 }

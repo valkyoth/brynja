@@ -32,6 +32,8 @@ pub fn write_sequence(
 #[cfg(test)]
 mod registered_controls;
 #[cfg(test)]
+mod japan_marc;
+#[cfg(test)]
 mod videotex_profiles;
 #[cfg(test)]
 mod registered_inventory;
@@ -94,6 +96,7 @@ mod tests {
         super::registered_inventory::check(l);
         super::bliss_inventory::check(l);
         super::registered_controls::check(l);
+        super::japan_marc::check(l);
         super::videotex_profiles::check(l);
         let mut staging = [0; 4];
         let positive =

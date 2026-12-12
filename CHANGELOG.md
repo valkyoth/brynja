@@ -2,95 +2,25 @@
 
 ## 0.34.3 Canonical DER extended value codecs (in development)
 
-- Added 301 single-accent spellings for German bibliographic IR 38 in DER GraphicString, GeneralString and ObjectDescriptor. The base must come from German IR 21; middle bar is not an alias for umlaut.
-- Added 74 Latin spellings with two above-letter accents in each of ISO 5426 and ANSEL. The DER reader and writer preserve their order, including the two different macron/diaeresis spellings on U.
-- Expanded DER’s ISO 5426 single-accent coverage to 320 Latin spellings, including ơ, Ț, ṋ and ǰ, without changing existing encodings or broadening stacked accents.
-- DER GraphicString, GeneralString and ObjectDescriptor now preserve one ANSEL below-letter mark on either or both letters under a spanning ligature or double tilde. Both matching halves and both letters are still required.
-- DER GeneralString now preserves ISO 6630 sorting joins and cyclic permutation markers between complete graphics. A permutation without an explicit end must extend to the end of the value. The codec does not reorder text or generate filing keys.
-- DER GeneralString preserves delimited typesetting instructions from the IR 7 and IR 26 newspaper sets. Their text must contain complete graphics from the selected character sets; the codec does not interpret it as a typesetter command.
-- DER GeneralString now reads and writes the four IR 77 command-string forms. It validates their contents and closing byte without interpreting device, operating-system, privacy or application commands.
-- DER VideotexString now preserves mixed NAPLPS reset operands and accepts references to the 96 macro names inside stored definitions. The same references are rejected where they would invoke a live macro.
-- DER VideotexString checks NAPLPS macro bodies containing supported text, shifts, controls and picture instructions. DEF and DEFT leave the surrounding decoder unchanged; DEFP preserves character-set and operand-width changes without executing a macro.
-- DER VideotexString accepts text, character-set changes and controls alongside picture instructions inside NAPLPS glyph and texture definitions. Changes to the active character sets persist after the definition ends.
-- DER GeneralString now validates forward repeats in the active T.101 I graphic sets and backward repeats of T.101 III text and mosaics. It preserves plain-text glyph and texture definitions, including name-free continuations, without creating glyphs or expanding repeats.
-- DER GeneralString preserves selected national ISO 646 accents in either backspace order. A directly encoded é, É or ç is not accepted in overstrike form in a chart that already contains it.
-- DER GeneralString now accepts ESC as the first use of any newly selected primary control set when it introduces a supported graphic or supplementary-control designation. The designated set must actually be used.
-- DER VideotexString now follows NAPLPS changes to G0–G3 for primary text, accents, mosaics, picture instructions and downloadable glyph references. It preserves those references without loading glyphs or invoking macros.
-- VideotexString accepts the NAPLPS alternate right-hand shifts and escaped C1 controls. It validates chained text macro definitions and picture instructions inside downloadable glyphs and texture masks without rendering or expanding them.
-- DER VideotexString now checks picture instructions after SHIFT OUT, both byte ranges of reset coordinates, and explicitly terminated plain-text macro definitions. It preserves their bytes without expanding or executing them.
-- Added arc, polygon, incremental drawing, text/texture attributes and palette controls to DER VideotexString. LS1R can restore the picture set after a right-hand graphic lock. Reading validates operand boundaries; writing preserves the original bytes without rendering.
-- DER VideotexString now preserves two-dimensional NAPLPS point, line, rectangle and field instructions, including changes to coordinate width. It does not render them.
-- DER VideotexString now supports repeated NAPLPS segments with unambiguous character-set state. WAIT and the two different reset commands are validated and preserved without executing them.
-- DER GeneralString now validates the active character set inside bibliographic and terminal text spans. Explicit permutation spans round-trip without sorting or changing their contents.
-- Added T.101 GeneralString controls from IR 133 and IR 136. Repeat counts, selected display attributes, plain-text macro definitions, texture clears and field protection now round-trip without rendering text or executing macros.
-- Covered the remaining 19 IR 77 CSI function names in DER GeneralString, including rendition and mode lists, typography, device requests and graphic repeat. Added erase-selector lists, selected/protected text spans and cancel-character checks. These validate the encoded bytes without executing terminal commands.
-- Added eight IR 77 page and position controls to DER GeneralString, including cursor position reports. Report bytes are preserved; the crate does not query a device.
-- Added IR 77 character/line editing, erasure and scrolling to DER GeneralString. The codec preserves the command bytes; it does not edit or render text.
-- Added selected IR 53 single accents and seven above/below mark pairs to the three broad registered-string types. Diaeresis and umlaut preserve their distinct wire codes.
-- Preserve all seven IR 234 bidirectional formatting characters in the three DER string types that admit this Hebrew graphic set. The codec does not reorder text or certify it as safe to display.
-- Fixed a GeneralString rejection: spacing punctuation beside a T.101 cursor-back command is not a backspaced diacritic. Actual BACKSPACE still uses the national character set's overstrike rules.
-- Admit the IR 135 register reset only at the end of GeneralString with two explicit low-half coordinates. No subsequent text is decoded using the old registers.
-- Validate IR 134 repeats after a complete GeneralString graphic and preserve the original count byte without expanding text.
-- Added T.101 primary display controls and fixed-width cursor addresses to GeneralString; IR 132 and IR 135 validate different operand ranges.
-- Added separate IR 7 and IR 26 newspaper formatting and typeface controls to DER GeneralString without interpreting them or changing graphics invocation.
-- Added eleven ISO 6429 cursor functions to DER GeneralString under IR 77, including line movement, column selection and tabulation. The codec validates and preserves these sequences without executing them.
-- Added IR 90 Latin accent and underline sequences to DER GraphicString, GeneralString and ObjectDescriptor; reading and writing preserve the original designation.
-- Added IR 142 Latin accent pairs, ten spacing accents and non-spacing underline to DER GraphicString, GeneralString and ObjectDescriptor. Three deprecated spacing forms remain unsupported.
-- Preserve leading zeros in IR 73 Videotex scrolling-row addresses, including when IR 73 is selected in GeneralString. Zero, reversed bounds and rows wider than three digits remain rejected.
-- Added the ISO 646:1973 reference set, withdrawn French set and two Canadian variants to the broad DER string types.
-- Added Arabic CODAR-U spacing characters (IR 59) and APL workspace interchange graphics (IR 68) to the broad DER string types. CODAR-U vocalization signs remain unsupported.
-- Added the African-language bibliographic chart (IR 39) and spacing characters from IR 38, 53 and 90 to the broad DER string types. IR 38 and 53 also support two-letter ligature and double-tilde signs.
-- Added six teletext and mosaic registrations for the broad DER string types, including revised IR 70 Latin and Greek accents and IR 99 Latin and spacing marks. VideotexString keeps the original IR 72 repertoire.
-- Added six Greek G0 designations to the broad DER string types. IR 31 and IR 55 accept selected adjacent numeral-letter/sign pairs in their respective wire orders. IR 31 accepts its eight capital breathing marks with the reviewed letters; IR 55 accepts selected accent, breathing and iota-subscript sequences.
-- Added the Finnish/Swedish and Danish/Norwegian NATS primary and additional character sets to DER GraphicString, GeneralString and ObjectDescriptor.
-- Added DER registered-string support for basic and extended bibliographic Cyrillic (ISO-IR 37 and 54) and the Serbocroatian and Macedonian Cyrillic sets (ISO-IR 146 and 147).
-- Added the three INIS graphic sets (ISO-IR 49–51) to DER GraphicString, GeneralString and ObjectDescriptor, preserving registered bytes and rejecting unassigned positions.
-- Added the six Japanese OCR graphic sets and the E13B magnetic-ink alphabet to DER GraphicString, GeneralString and ObjectDescriptor, with per-set rejection of unassigned positions.
-- Added eleven national ISO 646 variants to DER GraphicString, GeneralString and ObjectDescriptor. Reading and writing preserve the selected edition, including the withdrawn Norwegian version 2.
-- Added GeneralString read/write support for selected controls from seven more supplementary sets, including delimited bibliographic text. The ISO 6630 revision requires its own designation; bare single shifts remain unsupported.
-- Added GeneralString read/write examples for all 13 registered primary control sets. Graphic locking shifts now follow the selected control set; unsupported terminal commands are still rejected.
-- Added the registered KPS 9566-97 Korean repertoire and directly encoded Blissymbol characters to DER GraphicString, GeneralString and ObjectDescriptor. Blissymbol indicator combinations remain unsupported.
-- Added the seven registered Chinese CNS graphic planes to DER GraphicString, GeneralString and ObjectDescriptor. The codec preserves registered bytes, including characters not mapped by EUC-TW converters.
-- Added JIS X 0213 to DER GraphicString, GeneralString and ObjectDescriptor. The two 2000 planes and amended 2004 plane retain separate designations; the ten later additions remain invalid under the original plane.
-- Added the remaining 22 registered 96-position graphic sets to DER GraphicString, GeneralString and ObjectDescriptor. All 43 now have read/write examples; some assigned marks and directional controls still return `UnsupportedRepertoire`.
-- Added six registered G0 graphic sets to DER GraphicString, GeneralString and ObjectDescriptor, including the ISO 646 invariant subset and both Turkmen registrations. ANSEL supports single marks, selected above/below pairs, and matching two-letter ligature and double-tilde halves.
-- DER VideotexString now accepts both low- and high-byte spellings for single-shift supplementary and mosaic graphics inside NAPLPS segments. It preserves the input spelling.
-- DER VideotexString accepts NAPLPS text and blink controls, including repeats after a spacing graphic. Reading and writing preserve the encoded commands without expanding them.
-- DER VideotexString now validates the eight NAPLPS cursor and screen-format controls, including the two address bytes for cursor positioning. The codec preserves these controls without executing them.
-- Added NAPLPS left-hand supplementary and mosaic shifts and return to primary text inside DER VideotexString; switching low bytes does not change the high-byte set.
-- Added the NAPLPS right-hand locking shifts for supplementary and mosaic graphics inside DER VideotexString. Drawing and macro commands remain unsupported.
-- DER GeneralString, TeletexString and VideotexString can replace an inactive graphic set and use it immediately, without emitting a character from the old set first.
-- Added five registered graphic sets to DER GraphicString, GeneralString and ObjectDescriptor: Arabic IR 127, Hebrew IR 138 and 198, Thai IR 166 and Greek IR 227. Older Hebrew and Greek designations retain their original unassigned positions.
-- Added the 1978 Japanese graphic set (IR 42) and the separate JIS X 0212 supplementary set (IR 159) to DER GraphicString, GeneralString and ObjectDescriptor.
-- Added GB 2312-80 Chinese and KS C 5601-1987 Korean to DER GraphicString, GeneralString and ObjectDescriptor, with edition-specific checks for unassigned and local-use positions.
-- Added Teletex presentation defaults, combined rendition attributes, and optional page, spacing, direction, size and orientation commands in DER TeletexString and IR 107 GeneralString.
-- Added ten registered Latin graphic sets to DER GraphicString, GeneralString and ObjectDescriptor, preserving their distinct designations and rejecting Latin-3’s seven unassigned positions.
-- Added single-shift supplementary characters, accented letters and block mosaics inside DER VideotexString’s IR 108 segment.
-- Added G1 left-half locking shifts to DER GeneralString, TeletexString and VideotexString. Shifting back restores the previously selected G0 repertoire.
-- Added GeneralString switching between Teletex and Videotex supplementary controls, and paired DER reading and writing of nine basic Teletex presentation command forms.
-- Added IR 1 bell and information separators in DER GeneralString and VideotexString, plus explicit GeneralString selection and restoration of primary control sets.
-- Added five national ISO 646 repertoires to DER GraphicString, GeneralString and ObjectDescriptor; TeletexString and VideotexString are unchanged.
-- Added paired reading and writing of a bounded IR 108 primary-text segment in DER VideotexString; drawing and macro instructions remain unsupported.
-- Added checked parallel Videotex CSI sequences to DER VideotexString and IR 73 GeneralString, including bounded scrolling areas.
-- Added IR 128 Latin accents and spacing marks to the DER string codecs, and explicit IR 73 attribute selection to GeneralString.
-- Added Chinese IR 165 graphics to the DER string codecs, including charted positions without a glibc Unicode mapping.
-- Added Japanese IR 87 and IR 168 graphics to the DER string codecs, with edition-specific byte-pair validation.
-- Added IR 156 supplementary Latin graphics and their ISO 6937 accent rules to the DER string codecs.
-- Added Greek primary graphics (IR 150) and supplementary Hebrew letters (IR 164) to the DER string codecs.
-- Added Teletex supplementary spacing graphics, accent and underline sequences, and type-specific initial control characters to the DER string codecs.
-- Added registered Katakana graphics and standalone Videotex display attributes to the DER string codecs.
-- Added Videotex mosaics (IR 72), Arabic (IR 89), and supplementary spacing graphics (IR 128).
-- Added G1 right-half graphics for Greek (IR 126), Videotex mosaics (IR 129), and Cyrillic (IR 144 and 153).
-- Added a bounded ISO 2022 graphic subset for ObjectDescriptor and four registered string types, without changing PKI reader dispatch.
-- Added general TIME interval and recurrence notation with strict endpoint precision and offset checks.
-- Added calendar, ordinal and ISO week dates and date-times to general TIME, including signed expanded years.
-- Added general TIME (tag 14) reading and writing for clocks and duration-only intervals.
-- Added a strict DURATION codec and a separate ASN.1 notation constructor that preserves final-unit precision.
-- Added compact DATE, TIME-OF-DAY and DATE-TIME codecs that preserve local midnight distinctions.
-- Added bounded OID-IRI and RELATIVE-OID-IRI reading and writing without registry lookup.
-- Added exact REAL component decoding and transactional encoding without floating point.
-- Added typed writing for the seven existing string repertoires and the
-  UTCTime and GeneralizedTime profiles. [Scope and checks](release-notes/RELEASE_NOTES_0.34.3.md).
+- Added paired, bounded DER readers and transactional writers for the 22
+  extended primitive tags. They preserve canonical wire bytes and require
+  no heap, new dependency or change to the PKI compatibility profile.
+- Added exact binary and decimal REAL components, including signed zeros
+  and special values; lexical OID-IRI and RELATIVE-OID-IRI checks; and
+  typed UTF8, Numeric, Printable, IA5, Visible, Universal and BMP strings.
+- Added TIME dates, clocks, intervals and recurrences, DATE, TIME-OF-DAY,
+  DATE-TIME and DURATION. The standalone GeneralizedTime pair checks UTC
+  leap-second positions; existing PKI readers keep their previous limits.
+- Added ObjectDescriptor and four registered string types, with distinct
+  register and control rules, complete graphic boundaries and bounded
+  Videotex macro and picture syntax. Controls are not sent to devices.
+- GeneralString can opt into explicit display dimensions, agreed private
+  ISO 6429 forms and six JAPAN/MARC CEX controls. Other JIS C 6225
+  commands remain blocked pending the original tables for v0.34.6.
+- Added a [progress gate](assurance/der-foundation/README.md#resuming-v0343)
+  tied to exact tests in the packaged crate. See the [release notes](release-notes/RELEASE_NOTES_0.34.3.md)
+  for source editions, examples, compatibility and the remaining limits.
+  This is not yet the schema, secret-output or full-DER milestone.
 
 ## 0.34.2 Canonical DER basic value codecs (internally tagged)
 

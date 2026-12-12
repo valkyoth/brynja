@@ -73,7 +73,7 @@ pub enum BasicType {
     /// date-times, intervals and recurrences. Does not resolve instants or expand a schedule.
     Time,
     /// Absolute slash-prefixed OID-IRI. Validates spelling, not arc registration.
-    /// Labels can include invisible or bidirectional formatting characters.
+    /// Labels can contain invisible or bidirectional formatting characters.
     /// Do not use rendered text to compare identities.
     OidIri,
     /// Relative OID-IRI. The caller supplies the starting node when resolving it.

@@ -210,8 +210,10 @@ bodies scanned on cache misses. Nested calls can require repeated scans
 when the state changes. The limit for the whole value is the smaller of
 `max_macro_octets` and eight times the combined byte length of the actual
 contents and the supplied dictionary. Even `usize::MAX` keeps this cap.
-Exceeding it returns
-`BasicError::MacroWorkLimit`. Setting it to zero retains the ordinary
+The dictionary counts once when calculating this cap, but every reload
+uses the budget. A valid multi-segment value can therefore return
+`BasicError::MacroWorkLimit` even at the maximum caller setting.
+Setting the budget to zero retains the ordinary
 wire checks but prevents any extra body scan. On small targets, budget
 stack space for 96 names, cached transitions and iterative call frames.
 

@@ -21,7 +21,7 @@ mod macros;
 mod registers;
 mod reset;
 pub(super) use registers::Registers;
-pub(super) use reset::{after_presented_photo, ir135_suffix};
+pub(super) use reset::{Format, registered_control};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Previous {
@@ -121,20 +121,30 @@ impl<C: Copy + Eq> Body<C> {
     }
 }
 
+fn after_supplementary(
+    controls: Controls,
+    code: u8,
+    data: &[u8],
+    previous: Adjacent,
+) -> Option<&[u8]> {
+    match (code, data) {
+        (0x86, [count, tail @ ..])
+            if previous.ir136_spacing() && (0x40..=0x7f).contains(&controls.operand(*count)) =>
+        {
+            Some(tail)
+        }
+        (0x87, tail) if previous.ir136_spacing() => Some(tail),
+        // IR 136 sheet 4.107 and X3.110 §6.2.8.3 tell a receiver
+        // to ignore EDC1–4. Reserved values nevertheless cannot be
+        // sent under T.101 §D.8.2.1(2) or X3.110 §8.2.1(2).
+        (0x88..=0x90 | 0x95..=0x9f, tail) => Some(tail),
+        _ => None,
+    }
+}
+
 fn after_control(controls: Controls, body: &[u8], previous: Previous) -> Option<&[u8]> {
     if let Some((code, data)) = controls.c1(body) {
-        return match (code, data) {
-            (0x86, [count, tail @ ..])
-                if previous.adjacent().ir136_spacing()
-                    && (0x40..=0x7f).contains(&controls.operand(*count)) =>
-            {
-                Some(tail)
-            }
-            (0x87, tail) if previous.adjacent().ir136_spacing() => Some(tail),
-            // Text, blink and field protection; no device-specific EDCs.
-            (0x88..=0x90 | 0x95..=0x9f, tail) => Some(tail),
-            _ => None,
-        };
+        return after_supplementary(controls, code, data, previous.adjacent());
     }
     match body {
         // §6.1.2 effectors and §6.1.6 BEL/CAN/SDC.

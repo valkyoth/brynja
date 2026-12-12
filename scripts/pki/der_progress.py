@@ -11,7 +11,7 @@ BASELINE = set('real strings iri date duration time registers A1 A2 A3 A4 A5 B1 
 RULES = set('T1 T2 S1 A1a A2a A2b A2c A3a A4a A5a B1a B1b B1c B2a B2b B2c B3a B3b B4a'.split())
 # Advance with reviewed closures. Editing a queue entry must not silently
 # reopen completed work, discard a requirement or declare it out of scope.
-CHECKPOINT = set('T1 T2 S1 A1a A2a A2b A2c A3a A4a A5a B1a B1c B2a B2b'.split())
+CHECKPOINT = set('T1 T2 S1 A1a A2a A2b A2c A3a A4a A5a B1a B1c B2a B2b B2c'.split())
 TAGS = {7, 9, 12, 14, *range(18, 29), *range(30, 37)}
 EXTERNAL = 'tests::basic_codecs_preserve_type_and_exact_public_bytes'
 

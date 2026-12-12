@@ -1,80 +1,123 @@
-//! Text-mode T.101 definitions in GeneralString. A boundary belongs to its
-//! defining C1, not to whichever foreign control set uses the same octet.
-use super::{Adjacent, BasicError, BasicType, Pending, c0, c1, g1, ir108};
+//! T.101 control definitions in GeneralString, including the continuation
+//! after an IR 135 reset. Only the defining C1 owns its boundaries.
+use super::{Adjacent, BasicError, BasicType, Pending, c0, c1, invocation, ir108};
 use BasicError::UnsupportedRepertoire;
 use c1::{Area, GraphicContext};
 
 struct Body {
     graphics: GraphicContext,
+    format: ir108::Format,
     primary: c0::Set,
     supplementary: c1::Set,
     previous: Adjacent,
     area: Area,
 }
 
-// Only the ordinary decoder can hand off to the picture decoder. Return the
-// continuation rather than calling that decoder from a nested photo body.
-pub(super) enum Exit<'a> {
-    Closed(&'a [u8]),
-    Reset(ResetBody, &'a [u8]),
-    PresentedPhotoReset(ir108::Registers, &'a [u8]),
+struct Stored {
+    graphics: GraphicContext,
+    primary: c0::Set,
+    format: ir108::Format,
+    remaining_at_delimiter: usize,
 }
 
-pub(super) enum ResetBody {
-    Stored { remaining_at_delimiter: usize },
-    Presented,
-    Glyph,
-    Texture,
+struct Frame {
+    owner: c1::Set,
+    glyph: bool,
+    stored: Option<Stored>,
+}
+
+impl Frame {
+    fn open<'a>(local: &Body, command: u8, rest: &'a [u8]) -> Result<(Self, &'a [u8]), BasicError> {
+        let owner = local.supplementary;
+        let (stored, bytes) = match (owner, command, rest) {
+            (c1::Set::Ir133, 0x95, [selector @ 0x40..=0x42, 0x20..=0x7f, tail @ ..]) => {
+                (*selector != 0x41, tail)
+            }
+            (c1::Set::Ir136, 0x80..=0x83, [0x20..=0x7f, tail @ ..])
+            | (c1::Set::Ir136, 0x84, [0x41..=0x44, tail @ ..]) => {
+                (matches!(command, 0x80 | 0x82), tail)
+            }
+            _ => return Err(UnsupportedRepertoire),
+        };
+        // Stored definitions don't execute switches on collection. Require
+        // their first wire delimiter and the parsed boundary to coincide.
+        // At most one scan per owner covers a given byte.
+        let stored = if stored {
+            let pos = if owner == c1::Set::Ir133 {
+                bytes
+                    .windows(2)
+                    .position(|w| matches!(w, [0x95, 0x40..=0x42 | 0x4f]))
+            } else {
+                bytes.iter().position(|b| (0x80..=0x85).contains(b))
+            }
+            .ok_or(UnsupportedRepertoire)?;
+            Some(Stored {
+                graphics: local.graphics,
+                primary: local.primary,
+                format: local.format,
+                remaining_at_delimiter: bytes.split_at(pos).1.len(),
+            })
+        } else {
+            None
+        };
+        Ok((
+            Self {
+                owner,
+                glyph: command == 0x83,
+                stored,
+            },
+            bytes,
+        ))
+    }
+
+    fn close(self, local: &mut Body) {
+        if let Some(saved) = self.stored {
+            local.graphics = saved.graphics;
+            local.primary = saved.primary;
+            local.format = saved.format;
+        }
+    }
+
+    fn valid(&self, len: usize, active: Option<c1::Set>) -> bool {
+        self.stored.as_ref().is_none_or(|s| {
+            len > s.remaining_at_delimiter
+                || (len == s.remaining_at_delimiter && active == Some(self.owner))
+        })
+    }
 }
 
 pub(super) fn read<'a>(
-    command: u8,
-    rest: &'a [u8],
+    mut bytes: &'a [u8],
+    supplementary: c1::Set,
     graphics: &mut GraphicContext,
     primary: &mut c0::Set,
-) -> Result<Exit<'a>, BasicError> {
-    let (owner, stored, mut bytes) = match (command, rest) {
-        (0x95, [selector @ 0x40..=0x42, 0x20..=0x7f, tail @ ..]) => {
-            (c1::Set::Ir133, *selector != 0x41, tail)
-        }
-        (0x80..=0x83, [0x20..=0x7f, tail @ ..]) | (0x84, [0x41..=0x44, tail @ ..]) => {
-            (c1::Set::Ir136, matches!(command, 0x80 | 0x82), tail)
-        }
-        _ => return Err(UnsupportedRepertoire),
-    };
-    // DEF/DEFT do not execute the switches during collection. Find the first
-    // wire delimiter once and require parsing to stop at the very same byte.
-    // This also catches a delimiter skipped inside a multi-byte operand.
-    let raw_end = if stored {
-        let pos = if owner == c1::Set::Ir133 {
-            bytes
-                .windows(2)
-                .position(|w| matches!(w, [0x95, 0x40..=0x42 | 0x4f]))
-        } else {
-            bytes.iter().position(|b| (0x80..=0x85).contains(b))
-        }
-        .ok_or(UnsupportedRepertoire)?;
-        Some(bytes.split_at(pos).1.len())
-    } else {
-        None
-    };
+) -> Result<&'a [u8], BasicError> {
     let mut local = Body {
         graphics: *graphics,
+        format: ir108::Format::INITIAL,
         primary: *primary,
-        supplementary: owner,
+        supplementary,
         previous: Adjacent::Other,
         area: Area::OUTSIDE,
     };
-    let mut photo_reset = false;
-    let end = loop {
-        let (&code, tail) = bytes.split_first().ok_or(UnsupportedRepertoire)?;
-        if raw_end.is_some_and(|end| {
-            bytes.len() < end || (bytes.len() == end && local.supplementary != owner)
-        }) {
+    // A second introducer for the same C1 closes the first definition.
+    // The only possible nesting is one body from each C1, never a stack
+    // proportional to the input. Reject crossing boundaries in either order.
+    let mut active: Option<Frame> = None;
+    let mut suspended: Option<Frame> = None;
+    while let Some((&code, tail)) = bytes.split_first() {
+        let owner = local.supplementary;
+        if active
+            .as_ref()
+            .is_some_and(|f| !f.valid(bytes.len(), Some(owner)))
+            || suspended
+                .as_ref()
+                .is_some_and(|f| !f.valid(bytes.len(), None))
+        {
             return Err(UnsupportedRepertoire);
         }
         if local.area.delimiter(
-            (local.supplementary, local.primary),
+            (owner, local.primary),
             code,
             tail,
             Pending::None,
@@ -85,51 +128,64 @@ pub(super) fn read<'a>(
             bytes = tail;
             continue;
         }
-        if local.supplementary == owner {
-            match (owner, code, tail) {
-                (c1::Set::Ir133, 0x95, [0x4f, end @ ..]) => break end,
-                (c1::Set::Ir133, 0x95, [0x40..=0x42, ..]) => break bytes,
-                (c1::Set::Ir136, 0x85, _) => break tail,
-                (c1::Set::Ir136, 0x83, _) if command == 0x83 => {
-                    local.previous = Adjacent::Other;
-                    bytes = tail;
-                    continue;
-                }
-                (c1::Set::Ir136, 0x80..=0x84, _) => break bytes,
-                _ => (),
-            }
-        }
         if code == 0x1f && local.primary.is_ir135() {
-            if owner == c1::Set::Ir133 {
-                // Still a photo text body: reset the charts but do not allow
-                // pictures as characters or IR 136 END as its delimiter.
-                local.graphics = GraphicContext::AfterReset(ir108::Registers::INITIAL);
-                local.supplementary = c1::Set::Ir136;
-                local.previous = Adjacent::Other;
-                photo_reset = true;
-                bytes = ir108::after_reset_address(tail)?;
-                continue;
+            local.graphics = GraphicContext::AfterReset(ir108::Registers::INITIAL);
+            local.format = ir108::Format::INITIAL;
+            local.supplementary = c1::Set::Ir136;
+            local.previous = Adjacent::Other;
+            bytes = ir108::after_reset_address(tail)?;
+            continue;
+        }
+        let end = match (owner, code, tail) {
+            (c1::Set::Ir133, 0x95, [0x4f, rest @ ..]) => Some(rest),
+            (c1::Set::Ir136, 0x85, _) => Some(tail),
+            _ => None,
+        };
+        if let Some(rest) = end {
+            let frame = active
+                .take()
+                .filter(|f| f.owner == owner)
+                .ok_or(UnsupportedRepertoire)?;
+            frame.close(&mut local);
+            local.previous = Adjacent::Other;
+            active = suspended.take();
+            if active.is_none() && matches!(local.graphics, GraphicContext::Ordinary(..)) {
+                (*graphics, *primary) = (local.graphics, local.primary);
+                return Ok(rest);
             }
-            let scope = match (command, raw_end) {
-                (0x80 | 0x82, Some(end)) => ResetBody::Stored {
-                    remaining_at_delimiter: end,
-                },
-                (0x81, None) => ResetBody::Presented,
-                (0x83, None) => ResetBody::Glyph,
-                (0x84, None) => ResetBody::Texture,
-                _ => return Err(UnsupportedRepertoire),
-            };
-            return Ok(Exit::Reset(scope, tail));
+            bytes = rest;
+            continue;
         }
-        bytes = local.item(code, bytes, tail)?;
-    };
-    if !stored {
-        (*graphics, *primary) = (local.graphics, local.primary);
-        if photo_reset && let GraphicContext::AfterReset(registers) = local.graphics {
-            return Ok(Exit::PresentedPhotoReset(registers, end));
+        if owner.definition_start(code) {
+            local.previous = Adjacent::Other;
+            if let Some(frame) = active.take() {
+                if owner == frame.owner {
+                    if code == 0x83 && frame.glyph {
+                        // Consecutive DEFD advances to the next slot without a name.
+                        active = Some(frame);
+                        bytes = tail;
+                        continue;
+                    }
+                    frame.close(&mut local);
+                } else if suspended.is_none() {
+                    suspended = Some(frame);
+                } else {
+                    return Err(UnsupportedRepertoire);
+                }
+            }
+            let (frame, remaining) = Frame::open(&local, code, tail)?;
+            active = Some(frame);
+            bytes = remaining;
+            continue;
         }
+        let photo = active.as_ref().is_some_and(|f| f.owner == c1::Set::Ir133);
+        bytes = local.item(code, bytes, tail, photo)?;
     }
-    Ok(Exit::Closed(end))
+    if active.is_none() && local.area.may_finish(local.previous) {
+        Ok(bytes)
+    } else {
+        Err(UnsupportedRepertoire)
+    }
 }
 
 impl Body {
@@ -138,6 +194,7 @@ impl Body {
         code: u8,
         bytes: &'a [u8],
         tail: &'a [u8],
+        photo: bool,
     ) -> Result<&'a [u8], BasicError> {
         if let [0x1b, b'!', rest @ ..] = bytes {
             // Validate immediate use in this loop, without handing an NSR
@@ -170,19 +227,30 @@ impl Body {
             self.previous = adjacent;
             return Ok(end);
         }
+        if let GraphicContext::AfterReset(registers) = &mut self.graphics
+            && (matches!(code, 0x1b | 0x20..=0x7f | 0xa0..=0xff)
+                || (self.primary.locking_shifts() && matches!(code, 0x0e | 0x0f))
+                || self.primary.single_shift(code).is_some())
+        {
+            let (effect, end) = self.format.item(
+                registers,
+                self.primary,
+                previous,
+                bytes,
+                photo || self.area.active(),
+            )?;
+            self.previous = effect;
+            return Ok(end);
+        }
         match code {
-            0x80..=0x9f => {
-                // Consume only non-definition commands here. Do not recurse
-                // into a foreign live definition or a called macro.
-                self.supplementary.consume(
-                    code,
-                    tail,
-                    Pending::None,
-                    self.graphics,
-                    previous,
-                    self.primary,
-                )
-            }
+            0x80..=0x9f => self.supplementary.consume(
+                code,
+                tail,
+                Pending::None,
+                self.graphics,
+                previous,
+                self.primary,
+            ),
             0x1b => self.changed(bytes, previous),
             b if (self.primary.locking_shifts() && matches!(b, 0x0e | 0x0f))
                 || self.primary.super_shift(b)
@@ -197,38 +265,15 @@ impl Body {
                 }
                 Ok(rest)
             }
-            _ => {
-                if self.graphics.vn2_at(code) {
-                    let chart = g1::G1::Ir180;
-                    chart.following(code | 0x80, previous)?;
-                    self.previous = chart.adjacency(code | 0x80);
-                    return Ok(tail);
-                }
-                let rest = self
-                    .graphics
-                    .character(bytes, true)
-                    .ok_or(BasicError::UnsupportedRepertoire)?;
-                self.previous = match self.graphics {
-                    _ if rest.len() != tail.len() => Adjacent::Graphic,
-                    GraphicContext::Ordinary(_, g1::State::Left(set)) if code < 0x80 => {
-                        set.adjacency(code | 0x80)
-                    }
-                    GraphicContext::Ordinary(_, g1::State::Right(set)) if code >= 0xa0 => {
-                        set.adjacency(code)
-                    }
-                    GraphicContext::Ordinary(..) if code == b' ' => Adjacent::space(Pending::None),
-                    GraphicContext::Ordinary(g0, _) => previous.graphic(g0, code, true)?,
-                    GraphicContext::AfterReset(mut regs) => {
-                        regs.macro_graphic_change(bytes, self.primary, previous)?.0
-                    }
-                };
-                Ok(rest)
-            }
+            _ => self.changed(bytes, previous),
         }
     }
 
     fn changed<'a>(&mut self, bytes: &'a [u8], previous: Adjacent) -> Result<&'a [u8], BasicError> {
-        let (adjacent, rest) = self.graphics.change(bytes, self.primary, previous)?;
+        let GraphicContext::Ordinary(current, active) = &mut self.graphics else {
+            return Err(UnsupportedRepertoire);
+        };
+        let (adjacent, rest) = invocation::text(self.primary, (current, active), previous, bytes)?;
         self.previous = adjacent;
         Ok(rest)
     }

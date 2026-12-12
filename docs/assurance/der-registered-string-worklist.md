@@ -39,8 +39,8 @@ truncation, and long inputs. There is no Unicode normalization gate.
 | Batch | What remains to decide or implement |
 | --- | --- |
 | B1. Primary control sets (C0) | B1a closed: IR 1 data controls and the corresponding positions in IR 7, 26, 36, 74, 130 and 140 are preserved. Newspaper super-shift uses the unique other designation; IR 106 SS2/3 follow T.61 Annex A in the post-reset environment. IR 74 CEX and IR 134 APA have separate entries below. |
-| B2. Supplementary control sets (C1) and direction | B2a closed below. B2b closed below. Review remaining functions in IR 133/136. See the IR 77 inventory below. The separate IR 234 directionality subitem is complete: the three broad tags round-trip its assigned graphics without running a layout algorithm. IR 105 already has a documented non-applicability decision. |
-| B3. Videotex coding system | All 32 picture opcodes, slot assignments, NSR, escaped C1 and alternate right locks have wire tests. Local macro calls now use the actual invocation context (below). Nested, externally supplied and repeated calls requiring a rescan remain outside this subset. Device-specific EDCs are not interpreted. This coding system is outside the 155-set count. |
+| B2. Supplementary control sets (C1) and direction | B2a–c closed below, including IR 133/136. See the IR 77 inventory below. The separate IR 234 directionality subitem is complete: the three broad tags round-trip its assigned graphics without running a layout algorithm. IR 105 already has a documented non-applicability decision. |
+| B3. Videotex coding system | All 32 picture opcodes, slot assignments, NSR, escaped C1 and alternate right locks have wire tests. Local macro calls now use the actual invocation context (below). Nested, externally supplied and repeated calls requiring a rescan remain outside this subset. EDC1–4 are reserved for later standardization. This coding system is outside the 155-set count. |
 | B4. Cross-set and tag boundaries | Recheck switches, saved state and pending characters across G0/G1 and C0/C1 for the five string tags. TeletexString and VideotexString have finite registration lists; a positive GeneralString example cannot establish support in either one. |
 
 B3 progress: [X3.110 §§5.5 and 6.2.2–4](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf#page=117)
@@ -66,13 +66,14 @@ boundary. IR 40 SS2/3 require the actual post-reset sets. IR 56's 31
 display attributes do not select a new ISO 2022 chart; its CSI shares the
 ISO 6429 parser with IR 77 (B2b).
 
-B2/B4: the [T.101 supplementary profiles](../../release-notes/RELEASE_NOTES_0.34.3.md#t101-supplementary-control-operands)
-now distinguish forward repeat in IR 133 from backward repeat in IR 136.
-The package tests cover parameter ranges, adjacent graphic state, switching
-between the sets, explicit and chained termination, and tag restrictions. Still open:
-IR 133 photo-macro bodies requiring a foreign nested definition, a reset
-that changes the decoding system, or invocation-time context; also repeat forms beyond a directly invoked cell
-or a single immediately completed prefix. IR 133 now covers multibyte G0
+B2c closed: [T.101 supplementary profiles](../../release-notes/RELEASE_NOTES_0.34.3.md#t101-supplementary-control-operands)
+separate IR 133 forward repeat from IR 136 backward repeat. The two
+definition sets can nest in either order. The unit test covers all 60
+combinations of type, order and initial/reset register state. A same-set
+introducer chains; crossing a suspended owner's boundary is rejected.
+EDC1–4 are reserved despite the receiver's no-op rule (IR 136 sheet
+4.107; T.101 §D.8.2.1(2)).
+IR 133 now covers multibyte G0
 and both G1 invocation areas. Its colour and flash selectors follow T.101
 Annex B; photo definitions can be empty, explicitly ended or chained and
 admit the reviewed standalone controls, selectors and forward repeat.
@@ -107,8 +108,12 @@ IR 136 covers repeats of
 SPACE, IR 6 primary text, IR 128 spacing graphics and IR 129 mosaics. Its
 glyph and texture definitions accept directly invoked text, field attributes
 and backward repeats, including in consecutive glyph slots. The start of a
-new slot clears the repeat predecessor. Repeats of downloaded characters and general
-presentation-code bodies remain outside this subset.
+new slot clears the repeat predecessor. Downloaded glyphs and macro calls
+require a separately invoked set (T.101 §§B.3.7, D.5.5–6). Neither is
+one of the registered GeneralString graphic sets; IR 135 reset does not
+install them. The 96 DRCS slots are tested with repeat inside the
+separate IR 108 VideotexString grammar, not via invented GeneralString
+designators. Register use at call time in that grammar belongs to B3.
 
 B1/B4 progress: ESC-first graphic and C1 designations are now checked for
 all 13 C0 sets, including revision prefixes, redundant changes and invalid
@@ -165,8 +170,7 @@ designations and both halves of an ANSEL spanning mark. A prefix cannot
 cross an arbitrary control to find its base. A shift or designation in a photo
 body must introduce a graphic, not a picture opcode. Forward repeat does
 not accept multi-mark clusters. Other repertoire combinations without a
-reviewed rule, live calls, context-dependent stored payloads and
-additional invocation spellings in this suffix remain open.
+reviewed rule are not inferred. B4 tracks cross-register composition.
 B1c closed for [IR 134 APA](../../release-notes/RELEASE_NOTES_0.34.3.md#registered-graphic-strings):
 `GeneralStringProfile::for_ir134` supplies explicit dimensions. Both
 fields use 6 or 12 bits; the decoder cannot infer widths from the

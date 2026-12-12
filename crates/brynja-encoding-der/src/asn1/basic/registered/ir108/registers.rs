@@ -70,22 +70,13 @@ impl Registers {
         self.set(self.gl)
     }
 
-    pub(in super::super) fn vn2_at(self, byte: u8) -> bool {
-        let set = match byte {
-            0x20..=0x7f => self.left(),
-            0xa0..=0xff => self.set(self.gr),
-            _ => return false,
-        };
-        set == Set::RegisteredG1(g1::G1::Ir180)
-    }
-
     pub(in super::super) fn graphic_at_delete(self) -> bool {
         !self.left().has_space_delete()
     }
 
     // One immediately invoked graphic for an IR 133 operand. This is a
     // read-only probe: no shift, picture instruction or macro is executed.
-    pub(in super::super) fn character(self, bytes: &[u8], text: bool) -> Option<&[u8]> {
+    pub(in super::super) fn rpc_operand(self, bytes: &[u8]) -> Option<&[u8]> {
         let (&byte, tail) = bytes.split_first()?;
         let set = match byte {
             0x20..=0x7f => self.left(),
@@ -93,18 +84,18 @@ impl Registers {
             _ => return None,
         };
         if byte == b' ' && set.has_space_delete() {
-            return text.then_some(tail);
+            return None;
         }
         if matches!(set, Set::Picture | Set::Macro | Set::Drcs) {
             return None;
         }
         if matches!(set, Set::RegisteredG0(_) | Set::RegisteredG1(_)) {
-            return super::c1::direct_character(bytes, text, |prefix, input| {
+            return super::c1::direct_character(bytes, |prefix, input| {
                 let (&first, remaining) = input.split_first()?;
                 let (pending, end) = self.registered_step(prefix, input).ok()?;
                 let multibyte =
                     first < 0x80 && matches!(self.left(), Set::RegisteredG0(G0::Multibyte(_)));
-                (text || multibyte || end.len() == remaining.len()).then_some((pending, end))
+                (multibyte || end.len() == remaining.len()).then_some((pending, end))
             });
         }
         // A multibyte cell or a single supplementary accent and its base

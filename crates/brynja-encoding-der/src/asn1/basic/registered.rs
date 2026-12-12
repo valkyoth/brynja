@@ -330,7 +330,8 @@ pub(super) fn validate(
             }
             // ESC has its own parser below, even when no C0 set is designated.
             0x1f if primary.is_ir135() && plain => {
-                bytes = ir108::ir135_suffix(rest, None, profile)?
+                let mut local = graphics;
+                bytes = definition::read(item, supplementary, &mut local, &mut primary)?;
             }
             0x00..=0x1a | 0x1c..=0x1f => {
                 bytes = primary.consume(octet, rest, pending, previous)?;
@@ -340,15 +341,7 @@ pub(super) fn validate(
             }
             0x80..=0x9f if supplementary.definition_start(octet) && plain => {
                 let mut local = graphics;
-                bytes = match definition::read(octet, rest, &mut local, &mut primary)? {
-                    definition::Exit::Closed(rest) => rest,
-                    definition::Exit::Reset(scope, rest) => {
-                        ir108::ir135_suffix(rest, Some(scope), profile)?
-                    }
-                    definition::Exit::PresentedPhotoReset(registers, rest) => {
-                        ir108::after_presented_photo(rest, registers, primary)?
-                    }
-                };
+                bytes = definition::read(item, supplementary, &mut local, &mut primary)?;
                 if let c1::GraphicContext::Ordinary(next, state) = local {
                     (current, g1) = (next, state);
                 }
@@ -394,8 +387,9 @@ pub(super) fn validate(
                 )?;
             }
             0x21..=0x7e => {
+                let prefix = pending;
                 (pending, bytes) = pending.consume(current, octet, rest)?;
-                adjacent = previous.graphic(current, octet, plain)?;
+                adjacent = previous.graphic(current, octet, prefix)?;
             }
             0x7f => return Err(INVALID),
             0xa0..=0xff => {

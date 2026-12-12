@@ -231,7 +231,7 @@ fn repeat_checks_primary_supplementary_and_both_mosaic_areas() {
         (b"\x90\x1b(|!\x86@", true),
         (b"\x90\x1b-A\x0e!\x87", false), // not the Syntax III mosaic
         (b"\x90\x1b(@A\x87", false),     // not its primary set
-        (b"\x90\x1b(|B\x1b(Be\x87", false), // complete accent, not one spacing byte
+        (b"\x90\x1b(|B\x1b(Be\x87", true), // repeat the IR 6 byte, not the accent
         (b"\x90\x1b$B$A\x87", false),    // last byte of a multibyte cell
     ] {
         assert_eq!(accepts(&[III, wire]), ok, "{wire:?}");
@@ -304,4 +304,77 @@ fn switching_syntax_does_not_transfer_an_operand_or_a_control_meaning() {
     assert!(!accepts(&[III, b"\x81A", I, b"\x85"]));
     assert!(!accepts(&[III, b"\x90 \x86", I, b"\x81"]));
     assert!(!accepts(&[III, b"\x91@"])); // IR 133 FLC is reserved in IR 136
+}
+
+#[test]
+fn repeat_follows_the_spacing_byte_not_the_definition_or_glyph() {
+    const RESET: &[u8] = b"\x1b!K\x1f@@";
+    for repeat in [b"\x87".as_slice(), b"\x86@", b"\x86\x7f"] {
+        for accent in 0x40..=0x4f {
+            for base in 0x21..=0x7e {
+                let ordinary = [III, b"\x88\x1b(|", &[accent], b"\x1b(B", &[base]].concat();
+                let reset = [RESET, &[0x19, accent, base]].concat();
+                let valid = accepts(&[&ordinary]);
+                assert_eq!(accepts(&[&reset]), valid);
+                assert_eq!(accepts(&[&ordinary, repeat]), valid);
+                assert_eq!(accepts(&[&reset, repeat]), valid);
+            }
+            assert!(accepts(&[III, b"\x88\x1b(|", &[accent], b" ", repeat]));
+            assert!(accepts(&[RESET, &[0x19, accent], b" ", repeat]));
+        }
+        for name in 0x20..=0x7f {
+            let glyph = [0x83, name, b'A', 0x85];
+            let designate = [0x1b, b'-', b'{', name | 0x80];
+            for setup in [III, RESET] {
+                assert!(accepts(&[setup, &glyph]));
+                assert!(!accepts(&[setup, &glyph, repeat]));
+                assert!(!accepts(&[setup, &glyph, &designate, repeat]));
+            }
+            let alt = [b"\x1b%A".as_slice(), &glyph, &designate, repeat, b"\x1b%@"].concat();
+            assert!(
+                crate::BasicType::VideotexString
+                    .from_contents(&alt, alt.len())
+                    .is_ok()
+            );
+        }
+    }
+}
+
+#[test]
+fn receiver_no_op_does_not_authorize_sending_reserved_edcs() {
+    for edc in 0x91..=0x94 {
+        for setup in [III, b"\x1b!K\x1f@@"] {
+            assert!(!accepts(&[setup, &[edc]]));
+            assert!(!accepts(&[setup, b"\x81A", &[edc], b"X\x85"]));
+        }
+        for item in [&[edc][..], &[0x1b, edc - 0x40]] {
+            let wire = [b"\x1b%A".as_slice(), item, b"\x1b%@"].concat();
+            assert!(
+                crate::BasicType::VideotexString
+                    .from_contents(&wire, wire.len())
+                    .is_err()
+            );
+        }
+    }
+}
+
+#[test]
+fn definition_names_do_not_install_unregistered_g_sets() {
+    for setup in [b"".as_slice(), b"\x1b!K\x1f@@"] {
+        for intro in [b"\x1b\"D\x95AA!\x95O".as_slice(), b"\x1b\"D\x95@A!\x95O"] {
+            for intermediate in b")*+-./" {
+                for separator in [b"".as_slice(), b" "] {
+                    let escape = [b"\x1b".as_slice(), &[*intermediate], separator].concat();
+                    assert!(!accepts(&[setup, intro, &escape, b"z\xc1"]));
+                    assert!(!accepts(&[
+                        setup,
+                        intro,
+                        b"\x1b\"F\x83A!\x85",
+                        &escape,
+                        b"{\xc1"
+                    ]));
+                }
+            }
+        }
+    }
 }

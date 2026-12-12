@@ -64,7 +64,11 @@ impl Registers {
                     return self.finish_registered(pending, rest, primary);
                 }
                 return Ok((
-                    Previous::Registered(previous.adjacent().graphic(chart, byte, true)?),
+                    Previous::Registered(previous.adjacent().graphic(
+                        chart,
+                        byte,
+                        Pending::None,
+                    )?),
                     rest,
                 ));
             }

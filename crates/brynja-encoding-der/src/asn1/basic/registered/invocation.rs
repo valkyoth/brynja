@@ -21,7 +21,7 @@ pub(super) fn change<'a>(
             match *active {
                 State::Left(_) if (0x21..=0x7e).contains(first) => {
                     let (next, end) = pending.consume(*current, *first, tail)?;
-                    Ok((next, previous.graphic(*current, *first, plain)?, end))
+                    Ok((next, previous.graphic(*current, *first, pending)?, end))
                 }
                 State::Saved(set) | State::Right(set)
                     if set.accepts_prefix(pending, *first | 0x80) =>
@@ -59,7 +59,7 @@ pub(super) fn change<'a>(
                 0x20 => (pending.space()?, rest, Adjacent::space(pending)),
                 0x21..=0x7e => {
                     let (next, end) = pending.consume(*current, *first, rest)?;
-                    (next, end, previous.graphic(*current, *first, plain)?)
+                    (next, end, previous.graphic(*current, *first, pending)?)
                 }
                 0x7f if plain
                     && !matches!(kind, BasicType::GraphicString | BasicType::ObjectDescriptor) =>
@@ -99,8 +99,51 @@ pub(super) fn change<'a>(
             let (&first, remaining) = rest.split_first().ok_or(INVALID)?;
             let (next, end) = pending.consume(chart, first, remaining)?;
             *current = chart;
-            Ok((next, previous.graphic(chart, first, plain)?, end))
+            Ok((next, previous.graphic(chart, first, pending)?, end))
         }
         _ => Err(INVALID),
+    }
+}
+
+// A definition cannot borrow a base from outside its boundary. Allow the
+// same companion designations and shifts as ordinary GeneralString, while
+// rejecting a control, picture opcode or END in the middle of a character.
+pub(super) fn text<'a>(
+    primary: c0::Set,
+    (current, active): (&mut G0, &mut g1::State),
+    mut previous: Adjacent,
+    mut bytes: &'a [u8],
+) -> Result<(Adjacent, &'a [u8]), BasicError> {
+    let mut pending = Pending::None;
+    loop {
+        let (&code, tail) = bytes.split_first().ok_or(INVALID)?;
+        (pending, previous, bytes) = match (*active, code) {
+            (g1::State::Left(set), 0x20..=0x7f) | (g1::State::Right(set), 0xa0..=0xff) => {
+                let gr = code | 0x80;
+                if !set.accepts_prefix(pending, gr) {
+                    return Err(INVALID);
+                }
+                (set.following(gr, previous)?, set.adjacency(gr), tail)
+            }
+            (_, b' ') => (pending.space()?, Adjacent::space(pending), tail),
+            (_, 0x21..=0x7e) => {
+                let (next, rest) = pending.consume(*current, code, tail)?;
+                (next, previous.graphic(*current, code, pending)?, rest)
+            }
+            _ => change(
+                BasicType::GeneralString,
+                primary,
+                (current, active),
+                pending,
+                previous,
+                bytes,
+            )?,
+        };
+        if pending == Pending::None {
+            return previous
+                .is_graphic()
+                .then_some((previous, bytes))
+                .ok_or(INVALID);
+        }
     }
 }

@@ -333,7 +333,10 @@ definitions admit empty bodies, directly invoked text and the same supported
 IR 136 display and repeat commands as at top level. For example,
 `b"\x1b\"F\x83\x7fA\x83B\x85"` defines slot 7F with text A, continues
 at slot 20 with text B, and ends the definition. The codec preserves these
-instructions without storing or rendering either glyph.
+instructions without storing or rendering either glyph. A definition does
+not designate the Macro or DRCS set: those designators are not registered
+GeneralString alphabets. VideotexString has a separate IR 108 syntax.
+EDC1–4 (91–94) are reserved and cannot be sent in conforming interchange.
 In IR 133, `b"\x1b\"D\x90H\x91C"` selects a transparent foreground and
 inverted three-phase flashing. A photo definition such as
 `b"\x1b\"D\x95@!ABC\x95O"` carries the name `!` and body `ABC`.
@@ -356,6 +359,12 @@ Definitions may switch control sets as well. In a photo body, for example,
 returns to IR 133 and ends the photo definition. An END byte under the
 wrong control set does not close the definition. A stored macro is also
 rejected if a switch would hide a raw terminator in the collected bytes.
+A definition can contain a definition from the other control set, in
+either order. Each must close under its own control set. For example,
+`1B 22 44 95 41 41 1B 22 46 82 42 85 1B 22 44 95 4F` contains an
+IR 136 transmit definition B inside a presented IR 133 photo definition A.
+Within one control set a new definition ends its predecessor, so nesting
+does not require a stack allocated from the input length.
 
 GeneralString also supports selected bibliographic and terminal controls.
 For example, `b"\x1b\"B\x88The\x89"` marks “The” as non-sorting text

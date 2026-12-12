@@ -25,7 +25,6 @@ B4 = "basic::registered::tests::t101_macro_controls::text_definition_reset_uses_
 # to [resolved] with an authority, disposition and new shipped test.
 [remaining]
 B1b = "IR 74: identify CEX syntax from JIS C 6225:1979 or justify inapplicability."
-B2c = "IR 133/136: foreign definitions, repeat operands and invocation-dependent forms."
 B3a = "IR 108: nested calls, repeated calls, presentation-state boundaries and externally defined names."
 B3b = "IR 108: remaining invocation and picture operands versus device-specific interpretation."
 B4a = "Cross-register pending characters, canonical shifts and tag boundaries beyond the registration matrix."
@@ -45,3 +44,4 @@ B1a = { authority = "X.680 Table 8; ECMA-35 §6.4.2; IR 7/26 sheets 4.12/4.17; I
 B1c = { authority = "IR 134 sheet 4.96 and ITU-T T.101 (11/94) Annex C p. 237: explicit display dimensions; normal 1-based addresses only.", disposition = "implemented", test = "basic::registered::tests::primary_data::ir134_address_width_and_bounds_are_explicit" }
 B2a = { authority = "ISO-IR 40, 56, 67, 124 and ISO 6630:1986 §§6.1–6.3; UK CSI uses the shared ISO 6429 grammar in B2b", disposition = "implemented", test = "basic::registered::tests::areas::filing_attributes_keep_separate_nonempty_ranges_and_real_separator_cells" }
 B2b = { authority = "ISO 6429:1983 Tables 1–3, §§5.3–5.4,6.6; ECMA-48:1984 §8.2, IR 73/77/107, ETS 300 072 §§3.5–6 and T.61 Annexes D/E", disposition = "implemented", test = "basic::registered::tests::ir77::iso6429_registered_defaults_private_envelopes_and_repetition" }
+B2c = { authority = "ISO-IR 133 sheets 4.90–92, IR 136 sheets 4.103–109; T.101 §§B.3.2.9, B.3.7, D.5.5–6, D.6.2.2–4 and D.6.2.7–8; X.690 §8.23.5 (registered GeneralString sets)", disposition = "implemented", test = "basic::registered::tests::t101_macro_controls::nested_definitions_restore_only_their_own_stored_context" }

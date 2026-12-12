@@ -28,9 +28,113 @@ fn photo_collection_and_presentation_must_agree_on_the_delimiter() {
             );
             assert!(!ok(&[&header, b"\x1b\"B\x88A\x1b\"D\x95O"]));
             assert!(!ok(&[&header, b"\x1b\"A\x88\x95O"])); // wrong active C1 at EOF
-            assert!(!ok(&[&header, b"\x1b\"F\x80B\x85\x1b\"D\x95O"])); // foreign nesting
+            assert!(ok(&[&header, b"\x1b\"F\x80B\x85\x1b\"D\x95O"])); // balanced foreign nesting
         }
     }
+}
+
+#[test]
+fn nested_definitions_restore_only_their_own_stored_context() {
+    for setup in [b"".as_slice(), RESET] {
+        for photo in 0x40..=0x42 {
+            for other in 0x80..=0x84 {
+                let p = [0x95, photo, b'A'];
+                let d = [other, b'B'];
+                for outer_photo in [true, false] {
+                    let p_live = photo == 0x41;
+                    let d_live = !matches!(other, 0x80 | 0x82);
+                    let (outer, inner, first_end, last_end, inner_live) = if outer_photo {
+                        (
+                            p.as_slice(),
+                            d.as_slice(),
+                            b"\x85".as_slice(),
+                            b"\x95O".as_slice(),
+                            d_live,
+                        )
+                    } else {
+                        (
+                            d.as_slice(),
+                            p.as_slice(),
+                            b"\x95O".as_slice(),
+                            b"\x85".as_slice(),
+                            p_live,
+                        )
+                    };
+                    let dp = b"\x1b\"D";
+                    let dd = b"\x1b\"F";
+                    let (start, switch, resume) = if outer_photo {
+                        (dp.as_slice(), dd, dp)
+                    } else {
+                        (if setup == RESET { b"".as_slice() } else { dd }, dp, dd)
+                    };
+                    let header = [setup, start, outer, switch, inner].concat();
+                    let suffix = [first_end, resume, last_end].concat();
+                    for change in [b"\x1b(I!".as_slice(), b"\x1b$B$\""] {
+                        let after_child = [&header[..], change, first_end].concat();
+                        assert!(ok(&[&header, change, &suffix]));
+                        assert_eq!(ok(&[&after_child, b"x", resume, last_end]), !inner_live);
+                        assert_eq!(ok(&[&header, change, &suffix, b"x"]), !(p_live && d_live));
+                    }
+                    // IR 106 permits SUB but not BEL. One live frame cannot
+                    // let its local C0 escape a stored enclosing definition.
+                    let changed = [&header[..], b"\x1b!E\x1a", first_end].concat();
+                    assert_eq!(ok(&[&changed, b"\x07", resume, last_end]), !inner_live);
+                    assert_eq!(
+                        ok(&[&changed, resume, last_end, b"\x07"]),
+                        !(p_live && d_live)
+                    );
+                    assert!(!ok(&[&header, first_end]));
+                    assert!(!ok(&[&header, resume, last_end, switch, first_end]));
+                    assert!(!ok(&[
+                        &header, resume, outer, last_end, switch, first_end, resume, last_end
+                    ]));
+                    // A chain in the child consumes a fresh name, except DEFD.
+                    let chained = if inner == [0x83, b'B'] {
+                        b"\x83".as_slice()
+                    } else {
+                        inner
+                    };
+                    assert!(ok(&[&header, chained, &suffix]));
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn nested_reset_obeys_picture_scope_and_both_delimiter_scans() {
+    let photo = b"\x1b\"D\x95AA";
+    let child = b"\x1b\"F\x81B";
+    let resume = b"\x1b\"D\x95O";
+    assert!(ok(&[photo, child, RESET, b"\xb8\x85", resume, b"\xb8"]));
+    assert!(!ok(&[photo, child, RESET, b"\xb8\x85\xb8", resume]));
+    // Foreign controls can look like raw delimiters even inside a child.
+    for p in 0x40..=0x42 {
+        for d in 0x80..=0x84 {
+            let outer = [
+                b"\x1b\"D\x95".as_slice(),
+                &[p, b'A'],
+                b"\x1b\"F",
+                &[d, b'B'],
+            ]
+            .concat();
+            assert_eq!(ok(&[&outer, b"\x95O\x85", resume]), p == 0x41);
+            let opposite = [
+                b"\x1b\"F".as_slice(),
+                &[d, b'B'],
+                b"\x1b\"D\x95",
+                &[p, b'A'],
+            ]
+            .concat();
+            assert_eq!(
+                ok(&[&opposite, b"\x81\x95O\x1b\"F\x85"]),
+                !matches!(d, 0x80 | 0x82)
+            );
+        }
+    }
+    let chain = b"\x1b\"F\x81A\x85\x1b\"D\x95AB".repeat(4096);
+    assert!(ok(&[photo, &chain, b"\x95O"]));
+    assert!(!ok(&[photo, &chain]));
 }
 
 #[test]

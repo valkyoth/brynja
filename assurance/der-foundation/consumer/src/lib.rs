@@ -178,6 +178,9 @@ mod tests {
             (GraphicString, b"\x19\x08\x1b(Sa4 5a"),
             (ObjectDescriptor, b"\x07\x0a\x1b(Xa_\x1b(S5a"),
             (GraphicString, b"\x19\x07\x1b(X7A>T"),
+            (GeneralString, b"\x1b\x16\x1b\"D\x95AA\x1b\"F\x82B\x1b(I!\x85x\x1b\"D\x95O"),
+            (GeneralString, b"\x1b\x17\x1b!K\x1f@@\x80A\x1b\"D\x95AB\x98@X\x95O\x1b\"F\x85"),
+            (GeneralString, b"\x1b\x0d\x1b\"F\x88\x1b(|B\x1b(Be\x87"),
             (GeneralString, b"\x1b\x02A\x10"),
             (VideotexString, b"\x15\x06\0\x01B\x10\x19Z"),
             (GeneralString, b"\x1b\x0a\x1b!A\x07\x1b-S\x1c\x60A"),
@@ -406,6 +409,16 @@ mod tests {
             assert!(decode_basic(CharacterString(kind), wire, l).is_err());
             assert!(CharacterString(kind).from_contents(element.contents(), 64).is_err());
         }
+        // A presented child leaves Katakana selected. 'x' is not a
+        // character in that chart; the nested grammar itself is supported.
+        let wire = b"\x1b\x16\x1b\"D\x95AA\x1b\"F\x81B\x1b(I!\x85x\x1b\"D\x95O";
+        let element = first(wire, l).map_err(|_| "framing")?.ok_or("element")?;
+        let invalid = brynja_encoding_der::BasicError::Value(Asn1Error::InvalidCharacterString);
+        assert_eq!(decode_basic(GeneralString, wire, l).err(), Some(invalid));
+        assert_eq!(
+            GeneralString.from_contents(element.contents(), element.contents().len()).err(),
+            Some(invalid)
+        );
         // Compare successful public pairs with milestone ownership, not the
         // narrower compatibility decoder's "primitive" column.
         for row in inventory_rows() {
@@ -490,6 +503,12 @@ mod tests {
             (GeneralString, b"\x1b\x09\x1b!K\x1f@@\x84\xc1\x85"), // high-bit mask identifier
             (GeneralString, b"\x1b\x09\x1b!K\x1f@@X\x86\xc0"), // high-bit REP count
             (GeneralString, b"\x1b\x0a\x1b!K\x1f@@\x82A\x1bE"), // not a registered END
+            (GeneralString, b"\x1b\x07\x1b\"F\x91\x92\x93\x94"),
+            (VideotexString, b"\x15\x0c\x1b%A\x91\x1bR\x93\x1bT\x1b%@"),
+            (GeneralString, b"\x1b\x15\x1b!K\x1f@@\x80A\x1b\"D\x95AB\x81\x95O\x1b\"F\x85"),
+            (GeneralString, b"\x1b\x0c\x1b\"F\x83AA\x85\x1b-{\xc1\x87"),
+            (GeneralString, b"\x1b\x07\x1b\"F\x88X\x91\x87"),
+            (VideotexString, b"\x15\x09\x1b%AX\x94\x87\x1b%@"),
             (GeneralString, b"\x1b\x05\x1b!A\x1cA"),
             (GeneralString, b"\x1b\x08\x1b(tL\x1b(Ba"),
             (GraphicString, b"\x19\x08\x1b(|I\x1b(Ba"),
@@ -530,7 +549,8 @@ mod tests {
             assert_eq!(element.encoded(), wire);
             assert_eq!(
                 decode_basic(kind, wire, l).err(),
-                Some(UnsupportedRepertoire)
+                Some(UnsupportedRepertoire),
+                "repertoire mismatch for {kind:?}: {wire:02x?}"
             );
             assert_eq!(
                 kind.from_contents(element.contents(), element.contents().len())

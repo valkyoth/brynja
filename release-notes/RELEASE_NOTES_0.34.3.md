@@ -864,8 +864,12 @@ set. IR 135 NSR restores the graphic registers and selects IR 136;
 it neither ends the photo body nor permits picture instructions as text.
 An explicit return to IR 133 is needed for the photo delimiter. A presented
 reset also restores the initial picture operand width; a stored one does
-not alter the enclosing width. Foreign nested definitions inside a photo
-body remain outside the profile. Annex B §§B.2.2 and B.2.4 distinguish
+not alter the enclosing width. A photo definition can enclose an IR 136
+definition and vice versa. A new introducer of the active family chains
+instead of nesting. A crossed boundary cannot close the suspended body.
+The decoder holds two fixed frames; it checks each stored body's first
+raw delimiter even while decoding the inner body. A picture instruction
+belongs to the IR 136 context, never to the enclosing photo text. Annex B §§B.2.2 and B.2.4 distinguish
 the DI/LI envelope and its transparent-mode photographic data units from
 ISO 2022 character code. Selecting IR 133 does not switch the DER string
 to that transport protocol: bytes 30 and 3F remain graphic positions, not
@@ -885,8 +889,12 @@ REP (86) and REPE (87) instead refer to the **preceding** byte. The supported
 operand is an actual SPACE, an IR 6 graphic, an IR 128 spacing graphic
 (21–3F or 50–7E), or an assigned [IR 129 mosaic](https://itscj.ipsj.or.jp/ir/129.pdf)
 in the invoked left or right area. A command operand, the last byte of a
-multibyte cell, a base completing an accent, or a cell in an unrelated set
-is not admitted. Only REP takes a count (40–7F).
+multibyte cell or a cell in an unrelated set does not qualify.
+In a T.101 supplementary accent plus primary letter it is the **letter
+byte** that qualifies, not the combined glyph. Only REP takes a count
+(40–7F). A receiver ignores reserved EDC1–4 (91–94)
+per sheet 4.107 and T.101 §D.6.2.8.3. That does not allow sending
+them: §D.8.2.1(2) excludes reserved values from conforming interchange.
 PRO (90) and UNP (9F) are preserved as field attributes, not access checks.
 
 Before NSR, DEFM, DEFP and DEFT take a name (20–7F) followed by an empty body
@@ -909,8 +917,13 @@ name. A DEFD after a macro or texture still needs its name. An empty glyph
 or texture can terminate without IR 6 in the left area. The codec validates
 the complete chain iteratively without allocating slots or executing text.
 See [X3.110 §§6.2.3–4](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf#page=118).
-Invocation of downloaded glyphs in GeneralString, arbitrary presentation-code
-bodies and visual results are not qualified.
+Definition does not designate a set. T.101 §§B.3.7 and D.5.5–6 require
+the Macro or DRCS G-set for invocations. Neither the service designators
+(7/10, 7/11 or their four-byte alternatives) nor the photo macro G-set
+is registered for GeneralString under X.690 §8.23.5. Its IR 135 reset
+also installs neither. Regression cases distinguish defining a glyph
+from using it. In the separate IR 108 alternative coding system the
+suite invokes and repeats all 96 DRCS slots. No visual result is inferred.
 
 ### IR 77 CSI operand profiles
 
@@ -1243,7 +1256,7 @@ They must change and immediately use the selected set, just like their
 usual spellings. Under §4.3.3, the supported C1 controls (including
 PROTECT and UNPROTECT) can be sent directly or as ESC followed by 40–5F.
 Both spellings have identical operands and preserve the original bytes.
-An escaped END cannot end the IR 108 segment. EDC1–4 remain reserved.
+An escaped END cannot end the IR 108 segment. EDC1–4 remain reserved (X3.110 §§6.2.8.3, 8.2.1(2)).
 
 DEF, DEFP and DEFT MACRO (80–82) accept a name in 20–7F or A0–FF.
 DEF and DEFT validate shifts and picture formats privately. DEFP

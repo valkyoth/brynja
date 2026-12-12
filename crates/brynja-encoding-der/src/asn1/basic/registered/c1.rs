@@ -26,59 +26,12 @@ pub(super) enum GraphicContext {
 }
 
 impl GraphicContext {
-    pub(super) fn vn2_at(self, byte: u8) -> bool {
-        match self {
-            Self::Ordinary(_, g1::State::Left(g1::G1::Ir180)) => (0x20..=0x7f).contains(&byte),
-            Self::Ordinary(_, g1::State::Right(g1::G1::Ir180)) => byte >= 0xa0,
-            Self::Ordinary(..) => false,
-            Self::AfterReset(regs) => regs.vn2_at(byte),
-        }
-    }
-
-    pub(super) fn change<'a>(
-        &mut self,
-        bytes: &'a [u8],
-        primary: super::c0::Set,
-        previous: Adjacent,
-    ) -> Result<(Adjacent, &'a [u8]), BasicError> {
+    fn rpc_operand(self, bytes: &[u8]) -> Option<&[u8]> {
         match self {
             Self::Ordinary(g0, g1) => {
-                let (mut pending, adjacent, mut rest) = super::invocation::change(
-                    BasicType::GeneralString,
-                    primary,
-                    (g0, g1),
-                    Pending::None,
-                    previous,
-                    bytes,
-                )?;
-                if pending == Pending::None {
-                    return adjacent
-                        .is_graphic()
-                        .then_some((adjacent, rest))
-                        .ok_or(INVALID);
-                }
-                // A mark cannot borrow a base from outside its definition.
-                while pending != Pending::None {
-                    (pending, rest) =
-                        direct_unit((*g0, *g1), pending, rest, true).ok_or(INVALID)?;
-                }
-                Ok((Adjacent::Graphic, rest))
+                direct_character(bytes, |prefix, input| direct_unit((g0, g1), prefix, input))
             }
-            Self::AfterReset(registers) => registers.macro_graphic_change(bytes, primary, previous),
-        }
-    }
-
-    pub(super) fn character(self, bytes: &[u8], text: bool) -> Option<&[u8]> {
-        match self {
-            Self::Ordinary(_, g1)
-                if text && bytes.first() == Some(&b' ') && !matches!(g1, g1::State::Left(_)) =>
-            {
-                bytes.get(1..)
-            }
-            Self::Ordinary(g0, g1) => direct_character(bytes, text, |prefix, input| {
-                direct_unit((g0, g1), prefix, input, text)
-            }),
-            Self::AfterReset(registers) => registers.character(bytes, text),
+            Self::AfterReset(registers) => registers.rpc_operand(bytes),
         }
     }
 
@@ -114,16 +67,7 @@ fn ir133_item(code: u8, rest: &[u8], graphics: GraphicContext) -> Result<&[u8], 
         | (0x90, [0x48..=0x5f, tail @ ..])
         | (0x91, [0x40..=0x47 | 0x4f, tail @ ..])
         | (0x92, [0x40 | 0x4f, tail @ ..]) => Ok(tail),
-        (0x98, [0x40..=0x7f, tail @ ..]) if graphics.character(tail, false).is_some() => Ok(tail),
-        _ => Err(BasicError::UnsupportedRepertoire),
-    }
-}
-
-fn ir136_item(code: u8, rest: &[u8], previous: Adjacent) -> Result<&[u8], BasicError> {
-    match (code, rest) {
-        (0x88..=0x90 | 0x95..=0x9f, _) => Ok(rest),
-        (0x86, [0x40..=0x7f, tail @ ..]) if previous.ir136_spacing() => Ok(tail),
-        (0x87, _) if previous.ir136_spacing() => Ok(rest),
+        (0x98, [0x40..=0x7f, tail @ ..]) if graphics.rpc_operand(tail).is_some() => Ok(tail),
         _ => Err(BasicError::UnsupportedRepertoire),
     }
 }
@@ -134,7 +78,6 @@ fn direct_unit(
     (g0, g1): (G0, g1::State),
     prefix: Pending,
     bytes: &[u8],
-    text: bool,
 ) -> Option<(Pending, &[u8])> {
     let (&byte, rest) = bytes.split_first()?;
     let next = match (g1, byte) {
@@ -150,7 +93,7 @@ fn direct_unit(
             let (next, tail) = prefix.consume(g0, byte, rest).ok()?;
             // A multibyte cell is one character. Do not treat multi-mark
             // clusters consumed in a single parser step as one operand.
-            if text || matches!(g0, G0::Multibyte(_)) || tail.len() == rest.len() {
+            if matches!(g0, G0::Multibyte(_)) || tail.len() == rest.len() {
                 return Some((next, tail));
             }
             return None;
@@ -165,13 +108,12 @@ fn direct_unit(
 // Both callers consume at least one byte per successful step and never shift.
 pub(super) fn direct_character<'a>(
     bytes: &'a [u8],
-    text: bool,
     mut step: impl FnMut(Pending, &'a [u8]) -> Option<(Pending, &'a [u8])>,
 ) -> Option<&'a [u8]> {
     let (mut pending, mut tail) = step(Pending::None, bytes)?;
     while pending != Pending::None {
         (pending, tail) = step(pending, tail)?;
-        if !text && pending != Pending::None {
+        if pending != Pending::None {
             return None;
         }
     }
@@ -234,7 +176,9 @@ impl Set {
             // the predecessor but preserve both it and CCH in the DER value.
             (Self::Ir77, 0x94) if pending == Pending::None && previous.is_graphic() => Ok(rest),
             (Self::Ir133, _) if pending == Pending::None => ir133_item(first, rest, graphics),
-            (Self::Ir136, _) if pending == Pending::None => ir136_item(first, rest, previous),
+            (Self::Ir136, _) if pending == Pending::None => {
+                super::ir108::registered_control(first, rest, previous)
+            }
             // Standalone presentation controls. Do not consume a parameter,
             // execute a display command or reinterpret a shifted graphic set.
             (Self::Ir40, 0x8a..=0x8c)

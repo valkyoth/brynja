@@ -8010,7 +8010,9 @@ GeneralString admit seven T.61 presentation commands with defaults and
 complete selector lists within the caller's byte budget. IR 77 now checks
 the 58 ISO 6429:1983 CSI functions and the wire format of DCS, OSC, PM
 and APC. Private CSI or PU1/PU2 requires an explicit protocol agreement;
-identifiers are checked for syntax, not membership. No control is executed. VideotexString
+identifiers are checked for syntax, not membership. IR 133 and IR 136 definitions can nest in either order; repeat operands
+are checked under the active graphic registers, including after IR 135 reset.
+No control is executed. VideotexString
 and IR 73 GeneralString admit IR 73's standalone attributes and reviewed
 parallel CSI sequences, including bounded scrolling areas. All five types admit IR 150 Greek primary graphics and
 three multibyte registrations: Japanese IR 87 and IR 168, and Chinese IR 165.

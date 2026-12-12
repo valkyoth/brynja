@@ -77,6 +77,8 @@ impl Adjacent {
     pub(super) fn space(pending: super::Pending) -> Self {
         if pending == super::Pending::None {
             Self::Space
+        } else if matches!(pending, super::Pending::X3110Mark(_)) {
+            Self::Ir136Spacing
         } else {
             Self::Graphic
         }
@@ -90,7 +92,19 @@ impl Adjacent {
         matches!(self, Self::Ir136Spacing | Self::Ir6Vowel | Self::Space)
     }
 
-    pub(super) fn graphic(self, set: G0, octet: u8, plain: bool) -> Result<Self, BasicError> {
+    pub(super) fn graphic(
+        self,
+        set: G0,
+        octet: u8,
+        prefix: super::Pending,
+    ) -> Result<Self, BasicError> {
+        // IR 136 sheet 4.106: REP addresses the preceding spacing byte,
+        // not an accented glyph. Keep a completed X3.110 primary operand
+        // repeatable without turning it into an unmarked VN2 base.
+        if set == G0::Ir6 && matches!(prefix, super::Pending::X3110Mark(_)) {
+            return Ok(Self::Ir136Spacing);
+        }
+        let plain = prefix == super::Pending::None;
         if plain && set == G0::Ir6 && b"AEIOUY".contains(&octet) {
             return Ok(Self::Ir6Vowel);
         }

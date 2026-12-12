@@ -107,7 +107,7 @@ fn directly_invoked_text_and_single_repeat_operands_have_distinct_grammars() {
         (b"\x1b-J", b"\xcc\xe1", true, true),
         (b"\x1b-J", b"\xcc\xcc", false, false),
         (b"\x1b-J", b"\xc2", false, false),
-        (b"\x1b-J", b"\xc2\x1b(@g", false, false),
+        (b"\x1b-J", b"\xc2\x1b(@g", true, false),
         (b"\x1b(!E", b"k%l<", true, false),
         (b"\x1b(!E", b"k%{<", false, false),
         (b"\x1b(!E", b"bp%", true, false),

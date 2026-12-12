@@ -16187,6 +16187,10 @@
         "scripts/pki/check-asn1-values.py",
         "scripts/pki/asn1_value_policy.py",
         "crates/brynja-pki/src/lib.rs",
+        "crates/brynja-encoding-der/src/schema.rs",
+        "crates/brynja-encoding-der/src/schema/read.rs",
+        "crates/brynja-encoding-der/src/schema/write.rs",
+        "crates/brynja-encoding-der/src/schema/associated.rs",
         "crates/brynja-encoding-der/src/asn1.rs",
         "crates/brynja-encoding-der/src/asn1/basic.rs",
         "crates/brynja-encoding-der/src/asn1/basic/duration.rs",
@@ -16549,6 +16553,10 @@
         "scripts/pki/test-asn1-values.py",
         "scripts/pki/asn1_value_policy.py",
         "crates/brynja-pki/src/lib.rs",
+        "crates/brynja-encoding-der/src/schema.rs",
+        "crates/brynja-encoding-der/src/schema/read.rs",
+        "crates/brynja-encoding-der/src/schema/write.rs",
+        "crates/brynja-encoding-der/src/schema/associated.rs",
         "crates/brynja-encoding-der/src/asn1.rs",
         "crates/brynja-encoding-der/src/asn1/basic.rs",
         "crates/brynja-encoding-der/src/asn1/basic/duration.rs",
@@ -82594,10 +82602,10 @@
       ],
       "success": {
         "contains": [
-          "ASN.1 value policy rejects 44 allocation, canonicality, overflow, ordering, package, size, test, and hash regressions"
+          "ASN.1 value policy rejects 48 allocation, canonicality, overflow, ordering, package, size, test, schema and hash regressions"
         ],
         "unique_lines": [
-          "ASN.1 value policy rejects 44 allocation, canonicality, overflow, ordering, package, size, test, and hash regressions"
+          "ASN.1 value policy rejects 48 allocation, canonicality, overflow, ordering, package, size, test, schema and hash regressions"
         ]
       },
       "timeout_seconds": 120,

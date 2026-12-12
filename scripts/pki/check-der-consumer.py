@@ -256,6 +256,13 @@ def main():
                          'selective_reset_checks_the_operand_count_without_resetting_graphic_locks'):
                 if f'test asn1::basic::registered::ir108::tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER IR 108 test: {version} {name}')
+            for name in ('all_names_and_slots_resolve_direct_and_escaped_definitions',
+                         'reference_uses_callers_locks_slots_and_picture_widths',
+                         'definitions_cannot_hide_unchecked_bytes_or_outlive_deletion',
+                         'calls_are_local_bounded_and_do_not_splice_operands',
+                         'macro_clear_uses_only_the_second_consumed_reset_operand'):
+                if f'test asn1::basic::registered::ir108::macro_tests::{name} ... ok' not in writer:
+                    raise ValueError(f'missing packaged DER Videotex macro test: {version} {name}')
             for name in ('domain_header_controls_its_own_pel_width',
                          'geometry_operands_at_all_widths_and_instruction_boundaries',
                          'coordinate_width_resets_only_at_the_defined_boundaries',

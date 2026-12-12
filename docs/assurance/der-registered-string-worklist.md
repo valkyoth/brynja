@@ -54,8 +54,16 @@ multiple marks on one letter.
 | --- | --- |
 | B1. Primary control sets (C0) | Compare all 13 implemented charts with their control definitions. IR 7/26 newspaper formatting, justification, font selectors and delimited graphic instruction text are covered. Super-shift and device-specific instruction contents are not. Check transport-only controls, operand-bearing shifts, and ESC-first use against canonical register availability. |
 | B2. Supplementary control sets (C1) and direction | Review remaining functions in IR 40/56/67/73/77/107/124/133/136, including the permitted contents of bibliographic spans and command parameters. See the IR 77 inventory below. The separate IR 234 directionality subitem is complete: the three broad tags round-trip its assigned graphics without running a layout algorithm. IR 105 already has a documented non-applicability decision. |
-| B3. Videotex coding system | All 32 two-dimensional picture opcodes have GL/GR wire tests. The five non-macro G-sets can be assigned per Table 1. DEF/DEFT also accept stored references to all 96 macro names in G1–G3. NSR covers all graphic pairs, including mixed coordinate/non-coordinate bytes, and dispatches interrupting controls after reset. Direct/escaped C1 and alternate right locks share the same grammar. DEF/DEFT isolate register and DOMAIN changes; DEFP, glyphs and textures retain them. Live macro calls and stored payloads requiring a different invocation context remain open. Device-specific EDCs are not interpreted. This coding system is outside the 155-set count. |
+| B3. Videotex coding system | All 32 picture opcodes, slot assignments, NSR, escaped C1 and alternate right locks have wire tests. Local macro calls now use the actual invocation context (below). Nested, externally supplied and repeated calls requiring a rescan remain outside this subset. Device-specific EDCs are not interpreted. This coding system is outside the 155-set count. |
 | B4. Cross-set and tag boundaries | Recheck switches, saved state and pending characters across G0/G1 and C0/C1 for the five string tags. TeletexString and VideotexString have finite registration lists; a positive GeneralString example cannot establish support in either one. |
+
+B3 progress: [X3.110 §§5.5 and 6.2.2–4](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf#page=117)
+distinguish stored references from presentation and transmission. All 96
+names can be selected in G1–G3. A local call in a segment, glyph or texture
+can validate a DEF that needs different invocation registers or DOMAIN.
+One additional body scan per definition and reuse of the last matching
+transition keep work linear. See the [limits](../../release-notes/RELEASE_NOTES_0.34.3.md#local-ir-108-calls).
+No effect is assumed for an unknown name. B3 is not closed.
 
 All 51 CSI function names in [ECMA-48:1979 §4.3, Tables 2–3](https://ecma-international.org/wp-content/uploads/ECMA-48_2nd_edition_august_1979.pdf#page=17)
 now have packaged witnesses or grammar tests. This closes the name inventory,

@@ -1041,7 +1041,7 @@ selecting the set. The earlier shift examples use the initial assignments.
 | --- | --- | --- |
 | Primary (`B`), supplementary (`\|`) | G0–G3 | 28, 29, 2A, 2B hex |
 | Pictures (`W`), mosaic (`}`), downloadable glyphs (`{`) | G1–G3 only | 29/2D, 2A/2E, 2B/2F hex |
-| Macro names (`z`), only inside DEF or DEFT bodies | G1–G3 only | 29/2D, 2A/2E, 2B/2F hex |
+| Macro names (`z`), stored references or local calls | G1–G3 only | 29/2D, 2A/2E, 2B/2F hex |
 
 This profile requires a changed assignment and immediate use of that slot,
 directly or by a shift. Both byte areas see the same assignment if both
@@ -1050,8 +1050,8 @@ operand. An accent base may be in the high half only if it selects primary
 text. All 96 downloadable glyph cells are spacing references, even if a
 terminal would display an undefined glyph as SPACE. The codec does not look
 up glyphs. In DEF/DEFT, a macro name is a stored reference, not a call;
-it cannot supply a known spacing graphic for REPEAT. Live calls remain
-unsupported ([X3.110 §§5.5, 6.2.2](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf#page=110)). These are inner NAPLPS assignments;
+it cannot supply a known spacing graphic for REPEAT. See [local calls](#local-ir-108-calls)
+for the supported invocation contexts. These are inner NAPLPS assignments;
 they never redesignate an outer ASN.1 string register.
 
 All eight format effectors from ANSI X3.110 §6.1.2 are accepted as data.
@@ -1132,14 +1132,12 @@ PROTECT and UNPROTECT) can be sent directly or as ESC followed by 40–5F.
 Both spellings have identical operands and preserve the original bytes.
 An escaped END cannot end the IR 108 segment. EDC1–4 remain reserved.
 
-DEF, DEFP and DEFT MACRO (80–82) accept a name in 20–7F or A0–FF and
-a body of complete, supported presentation items at the definition's entry
-state. DEF and DEFT validate shifts and picture formats privately. DEFP
+DEF, DEFP and DEFT MACRO (80–82) accept a name in 20–7F or A0–FF.
+DEF and DEFT validate shifts and picture formats privately. DEFP
 retains those changes in the surrounding stream. END (85) or a new definition
 closes the current one; stored state is restored before the new name is read.
-An empty body spells deletion. This does not admit arbitrary stored octets
-or validate a macro for later invocation under different registers. The codec
-does not store, invoke or transmit macros ([X3.110 §6.2.2](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf#page=117)).
+An empty body spells deletion. See below for the additional check when
+the caller uses different registers.
 
 DEF DRCS (83) takes a glyph name from the same range; DEF TEXTURE (84)
 takes mask A–D (41–44 or C1–C4). The body may be empty (clear), or use
@@ -1148,8 +1146,40 @@ shifts, controls and picture instructions. Character-set designations,
 locks and DOMAIN changes remain active after END. A return to the outer
 coding system cannot stand in for END. Consecutive DRCS
 commands advance the glyph slot and do not take a second name
-(X3.110 §§6.2.2–5). No glyph, texture, macro table or display is created.
+(X3.110 §§6.2.2–5). No glyph, texture or display is created.
 These are structural checks, not support for arbitrary presentation code.
+
+#### Local IR 108 calls
+
+[X3.110 §5.5](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf#page=110)
+and [§§6.2.2–4](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf#page=117)
+distinguish definition, presentation and transmission. The codec borrows up
+to 96 body slices per segment (two machine words each), indexed by the low
+seven bits of the name. No output expansion, device state or transmission
+is involved. The first direct or escaped definition delimiter ends the
+body; standard return cannot substitute for it.
+
+For example, in `1B 6F 21 80 21 40 85 0F 41 1B 2E 7A 19 21` inside the
+segment, the mosaic chart has no cell at 40. DEF stores that byte. SI
+restores primary text before the G2 reference, so the body now reads as
+`@`. Without that call the definition lacks a valid interpretation and
+the codec rejects it. A DEF that cannot be checked at entry must be checked
+before its name is replaced, deleted, cleared or the segment ends. DEFP
+must already be valid at definition time. A DEFT reference does not change
+the caller's presentation state. RESET clears the names only when the second
+operand requests it ([Figure 29](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf#page=77)).
+
+Segment, glyph and texture calls check complete presentation items in the
+caller's registers and DOMAIN and retain resulting changes. The implementation
+allows one extra scan per definition. It can reuse the last presentation
+transition for the same name, registers and widths until a definition, clear
+or different presentation call. This bounds parsing work by input length.
+Unknown names, rescans, nested calls, CAN during replay, and incomplete
+operands crossing a call boundary are not admitted. A final variable-length
+picture run requires a following control; a call is not a REPEAT operand.
+These are codec limits, not requirements on a NAPLPS terminal.
+
+#### Additional picture operands
 
 The remaining geometric opcodes in default GR have the following structural
 checks ([X3.110 §§5.3.3.3, 5.3.3.5–6](https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub121.pdf)):
@@ -1165,7 +1195,7 @@ These are encoding checks, not guarantees about positions, screen boundaries,
 intersection or fill. No renderer or geometry buffer is needed.
 
 Nonempty contents and explicit standard return remain requirements of this
-profile. Unsupported invocation and operand spellings, macro calls and arbitrary payloads
+profile. Unsupported invocation and operand spellings, nested calls and arbitrary payloads
 are not validated or executed. The packaged tests check all 256 octets both
 as first and subsequent text under each of the five registered string tags,
 every proper nonempty prefix of a literal segment, and restoration of the
@@ -1479,7 +1509,7 @@ values of this type supported?”.
 | Registered-string family | Current coverage against X.680 Table 8 | What is still open |
 | --- | --- | --- |
 | TeletexString (20) | Each of the 14 named registrations has at least one admitted form. | Controls and combinations remain restricted; recognizing a registration is not validating its entire repertoire. |
-| VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers text, supplementary and mosaic graphics, format effectors, reset-aware re-entry and structural forms for all 32 two-dimensional picture opcodes in GL and GR. Macro, glyph and texture definitions use the supported segment grammar. | Macro calls, stored payloads not valid at definition entry and additional invocation and operand spellings remain unsupported; the other registrations also retain the profile limits above. |
+| VideotexString (21) | All 17 named registrations have at least one admitted form. IR 108 covers text, supplementary and mosaic graphics, format effectors, reset-aware re-entry and structural forms for all 32 two-dimensional picture opcodes in GL and GR. It checks definitions and bounded local calls. | Nested calls, references requiring external state or another body scan, and additional invocation and operand spellings remain unsupported; the other registrations also retain the profile limits above. |
 | GraphicString (25) and ObjectDescriptor (7) | All 132 graphic registrations have a working example; ObjectDescriptor uses GraphicString contents. | Not every character combination or invocation in those sets is supported. |
 | GeneralString (27) | All 132 graphic sets, all 13 primary control sets and nine supplementary control sets have working examples. IR 105 is not enabled in the reviewed profile. | The examples do not cover every graphic combination or control; unsupported forms are not passed through. |
 

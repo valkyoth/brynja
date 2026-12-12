@@ -13,8 +13,11 @@ mod geometry_tests;
 #[cfg(test)]
 mod invocation_tests;
 #[cfg(test)]
+mod macro_tests;
+#[cfg(test)]
 mod tests;
 
+mod macros;
 mod registers;
 mod reset;
 pub(super) use registers::Registers;
@@ -26,6 +29,9 @@ enum Previous {
     Graphic,
     Registered(Adjacent), // Not a repeatable T.101 repertoire byte.
     Control,
+    Reference(u8),
+    Picture,
+    ClearMacros,
 }
 
 impl Previous {
@@ -33,7 +39,11 @@ impl Previous {
         match self {
             Self::Graphic => Adjacent::Ir136Spacing,
             Self::Registered(adjacent) => adjacent,
-            Self::Start | Self::Control => Adjacent::Other,
+            Self::Start
+            | Self::Control
+            | Self::Reference(_)
+            | Self::Picture
+            | Self::ClearMacros => Adjacent::Other,
         }
     }
 }
@@ -300,51 +310,49 @@ pub(super) fn segment(bytes: &[u8], entry: Entry) -> Result<(Entry, &[u8]), Basi
     if matches!(entry, Entry::NeedsReset) && !body.starts_with(&[0x1f]) {
         return Err(BasicError::UnsupportedRepertoire);
     }
-    let mut registers = Registers::INITIAL;
-    let mut domain = Domain::INITIAL;
+    let mut state = macros::State::INITIAL;
+    let mut names = macros::Names::new();
     let mut mode = Body::Segment;
     loop {
-        if let [0x1f, rest @ ..] = body {
-            body = after_reset_address(rest)?;
-            registers = Registers::INITIAL;
-            domain = Domain::INITIAL;
-            previous = Previous::Control;
-            continue;
-        }
         if let Some((code @ 0x80..=0x85, data)) = Controls::Naplps.c1(body) {
-            // This alternative coding system has a fixed control grammar.
-            body = mode.boundary(
-                Controls::Naplps,
-                code,
-                data,
-                &mut registers,
-                &mut domain,
-                &mut (),
-            )?;
+            if code <= 0x82 {
+                body = names.define(code, data, &mut state)?;
+                mode = Body::Segment;
+            } else {
+                body = mode.boundary(
+                    Controls::Naplps,
+                    code,
+                    data,
+                    &mut state.registers,
+                    &mut state.domain,
+                    &mut (),
+                )?;
+            }
             previous = Previous::Control;
-            continue;
-        }
-        if let Some(tail) = after_control(Controls::Naplps, body, previous) {
-            previous = Previous::Control;
-            body = tail;
             continue;
         }
         if let [0x1b, b'%', b'@', tail @ ..] = body {
             if previous == Previous::Start || mode != Body::Segment {
                 return Err(BasicError::UnsupportedRepertoire);
             }
-            let entry = if registers == Registers::INITIAL && domain == Domain::INITIAL {
+            names.finish()?;
+            let entry = if state == macros::State::INITIAL {
                 Entry::Default
             } else {
                 Entry::NeedsReset
             };
             return Ok((entry, tail));
         }
-        (previous, body) = registers.item(
-            body,
-            &mut domain,
-            previous,
-            matches!(mode, Body::Stored(..)),
-        )?;
+        (previous, body) = state.step(body, previous)?;
+        match previous {
+            // Macro definitions are collected separately above. Glyphs and
+            // textures use the segment's presentation state (§§6.2.3–4).
+            Previous::Reference(name) => {
+                names.check_call(name, &mut state, body)?;
+                previous = Previous::Control;
+            }
+            Previous::ClearMacros => names.clear()?,
+            _ => (),
+        }
     }
 }

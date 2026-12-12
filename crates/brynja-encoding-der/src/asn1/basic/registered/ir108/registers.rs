@@ -190,7 +190,6 @@ impl Registers {
         body: &'a [u8],
         domain: &mut Domain,
         previous: Previous,
-        stored_macro: bool,
     ) -> Result<(Previous, &'a [u8]), BasicError> {
         let (required, body) = match body {
             [0x1b, i @ (b'('..=b'+' | b'-'..=b'/'), f, tail @ ..] => {
@@ -200,14 +199,7 @@ impl Registers {
         };
         // IR 108 uses the same SI/SO, SS2/SS3 positions and shifted
         // graphic-byte ranges as registered T.101 syntax III.
-        self.invoked_item(
-            required,
-            body,
-            Some(domain),
-            previous,
-            stored_macro,
-            c0::Set::Ir135,
-        )
+        self.invoked_item(required, body, Some(domain), previous, true, c0::Set::Ir135)
     }
 
     // Outside an IR 108 segment, use registered designations only. The
@@ -262,7 +254,7 @@ impl Registers {
         body: &'a [u8],
         domain: Option<&mut Domain>,
         previous: Previous,
-        stored_macro: bool,
+        naplps: bool,
         primary: c0::Set,
     ) -> Result<(Previous, &'a [u8]), BasicError> {
         let old_left = self.left();
@@ -310,10 +302,8 @@ impl Registers {
             return Err(Invalid);
         };
         match self.set(slot) {
-            // §§5.5, 6.2.2: DEF/DEFT store a reference without invoking it.
-            // Its expansion is not known to be a spacing graphic for REPEAT.
-            // Outside stored bodies we cannot predict a live call's effects.
-            Set::Macro if stored_macro => Ok((Previous::Control, tail)),
+            // Only IR 108 can resolve references. A name is not a spacing graphic.
+            Set::Macro if naplps => Ok((Previous::Reference(*byte & 0x7f), tail)),
             Set::Picture => {
                 let domain = domain.ok_or(Invalid)?;
                 // §4.3.2: a single-shifted picture opcode has no associated
@@ -330,7 +320,19 @@ impl Registers {
                     )?
                     .ok_or(Invalid)?
                 };
-                Ok((Previous::Control, rest))
+                // X3.110 Fig. 29: b5 of RESET's second operand clears
+                // all names. Only inspect bytes consumed by this opcode.
+                let effect = if byte & 0x7f == 0x20
+                    && tail.len().saturating_sub(rest.len()) == 2
+                    && matches!(tail, [_, second, ..] if second & 0x10 != 0)
+                {
+                    Previous::ClearMacros
+                } else if single {
+                    Previous::Control
+                } else {
+                    Previous::Picture
+                };
+                Ok((effect, rest))
             }
             set if *byte == b' '
                 && set.has_space_delete()

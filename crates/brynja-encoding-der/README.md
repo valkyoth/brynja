@@ -156,8 +156,8 @@ the application. Palette addresses use a separate DOMAIN width (one to
 four bytes). For example, `BE C1 C2` selects drawing and background
 addresses at the default one-byte width. After selecting supplementary or
 mosaic graphics on the right, `ESC ~` restores the picture set and must be
-followed by a picture instruction. DEF, DEFP and DEFT macro bodies are
-checked from the character sets and picture widths active at their start.
+followed by a picture instruction. Macro bodies are first checked against
+the character sets and picture widths active at their start.
 DEF and DEFT store rather than present: a shift inside either body does
 not change the meaning of the next byte after END. DEFP keeps the shift.
 END closes a definition; a new definition can also end the previous one.
@@ -166,11 +166,24 @@ definitions can be empty or mix supported text, shifts, controls and picture
 instructions. A character-set change inside a glyph or texture still applies to
 the next item after END, as does a change to the picture operand width. For
 example, `84 41 BC 85` defines texture A with the operand-free SET COLOR
-instruction followed by END. The codec does not draw the texture, store
-a macro table, expand calls or transmit data. Inside DEF and DEFT only,
-the macro set can supply a stored reference. For example, `1B 2D 7A FF`
-selects the macro set in G1 and refers to its last name. The same bytes at
-segment level are rejected: a live call could change how later bytes decode.
+instruction followed by END. The codec does not draw the texture, expand
+macros into the output or transmit data.
+
+**Local macro references.** In an IR 108 segment, `80 21 41 85` defines
+name 21 as the letter A. Following it with `1B 2E 7A 19 21` selects the
+macro set in G2 and calls that name by single shift. The DER output keeps
+both the definition and the call byte for byte. Validation uses the
+caller's active charts and picture widths. A stored DEF body that was
+not valid when defined must have a valid call before it is replaced,
+cleared or the segment ends. DEFT references have no presentation effect.
+
+The parser borrows up to 96 slices of the input per segment. It checks each
+presentation body at most once more at a call. It can reuse the most recent
+result for the same name and input state until another definition, clear
+or different presentation call. Unknown names, nested calls, further calls
+requiring a rescan, and operands split across a call boundary are rejected.
+This is a bounded syntax check, not a terminal emulator. It does not enable
+macro calls in GeneralString.
 
 Inside IR 108, `ESC k/l/m` are the alternate spellings of the three
 right-hand locks. Supported C1 controls also accept their two-byte escape

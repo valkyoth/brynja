@@ -7,6 +7,7 @@ use brynja_encoding_der::BasicType::*;
 const RESET: &[u8] = b"\x1b!K\x1f@@";
 
 pub(super) fn check(limits: DerLimits) {
+    local_videotex_calls(limits);
     definition_switches(limits);
     definition_resets(limits);
     for setup in [b"".as_slice(), RESET] {
@@ -83,6 +84,73 @@ pub(super) fn check(limits: DerLimits) {
             ] {
                 macro_case(&[prefix.as_slice(), suffix].concat(), limits, ok);
             }
+        }
+    }
+}
+
+// X3.110 §§5.5 and 6.2.2. The call octet and definition name can use
+// opposite halves. Each positive must preserve the original spelling.
+fn local_videotex_calls(limits: DerLimits) {
+    for (selector, high) in [
+        (b"\x1b)z\x0e".as_slice(), false),
+        (b"\x1b-z", true),
+        (b"\x1b*z\x19", false),
+        (b"\x1b.z\x1bl", true),
+        (b"\x1b+z\x1d", true),
+        (b"\x1b/z\x1bo", false),
+    ] {
+        for name in 0x20..=0x7f {
+            let cell = if high { name | 0x80 } else { name };
+            for (op, end) in [
+                (b"\x80".as_slice(), b"\x1bE".as_slice()),
+                (b"\x1bA", b"\x85"),
+                (b"\x82", b"\x85"),
+            ] {
+                let start = [b"\x1b%A".as_slice(), op, &[cell ^ 0x80, 7], end, selector].concat();
+                for (operand, ok) in [(cell, true), (cell ^ 1, false)] {
+                    let wire = [&start[..], &[operand], b"\x1b%@"].concat();
+                    check_wire(VideotexString, 21, &wire, limits, "local macro", ok);
+                }
+            }
+        }
+    }
+
+    for (items, valid) in [
+        // The same name, stored and called with different active charts.
+        (b"\x1bo!\x80!@\x85\x0fA\x1b.z\x19!".as_slice(), true),
+        (b"\x80!@\x85\x1bo!\x1b.z\x19!", false),
+        (b"\x1bo!\x80!@\x85", false), // no valid invocation to resolve it
+        (b"\x80!\xaa\xc0\xc0\x85\xa1\xc0\x1b.z\x19!", true),
+        (b"\x80!\xaa\xc0\xc0\x85\xa1\xc8\x1b.z\x19!", false),
+        (b"\x80!\x1bo!\x85\x1b.z\x19!\x7f", true),
+        (b"\x80!\x1bo!\x85\x1b.z\x19!@", false),
+        (b"\x82!\x1bo!\x85\x1b.z\x19!@", true), // DEFT leaves primary active
+        (b"\x80!\x1bo!\x83A\x1b.z\x19!\x85\x7f", true),
+        (b"\x80!\x1bo!\x84B\x1b.z\x19!\x85@", false),
+        (b"\x80!X\x85\x1b.z\x19!\x19!", true),
+        (b"\x80!X\x85\x1b.z\x19!\x80\xa1\x85\x19!", false), // deleted
+        (b"\x80!X\x85\xa0\xc0\xd0\x1b.z\x19!", false),      // cleared
+        (b"\x80!X\x85\xa0\xd0\xc0\x1b.z\x19!", true),
+        (b"\x80!\x19!\x85\x1b.z\x19!", false),    // recursive
+        (b"\x80!\x1c@\x85\x1b.z\x19!A", false),   // missing column
+        (b"\x80!\xb8\x85\x1b.z\x19!\xc0", false), // ambiguous picture boundary
+    ] {
+        let body = [b"\x1b%A".as_slice(), items, b"\x1b%@"].concat();
+        for (kind, tag) in [
+            (VideotexString, 21),
+            (GeneralString, 27),
+            (TeletexString, 20),
+            (GraphicString, 25),
+            (ObjectDescriptor, 7),
+        ] {
+            check_wire(
+                kind,
+                tag,
+                &body,
+                limits,
+                "macro context",
+                valid && kind == VideotexString,
+            );
         }
     }
 }

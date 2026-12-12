@@ -172,8 +172,16 @@ using character-set designations, left-hand locks, picture widths and
 return/re-entry. They check both explicit END and chained definitions from
 non-default state; incomplete operands and segment return inside a body fail.
 The six macro-set designations are tested against every possible operand in
-stored, presented, glyph and texture bodies. A live call is rejected even
-when the same reference round-trips inside DEF or DEFT.
+stored, presented, glyph and texture bodies. A reference can be stored
+without a matching definition; a live call requires a known local name.
+The packaged public codec checks 96 names × six slot selectors × three
+definition forms, each with a matching and a mismatched reference. The
+standalone tests also chain all 96 definitions before a single END, vary
+the invocation charts and all eight operand widths, and exercise 4,096
+calls against a 4,096-byte body. They check the macro-clear bit over all
+4,096 RESET operand pairs in three invocation layouts. Deletion, redefinition,
+unresolved payloads, indirect references and a change of state between
+calls have rejection cases. These are parser tests, not terminal output tests.
 Arc and polygon tests check implicit versus explicit start points at all eight
 widths. Incremental tests check all 64 packing-counter codes and enumerate
 all 4,096 two-byte move payloads separately for line and filled polygon.

@@ -22,6 +22,10 @@ SCHEMA_LIBRARY = {
     'schema::tests::replay_ceiling_covers_default_and_agreed_profiles',
 }
 SCHEMA_CONSUMER = {
+    'schema::acceptance::record_ranges_and_explicit_extension_boundary',
+    'schema::acceptance::finite_unrolling_does_not_authorize_another_level',
+    'schema::acceptance::all_two_byte_signed_contents_match_the_minimal_width_rule',
+    'schema::acceptance::generated_octets_match_independent_length_headers',
     'schema::enumeration_and_named_bit_constraints',
     'schema::external_and_instance_of_bind_identifier_and_encoding',
     'schema::embedded_pdv_and_character_string_identifications',
@@ -47,6 +51,7 @@ SECRET_LIBRARY = {
     'schema::secret::tests::selected_leaf_policy_survives_choice_and_implicit_tagging',
 }
 SECRET_CONSUMER = {
+    'schema::acceptance::guarded_binary_leaf_encodings_match_public_examples',
     'secret::tests::nested_private_octets_and_public_version',
     'secret::tests::long_form_and_late_failure',
 }
@@ -403,6 +408,8 @@ def main():
             der_progress.require_passes(SECRET_CONSUMER | SCHEMA_CONSUMER, private_api.stdout.splitlines())
             run(cargo + ['check', *flags, *secret, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
             external = 11 + len(SCHEMA_CONSUMER)
+            if f'test result: ok. {external + len(SECRET_CONSUMER)} passed; 0 failed; 0 ignored;' not in private_api.stdout:
+                raise ValueError(f'incomplete packaged DER secret-output suite: {version}')
             for target, count in ((['--lib'], external), (['--test', 'der_reader'], 14), (['--test', 'asn1'], 9),
                                   (['--test', 'direct_der_reader'], 14), (['--test', 'direct_asn1'], 9)):
                 result = run(cargo + ['test', *flags, '--release', *target], consumer, env)

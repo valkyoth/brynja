@@ -24955,7 +24955,7 @@
       ]
     }
   ],
-  "policy_sha256": "cc2a51a81daabe6913592e80fa71586495da5bca0d1ee4e02f673d70c827a924",
+  "policy_sha256": "0fae1da24e725ee523b61c6ba31dc2e3b02f5c107ca0fa7b6d60690143e39850",
   "registered_secret_owners": [
     {
       "capability": "algorithm.hkdf",

@@ -52,7 +52,7 @@ sha256 = "c12e1861c0763573ba9c198d74622eda4615abe4777420e6103b14665ea8c856"
 
 [[reviewed-source]]
 path = "scripts/pki/check-der-consumer.py"
-sha256 = "d278273b378b3d89621f541053ee5f19eaa269075e19af44e3df1073c2d24d64"
+sha256 = "2c3d6475c6c1a37747790dcc16c0ffc71eef8db6d36391427a7241a1a8fd8d11"
 
 [[reviewed-source]]
 path = "crates/brynja-cipher-aes/src/aes.rs"

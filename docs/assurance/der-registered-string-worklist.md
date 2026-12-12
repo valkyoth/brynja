@@ -203,10 +203,12 @@ G2/G3 single shifts have no canonical operand under the existing
 after that reset, SS2/SS3 can invoke their designated supplementary/mosaic cells.
 ### B1b — Japanese control extension
 
-**Owner decision for v0.34.3:** admit the six JAPAN/MARC spellings by
-explicit agreement. Carry only the remaining JIS C 6225:1979 (later JIS X
-0207:1979) command and operand tables to **v0.34.6 as a blocker**, not an
-exemption from full DER acceptance. The archive gate checks this disposition.
+**Owner decision for v0.34.6:** retain the six JAPAN/MARC spellings by
+explicit agreement, as in v0.34.3. Defer only the remaining JIS C 6225:1979
+(later JIS X 0207:1979) commands and operands until the original tables
+are available. This supersedes the earlier v0.34.6 deadline. The archive
+gate requires the documented limit; the full-repertoire diagnostic still
+fails. No other inventory item inherits this exception.
 
 - [ISO-IR 74, p. 7](https://itscj.ipsj.or.jp/ir/074.pdf#page=7) assigns
   1C hex to CEX and refers to JIS for syntax. The [control-picture proposal](https://www.columbia.edu/kermit//ftp/ucsterminal/control.txt)

@@ -83,6 +83,8 @@ def validate(record, source, release):
         # Cargo.lock only: facade version and DER's optional core edge.
         # Neither is in the Poly1305 replay graph. Retain the native record.
         ('0.34.5', 'dc5ecf397574d87f0de587dfad7451833096908f2e44081c94a5f2b3203425af'),
+        # Only the facade version changed in Cargo.lock; replay inputs otherwise unchanged.
+        ('0.34.6', '364d1e7c249aae6f51efaad9041660be29b2bc7056a2b2cd8af3098bb0b96397'),
     }
     if (release, source) in carry_forward:
         source = 'b23c9a46c3dfcdf8dee521f58fccd57a07539d1e5c868b1c2ed8d67fe15dc355'

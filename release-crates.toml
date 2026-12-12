@@ -1,21 +1,21 @@
 [release]
-version = "0.34.5"
-milestone = "0.34.5"
+version = "0.34.6"
+milestone = "0.34.6"
 baseline = "0.30.6"
-cumulative_milestones = ["0.31.0", "0.31.1", "0.31.2", "0.31.3", "0.32.0", "0.32.1", "0.32.2", "0.33.0", "0.33.1", "0.33.2", "0.34.0", "0.34.1", "0.34.2", "0.34.3", "0.34.4", "0.34.5"]
+cumulative_milestones = ["0.31.0", "0.31.1", "0.31.2", "0.31.3", "0.32.0", "0.32.1", "0.32.2", "0.33.0", "0.33.1", "0.33.2", "0.34.0", "0.34.1", "0.34.2", "0.34.3", "0.34.4", "0.34.5", "0.34.6"]
 policy = "independent"
 stage = "internal"
 # Legacy explicit runner default only; routine gates use final-checks.toml, not this selector.
 verification = "affected"
 exceptional = true
-exception_reason = "Hostile-input DER schema validation and secret output ownership require scoped review before the internal tag."
+exception_reason = "Hostile-input DER codec acceptance, including schema validation and secret output, requires scoped review before the internal tag."
 
 [crates."brynja"]
-previous_version = "0.34.4"
-version = "0.34.5"
+previous_version = "0.34.5"
+version = "0.34.6"
 change = "metadata"
 publish = false
-reason = "Internal DER secret-output milestone; public PKI compatibility and facade features are unchanged."
+reason = "Internal DER public codec acceptance; no facade feature or PKI compatibility changes."
 
 [crates."brynja-math-prime-field"]
 previous_version = "unpublished"

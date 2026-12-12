@@ -8094,7 +8094,7 @@ are covered. IR 74 CEX admits the six JAPAN/MARC pairs only under
 explicit agreement with JIS X 0208:1990 invoked. Track this limit in the
 [v0.34.3 registered-string worklist](assurance/der-registered-string-worklist.md)
 and [executable inventory](../assurance/der-foundation/v0.34.3.toml).
-The remaining CEX table blocks v0.34.6, not this milestone.
+The remaining CEX table is deferred until the original standard is available.
 
 Plan scope: Complete the remaining authenticated DER universal value codecs, including REAL, character-string families, object descriptors, time/date/duration and IRI forms where defined by the admitted ASN.1 edition, with matching strict decoders and canonical writers; close the full type inventory without substituting unchecked bytes or platform floating-point approximations.
 
@@ -8158,7 +8158,7 @@ Exit criteria:
 
 ### v0.34.5 - Hardened DER Secret-Output Ownership
 
-Status: in progress
+Status: released
 
 The [implementation and verification notes](../release-notes/RELEASE_NOTES_0.34.5.md)
 describe the opt-in binary schema profile, ownership transitions and evidence limits.
@@ -8189,7 +8189,10 @@ Exit criteria:
 
 ### v0.34.6 - Complete DER Public Codec Acceptance
 
-Status: planned
+Status: in progress
+
+See the [acceptance command and coverage](../release-notes/RELEASE_NOTES_0.34.6.md).
+Acceptance covers the documented profile, not every historical character repertoire.
 
 Plan scope: Close the standalone DER chain with package-external encode/decode fixtures for every admitted universal type and schema rule, ordinary and hardened output, exact independent encodings, canonical round trips, malformed input and bounded failure; block ECDSA signature encoding, key containers and PKIX generation until the shared leaf passes.
 
@@ -8202,7 +8205,7 @@ Deliverables:
 - Expose one documented command for real structured-data and secret-container examples using only public leaf and brynja-pki compatibility APIs.
 - Reconcile every X.690 DER type/rule inventory entry with a usable paired codec, package path, authority and evidence; support required DER rules completely without claiming an ASN.1 compiler or BER/CER implementation.
 - Before claiming schema coverage, identify the SIZE and integer range checks, extension additions, opaque value preservation and recursive type support needed by the first named consumers. For each, record whether the leaf or a caller enforces it and test the boundary. Unknown fields still fail closed unless explicitly admitted; retaining bytes alone never validates their meaning.
-- Close B1b with the JIS C 6225:1979 / X 0207:1979 CEX command and operand tables. The v0.34.3 agreement covers only six JAPAN/MARC controls, not the complete table. `python3 scripts/pki/der_progress.py --require-full-repertoire` and the package gate must pass before this milestone; do not broaden a repertoire by treating unverified operands as opaque bytes.
+- Owner-approved limit B1b: admit only six JAPAN/MARC CEX controls by explicit agreement. Keep all other commands rejected and retain the README exclusion. Reopen when the original JIS C 6225:1979 / X 0207:1979 command and operand tables are available. The separate `--require-full-repertoire` diagnostic must still reject any claim of full support until then.
 - Record a scalar-only codec disposition, combine portable and final acceptance here, and update implementation tables only after all earlier DER stops and this gate pass.
 
 Verification:

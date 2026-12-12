@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.34.5 Hardened DER secret-output ownership (in development)
+## 0.34.6 DER public codec acceptance (in development)
+
+- Added package-external examples for constrained records, finite nesting,
+  binary secret output, signed integer widths and length transitions.
+- Accepted the documented six-command JAPAN/MARC profile. Further CEX
+  commands remain unsupported pending the original JIS tables.
+  See [scope and evidence](release-notes/RELEASE_NOTES_0.34.6.md).
+
+## 0.34.5 Hardened DER secret-output ownership (internally tagged)
 
 - Added the standalone DER `secret-output` feature. A single-use destination
   emits and validates an exact encoding before handing off a clearing owner.

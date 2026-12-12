@@ -14,11 +14,24 @@ two primitive milestones in the same table. This proves at least one exact
 wire example per tag, not every permitted value. See the
 [repertoire limits and next gates](../../release-notes/RELEASE_NOTES_0.34.3.md#coverage-and-remaining-work).
 
+## Checking v0.34.6 public codec acceptance
+
+Run `python3 scripts/pki/check-der-consumer.py --require-complete` from the
+repository root. This checks the documented DER profile against unpacked
+crates, not an unrestricted historical character repertoire. Six JAPAN/MARC
+CEX commands require explicit agreement. All other CEX commands stay out of
+scope until the original JIS tables are available.
+
+The [acceptance examples](consumer/src/schema/acceptance.rs) add four public
+cases and one guarded-output case. See the [coverage and caller obligations](../../release-notes/RELEASE_NOTES_0.34.6.md)
+and the [hosted execution record](v0.34.6-platforms.tsv). Checking the record
+does not rerun the binaries.
+
 ## Checking v0.34.5 secret output
 
 The archive gate below runs public tests without core, then enables
 `secret-output` against the extracted core and DER crates. The hosted
-bundle now contains three archives. Its 23 consumer tests include the
+bundle contains three archives. The 23 v0.34.5 consumer tests included the
 [two private-output cases](consumer/src/secret.rs). These use fixed test
 bytes, never keys. The optional storage adapter is a separate local consumer.
 Push CI and the candidate gate require the archive replay and all three
@@ -74,8 +87,10 @@ B1b is the only approved `profile-only` disposition. The archive gate
 requires the JAPAN/MARC CEX tests and prints the outstanding command
 table even when there is no remaining v0.34.3 work. Run
 `python3 scripts/pki/der_progress.py --require-full-repertoire` to see
-the v0.34.6 blocker. It takes effect automatically from v0.34.6, including
-release candidates. Removing, widening, renaming or postponing this exception
+the outstanding table. This diagnostic intentionally fails separately
+from profile acceptance. Starting at v0.34.6, the gate requires the README
+exclusion until the original JIS tables are available for review.
+Removing, widening or renaming this exception
 requires changing the gate and its regression tests. No terminal behavior,
 future schema milestone or external review is inferred from this queue.
 
@@ -158,7 +173,7 @@ From that directory run `python3 der_hosted.py` for the native target.
 The runner checks Cargo's resolved paths and all five optimized test
 executables: 14 framing and 9 typed-value cases on each of the leaf and PKI
 paths, plus 6 external-consumer reader cases, 4 framing writer cases,
-1 standalone basic value case, 10 schema cases and 2 typed secret-output cases.
+1 standalone basic value case, 14 schema cases and 3 typed secret-output cases.
 It reports the SHA-256 of
 each executable alongside its compiler, target, suite and passing count.
 

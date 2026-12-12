@@ -21,7 +21,7 @@ EXTERNAL = 'tests::basic_codecs_preserve_type_and_exact_public_bytes'
 CEX = {
     'disposition': 'profile-only',
     'blocker': 'JIS C 6225:1979 CEX command and operand tables beyond JAPAN/MARC 1C 4E–53',
-    'destination': '0.34.6',
+    'reopen_when': 'Original JIS C 6225:1979 / X 0207:1979 tables available for review',
     'test': 'basic::registered::tests::japanese::japan_marc_cex_consumes_only_the_six_parameterless_controls',
 }
 
@@ -50,7 +50,7 @@ def validate(records, inventory, *, strict=False, full=False):
             raise ValueError(f'missing DER authority: {key}')
         if key == 'B1b':
             if {k: v for k, v in row.items() if k != 'authority'} != CEX:
-                raise ValueError('unreviewed DER CEX scope or destination')
+                raise ValueError('unreviewed DER CEX scope or reopening condition')
         elif (set(row) != {'authority', 'disposition', 'test'}
               or row['disposition'] not in ('implemented', 'not-applicable')):
             raise ValueError(f'missing DER disposition: {key}')
@@ -59,7 +59,7 @@ def validate(records, inventory, *, strict=False, full=False):
             or len(names) != len(set(names))):
         raise ValueError('duplicate or invalid DER test name')
     if full and 'B1b' in done:
-        raise ValueError(f"v{CEX['destination']} DER blocker B1b: {CEX['blocker']}")
+        raise ValueError(f"DER full repertoire unavailable: B1b: {CEX['blocker']}")
     if (strict or full) and todo:
         raise ValueError('v0.34.3 incomplete: ' + ', '.join(todo))
     return {'asn1::' + name for name in names}
@@ -80,6 +80,7 @@ def platform_report(data, milestone='0.34.3'):
         '0.34.4-schema-update': ('21', '0d20aafcb6ca18cfa99f98b498dbc58a2923cc9087049e307321b1d69dc44607'),
         '0.34.4-open-pair': ('21', '97b0fba04ea89449708852ebe46525e554e5e1a23ebfb773def37038a095fe99'),
         '0.34.5': ('23', 'ae0ff1bc9356e9efde161bee6c8964b28dc1cc53a06d1e1de6183e7a2f9e07ba'),
+        '0.34.6': ('28', '130886ab05dad332d3af71ba3dc002c15eb475cbf5c8d7f9fbe5ec9109507ae2'),
     }[milestone]
     targets = {
         'aarch64-apple-darwin': ('native',),
@@ -118,8 +119,15 @@ def load(root, *, strict=False, full=False, verbose=False):
     inventory = (folder / 'consumer/src/universal-tags.md').read_text()
     release = tomllib.loads((root / 'release-crates.toml').read_text())['release']
     version = tuple(map(int, release['version'].split('-', 1)[0].split('.')))
-    names = validate(records, inventory, strict=strict or version >= (0, 34, 3),
-                     full=full or version >= (0, 34, 6))
+    names = validate(records, inventory, strict=strict or version >= (0, 34, 3), full=full)
+    if version >= (0, 34, 6):
+        readme = (root / 'crates/brynja-encoding-der/README.md').read_text().splitlines()
+        profile = ('| Japanese JAPAN/MARC controls | ✅ | By agreement only: six IR 74 CEX commands, '
+                   '`1C 4E` through `1C 53`, with JIS X 0208:1990 active. |')
+        excluded = ('| Full Japanese JIS C 6225:1979 CEX command and operand table | ❌ | '
+                    'Other CEX commands are rejected. The default profile rejects all CEX commands. |')
+        if profile not in readme or excluded not in readme:
+            raise ValueError('DER profile acceptance requires the documented CEX limitation')
     total = platform_report((folder / f'v{VERSION}-platforms.tsv').read_bytes())
     todo = records['remaining']
     print(f'DER v{VERSION} inventory: {len(TAGS)} tags, {len(names)} required witnesses, '
@@ -132,7 +140,10 @@ def load(root, *, strict=False, full=False, verbose=False):
     if version >= (0, 34, 5):
         count = platform_report((folder / 'v0.34.5-platforms.tsv').read_bytes(), '0.34.5')
         print(f'  Frozen v0.34.5 secret-output matrix: {count} executables, not a new execution.')
-    print(f"  B1b profile only; v{CEX['destination']} blocker: {CEX['blocker']}")
+    if version >= (0, 34, 6):
+        count = platform_report((folder / 'v0.34.6-platforms.tsv').read_bytes(), '0.34.6')
+        print(f'  Frozen v0.34.6 profile acceptance matrix: {count} executables, not a new execution.')
+    print(f"  B1b profile only; deferred: {CEX['blocker']}. Reopen: {CEX['reopen_when']}.")
     if verbose:
         for key, item in todo.items():
             print(f'  {key}: {item}')
@@ -143,7 +154,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--require-complete', action='store_true')
     parser.add_argument('--require-full-repertoire', action='store_true',
-                        help='also fail on the outstanding v0.34.6 CEX table')
+                        help='require all CEX commands, beyond the accepted JAPAN/MARC profile')
     args = parser.parse_args()
     try:
         load(ROOT, strict=args.require_complete, full=args.require_full_repertoire, verbose=True)

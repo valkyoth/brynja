@@ -5,6 +5,7 @@ use brynja_encoding_der::{
     BasicType, CharacterStringKind, DerError, DerLimits, DerWriteError, TagClass,
     VideotexStringProfile, schema::*,
 };
+mod acceptance;
 mod strings;
 
 const INT: Schema<'static> = Schema::primitive(Integer);

@@ -50,4 +50,4 @@ authority = "ISO-IR 74 p. 7; NDL JAPAN/MARC 2002 note *2 and pre-2011 data conve
 disposition = "profile-only"
 test = "basic::registered::tests::japanese::japan_marc_cex_consumes_only_the_six_parameterless_controls"
 blocker = "JIS C 6225:1979 CEX command and operand tables beyond JAPAN/MARC 1C 4E–53"
-destination = "0.34.6"
+reopen_when = "Original JIS C 6225:1979 / X 0207:1979 tables available for review"

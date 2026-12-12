@@ -173,9 +173,10 @@ class ScopedRelease(unittest.TestCase):
         record = gate['RECORD'].read_text()
         source = gate['source_digest'](scoped.ROOT)
         def validate(record, source):
-            gate['validate'](record, source, '0.34.2')
+            gate['validate'](record, source, '0.34.3')
         # Preserve the tagged inputs as well as the reviewed DER-only helper change.
-        validate(record, 'f300961417ff63be0c8a50009d8df58c166b7cde65bfbaac5ecd75904f997365')
+        gate['validate'](record, 'f300961417ff63be0c8a50009d8df58c166b7cde65bfbaac5ecd75904f997365', '0.34.2')
+        gate['validate'](record, 'bc8e3562d620a3c0fe1700add745e796f9c3fe6b148daf6b4a392c42634d0066', '0.34.2')
         gate['validate'](record, '5e1837ae0296b771e20b3257f67c29246518091101625d3083295967d4cf010e', '0.34.1')
         gate['validate'](record, 'ae905d30d558c0be334730700c86d5ddf9bf126640a20a78f219469dd63c59ca', '0.34.0')
         gate['validate'](record, '79fc146160a8bc0f5c805c39cf16c77d02142ba59c00c7d913fa91c3265e04c2', '0.33.2')
@@ -193,7 +194,7 @@ class ScopedRelease(unittest.TestCase):
                                 (prior, '0.32.1'), (source, '0.32.1'),
                                 (montgomery, '0.32.2'), (source, '0.32.2'), (exponent, '0.33.0'),
                                 (source, '0.33.0'), (source, '0.33.1'), (source, '0.33.2'), (source, '0.34.0'),
-                                (source, '0.34.1')]:
+                                (source, '0.34.1'), (source, '0.34.2')]:
             with self.assertRaisesRegex(ValueError, 'inputs changed'):
                 gate['validate'](record, digest, release)
         lines = record.splitlines()
@@ -331,6 +332,32 @@ class ScopedRelease(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         progress.validate(modified, tags)
 
+    def test_der_frozen_platform_record_keeps_each_execution_and_replay(self):
+        root = scoped.ROOT
+        with patch.object(sys, 'path', [str(root / 'scripts/pki'), *sys.path]):
+            import der_progress as progress
+        data = (root / 'assurance/der-foundation/v0.34.3-platforms.tsv').read_bytes()
+        self.assertEqual(progress.platform_report(data), 50)
+        rows = data.splitlines(keepends=True)
+        for i in range(1, len(rows)):
+            with self.subTest(row=i), self.assertRaisesRegex(ValueError, 'missing DER'):
+                progress.platform_report(b''.join(rows[:i] + rows[i + 1:]))
+        for marker, changed in (
+            ('header', data.replace(b'target', b'arch', 1)),
+            ('duplicate', data + rows[-1]),
+            ('unexpected', data.replace(b'host-cpu-kvm', b'build-only', 1)),
+            ('unexpected', data.replace(b'1.100.1', b'1.100.0', 1)),
+            ('incomplete', data.replace(b'\t14\t', b'\t13\t', 1)),
+        ):
+            with self.subTest(marker=marker), self.assertRaisesRegex(ValueError, marker):
+                progress.platform_report(changed)
+        for mode, marker in ((b'qemu-user', 'different native'), (b'host-cpu-kvm', 'frozen')):
+            row = next(r for r in rows if mode in r)
+            digest = row.rstrip().split(b'\t')[-1]
+            changed = data.replace(row, row.replace(digest, b'f' * 64))
+            with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, marker):
+                progress.platform_report(changed)
+
     def test_der_cex_carry_is_one_fixed_profile_and_blocks_full_acceptance(self):
         root = scoped.ROOT
         with patch.object(sys, 'path', [str(root / 'scripts/pki'), *sys.path]):
@@ -368,7 +395,7 @@ class ScopedRelease(unittest.TestCase):
                         progress.load(root)
 
     def test_fixed_limb_internal_milestone_is_scoped_and_does_not_publish(self):
-        plan = scoped.load('0.34.2')
+        plan = scoped.load('0.34.3')
         commands = {check['id']: check['command'] for check in plan['checks']}
         self.assertEqual(len(commands), 51)
         self.assertEqual(commands['der-ownership'], ['python3', 'scripts/pki/check-der-consumer.py'])
@@ -481,11 +508,11 @@ class ScopedRelease(unittest.TestCase):
                                  or 'check-aes-kani.py' in arg
                                  or 'check-aes-dataflow.py' in arg for arg in command))
         release = tomllib.loads((scoped.ROOT / 'release-crates.toml').read_text())
-        self.assertEqual(release['release']['version'], '0.34.2')
+        self.assertEqual(release['release']['version'], '0.34.3')
         self.assertEqual(release['release']['baseline'], '0.30.6')
-        self.assertEqual(release['crates']['brynja']['previous_version'], '0.34.1')
+        self.assertEqual(release['crates']['brynja']['previous_version'], '0.34.2')
         self.assertEqual(release['crates']['brynja']['change'], 'metadata')
-        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2', '0.31.3', '0.32.0', '0.32.1', '0.32.2', '0.33.0', '0.33.1', '0.33.2', '0.34.0', '0.34.1', '0.34.2'])
+        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2', '0.31.3', '0.32.0', '0.32.1', '0.32.2', '0.33.0', '0.33.1', '0.33.2', '0.34.0', '0.34.1', '0.34.2', '0.34.3'])
         self.assertIn('standalone portable Poly1305', plan['scope'])
         for name in ('brynja-cipher-aes', 'brynja-universal-hash-ghash'):
             self.assertLess(publisher.PUBLISH_ORDER.index(name), publisher.PUBLISH_ORDER.index('brynja-aead-gcm'))
@@ -865,7 +892,7 @@ class ScopedRelease(unittest.TestCase):
             self.assertNotEqual(first, second)
             self.assertFalse(second.exists())
         self.assertTrue((stale / 'old-test-binary').is_file())
-        plan = scoped.load('0.34.2')
+        plan = scoped.load('0.34.3')
         for name in ('prime-field-foundation', 'fixed-limb-foundation', 'chacha20poly1305-vectors', 'poly1305-vectors'):
             self.assertTrue(next(c for c in plan['checks'] if c['id'] == name)['fresh_cargo_target'])
 

@@ -14,6 +14,35 @@ errors, calendar dates and fractions. Run `python3 scripts/pki/check-der-consume
 to repeat the unpacked tests and the public consumer on both Rust endpoints
 (1.90.0 and 1.100.1), including a Cortex-M compile check.
 
+## Pre-review package and platforms
+
+The [frozen platform record](../assurance/der-foundation/v0.34.3-platforms.tsv)
+is for code and consumer commit `305111ac6537ebe3e584bda264bea16f7211488d`.
+The exported bundle's SHA-256 was
+`908f94d740d7b799ec80f2dd7f24830a4208f7bce64a2780a257cdc320688e6f`. This identifies the
+actual transfer, not a reproducible tar timestamp or independent attestation.
+
+- Each Rust endpoint passed 264 unpacked library tests (226 registered-string
+  tests), three reader contracts and the doctests. Cortex-M was compile-only.
+- The [hosted replay](../assurance/der-foundation/README.md#replaying-the-packaged-platform-checks)
+  passed 57 consumer cases per compiler on Linux x86-64, Linux ARM64,
+  Linux RV64, Apple Silicon macOS and Windows x86-64 MSVC. Windows ran
+  on the dedicated host-CPU KVM guest; its identity, VBS and Memory
+  Integrity were checked. These are ordinary processes, not enclave tests.
+- ARM64 and RV64 also ran under QEMU user-mode. The ten executables for
+  each of those targets matched the corresponding native hashes. Windows
+  executables matched their staged hashes. The 70 rows represent 50
+  distinct target/compiler/suite combinations, not 70 different builds.
+- Both existing Kani integer-normalization harnesses passed. They do
+  not prove properties of REAL, time notation or registered character sets.
+
+The [rule gate](../assurance/der-foundation/README.md#resuming-v0343)
+requires the 35 named library witnesses, the paired external inventory and
+the intact platform record. It does not replace the scoped review or
+turn the v0.34.6 CEX blocker into a full-repertoire claim.
+
+## Text and time repertoires
+
 UTCTime explicitly limits seconds to 00–59 (X.680 §47.3). GeneralizedTime
 instead uses ISO 8601:2004 (§46.3). The standalone pair accepts second 60
 and its canonical fractions in the last UTC minute of a month

@@ -74,6 +74,9 @@ def validate(record, source, release):
         # only the DER-specific include policy in the shared HKDF packager.
         # Substituting the tagged helper reproduces the preceding digest.
         ('0.34.2', 'bc8e3562d620a3c0fe1700add745e796f9c3fe6b148daf6b4a392c42634d0066'),
+        # Same reviewed DER-only helper. Relative to the row above the
+        # only input change is brynja 0.34.2 -> 0.34.3 in Cargo.lock.
+        ('0.34.3', '959c858a4c0792d33b7f8af53a504bba87e1e70c36f2edca587c64955674960b'),
     }
     if (release, source) in carry_forward:
         source = 'b23c9a46c3dfcdf8dee521f58fccd57a07539d1e5c868b1c2ed8d67fe15dc355'

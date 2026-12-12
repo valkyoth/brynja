@@ -40,6 +40,13 @@ release candidates. Removing, widening, renaming or postponing this exception
 requires changing the gate and its regression tests. No terminal behavior,
 future schema milestone or external review is inferred from this queue.
 
+The [pre-review platform file](v0.34.3-platforms.tsv) records the package
+from `305111ac`: 50 optimized executables, plus 20 QEMU replays of the
+same ARM64/RV64 binaries. The progress check verifies exact platform,
+compiler, suite, count, replay digest and the frozen file hash. It cannot
+establish how a different source tree would execute. Record subsequent
+changes separately rather than silently updating the earlier evidence.
+
 ## Rules without a unique universal tag
 
 | Rule (X.690) | Today | Owner of remaining work |

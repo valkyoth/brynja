@@ -1,5 +1,6 @@
 """v0.34.3 work queue. Only the archive gate verifies the recorded tests."""
 import argparse
+import hashlib
 from pathlib import Path
 import re
 import tomllib
@@ -71,6 +72,39 @@ def require_passes(names, lines):
             raise ValueError(f'missing packaged DER checkpoint: {name}')
 
 
+def platform_report(data):
+    """Validate the frozen pre-review record, never infer a new native run."""
+    targets = {
+        'aarch64-apple-darwin': ('native',),
+        'aarch64-unknown-linux-musl': ('native', 'qemu-user'),
+        'riscv64gc-unknown-linux-gnu': ('native', 'qemu-user'),
+        'x86_64-pc-windows-msvc': ('host-cpu-kvm',),
+        'x86_64-unknown-linux-gnu': ('native',),
+    }
+    suites = {'der_foundation_consumer': '11', 'asn1': '9', 'direct_asn1': '9',
+              'der_reader': '14', 'direct_der_reader': '14'}
+    expected = {(target, mode, version, name)
+                for target, modes in targets.items() for mode in modes
+                for version in ('1.90.0', '1.100.1') for name in suites}
+    lines = data.decode('ascii').splitlines()
+    if not lines or lines[0] != 'target\texecution\trust\tsuite\tpassed\texecutable_sha256':
+        raise ValueError('wrong DER platform header')
+    binaries = {}
+    for line in lines[1:]:
+        target, mode, version, name, count, digest = line.split('\t')
+        row = (target, mode, version, name)
+        if row not in expected or count != suites[name] or not re.fullmatch('[a-f0-9]{64}', digest):
+            raise ValueError('unexpected, duplicate or incomplete DER platform result')
+        expected.remove(row)
+        if binaries.setdefault((target, version, name), digest) != digest:
+            raise ValueError('different native and emulated DER executables')
+    if expected:
+        raise ValueError('missing DER platform result')
+    if hashlib.sha256(data).hexdigest() != '05d6c3d86d6ee9e987c30118af259821bac3fa83fb91222e521ce58d664f9189':
+        raise ValueError('frozen v0.34.3 DER platform record changed')
+    return len(binaries)
+
+
 def load(root, *, strict=False, full=False, verbose=False):
     folder = root / 'assurance/der-foundation'
     records = tomllib.loads((folder / f'v{VERSION}.toml').read_text())
@@ -79,9 +113,11 @@ def load(root, *, strict=False, full=False, verbose=False):
     version = tuple(map(int, release['version'].split('-', 1)[0].split('.')))
     names = validate(records, inventory, strict=strict or version >= (0, 34, 3),
                      full=full or version >= (0, 34, 6))
+    total = platform_report((folder / f'v{VERSION}-platforms.tsv').read_bytes())
     todo = records['remaining']
     print(f'DER v{VERSION} inventory: {len(TAGS)} tags, {len(names)} required witnesses, '
-          f'{len(todo)} open for v{VERSION}. Next: {next(iter(todo), "verify final matrix")}')
+          f'{len(todo)} open for v{VERSION}.')
+    print(f'  Frozen pre-review matrix (305111ac): {total} executables, not a new execution.')
     print(f"  B1b profile only; v{CEX['destination']} blocker: {CEX['blocker']}")
     if verbose:
         for key, item in todo.items():

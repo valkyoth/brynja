@@ -368,43 +368,21 @@ class ScopedRelease(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         progress.validate(modified, tags)
 
-    def test_der_acceptance_evidence_tracks_sources_and_report(self):
+    def test_der_acceptance_evidence_requires_executed_campaigns(self):
         with patch.object(sys, 'path', [str(scoped.ROOT / 'scripts/pki'), *sys.path]):
             import der_progress as progress
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            for name in ('crates/brynja-core', 'crates/brynja-encoding-der', 'crates/brynja-pki',
-                         'assurance/der-foundation/consumer'):
-                (root / name / 'src').mkdir(parents=True)
-                (root / name / 'Cargo.toml').touch()
-            (root / 'scripts/pki').mkdir(parents=True)
-            (root / 'scripts/pki/check-der-consumer.py').touch()
-            (root / 'Cargo.lock').touch()
-            (root / 'Cargo.toml').touch()
-            leaf = root / 'crates/brynja-encoding-der/src/lib.rs'
-            leaf.write_text('fixture')
-            source = progress.acceptance_sources(root)
-            report = root / 'v0.34.6-independent.md'
-            record = root / 'v0.34.6-independent.toml'
-            with self.assertRaisesRegex(ValueError, 'missing independent'):
-                progress.independent_evidence(root, source)
-            report.write_bytes(b'unit test fixture only')
-            digest = hashlib.sha256(report.read_bytes()).hexdigest()
-            text = ('version = "0.34.6"\nscope = "DER parser/writer differential fuzzing"\n'
-                    f'status = "PASS"\nsource_sha256 = "{source}"\nreport_sha256 = "{digest}"\n')
-            for before, after in (('PASS', 'PENDING'), ('0.34.6', '0.34.5'),
-                                  ('parser/writer', 'reader'), (digest, '')):
-                record.write_text(text.replace(before, after))
-                with self.assertRaisesRegex(ValueError, 'incomplete or stale'):
-                    progress.independent_evidence(root, source)
-            record.write_text(text)
-            progress.independent_evidence(root, source)
-            leaf.write_text('changed')
-            with self.assertRaisesRegex(ValueError, 'incomplete or stale'):
-                progress.independent_evidence(root, progress.acceptance_sources(root))
-            report.write_bytes(b'changed')
-            with self.assertRaisesRegex(ValueError, 'incomplete or stale'):
-                progress.independent_evidence(root, source)
+        calls = []
+        def verify(target, digest):
+            calls.append((target, digest))
+            if target == 'absent':
+                raise ValueError('missing')
+        runner = {'source': lambda: 'fixture', 'TARGETS': ('one', 'two'), 'verify': verify}
+        with patch.object(progress.runpy, 'run_path', return_value=runner):
+            progress.campaign_evidence(scoped.ROOT)
+            self.assertEqual(calls, [('one', 'fixture'), ('two', 'fixture')])
+            runner['TARGETS'] = ('absent',)
+            with self.assertRaisesRegex(ValueError, 'missing or stale one-hour'):
+                progress.campaign_evidence(scoped.ROOT)
 
     def test_der_frozen_platform_record_keeps_each_execution_and_replay(self):
         for milestone in ('0.34.3', '0.34.4', '0.34.4-schema-update', '0.34.4-open-pair', '0.34.5', '0.34.6'):
@@ -488,7 +466,8 @@ class ScopedRelease(unittest.TestCase):
     def test_fixed_limb_internal_milestone_is_scoped_and_does_not_publish(self):
         plan = scoped.load('0.34.6')
         commands = {check['id']: check['command'] for check in plan['checks']}
-        self.assertEqual(len(commands), 55)
+        self.assertEqual(len(commands), 56)
+        self.assertIn("codec-fuzz-controls", plan["ci_checks"])
         self.assertEqual(commands['der-acceptance-evidence'],
                          ['python3', 'scripts/pki/der_progress.py', '--require-evidence'])
         self.assertEqual(commands['der-ownership'], ['python3', 'scripts/pki/check-der-consumer.py'])

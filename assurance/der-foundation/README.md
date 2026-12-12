@@ -31,17 +31,13 @@ Checking the record does not rerun the binaries.
 ### Separate v0.34.6 release prerequisite
 
 `python3 scripts/pki/der_progress.py --require-evidence` prints the current
-source digest and checks the independent report before tagging. This is a
-final gate, not a push-CI requirement. The report is still outstanding.
-Do not count the deterministic examples or the hosted matrix as this report.
-
-The inputs are a reviewed, publishable `v0.34.6-independent.md` in this
-directory and a matching `v0.34.6-independent.toml`. The latter records
-`version` (0.34.6), `scope` (DER parser/writer differential fuzzing),
-`status`, `source_sha256` for the tested sources and `report_sha256` for
-the exact report bytes. All five fields are strings. Only a passing report
-for matching inputs qualifies. The digest check cannot assess the report's
-authorship, methodology or conclusions; independent review remains required.
+source digest and checks the three [DER fuzz campaigns](../der-fuzz/README.md)
+before tagging. This is a final gate, not a push-CI requirement. Each target
+needs a complete hour with current sources, successful exit, no artifacts
+and verified log, binary and corpus digests. Smoke runs cannot substitute.
+The runner replaces the temporary manually supplied report format; it does
+not replace independent review. This is self-run campaign evidence, not
+proof that reader and writer cannot share an error or that a builder is trusted.
 
 ## Checking v0.34.5 secret output
 

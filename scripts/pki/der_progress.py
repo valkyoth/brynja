@@ -3,6 +3,7 @@ import argparse
 import hashlib
 from pathlib import Path
 import re
+import runpy
 import tomllib
 
 
@@ -113,37 +114,16 @@ def platform_report(data, milestone='0.34.3'):
     return len(binaries)
 
 
-def acceptance_sources(root):
-    """Bind the independent record to the codec, supporting crates and consumer."""
-    digest = hashlib.sha256()
-    files = [root / 'Cargo.toml', root / 'Cargo.lock', root / 'scripts/pki/check-der-consumer.py']
-    for package in ('crates/brynja-core', 'crates/brynja-encoding-der', 'crates/brynja-pki',
-                    'assurance/der-foundation/consumer'):
-        folder = root / package
-        files.append(folder / 'Cargo.toml')
-        files.extend(p for p in (folder / 'src').rglob('*') if p.is_file())
-    for path in sorted(files):
-        digest.update(path.relative_to(root).as_posix().encode() + b'\0')
-        digest.update(hashlib.sha256(path.read_bytes()).digest())
-    return digest.hexdigest()
-
-
-def independent_evidence(folder, source):
-    """Check record consistency, not the truth or authorship of the external result."""
-    record = folder / 'v0.34.6-independent.toml'
-    report = folder / 'v0.34.6-independent.md'
-    if any(p.is_symlink() or not p.is_file() for p in (record, report)):
-        raise ValueError('missing independent DER acceptance record or report')
-    data = tomllib.loads(record.read_text())
-    body = report.read_bytes()
-    if (not body.strip() or data != {
-            'version': '0.34.6',
-            'scope': 'DER parser/writer differential fuzzing',
-            'status': 'PASS',
-            'source_sha256': source,
-            'report_sha256': hashlib.sha256(body).hexdigest(),
-    }):
-        raise ValueError('incomplete or stale independent DER acceptance evidence')
+def campaign_evidence(root):
+    """Require executed campaigns, not a manually asserted PASS report."""
+    runner = runpy.run_path(str(root / 'scripts/assurance/codec_fuzz.py'))
+    source = runner['source']()
+    print(f'DER campaign source SHA-256: {source}')
+    for target in runner['TARGETS']:
+        try:
+            runner['verify'](target, source)
+        except (OSError, KeyError, ValueError) as error:
+            raise ValueError(f'missing or stale one-hour DER campaign: {target}') from error
 
 
 def load(root, *, strict=False, full=False, verbose=False):
@@ -187,15 +167,13 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--require-complete', action='store_true')
     parser.add_argument('--require-evidence', action='store_true',
-                        help='require the independent v0.34.6 report before signing')
+                        help='require source-bound one-hour DER campaigns before signing')
     parser.add_argument('--require-full-repertoire', action='store_true',
                         help='require all CEX commands, beyond the accepted JAPAN/MARC profile')
     args = parser.parse_args()
     try:
         load(ROOT, strict=args.require_complete, full=args.require_full_repertoire, verbose=True)
         if args.require_evidence:
-            source = acceptance_sources(ROOT)
-            print(f'DER acceptance source SHA-256: {source}')
-            independent_evidence(ROOT / 'assurance/der-foundation', source)
+            campaign_evidence(ROOT)
     except ValueError as error:
         parser.error(str(error))

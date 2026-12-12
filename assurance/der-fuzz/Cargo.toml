@@ -1,0 +1,35 @@
+[workspace]
+
+[package]
+name = "brynja-der-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+brynja-encoding-der = { path = "../../crates/brynja-encoding-der" }
+libfuzzer-sys = "=0.4.13"
+
+[[bin]]
+name = "der_frames"
+path = "fuzz_targets/der_frames.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "der_values"
+path = "fuzz_targets/der_values.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "der_schema"
+path = "fuzz_targets/der_schema.rs"
+test = false
+doc = false
+bench = false

@@ -2,6 +2,8 @@
 
 ## 0.34.6 DER public codec acceptance (in development)
 
+- Added an unpublished DER fuzz workspace and Brynja-only local/SSH campaign
+  runner, with separate smoke/release modes, source-bound resume and evidence.
 - Added package-external examples for constrained records, finite nesting,
   binary secret output, signed integer widths and length transitions.
 - Accepted the documented six-command JAPAN/MARC profile. Further CEX

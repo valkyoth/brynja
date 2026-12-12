@@ -1,7 +1,7 @@
 # v0.34.6 — DER public codec acceptance
 
-**In progress; not ready to tag.** The independent parser/writer evidence
-and release approval remain outstanding. The command below exercises the
+**In progress; not ready to tag.** Full parser/writer fuzz campaigns
+and independent release approval remain outstanding. The command below exercises the
 packages; it does not authorize a release.
 
 Internal milestone, not a crates.io release. This is a package-level check
@@ -78,4 +78,8 @@ structural evidence, not proof of physical erasure or timing properties.
 Generated comparisons here are finite and deterministic. They do not imply
 an external review, certification or permission to publish. The separate
 [final evidence check](../assurance/der-foundation/README.md#separate-v0346-release-prerequisite)
-requires a source-matched report and is not part of push CI.
+requires three source-matched one-hour campaigns and is not part of push CI.
+The [test-only runner](../assurance/der-fuzz/README.md) provides bounded
+libFuzzer targets, local/remote startup, restart and validated collection.
+It replaces the temporary manual report requirement, not the independent
+review gate. Its smoke results are not release-duration results.

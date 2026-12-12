@@ -219,9 +219,11 @@ already active on the right, so an extra right-lock would be rejected.
 To change the supplementary controls after reset, designate the new C1 set
 and use a control from it immediately. For example, `b"\x1b!K\x1f@@\x1b\"B\x88X\x89"`
 marks the letter X as non-sorting (IR 67); a picture instruction cannot
-replace X. Another non-selective reset restores IR 136. Primary control-set
-changes, C1 changes inside definitions, and incomplete graphics remain
-unsupported in this suffix.
+replace X. Another IR 135 non-selective reset restores IR 136. A primary
+control-set change, in contrast, leaves both the graphics and C1 alone.
+For example, `b"\x1b!K\x1f@@\x1b!@\x1f"` ends in an IR 1 separator,
+not another reset needing an address. Control-set changes inside definitions
+and incomplete graphics remain unsupported in this suffix.
 
 GeneralString has no initial C1 set. Use `b"\x1b\x22A\x81"` for its first
 IR 73 red-foreground attribute. In VideotexString the same attribute is just

@@ -87,6 +87,7 @@ fn check_after_reset(section: &str, id: &str, contents: &[u8], limits: DerLimits
 
 pub(super) fn check(limits: DerLimits) {
     let mut ids = BTreeSet::new();
+    let mut c0_cases = Vec::new();
     let mut c1_cases = Vec::new();
     let mut rows = include_str!("registered-sets.md")
         .lines()
@@ -135,7 +136,14 @@ pub(super) fn check(limits: DerLimits) {
             if (graphic && id != "6") || section == "2.6" {
                 check_escape_first(&contents, limits);
             }
-            if section == "2.6" {
+            if section == "2.5" {
+                let mut explicit = Vec::new();
+                if id == "1" {
+                    explicit.extend_from_slice(b"\x1b!@"); // default only before reset
+                }
+                explicit.extend_from_slice(&contents);
+                c0_cases.push((id, explicit));
+            } else if section == "2.6" {
                 c1_cases.push((id, contents.clone()));
             }
             let len = u8::try_from(contents.len()).unwrap();
@@ -188,20 +196,35 @@ pub(super) fn check(limits: DerLimits) {
         assert_eq!(ids.len() - before, total, "incomplete section {section}");
     }
     assert!(rows.next().is_none());
-    // Test every ordered change, including the edition prefix for IR 124.
-    // The nine self-transitions must fail even though each control is valid.
+    assert_eq!(c0_cases.len(), 13);
     assert_eq!(c1_cases.len(), 9);
-    for (first, a) in &c1_cases {
+    transitions(&c0_cases, "135", b"\x1b!@\x07", limits);
+    transitions(&c1_cases, "136", b"\x1b\"A\x81", limits);
+}
+
+fn transitions(cases: &[(&str, Vec<u8>)], default: &str, away: &[u8], limits: DerLimits) {
+    for (first, a) in cases {
         let mut prefix = b"\x1b!K\x1f@@".to_vec();
-        if *first == "136" {
-            prefix.extend_from_slice(b"\x1b\"A\x81"); // IR 136 was the reset default
+        if *first == default {
+            prefix.extend_from_slice(away); // make the first explicit change necessary
         }
         prefix.extend_from_slice(a);
-        for (next, b) in &c1_cases {
-            let body = [prefix.as_slice(), b].concat();
+        for (next, b) in cases {
             if first != next {
+                let body = [prefix.as_slice(), b].concat();
                 roundtrip(&body, limits, next);
             } else {
+                let body = if let [27, b'!', selector, ..] = b.as_slice() {
+                    // Repeating the IR 104 witness verbatim would *also*
+                    // redundantly select its Katakana graphic set. Use a
+                    // known-good fresh C1 designation as the ESC operand
+                    // so only the duplicated C0 change explains rejection.
+                    let operand = b"\x1b\"H\x8b";
+                    roundtrip(&[prefix.as_slice(), operand].concat(), limits, next);
+                    [prefix.as_slice(), &[27, b'!', *selector], operand].concat()
+                } else {
+                    [prefix.as_slice(), b].concat()
+                };
                 let mut wire = std::vec![27, u8::try_from(body.len()).unwrap()];
                 wire.extend_from_slice(&body);
                 assert!(

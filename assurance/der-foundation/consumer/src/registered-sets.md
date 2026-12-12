@@ -64,6 +64,8 @@ The package consumer also pairs each C0 change with every explicit graphic
 and C1 designation in the inventory and checks exact-byte reading and writing.
 IR 6 starts designated, so its plain ASCII witness is not an ESC-first case.
 These witnesses do not establish support for all terminal commands.
+After IR 135 reset the package also tests every ordered pair of primary
+control witnesses. IR 1 needs an explicit designation in this context.
 
 Nine of ten §2.6 sets have witnesses. IR 124's revision prefix distinguishes
 its partial-line controls from the older IR 67.

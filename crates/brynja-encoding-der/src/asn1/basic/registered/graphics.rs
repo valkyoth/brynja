@@ -121,7 +121,7 @@ pub(super) fn iso5426_bases(mark: u8, second: Option<u8>) -> &'static [u8] {
 
 // Adjacency of decoded characters, not neighboring bytes: a designation
 // or locking shift can intervene without contributing a character.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Adjacent {
     Other,
     Graphic,

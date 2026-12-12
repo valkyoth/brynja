@@ -21,6 +21,7 @@ mod t101_controls;
 mod t101_definition;
 mod t101_designation;
 mod t101_picture;
+mod t101_primary;
 mod t101_reset;
 
 const KINDS: [BasicType; 5] = [

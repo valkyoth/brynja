@@ -20,6 +20,12 @@ pub(super) enum Set {
     Ir140,
 }
 
+#[derive(Clone, Copy)]
+pub(super) enum SingleShift {
+    G2,
+    G3,
+}
+
 impl Set {
     pub(super) fn initial(kind: BasicType) -> Self {
         match kind {
@@ -65,6 +71,18 @@ impl Set {
     // Other primary sets can use the same bytes as standalone controls.
     pub(super) fn starts_instruction(self, octet: u8) -> bool {
         octet == 0x0c && matches!(self, Self::Ir7 | Self::Ir26)
+    }
+
+    // These controls invoke an already designated set; the ordinary
+    // GeneralString starting state has neither G2 nor G3.
+    pub(super) fn single_shift(self, byte: u8) -> Option<SingleShift> {
+        match (self, byte) {
+            (Self::Ir36, 0x1c) | (Self::Ir140 | Self::Ir132 | Self::Ir134 | Self::Ir135, 0x19) => {
+                Some(SingleShift::G2)
+            }
+            (Self::Ir132 | Self::Ir134 | Self::Ir135, 0x1d) => Some(SingleShift::G3),
+            _ => None,
+        }
     }
 
     pub(super) fn consume(
@@ -126,11 +144,7 @@ impl Set {
         }
     }
 
-    pub(super) fn replace(
-        self,
-        bytes: &[u8],
-        previous: Adjacent,
-    ) -> Result<(Self, &[u8]), BasicError> {
+    fn designation(self, bytes: &[u8]) -> Result<(Self, &[u8]), BasicError> {
         let (&selector, rest) = bytes.split_first().ok_or(INVALID)?;
         let next = match selector {
             b'@' => Self::Ir1,
@@ -151,6 +165,30 @@ impl Set {
         if self == next {
             return Err(INVALID);
         }
+        Ok((next, rest))
+    }
+
+    pub(super) fn replace_after_reset(self, bytes: &[u8]) -> Result<(Self, &[u8]), BasicError> {
+        let (next, rest) = self.designation(bytes)?;
+        // The reset decoder checks the actual first use in the live slots.
+        // ESC may start a designation or lock, but not another unused C0 change.
+        match rest {
+            [0x00..=0x1a | 0x1c..=0x1f, ..]
+            | [
+                0x1b,
+                b'(' | b'-' | b'$' | b'"' | b'&' | b'n' | b'o' | b'|' | b'}' | b'~',
+                ..,
+            ] => Ok((next, rest)),
+            _ => Err(INVALID),
+        }
+    }
+
+    pub(super) fn replace(
+        self,
+        bytes: &[u8],
+        previous: Adjacent,
+    ) -> Result<(Self, &[u8]), BasicError> {
+        let (next, rest) = self.designation(bytes)?;
         // ECMA-35 §8.5.1: designation also invokes C0. X.690 §11.4:
         // require immediate use before accepting the change.
         let (&first, tail) = rest.split_first().ok_or(INVALID)?;

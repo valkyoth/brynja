@@ -1,6 +1,6 @@
 //! X3.110 Table 1 designates a set in a slot; Table 2 invokes a slot in an area.
 
-use super::super::{BasicType, G0, Pending, g0_designation, g1};
+use super::super::{Adjacent, BasicType, G0, Pending, c0, g0_designation, g1};
 use super::{BasicError, Domain, Previous, pdi_item};
 use BasicError::UnsupportedRepertoire as Invalid;
 
@@ -88,7 +88,12 @@ impl Registers {
         Ok(slot)
     }
 
-    fn accent<'a>(&mut self, mark: u8, rest: &'a [u8]) -> Result<&'a [u8], BasicError> {
+    fn accent<'a>(
+        &mut self,
+        mark: u8,
+        rest: &'a [u8],
+        primary: c0::Set,
+    ) -> Result<&'a [u8], BasicError> {
         let (base, tail) = match rest {
             [b' ', tail @ ..] if self.left().has_space_delete() => {
                 return Ok(tail);
@@ -98,7 +103,8 @@ impl Registers {
                 (base & 0x7f, tail)
             }
             [0x0f, base @ 0x20..=0x7e, tail @ ..]
-                if self.gl != Slot::G0
+                if primary.locking_shifts()
+                    && self.gl != Slot::G0
                     && self.set(Slot::G0) == Set::Primary
                     && (*base != b' ' || !self.left().has_space_delete()) =>
             {
@@ -129,7 +135,16 @@ impl Registers {
             }
             _ => (None, body),
         };
-        self.invoked_item(required, body, domain, previous, stored_macro)
+        // IR 108 uses the same SI/SO, SS2/SS3 positions and shifted
+        // graphic-byte ranges as registered T.101 syntax III.
+        self.invoked_item(
+            required,
+            body,
+            domain,
+            previous,
+            stored_macro,
+            c0::Set::Ir135,
+        )
     }
 
     // Outside an IR 108 segment, use registered designations only. The
@@ -139,6 +154,7 @@ impl Registers {
         body: &'a [u8],
         domain: &mut Domain,
         previous: Previous,
+        primary: c0::Set,
     ) -> Result<(Previous, &'a [u8]), BasicError> {
         let (slot, new, rest) = match body {
             [0x1b, i @ (b'(' | b'$' | b'&'), rest @ ..] => {
@@ -158,10 +174,10 @@ impl Registers {
                 (Slot::G1, new, rest)
             }
             [0x1b, b'n' | b'o' | b'|' | b'}' | b'~', ..] => {
-                return self.invoked_item(None, body, domain, previous, false);
+                return self.invoked_item(None, body, domain, previous, false, primary);
             }
             [0x1b, ..] => return Err(Invalid),
-            _ => return self.invoked_item(None, body, domain, previous, false),
+            _ => return self.invoked_item(None, body, domain, previous, false, primary),
         };
         if self.slots.contains(&new) {
             return Err(Invalid);
@@ -179,7 +195,7 @@ impl Registers {
         {
             return Err(Invalid);
         }
-        self.invoked_item(Some(slot), rest, domain, previous, false)
+        self.invoked_item(Some(slot), rest, domain, previous, false, primary)
     }
 
     fn invoked_item<'a>(
@@ -189,11 +205,12 @@ impl Registers {
         domain: &mut Domain,
         previous: Previous,
         stored_macro: bool,
+        primary: c0::Set,
     ) -> Result<(Previous, &'a [u8]), BasicError> {
         let old_left = self.left();
         let lock = match body {
-            [0x0e, tail @ ..] => Some((true, Slot::G1, tail)),
-            [0x0f, tail @ ..] => Some((true, Slot::G0, tail)),
+            [0x0e, tail @ ..] if primary.locking_shifts() => Some((true, Slot::G1, tail)),
+            [0x0f, tail @ ..] if primary.locking_shifts() => Some((true, Slot::G0, tail)),
             [0x1b, b'n', tail @ ..] => Some((true, Slot::G2, tail)),
             [0x1b, b'o', tail @ ..] => Some((true, Slot::G3, tail)),
             [0x1b, b'k' | b'~', tail @ ..] => Some((false, Slot::G1, tail)),
@@ -213,10 +230,18 @@ impl Registers {
             (slot, bytes, false)
         } else {
             match body {
-                [0x19, tail @ ..] => (Slot::G2, tail, true),
-                [0x1d, tail @ ..] => (Slot::G3, tail, true),
                 [0x20..=0x7f, ..] => (self.gl, body, false),
                 [0xa0..=0xff, ..] => (self.gr, body, false),
+                [code, tail @ ..] => {
+                    let slot = match primary.single_shift(*code).ok_or(Invalid)? {
+                        c0::SingleShift::G2 => Slot::G2,
+                        c0::SingleShift::G3 => Slot::G3,
+                    };
+                    if primary != c0::Set::Ir135 && !matches!(tail.first(), Some(0x20..=0x7f)) {
+                        return Err(Invalid);
+                    }
+                    (slot, tail, true)
+                }
                 _ => return Err(Invalid),
             }
         };
@@ -263,7 +288,9 @@ impl Registers {
             }
             Set::Primary if (0x21..=0x7e).contains(&cell) => tail,
             Set::Supplementary if matches!(cell,0x21..=0x3f | 0x50..=0x7e) => tail,
-            Set::Supplementary if (0x40..=0x4f).contains(&cell) => self.accent(cell, tail)?,
+            Set::Supplementary if (0x40..=0x4f).contains(&cell) => {
+                self.accent(cell, tail, primary)?
+            }
             Set::Mosaic if matches!(cell,0x20..=0x3f | 0x5f..=0x7f) => tail,
             Set::Drcs => tail, // all 96 slots are spacing, including undefined slots (§5.6)
             Set::RegisteredG0(chart) if (0x21..=0x7e).contains(byte) => {
@@ -271,10 +298,13 @@ impl Registers {
                 if pending != Pending::None {
                     return Err(Invalid);
                 }
-                return Ok((Previous::OtherGraphic, rest));
+                return Ok((
+                    Previous::Registered(previous.adjacent().graphic(chart, *byte, true)?),
+                    rest,
+                ));
             }
             Set::RegisteredG1(chart) if chart.graphic(cell | 0x80)? == Pending::None => {
-                return Ok((Previous::OtherGraphic, tail));
+                return Ok((Previous::Registered(Adjacent::Graphic), tail));
             }
             _ => return Err(Invalid),
         };

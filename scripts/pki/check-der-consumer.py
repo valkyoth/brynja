@@ -157,6 +157,8 @@ def main():
                          't101_definition::definition_delimiters_do_not_nest_or_supply_graphic_operands',
                          't101_designation::graphic_changes_use_the_lowest_slot_and_need_a_complete_graphic',
                          't101_controls::c1_changes_use_the_selected_set_until_reset',
+                         't101_primary::primary_changes_preserve_graphics_and_use_the_new_control_meaning',
+                         't101_primary::each_single_shift_uses_its_own_introducer_and_operand_area',
                          't101_controls::post_reset_spans_require_characters_from_the_live_registers',
                          't101_designation::stored_and_presented_bodies_treat_graphic_designations_differently',
                          't101_reset::ir134_address_does_not_infer_screen_size_from_remaining_input',

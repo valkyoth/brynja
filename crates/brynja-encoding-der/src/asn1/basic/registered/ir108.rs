@@ -22,7 +22,7 @@ use registers::Registers;
 enum Previous {
     Start,
     Graphic,
-    OtherGraphic, // Not a repeatable T.101 repertoire byte.
+    Registered(Adjacent), // Not a repeatable T.101 repertoire byte.
     Control,
 }
 
@@ -30,7 +30,7 @@ impl Previous {
     fn adjacent(self) -> Adjacent {
         match self {
             Self::Graphic => Adjacent::Ir136Spacing,
-            Self::OtherGraphic => Adjacent::Graphic,
+            Self::Registered(adjacent) => adjacent,
             Self::Start | Self::Control => Adjacent::Other,
         }
     }
@@ -294,6 +294,7 @@ pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
     let mut previous = Previous::Control;
     let mut mode = Body::Segment;
     let mut c1 = c1::Set::Ir136;
+    let mut primary = c0::Set::Ir135;
     let mut area = c1::Area::Outside;
     while let [byte, tail @ ..] = body {
         let graphics = c1::GraphicContext::AfterReset {
@@ -301,7 +302,7 @@ pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
             primary_text: registers.left() == registers::Set::Primary,
         };
         if area.delimiter(
-            (c1, c0::Set::Ir135),
+            (c1, primary),
             *byte,
             tail,
             Pending::None,
@@ -310,6 +311,14 @@ pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
         )? {
             previous = Previous::Control;
             body = tail;
+            continue;
+        }
+        if let [0x1b, b'!', rest @ ..] = body {
+            if mode != Body::Segment {
+                return Err(BasicError::UnsupportedRepertoire);
+            }
+            (primary, body) = primary.replace_after_reset(rest)?;
+            // Designation itself doesn't consume the operand of BS or RPT.
             continue;
         }
         if let [0x1b, intermediate, rest @ ..] = body
@@ -335,7 +344,7 @@ pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
             0x80..=0x9f if c1 != c1::Set::Ir136 => {
                 c1.consume(*byte, tail, Pending::None, graphics, previous.adjacent())?
             }
-            0x1f => {
+            0x1f if primary == c0::Set::Ir135 => {
                 registers = Registers::INITIAL;
                 domain = Domain::INITIAL;
                 c1 = c1::Set::Ir136;
@@ -343,8 +352,12 @@ pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
             }
             // T.101 §D.4.4: DELETE only when a 94-cell set is in GL.
             0x7f if registers.left().has_space_delete() => tail,
-            0x0e | 0x0f | 0x19 | 0x1b | 0x1d | 0x20..=0x7f | 0xa0..=0xff => {
-                (previous, body) = registers.registered_item(body, &mut domain, previous)?;
+            _ if matches!(byte, 0x1b | 0x20..=0x7f | 0xa0..=0xff)
+                || (primary.locking_shifts() && matches!(byte, 0x0e | 0x0f))
+                || primary.single_shift(*byte).is_some() =>
+            {
+                (previous, body) =
+                    registers.registered_item(body, &mut domain, previous, primary)?;
                 // A picture opcode can look like graphic data but is not
                 // a character inside a filing/selection span or after CUS.
                 if !matches!(area, c1::Area::Outside) && !previous.adjacent().is_graphic() {
@@ -352,8 +365,18 @@ pub(super) fn ir135_suffix(rest: &[u8]) -> Result<&[u8], BasicError> {
                 }
                 continue;
             }
-            _ => after_control(Controls::Ir136, body, previous)
+            0x80..=0x9f => after_control(Controls::Ir136, body, previous)
                 .ok_or(BasicError::UnsupportedRepertoire)?,
+            _ => {
+                let rest = primary.consume(*byte, tail, Pending::None, previous.adjacent())?;
+                if primary.is_backspace(*byte) {
+                    let (adjacent, rest) = previous.adjacent().backspace(rest)?;
+                    previous = Previous::Registered(adjacent);
+                    body = rest;
+                    continue;
+                }
+                rest
+            }
         };
         previous = Previous::Control;
         body = next;

@@ -260,6 +260,11 @@ nine supported supplementary control sets after NSR. The 72 distinct-set
 cases round-trip; the nine self-transitions must fail in both public APIs.
 Span tests distinguish a picture opcode from a character at the same byte,
 including after a lock, and check that NSR restores IR 136.
+The same package fixture checks all 169 primary-control transitions:
+156 distinct-set round trips and 13 redundant designations rejected.
+The unit suite tries every following octet for eight set/shift pairings,
+distinguishes BS from cursor-back, and processes 4,096 changes away from
+and back into the IR 135 reset without recursive re-entry.
 IR 134 APA has negative fixtures for both proposed address
 widths and the alternative coding-system prefix. These tests enforce the
 context-free API boundary; they do not establish device emulation.

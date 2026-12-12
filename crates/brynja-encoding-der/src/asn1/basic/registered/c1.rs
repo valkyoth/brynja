@@ -70,7 +70,7 @@ impl GraphicContext {
                     || rest.starts_with(b"&@\x1b$B")
                     || (reset && matches!(rest, [b'n' | b'o' | b'|' | b'}' | b'~', ..]))
             }
-            0x19 | 0x1d => reset, // implicitly assigned G2/G3
+            byte if reset && primary.single_shift(byte).is_some() => true,
             0x0e => primary.locking_shifts(),
             0x0f => primary.locking_shifts() && matches!(rest, [0x20..=0x7e, ..]),
             _ => false,

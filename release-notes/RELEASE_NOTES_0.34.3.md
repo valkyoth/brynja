@@ -675,7 +675,10 @@ sets, redundant locks and incomplete newly selected graphics are rejected.
 C1 changes outside definitions use the same registered control operands and
 span delimiters as ordinary GeneralString. A span accepts actual characters
 from the current registers, not the picture instructions that can occupy
-the same byte positions. NSR restores IR 136. C0 changes, C1 changes inside
+the same byte positions. IR 135 NSR restores IR 136. All 13 C0 sets can be
+selected outside definitions after reset. The first control uses the new
+set immediately. An IR 1 separator does not reset graphics or C1; likewise
+the IR 7 rail controls do not lock G1/G0. Control-set changes inside
 definitions, non-primary IR 133 repeat operands and photo bodies after NSR,
 alternative lock spellings and live macro calls remain unsupported here.
 This is a GeneralString control, not entry to the IR 108 alternative coding
@@ -695,6 +698,9 @@ same canonical-register constraint as for IR 105 before an IR 135 NSR.
 After NSR, SS2/SS3 invoke one supplementary/mosaic cell. Bit 8 is ignored
 only on the shifted cell (§D.4.3.3), not on the primary base of an accent.
 The profile rejects reserved mosaic positions and interrupted shifts.
+When changing C0 after NSR, IR 36 (1C) and IR 140 (19) admit SS2 operands
+in 21–7E. IR 132/134 (19 and 1D) admit the low-half supplementary or
+mosaic cell; the IR 135 high-bit spelling is not inferred for another set.
 In IR 36, 1C is SS2;
 in IR 74 it is JIS C 6225 control extension, not SS2 or a separator.
 The [IR 74 registration](https://itscj.ipsj.or.jp/ir/074.pdf) identifies

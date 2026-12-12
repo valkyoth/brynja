@@ -216,6 +216,12 @@ macros. Registered graphic sets can also change after reset. For example,
 in `b"\x1b!K\x1f@@\x1b(I!\x1b-A\xa0"` the low byte after the first
 designation is Katakana and the final high byte belongs to Latin-1. G1 is
 already active on the right, so an extra right-lock would be rejected.
+The same accent and base checks apply after a reset. For example,
+`b"\x1b!K\x1f@@\x1b-J\xcc\xc2e"` carries an IR 142 underline and acute
+accent on the primary letter `e`. Ending after the accent is invalid.
+A bibliographic mark can require a different alphabet for its base;
+the designation must actually select that alphabet before its first letter.
+The codec preserves these bytes rather than converting them to Unicode.
 To change the supplementary controls after reset, designate the new C1 set
 and use a control from it immediately. For example, `b"\x1b!K\x1f@@\x1b\"B\x88X\x89"`
 marks the letter X as non-sorting (IR 67); a picture instruction cannot
@@ -276,7 +282,10 @@ In IR 133, `b"\x1b\"D\x90H\x91C"` selects a transparent foreground and
 inverted three-phase flashing. A photo definition such as
 `b"\x1b\"D\x95@!ABC\x95O"` carries the name `!` and body `ABC`.
 Photo bodies can also use an already selected graphic set, including
-complete multibyte characters. Shifts or commands embedded in photo text
+complete multibyte characters and reviewed combinations such as an underlined
+accented letter. Forward repeat takes just one character or one mark and
+its immediate base; it does not repeat that entire three-part sequence.
+Shifts or commands embedded in photo text
 are not supported. The codec preserves the bytes; it does not store, call or
 transmit macros.
 GeneralString also supports selected bibliographic and terminal controls.

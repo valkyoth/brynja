@@ -10,6 +10,11 @@ fn ansel_single_marks_require_a_letter_in_the_invoked_alphabet() {
         for base in 0..=u8::MAX {
             let ansel = [27, 40, 33, 69, mark, base];
             let ascii = [27, 40, 33, 69, mark, 27, 40, 66, base];
+            assert_eq!(super::after_nsr(&ansel), single && letters.contains(&base));
+            assert_eq!(
+                super::after_nsr(&ascii),
+                single && base.is_ascii_alphabetic()
+            );
             for kind in KINDS {
                 let broad = matches!(kind, GeneralString | GraphicString | ObjectDescriptor);
                 for (wire, allowed) in [
@@ -51,6 +56,7 @@ fn ansel_spanning_marks_require_matching_halves_and_two_bases() {
         }
         for other in 0..=u8::MAX {
             let wire = [27, 40, 33, 69, left, b'%', other, b'<'];
+            assert_eq!(super::after_nsr(&wire), other == right);
             assert_eq!(
                 GraphicString.from_contents(&wire, wire.len()).is_ok(),
                 other == right

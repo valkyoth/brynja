@@ -126,8 +126,13 @@ The selected C0 determines whether a control is a separator, positioning
 command, locking shift or single shift; a change alone leaves the graphic
 and C1 registers intact. DEF/DEFT restore C0; the other three definitions retain it.
 A stored body is rejected if its C1 changes would reinterpret a raw definition
-delimiter (80–85 hex). Unfinished combining
-sequences across items, live calls, context-dependent stored payloads and
+delimiter (80–85 hex). Registered marks can now complete in the live graphic
+sets, including IR 142/156 letter and spacing forms, IR 38/53 companion
+designations and both halves of an ANSEL spanning mark. A prefix cannot
+cross an arbitrary control to find its base. Direct text in a photo
+definition does not execute shifts or designations; forward repeat does
+not accept multi-mark clusters. Other repertoire combinations without a
+reviewed rule, live calls, context-dependent stored payloads and
 additional invocation spellings in this suffix remain open.
 IR 134 APA still requires a display format (2 or 4 coordinate bytes).
 The same four bytes can be either one address or an address and two letters;

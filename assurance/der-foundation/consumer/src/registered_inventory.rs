@@ -260,6 +260,68 @@ pub(super) fn check(limits: DerLimits) {
     transitions(&c0_cases, "135", b"\x1b!@\x07", limits);
     transitions(&c1_cases, "136", b"\x1b\"A\x81", limits);
     definition_controls(&c0_cases, &c1_cases, limits);
+    check_marked_graphics(limits);
+}
+
+// The ordinary (no-reset) route provides a cross-check on invocation, not
+// an independent oracle for the shared letter tables. Check both public
+// entry points, and the precise bytes on the write path, for each outcome.
+fn check_marked_graphics(limits: DerLimits) {
+    let reset = b"\x1b!K\x1f@@";
+    for chart in *b"JR" {
+        let change = [27, b'-', chart];
+        for mark in [
+            0xc1, 0xc2, 0xc3, 0xc4, 0xc5, 0xc6, 0xc7, 0xc8, 0xca, 0xcb, 0xcd, 0xce, 0xcf,
+        ] {
+            for base in (b'A'..=b'Z').chain(b'a'..=b'z').chain([b' ']) {
+                let pair = [mark, base];
+                let reference = [change.as_slice(), b"\x1b~", &pair].concat();
+                let valid = GeneralString
+                    .from_contents(&reference, reference.len())
+                    .is_ok();
+                for body in [
+                    [reset.as_slice(), &change, &pair].concat(),
+                    [reset.as_slice(), &change, &[0x0e, mark & 0x7f, 0x0f, base]].concat(),
+                    [reset.as_slice(), &change, b"\xa0\x1b\"D\x98@", &pair].concat(),
+                    [
+                        reset.as_slice(),
+                        &change,
+                        b"\xa0\x1b\"D\x95@A",
+                        &pair,
+                        b"\x95O",
+                    ]
+                    .concat(),
+                ] {
+                    if valid {
+                        roundtrip(&body, limits, "registered mark");
+                    } else {
+                        reject(&body, limits, "unassigned mark/base");
+                    }
+                }
+            }
+        }
+    }
+    for (wire, ok) in [
+        (b"\x1b-J\xcc\xc2e".as_slice(), true),
+        (b"\x1b-J\xcc\xcc", false),
+        (b"\x1b(OB\x1b(Ke", true),
+        (b"\x1b(OH\x1b(KA", false),
+        (b"\x1b(PHE\x1b(Bu", true),
+        (b"\x1b(PHE\x1b(Bq", false),
+        (b"\x1b(!Ek\x1b(Bi\x1b(!El\x1b(Ba", true),
+        (b"\x1b(!Ek\x1b(Bi\x1b(!E{\x1b(Ba", false),
+        (b"\x83A\x1b(OB\x1b(Ke\x85", true),
+        (b"\x83A\x1b(OB\x85", false),
+        (b"\x1b-J\xa0\x1b\"D\x95@X\xcc\xc2e\x95O", true),
+        (b"\x1b-J\xa0\x1b\"D\x98@\xcc\xc2e", false),
+    ] {
+        let b = [reset.as_slice(), wire].concat();
+        if ok {
+            roundtrip(&b, limits, "complete cluster");
+        } else {
+            reject(&b, limits, "cluster boundary");
+        }
+    }
 }
 
 fn definition_controls(

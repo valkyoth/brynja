@@ -42,6 +42,10 @@ fn single_marks_require_the_witnessed_letter_in_ir21() {
                         (b'I', b'G') | (b'j', b'O') | (b't', b'H') | (b'w' | b'y', b'J')
                     );
                 admitted += usize::from(expected);
+                assert_eq!(
+                    super::after_nsr(&[27, 40, b'O', mark, 27, 40, b'K', letter]),
+                    expected
+                );
                 for kind in KINDS {
                     for chart in *b"K@BP" {
                         let wire = [27, 40, b'O', mark, 27, 40, chart, letter];

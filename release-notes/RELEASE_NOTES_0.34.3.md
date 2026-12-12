@@ -672,6 +672,13 @@ Earlier post-reset handling incorrectly accepted C0–FF as REP counts.
 IR 108 still accepts the high-bit forms within its alternative coding system.
 Registered G0/G1 graphic changes are admitted after reset; already-designated
 sets, redundant locks and incomplete newly selected graphics are rejected.
+Pending marks in a registered set use the same repertoire rules as before
+NSR. This includes IR 142/156 accents, IR 142 underline, and IR 38/53/231
+companion letters and spanning signs. The next cell must come from the
+invoked set. A changed G0 must be used immediately; if SI is necessary it
+must actually be a locking shift under the current primary control set.
+An unfinished mark cannot consume a reset, END or a picture instruction.
+The tables of admitted combinations below have not been enlarged.
 C1 changes use the same registered control operands and
 span delimiters as ordinary GeneralString. A span accepts actual characters
 from the current registers, not the picture instructions that can occupy
@@ -757,7 +764,9 @@ Bytes are hexadecimal:
 Photo bodies that would require decoding other controls, shifted text or
 transparent commands are not supported. The parser does not execute or
 transmit macros. A name is a parameter even if its byte is 7F; that does not
-make 7F a printable body byte. RPC checks assignment
+make 7F a printable body byte. Direct photo text can include a complete
+reviewed cluster (e.g. IR 142 underline, acute accent and letter). The
+same three-part operand is not a single character for RPC. RPC checks assignment
 in the active G0 or G1, including both bytes of a multibyte cell and both
 invocation areas of a 96-position set. A saved set is not invoked. RPC
 does not search through controls or designations to finish an operand or

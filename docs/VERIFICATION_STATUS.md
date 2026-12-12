@@ -275,6 +275,14 @@ definitions, before and after reset. Removing the last operand byte must
 fail for repeat and, for all 19 multibyte sets, within each definition even
 when its terminator is present. These are public-API checks of known cells,
 not an independent decoder or proof of the complete presentation grammar.
+For registered marks the package consumer compares post-reset acceptance to
+ordinary GeneralString for 13 marks × 53 letter/SPACE bases × two editions
+(IR 142 and 156). Each pair is checked in GR, in GL with SI, as the operand
+of a forward repeat, and in a photo definition. Both public inputs must
+reject an invalid pair; successful reads and constructions must write the
+original bytes. Separate package tests apply their base-indexed IR 38/53
+tables and ANSEL span expectations after reset as well. This checks that the
+new path preserves the reviewed repertoire; it does not qualify new marks.
 IR 134 APA has negative fixtures for both proposed address
 widths and the alternative coding-system prefix. These tests enforce the
 context-free API boundary; they do not establish device emulation.

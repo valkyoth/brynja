@@ -246,14 +246,16 @@ fn iso5426_single_accents_require_their_companion_letter() {
             for mark in 0x40..=0x5b {
                 for companion in *b"@B" {
                     let wire = [27, b'(', b'P', mark, 27, b'(', companion, letter];
+                    let expected = marks.contains(&mark)
+                        || matches!(
+                            (letter, mark),
+                            (b'j', b'O') | (b'w' | b'y', b'J') | (b'I', b'G')
+                        );
+                    assert_eq!(super::after_nsr(&wire), expected, "{wire:?}");
                     for kind in KINDS {
                         assert_eq!(
                             kind.from_contents(&wire, wire.len()).is_ok(),
-                            (marks.contains(&mark)
-                                || matches!(
-                                    (letter, mark),
-                                    (b'j', b'O') | (b'w' | b'y', b'J') | (b'I', b'G')
-                                ))
+                            expected
                                 && matches!(kind, GraphicString | GeneralString | ObjectDescriptor),
                             "{kind:?} {wire:?}"
                         );
@@ -307,6 +309,11 @@ fn iso5426_stacks_preserve_visual_order_and_chart_identity() {
             for lower in 0x40..=0x5b {
                 for (companion, letter) in [(b'@', base), (b'B', base.to_ascii_lowercase())] {
                     let wire = [27, b'(', b'P', upper, lower, 27, b'(', companion, letter];
+                    assert_eq!(
+                        super::after_nsr(&wire),
+                        pairs.contains(&[upper, lower]),
+                        "{wire:?}"
+                    );
                     assert_eq!(
                         GraphicString.from_contents(&wire, wire.len()).is_ok(),
                         pairs.contains(&[upper, lower]),

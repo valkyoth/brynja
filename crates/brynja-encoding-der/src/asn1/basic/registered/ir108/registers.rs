@@ -17,6 +17,14 @@ pub(super) enum Set {
 }
 
 impl Set {
+    fn from_g0(chart: G0) -> Self {
+        match chart {
+            G0::Ir6 => Self::Primary,
+            G0::Ir128 => Self::Supplementary,
+            _ => Self::RegisteredG0(chart),
+        }
+    }
+
     pub(super) fn has_space_delete(self) -> bool {
         matches!(
             self,
@@ -66,7 +74,7 @@ impl Registers {
 
     // One immediately invoked graphic for an IR 133 operand. This is a
     // read-only probe: no shift, picture instruction or macro is executed.
-    pub(in super::super) fn character(self, bytes: &[u8], allow_space: bool) -> Option<&[u8]> {
+    pub(in super::super) fn character(self, bytes: &[u8], text: bool) -> Option<&[u8]> {
         let (&byte, tail) = bytes.split_first()?;
         let set = match byte {
             0x20..=0x7f => self.left(),
@@ -74,10 +82,19 @@ impl Registers {
             _ => return None,
         };
         if byte == b' ' && set.has_space_delete() {
-            return allow_space.then_some(tail);
+            return text.then_some(tail);
         }
         if matches!(set, Set::Picture | Set::Macro | Set::Drcs) {
             return None;
+        }
+        if matches!(set, Set::RegisteredG0(_) | Set::RegisteredG1(_)) {
+            return super::c1::direct_character(bytes, text, |prefix, input| {
+                let (&first, remaining) = input.split_first()?;
+                let (pending, end) = self.registered_step(prefix, input).ok()?;
+                let multibyte =
+                    first < 0x80 && matches!(self.left(), Set::RegisteredG0(G0::Multibyte(_)));
+                (text || multibyte || end.len() == remaining.len()).then_some((pending, end))
+            });
         }
         // A multibyte cell or a single supplementary accent and its base
         // can occupy two bytes. Never cross a control to find the base.
@@ -85,11 +102,7 @@ impl Registers {
         let (_, end) = probe
             .spacing(set, byte, tail, Previous::Control, c0::Set::Absent)
             .ok()?;
-        (matches!(
-            set,
-            Set::RegisteredG0(G0::Multibyte(_)) | Set::Supplementary
-        ) || end.len() == tail.len())
-        .then_some(end)
+        Some(end)
     }
     pub(super) fn right_picture(&self) -> bool {
         self.set(self.gr) == Set::Picture
@@ -191,12 +204,7 @@ impl Registers {
         let (slot, new, rest) = match body {
             [0x1b, i @ (b'(' | b'$' | b'&'), rest @ ..] => {
                 let (chart, rest) = g0_designation(BasicType::GeneralString, *i, rest)?;
-                let new = match chart {
-                    G0::Ir6 => Set::Primary,
-                    G0::Ir128 => Set::Supplementary,
-                    _ => Set::RegisteredG0(chart),
-                };
-                (Slot::G0, new, rest)
+                (Slot::G0, Set::from_g0(chart), rest)
             }
             [0x1b, b'-', f, rest @ ..] => {
                 let new = match g1::chart(*f)? {
@@ -341,18 +349,92 @@ impl Registers {
             Set::RegisteredG0(chart) if (0x21..=0x7e).contains(&byte) => {
                 let (pending, rest) = Pending::None.consume(chart, byte, tail)?;
                 if pending != Pending::None {
-                    return Err(Invalid);
+                    return self.finish_registered(pending, rest, primary);
                 }
                 return Ok((
                     Previous::Registered(previous.adjacent().graphic(chart, byte, true)?),
                     rest,
                 ));
             }
-            Set::RegisteredG1(chart) if chart.graphic(cell | 0x80)? == Pending::None => {
-                return Ok((Previous::Registered(Adjacent::Graphic), tail));
+            Set::RegisteredG1(chart) => {
+                return self.finish_registered(chart.graphic(cell | 0x80)?, tail, primary);
             }
             _ => return Err(Invalid),
         };
         Ok((Previous::Graphic, rest))
+    }
+
+    // One direct cell in the live half. Reuse the ordinary chart and mark
+    // rules; an addressed byte in a picture or a macro name is not a base.
+    fn registered_step<'a>(
+        &self,
+        prefix: Pending,
+        bytes: &'a [u8],
+    ) -> Result<(Pending, &'a [u8]), BasicError> {
+        let (&byte, tail) = bytes.split_first().ok_or(Invalid)?;
+        let set = match byte {
+            0x20..=0x7f => self.left(),
+            0xa0..=0xff => self.set(self.gr),
+            _ => return Err(Invalid),
+        };
+        if byte == b' ' && set.has_space_delete() {
+            return Ok((prefix.space()?, tail));
+        }
+        match set {
+            Set::RegisteredG1(chart) if chart.accepts_prefix(prefix, byte | 0x80) => {
+                Ok((chart.graphic(byte | 0x80)?, tail))
+            }
+            Set::RegisteredG0(chart) if (0x21..=0x7e).contains(&byte) => {
+                prefix.consume(chart, byte, tail)
+            }
+            Set::Primary if (0x21..=0x7e).contains(&(byte & 0x7f)) => {
+                prefix.consume(G0::Ir6, byte & 0x7f, tail)
+            }
+            _ => Err(Invalid),
+        }
+    }
+
+    fn finish_registered<'a>(
+        &mut self,
+        mut pending: Pending,
+        mut rest: &'a [u8],
+        primary: c0::Set,
+    ) -> Result<(Previous, &'a [u8]), BasicError> {
+        while pending != Pending::None {
+            // A G0 companion designation must introduce a real cell, never
+            // SPACE or DELETE. Only SI may be needed to actually invoke G0.
+            if let [0x1b, i @ (b'(' | b'$' | b'&'), data @ ..] = rest {
+                let (chart, data) = g0_designation(BasicType::GeneralString, *i, data)?;
+                let set = Set::from_g0(chart);
+                if self.slots.contains(&set) {
+                    return Err(Invalid);
+                }
+                let [g0, ..] = &mut self.slots;
+                *g0 = set;
+                rest = if self.gl != Slot::G0 && primary.locking_shifts() {
+                    self.gl = Slot::G0;
+                    data.strip_prefix(&[0x0f]).ok_or(Invalid)?
+                } else if self.gl == Slot::G0 {
+                    data
+                } else {
+                    return Err(Invalid);
+                };
+                if !matches!(rest.first(), Some(0x21..=0x7e)) {
+                    return Err(Invalid);
+                }
+            } else if let [0x0f, data @ ..] = rest {
+                if !primary.locking_shifts()
+                    || self.gl == Slot::G0
+                    || !matches!(data.first(), Some(0x20..=0x7e))
+                    || (data.starts_with(b" ") && self.left().has_space_delete())
+                {
+                    return Err(Invalid);
+                }
+                self.gl = Slot::G0;
+                rest = data;
+            }
+            (pending, rest) = self.registered_step(pending, rest)?;
+        }
+        Ok((Previous::Registered(Adjacent::Graphic), rest))
     }
 }

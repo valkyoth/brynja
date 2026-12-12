@@ -35,17 +35,17 @@ pub(super) enum GraphicContext {
 }
 
 impl GraphicContext {
-    fn character(self, bytes: &[u8], allow_space: bool) -> Option<&[u8]> {
+    fn character(self, bytes: &[u8], text: bool) -> Option<&[u8]> {
         match self {
             Self::Ordinary(_, g1)
-                if allow_space
-                    && bytes.first() == Some(&b' ')
-                    && !matches!(g1, g1::State::Left(_)) =>
+                if text && bytes.first() == Some(&b' ') && !matches!(g1, g1::State::Left(_)) =>
             {
                 bytes.get(1..)
             }
-            Self::Ordinary(g0, g1) => rpc_character((g0, g1), bytes),
-            Self::AfterReset(registers) => registers.character(bytes, allow_space),
+            Self::Ordinary(g0, g1) => direct_character(bytes, text, |prefix, input| {
+                direct_unit((g0, g1), prefix, input, text)
+            }),
+            Self::AfterReset(registers) => registers.character(bytes, text),
         }
     }
 
@@ -194,7 +194,12 @@ fn definition(command: u8, rest: &[u8], graphics: GraphicContext) -> Result<&[u8
 
 // IR 133 sheet 4.92: one transmitted G-set character, or a non-spacing
 // character and its following base. No scan across controls/designations.
-fn rpc_unit((g0, g1): (G0, g1::State), prefix: Pending, bytes: &[u8]) -> Option<(Pending, &[u8])> {
+fn direct_unit(
+    (g0, g1): (G0, g1::State),
+    prefix: Pending,
+    bytes: &[u8],
+    text: bool,
+) -> Option<(Pending, &[u8])> {
     let (&byte, rest) = bytes.split_first()?;
     let next = match (g1, byte) {
         (g1::State::Left(set), 0x20..=0x7f) if set.accepts_prefix(prefix, byte | 0x80) => {
@@ -209,7 +214,7 @@ fn rpc_unit((g0, g1): (G0, g1::State), prefix: Pending, bytes: &[u8]) -> Option<
             let (next, tail) = prefix.consume(g0, byte, rest).ok()?;
             // A multibyte cell is one character. Do not treat multi-mark
             // clusters consumed in a single parser step as one operand.
-            if matches!(g0, G0::Multibyte(_)) || tail.len() == rest.len() {
+            if text || matches!(g0, G0::Multibyte(_)) || tail.len() == rest.len() {
                 return Some((next, tail));
             }
             return None;
@@ -219,14 +224,22 @@ fn rpc_unit((g0, g1): (G0, g1::State), prefix: Pending, bytes: &[u8]) -> Option<
     Some((next, rest))
 }
 
-fn rpc_character(sets: (G0, g1::State), bytes: &[u8]) -> Option<&[u8]> {
-    match rpc_unit(sets, Pending::None, bytes)? {
-        (Pending::None, tail) => Some(tail),
-        (prefix, tail) => {
-            let (pending, end) = rpc_unit(sets, prefix, tail)?;
-            (pending == Pending::None).then_some(end)
+// In text, a complete reviewed cluster may require several steps. A repeat
+// has exactly one graphic operand, optionally introduced by a single mark.
+// Both callers consume at least one byte per successful step and never shift.
+pub(super) fn direct_character<'a>(
+    bytes: &'a [u8],
+    text: bool,
+    mut step: impl FnMut(Pending, &'a [u8]) -> Option<(Pending, &'a [u8])>,
+) -> Option<&'a [u8]> {
+    let (mut pending, mut tail) = step(Pending::None, bytes)?;
+    while pending != Pending::None {
+        (pending, tail) = step(pending, tail)?;
+        if !text && pending != Pending::None {
+            return None;
         }
     }
+    Some(tail)
 }
 
 impl Set {

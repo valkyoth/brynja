@@ -20,9 +20,15 @@ mod t101_c1;
 mod t101_controls;
 mod t101_definition;
 mod t101_designation;
+mod t101_marks;
 mod t101_picture;
 mod t101_primary;
 mod t101_reset;
+
+fn after_nsr(contents: &[u8]) -> bool {
+    let b = [b"\x1b!K\x1f@@".as_slice(), contents].concat();
+    GeneralString.from_contents(&b, b.len()).is_ok()
+}
 
 const KINDS: [BasicType; 5] = [
     ObjectDescriptor,

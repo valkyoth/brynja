@@ -1,8 +1,9 @@
 # v0.34.6 — DER public codec acceptance
 
-**In progress; not ready to tag.** The three one-hour runs are complete.
-Review of the coverage limits and independent release approval remain open.
-The command below exercises the packages; it does not authorize a release.
+**Internal release candidate.** The three one-hour runs are complete.
+The owner accepted the [documented evidence limits](../security/pentest/v0.34.6.md)
+for this milestone. The package check below does not authorize a tag;
+the final gate and green GitHub checks are still required.
 
 Internal milestone, not a crates.io release. This is a package-level check
 of the scalar DER implementation from v0.34.0–5, not a change to the codec

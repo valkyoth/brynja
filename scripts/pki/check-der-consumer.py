@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'cryptography'))
 from math_archive import ENDPOINTS, ROOT, archived_math, require_archive_graph
 
 SCHEMA_LIBRARY = {
+    'schema::tests::nested_open_pair_keeps_its_value_policy_and_identifier',
     'schema::tests::nested_schema_preserves_original_and_limits_depth',
     'schema::tests::set_of_all_small_permutations_and_fixed_commit',
     'schema::tests::schema_budget_shared_across_children',

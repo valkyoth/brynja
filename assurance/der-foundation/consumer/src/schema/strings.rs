@@ -100,14 +100,14 @@ fn agreements_are_not_inferred_by_open_types() {
             b"\x1b\x11\x1b&@\x1b$B!!\x1b!F\x1cN!!\x1cO",
         ),
     ] {
-        let entries = [(b"id".as_slice(), codec)];
+        let entries = [(b"id".as_slice(), Bound::Required(codec))];
         let selector = Schema::primitive(OctetString);
         assert_eq!(
             Schema::bind_open_pair(selector, b"unknown", &entries).err(),
             Some(Error::Schema)
         );
-        let fields = Schema::bind_open_pair(selector, b"id", &entries).unwrap();
-        let bound = Schema::sequence(&fields).unwrap();
+        let pair = Schema::bind_open_pair(selector, b"id", &entries).unwrap();
+        let bound = pair.schema().unwrap();
         let mut slots = [Slot::EMPTY; 3];
         let mut stage = [0; 64];
         let doc = bound

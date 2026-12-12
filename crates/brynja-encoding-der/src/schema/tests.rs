@@ -20,6 +20,55 @@ fn limits(depth: usize) -> Result<Limits, Error> {
 }
 
 #[test]
+fn nested_open_pair_keeps_its_value_policy_and_identifier() -> Result<(), Error> {
+    let entries = [
+        (&[1][..], Bound::Required(INT)),
+        (&[2][..], Bound::Optional(INT)),
+        (&[3][..], Bound::Absent),
+    ];
+    for id in 1..=3 {
+        let selector = [id];
+        let pair = Schema::bind_open_pair(INT, &selector, &entries)?;
+        let tagged = pair.schema()?.implicit(TagClass::ContextSpecific, 0)?;
+        let fields = [Field::required(tagged), Field::required(INT)];
+        let outer = Schema::sequence(&fields)?;
+        let mut slots = [Slot::EMPTY; 5];
+        // The following INTEGER belongs to the outer sequence, never the pair.
+        let missing = [48, 8, 160, 3, 2, 1, id, 2, 1, 7];
+        let present = [48, 11, 160, 6, 2, 1, id, 2, 1, 9, 2, 1, 7];
+        for (wire, allowed) in [(&missing[..], id != 1), (&present[..], id != 3)] {
+            let decoded = outer.decode_exact::<4>(wire, limits(4)?, &mut slots);
+            assert_eq!(decoded.is_ok(), allowed);
+            let mut stage = [0; 13];
+            let pair_wire = wire
+                .get(2..wire.len().saturating_sub(3))
+                .ok_or(Error::Workspace)?;
+            let mut parts = [Child::field(0, pair_wire), Child::field(1, &[2, 1, 7])];
+            let mut index = [Slot::EMPTY; 5];
+            let prepared = outer.prepare::<4>(
+                Input::Children(&mut parts),
+                limits(4)?,
+                &mut stage,
+                &mut index,
+            );
+            if allowed {
+                assert_eq!(prepared?.encoded(), wire);
+            } else {
+                assert_eq!(prepared.err(), Some(Error::Membership));
+            }
+        }
+        let wrong = [48, 8, 160, 3, 2, 1, 4, 2, 1, 7];
+        assert_eq!(
+            outer
+                .decode_exact::<4>(&wrong, limits(4)?, &mut slots)
+                .err(),
+            Some(Error::Constraint)
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn nested_schema_preserves_original_and_limits_depth() -> Result<(), Error> {
     const SHALLOW: usize = Schema::traversal_storage::<1>();
     assert!(Schema::traversal_storage::<4>() > SHALLOW);

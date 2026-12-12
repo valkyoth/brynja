@@ -709,12 +709,16 @@ decide identity; use the resolved identifier.
 ## Schema fields and work limits
 
 Use `Schema::bind_open_pair` with the discriminator type, its canonical
-contents (not the whole TLV), and the caller's mapping. Pass the two
-returned fields together to `Schema::sequence` or the enclosing field list.
-The first requires those exact contents; the second requires the selected
-type. The library does not choose a mapping from an untrusted tag.
+contents (not the whole TLV), and the caller's mapping. Call `pair.schema()`
+on the returned `OpenPair` to borrow one SEQUENCE with a required identifier.
+The mapping chooses `Bound::Required(schema)`, `Bound::Optional(schema)`
+or `Bound::Absent`. Absent forbids even an explicit NULL. Use the complete
+SEQUENCE as a field when nesting; its components cannot be rearranged.
+The library does not choose a mapping from an untrusted tag.
 `exact_contents` checks the constant when building the descriptor, including
-the field's profile, enumeration or named-bit constraint.
+the field's profile, enumeration or named-bit constraint. Construction is
+outside the per-document budget. Use bounded, trusted descriptors and
+reuse them instead of rebuilding them on each read.
 
 Use `Schema::named_bits` for a NamedBitList. An ordinary BIT STRING retains
 trailing zero bits and is not interchangeable with that schema.

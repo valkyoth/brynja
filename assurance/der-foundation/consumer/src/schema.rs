@@ -284,11 +284,19 @@ fn ambiguous_schemas_are_rejected_before_use() {
     assert!(INT.sequence_of(2, 1).is_err());
     let oid = Schema::primitive(BasicType::ObjectIdentifier);
     assert!(Schema::bind_open_pair(oid, b"a", &[]).is_err());
-    assert!(Schema::bind_open_pair(oid, b"a", &[(b"a", INT), (b"a", BOOL)]).is_err());
-    assert!(Schema::bind_open_pair(oid, &[128], &[(&[128], INT)]).is_err());
-    let entries = [(&[42][..], INT), (&[43][..], BOOL)];
-    let fields = Schema::bind_open_pair(oid, &[43], &entries).unwrap();
-    let bound = Schema::sequence(&fields).unwrap();
+    let duplicate = [
+        (b"a".as_slice(), Bound::Required(INT)),
+        (b"a", Bound::Absent),
+    ];
+    assert!(Schema::bind_open_pair(oid, b"a", &duplicate).is_err());
+    assert!(Schema::bind_open_pair(oid, &[128], &[(&[128], Bound::Absent)]).is_err());
+    let entries = [
+        (&[42][..], Bound::Optional(Schema::primitive(Null))),
+        (&[43][..], Bound::Required(BOOL)),
+        (&[44][..], Bound::Absent),
+    ];
+    let pair = Schema::bind_open_pair(oid, &[43], &entries).unwrap();
+    let bound = pair.schema().unwrap();
     emit(
         bound,
         Input::Children(&mut [Child::field(0, &[6, 1, 43]), Child::field(1, TRUE)]),
@@ -315,6 +323,24 @@ fn ambiguous_schemas_are_rejected_before_use() {
     );
     assert!(read(bound, &[48, 3, 1, 1, 255]).is_err());
     assert!(read(bound, &[48, 3, 6, 1, 43]).is_err());
+    for id in [42, 44] {
+        let selector = [id];
+        let pair = Schema::bind_open_pair(oid, &selector, &entries).unwrap();
+        let schema = pair.schema().unwrap();
+        let identifier = [6, 1, id];
+        let first = Child::field(0, &identifier);
+        emit(schema, Input::Children(&mut [first]), &[48, 3, 6, 1, id]);
+        let with_null = [48, 5, 6, 1, id, 5, 0];
+        let mut children = [first, Child::field(1, &[5, 0])];
+        if id == 42 {
+            emit(schema, Input::Children(&mut children), &with_null);
+        } else {
+            assert!(read(schema, &with_null).is_err());
+            assert_eq!(reject_write(schema, &mut children), Error::Membership);
+        }
+        assert!(read(schema, &[48, 6, 6, 1, id, 1, 1, 255]).is_err());
+        assert!(read(schema, &[48, 7, 6, 1, id, 5, 0, 5, 0]).is_err());
+    }
 }
 
 #[test]

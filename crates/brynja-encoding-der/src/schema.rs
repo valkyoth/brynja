@@ -45,7 +45,9 @@
 //! [Schema::traversal_storage] to size the two traversal structures; allow
 //! additional space for call frames, primitive codecs and caller-owned buffers.
 //! Fields and alternatives are trusted and checked for ambiguity at construction
-//! (pairwise comparisons); limit their sizes separately. Every call to prepare
+//! (pairwise comparisons). Construction, including validation of constants,
+//! is outside the document work budget. Bound descriptor sizes separately
+//! and reuse them across documents. Every call to prepare
 //! or decode starts a new budget. Bound repeated calls when assembling subtrees.
 //! Staging, slots and child order may change on failure; only [Document::write_exact]
 //! commits to a final destination. These buffers are for public data only.
@@ -146,6 +148,43 @@ pub struct Schema<'s> {
     tag: Option<Tag>,
     body: Body<'s>,
     exact: Option<&'s [u8]>,
+}
+
+/// Value policy for one entry in a [Schema::bind_open_pair] table.
+#[derive(Clone, Copy)]
+pub enum Bound<'s> {
+    /// The value must occur once and match this schema.
+    Required(Schema<'s>),
+    /// Either omit the value or provide one matching this schema.
+    Optional(Schema<'s>),
+    /// Only the discriminator is permitted. Even an explicit NULL is rejected.
+    Absent,
+}
+
+enum PairFields<'s> {
+    Identifier([Field<'s>; 1]),
+    WithValue([Field<'s>; 2]),
+}
+
+/// One bound SEQUENCE. The fields cannot be extracted and recombined.
+///
+/// ```compile_fail,E0608
+/// use brynja_encoding_der::schema::OpenPair;
+/// fn split(pair: OpenPair<'_>) {
+///     let identifier = pair[0];
+/// }
+/// ```
+pub struct OpenPair<'s>(PairFields<'s>);
+
+impl OpenPair<'_> {
+    /// Borrow the entire SEQUENCE. Field 0 is the identifier and field 1,
+    /// when allowed, is the value. Nest or tag this schema as one unit.
+    pub fn schema(&self) -> Result<Schema<'_>, Error> {
+        Schema::sequence(match &self.0 {
+            PairFields::Identifier(fields) => fields,
+            PairFields::WithValue(fields) => fields,
+        })
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -280,35 +319,39 @@ impl<'s> Schema<'s> {
         Ok(self)
     }
 
-    /// Bind two required fields together: a primitive discriminator constrained
-    /// to the selector's canonical contents, then the schema for that selector.
-    /// Use the pair together in the enclosing field list. The application
-    /// supplies the selector; missing or duplicate matching entries are errors.
+    /// Bind a primitive discriminator to its canonical contents and the
+    /// corresponding value policy. The application supplies the selector;
+    /// missing or duplicate matching entries are errors.
     ///
     /// ```
-    /// use brynja_encoding_der::{BasicType, schema::{Schema, Error}};
+    /// use brynja_encoding_der::{BasicType, schema::{Bound, Schema, Error}};
     /// # fn example() -> Result<(), Error> {
     /// let oid = Schema::primitive(BasicType::ObjectIdentifier);
-    /// let entries = [(&[42][..], Schema::primitive(BasicType::Integer))];
-    /// let fields = Schema::bind_open_pair(oid, &[42], &entries)?;
-    /// let record = Schema::sequence(&fields)?;
+    /// let entries = [
+    ///     (&[42][..], Bound::Optional(Schema::primitive(BasicType::Null))),
+    ///     (&[43][..], Bound::Absent),
+    /// ];
+    /// let pair = Schema::bind_open_pair(oid, &[42], &entries)?;
+    /// let record = pair.schema()?;
     /// # Ok(()) }
     /// # example().unwrap();
     /// ```
     pub fn bind_open_pair(
         discriminator: Self,
         selector: &'s [u8],
-        entries: &[(&[u8], Self)],
-    ) -> Result<[Field<'s>; 2], Error> {
+        entries: &[(&[u8], Bound<'s>)],
+    ) -> Result<OpenPair<'s>, Error> {
         let mut choices = entries.iter().filter(|(k, _)| *k == selector);
         let (_, bound) = choices.next().ok_or(Error::Schema)?;
         if choices.next().is_some() {
             return Err(Error::Schema);
         }
-        Ok([
-            Field::required(discriminator.exact_contents(selector)?),
-            Field::required(*bound),
-        ])
+        let id = Field::required(discriminator.exact_contents(selector)?);
+        Ok(OpenPair(match *bound {
+            Bound::Required(value) => PairFields::WithValue([id, Field::required(value)]),
+            Bound::Optional(value) => PairFields::WithValue([id, Field::optional(value)]),
+            Bound::Absent => PairFields::Identifier([id]),
+        }))
     }
 
     /// Replace the identifier, preserving form. An untagged CHOICE needs

@@ -18,10 +18,15 @@ values at protocol boundaries. Validation does not sanitize text for display.
 Build schemas from trusted descriptors; ambiguity checks compare alternatives
 pairwise. Flatten nested untagged CHOICEs or wrap them explicitly. The initial
 candidate's lookup-only `bind_open` has been replaced by `bind_open_pair`.
-Use both required fields together: a discriminator pinned to the selected
-canonical contents and the corresponding value type from the caller's table.
-The application still selects the mapping. `exact_contents` now validates
-constants immediately under their field's codec and constraints.
+The helper now returns an opaque `OpenPair` instead of two separable fields.
+Use `pair.schema()` to borrow one SEQUENCE with a required identifier pinned
+to the selector and a caller-declared value policy. `Bound::Required` needs
+one matching value, `Bound::Optional` allows zero or one, and `Bound::Absent`
+forbids any value, even NULL. The library does not choose protocol rules.
+
+`exact_contents` validates constants immediately under their field's codec
+and constraints. Bound the trusted descriptor inputs separately: construction
+does not spend a document's work allowance.
 
 | Type or rule | Enforced here |
 | --- | --- |
@@ -48,6 +53,7 @@ and the associated types in [X.680](https://www.itu.int/rec/T-REC-X.680-202102-I
 a const-sized stack, caller-owned node slots and a separate schema work
 allowance. Each IR 108 value now reserves its full bounded replay allowance
 from that shared budget, including under the default Videotex profile.
+Unused allowance is not refunded to other fields.
 `Schema::traversal_storage` reports reader and schema stack structure sizes
 for the selected target and depth, not the total stack requirement.
 Inspect the original root or any child TLV without normalizing or
@@ -64,11 +70,12 @@ Do not use these public buffers for private keys.
 ## Checks and boundaries
 
 - `python3 scripts/pki/check-der-consumer.py --require-complete`: both Rust
-  1.90.0 and 1.100.1, 272 packaged library tests, three reader contracts,
+  1.90.0 and 1.100.1, 273 packaged library tests, three reader contracts,
   doctests, 21 public consumer cases and 23 compatibility cases through each
   of the direct and PKI imports. Cortex-M is a compile check.
-- [Initial platform record](../assurance/der-foundation/v0.34.4-platforms.tsv)
-  and [updated schema runs](../assurance/der-foundation/v0.34.4-schema-update-platforms.tsv):
+- [Initial platform record](../assurance/der-foundation/v0.34.4-platforms.tsv),
+  [updated schema runs](../assurance/der-foundation/v0.34.4-schema-update-platforms.tsv)
+  and [open-pair runs](../assurance/der-foundation/v0.34.4-open-pair-platforms.tsv):
   Linux x86-64, ARM64 and RV64, Apple Silicon, and Windows x64 MSVC on
   Brynja's host-CPU KVM guest. VBS and Memory Integrity were running;
   these were ordinary processes, not enclave tests. ARM64 and RV64 QEMU

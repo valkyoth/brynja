@@ -292,6 +292,18 @@ class ScopedRelease(unittest.TestCase):
                     runpy.run_path(str(gate), run_name='__main__')
                 check.assert_called_once_with(root)
 
+    def test_der_standalone_lock_is_exact_and_local(self):
+        gate = scoped.ROOT / 'scripts/pki/check-der-consumer.py'
+        with patch.object(sys, 'path', [str(gate.parent), *sys.path]):
+            check = runpy.run_path(str(gate))['check_standalone_lock']
+        versions = {'brynja-encoding-der': '0.1.0', 'brynja-core': '0.11.0'}
+        der, core = (dict(name=k, version=v) for k, v in versions.items())
+        check({'package': [core, der]}, versions)
+        for rows in ([der], [der, core, core], [der, dict(core, version='0.11.1')],
+                     [der, dict(core, source='registry+example')], [core, dict(der, source='git+example')]):
+            with self.assertRaisesRegex(ValueError, 'standalone DER lock'):
+                check({'package': rows}, versions)
+
     def test_der_progress_keeps_the_inventory_and_actual_archive_witnesses(self):
         root = scoped.ROOT
         with patch.object(sys, 'path', [str(root / 'scripts/pki'), *sys.path]):
@@ -406,9 +418,16 @@ class ScopedRelease(unittest.TestCase):
     def test_fixed_limb_internal_milestone_is_scoped_and_does_not_publish(self):
         plan = scoped.load('0.34.5')
         commands = {check['id']: check['command'] for check in plan['checks']}
-        self.assertEqual(len(commands), 51)
+        self.assertEqual(len(commands), 54)
         self.assertEqual(commands['der-ownership'], ['python3', 'scripts/pki/check-der-consumer.py'])
         self.assertIn('der-ownership', plan['ci_checks'])
+        self.assertEqual(commands['der-cleanup'], ['python3', 'scripts/pki/check-der-cleanup.py'])
+        fixture = ['cargo', 'test', '--locked', '--offline', '--release', '--manifest-path',
+                   'assurance/der-foundation/ownership/Cargo.toml']
+        self.assertEqual(commands['der-ownership-core'], fixture)
+        self.assertEqual(commands['der-ownership-adapter'], fixture + ['--features', 'adapter'])
+        for check in ('der-cleanup', 'der-ownership-core', 'der-ownership-adapter'):
+            self.assertIn(check, plan['ci_checks'])
         self.assertEqual(commands['prime-field-foundation'], ['python3', 'scripts/cryptography/check-prime-field.py'])
         self.assertIn('crypto-lint', plan['ci_checks'])
         lint = commands['crypto-lint']
@@ -902,7 +921,7 @@ class ScopedRelease(unittest.TestCase):
             self.assertFalse(second.exists())
         self.assertTrue((stale / 'old-test-binary').is_file())
         plan = scoped.load('0.34.5')
-        for name in ('prime-field-foundation', 'fixed-limb-foundation', 'chacha20poly1305-vectors', 'poly1305-vectors'):
+        for name in ('der-ownership-core', 'der-ownership-adapter', 'prime-field-foundation', 'fixed-limb-foundation', 'chacha20poly1305-vectors', 'poly1305-vectors'):
             self.assertTrue(next(c for c in plan['checks'] if c['id'] == name)['fresh_cargo_target'])
 
 

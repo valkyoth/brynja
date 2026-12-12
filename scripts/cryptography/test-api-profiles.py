@@ -304,7 +304,27 @@ def main() -> int:
     assert gmac["operations"]["generate-authenticator"]["output_classification"] == "explicit-public-declassification"
     assert len(first["api_dimensions"]) == 22
     assert len(first["current_secret_owners"]) == 8
-    assert len(first["registered_secret_owners"]) == 10
+    assert len(first["registered_secret_owners"]) == 11
+    der = next(row for row in first["capabilities"] if row["id"] == "format.der.framing")
+    assert set(der["operations"]) == {"encode-public", "decode-public", "encode-secret"}
+    assert der["api"]["ownership"]["owner"] == "0.34.5"
+    assert der["ordinary_hardened_separation"] == "required"
+
+    def remove_der(policy, _surfaces):
+        policy["registered-secret-owner"].remove(der_owner(policy))
+
+    def der_owner(policy):
+        return next(r for r in policy["registered-secret-owner"] if r["capability"] == der["id"])
+
+    rejects(remove_der, "composed secret-owner inventory is incomplete")
+    for field in ("fields", "temporaries", "delegated_owners", "public_metadata"):
+        rejects(lambda policy, _, key=field: der_owner(policy)[key].pop(),
+                "registered owner differs from compiler contract")
+    rejects(lambda policy, _: policy["profile"]["der-format"]["operations"].pop("encode-secret"),
+            "der-format operation inventory drifted")
+    rejects(lambda policy, _: policy["completion-overrides"][der["id"]].pop("cancellation"),
+            "DER secret-output ownership requirements drifted")
+    print("DER public operations and delegated secret-output owner reject seven contract changes")
     assert len(first["planned_secret_owners"]) == 73
     borrowed, = (r for r in first["planned_secret_owners"] if r["capability"] == aead["id"])
     assert borrowed["state"] == "planned" and aead["ordinary_hardened_separation"] == "required"
@@ -362,6 +382,7 @@ def main() -> int:
         "registered.algorithm.sha3-shake",
         "registered.algorithm.sha512-t",
         "registered.algorithm.tuplehash",
+        "registered.format.der.framing",
     ]
     assert first["capabilities"][0]["operations"]
     hashes = {row["id"]: row for row in first["capabilities"]}
@@ -411,10 +432,10 @@ def main() -> int:
                     f"operation {operation} information flow drifted",
                 )
                 downgraded += 1
-    assert downgraded == 25
+    assert downgraded == 26
     print(
         "cryptographic API-profile policy rejects twenty-five structural "
-        "regressions and twenty-five secret-output downgrades"
+        "regressions and twenty-six secret-output downgrades"
     )
     return 0
 

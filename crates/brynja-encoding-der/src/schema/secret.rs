@@ -10,6 +10,12 @@
 //! constant-time serialization. No guarantees for caller copies, registers,
 //! compiler spills, forgotten owners, aborts or OS storage.
 //!
+//! Use a schema only if the caller can disclose DEFAULT equality, SET OF
+//! ordering and comparison timing (including common prefixes). Exact contents
+//! constraints and ENUMERATED membership also compare values. Use mandatory
+//! fields and SEQUENCE OF when omission or ordering must not depend on private
+//! data. This does not make validation constant-time.
+//!
 //! ```
 //! use brynja_core::SecretRegionInitialization;
 //! use brynja_encoding_der::{BasicType, DerLimits, schema::{Limits, Schema}};
@@ -81,6 +87,8 @@ impl<'a> Child<'a> {
     }
 
     /// Include a public, validated field such as an algorithm identifier.
+    /// Every emitted leaf must still satisfy [Destination::encode]'s binary
+    /// profile. Public string and time fields are rejected too.
     pub fn public(index: usize, child: &Document<'_, 'a, '_>) -> Self {
         Self(write::Child::field(index, child.encoded()))
     }

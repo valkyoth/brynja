@@ -5,7 +5,7 @@ Generated from the reviewed policy and semantic standards surfaces. Do not edit 
 - Capabilities: **137**
 - API dimensions per capability: **22**
 - Current secret owners: **8**
-- Registered capability owners: **10**
+- Registered capability owners: **11**
 - Development-only variant owners: **3**
 - Planned secret owners: **73**
 
@@ -16,6 +16,7 @@ Generated from the reviewed policy and semantic standards surfaces. Do not edit 
 | `aead` | 1 |
 | `aead-detached-borrowed` | 1 |
 | `asymmetric` | 6 |
+| `der-format` | 1 |
 | `fixed-hash` | 3 |
 | `general-sha512-t` | 1 |
 | `gmac` | 1 |
@@ -24,7 +25,7 @@ Generated from the reviewed policy and semantic standards surfaces. Do not edit 
 | `poly1305` | 1 |
 | `protocol` | 23 |
 | `public-component` | 42 |
-| `public-format` | 8 |
+| `public-format` | 7 |
 | `rejected` | 4 |
 | `secret-component` | 34 |
 | `secret-format` | 1 |

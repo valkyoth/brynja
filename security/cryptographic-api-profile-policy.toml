@@ -1,4 +1,60 @@
 [[reviewed-source]]
+path = "assurance/der-foundation/consumer/src/secret.rs"
+sha256 = "7378641f7297b8efcbae076208287977c1384b693451564ca307eb75f0653d1b"
+
+[[reviewed-source]]
+path = "assurance/der-foundation/ownership/Cargo.lock"
+sha256 = "46b1a87d201555955f13bfd705fb323d21bb1daa60834155c55933d739443cee"
+
+[[reviewed-source]]
+path = "assurance/der-foundation/ownership/Cargo.toml"
+sha256 = "29ae244b8273b5e38a479c3f8cef230efa8510fda5e0a20e9c5e74145425af00"
+
+[[reviewed-source]]
+path = "assurance/der-foundation/ownership/src/lib.rs"
+sha256 = "ec3df507602862cbb99ded7b67c432f3d96a43027d4646c0b7dbb530c3d5eba2"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-der/Cargo.toml"
+sha256 = "81c2562f8c4fb33c5b860402848721c08ce7961be0536648f8898e2d8f5069d3"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-der/src/lib.rs"
+sha256 = "1118983d4d7b9d792c4bd455d0dece38c157ef37a555fa4971044825be002ce8"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-der/src/schema.rs"
+sha256 = "732ea472e982744c6dd317d596ba43fd99e6aa1d28989968ca25e43fb270d678"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-der/src/schema/read.rs"
+sha256 = "417e897edd6778ccce1d78069b032dbf709d7fb055d559c3ee78455dd4bb9f38"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-der/src/schema/secret.rs"
+sha256 = "ca9062f5ed8177be2a24b2ddb94c665514ce174ec5882ed5a1f498f6e978d43b"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-der/src/schema/secret/tests.rs"
+sha256 = "d51d695fd3840a266ede21e193cc8922a86b0294f38a0a84b4acd25a94c74b87"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-der/src/schema/write.rs"
+sha256 = "7db4462daa84eaed2e6aef41e86c899c5ed377eaadee559eca4deca9fc21bed5"
+
+[[reviewed-source]]
+path = "scripts/cryptography/der_owner_contract.py"
+sha256 = "7b4baa90c3a9a334c42141dd79af07aceed48aa32fcbfb5e272622f4f326281c"
+
+[[reviewed-source]]
+path = "scripts/pki/check-der-cleanup.py"
+sha256 = "c12e1861c0763573ba9c198d74622eda4615abe4777420e6103b14665ea8c856"
+
+[[reviewed-source]]
+path = "scripts/pki/check-der-consumer.py"
+sha256 = "d278273b378b3d89621f541053ee5f19eaa269075e19af44e3df1073c2d24d64"
+
+[[reviewed-source]]
 path = "crates/brynja-cipher-aes/src/aes.rs"
 sha256 = "f7f7a749d3f89803196691949ea8ad3c49ddecd6b4ba571b41528c39970d0b11"
 
@@ -351,6 +407,26 @@ storage = "Apple-Silicon-resident-mappings-and-worker-stack-not-dump-exclusion"
 selection = "explicit-feature-unsupported-target-errors"
 compiled_owners = ["crates/brynja-legacy-hmac-std/src/macos_resident/sha1_compiled.rs#Sha1CompiledSession", "crates/brynja-legacy-hmac-std/src/macos_resident/md5_compiled.rs#Md5BatchSession"]
 cleanup_bindings = ["crates/brynja-legacy-hmac-std/src/macos_resident/mod.rs#Buffers::drop", "crates/brynja-legacy-hmac-std/src/macos_resident/mod.rs#Output::drop", "crates/brynja-legacy-hmac-std/src/macos_resident/md5_compiled/types.rs#Md5BatchOutput"]
+
+[[registered-secret-owner]]
+id = "registered.format.der.framing"
+capability = "format.der.framing"
+milestone = "0.34.5"
+feature = "secret-output"
+symbol = "crates/brynja-encoding-der/src/schema/secret.rs#brynja_encoding_der::schema::secret::Encoded"
+destination_symbol = "crates/brynja-encoding-der/src/schema/secret.rs#brynja_encoding_der::schema::secret::Destination"
+fields = ["Destination.init:secret-region-initialization","Destination.capacity:public","Encoded.0:owned-secret-region"]
+temporaries = ["source:caller-owned-borrow","header:public-tag-and-length","order:references-and-public-metadata","slots:references-and-public-metadata","output:guarded-in-place-no-byte-staging"]
+public_metadata = ["lengths","shape","tags","default-equality-and-omission","set-of-order-and-common-prefix","exact-contents-and-enumeration-comparisons","validation-result"]
+creation_bindings = ["crates/brynja-encoding-der/src/schema/secret.rs#brynja_encoding_der::schema::secret::Destination::new","crates/brynja-core/src/secret_memory.rs#SecretRegionInitialization::begin","crates/brynja-encoding-der/src/schema/secret.rs#brynja_encoding_der::schema::secret::Destination::encode","crates/brynja-core/src/secret_memory.rs#SecretRegionInitialization::finish"]
+transfer_binding = "crates/brynja-encoding-der/src/schema/secret.rs#brynja_encoding_der::schema::secret::Encoded::into_region"
+delegated_owners = ["core.secret-region-initialization","core.owned-secret-region"]
+sanitization_symbol = "crates/brynja-core/src/secret_memory_volatile.rs#zeroize_region_volatile"
+cleanup_callers = ["crates/brynja-core/src/secret_memory.rs#SecretRegionInitialization::drop","crates/brynja-core/src/secret_memory.rs#OwnedSecretRegion::drop","crates/brynja-core/src/secret_memory.rs#OwnedSecretRegion::clear"]
+evidence = ["crates/brynja-encoding-der/src/schema/secret/tests.rs","assurance/der-foundation/consumer/src/secret.rs","assurance/der-foundation/ownership/src/lib.rs","scripts/pki/check-der-cleanup.py","scripts/pki/check-der-consumer.py"]
+storage = "caller-owned-exact"
+output_classification = "typed-secret-owned"
+partial_failure_policy = "clear-complete-secret-destination"
 
 [schema]
 version = 1
@@ -794,6 +870,32 @@ output_classification = "public-non-secret"
 partial_failure_policy = "unchanged-destination"
 verification = "not-applicable"
 
+[profile.der-format]
+kind = "format"
+secret_template = "encoded-secret"
+required = ["operation-direction", "byte-input", "one-shot", "incremental-state", "buffers", "no-std", "import", "export", "ownership", "cancellation"]
+forbidden = ["bit-input", "extendable-output", "generation", "reset", "clone", "snapshot"]
+caller_owned = []
+not_applicable = ["fixed-output", "verification", "overlap", "provider", "backend"]
+optional_isolated = ["hosted-adapter"]
+internal_only = []
+consumers = ["consumer:protocol", "consumer:application"]
+
+[profile.der-format.operations.encode-public]
+output_classification = "public-non-secret"
+partial_failure_policy = "unchanged-destination"
+verification = "not-applicable"
+
+[profile.der-format.operations.decode-public]
+output_classification = "public-non-secret"
+partial_failure_policy = "unchanged-destination"
+verification = "not-applicable"
+
+[profile.der-format.operations.encode-secret]
+output_classification = "typed-secret-owned"
+partial_failure_policy = "clear-complete-secret-destination"
+verification = "not-applicable"
+
 [profile.secret-format]
 kind = "format"
 secret_template = "encoded-secret"
@@ -1012,7 +1114,11 @@ ids = ["algorithm.ecdhe-ml-kem", "algorithm.ed25519", "algorithm.elliptic-curve"
 
 [[assignment]]
 profile = "public-format"
-ids = ["format.asn1.values", "format.delegated-credential", "format.der.framing", "format.ml-kem-pkix-credentials", "format.pem", "format.raw-public-key", "format.x509.signed", "format.x509.unsigned"]
+ids = ["format.asn1.values", "format.delegated-credential", "format.ml-kem-pkix-credentials", "format.pem", "format.raw-public-key", "format.x509.signed", "format.x509.unsigned"]
+
+[[assignment]]
+profile = "der-format"
+ids = ["format.der.framing"]
 
 [[assignment]]
 profile = "secret-format"
@@ -1072,6 +1178,12 @@ ids = [
 [[assignment]]
 profile = "public-component"
 prefixes = ["boundary.", "facility.", "state."]
+
+[completion-overrides."format.der.framing"]
+operation-direction = "0.34.5"
+ownership = "0.34.5"
+cancellation = "0.34.5"
+export = "0.34.5"
 
 [completion-overrides."algorithm.sha2"]
 bit-input = "0.24.7"
@@ -1490,15 +1602,15 @@ sha256 = "cce50eed655542f9e842ee9e0ec7e3255c779c94bedca591b22084f1c7c6b818"
 
 [[reviewed-source]]
 path = "scripts/cryptography/api_profile_contracts.py"
-sha256 = "c93333fd8c504e201f905bd36ee71cb4b0a8f01e2252a4cd4c77d8705bcac5e5"
+sha256 = "4b62ecc19b24367654a1b44a3d1a916e5942c28fd17865816a8981c06267fc64"
 
 [[reviewed-source]]
 path = "scripts/cryptography/api_profile_operations.py"
-sha256 = "6d8dabab3361a71acacda4bc364380bf9c10e6a005984b1ba774f4f1a6a287a3"
+sha256 = "bd9ff09c9deb3ac2b4fb5690c38e389979995fc42e458d440227d931506e6d0f"
 
 [[reviewed-source]]
 path = "scripts/cryptography/api_profile_model.py"
-sha256 = "1288a1ea0f445f206af5aa075f036d2ece0f5acc33b0e264fed2ac96eccb1a13"
+sha256 = "4d92f0a636ca4ed062807a5bad175f82e95ba463a283e6001ff122abe732e977"
 
 [[reviewed-source]]
 path = "scripts/cryptography/check-secret-owner-compiler.py"
@@ -1518,7 +1630,7 @@ sha256 = "107bfea74f0dacc422e930332485ac3279a70a087fc74a30d3628196c676779d"
 
 [[reviewed-source]]
 path = "scripts/cryptography/test-api-profiles.py"
-sha256 = "d13772b1d29e9f9eb6254a0750add07daeceebde06c8c9d90b065e8b59ac9cac"
+sha256 = "d055e1970baf0f45ad99471526b0b4b5ad010cd46d17c036212e7e6dabc099a8"
 
 [[reviewed-source]]
 path = "crates/brynja-aead-chacha20poly1305/src/lib.rs"
@@ -2846,7 +2958,7 @@ sha256 = "ac0a4d9f9d19b73b40a97a0052363418cbf81863f34f806b74a4aff82e8dddcd"
 
 [[reviewed-source]]
 path = "scripts/cryptography/legacy_hmac_owner_tests.py"
-sha256 = "df9c639967f9d6402911c375481f847985a77c878fd7db917296f496a31384f2"
+sha256 = "7692512e222e13b4f13ca06952fa1f8d9a50adae8987c4ed996138f39ff31fbb"
 
 [[reviewed-source]]
 path = "scripts/legacy-hmac/check-legacy-hmac-cleanup.py"

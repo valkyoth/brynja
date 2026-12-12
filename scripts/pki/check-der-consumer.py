@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import sys
 import tarfile
+import tomllib
 import asn1_value_policy
 import der_progress
 
@@ -33,6 +34,12 @@ SCHEMA_CONSUMER = {
     'schema::strings::agreements_are_not_inferred_by_open_types',
 }
 SECRET_LIBRARY = {
+    'schema::secret::tests::private_set_orders_fields_by_tag_not_declaration',
+    'schema::secret::tests::omitted_private_default_requires_exact_shorter_destination',
+    'schema::secret::tests::explicit_wrapper_validates_child_before_release',
+    'schema::secret::tests::child_limit_clears_destination_without_consuming_children',
+    'schema::secret::tests::public_child_cannot_expand_the_binary_leaf_profile',
+    'schema::secret::tests::choice_rejects_children_and_primitive_inputs',
     'schema::secret::tests::cancel_replace_transfer_and_drop_clear_only_the_owned_range',
     'schema::secret::tests::adjacent_cleanup_unwind_clears_partial_and_complete_values',
     'schema::secret::tests::failure_before_during_and_after_initialization_clears_capacity',
@@ -43,6 +50,14 @@ SECRET_CONSUMER = {
     'secret::tests::nested_private_octets_and_public_version',
     'secret::tests::long_form_and_late_failure',
 }
+
+
+def check_standalone_lock(lock, versions):
+    packages = lock['package']
+    if (len(packages) != len(versions)
+            or any('source' in p for p in packages)
+            or {p['name']: p['version'] for p in packages} != versions):
+        raise ValueError('standalone DER lock must contain only the exact DER and core archives')
 
 
 def main():
@@ -82,6 +97,10 @@ def main():
         (standalone.parent / 'Cargo.toml').write_text(
             f'[workspace]\nmembers = ["{standalone.name}"]\nresolver = "3"\n')
         run(['cargo', '+' + ENDPOINTS[0], *patches, 'generate-lockfile', '--offline'], standalone, env)
+        standalone_archives = {name: manifests[name] for name in (direct, core)}
+        versions = {name: tomllib.loads(path.read_text())['package']['version']
+                    for name, path in standalone_archives.items()}
+        check_standalone_lock(tomllib.loads((standalone.parent / 'Cargo.lock').read_text()), versions)
         for version in ENDPOINTS:
             cargo = ['cargo', '+' + version, *patches]
             flags = ['--locked', '--offline']
@@ -94,6 +113,9 @@ def main():
                     or [d['name'] for d in packages[leaf]['dependencies']] != [direct]):
                 raise ValueError('DER allows only optional core; PKI must depend only on DER')
             secret = ['--features', 'secret-output']
+            for features, expected in (([], {direct: manifests[direct]}), (secret, standalone_archives)):
+                info = run(cargo + ['metadata', '--format-version=1', *flags, *features], standalone, env)
+                require_archive_graph(json.loads(info.stdout), expected)
             enabled = json.loads(run(cargo + ['metadata', '--format-version=1', *flags, *secret], consumer, env).stdout)
             require_archive_graph(enabled, manifests)
             # Run the leaf's own test target in the unpacked crate, not from a

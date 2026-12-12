@@ -21,8 +21,11 @@ The archive gate below runs public tests without core, then enables
 bundle now contains three archives. Its 23 consumer tests include the
 [two private-output cases](consumer/src/secret.rs). These use fixed test
 bytes, never keys. The optional storage adapter is a separate local consumer.
+Push CI and the candidate gate require the archive replay and all three
+checks below. For a local replay, fetch the locked dependencies first.
 
 ```sh
+cargo fetch --locked --manifest-path assurance/der-foundation/ownership/Cargo.toml
 python3 scripts/pki/check-der-cleanup.py
 cargo test --locked --offline --release --manifest-path assurance/der-foundation/ownership/Cargo.toml
 cargo test --locked --offline --release --manifest-path assurance/der-foundation/ownership/Cargo.toml --features adapter

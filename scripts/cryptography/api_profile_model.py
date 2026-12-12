@@ -309,6 +309,10 @@ def validate_policy(policy: dict, surfaces: dict, root: Path = ROOT) -> dict[str
     for name, profile in policy["profile"].items():
         validate_profile(name, profile, set(dimensions), policy)
     assignments = assignment_map(policy, set(semantic))
+    try:
+        contracts.der_owner_contract.validate_profile(policy, assignments)
+    except ValueError as error:
+        fail(str(error))
     detached = "aead-detached-borrowed"
     if {k for k, v in assignments.items() if v == detached} != {"algorithm.chacha20-poly1305"}:
         fail("detached AEAD capability assignment drifted")
@@ -372,7 +376,9 @@ def validate_secret_policy(
         composed = contracts.COMPOSED_OWNER_CONTRACTS.get(owner.get("id"))
         if composed is not None:
             try:
-                if owner["id"] == contracts.hkdf_owner_contract.ID:
+                if owner["id"] == contracts.der_owner_contract.ID:
+                    contracts.der_owner_contract.validate_delegation(policy["current-secret-owner"])
+                elif owner["id"] == contracts.hkdf_owner_contract.ID:
                     contracts.hkdf_owner_contract.validate(root, owner, registered, policy["current-secret-owner"])
                 else:
                     contracts.hmac_owner_contract.validate(root, owner, registered)
@@ -401,6 +407,10 @@ def validate_secret_policy(
             fail(f"registered owner lacks compiler contract: {owner['id']}")
         if owner != {"id": owner["id"], **contract["record"]}:
             fail(f"registered owner differs from compiler contract: {owner['id']}")
+        if owner["id"] == contracts.der_owner_contract.ID:
+            for target in (owner["symbol"], owner["destination_symbol"], owner["transfer_binding"],
+                           owner["sanitization_symbol"], *owner["creation_bindings"], *owner["cleanup_callers"]):
+                validate_target(root, target, "DER secret-output binding")
         for evidence in owner["evidence"]:
             validate_target(root, evidence, f"registered secret owner {owner['id']} evidence")
         for target in owner.get("cleanup_bindings", []):

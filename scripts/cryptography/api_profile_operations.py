@@ -62,6 +62,11 @@ OPERATION_CONTRACTS = {
     "public-component": {
         "public-component-output": ("public-non-secret", "unchanged-destination", "not-applicable"),
     },
+    "der-format": {
+        "decode-public": ("public-non-secret", "unchanged-destination", "not-applicable"),
+        "encode-public": ("public-non-secret", "unchanged-destination", "not-applicable"),
+        "encode-secret": ("typed-secret-owned", "clear-complete-secret-destination", "not-applicable"),
+    },
     "public-format": {
         "decode-public": ("public-non-secret", "unchanged-destination", "not-applicable"),
         "encode-public": ("public-non-secret", "unchanged-destination", "not-applicable"),

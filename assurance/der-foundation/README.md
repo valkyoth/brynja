@@ -20,10 +20,11 @@ The [schema tests](consumer/src/schema.rs) use only the packaged public
 API. The [string cases](consumer/src/schema/strings.rs) distinguish a
 field's selected alternatives from the unchanged PKI compatibility table.
 Run `python3 scripts/pki/check-der-consumer.py --require-complete` to
-require all ten named schema consumer cases and three schema library tests
+require all ten named schema consumer cases and six schema library tests
 alongside the previous witnesses. See the [schema notes](../../release-notes/RELEASE_NOTES_0.34.4.md).
 
-The [v0.34.4 platform file](v0.34.4-platforms.tsv) records 50 optimized
+The [initial v0.34.4 platform file](v0.34.4-platforms.tsv) and the separate
+[schema update](v0.34.4-schema-update-platforms.tsv) each record 50 optimized
 executables and 20 emulated runs using the same Linux ARM64/RV64 binaries.
 Each compiler and target ran 21 consumer cases and the 46 original
 direct and compatibility cases. The earlier matrix stays separate.

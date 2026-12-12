@@ -41,6 +41,9 @@
 //!
 //! Use a separate [Slot] per encoded node, including the root. The traversal
 //! stack is sized by the const parameter; it must cover the configured depth.
+//! Storage grows with `STACK` even on shallow inputs. On small targets use
+//! [Schema::traversal_storage] to size the two traversal structures; allow
+//! additional space for call frames, primitive codecs and caller-owned buffers.
 //! Fields and alternatives are trusted and checked for ambiguity at construction
 //! (pairwise comparisons); limit their sizes separately. Every call to prepare
 //! or decode starts a new budget. Bound repeated calls when assembling subtrees.
@@ -104,8 +107,10 @@ impl From<BasicError> for Error {
 }
 
 /// Per-operation limits. The reader retains its independent DER framing limits.
-/// Schema work counts descriptor visits, contents and dictionary bytes, and
-/// ordering and equality comparisons. The writer also charges staging and
+/// Schema work counts descriptor visits, contents bytes, and ordering and
+/// equality comparisons. For a Videotex value with an IR 108 entry, it also
+/// reserves the entire per-value allowance for dictionary loads and replay
+/// before decoding. Unused allowance is not refunded. The writer charges staging and
 /// sorting against the same allowance as the subsequent validation walk.
 #[derive(Clone, Copy)]
 pub struct Limits {
@@ -223,8 +228,14 @@ impl<'s> Schema<'s> {
     }
 
     /// One explicitly selected primitive, using its ordinary profile.
+    /// [BasicType::BitString] retains significant trailing zeros. For a
+    /// NamedBitList use [Self::named_bits] instead. For membership in a
+    /// closed ENUMERATED type use [Self::enumerated].
     pub const fn primitive(kind: BasicType) -> Self {
-        Self::universal(kind.tag(), false, Body::Basic(kind))
+        match kind {
+            BasicType::VideotexString => Self::videotex(VideotexStringProfile::new(usize::MAX)),
+            _ => Self::universal(kind.tag(), false, Body::Basic(kind)),
+        }
     }
 
     /// Closed ENUMERATED: each declared value is a distinct, minimal
@@ -258,25 +269,46 @@ impl<'s> Schema<'s> {
     }
 
     /// Constrain a primitive to these exact contents, for example a
-    /// particular object identifier bound to an open component.
+    /// particular object identifier. Checks the constant under this primitive's
+    /// profile and constraints now, before any document is processed.
     pub fn exact_contents(mut self, bytes: &'s [u8]) -> Result<Self, Error> {
         if self.exact.is_some() || self.tag.is_none_or(|t| t.is_constructed()) {
             return Err(Error::Schema);
         }
+        self.primitive_value(bytes, bytes.len(), |_| Ok(()))?;
         self.exact = Some(bytes);
         Ok(self)
     }
 
-    /// Bind an open component to a trusted schema selected by the application.
-    /// Missing or duplicate matching entries are errors. Bind the discriminator
-    /// in the enclosing schema too, e.g. with [Self::exact_contents].
-    pub fn bind_open(selector: &[u8], entries: &[(&[u8], Self)]) -> Result<Self, Error> {
+    /// Bind two required fields together: a primitive discriminator constrained
+    /// to the selector's canonical contents, then the schema for that selector.
+    /// Use the pair together in the enclosing field list. The application
+    /// supplies the selector; missing or duplicate matching entries are errors.
+    ///
+    /// ```
+    /// use brynja_encoding_der::{BasicType, schema::{Schema, Error}};
+    /// # fn example() -> Result<(), Error> {
+    /// let oid = Schema::primitive(BasicType::ObjectIdentifier);
+    /// let entries = [(&[42][..], Schema::primitive(BasicType::Integer))];
+    /// let fields = Schema::bind_open_pair(oid, &[42], &entries)?;
+    /// let record = Schema::sequence(&fields)?;
+    /// # Ok(()) }
+    /// # example().unwrap();
+    /// ```
+    pub fn bind_open_pair(
+        discriminator: Self,
+        selector: &'s [u8],
+        entries: &[(&[u8], Self)],
+    ) -> Result<[Field<'s>; 2], Error> {
         let mut choices = entries.iter().filter(|(k, _)| *k == selector);
         let (_, bound) = choices.next().ok_or(Error::Schema)?;
         if choices.next().is_some() {
             return Err(Error::Schema);
         }
-        Ok(*bound)
+        Ok([
+            Field::required(discriminator.exact_contents(selector)?),
+            Field::required(*bound),
+        ])
     }
 
     /// Replace the identifier, preserving form. An untagged CHOICE needs

@@ -334,7 +334,7 @@ class ScopedRelease(unittest.TestCase):
                         progress.validate(modified, tags)
 
     def test_der_frozen_platform_record_keeps_each_execution_and_replay(self):
-        for milestone in ('0.34.3', '0.34.4'):
+        for milestone in ('0.34.3', '0.34.4', '0.34.4-schema-update'):
             with self.subTest(milestone=milestone):
                 self.check_der_platform_record(milestone)
 

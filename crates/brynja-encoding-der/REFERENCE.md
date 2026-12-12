@@ -17,6 +17,7 @@
 - [Duration and TIME](#duration-and-time)
 - [REAL](#real)
 - [OID-IRI](#oid-iri)
+- [Schema fields and work limits](#schema-fields-and-work-limits)
 - [Reader limits](#reader-limits)
 - [Writing one frame](#writing-one-frame)
 
@@ -704,6 +705,28 @@ establish that two spellings name different objects. Resolve relative paths
 against the application's trusted starting node. Labels may contain invisible
 or bidirectional formatting characters. Do not compare rendered labels to
 decide identity; use the resolved identifier.
+
+## Schema fields and work limits
+
+Use `Schema::bind_open_pair` with the discriminator type, its canonical
+contents (not the whole TLV), and the caller's mapping. Pass the two
+returned fields together to `Schema::sequence` or the enclosing field list.
+The first requires those exact contents; the second requires the selected
+type. The library does not choose a mapping from an untrusted tag.
+`exact_contents` checks the constant when building the descriptor, including
+the field's profile, enumeration or named-bit constraint.
+
+Use `Schema::named_bits` for a NamedBitList. An ordinary BIT STRING retains
+trailing zero bits and is not interchangeable with that schema.
+
+In addition to the contents length, each Videotex field with an IR 108 entry
+reserves its full replay allowance from the shared schema work limit. This
+is the smaller of the profile limit and eight times the combined contents
+and dictionary length. Unused allowance is not returned to siblings.
+Budget this separately from DER framing. `Schema::traversal_storage::<N>()`
+reports the target-specific bytes for the reader and schema level array,
+not total stack usage. Allow for primitive calls, local buffers and compiler
+temporaries as well. Choose a modest depth on embedded targets.
 
 ## Reader limits
 

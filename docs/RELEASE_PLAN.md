@@ -8198,6 +8198,7 @@ Deliverables:
 
 - Expose one documented command for real structured-data and secret-container examples using only public leaf and brynja-pki compatibility APIs.
 - Reconcile every X.690 DER type/rule inventory entry with a usable paired codec, package path, authority and evidence; support required DER rules completely without claiming an ASN.1 compiler or BER/CER implementation.
+- Before claiming schema coverage, identify the SIZE and integer range checks, extension additions, opaque value preservation and recursive type support needed by the first named consumers. For each, record whether the leaf or a caller enforces it and test the boundary. Unknown fields still fail closed unless explicitly admitted; retaining bytes alone never validates their meaning.
 - Close B1b with the JIS C 6225:1979 / X 0207:1979 CEX command and operand tables. The v0.34.3 agreement covers only six JAPAN/MARC controls, not the complete table. `python3 scripts/pki/der_progress.py --require-full-repertoire` and the package gate must pass before this milestone; do not broaden a repertoire by treating unverified operands as opaque bytes.
 - Record a scalar-only codec disposition, combine portable and final acceptance here, and update implementation tables only after all earlier DER stops and this gate pass.
 

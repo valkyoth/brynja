@@ -16,9 +16,12 @@ a private agreement from the input. Check `uses_agreement()` on primitive
 values at protocol boundaries. Validation does not sanitize text for display.
 
 Build schemas from trusted descriptors; ambiguity checks compare alternatives
-pairwise. Flatten nested untagged CHOICEs or wrap them explicitly. Bind an open
-type from a caller-owned table; also constrain any encoded discriminator with
-`exact_contents`. There is no wildcard decoder for unknown extensions.
+pairwise. Flatten nested untagged CHOICEs or wrap them explicitly. The initial
+candidate's lookup-only `bind_open` has been replaced by `bind_open_pair`.
+Use both required fields together: a discriminator pinned to the selected
+canonical contents and the corresponding value type from the caller's table.
+The application still selects the mapping. `exact_contents` now validates
+constants immediately under their field's codec and constraints.
 
 | Type or rule | Enforced here |
 | --- | --- |
@@ -30,6 +33,10 @@ type from a caller-owned table; also constrain any encoded discriminator with
 | EMBEDDED PDV / CHARACTER STRING | The six identification forms, absent descriptor and transfer octets. No interpretation of the character or data transfer syntax. |
 
 These are explicit descriptors, not a compiler for arbitrary ASN.1 constraints.
+General SIZE and integer ranges remain application checks. Descriptors are
+finite and nonrecursive. Unknown fields are rejected, with no automatic
+extension handling or opaque ANY. Reconcile these limits with the named
+consumers before v0.34.6 acceptance.
 The wire cases use [X.690](https://www.itu.int/rec/T-REC-X.690-202102-I/en)
 §§8.9–18, 8.24, 10–11 (including the independent §8.14.4 tagging example)
 and the associated types in [X.680](https://www.itu.int/rec/T-REC-X.680-202102-I/en)
@@ -39,7 +46,11 @@ and the associated types in [X.680](https://www.itu.int/rec/T-REC-X.680-202102-I
 
 `Schema::decode_exact` checks one complete document with an iterative reader,
 a const-sized stack, caller-owned node slots and a separate schema work
-allowance. Inspect the original root or any child TLV without normalizing or
+allowance. Each IR 108 value now reserves its full bounded replay allowance
+from that shared budget, including under the default Videotex profile.
+`Schema::traversal_storage` reports reader and schema stack structure sizes
+for the selected target and depth, not the total stack requirement.
+Inspect the original root or any child TLV without normalizing or
 rebuilding signed bytes. Signature verification remains a separate operation.
 
 `Schema::prepare` takes primitive contents, complete children or one complete
@@ -53,10 +64,11 @@ Do not use these public buffers for private keys.
 ## Checks and boundaries
 
 - `python3 scripts/pki/check-der-consumer.py --require-complete`: both Rust
-  1.90.0 and 1.100.1, 269 packaged library tests, three reader contracts,
+  1.90.0 and 1.100.1, 272 packaged library tests, three reader contracts,
   doctests, 21 public consumer cases and 23 compatibility cases through each
   of the direct and PKI imports. Cortex-M is a compile check.
-- [Platform record](../assurance/der-foundation/v0.34.4-platforms.tsv):
+- [Initial platform record](../assurance/der-foundation/v0.34.4-platforms.tsv)
+  and [updated schema runs](../assurance/der-foundation/v0.34.4-schema-update-platforms.tsv):
   Linux x86-64, ARM64 and RV64, Apple Silicon, and Windows x64 MSVC on
   Brynja's host-CPU KVM guest. VBS and Memory Integrity were running;
   these were ordinary processes, not enclave tests. ARM64 and RV64 QEMU

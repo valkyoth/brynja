@@ -15,6 +15,9 @@ SCHEMA_LIBRARY = {
     'schema::tests::nested_schema_preserves_original_and_limits_depth',
     'schema::tests::set_of_all_small_permutations_and_fixed_commit',
     'schema::tests::schema_budget_shared_across_children',
+    'schema::tests::constants_follow_the_selected_codec_at_construction',
+    'schema::tests::replay_reservation_is_shared_by_reader_and_writer',
+    'schema::tests::replay_ceiling_covers_default_and_agreed_profiles',
 }
 SCHEMA_CONSUMER = {
     'schema::enumeration_and_named_bit_constraints',

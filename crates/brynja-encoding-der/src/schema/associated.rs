@@ -91,7 +91,6 @@ impl<'s> External<'s> {
             (indirect, BasicType::Integer),
         ] {
             if let Some(contents) = reference {
-                kind.from_contents(contents, contents.len())?;
                 *fields.get_mut(len).ok_or(Error::Schema)? =
                     Field::required(Schema::primitive(kind).exact_contents(contents)?);
                 len = len.checked_add(1).ok_or(Error::Schema)?;

@@ -282,11 +282,39 @@ fn ambiguous_schemas_are_rejected_before_use() {
     assert!(INT.implicit(Universal, 3).is_err());
     assert!(INT.explicit(Universal, 9).is_err());
     assert!(INT.sequence_of(2, 1).is_err());
-    assert!(Schema::bind_open(b"a", &[]).is_err());
-    assert!(Schema::bind_open(b"a", &[(b"a", INT), (b"a", BOOL)]).is_err());
-    let bound = Schema::bind_open(b"b", &[(b"a", INT), (b"b", BOOL)]).unwrap();
-    assert_eq!(read(bound, ONE), Err(Error::Tag));
-    assert!(read(bound, TRUE).is_ok());
+    let oid = Schema::primitive(BasicType::ObjectIdentifier);
+    assert!(Schema::bind_open_pair(oid, b"a", &[]).is_err());
+    assert!(Schema::bind_open_pair(oid, b"a", &[(b"a", INT), (b"a", BOOL)]).is_err());
+    assert!(Schema::bind_open_pair(oid, &[128], &[(&[128], INT)]).is_err());
+    let entries = [(&[42][..], INT), (&[43][..], BOOL)];
+    let fields = Schema::bind_open_pair(oid, &[43], &entries).unwrap();
+    let bound = Schema::sequence(&fields).unwrap();
+    emit(
+        bound,
+        Input::Children(&mut [Child::field(0, &[6, 1, 43]), Child::field(1, TRUE)]),
+        &[48, 6, 6, 1, 43, 1, 1, 255],
+    );
+    assert_eq!(
+        read(bound, &[48, 6, 6, 1, 42, 1, 1, 255]),
+        Err(Error::Constraint)
+    );
+    assert_eq!(
+        reject_write(
+            bound,
+            &mut [Child::field(0, &[6, 1, 42]), Child::field(1, TRUE)]
+        ),
+        Error::Constraint
+    );
+    assert!(read(bound, &[48, 6, 6, 1, 43, 2, 1, 1]).is_err());
+    assert_eq!(
+        reject_write(
+            bound,
+            &mut [Child::field(0, &[6, 1, 43]), Child::field(1, ONE)]
+        ),
+        Error::Tag
+    );
+    assert!(read(bound, &[48, 3, 1, 1, 255]).is_err());
+    assert!(read(bound, &[48, 3, 6, 1, 43]).is_err());
 }
 
 #[test]

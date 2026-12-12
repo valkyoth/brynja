@@ -101,17 +101,29 @@ fn agreements_are_not_inferred_by_open_types() {
         ),
     ] {
         let entries = [(b"id".as_slice(), codec)];
+        let selector = Schema::primitive(OctetString);
         assert_eq!(
-            Schema::bind_open(b"unknown", &entries).err(),
+            Schema::bind_open_pair(selector, b"unknown", &entries).err(),
             Some(Error::Schema)
         );
-        let bound = Schema::bind_open(b"id", &entries).unwrap();
-        let mut slots = [Slot::EMPTY];
-        let doc = bound.decode_exact::<8>(wire, limits(), &mut slots).unwrap();
-        let value = doc.node(0).unwrap().value().unwrap();
+        let fields = Schema::bind_open_pair(selector, b"id", &entries).unwrap();
+        let bound = Schema::sequence(&fields).unwrap();
+        let mut slots = [Slot::EMPTY; 3];
+        let mut stage = [0; 64];
+        let doc = bound
+            .prepare::<8>(
+                Input::Children(&mut [Child::field(0, b"\x04\x02id"), Child::field(1, wire)]),
+                limits(),
+                &mut stage,
+                &mut slots,
+            )
+            .unwrap();
+        let value = doc.node(2).unwrap().value().unwrap();
         assert_eq!(value.kind(), kind);
         assert!(value.uses_agreement());
-        emit(bound, Input::Primitive(value.contents()), wire);
+        assert_eq!(doc.node(2).unwrap().element().encoded(), wire);
+        read(bound, doc.encoded()).unwrap();
+        emit(codec, Input::Primitive(value.contents()), wire);
         let ordinary = Schema::primitive(kind);
         assert!(matches!(read(ordinary, wire), Err(Error::Value(_))));
         assert!(matches!(

@@ -93,24 +93,26 @@ impl<'s> Schema<'s> {
         }
         Ok(None)
     }
-    fn primitive_value<'a>(
+    // Both trusted constants and wire values use the same validation rules.
+    // Only the wire traversal debits the document's work budget.
+    pub(super) fn primitive_value<'a>(
         self,
         bytes: &'a [u8],
-        limits: &mut Limits,
+        max: usize,
+        mut charge: impl FnMut(usize) -> Result<(), Error>,
     ) -> Result<BasicValue<'a>, Error> {
-        limits.charge(bytes.len())?;
+        charge(bytes.len())?;
         if self.exact.is_some_and(|expected| bytes != expected) {
             return Err(Error::Constraint);
         }
-        let max = limits.der.value_bytes();
         Ok(match self.body {
             Body::Basic(kind) => kind.from_contents(bytes, max)?,
             Body::Enumerated(allowed) => {
                 let value = crate::BasicType::Enumerated.from_contents(bytes, max)?;
                 for &candidate in allowed {
-                    limits.charge(1)?;
+                    charge(1)?;
                     if bytes.len() == candidate.len() {
-                        limits.charge(bytes.len())?;
+                        charge(bytes.len())?;
                         if bytes == candidate {
                             return Ok(value);
                         }
@@ -136,11 +138,21 @@ impl<'s> Schema<'s> {
             }
             Body::General(profile) => profile.from_contents(bytes, max)?,
             Body::Videotex(profile) => {
-                limits.charge(profile.definitions.len())?;
+                if let Some(allowance) = profile.replay_allowance(bytes) {
+                    charge(allowance)?;
+                }
                 profile.from_contents(bytes, max)?
             }
             _ => return Err(Error::Tag),
         })
+    }
+
+    /// Combined size in bytes of the reader and schema level array for
+    /// this target and depth. Not a bound on total stack use. This excludes
+    /// compiler temporaries, call frames, primitive codecs and caller buffers.
+    pub const fn traversal_storage<const STACK: usize>() -> usize {
+        core::mem::size_of::<Reader<'_, STACK>>()
+            .saturating_add(core::mem::size_of::<[Option<Level<'_>>; STACK]>())
     }
 
     /// Check exactly one complete TLV. One reader, node array and work
@@ -201,7 +213,11 @@ impl<'s> Schema<'s> {
                     required: 0,
                 });
             } else {
-                node.value = Some(schema.primitive_value(item.contents(), &mut limits)?);
+                node.value = Some(schema.primitive_value(
+                    item.contents(),
+                    limits.der.value_bytes(),
+                    |n| limits.charge(n),
+                )?);
             }
             out.0 = Some(node);
         }

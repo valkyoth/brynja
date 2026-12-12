@@ -278,14 +278,8 @@ pub(super) fn videotex(
     bytes: &[u8],
     mut profile: super::VideotexStringProfile<'_>,
 ) -> Result<(), BasicError> {
-    if bytes.windows(3).any(|w| w == b"\x1b%A") {
-        // One allowance per value, not per segment or cache entry. Count the
-        // supplied dictionary once when sizing it, but charge every reload.
-        let ceiling = bytes
-            .len()
-            .saturating_add(profile.definitions.len())
-            .saturating_mul(8);
-        profile.budget = profile.budget.min(ceiling);
+    if let Some(allowance) = profile.replay_allowance(bytes) {
+        profile.budget = allowance;
         return with_session(bytes, profile);
     }
     walk(BasicType::VideotexString, bytes, None, None)

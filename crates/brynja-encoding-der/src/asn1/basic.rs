@@ -32,6 +32,7 @@ pub enum BasicType {
     /// Minimal signed two's-complement INTEGER.
     Integer,
     /// Unnamed BIT STRING (significant trailing zero bits are preserved).
+    /// For a NamedBitList use [crate::schema::Schema::named_bits] instead.
     BitString,
     /// OCTET STRING.
     OctetString,

@@ -191,7 +191,7 @@ pub enum VideotexReentry {
 /// ```
 #[derive(Clone, Copy)]
 pub struct VideotexStringProfile<'d> {
-    pub(crate) definitions: &'d [u8],
+    pub(super) definitions: &'d [u8],
     pub(super) budget: usize,
     pub(super) reentry: VideotexReentry,
     pub(super) presentation: bool,
@@ -212,6 +212,19 @@ impl<'d> VideotexStringProfile<'d> {
             reentry: VideotexReentry::RequireReset,
             presentation: false,
         }
+    }
+
+    // One allowance per value. Count the supplied dictionary once when
+    // sizing it, but charge every reload. Keep schema and codec in sync.
+    pub(crate) fn replay_allowance(self, bytes: &[u8]) -> Option<usize> {
+        if !bytes.windows(3).any(|w| w == b"\x1b%A") {
+            return None;
+        }
+        let ceiling = bytes
+            .len()
+            .saturating_add(self.definitions.len())
+            .saturating_mul(8);
+        Some(self.budget.min(ceiling))
     }
 
     /// Initialize each new IR 108 session from complete DEF or DEFT

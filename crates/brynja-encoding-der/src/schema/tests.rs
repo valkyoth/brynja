@@ -21,6 +21,9 @@ fn limits(depth: usize) -> Result<Limits, Error> {
 
 #[test]
 fn nested_schema_preserves_original_and_limits_depth() -> Result<(), Error> {
+    const SHALLOW: usize = Schema::traversal_storage::<1>();
+    assert!(Schema::traversal_storage::<4>() > SHALLOW);
+    assert!(SHALLOW > core::mem::size_of::<crate::Reader<'_, 1>>());
     let inner = INT.explicit(TagClass::ContextSpecific, 2)?;
     let outer = inner.sequence_of(1, 1)?;
     let wire = [48, 5, 162, 3, 2, 1, 1];
@@ -35,6 +38,114 @@ fn nested_schema_preserves_original_and_limits_depth() -> Result<(), Error> {
             .decode_exact::<4>(&wire, limits(1)?, &mut slots)
             .is_err()
     );
+    Ok(())
+}
+
+#[test]
+fn constants_follow_the_selected_codec_at_construction() -> Result<(), Error> {
+    let oid = Schema::primitive(BasicType::ObjectIdentifier);
+    let tagged = INT.implicit(TagClass::Application, 3)?;
+    let declared = Schema::enumerated(&[&[1], &[2]])?;
+    let text = Schema::general(GeneralStringProfile::STANDARD.with_japan_marc_cex());
+    let marc = b"\x1b&@\x1b$B!!\x1b!F\x1cN!!\x1cO";
+    let video = Schema::videotex(VideotexStringProfile::new(5).with_definitions(b"\x80!X\x85"));
+    let body = b"\x1b%A\x1b.z\x19!\x1b%@";
+    for (schema, good, bad) in [
+        (oid, &[42][..], &[128][..]),
+        (tagged, &[0, 128], &[0, 1]),
+        (declared, &[1], &[3]),
+        (Schema::named_bits(1), &[7, 128], &[0, 128]),
+        (text, marc, b"\x1b!"),
+        (video, body, b"\x1b%A"),
+    ] {
+        assert!(schema.exact_contents(bad).is_err());
+        let pinned = schema.exact_contents(good)?;
+        assert_eq!(pinned.exact_contents(good).err(), Some(Error::Schema));
+        pinned.prepare::<4>(
+            Input::Primitive(good),
+            limits(4)?,
+            &mut [0; 32],
+            &mut [Slot::EMPTY],
+        )?;
+    }
+    assert!(
+        Schema::primitive(BasicType::GeneralString)
+            .exact_contents(marc)
+            .is_err()
+    );
+    assert!(
+        Schema::primitive(BasicType::VideotexString)
+            .exact_contents(body)
+            .is_err()
+    );
+    Ok(())
+}
+
+#[test]
+fn replay_ceiling_covers_default_and_agreed_profiles() -> Result<(), Error> {
+    let standard = Schema::primitive(BasicType::VideotexString);
+    let custom =
+        Schema::videotex(VideotexStringProfile::new(usize::MAX).with_definitions(b"\x80!X\x85"));
+    // The limit counts actual contents and dictionary size once. Text
+    // without an IR 108 entry never loads definitions or replays macros.
+    for (schema, wire, work) in [
+        (standard, &b"\x15\x07\x1b%AX\x1b%@"[..], 1 + 7 + 8 * 7),
+        (
+            custom,
+            b"\x15\x0b\x1b%A\x1b.z\x19!\x1b%@",
+            1 + 11 + 8 * (11 + 4),
+        ),
+        (custom, b"\x15\x01A", 2),
+    ] {
+        let mut budget = limits(4)?;
+        budget.work = work;
+        schema.decode_exact::<4>(wire, budget, &mut [Slot::EMPTY])?;
+        budget.work = work.saturating_sub(1);
+        assert_eq!(
+            schema
+                .decode_exact::<4>(wire, budget, &mut [Slot::EMPTY])
+                .err(),
+            Some(Error::Work)
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn replay_reservation_is_shared_by_reader_and_writer() -> Result<(), Error> {
+    let profile = VideotexStringProfile::new(5).with_definitions(b"\x80!X\x85");
+    let text = Schema::videotex(profile);
+    let seq = text.sequence_of(2, 2)?;
+    let child = b"\x15\x0b\x1b%A\x1b.z\x19!\x1b%@";
+    let wire = b"\x30\x1a\x15\x0b\x1b%A\x1b.z\x19!\x1b%@\x15\x0b\x1b%A\x1b.z\x19!\x1b%@";
+    let mut budget = limits(4)?;
+    let mut slots = [Slot::EMPTY; 3];
+    // One root, then two children each spending 1 + 11 + 5.
+    budget.work = 34;
+    assert_eq!(
+        seq.decode_exact::<4>(wire, budget, &mut slots).err(),
+        Some(Error::Work)
+    );
+    budget.work = 35;
+    seq.decode_exact::<4>(wire, budget, &mut slots)?;
+    // Writing additionally inspects two 13-byte children and stages 28 bytes.
+    for (work, expected) in [(88, Some(Error::Work)), (89, None)] {
+        budget.work = work;
+        let mut stage = [0; 28];
+        let mut children = [Child::item(child); 2];
+        let result = seq
+            .prepare::<4>(
+                Input::Children(&mut children),
+                budget,
+                &mut stage,
+                &mut [Slot::EMPTY; 3],
+            )
+            .err();
+        assert_eq!(result, expected);
+        if expected.is_none() {
+            assert_eq!(&stage, wire);
+        }
+    }
     Ok(())
 }
 

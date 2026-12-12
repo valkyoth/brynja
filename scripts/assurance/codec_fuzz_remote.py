@@ -166,6 +166,93 @@ def remote_command(checkout, action, target, commit):
     return "python3 -c " + shlex.quote(code)
 
 
+def provision_command(bootstrap_rustup, install_prerequisites):
+    """Return a fixed, explicitly approved system provisioning command."""
+    bootstrap = "yes" if bootstrap_rustup else "no"
+    install = "yes" if install_prerequisites else "no"
+    script = f'''set -eu
+bootstrap_rustup={bootstrap}
+install_prerequisites={install}
+export PATH="$HOME/.cargo/bin:$PATH"
+
+missing_commands() {{
+    missing=""
+    for required in cc c++ git curl python3 tar gzip; do
+        if ! command -v "$required" >/dev/null 2>&1; then
+            missing="${{missing}}${{missing:+ }}$required"
+        fi
+    done
+    printf '%s\n' "$missing"
+}}
+
+run_root() {{
+    if [ "$(id -u)" -eq 0 ]; then
+        "$@"
+    else
+        command -v sudo >/dev/null 2>&1 || {{
+            echo "Brynja builder: sudo is required to install prerequisites" >&2
+            exit 69
+        }}
+        sudo -n "$@"
+    fi
+}}
+
+missing="$(missing_commands)"
+if [ -n "$missing" ]; then
+    if [ "$install_prerequisites" != yes ]; then
+        echo "Brynja builder: missing system prerequisites: $missing" >&2
+        echo "Brynja builder: retry with --install-prerequisites or provision manually" >&2
+        exit 69
+    fi
+    if command -v apt-get >/dev/null 2>&1; then
+        run_root apt-get update
+        run_root env DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            build-essential pkg-config git curl python3 tar gzip ca-certificates
+    elif command -v dnf >/dev/null 2>&1; then
+        run_root dnf install -y gcc gcc-c++ make pkgconf-pkg-config git curl \
+            python3 tar gzip ca-certificates
+    elif command -v yum >/dev/null 2>&1; then
+        run_root yum install -y gcc gcc-c++ make pkgconfig git curl python3 tar \
+            gzip ca-certificates
+    elif command -v zypper >/dev/null 2>&1; then
+        run_root zypper --non-interactive install gcc gcc-c++ make pkg-config \
+            git curl python3 tar gzip ca-certificates
+    elif command -v apk >/dev/null 2>&1; then
+        run_root apk add build-base pkgconf git curl python3 tar gzip \
+            ca-certificates
+    else
+        echo "Brynja builder: no supported system package manager was found" >&2
+        exit 69
+    fi
+fi
+
+missing="$(missing_commands)"
+if [ -n "$missing" ]; then
+    echo "Brynja builder: prerequisites remain missing after installation: $missing" >&2
+    exit 69
+fi
+
+if ! command -v rustup >/dev/null 2>&1; then
+    if [ "$bootstrap_rustup" != yes ]; then
+        echo "Brynja builder: rustup is missing; retry with --bootstrap-rustup" >&2
+        exit 69
+    fi
+    installer="$(mktemp)"
+    trap 'rm -f "$installer"' EXIT
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o "$installer"
+    sh "$installer" -y --profile minimal
+    rm -f "$installer"
+    trap - EXIT
+fi
+
+command -v rustup >/dev/null 2>&1 || {{
+    echo "Brynja builder: rustup remains unavailable after bootstrap" >&2
+    exit 69
+}}
+'''
+    return "sh -c " + shlex.quote(script)
+
+
 def prepare_command(checkout, commit):
     """Fixed bootstrap: official Brynja, one commit, pinned tools and lockfile."""
     code = (
@@ -179,8 +266,9 @@ def prepare_command(checkout, commit):
         f"subprocess.run(['git','fetch','--depth','1','origin',{commit!r}],check=True); "
         f"subprocess.run(['git','checkout','--detach',{commit!r}],check=True); "
         f"subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()=={commit!r} or sys.exit('wrong commit'); "
-        "all(shutil.which(x) for x in ('cc','c++','git','python3','rustup')) or sys.exit('missing required builder tool'); "
         "os.environ['PATH']=os.path.expanduser('~/.cargo/bin')+os.pathsep+os.environ.get('PATH',''); "
+        "missing=[x for x in ('cc','c++','git','python3','rustup') if not shutil.which(x)]; "
+        "not missing or sys.exit('missing required builder tools: '+', '.join(missing)); "
         f"subprocess.run(['rustup','toolchain','install',{campaign.NIGHTLY!r},'--profile','minimal'],check=True); "
         f"subprocess.run(['rustup','component','add','rust-src','--toolchain',{campaign.NIGHTLY!r}],check=True); "
         "v=subprocess.run(['cargo','fuzz','--version'],text=True,capture_output=True); "
@@ -236,7 +324,10 @@ def invoke(connection, action, target, commit, *, timeout=60):
                    cwd=campaign.ROOT, check=True, timeout=timeout)
 
 
-def prepare(connection, commit):
+def prepare(connection, commit, bootstrap_rustup=False, install_prerequisites=False):
+    subprocess.run(["ssh", "-T", *connection.ssh_options, connection.destination,
+                    provision_command(bootstrap_rustup, install_prerequisites)],
+                   cwd=campaign.ROOT, check=True, timeout=1800)
     subprocess.run(["ssh", "-T", *connection.ssh_options, connection.destination,
                     prepare_command(connection.checkout, commit)],
                    cwd=campaign.ROOT, check=True, timeout=1800)
@@ -284,6 +375,10 @@ def main():
     parser.add_argument("--key", type=Path)
     parser.add_argument("--fingerprint")
     parser.add_argument("--checkout", default="/home/ubuntu/brynja")
+    parser.add_argument("--bootstrap-rustup", action="store_true",
+                        help="approve official TLS rustup bootstrap when absent")
+    parser.add_argument("--install-prerequisites", action="store_true",
+                        help="approve fixed system packages through root/passwordless sudo")
     args = parser.parse_args()
     if args.action == "list":
         for name, row in sorted(read_config().items()):
@@ -301,10 +396,13 @@ def main():
         register(args.builder, args.host, args.user, args.port, args.key,
                  args.checkout, args.fingerprint)
         return
+    if ((args.bootstrap_rustup or args.install_prerequisites)
+            and args.action not in ("prepare", "launch")):
+        parser.error("provisioning approvals apply only to prepare or launch")
     connection = builder(read_config(), args.builder)
     commit = campaign.identity()
     if args.action in ("prepare", "launch"):
-        prepare(connection, commit)
+        prepare(connection, commit, args.bootstrap_rustup, args.install_prerequisites)
         if args.action == "prepare":
             print(f"{args.builder}: prepared exact commit {commit}")
             return

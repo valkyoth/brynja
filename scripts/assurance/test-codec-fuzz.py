@@ -4,6 +4,7 @@ import io
 import json
 import math
 import shlex
+import subprocess
 import tarfile
 from pathlib import Path
 import tempfile
@@ -115,6 +116,21 @@ class Runner(unittest.TestCase):
         self.assertIn("cargo-fuzz", bootstrap)
         self.assertNotIn("apt-get", bootstrap)
         self.assertNotIn("'sudo'", bootstrap)
+
+    def test_remote_provisioning_requires_explicit_approvals(self):
+        denied = remote.provision_command(False, False)
+        approved = remote.provision_command(True, True)
+        denied_script = shlex.split(denied)[2]
+        approved_script = shlex.split(approved)[2]
+        subprocess.run(["sh", "-n", "-c", denied_script], check=True)
+        subprocess.run(["sh", "-n", "-c", approved_script], check=True)
+        self.assertIn("bootstrap_rustup=no", denied_script)
+        self.assertIn("install_prerequisites=no", denied_script)
+        self.assertIn("bootstrap_rustup=yes", approved_script)
+        self.assertIn("install_prerequisites=yes", approved_script)
+        self.assertIn("apt-get install -y", approved_script)
+        self.assertIn("https://sh.rustup.rs", approved_script)
+        self.assertNotIn("curl |", approved_script)
 
     def test_environment_omits_compiler_and_loader_overrides(self):
         with patch.dict(local.os.environ, {"RUSTFLAGS": "override", "LD_PRELOAD": "file",

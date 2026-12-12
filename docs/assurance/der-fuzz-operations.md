@@ -24,10 +24,13 @@ is running. The worker checks these conditions again before accepting its
 result.
 
 The local machine must already have the pinned Rust nightly, `rust-src`,
-`cargo-fuzz` and the locked fuzz dependencies. The remote `launch` command
-installs the pinned Rust components and `cargo-fuzz`, but deliberately does
-not use `sudo` or install operating-system packages. A remote builder must
-already provide Git, Python, rustup, a C compiler and a C++ compiler.
+`cargo-fuzz` and the locked fuzz dependencies. Remote preparation can install
+a fixed compiler/tool package set through a supported package manager and
+root or passwordless sudo, but only with explicit
+`--install-prerequisites` approval. It can download the official rustup
+installer over TLS into a temporary file, but only with explicit
+`--bootstrap-rustup` approval. Without those approvals, missing tools fail
+closed and identify the required option.
 
 ## Run one target locally
 
@@ -122,19 +125,26 @@ python3 scripts/assurance/codec_fuzz_remote.py list
 Use one logical builder for each target:
 
 ```sh
-python3 scripts/assurance/codec_fuzz_remote.py launch frames --target der_frames
-python3 scripts/assurance/codec_fuzz_remote.py launch values --target der_values
-python3 scripts/assurance/codec_fuzz_remote.py launch schema --target der_schema
+python3 scripts/assurance/codec_fuzz_remote.py launch frames --target der_frames \
+  --install-prerequisites --bootstrap-rustup
+python3 scripts/assurance/codec_fuzz_remote.py launch values --target der_values \
+  --install-prerequisites --bootstrap-rustup
+python3 scripts/assurance/codec_fuzz_remote.py launch schema --target der_schema \
+  --install-prerequisites --bootstrap-rustup
 ```
 
 `launch` prepares an exact, detached checkout of the current local commit and
-then starts its fixed background worker. It may take several minutes on a new
-builder while the pinned toolchain and fuzz binary are installed and built.
+then starts its fixed background worker. The two provisioning options above
+are explicit approval for the same bounded prerequisite and rustup setup used
+by the Base64-ng campaign manager; omit either option on an already provisioned
+host. It may take several minutes on a new builder while packages, the pinned
+toolchain and the fuzz binary are installed and built.
 
 If the builder was prepared separately, start without repeating preparation:
 
 ```sh
-python3 scripts/assurance/codec_fuzz_remote.py prepare values
+python3 scripts/assurance/codec_fuzz_remote.py prepare values \
+  --install-prerequisites --bootstrap-rustup
 python3 scripts/assurance/codec_fuzz_remote.py start values --target der_values
 ```
 

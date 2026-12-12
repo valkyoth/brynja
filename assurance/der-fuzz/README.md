@@ -78,16 +78,21 @@ AWS assigns a new address. Private-key contents are neither copied nor logged.
 `launch` prepares only a dedicated path ending in `/brynja`: it clones the
 official repository if absent, fetches and detaches the exact local commit,
 installs the pinned Rust nightly, rust-src and cargo-fuzz, and fetches the
-locked fuzz dependencies. It does not use sudo or install OS packages; the
-builder must already have Git, Python, rustup, a C compiler and a C++ compiler.
-Use `--checkout /another/absolute/path/brynja` during registration when needed.
+locked fuzz dependencies. On a fresh machine, explicitly approve the fixed
+system prerequisites and official TLS rustup bootstrap with
+`--install-prerequisites --bootstrap-rustup`. System packages use root or
+passwordless sudo and a supported package manager. Use
+`--checkout /another/absolute/path/brynja` during registration when needed.
 
 Start one fixed target on each registered machine:
 
 ```sh
-python3 scripts/assurance/codec_fuzz_remote.py launch frames --target der_frames
-python3 scripts/assurance/codec_fuzz_remote.py launch values --target der_values
-python3 scripts/assurance/codec_fuzz_remote.py launch schema --target der_schema
+python3 scripts/assurance/codec_fuzz_remote.py launch frames --target der_frames \
+  --install-prerequisites --bootstrap-rustup
+python3 scripts/assurance/codec_fuzz_remote.py launch values --target der_values \
+  --install-prerequisites --bootstrap-rustup
+python3 scripts/assurance/codec_fuzz_remote.py launch schema --target der_schema \
+  --install-prerequisites --bootstrap-rustup
 ```
 
 `launch` returns after the remote background job starts. Poll from any later

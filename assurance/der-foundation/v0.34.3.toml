@@ -1,0 +1,47 @@
+# Start here: python3 scripts/pki/der_progress.py
+# These are wire rules, not a percent-complete estimate. Tests are exact
+# libtest names relative to asn1::. Keep earlier evidence when adding a row.
+milestone = "0.34.3"
+
+[baseline]
+real = "basic::real::tests::exact_components_match_wire_in_both_directions"
+strings = "basic::text_tests::text_and_time_pairs_match_literal_encodings"
+iri = "basic::iri::tests::all_non_ascii_scalars_through_public_constructor"
+date = "time::useful::tests::calendar_cycle_and_every_six_digit_clock"
+duration = "basic::duration::tests::all_component_subsets_and_zero_placements"
+time = "basic::general_time::interval::tests::every_endpoint_zone_pair_with_and_without_recurrence"
+registers = "basic::registered::tests::graphic_profiles_keep_tag_state_and_output_boundaries"
+A1 = "basic::registered::tests::national::national_single_accents_use_the_active_chart_in_either_order"
+A2 = "basic::registered::tests::ansel::ansel_below_marks_preserve_each_spanning_half_and_base"
+A3 = "basic::registered::g1::tests::ir180_direct_uppercase_tones_are_not_bare_two_byte_composites"
+A4 = "basic::registered::tests::bliss_kps::bliss_indicators_and_kps_boundaries_do_not_pass_through"
+A5 = "basic::registered::marks_tests::all_latin_letter_and_spacing_accent_pairs"
+B1 = "basic::registered::tests::controls::primary_escape_first_use_rechecks_registers_and_operands"
+B2 = "basic::registered::tests::ir77::all_51_table_entries_have_a_witness_and_no_unassigned_final_does"
+B3 = "basic::registered::ir108::macro_tests::reference_uses_callers_locks_slots_and_picture_widths"
+B4 = "basic::registered::tests::t101_macro_controls::text_definition_reset_uses_the_picture_domain_until_its_own_boundary"
+
+# Only the unresolved portion of a family goes here. Move the same key
+# to [resolved] with an authority, disposition and new shipped test.
+[remaining]
+A1a = "IR 2/25/121/122: remaining BACKSPACE bases, stacks and switches."
+A2a = "IR 31/55: over-letter transmission order, numeral and accent sequences."
+A2b = "IR 38/53: companion alphabets, nonspacing order and longer stacks."
+A2c = "IR 231: additional ANSEL stacks, spans and permitted bases."
+A3a = "IR 180: resolve 44 uppercase VN2 tone combinations versus direct cells."
+A4a = "IR 169: identify valid indicator and base sequences and directly encoded alternatives."
+A5a = "IR 70/90/99/128/142/156 and T.61: distinguish spacing forms, accents and display-only overlays."
+B1a = "C0: separate transport and presentation from character syntax, including NATS and IR 1."
+B1b = "IR 74: identify CEX syntax from JIS C 6225:1979 or justify inapplicability."
+B1c = "IR 134: resolve APA operand width without guessing from the remaining string length."
+B2a = "IR 40/56/67/124: permitted area contents, joins and delimiters."
+B2b = "IR 73/77/107: remaining parameters, repeat predecessors, defaults and private controls."
+B2c = "IR 133/136: foreign definitions, repeat operands and invocation-dependent forms."
+B3a = "IR 108: nested calls, repeated calls, presentation-state boundaries and externally defined names."
+B3b = "IR 108: remaining invocation and picture operands versus device-specific interpretation."
+B4a = "Cross-register pending characters, canonical shifts and tag boundaries beyond the registration matrix."
+
+[resolved]
+T1 = { authority = "X.680 (2021) §§46.3 and 47.3; X.690 §§11.7–8; ISO 8601:2004 §4.2.1, ITU-R TF.460-6 Annex 1 §2", disposition = "implemented", test = "basic::text_tests::generalized_utc_leap_slot_does_not_change_utc_time_or_pki" }
+T2 = { authority = "X.680 (2021) §§38.2–4 Tables 6–7; X.690 §§8.26, 11.9; ITU-R TF.460-6 Annex 1 §2", disposition = "implemented", test = "basic::general_time::interval::tests::leap_minutes_follow_explicit_and_inherited_offsets_without_losing_precision" }
+S1 = { authority = "X.680 (2021) §41; X.690 §8.23 Tables 3 and §§8.23.7–10; ISO/IEC 10646:2003 §§2, 7–10, 13–16, Annexes D and H", disposition = "implemented", test = "basic::text_tests::all_seven_repertoires_match_the_pinned_character_sets" }

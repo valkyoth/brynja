@@ -13,6 +13,7 @@ mod iri;
 mod proofs;
 mod real;
 mod registered;
+mod text;
 pub use real::RealParts;
 #[cfg(test)]
 mod tests;
@@ -73,7 +74,8 @@ pub enum BasicType {
     /// UTCTime with seconds and Z; the admitted profile excludes leap seconds.
     UtcTime,
     /// UTC GeneralizedTime with seconds and optional minimal fractional seconds.
-    /// The admitted profile excludes leap seconds.
+    /// Accepts 23:59:60 at a UTC month end, without asserting an actual leap
+    /// insertion. The compatibility reader retains its 00–59 seconds profile.
     GeneralizedTime,
     /// Calendar DATE: eight ASCII digits YYYYMMDD, with a basic year (1582–9999).
     Date,
@@ -170,11 +172,9 @@ impl BasicType {
             Self::ObjectIdentifier | Self::RelativeOid => {
                 object_identifier::validate_groups(contents)
             }
-            Self::CharacterString(kind) => {
-                CharacterString::from_contents(kind, contents).map(|_| ())
-            }
+            Self::CharacterString(kind) => text::validate(kind, contents),
             Self::UtcTime => time::UtcTime::from_contents(contents).map(|_| ()),
-            Self::GeneralizedTime => time::GeneralizedTime::from_contents(contents).map(|_| ()),
+            Self::GeneralizedTime => time::GeneralizedTime::validate_standalone(contents),
             Self::Date => time::useful::date(contents),
             Self::TimeOfDay => time::useful::time_of_day(contents),
             Self::DateTime => time::useful::date_time(contents),

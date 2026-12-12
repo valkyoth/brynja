@@ -34,6 +34,14 @@ struct TimeFields {
     second: u8,
 }
 
+// X.680 §47.3 restricts UTCTime to 00..59. The compatibility reader
+// also uses that bound for GeneralizedTime; the standalone codec follows
+// §46.3 (ISO 8601) instead. Neither consults a leap-second database.
+enum Seconds {
+    Ordinary,
+    IncludeUtcLeap,
+}
+
 impl<'input> UtcTime<'input> {
     /// Validates the exact DER UTCTime form and Gregorian calendar date.
     pub fn decode(element: DerElement<'input>) -> Result<Self, Asn1Error> {
@@ -55,7 +63,7 @@ impl<'input> UtcTime<'input> {
                 .checked_add(u16::from(short_year))
                 .ok_or(Asn1Error::ValueOverflow)?
         };
-        let fields = parse_fields(encoded, year, 2)?;
+        let fields = parse_fields(encoded, year, 2, Seconds::Ordinary)?;
         Ok(Self { encoded, fields })
     }
 
@@ -81,18 +89,23 @@ impl<'input> UtcTime<'input> {
 }
 
 impl<'input> GeneralizedTime<'input> {
-    /// Validates DER UTC termination, seconds, fraction, and calendar rules.
+    /// Validates DER UTC termination, seconds (00–59), fraction, and calendar rules.
+    /// For the standalone profile including second 60 see `BasicType::GeneralizedTime`.
     pub fn decode(element: DerElement<'input>) -> Result<Self, Asn1Error> {
         require_primitive(element, 24)?;
-        Self::from_contents(element.contents())
+        Self::parse(element.contents(), Seconds::Ordinary)
     }
 
-    pub(super) fn from_contents(encoded: &'input [u8]) -> Result<Self, Asn1Error> {
+    pub(super) fn validate_standalone(encoded: &'input [u8]) -> Result<(), Asn1Error> {
+        Self::parse(encoded, Seconds::IncludeUtcLeap).map(|_| ())
+    }
+
+    fn parse(encoded: &'input [u8], seconds: Seconds) -> Result<Self, Asn1Error> {
         if encoded.len() < 15 || encoded.last().copied() != Some(b'Z') {
             return Err(Asn1Error::InvalidTime);
         }
         let year = decimal_four(encoded, 0)?;
-        let fields = parse_fields(encoded, year, 4)?;
+        let fields = parse_fields(encoded, year, 4, seconds)?;
         let fraction = if encoded.len() == 15 {
             encoded.get(..0).ok_or(Asn1Error::InvalidTime)?
         } else {
@@ -154,7 +167,12 @@ const fn field_tuple(fields: TimeFields) -> (u8, u8, u8, u8, u8) {
     )
 }
 
-fn parse_fields(encoded: &[u8], year: u16, offset: usize) -> Result<TimeFields, Asn1Error> {
+fn parse_fields(
+    encoded: &[u8],
+    year: u16,
+    offset: usize,
+    seconds: Seconds,
+) -> Result<TimeFields, Asn1Error> {
     let month = decimal(encoded, offset, 2)?;
     let day = decimal(
         encoded,
@@ -176,13 +194,16 @@ fn parse_fields(encoded: &[u8], year: u16, offset: usize) -> Result<TimeFields, 
         offset.checked_add(8).ok_or(Asn1Error::ValueOverflow)?,
         2,
     )?;
+    let leap_slot = matches!(seconds, Seconds::IncludeUtcLeap)
+        && (hour, minute, second) == (23, 59, 60)
+        && day == days_in_month(year, month);
     if month == 0
         || month > 12
         || day == 0
         || day > days_in_month(year, month)
         || hour > 23
         || minute > 59
-        || second > 59
+        || (second > 59 && !leap_slot)
     {
         return Err(Asn1Error::InvalidTime);
     }

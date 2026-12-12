@@ -75,6 +75,73 @@ fn interval_shapes_offsets_and_recurrence_limits() {
 }
 
 #[test]
+fn leap_minutes_follow_explicit_and_inherited_offsets_without_losing_precision()
+-> Result<(), &'static str> {
+    let l = (|| {
+        crate::DerLimits::builder()
+            .input_bytes(128)?
+            .depth(1)?
+            .nodes(1)?
+            .children(1)?
+            .identifier_octets(1)?
+            .length_octets(1)?
+            .value_bytes(126)?
+            .work(128)?
+            .build()
+    })()
+    .map_err(|_| "limits")?;
+    for (contents, ok) in [
+        (&b"2016-12-31T23:59:60.00Z"[..], true),
+        (b"2016-366T23:59:60Z", true),
+        (b"2016-W52-6T23:59:60+00", true),
+        (b"2016-W52-7T05:29:60+05:30", true),
+        (b"2017-001T00:00:60+00:01", true),
+        (b"2016-12-31T18:59:60-05", true),
+        (b"R2/2017-01-01T05:28:00+05:30/2017-01-01T05:29:60", true),
+        (b"R/08:58:00-15/08:59:60", true),
+        (b"PT0.00S/14:59:60+15", true),
+        (b"00:00:60/PT0.0S", true), // local, unknown offset
+        (b"R/00:00:00+01/23:59:60+00", true),
+        (b"23:59:60Z/P0D", true),
+        (b"2016-365T23:59:60Z", false),
+        (b"2016-W52-7T23:59:60Z", false),
+        (b"2016-W52-6T05:29:60+05:30", false),
+        (b"2016-12-31T23:59:60+00:01", false),
+        (b"2017-01-01T18:59:60-05", false),
+        (b"R2/2017-01-01T05:28:00+05:30/2017-01-01T05:28:60", false),
+        (b"R/08:58:00-15/09:59:60", false),
+        (b"PT0.00S/14:59:60Z", false),
+        (b"R/00:00:00+01/00:59:60+01", false),
+        (b"R/00:00:00+01/00:59:60+00", false),
+        (b"23:59:60.00Z/23:59:60.0Z", false),
+    ] {
+        let mut frame = [0; 128];
+        frame[0] = 14;
+        frame[1] = u8::try_from(contents.len()).map_err(|_| "size")?;
+        let end = 2 + contents.len();
+        frame
+            .get_mut(2..end)
+            .ok_or("space")?
+            .copy_from_slice(contents);
+        let decoded = Time.decode_exact::<1>(frame.get(..end).ok_or("wire")?, l);
+        let made = Time.from_contents(contents, contents.len());
+        for value in [decoded, made] {
+            assert_eq!(value.is_ok(), ok, "{contents:?}");
+            if let Ok(value) = value {
+                let mut out = [0; 128];
+                value
+                    .plan::<1>(l)
+                    .map_err(|_| "plan")?
+                    .write_exact(out.get_mut(..end).ok_or("output")?)
+                    .map_err(|_| "write")?;
+                assert_eq!(out, frame);
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn every_endpoint_zone_pair_with_and_without_recurrence() -> Result<(), &'static str> {
     // Independent truth table for local, UTC, +00, +02 and -00:30.
     let zones: [&[u8]; 5] = [b"", b"Z", b"+00", b"+02", b"-00:30"];

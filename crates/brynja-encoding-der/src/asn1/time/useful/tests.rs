@@ -81,7 +81,8 @@ fn rejects_text_notation_and_keeps_old_profiles_separate() {
         (DateTime, b"20000229235961"),
         (DateTime, b"20000229000000Z"),
         (BasicType::GeneralizedTime, b"20000229240000Z"),
-        (BasicType::GeneralizedTime, b"20000229235960Z"),
+        (BasicType::GeneralizedTime, b"20000228235960Z"),
+        (BasicType::GeneralizedTime, b"20000229235961Z"),
         (BasicType::UtcTime, b"000229240000Z"),
         (BasicType::UtcTime, b"000229235960Z"),
     ] {

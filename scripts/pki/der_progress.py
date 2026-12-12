@@ -1,0 +1,80 @@
+"""v0.34.3 work queue. Only the archive gate verifies the recorded tests."""
+import argparse
+from pathlib import Path
+import re
+import tomllib
+
+
+ROOT = Path(__file__).resolve().parents[2]
+VERSION = '0.34.3'
+BASELINE = set('real strings iri date duration time registers A1 A2 A3 A4 A5 B1 B2 B3 B4'.split())
+RULES = set('T1 T2 S1 A1a A2a A2b A2c A3a A4a A5a B1a B1b B1c B2a B2b B2c B3a B3b B4a'.split())
+# Advance with reviewed closures. Editing a queue entry must not silently
+# reopen completed work, discard a requirement or declare it out of scope.
+CHECKPOINT = set('T1 T2 S1'.split())
+TAGS = {7, 9, 12, 14, *range(18, 29), *range(30, 37)}
+EXTERNAL = 'tests::basic_codecs_preserve_type_and_exact_public_bytes'
+
+
+def validate(records, inventory, *, strict=False):
+    if set(records) != {'milestone', 'baseline', 'remaining', 'resolved'} or records['milestone'] != VERSION:
+        raise ValueError('wrong DER progress schema or milestone')
+    baseline, todo, done = (records[k] for k in ('baseline', 'remaining', 'resolved'))
+    if (set(baseline) != BASELINE or set(todo) | set(done) != RULES or set(todo) & set(done)
+            or set(done) != CHECKPOINT):
+        raise ValueError('DER progress lost, duplicated or moved a checkpoint')
+    if any(not isinstance(item, str) or not item.strip() for item in todo.values()):
+        raise ValueError('empty DER task')
+    tags = []
+    for line in inventory.splitlines():
+        if line.startswith('| '):
+            fields = [v.strip() for v in line.strip('|').split('|')]
+            if len(fields) == 5 and fields[3] == VERSION:
+                tags.append(int(fields[0]))
+    if sorted(tags) != sorted(TAGS):
+        raise ValueError('DER extended tag ownership changed')
+    names = list(baseline.values())
+    for key, row in done.items():
+        if (not isinstance(row, dict) or set(row) != {'authority', 'disposition', 'test'}
+                or not all(isinstance(s, str) and s.strip() for s in row.values())
+                or row['disposition'] not in ('implemented', 'not-applicable')):
+            raise ValueError(f'missing DER disposition or authority: {key}')
+        names.append(row['test'])
+    if (any(not isinstance(n, str) or not re.fullmatch(r'(?:[a-z0-9_]+::)+[a-z0-9_]+', n) for n in names)
+            or len(names) != len(set(names))):
+        raise ValueError('duplicate or invalid DER test name')
+    if strict and todo:
+        raise ValueError('v0.34.3 incomplete: ' + ', '.join(todo))
+    return {'asn1::' + name for name in names}
+
+
+def require_passes(names, lines):
+    passed = {line for line in lines if line.startswith('test ') and line.endswith(' ... ok')}
+    for name in sorted(names):
+        if f'test {name} ... ok' not in passed:
+            raise ValueError(f'missing packaged DER checkpoint: {name}')
+
+
+def load(root, *, strict=False, verbose=False):
+    folder = root / 'assurance/der-foundation'
+    records = tomllib.loads((folder / f'v{VERSION}.toml').read_text())
+    inventory = (folder / 'consumer/src/universal-tags.md').read_text()
+    release = tomllib.loads((root / 'release-crates.toml').read_text())['release']
+    candidate = tuple(map(int, release['version'].split('.'))) >= (0, 34, 3)
+    names = validate(records, inventory, strict=strict or candidate)
+    todo = records['remaining']
+    print(f'DER v{VERSION} inventory: {len(TAGS)} tags, {len(names)} required witnesses, '
+          f'{len(todo)} open rules. Next: {next(iter(todo), "verify final matrix")}')
+    if verbose:
+        for key, item in todo.items():
+            print(f'  {key}: {item}')
+    return names
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--require-complete', action='store_true')
+    try:
+        load(ROOT, strict=parser.parse_args().require_complete, verbose=True)
+    except ValueError as error:
+        parser.error(str(error))

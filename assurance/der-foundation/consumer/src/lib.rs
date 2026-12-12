@@ -125,10 +125,14 @@ mod tests {
             (CharacterString(S::Printable), b"\x13\x01?"),
             (CharacterString(S::Ia5), b"\x16\x01\x7f"),
             (CharacterString(S::Visible), b"\x1a\x01~"),
-            (CharacterString(S::Universal), b"\x1c\x04\x00\x10\xff\xff"),
+            (CharacterString(S::Universal), b"\x1c\x04\x00\x10\xff\xfd"),
             (CharacterString(S::Bmp), b"\x1e\x02\x00A"),
+            (CharacterString(S::Utf8), b"\x0c\x04\xf0\x9d\x84\x9e"),
+            (CharacterString(S::Bmp), b"\x1e\x06\xfe\xff\0A\0B"),
+            (CharacterString(S::Bmp), b"\x1e\x06\x01\x1b\0(\0B"),
             (UtcTime, b"\x17\x0d491231235959Z"),
             (GeneralizedTime, b"\x18\x1120000229000000.1Z"),
+            (GeneralizedTime, b"\x18\x1220161231235960.25Z"),
             (Date, b"\x1f\x1f\x0820000229"),
             (TimeOfDay, b"\x1f\x20\x06240000"),
             (DateTime, b"\x1f\x21\x0e19850412101530"),
@@ -325,6 +329,7 @@ mod tests {
             (VideotexString, b"\x15\x0c\x81\x1b(I1\x89_\x1b(ua\x9f"),
             (GeneralString, b"\x1b\x02A\x7f"),
             (Time, b"\x0e\x0bR2/12+02/13"),
+            (Time, b"\x0e\x1408:58:00-15/08:59:60"),
             (Time, b"\x0e\x0b-0004-W01-1"),
         ] {
             let value = decode_basic(kind, wire, l).map_err(|_| "decode")?;
@@ -346,6 +351,26 @@ mod tests {
                 assert_eq!(target, wire);
             }
             *exercised.get_mut(tag).ok_or("unexpected tag")? = true;
+        }
+        let leap = first(b"\x18\x0f20161231235960Z", l).map_err(|_| "frame")?.ok_or("time")?;
+        assert!(matches!(V::decode_primitive(leap), Err(Asn1Error::InvalidTime)));
+        assert!(decode_basic(UtcTime, b"\x17\x0d161231235960Z", l).is_err());
+        assert!(decode_basic(GeneralizedTime, b"\x18\x0f20161231235860Z", l).is_err());
+        assert!(decode_basic(Time, b"\x0e\x1408:58:00-15/09:59:60", l).is_err());
+        // Standalone transfer/repertoire rules are stricter than the PKI
+        // compatibility decoder's scalar/width checks. Neither silently repairs.
+        for (kind, wire) in [
+            (S::Ia5, &b"\x16\x03\x1b(B"[..]),
+            (S::Utf8, b"\x0c\x03\x1b%@"),
+            (S::Utf8, b"\x0c\x04\xf0\x9f\x98\x80"),
+            (S::Bmp, b"\x1e\x06\0\x1b\0(\0B"),
+            (S::Universal, b"\x1c\x04\0\x10\xff\xff"),
+            (S::Universal, b"\x1c\x04\0\x01\xf6\0"),
+        ] {
+            let element = first(wire, l).map_err(|_| "text frame")?.ok_or("text")?;
+            assert!(V::decode_primitive(element).is_ok());
+            assert!(decode_basic(CharacterString(kind), wire, l).is_err());
+            assert!(CharacterString(kind).from_contents(element.contents(), 64).is_err());
         }
         // Compare successful public pairs with milestone ownership, not the
         // narrower compatibility decoder's "primitive" column.

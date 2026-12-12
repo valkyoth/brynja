@@ -14,6 +14,37 @@ errors, calendar dates and fractions. Run `python3 scripts/pki/check-der-consume
 to repeat the unpacked tests and the public consumer on both Rust endpoints
 (1.90.0 and 1.100.1), including a Cortex-M compile check.
 
+UTCTime explicitly limits seconds to 00–59 (X.680 §47.3). GeneralizedTime
+instead uses ISO 8601:2004 (§46.3). The standalone pair accepts second 60
+and its canonical fractions in the last UTC minute of a month
+([ITU-R TF.460-6, Annex 1 §2](https://www.itu.int/dms_pubrec/itu-r/rec/tf/R-REC-TF.460-6-200202-I%21%21PDF-E.pdf#page=3)).
+It neither looks up historic leap seconds nor predicts new ones. The PKI
+compatibility reader still rejects those spellings. The
+[progress gate](../assurance/der-foundation/README.md#resuming-v0343)
+requires both sides of this distinction in each packaged build.
+
+The standalone UTF8String, BMPString and UniversalString constructors check
+the repertoire pinned by X.680 §§2 and 41 and X.690 §8.23. The older PKI
+decoder's scalar-only behavior is unchanged. For the edition mapping see
+[Unicode version history](https://www.unicode.org/versions/) and
+[ISO/IEC 10646:2003 §§2, 7–10, 15–16 and Annex H](https://www.unicode.org/L2/Historical/EdHart-X3L2-Arch-2004-02-12/ISO10646/Combined%202003/ISO-10646-2003-Acrobat4.pdf).
+To reproduce the interval table, run
+`python3 scripts/pki/der_text_repertoire.py UnicodeData-4.0.0.txt DerivedAge-4.0.0.txt`
+against [these pinned data files](https://www.unicode.org/Public/4.0-Update/).
+This is not the newer OID-IRI table. The two data sources agree on 233,915
+positions including private use and controls, excluding surrogates and
+permanent noncharacters. Four shift controls are disallowed on the wire.
+The packaged census checks all code positions in each applicable form,
+including invalid scalars, and all 256 octets for each one-byte type.
+
+These are encoding checks, not normalization or display processing.
+U+FEFF is preserved as a character, never interpreted as a signature.
+Explicit escapes ([ECMA-35 §13](https://ecma-international.org/wp-content/uploads/ECMA-35_6th_edition_december_1994.pdf#page=38))
+are excluded from IA5String and UTF8String. For BMPString and
+UniversalString, code-extension shifts, designations and subset selection
+are distinguished from permitted presentation controls. Controls are
+recognized at character boundaries, not within other code positions.
+
 The standalone REAL codec follows X.690 §§8.5 and 11.3. Binary components
 preserve the sign, odd unsigned magnitude and minimal signed exponent. Decimal
 components preserve every digit of the normalized coefficient and exponent;
@@ -96,6 +127,14 @@ an iteration bound. The [interval tests](../crates/brynja-encoding-der/src/asn1/
 include 75 combinations of zone spellings and recurrence prefixes, plus
 malformed and mixed-precision intervals. This is notation validation, not
 chronological ordering, time-zone conversion or scheduling.
+
+An explicit or inherited UTC offset also constrains a positive leap-second
+spelling. The corresponding UTC minute must be 23:59 and a supplied date
+must map to the end of a UTC month. A positive offset therefore needs the
+first *local* day of the next month. Without an offset the codec cannot
+infer a zone. The calendar census checks 443,600 slots (including invalid
+ones) in calendar, ordinal and ISO week notation over 2000–2399 against
+signatures derived independently with Python's `datetime`.
 
 ### Registered graphic strings
 

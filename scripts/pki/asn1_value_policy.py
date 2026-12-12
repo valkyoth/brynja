@@ -39,6 +39,8 @@ BASIC_PROOFS = Path("crates/brynja-encoding-der/src/asn1/basic/proofs.rs")
 REAL = Path("crates/brynja-encoding-der/src/asn1/basic/real.rs")
 IRI = Path("crates/brynja-encoding-der/src/asn1/basic/iri.rs")
 IRI_TABLE = Path("crates/brynja-encoding-der/src/asn1/basic/iri/repertoire.rs")
+TEXT = Path("crates/brynja-encoding-der/src/asn1/basic/text.rs")
+TEXT_TABLE = Path("crates/brynja-encoding-der/src/asn1/basic/text/repertoire.rs")
 BIT_STRING = Path("crates/brynja-encoding-der/src/asn1/bit_string.rs")
 CONSTRUCTED = Path("crates/brynja-encoding-der/src/asn1/constructed.rs")
 ERROR = Path("crates/brynja-encoding-der/src/asn1/error.rs")
@@ -79,6 +81,8 @@ SOURCES = (
     REAL,
     IRI,
     IRI_TABLE,
+    TEXT,
+    TEXT_TABLE,
     BIT_STRING,
     CONSTRUCTED,
     ERROR,
@@ -92,7 +96,7 @@ SOURCES = (
 EXPECTED_SHA256 = {
     LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
     ASN1: "29ce934648d631ecda008fbe941fc372ce4a1603bda0f61a9b2e2740a8a0262b",
-    BASIC: "275257be8f7907016666f8f8f0e011956ad5c665b84f07d9d4bde8f5808472e7",
+    BASIC: "014ff7f666bbf21318682d4ed1bf7db7afa9b3d5c1f0d77aab006dcb5d13de00",
     REGISTERED: "2cd881eb2c7985b39129a89658f083b741745eceb963ebcfa8abcc9f14658d73",
     GRAPHICS: "9f2eef9576d85c74f8104c964792acf36a53c281dd133d7b7bd0231b601b29ad",
     STACKS: "17e7f38065c489c0dedba920f9d3ed1d85f1d8bc7cc829b93523e97a9a36abde",
@@ -109,12 +113,14 @@ EXPECTED_SHA256 = {
     IR73: "dbcf891146720fb8d04920b40dde91566d23b68fc70923ca81379e0394c07962",
     MULTIBYTE: "1138dbc5bffa2879657daf3a5f1ec1029636e58a8aae65b3909e03d3dfa6998e",
     G1: "7e3007c83211bb861814edbf40b3bfa92a3a5cc74e97ce9f87fdf267a3460ac1",
-    GENERAL_TIME: "b43133229ac29efe586c17ae9ce20964ca4cf82784ab67e6fe856a7a7e6edaf2",
-    GENERAL_DATE: "7054c8135c541c37e7712ddd762e9d001ede009c64aed8551a8c67527fae99fe",
-    INTERVAL: "bf5875f11ca6794d5ceecf5c6756a31498e892bf138e31a01c68dd84bbc075cf",
+    GENERAL_TIME: "a85fd77b7f20a84a6e52144341fb04e3a49938d4f5a34e1eac91505d6db70124",
+    GENERAL_DATE: "7cfe18c07cc3a8976dfd68d8c4111aa5abe69d0636e6b1df162f13bc9d5d235f",
+    INTERVAL: "93248ce9ae5b2ef6134b0ccde9ca48254b9009bcdc239882878445c28397b76b",
     DURATION: "a1060f3ac3bca8fc68929d2d26badf8cfc7520b33c3205ff5334fb883db0b576",
     IRI: "9fabc2f69e4793d7306f6d4cb190ba1a8c70004bc1c02f408f712d27a7f068cb",
     IRI_TABLE: "a42559bacaa23921587d1802fb1be6d2a80c74882d2db2e22d2d93bd830ebe64",
+    TEXT: "7d632fa049030d7ae7772aed8f1af8568c15efe071c180c373cb97845e081632",
+    TEXT_TABLE: "9efb5a77ace78e6caa1205853432560c805936ff96bb1bb2fcce0af523972ed3",
     REAL: "996b31ffeefdfc2625a94085cb8bcc7141dac11f868939e1c87ffe84a4c763ea",
     BASIC_PROOFS: "da7465d50a5ce4a0b8eec6a8d1420c1c9b8ef3fe3699d5d70e859e144e9c07b1",
     BIT_STRING: "bd06c8b24f3b9eeebea4cfc57a76c992c3861c80057ba3703e4f49cdffac3538",
@@ -123,7 +129,7 @@ EXPECTED_SHA256 = {
     INTEGER: "e096e93507953ce5da2cf8a2e6309b6dd9173e3152b093a648cd32ae55fb36c8",
     OID: "6d38ad8b5c9d9bb5f369a7072cf1433984a13cbf7ff8485b0de49d7b39807253",
     STRING: "45f25537bed77dda3c239008045c8970c7f20ef817372faf73cb09fedf8286f9",
-    TIME: "bb0de4a337596f7c8bbbbdaf41c85adf54bdf3d3f7e067a73a448b3c23f03539",
+    TIME: "3098c0c75d0fee7e5e22051aa5f8a344cc95345b34d207f503590133cd81bd98",
     USEFUL_TIME: "4a16c7445f6fd7ec67054a78796831933d11bf277c721138adcfd22fc7ede0cf",
     VALUE: "4f7ccf770eb0b9ca2b729174a9a1bba8a52c1eb6b7807a893a2d2efd7b22f69d",
 }

@@ -164,6 +164,61 @@ fn gregorian_cycle_matches_independent_reference() -> Result<(), &'static str> {
 }
 
 #[test]
+fn all_month_edges_match_calendar_ordinal_and_week_reference() -> Result<(), &'static str> {
+    use super::date::{self, Edge};
+    // Independent Python datetime.date, Jan 1 + timedelta and fromisocalendar
+    // for 2000..2399 in the loop order below. 1 = first, 2 = last,
+    // 0 = interior, 3 = nonexistent. Include every possible month, week
+    // and ordinal slot, not just dates which the production code accepts.
+    fn decimal(digits: &mut [u8], mut n: u16) -> Result<(), &'static str> {
+        for b in digits.iter_mut().rev() {
+            *b = b'0' + u8::try_from(n % 10).map_err(|_| "digit")?;
+            n /= 10;
+        }
+        Ok(())
+    }
+    for (width, size, expected) in [
+        (31, 372, 0xcded9677dcc098d4),
+        (0, 366, 0xe917279c48214f24),
+        (7, 371, 0xdfa5cd8c5f7fa548),
+    ] {
+        let mut signature = 0xcbf29ce484222325u64;
+        let mut counts = [0u32; 4];
+        for y in 2000..2400 {
+            let mut buf = *b"2000-00-00";
+            decimal(&mut buf[..4], y)?;
+            for i in 0..size {
+                let text = if width == 0 {
+                    decimal(&mut buf[5..8], i + 1)?;
+                    &buf[..8]
+                } else if width == 7 {
+                    buf[5] = b'W';
+                    decimal(&mut buf[6..8], i / width + 1)?;
+                    buf[8] = b'-';
+                    decimal(&mut buf[9..], i % width + 1)?;
+                    &buf[..]
+                } else {
+                    decimal(&mut buf[5..7], i / width + 1)?;
+                    decimal(&mut buf[8..], i % width + 1)?;
+                    &buf[..]
+                };
+                let flag = match date::parse(text).map(|d| d.edge) {
+                    Some(Edge::Other) => 0u8,
+                    Some(Edge::First) => 1,
+                    Some(Edge::Last) => 2,
+                    None => 3,
+                };
+                *counts.get_mut(usize::from(flag)).ok_or("flag")? += 1;
+                signature = (signature ^ u64::from(flag)).wrapping_mul(0x100000001b3);
+            }
+        }
+        assert_eq!(&counts[..3], &[136497, 4800, 4800]);
+        assert_eq!(signature, expected);
+    }
+    Ok(())
+}
+
+#[test]
 fn precision_and_noncanonical_spellings() {
     for ok in [
         &b"00"[..],

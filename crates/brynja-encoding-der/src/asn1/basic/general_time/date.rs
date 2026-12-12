@@ -22,10 +22,23 @@ enum Year {
     Large(usize),
 }
 
-#[derive(Eq, PartialEq)]
 pub(super) struct Date {
     pub(super) form: Form,
     year: Year,
+    pub(super) edge: Edge,
+}
+
+impl Date {
+    pub(super) fn same_settings(&self, other: &Self) -> bool {
+        self.form == other.form && self.year == other.year
+    }
+}
+
+#[derive(Clone, Copy, Eq, PartialEq)]
+pub(super) enum Edge {
+    First,
+    Last,
+    Other,
 }
 
 fn settings(digits: &[u8], sign: Option<u8>, minimum: &[u8]) -> Year {
@@ -70,18 +83,48 @@ fn cycle(digits: &[u8], sign: Option<u8>, width: usize) -> Option<u16> {
 
 // Jan 1 of year 1 was Monday. Use the equivalent positive year 400+r;
 // every full 400-year cycle contains an integral number of weeks.
-fn weeks(r: u16) -> Option<u8> {
+fn january_first(r: u16) -> Option<u16> {
     let prior = 399_u16.checked_add(r)?;
-    let jan1 = prior
-        .checked_add(prior / 4)?
-        .checked_sub(prior / 100)?
-        .checked_add(prior / 400)?
-        % 7;
+    Some(
+        prior
+            .checked_add(prior / 4)?
+            .checked_sub(prior / 100)?
+            .checked_add(prior / 400)?
+            % 7,
+    )
+}
+
+fn weeks(r: u16) -> Option<u8> {
+    let jan1 = january_first(r)?;
     Some(if jan1 == 3 || (jan1 == 2 && days_in_month(r, 2) == 29) {
         53
     } else {
         52
     })
+}
+
+fn month_edge(day: u16, last: u16) -> Edge {
+    match day {
+        1 => Edge::First,
+        n if n == last => Edge::Last,
+        _ => Edge::Other,
+    }
+}
+
+// An ISO week-year can overlap either adjacent calendar year by a few
+// days. At the two edges only Dec 31 and Jan 1 can be relevant.
+fn ordinal_edge(r: u16, mut day: u16) -> Option<Edge> {
+    if day == 0 {
+        return Some(Edge::Last);
+    }
+    for month in 1..=12 {
+        let last = u16::from(days_in_month(r, month));
+        if day <= last {
+            return Some(month_edge(day, last));
+        }
+        day = day.checked_sub(last)?;
+    }
+    Some(month_edge(day, 31))
 }
 
 pub(super) fn parse(bytes: &[u8]) -> Option<Date> {
@@ -94,15 +137,21 @@ pub(super) fn parse(bytes: &[u8]) -> Option<Date> {
         return Some(Date {
             form: Form::Century,
             year: settings(digits, sign, b"15"),
+            edge: Edge::Other,
         });
     }
     let at = body.iter().position(|&b| b == b'-').unwrap_or(body.len());
     let (digits, suffix) = body.split_at(at);
     let r = cycle(digits, sign, 4)?;
+    let mut edge = Edge::Other;
     let form = match *suffix {
         [] => Some(Form::Year),
         [b'-', a, b] if (1..=12).contains(&pair(a, b)?) => Some(Form::Month),
         [b'-', a, b, b'-', c, d] if (1..=days_in_month(r, pair(a, b)?)).contains(&pair(c, d)?) => {
+            edge = month_edge(
+                u16::from(pair(c, d)?),
+                u16::from(days_in_month(r, pair(a, b)?)),
+            );
             Some(Form::CalendarDay)
         }
         [b'-', a @ b'0'..=b'3', b, c] => {
@@ -110,10 +159,23 @@ pub(super) fn parse(bytes: &[u8]) -> Option<Date> {
                 .checked_mul(100)?
                 .checked_add(u16::from(pair(b, c)?))?;
             let last = if days_in_month(r, 2) == 29 { 366 } else { 365 };
+            edge = ordinal_edge(r, day)?;
             (1..=last).contains(&day).then_some(Form::OrdinalDay)
         }
         [b'-', b'W', a, b] if (1..=weeks(r)?).contains(&pair(a, b)?) => Some(Form::Week),
-        [b'-', b'W', a, b, b'-', b'1'..=b'7'] if (1..=weeks(r)?).contains(&pair(a, b)?) => {
+        [b'-', b'W', a, b, b'-', weekday @ b'1'..=b'7']
+            if (1..=weeks(r)?).contains(&pair(a, b)?) =>
+        {
+            // Week 1 is the week containing January 4.
+            let jan = january_first(r)?;
+            let week = u16::from(pair(a, b)?).checked_sub(1)?;
+            let n = week
+                .checked_mul(7)?
+                .checked_add(u16::from(weekday.checked_sub(b'0')?))?
+                .checked_add(if jan > 3 { 7 } else { 0 })?;
+            if let Some(day) = n.checked_sub(jan) {
+                edge = ordinal_edge(r, day)?;
+            }
             Some(Form::WeekDay)
         }
         _ => None,
@@ -121,5 +183,6 @@ pub(super) fn parse(bytes: &[u8]) -> Option<Date> {
     Some(Date {
         form,
         year: settings(digits, sign, b"1582"),
+        edge,
     })
 }

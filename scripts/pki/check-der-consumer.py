@@ -6,6 +6,7 @@ import shutil
 import sys
 import tarfile
 import asn1_value_policy
+import der_progress
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'cryptography'))
 from math_archive import ENDPOINTS, ROOT, archived_math, require_archive_graph
@@ -14,9 +15,12 @@ from math_archive import ENDPOINTS, ROOT, archived_math, require_archive_graph
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--export', type=Path, metavar='NEW_TAR', help='export this verified offline consumer for hosted tests')
-    destination = parser.parse_args().export
+    parser.add_argument('--require-complete', action='store_true', help='also require every v0.34.3 rule closed')
+    args = parser.parse_args()
+    destination = args.export
     # Source check on ordinary CI; the named registry check executes the solver.
     asn1_value_policy.validate(ROOT)
+    checkpoints = der_progress.load(ROOT, strict=args.require_complete)
     leaf = 'brynja-pki'
     fixture = ROOT / 'assurance/der-foundation/consumer'
     direct = 'brynja-encoding-der'
@@ -62,6 +66,7 @@ def main():
                     raise ValueError(f'missing standalone DER property: {version} {name}')
             writer = run(['cargo', '+' + version, 'test', *flags, '--release', '--lib'],
                          manifests[direct].parent, env).stdout.splitlines()
+            der_progress.require_passes(checkpoints, writer)
             for name in ('literal_high_tag_and_long_length',
                          'planned_root_shares_work_and_late_errors_preserve_output',
                          'rejects_depth_larger_than_static_stack', 'header_cursor_cannot_move_backwards',
@@ -74,7 +79,8 @@ def main():
                          'oid_profiles_agree_until_packed_group_exceeds_u64'):
                 if f'test asn1::basic::tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing standalone DER basic test: {version} {name}')
-            for name in ('text_and_time_pairs_match_literal_encodings', 'malformed_text_and_times_are_never_repaired'):
+            for name in ('text_and_time_pairs_match_literal_encodings', 'malformed_text_and_times_are_never_repaired',
+                         'text_controls_do_not_switch_charsets_or_treat_data_as_signatures'):
                 if f'test asn1::basic::text_tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER text/time test: {version} {name}')
             for name in ('exact_components_match_wire_in_both_directions', 'ber_alternatives_and_invalid_parts_fail_closed',
@@ -95,7 +101,8 @@ def main():
                     raise ValueError(f'missing packaged DER duration test: {version} {name}')
             for name in ('clock_and_duration_wire_examples', 'precision_and_noncanonical_spellings',
                          'all_short_and_extended_offset_spellings', 'date_precision_signs_and_calendar_boundaries',
-                         'gregorian_cycle_matches_independent_reference'):
+                         'gregorian_cycle_matches_independent_reference',
+                         'all_month_edges_match_calendar_ordinal_and_week_reference'):
                 if f'test asn1::basic::general_time::tests::{name} ... ok' not in writer:
                     raise ValueError(f'missing packaged DER TIME test: {version} {name}')
             for name in ('interval_shapes_offsets_and_recurrence_limits',
@@ -301,11 +308,15 @@ def main():
             for target, count in ((['--lib'], 11), (['--test', 'der_reader'], 14), (['--test', 'asn1'], 9),
                                   (['--test', 'direct_der_reader'], 14), (['--test', 'direct_asn1'], 9)):
                 result = run(cargo + ['test', *flags, '--release', *target], consumer, env)
+                if target == ['--lib']:
+                    der_progress.require_passes({der_progress.EXTERNAL}, result.stdout.splitlines())
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'missing packaged DER result: {version} {target}')
             run(cargo + ['check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
             registered = sum(line.startswith('test asn1::basic::registered::') and line.endswith(' ... ok') for line in writer)
-            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; standalone reader 3 + writer 5 + basic 6 + text/time 2 + REAL 4 + IRI 3 + useful time 3 + duration 3 + general TIME 7 + registered strings {registered}; doctests PASS')
+            passed = sum(line.startswith('test ') and line.endswith(' ... ok') for line in writer)
+            print(f'DER archives {version}: framing 14 + values 9 per route, external 11; Cortex-M PASS; '
+                  f'standalone reader 3 and {passed} library tests (including {registered} registered strings); doctests PASS')
         if destination is not None:
             # Use paths relative to this external manifest, never back into the checkout.
             with (consumer / 'Cargo.toml').open('a') as manifest:

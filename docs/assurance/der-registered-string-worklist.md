@@ -1,5 +1,8 @@
 # v0.34.3 registered-string worklist
 
+Start at `python3 scripts/pki/der_progress.py`. The [progress gate](../../assurance/der-foundation/README.md#resuming-v0343)
+tracks individual subitems, not just the family headings below.
+
 All 22 primitive tags in this milestone have packaged read/write examples.
 The [registration inventory](../../assurance/der-foundation/consumer/src/registered-sets.md)
 accounts for all 155 entries, **not** all legal byte sequences. The list

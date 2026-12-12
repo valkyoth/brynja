@@ -14,6 +14,24 @@ two primitive milestones in the same table. This proves at least one exact
 wire example per tag, not every permitted value. See the
 [repertoire limits and next gates](../../release-notes/RELEASE_NOTES_0.34.3.md#coverage-and-remaining-work).
 
+## Resuming v0.34.3
+
+Run `python3 scripts/pki/der_progress.py` first. The
+[queue](v0.34.3.toml) separates already shipped test names from unresolved
+rules. Follow the [wire-rule notes](../../docs/assurance/der-registered-string-worklist.md)
+for the remaining part of a registration. The status command reads records;
+it does not run Rust tests. A count of assigned tags is not a completeness test.
+
+For each closure, move the same key to `resolved` with its authority, a
+disposition (`implemented` or `not-applicable`) and a distinct test shipped in
+the crate. Advance `CHECKPOINT` in `scripts/pki/der_progress.py` with the same
+change. Keep old witnesses. Exercise the public consumer too, including a
+negative boundary. `python3 scripts/pki/check-der-consumer.py` checks the
+names against passing unpacked tests on **both** Rust endpoints. The option
+`--require-complete` additionally rejects open rules; this is automatic
+when the release version reaches 0.34.3. No terminal behavior, future
+schema milestone or external review is inferred from this queue.
+
 ## Rules without a unique universal tag
 
 | Rule (X.690) | Today | Owner of remaining work |

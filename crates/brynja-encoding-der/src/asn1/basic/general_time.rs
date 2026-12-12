@@ -13,23 +13,24 @@ pub(super) fn validate(bytes: &[u8]) -> Result<(), Asn1Error> {
         .ok_or(Asn1Error::InvalidTime)
 }
 
-struct Point<'a> {
+struct Point {
     date: Option<date::Date>,
-    clock: Option<Clock<'a>>,
+    clock: Option<Clock>,
 }
 
-fn point(bytes: &[u8]) -> Option<Point<'_>> {
+fn point(bytes: &[u8], inherited: Zone) -> Option<Point> {
     if let Some(at) = bytes.iter().position(|&b| b == b'T') {
         let (prefix, tail) = bytes.split_at(at);
         let date = date::parse(prefix)?;
         if !date.form.identifies_day() {
             return None;
         }
+        let clock = clock(tail.strip_prefix(b"T")?, inherited, Some(date.edge))?;
         Some(Point {
             date: Some(date),
-            clock: Some(clock(tail.strip_prefix(b"T")?)?),
+            clock: Some(clock),
         })
-    } else if let Some(c) = clock(bytes) {
+    } else if let Some(c) = clock(bytes, inherited, None) {
         Some(Point {
             date: None,
             clock: Some(c),
@@ -54,33 +55,67 @@ fn pair(tens: u8, units: u8) -> Option<u8> {
 
 // X.680 Table 6 gives -15:00..+15:00; use that normative range, not
 // the +16 upper bound mentioned in informative Annex J.2.11.
-fn zone(bytes: &[u8]) -> bool {
-    let (sign, h, m) = match *bytes {
-        [] | [b'Z'] => return true,
-        [s @ (b'+' | b'-'), a, b] => (s, pair(a, b), Some(0)),
-        [s @ (b'+' | b'-'), a, b, b':', c, d] => (s, pair(a, b), pair(c, d).filter(|&n| n != 0)),
-        _ => return false,
-    };
-    matches!((h, m), (Some(h), Some(m)) if m < 60 && (h < 15 || (h == 15 && m == 0))
-        && (sign == b'+' || h != 0 || m != 0))
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum Zone {
+    Local,
+    Utc,
+    Offset(i16),
 }
 
-struct Clock<'a> {
+fn zone(bytes: &[u8]) -> Option<Zone> {
+    let (sign, h, m) = match *bytes {
+        [] => return Some(Zone::Local),
+        [b'Z'] => return Some(Zone::Utc),
+        [s @ (b'+' | b'-'), a, b] => (s, pair(a, b), Some(0)),
+        [s @ (b'+' | b'-'), a, b, b':', c, d] => (s, pair(a, b), pair(c, d).filter(|&n| n != 0)),
+        _ => return None,
+    };
+    let minutes = i16::from(h?)
+        .checked_mul(60)?
+        .checked_add(i16::from(m.filter(|&n| n < 60)?))?;
+    if minutes > 900 || (minutes == 0 && sign == b'-') {
+        return None;
+    }
+    Some(Zone::Offset(if sign == b'-' {
+        minutes.checked_neg()?
+    } else {
+        minutes
+    }))
+}
+
+struct Clock {
     fields_width: usize,
     fraction_width: usize,
-    offset: &'a [u8],
+    offset: Zone,
     midnight: Option<u8>,
 }
 
-fn clock(bytes: &[u8]) -> Option<Clock<'_>> {
+// A local time with no specified offset does not identify a UTC minute.
+// For a positive offset the last UTC minute falls on the first *local*
+// day of the following month. A bare clock has no date to constrain.
+fn leap_slot(h: u8, m: u8, zone: Zone, day: Option<date::Edge>) -> Option<()> {
+    let offset = match zone {
+        Zone::Local => return Some(()),
+        Zone::Utc => 0,
+        Zone::Offset(n) => n,
+    };
+    let local = i16::from(h).checked_mul(60)?.checked_add(i16::from(m))?;
+    let expected = if offset > 0 {
+        date::Edge::First
+    } else {
+        date::Edge::Last
+    };
+    (local.checked_sub(offset)?.rem_euclid(1440) == 1439 && day.is_none_or(|d| d == expected))
+        .then_some(())
+}
+
+fn clock(bytes: &[u8], inherited: Zone, day: Option<date::Edge>) -> Option<Clock> {
     let zone_at = bytes
         .iter()
         .position(|b| matches!(b, b'Z' | b'+' | b'-'))
         .unwrap_or(bytes.len());
     let (local, offset) = bytes.split_at(zone_at);
-    if !zone(offset) {
-        return None;
-    }
+    let offset = zone(offset)?;
     let (whole, fraction) = match local.iter().position(|&b| b == b'.') {
         Some(at) => {
             let (whole, tail) = local.split_at(at);
@@ -99,6 +134,18 @@ fn clock(bytes: &[u8]) -> Option<Clock<'_>> {
         _ => return None,
     };
     let (h, m, s) = (hours?, minutes?, seconds?);
+    if s == 60 {
+        leap_slot(
+            h,
+            m,
+            if offset == Zone::Local {
+                inherited
+            } else {
+                offset
+            },
+            day,
+        )?;
+    }
     let midnight = (matches!(h, 0 | 24) && m == 0 && s == 0 && fraction.iter().all(|&b| b == b'0'))
         .then_some(h);
     ((h < 24 && m < 60 && s <= 60) || midnight == Some(24)).then_some(Clock {

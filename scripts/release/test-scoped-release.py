@@ -289,6 +289,48 @@ class ScopedRelease(unittest.TestCase):
                     runpy.run_path(str(gate), run_name='__main__')
                 check.assert_called_once_with(root)
 
+    def test_der_progress_keeps_the_inventory_and_actual_archive_witnesses(self):
+        root = scoped.ROOT
+        with patch.object(sys, 'path', [str(root / 'scripts/pki'), *sys.path]):
+            import der_progress as progress
+        directory = root / 'assurance/der-foundation'
+        records = tomllib.loads((directory / 'v0.34.3.toml').read_text())
+        tags = (directory / 'consumer/src/universal-tags.md').read_text()
+        names = progress.validate(records, tags)
+        lines = [f'test {name} ... ok' for name in sorted(names)]
+        progress.require_passes(names, lines)
+        for marker in (' ... ignored', '_copy ... ok', ' ... FAILED'):
+            with self.assertRaisesRegex(ValueError, 'missing packaged'):
+                progress.require_passes(names, [lines[0].removesuffix(' ... ok') + marker, *lines[1:]])
+        with self.assertRaisesRegex(ValueError, 'ownership'):
+            progress.validate(records, tags.replace('| 0.34.3 |', '| 0.34.4 |', 1))
+        for section in ('baseline', 'resolved', 'remaining'):
+            if records[section]:
+                modified = copy.deepcopy(records)
+                modified[section].popitem()
+                with self.assertRaisesRegex(ValueError, 'checkpoint'):
+                    progress.validate(modified, tags)
+        # Exercise both sides of the release transition even after the queue drains.
+        with patch.object(progress, 'RULES', {'one'}), patch.object(progress, 'CHECKPOINT', set()):
+            example = dict(records, remaining={'one': 'wire rule'}, resolved={})
+            progress.validate(example, tags)
+            with self.assertRaisesRegex(ValueError, 'incomplete'):
+                progress.validate(example, tags, strict=True)
+            closed = dict(example, remaining={}, resolved={'one': dict(
+                authority='Example clause', disposition='implemented', test='tests::example')})
+            with self.assertRaisesRegex(ValueError, 'checkpoint'):
+                progress.validate(closed, tags)
+            with patch.object(progress, 'CHECKPOINT', {'one'}):
+                self.assertIn('asn1::tests::example', progress.validate(closed, tags, strict=True))
+                with self.assertRaisesRegex(ValueError, 'checkpoint'):
+                    progress.validate(example, tags)
+                for field, value in (('authority', ''), ('disposition', 'deferred'),
+                                     ('test', records['baseline']['real'])):
+                    modified = copy.deepcopy(closed)
+                    modified['resolved']['one'][field] = value
+                    with self.assertRaises(ValueError):
+                        progress.validate(modified, tags)
+
     def test_fixed_limb_internal_milestone_is_scoped_and_does_not_publish(self):
         plan = scoped.load('0.34.2')
         commands = {check['id']: check['command'] for check in plan['checks']}

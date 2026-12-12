@@ -37,7 +37,7 @@ public framing writer and basic value codecs. PKI re-exports the original reader
 | Existing closed set of ASN.1 primitive readers and container checks | ✅ | ❌ |
 | Known-length transactional framing writer for public data | ✅ | ❌ |
 | Typed read/write: BOOLEAN, INTEGER, ENUMERATED, NULL, unnamed BIT STRING, OCTET STRING, OBJECT IDENTIFIER and RELATIVE-OID | ✅ | ❌ |
-| Typed read/write: UTF8String, NumericString, PrintableString, IA5String, VisibleString, UniversalString, BMPString, UTCTime and GeneralizedTime within the existing reader profiles | ✅ | ❌ |
+| Typed read/write: UTF8String, NumericString, PrintableString, IA5String, VisibleString, UniversalString, BMPString, UTCTime and GeneralizedTime | ✅ | ❌ |
 | Exact REAL: base 2, base 10, signed zeros, infinities and NOT-A-NUMBER | ✅ | ❌ |
 | DATE, TIME-OF-DAY and DATE-TIME: basic calendar years and local whole-second clock values | ✅ | ❌ |
 | DURATION: canonical component encoding with exact final-unit precision | ✅ | ❌ |
@@ -68,9 +68,21 @@ or retry a rejected OID under a different profile.
 For text, select `BasicType::CharacterString(CharacterStringKind::…)`:
 the constructor takes contents octets in that repertoire, not text to
 transcode. For example, “€” is `20 AC` in BMPString, not its UTF-8 bytes.
+The standalone UTF8String, BMPString and UniversalString codecs use the
+ISO 10646:2003 assignments referenced by X.680, including private use.
+They do **not** accept every modern Rust `char`: U+1D11E is in that
+edition, U+1F600 is not. A leading U+FEFF is preserved as data, never
+stripped or used to select endianness. Neither these types nor IA5String
+can switch repertoires by escape. The older `CharacterString::decode`
+checks scalar encoding and widths, not this additional edition boundary.
+
 `BasicType::UtcTime` and `BasicType::GeneralizedTime` take canonical UTC
-contents with seconds and a final `Z`. The admitted profile rejects leap
-seconds; fractions are allowed only on GeneralizedTime with no trailing zero.
+contents with seconds and a final `Z`. UTCTime limits seconds to 00–59.
+Standalone GeneralizedTime also admits 23:59:60 at a UTC month end and
+fractions with no trailing zero. This checks a possible spelling, **not**
+whether a leap second was inserted. The compatibility readers
+`GeneralizedTime::decode` and `CanonicalValue::decode_primitive` retain
+their 00–59 limit.
 Invalid input is rejected, not normalized. No ISO 2022 repertoire is inferred.
 
 For `BasicType::ObjectDescriptor`, pass descriptive text in the admitted
@@ -543,6 +555,12 @@ year, calendar date, ISO week or ISO week date. Only a date identifying a
 specific day can be paired with a clock: `1985-W15-5T12Z` is valid,
 `1985-W15T12Z` is not. Signed expanded years need not fit a machine
 integer.
+
+For second 60 with a known offset, the clock must map to 23:59 UTC
+and, if dated, to the last UTC day of a month. For example
+`2017-01-01T05:29:60+05:30` and `2016-366T23:59:60Z` both pass.
+The test uses the inherited offset for a second endpoint. It never makes
+up an offset for an unzoned local clock.
 
 An interval can specify a duration, two endpoints, or a duration and one
 endpoint. For example, `R2/12:30+02/13:30` retains the start's offset for

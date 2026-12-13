@@ -19,6 +19,15 @@ PKI does not acquire a new decoding route.
   Segmented strings also expose their logical payload in caller scratch.
   Input ceilings, slots, retained bytes, scratch and typed work are separate
   limits. Use public data only. Scratch and retained input are not erased.
+- Walk `children(parent)` once per parent for linear traversal. A single
+  `child(parent, field)` can still search siblings. Use `Node::index()`
+  to descend, and `choice_leaf()` to identify a nested alternative;
+  `choice()` continues to identify only the outer branch.
+- Provision slots and traversal storage for the selected target. The reader
+  stores one subtree boundary per slot and both selection indices. Check
+  `size_of::<Slot>()` and `Schema::traversal_storage` when sizing buffers.
+  The calling protocol chooses the schema and enforces any additional
+  constraints.
 
 ## Canonical rules and limits
 
@@ -41,7 +50,7 @@ processing or implicit schema selection.
 The [clause map and recorded results](../assurance/cer-foundation/README.md)
 cover both supported compiler endpoints, the offline archive, Cortex-M,
 five hosted targets and two additional emulation runs. The packaged
-consumer checks 35 CER cases and five fixed BER/CER/DER contrasts; the
+consumer checks 39 CER cases and six fixed cross-codec examples; the
 existing BER and DER checks run separately. These are first-party results.
 
 Writing is scheduled for v0.35.1. The separate bounded BER work and

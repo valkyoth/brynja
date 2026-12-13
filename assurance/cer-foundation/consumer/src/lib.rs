@@ -185,6 +185,43 @@ fn choice_orders_are_not_interchangeable() -> Result<(), &'static str> {
 }
 
 #[test]
+fn nested_collection_preserves_received_spans() -> Result<(), &'static str> {
+    // Two indefinite SEQUENCEs inside a SEQUENCE OF. Both codecs must
+    // preserve each element's own end marker, not its parent's.
+    let wire = [
+        0x30, 128, 0x30, 128, 2, 1, 7, 0, 0, 0x30, 128, 2, 1, 8, 2, 1, 9, 0, 0, 0, 0,
+    ];
+    let spans = [0..21, 2..9, 4..7, 9..19, 11..14, 14..17];
+    let ci = cer::schema::Schema::basic(cer::BasicType::Integer);
+    let row = ci.sequence_of(1, 2).map_err(|_| "CER row")?;
+    let table = row.sequence_of(2, 2).map_err(|_| "CER table")?;
+    let mut cs = [cer::schema::Slot::EMPTY; 6];
+    let cd = table
+        .decode_exact::<4>(&wire, CER, &mut cs, &mut [])
+        .map_err(|_| "CER")?;
+    let bi = ber::schema::Schema::basic(ber::BasicType::Integer);
+    let row = bi.sequence_of(1, 2).map_err(|_| "BER row")?;
+    let table = row.sequence_of(2, 2).map_err(|_| "BER table")?;
+    let mut bs = [ber::schema::Slot::EMPTY; 6];
+    let bd = table
+        .decode_exact::<4>(&wire, BER, &mut bs, &mut [])
+        .map_err(|_| "BER")?;
+    assert_eq!(cd.node_count(), spans.len());
+    assert_eq!(bd.node_count(), spans.len());
+    assert!(cd.children(0).map(|child| child.index()).eq([1, 3]));
+    for (i, expected) in spans.into_iter().enumerate() {
+        let c = cd.node(i).ok_or("missing CER node")?;
+        let b = bd.node(i).ok_or("missing BER node")?;
+        assert_eq!(c.frame().encoded(), expected);
+        assert_eq!(b.frame().encoded(), expected);
+        assert_eq!(c.encoded(), b.encoded());
+        assert_eq!(c.parent(), b.parent());
+        assert_eq!(c.field(), b.field());
+    }
+    Ok(())
+}
+
+#[test]
 fn utc_offsets_and_fractional_seconds() -> Result<(), der::DerLimitBuildError> {
     for (wire, canonical) in [
         (&b"\x18\x1120240229235959.1Z"[..], true),

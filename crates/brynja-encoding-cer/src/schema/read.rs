@@ -1,5 +1,5 @@
 //! The only way to expose records is to finish the complete document.
-use super::{Body, DecodeLimits, Error, Schema};
+use super::{Body, DecodeLimits, Error, Schema, choice::Choice};
 use crate::{BasicType, BasicValue, CerError, CerEvent, CerFrame, CerHeader, CerLimit, Reader};
 
 mod level;
@@ -21,7 +21,7 @@ impl Slot {
 struct Links {
     parent: Option<usize>,
     field: usize,
-    choice: Option<usize>,
+    choice: Option<Choice>,
 }
 
 #[derive(Clone, Copy)]
@@ -45,12 +45,15 @@ struct Record {
     frame: Option<CerFrame>,
     links: Links,
     payload: Option<Payload>,
+    // Exclusive preorder bound; set when the whole value has passed.
+    subtree_end: usize,
 }
 
 /// A fully checked logical element. Repeated and SET children retain
 /// their original order. String segments are visible in the encoded bytes.
 #[derive(Clone, Copy)]
 pub struct Node<'a> {
+    index: usize,
     frame: CerFrame,
     encoded: &'a [u8],
     links: Links,
@@ -58,6 +61,10 @@ pub struct Node<'a> {
 }
 
 impl<'a> Node<'a> {
+    /// Preorder index to pass to [Document::children] or [Document::node].
+    pub const fn index(self) -> usize {
+        self.index
+    }
     /// Original absolute ranges and received identifier.
     pub const fn frame(self) -> CerFrame {
         self.frame
@@ -74,9 +81,23 @@ impl<'a> Node<'a> {
     pub const fn field(self) -> usize {
         self.links.field
     }
-    /// Outermost CHOICE alternative, if any. The received tag uniquely identifies the nested leaf.
+    /// Outermost CHOICE alternative only. For nested alternatives use
+    /// [Self::choice_leaf] to distinguish leaves under the same branch.
     pub const fn choice(self) -> Option<usize> {
-        self.links.choice
+        match self.links.choice {
+            Some(c) => Some(c.outer),
+            None => None,
+        }
+    }
+    /// Zero-based leaf in declaration order across consecutive untagged
+    /// CHOICEs. For `{{x, y}, z}` the leaves are 0, 1, 2, whereas
+    /// [Self::choice] returns 0, 0, 1. An explicit wrapper counts as one
+    /// leaf; its child has its own selection. None outside a CHOICE.
+    pub const fn choice_leaf(self) -> Option<usize> {
+        match self.links.choice {
+            Some(c) => Some(c.leaf),
+            None => None,
+        }
     }
     /// Logical basic value, including any joined string. None for structures.
     pub const fn value(self) -> Option<BasicValue<'a>> {
@@ -123,6 +144,7 @@ impl<'a> Document<'_, 'a, '_> {
             }),
         };
         Some(Node {
+            index,
             frame,
             encoded,
             links: record.links,
@@ -130,19 +152,38 @@ impl<'a> Document<'_, 'a, '_> {
         })
     }
 
-    /// One linear scan per lookup, outside the decode budget. Returns
-    /// None for absent fields, including omitted defaults. Use [Self::children]
-    /// rather than repeating this lookup for every field or item ordinal.
+    /// Find a field or ordinal among the immediate children only. Absent
+    /// fields (including omitted defaults) return None. Flat consecutive
+    /// ordinals have a direct lookup. Worst case linear in sibling count;
+    /// use [Self::children] for a whole collection.
     pub fn child(&self, parent: usize, field: usize) -> Option<Node<'a>> {
+        // A flat OF collection has no intervening descendants. Verify both
+        // links: optional fields, SET ordering and nesting can change offsets.
+        if let Some(i) = parent.checked_add(1).and_then(|i| i.checked_add(field))
+            && let Some(r) = self.slots.get(i).and_then(|s| s.0.as_ref())
+            && r.links.parent == Some(parent)
+            && r.links.field == field
+        {
+            return self.node(i);
+        }
         self.children(parent).find(|node| node.field() == field)
     }
 
-    /// Immediate children of a preorder index in received order, or none
-    /// for a leaf or unknown index. One scan over the document, outside
-    /// the decode budget. Use [Self::node] in preorder to visit every level.
+    /// Immediate children in received order, or none for a leaf or unknown
+    /// index. Each step skips the child's entire subtree in constant work.
+    /// Walking every sibling list once is linear in the document's nodes.
+    /// Like [Self::child], this runs outside the decode budget.
     pub fn children(&self, parent: usize) -> impl Iterator<Item = Node<'a>> + '_ {
-        self.slots.iter().enumerate().filter_map(move |(i, slot)| {
-            (slot.0?.links.parent == Some(parent)).then(|| self.node(i))?
+        let end = self
+            .slots
+            .get(parent)
+            .and_then(|s| s.0.as_ref())
+            .map_or(0, |r| r.subtree_end);
+        let mut next = parent.checked_add(1);
+        core::iter::from_fn(move || {
+            let i = next.take().filter(|&i| i < end)?;
+            next = Some(self.slots.get(i)?.0.as_ref()?.subtree_end);
+            self.node(i)
         })
     }
 }
@@ -247,6 +288,7 @@ impl<'s, 'a, 'w, const STACK: usize> Machine<'s, 'a, 'w, STACK> {
             frame: None,
             links,
             payload: None,
+            subtree_end: 0,
         });
         self.count = self.count.checked_add(1).ok_or(Error::Workspace)?;
         Ok(level)
@@ -281,6 +323,7 @@ impl<'s, 'a, 'w, const STACK: usize> Machine<'s, 'a, 'w, STACK> {
         }
         record.frame = Some(frame);
         record.payload = payload;
+        record.subtree_end = self.count;
         Ok(())
     }
 
@@ -346,6 +389,7 @@ impl<'s> Schema<'s> {
     /// interpreted as a partial decode.
     /// Public data only: slots and scratch are not cleared, even on failure.
     /// Do not use this API for unencrypted private keys.
+    #[doc(alias = "private key")]
     pub fn decode_exact<'a, 'w, const STACK: usize>(
         self,
         wire: &'a [u8],
@@ -366,6 +410,7 @@ impl<'s> Schema<'s> {
     /// supplied bytes once in addition to the usual framing and typed work.
     /// Public data only: retained input, scratch and slots are not cleared
     /// on completion, failure or drop. Keep private-key material out of them.
+    #[doc(alias = "private key")]
     pub fn decoder<'a, 'w, const STACK: usize>(
         self,
         limits: DecodeLimits,
@@ -382,6 +427,15 @@ impl<'s> Schema<'s> {
 
     /// Fixed traversal storage before the caller buffers, call frames,
     /// compiler temporaries and optional character-profile session.
+    /// On small stacks start with at most eight levels, or fewer if the
+    /// schema permits. On x86-64 that is 2,296 bytes at 8 levels versus
+    /// 14,840 at 64. Lowering the runtime depth alone saves no storage.
+    /// Check the size on your target and measure peak stack use separately.
+    ///
+    /// ```
+    /// use brynja_encoding_cer::schema::Schema;
+    /// const _: () = assert!(Schema::traversal_storage::<8>() <= 4096);
+    /// ```
     #[must_use]
     pub const fn traversal_storage<const STACK: usize>() -> usize {
         core::mem::size_of::<Decoder<'static, 'static, 'static, STACK>>()

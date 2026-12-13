@@ -78,6 +78,18 @@ Choose a type or schema from the protocol, not the input:
   slice or `decoder`, `feed` and `finish` for chunks. Unknown open values
   need a binding; unknown fields are not silently accepted as canonical.
   Only use the document after success. This is not a CMS or certificate verifier.
+- Use `children(parent)` to walk siblings in received order. Each step
+  skips the entire subtree. Pass a child's `index()` to `children` to
+  descend. Individual `child(parent, field)` calls may scan siblings.
+- `choice()` selects the outer branch. For nested untagged alternatives,
+  `choice_leaf()` identifies the leaf in declaration order. In
+  `{{x, y}, z}`, `x` and `y` share branch 0 but have leaves 0 and 1.
+  An explicit wrapper starts a separate selection for its child.
+
+Schemas are closed: unknown extensions are not preserved. Enforce any
+additional protocol constraints (integer ranges, string sizes or restricted
+alphabets) before using a value. Keep the original received bytes when
+the protocol authenticates them.
 
 ## Budget and ownership
 
@@ -87,11 +99,18 @@ stack capacity. Typed work also charges field and tag probes, comparisons,
 payload copying, validation and character replay. Zero means zero. Untagged
 CHOICE depth is independently bounded by `schema::MAX_CHOICE_DEPTH`.
 
+On small stacks, start with at most eight levels and measure on your target.
+`Schema::traversal_storage::<8>()` reports 2,296 bytes on Linux x86-64
+with Rust 1.90.0 and 1.100.1, versus 14,840 at 64 levels. The const
+capacity sets the size, even if the runtime limit is lower. Allow extra
+space for buffers, call frames, temporaries and character profiles.
+
 Provide one `Slot` per logical node (including wrappers, not fragments).
 Primitive payloads borrow the input. Supply scratch for the sum of fragmented
 payload sizes, excluding BIT STRING count octets; an incremental decoder
 also retains the original input in caller storage. Storage can change on
-failure and is **not cleared**. Use only for public data.
+failure and is **not cleared** on success, error or drop. **Public data
+only.** Do not use these readers for private keys or other secrets.
 
 Registered text requires an explicit type. Check `uses_agreement()` when
 using an agreed profile. Other Japanese CEX commands remain unsupported

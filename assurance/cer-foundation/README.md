@@ -78,6 +78,9 @@ an exhaustive proof of a clause. See also `BRY-REQ-ENC-0008`.
   contents, so an individual multibyte character can cross a segment boundary.
 - An untagged CHOICE uses the smallest possible class/number for SET sorting
   through up to 16 nested untagged choices. An explicit tag ends that search.
+  The selected outer branch and the flattened leaf are both available.
+  The latter follows declaration order, not tag order, and starts afresh
+  inside an explicit wrapper.
   SET OF compares full sibling encodings. Open values require an explicit
   binding, not merely a well-framed unknown extension. Transferred octets do
   not establish that the embedded protocol or negotiated syntax is valid.
@@ -101,8 +104,10 @@ The export path must be new. The offline check packages the codec leaves
 with the shared foundation, verifies exact dependencies and compiles a
 `no_std` consumer for Cortex-M. It runs the six shipped suites and the
 [separate consumer](consumer/src/lib.rs) in debug and release on Rust
-1.90.0 and 1.100.1. The five contrast tests use fixed wire answers,
-not a majority vote among related implementations.
+1.90.0 and 1.100.1. The six cross-codec examples use fixed wire answers,
+including the original ranges of all six nodes in a nested BER/CER value.
+The reader tests compare complete and chunked selections at every split
+of a nested CHOICE fixture. These examples do not replace joint acceptance.
 
 Extract the tar in a fresh directory per build and run
 `python3 der_hosted.py --cer-consumer` there. Linux ARM64 and RV64 use
@@ -114,12 +119,12 @@ counts as native. Check the digest, execute each suite with
 `--test-threads=1`, match every named pass and exact summary, then check
 the digest again.
 
-[Recorded results](v0.35.0-platforms.tsv): seven suites, 40 cases per
+[Recorded results](v0.35.0-platforms.tsv): seven suites, 45 cases per
 compiler and execution environment. Linux x86-64, Linux ARM64, Linux
 RV64 and Apple Silicon used native CPUs; Windows x86-64 used the dedicated
 Windows 11 host-CPU KVM guest with VBS and Memory Integrity active.
 The two additional QEMU-user runs are separate. Total: 98 recorded rows,
-70 distinct target/compiler/suite combinations and 560 passing cases.
+70 distinct target/compiler/suite combinations and 630 passing cases.
 These are retained first-party results, not a fresh run on every CI build
 or independent verification. CI checks the record and reruns the offline
 consumer. CER encoding belongs to v0.35.1. The separate bounded BER work

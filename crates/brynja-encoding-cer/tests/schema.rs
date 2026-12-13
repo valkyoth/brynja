@@ -43,7 +43,7 @@ fn x690_nested_untagged_choice_orders_by_lowest_possible_tag() -> Result<(), E> 
     let schema = Schema::set(&fields)?;
     let a = &[0x83, 1, 1];
     let b = wrap(0xa1, &[&[0x84, 1, 2]]);
-    for n in [5, 6, 0] {
+    for (leaf, n) in [5, 6, 0].into_iter().enumerate() {
         let e = &[0x80 | n, 1, 3];
         let good = wrap(0x31, &[e, &b, a]);
         let mut slots = [Slot::EMPTY; 5];
@@ -56,7 +56,10 @@ fn x690_nested_untagged_choice_orders_by_lowest_possible_tag() -> Result<(), E> 
             doc.child(0, 2).ok_or(E::Tag)?.choice(),
             Some(usize::from(n == 0))
         );
+        assert_eq!(doc.child(0, 2).ok_or(E::Tag)?.choice_leaf(), Some(leaf));
         assert_eq!(doc.child(2, 0).ok_or(E::Tag)?.choice(), Some(1));
+        assert_eq!(doc.child(2, 0).ok_or(E::Tag)?.choice_leaf(), Some(1));
+        assert_eq!(doc.child(0, 0).ok_or(E::Tag)?.choice_leaf(), None);
         assert_eq!(doc.child(0, 0).ok_or(E::Tag)?.encoded(), a);
         for bad in [
             wrap(0x31, &[&b, a, e]),
@@ -66,6 +69,48 @@ fn x690_nested_untagged_choice_orders_by_lowest_possible_tag() -> Result<(), E> 
             assert_eq!(check(schema, &bad), Err(E::Order));
         }
     }
+    Ok(())
+}
+
+#[test]
+fn nested_choice_leaf_is_local_to_each_explicit_wrapper() -> Result<(), E> {
+    let a = [Schema::basic(Null), Schema::basic(Integer)];
+    let b = [Schema::basic(Boolean), Schema::basic(OctetString)];
+    let first = Schema::choice(&a)?;
+    let nested = [Schema::choice(&b)?, Schema::basic(Real)];
+    let options = [first, Schema::choice(&nested)?, first.explicit(C, 7)?];
+    let root = Schema::choice(&options)?;
+    for (wire, outer, leaf) in [
+        (&[5, 0][..], 0, 0),
+        (&[2, 1, 7], 0, 1),
+        (&[1, 1, 255], 1, 2),
+        (&[4, 0], 1, 3),
+        (&[9, 0], 1, 4),
+        (&[0xa7, 0x80, 2, 1, 7, 0, 0], 2, 5),
+    ] {
+        let mut slots = [Slot::EMPTY; 2];
+        let doc = root.decode_exact::<8>(wire, LIMITS, &mut slots, &mut [])?;
+        let node = doc.node(0).ok_or(E::Tag)?;
+        assert_eq!(node.choice(), Some(outer));
+        assert_eq!(node.choice_leaf(), Some(leaf));
+        if outer == 2 {
+            let child = doc.child(node.index(), 0).ok_or(E::Tag)?;
+            assert_eq!(child.choice(), Some(1));
+            assert_eq!(child.choice_leaf(), Some(1));
+        } else {
+            assert!(doc.child(node.index(), 0).is_none());
+        }
+    }
+    // Five tag probes, no additional work to calculate the leaf number.
+    let mut budget = DecodeLimits { work: 5, ..LIMITS };
+    let mut slots = [Slot::EMPTY];
+    root.decode_exact::<8>(&[9, 0], budget, &mut slots, &mut [])?;
+    budget.work = 4;
+    assert_eq!(
+        root.decode_exact::<8>(&[9, 0], budget, &mut slots, &mut [])
+            .err(),
+        Some(E::Work)
+    );
     Ok(())
 }
 
@@ -167,6 +212,56 @@ fn default_comparison_follows_entire_chosen_value() -> Result<(), E> {
         assert!(check(s, &wrap(tag, &[&wrap(0xa0, &[]), n])).is_err());
         assert!(check(s, &wrap(tag, &[&wrap(0xa0, &[&[2, 1, 1, 2, 1, 2]]), n])).is_err());
     }
+    Ok(())
+}
+
+#[test]
+fn children_skip_subtrees_with_omissions_and_reused_slots() -> Result<(), E> {
+    let integer = Schema::basic(Integer);
+    let items = integer.sequence_of(0, 3)?;
+    let groups = items.sequence_of(3, 3)?;
+    let fields = [
+        Field::required(groups),
+        Field::optional(Schema::basic(Boolean)),
+        Field::required(integer),
+    ];
+    let schema = Schema::sequence(&fields)?;
+    let full = wrap(0x30, &[&[2, 1, 0, 2, 1, 1, 2, 1, 2]]);
+    let empty = wrap(0x30, &[]);
+    let last = wrap(0x30, &[&[2, 1, 3]]);
+    let lists = wrap(0x30, &[&full, &empty, &last]);
+    let wire = wrap(0x30, &[&lists, &[2, 1, 4]]);
+    let mut slots = [Slot::EMPTY; 10];
+    let doc = schema.decode_exact::<8>(&wire, LIMITS, &mut slots, &mut [])?;
+    assert_eq!(doc.node_count(), 10);
+    for (parent, expected) in [
+        (0, &[1, 9][..]),
+        (1, &[2, 6, 7]),
+        (2, &[3, 4, 5]),
+        (6, &[]),
+        (7, &[8]),
+        (9, &[]),
+        (10, &[]),
+        (usize::MAX, &[]),
+    ] {
+        let children = doc.children(parent);
+        assert_eq!(children.map(|n| n.index()).collect::<Vec<_>>(), expected);
+        for node in doc.children(parent) {
+            assert_eq!(node.parent(), Some(parent));
+            let found = doc.child(parent, node.field()).ok_or(E::Tag)?;
+            assert_eq!(found.index(), node.index());
+            assert_eq!(found.encoded(), node.encoded());
+        }
+    }
+    assert!(doc.child(0, 1).is_none());
+    assert!(doc.child(0, usize::MAX).is_none());
+    assert!(doc.child(usize::MAX, 0).is_none());
+    // Ordinal two in the group is a sibling, not the grandchild at slot 4.
+    assert_eq!(doc.child(1, 2).ok_or(E::Tag)?.encoded(), last);
+    let smaller = items.decode_exact::<8>(&empty, LIMITS, &mut slots, &mut [])?;
+    assert_eq!(smaller.node_count(), 1);
+    assert!(smaller.children(0).next().is_none());
+    assert!(smaller.child(0, 0).is_none());
     Ok(())
 }
 

@@ -3,7 +3,7 @@
 use super::{Body, DecodeLimits, Error, Links, Schema, Slot};
 use crate::{
     Tag,
-    schema::{Bound, Field, Key, associated},
+    schema::{Bound, Field, Key, associated, choice::Selection},
 };
 
 #[derive(Clone, Copy)]
@@ -115,7 +115,7 @@ impl<'s> Level<'s> {
         tag: Tag,
         links: &mut Links,
         limits: &mut DecodeLimits,
-    ) -> Result<((Schema<'s>, Option<usize>), Field<'s>), Error> {
+    ) -> Result<(Selection<'s>, Field<'s>), Error> {
         let (fields, set) = self.fields().ok_or(Error::Membership)?;
         for (i, &field) in fields.iter().enumerate().skip(self.next_field) {
             let Some(selected) = field.schema.select(tag, limits)? else {
@@ -199,7 +199,7 @@ impl<'s> Level<'s> {
             let index = self.index.checked_add(2).ok_or(Error::Workspace)?;
             let nodes = slots.get(index..).ok_or(Error::Workspace)?;
             let selected = nodes.first().and_then(|s| s.0).ok_or(Error::Membership)?;
-            if selected.links.choice != Some(choice) {
+            if selected.links.choice.map(|c| c.outer) != Some(choice) {
                 return Err(Error::Constraint);
             }
             let mut values = nodes.iter().skip(usize::from(second.is_some()));

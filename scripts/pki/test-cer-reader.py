@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FOLDER = ROOT / 'assurance/cer-foundation'
 CER = ROOT / 'crates/brynja-encoding-cer'
 REPORT = FOLDER / 'v0.35.0-platforms.tsv'
-REPORT_SHA = '5e466ca6f06809b103c29310b7c7acbee5c82fda452e859fc2e649b8e91a76b6'
+REPORT_SHA = '03ec3539868919ff2d90732ec997beaf43de2967a203dd8bd0d8d5baa25a4d11'
 PLATFORMS = {
     'aarch64-apple-darwin': ('native',),
     'aarch64-unknown-linux-musl': ('native', 'qemu-user'),
@@ -69,7 +69,7 @@ class ReaderContract(unittest.TestCase):
                       CER / 'tests' / (suite.removeprefix('cer_') + '.rs'))
             names = re.findall(r'^#\[test\]\nfn (\w+)\(', source.read_text(), re.MULTILINE)
             self.assertCountEqual(expected, names)
-        self.assertEqual(sum(matrix.SUITES.values()), 40)
+        self.assertEqual(sum(matrix.SUITES.values()), 45)
 
     def test_clauses_and_registered_limit(self):
         doc = (FOLDER / 'README.md').read_text()
@@ -101,7 +101,7 @@ class ReaderContract(unittest.TestCase):
         rows = data.splitlines(keepends=True)
         for bad in (b''.join(rows[1:]), data + rows[-1], data[:-len(rows[-1])],
                     data.replace(b'\tnative\t', b'\tbuild-only\t', 1),
-                    data.replace(b'\tcer_schema\t6\t', b'\tcer_schema\t5\t', 1)):
+                    data.replace(b'\tcer_schema\t8\t', b'\tcer_schema\t7\t', 1)):
             with self.assertRaises(ValueError):
                 platform_report(bad)
         for mode, reason in ((b'qemu-user', 'different native'), (b'host-cpu-kvm', 'frozen')):

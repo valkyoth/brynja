@@ -44,6 +44,14 @@ fn read(parts: &[&[u8]], limits: DecodeLimits) -> Result<(), E> {
     assert_eq!(doc.node_count(), 3);
     assert_eq!(doc.assembled_bytes(), 1002);
     assert!(doc.node(3).is_none());
+    assert_eq!(
+        doc.children(0)
+            .map(|child| child.index())
+            .collect::<Vec<_>>(),
+        [1, 2]
+    );
+    // Neither the joined value nor its physical fragments have logical children.
+    assert_eq!(doc.children(2).count(), 0);
     let child = doc.child(0, 1).ok_or(E::Tag)?;
     assert_eq!(child.parent(), Some(0));
     assert_eq!(child.frame().encoded(), 5..1017);
@@ -73,6 +81,77 @@ fn every_typed_split_and_truncated_prefix() -> Result<(), E> {
         }
     }
     read(&data.chunks(1).collect::<Vec<_>>(), limits)
+}
+
+#[test]
+fn traversal_size_tracks_const_capacity_not_the_runtime_limit() -> Result<(), E> {
+    use brynja_encoding_cer::schema::Decoder;
+    const SIZE: usize = Schema::traversal_storage::<8>();
+    assert_eq!(SIZE, size_of::<Decoder<'_, '_, '_, 8>>());
+    assert!(Schema::traversal_storage::<0>() < SIZE);
+    assert!(Schema::traversal_storage::<64>() > SIZE);
+    let s = Schema::basic(Null);
+    let mut slot = [Slot::EMPTY];
+    let mut retained = [0; 2];
+    let mut limits = LIMITS;
+    assert_eq!(
+        s.decoder::<1>(limits, &mut slot, &mut [], &mut retained)
+            .err(),
+        Some(E::Framing(CerError::StackTooSmall))
+    );
+    limits.framing.depth = 0;
+    let mut d = s.decoder::<8>(limits, &mut slot, &mut [], &mut retained)?;
+    assert_eq!(size_of_val(&d), SIZE);
+    d.feed(&[5, 0])?;
+    assert_eq!(d.finish()?.node_count(), 1);
+    Ok(())
+}
+
+#[test]
+fn nested_choice_and_sibling_indices_are_stable_across_feeds() -> Result<(), E> {
+    let leaves = [Schema::basic(Integer), Schema::basic(Boolean)];
+    let inner = Schema::choice(&leaves)?;
+    let wrapper = inner.explicit(brynja_encoding_cer::TagClass::ContextSpecific, 2)?;
+    let options = [inner, wrapper];
+    let choice = Schema::choice(&options)?;
+    let list = choice.sequence_of(3, 3)?;
+    let bytes = [
+        0x30, 128, 2, 1, 7, 0xa2, 128, 1, 1, 255, 0, 0, 1, 1, 0, 0, 0,
+    ];
+    let mut baseline = [Slot::EMPTY; 5];
+    let doc = list.decode_exact::<8>(&bytes, LIMITS, &mut baseline, &mut [])?;
+    for split in 0..=bytes.len() {
+        let mut slots = [Slot::EMPTY; 5];
+        let mut retained = [0; 17];
+        let mut d = list.decoder::<8>(LIMITS, &mut slots, &mut [], &mut retained)?;
+        let (a, b) = bytes.split_at(split);
+        d.feed(a)?;
+        d.feed(b)?;
+        let streamed = d.finish()?;
+        let selections = streamed
+            .children(0)
+            .map(|n| (n.index(), n.choice(), n.choice_leaf()))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            selections,
+            [
+                (1, Some(0), Some(0)),
+                (2, Some(1), Some(2)),
+                (4, Some(0), Some(1)),
+            ]
+        );
+        assert_eq!(streamed.child(2, 0).ok_or(E::Tag)?.choice_leaf(), Some(1));
+        assert_eq!(streamed.node_count(), doc.node_count());
+        for i in 0..doc.node_count() {
+            let a = doc.node(i).ok_or(E::Tag)?;
+            let b = streamed.node(i).ok_or(E::Tag)?;
+            assert_eq!(a.frame(), b.frame());
+            assert_eq!(a.parent(), b.parent());
+            assert_eq!(a.choice(), b.choice());
+            assert_eq!(a.choice_leaf(), b.choice_leaf());
+        }
+    }
+    Ok(())
 }
 
 #[test]

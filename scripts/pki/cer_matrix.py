@@ -10,6 +10,7 @@ TESTS = {
         'every_boolean',
         'short_and_long_octets',
         'choice_orders_are_not_interchangeable',
+        'nested_collection_preserves_received_spans',
         'utc_offsets_and_fractional_seconds',
     },
     'cer_framing': {
@@ -40,6 +41,8 @@ TESTS = {
     },
     'cer_schema': {
         'x690_nested_untagged_choice_orders_by_lowest_possible_tag',
+        'nested_choice_leaf_is_local_to_each_explicit_wrapper',
+        'children_skip_subtrees_with_omissions_and_reused_slots',
         'set_order_compares_tag_class_then_number_not_pc_bit',
         'construction_rejects_overlaps_through_nested_choices',
         'untagged_depth_bound_is_checked_before_input',
@@ -54,6 +57,8 @@ TESTS = {
     },
     'cer_stream': {
         'every_typed_split_and_truncated_prefix',
+        'traversal_size_tracks_const_capacity_not_the_runtime_limit',
+        'nested_choice_and_sibling_indices_are_stable_across_feeds',
         'every_ceiling_is_cumulative_across_chunks',
         'retained_input_slots_and_assembly_are_independent',
         'failure_is_terminal_until_a_new_reader_is_built',

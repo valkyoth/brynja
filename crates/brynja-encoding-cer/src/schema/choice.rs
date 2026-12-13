@@ -5,6 +5,15 @@ use super::{Body, DecodeLimits, Error, Key, Schema, Tag, TagClass};
 /// building the descriptor, independent of the wire depth budget.
 pub const MAX_CHOICE_DEPTH: usize = 16;
 
+// Keep both indices together: a non-CHOICE node cannot have just one.
+#[derive(Clone, Copy)]
+pub(super) struct Choice {
+    pub(super) outer: usize,
+    pub(super) leaf: usize,
+}
+
+pub(super) type Selection<'s> = (Schema<'s>, Option<Choice>);
+
 fn key(class: TagClass, number: u64) -> Key {
     let class = match class {
         TagClass::Universal => 0,
@@ -103,7 +112,7 @@ impl<'s> Schema<'s> {
         self,
         tag: Tag,
         limits: &mut DecodeLimits,
-    ) -> Result<Option<(Self, Option<usize>)>, Error> {
+    ) -> Result<Option<Selection<'s>>, Error> {
         let matches = |candidate: Self, limits: &mut DecodeLimits| -> Result<bool, Error> {
             limits.charge(1)?;
             if candidate.tag != Some((tag.class(), tag.number())) {
@@ -119,11 +128,15 @@ impl<'s> Schema<'s> {
             Ok(true)
         };
         if let Body::Choice(options, ..) = self.body {
-            for (i, option) in options.iter().enumerate() {
-                for leaf in option.leaves() {
-                    if matches(leaf, limits)? {
-                        return Ok(Some((leaf, Some(i))));
+            // Count the leaves already visited by the budgeted tag search.
+            // Explicit wrappers are one alternative, not a second search.
+            let mut leaf = 0usize;
+            for (outer, option) in options.iter().enumerate() {
+                for candidate in option.leaves() {
+                    if matches(candidate, limits)? {
+                        return Ok(Some((candidate, Some(Choice { outer, leaf }))));
                     }
+                    leaf = leaf.checked_add(1).ok_or(Error::Schema)?;
                 }
             }
             Ok(None)

@@ -7,6 +7,9 @@
   retain the received bytes, including string segments and end markers.
 - Enforced canonical length forms, string segmentation, primitive contents,
   omitted defaults, SET and SET OF order and bound open types.
+- CER `children()` now jumps between siblings. `Node::index()` gives the
+  preorder position; `choice_leaf()` distinguishes nested alternatives
+  without changing the outer branch returned by `choice()`.
 - Added offline package, cross-codec and platform checks. See the
   [reader scope](release-notes/RELEASE_NOTES_0.35.0.md) for limits.
   No change to DER, BER or PKI. No CER writer, façade feature or upload.

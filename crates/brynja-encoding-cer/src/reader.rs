@@ -19,6 +19,9 @@ enum State {
 /// Events are provisional and **not** schema or contents validation.
 /// Every failure is terminal. Use [crate::schema::Schema::decoder] when
 /// reading a specific type from chunks.
+/// The inline header array is sized by `STACK`, not the runtime depth.
+/// Check `core::mem::size_of::<Reader<8>>()` for a framing-only reader or
+/// [crate::schema::Schema::traversal_storage] for a typed decoder.
 pub struct Reader<const STACK: usize> {
     limits: CerLimits,
     pos: usize,

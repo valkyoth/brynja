@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.34.6 DER public codec acceptance (in development)
+## 0.34.7 Bounded BER framing and shared ASN.1 (in development)
+
+- Added `brynja-encoding-ber` for one-shot or incremental framing of public
+  bytes, including nested indefinite-length values. Typed decoding and
+  encoding are not part of this milestone.
+- Extracted common identifier, number, OID and character-set logic into the
+  dependency-free `brynja-encoding-asn1` crate. DER and PKI stay strict;
+  neither gains a BER feature. No new historical character set is enabled.
+  See [scope and evidence](release-notes/RELEASE_NOTES_0.34.7.md).
+
+## 0.34.6 DER public codec acceptance (internally tagged)
 
 - Added an unpublished DER fuzz workspace and Brynja-only local/SSH campaign
   runner, with separate smoke/release modes, source-bound resume and evidence.

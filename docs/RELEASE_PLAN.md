@@ -8189,7 +8189,7 @@ Exit criteria:
 
 ### v0.34.6 - Complete DER Public Codec Acceptance
 
-Status: in progress
+Status: released
 
 See the [acceptance command and coverage](../release-notes/RELEASE_NOTES_0.34.6.md).
 Acceptance covers the documented profile, not every historical character repertoire.
@@ -8222,7 +8222,12 @@ Exit criteria:
 
 ### v0.34.7 - BER Ownership And Bounded Framing
 
-Status: planned
+Status: in progress
+
+See the [implementation and platform results](../release-notes/RELEASE_NOTES_0.34.7.md)
+and [BER clause map](../assurance/ber-foundation/README.md). This internal
+milestone requires scoped review because it introduces a new input reader
+and extracts shared ASN.1 routines from the strict DER implementation.
 
 Plan scope: After v0.34.6, establish the standalone zero-external-dependency no_std brynja-encoding-ber leaf and its complete X.690 BER rule inventory; implement bounded definite and indefinite constructed framing without relaxing strict DER.
 
@@ -8232,6 +8237,10 @@ Deliverables:
 
 - Freeze the authenticated X.680/X.690 editions, errata, rights and type/rule inventory. Map each BER rule to its reader, writer and tests; missing authority blocks the relevant claim.
 - Reuse ASN.1 identifiers, schema concepts and bounds from the accepted DER work where appropriate. Neither the DER leaf nor its consumers may depend on BER or acquire a permissive mode by enabling it elsewhere.
+- Keep identical contents checks and character repertoires in dependency-free
+  `brynja-encoding-asn1`. The two codecs own their distinct state machines.
+  Preserve the public DER types, features and admitted encodings. Future JIS
+  CEX table work belongs to the shared foundation once the authority is available.
 - Handle all tag classes and high tags, definite short/long lengths, nested indefinite constructed lengths and end-of-contents at the correct nesting level. Distinguish incomplete input, malformed encoding and resource exhaustion.
 
 Verification:

@@ -6,8 +6,16 @@ owners and legacy HKDF. See the [official directory](../README.md#workspace) for
 registry links and the [feature guide](facade-features.md) for what to select.
 Publication is not independent verification or authorization to use an unfinished protocol.
 
-Work on [v0.34.3](../release-notes/RELEASE_NOTES_0.34.3.md) starts with
-typed writers for the character strings and times already admitted by the reader.
+The [v0.34.7 candidate](../release-notes/RELEASE_NOTES_0.34.7.md) adds an
+explicit, standalone BER framing reader for public bytes. BER and DER share
+dependency-free ASN.1 primitives, not acceptance policy. Neither the façade
+nor PKI enables BER. Typed BER decoding and writing are still planned.
+
+The internally tagged [v0.34.6 DER profile](../release-notes/RELEASE_NOTES_0.34.6.md)
+includes the [v0.34.5 guarded output](../release-notes/RELEASE_NOTES_0.34.5.md),
+[v0.34.4 schemas](../release-notes/RELEASE_NOTES_0.34.4.md) and
+[v0.34.3 extended values](../release-notes/RELEASE_NOTES_0.34.3.md).
+The full Japanese CEX operand table is still deferred pending the standard.
 The [v0.34.2 basic codecs](../release-notes/RELEASE_NOTES_0.34.2.md) are
 internally tagged. They check the requested universal
 type and its canonical contents before exposing a value or writing it.
@@ -153,17 +161,16 @@ candidate admission flags.
 
 The [public-operation roadmap audit](ROADMAP_API_COMPLETENESS_AUDIT.md) adds
 explicit DER, format, key-role and prerequisite closure without changing any
-current implementation claim. Standalone DER encode/decode acceptance is
-[in progress for v0.34.6](../release-notes/RELEASE_NOTES_0.34.6.md).
-A separate general-purpose BER codec is planned for
-v0.34.7–v0.34.10, before CMS integration; DER decoding stays strict.
+current implementation claim. The [BER rule inventory](../assurance/ber-foundation/README.md)
+distinguishes framing from the v0.34.8–v0.34.10 decoding, encoding and
+acceptance milestones before CMS integration. DER decoding stays strict.
 The former standalone hash and legacy plans are now
 consolidated into the pre-1.0 roadmap, with final release gates through v0.495.0.
 The [reusable cryptography additions](CRYPTO_REUSE_PLAN.md) cover standalone
 Brynja APIs, hardware/SIMD and error-preserving usability, not work in `eth`.
-Current generated planning coverage is 2158 non-RC rows
-(2159 milestones including the release candidate), 131 authorities, 4,463
-surfaces and 175 requirements; numerical summaries in the historical v0.3.x
+Current generated planning coverage is 2170 non-RC rows
+(2171 milestones including the release candidate), 132 authorities, 4,498
+surfaces and 178 requirements; numerical summaries in the historical v0.3.x
 implementation narrative below describe those earlier passes.
 
 Status: v0.20.0 published; milestones through v0.24.53 tagged. The v0.24.48

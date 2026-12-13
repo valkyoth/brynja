@@ -195,14 +195,14 @@ reason = "Retain the v0.30.6 checkpoint version; no new upload selected."
 [crates."brynja-encoding-asn1"]
 previous_version = "unpublished"
 version = "0.1.0"
-change = "unpublished"
+change = "code"
 publish = false
 reason = "Dependency-free shared ASN.1 identifiers, primitive checks and character repertoires."
 
 [crates."brynja-encoding-ber"]
 previous_version = "unpublished"
 version = "0.1.0"
-change = "unpublished"
+change = "code"
 publish = false
 reason = "Standalone bounded BER framing only. Not a typed reader or writer."
 

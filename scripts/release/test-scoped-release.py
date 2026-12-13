@@ -608,6 +608,9 @@ class ScopedRelease(unittest.TestCase):
         for name in ('brynja-encoding-asn1', 'brynja-encoding-ber', 'brynja-encoding-der'):
             self.assertIn(name, packages)
             self.assertIn(name, commands['crypto-format'])
+            self.assertEqual(release['crates'][name]['previous_version'], 'unpublished')
+            self.assertEqual(release['crates'][name]['change'], 'code')
+            self.assertFalse(release['crates'][name]['publish'])
         self.assertIn('standalone portable Poly1305', plan['scope'])
         for name in ('brynja-cipher-aes', 'brynja-universal-hash-ghash'):
             self.assertLess(publisher.PUBLISH_ORDER.index(name), publisher.PUBLISH_ORDER.index('brynja-aead-gcm'))

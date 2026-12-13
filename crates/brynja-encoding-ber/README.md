@@ -76,3 +76,8 @@ depth permits a primitive root. A declared payload must fit before descent.
 `Incomplete` means more bytes were needed at end of input. A limit error is
 not a judgment about syntax. Errors end this reader; bound retries separately.
 No BER operation enables a permissive mode in DER.
+
+## Hardware
+
+The reader uses portable Rust without SIMD or runtime CPU detection. Its
+stack capacity is chosen by the caller, including on embedded targets.

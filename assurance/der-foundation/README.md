@@ -14,6 +14,16 @@ two primitive milestones in the same table. This proves at least one exact
 wire example per tag, not every permitted value. See the
 [repertoire limits and next gates](../../release-notes/RELEASE_NOTES_0.34.3.md#coverage-and-remaining-work).
 
+## Checking v0.34.7 codec isolation
+
+The [BER clause map](../ber-foundation/README.md) describes the two
+independently selected codecs. The archive command below now resolves five
+first-party archives: ASN.1, DER, BER, PKI and optional core. It verifies
+the exact v0.34.6 set of 284 DER library tests with all features, and also
+tests both strict entry points in a consumer that depends on BER.
+The [v0.34.7 platform record](v0.34.7-platforms.tsv) adds the two isolation
+tests and separate ASN.1 and BER suites. Earlier matrices are unchanged.
+
 ## Checking v0.34.6 public codec acceptance
 
 Run `python3 scripts/pki/check-der-consumer.py --require-complete` from the
@@ -178,23 +188,24 @@ the text or figures in Git or a crate.
 ## Replaying the packaged platform checks
 
 Run `python3 scripts/pki/check-der-consumer.py --export /path/to/new-consumer.tar`.
-This first checks all three archives, compiler endpoints and Cortex-M, then exports
+This first checks all five archives, compiler endpoints and Cortex-M, then exports
 the unpacked archives, fixture, original test corpora and offline lockfile.
 The output must be a new file. Transfer that bundle over a trusted channel
 and extract it into a fresh private directory. No Rust checkout or registry
 access is needed on the test host; the toolchains must already be installed.
 
 From that directory run `python3 der_hosted.py` for the native target.
-The runner checks Cargo's resolved paths and all five optimized test
+The runner checks Cargo's resolved paths and all seven optimized test
 executables: 14 framing and 9 typed-value cases on each of the leaf and PKI
 paths, plus 6 external-consumer reader cases, 4 framing writer cases,
-1 standalone basic value case, 19 schema cases and 4 typed secret-output cases.
+1 standalone basic value case, 19 schema cases, 2 isolation cases and 4 typed
+secret-output cases. The two new executables cover 5 shared ASN.1 and 12 BER cases.
 It reports the SHA-256 of
 each executable alongside its compiler, target, suite and passing count.
 
 On the Linux builder, `--qemu aarch64-unknown-linux-musl` or
 `--qemu riscv64gc-unknown-linux-gnu` runs the same suites under user-mode
-emulation. Add `--keep-qemu-binaries NEW_DIR` to retain the ten tested ELFs.
+emulation. Add `--keep-qemu-binaries NEW_DIR` to retain the fourteen tested ELFs.
 For native replay, check each hash on the destination and run each ELF with
 `--test-threads=1`; require the expected pass count, zero failed, ignored
 or filtered tests, and exit status zero.

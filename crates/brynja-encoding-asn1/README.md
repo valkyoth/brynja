@@ -61,5 +61,10 @@ not choose a register, authorize a shift or sanitize text for display. Other
 Japanese CEX commands remain unsupported until the missing standard is available.
 
 The calling codec owns length rules, end-of-contents, schema and string
-invocation policy. In particular DER owns X.690 §11.4 restrictions. BER
-v0.34.7 consumes only the shared identifier logic.
+invocation policy. In particular, DER owns X.690 §11.4 restrictions. BER
+framing uses only the shared identifier logic.
+
+## Hardware
+
+The validators and lookup tables use portable Rust. They require no SIMD
+instructions, runtime CPU detection or operating system services.

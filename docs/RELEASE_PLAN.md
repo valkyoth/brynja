@@ -8326,6 +8326,7 @@ Deliverables:
 - Reconcile every applicable X.690 BER type and rule with public operations, vectors and evidence; a missing reader or writer direction blocks completion. State resource limits, caller duties and unsupported separate transfer syntaxes explicitly.
 - Provide a reproducible external consumer of the unpacked leaf for typed and streaming BER, ordinary and hardened output; document the official import path and selectable façade route with BER off by default.
 - Verify the decoder's public-input boundary separately from hardened output. Document caller ownership and cleanup of input, retained bytes, scratch and slots on every exit; secret-bearing schemas require a separately reviewed clearing strategy.
+- Include a consumer test showing that an opaque node or unknown CHOICE arm is not a validated protocol value. Keep cross-structure discriminator checks in the protocol layer; `bind_open_table` binds a discriminator and value within one SEQUENCE only.
 - Bind the later CMS profiles to this accepted leaf. CMS still owns its schema, authenticated-byte rules, DER-only subobjects and any CER-specific restrictions. Do not promise general CER, an ASN.1 compiler or automatic normalization.
 
 Verification:

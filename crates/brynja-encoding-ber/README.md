@@ -121,7 +121,7 @@ Validation is not display sanitization. Never send raw contents to a terminal.
 | Schema choice | What happens on input |
 | --- | --- |
 | `sequence`, `set`, `choice` | Closed by default. Reject unlisted fields and alternatives. |
-| `sequence_extensible`, `set_extensible` | Require disjoint known tags. Retain unknown trailing SEQUENCE fields or distinct unknown SET fields as opaque nodes. Mark known additions optional if older senders may omit them. |
+| `sequence_extensible`, `set_extensible` | Require disjoint known tags. Only the root may have required fields. Use `Field::optional` or `Field::defaulted` for additions so older senders can omit them. Check version-specific requirements after decoding. Unknown trailing SEQUENCE fields or distinct unknown SET fields remain opaque. |
 | `choice_extensible` | An unknown tag yields an opaque node without a choice index. A malformed known alternative still fails. |
 | `opaque` | Retain exactly one framed TLV. Nested framing is checked, but contents are **not** type-checked. Inspect `is_opaque()` and `encoded()`; apply protocol policy before using it. |
 | `bind_open_table` | Select a required, optional or absent value from the first child's validated integer, enumeration or OID contents. Duplicate keys and unknown selectors fail. |

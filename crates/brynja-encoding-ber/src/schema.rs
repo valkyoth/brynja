@@ -101,7 +101,8 @@ pub struct Field<'s> {
 }
 
 impl<'s> Field<'s> {
-    /// Require exactly one occurrence.
+    /// Require exactly one occurrence. In an extensible SEQUENCE or SET,
+    /// this is valid only in the root, never in the additions.
     pub const fn required(schema: Schema<'s>) -> Self {
         Self {
             schema,
@@ -307,9 +308,11 @@ impl<'s> Schema<'s> {
     }
 
     /// SEQUENCE with a single trailing extension region. Declare known
-    /// additions in order after the root. Use optional fields for additions
-    /// older senders can omit. Unknown trailing TLVs are opaque. All known
-    /// tags must be disjoint; use explicit wrappers for wildcards.
+    /// additions in order after the root. Older senders can omit additions,
+    /// so each must be [Field::optional] or [Field::defaulted]. A required
+    /// addition returns [Error::Schema]. Check version-specific presence
+    /// after decoding. Unknown trailing TLVs are opaque. All known tags
+    /// must be disjoint; use explicit wrappers for wildcards.
     pub fn sequence_extensible(
         root: &'s [Field<'s>],
         additions: &'s [Field<'s>],
@@ -317,8 +320,9 @@ impl<'s> Schema<'s> {
         Self::extensions(root, additions, false)
     }
 
-    /// Like [Self::sequence_extensible] but unordered. Unknown tags may
-    /// occur anywhere, at most once per class and tag number.
+    /// Like [Self::sequence_extensible] but unordered. Additions must be
+    /// optional or defaulted. Unknown tags may occur anywhere, at most
+    /// once per class and tag number.
     pub fn set_extensible(
         root: &'s [Field<'s>],
         additions: &'s [Field<'s>],
@@ -331,6 +335,10 @@ impl<'s> Schema<'s> {
         additions: &'s [Field<'s>],
         set: bool,
     ) -> Result<Self, Error> {
+        // X.680 §6: absence of an expected addition is not a decoding error.
+        if additions.iter().any(|field| field.required_field()) {
+            return Err(Error::Schema);
+        }
         let fields = root.iter().chain(additions);
         for (i, f) in fields.clone().enumerate() {
             if f.schema.wildcard() || fields.clone().take(i).any(|p| p.schema.overlaps(&f.schema)) {

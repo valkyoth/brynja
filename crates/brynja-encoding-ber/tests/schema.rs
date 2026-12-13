@@ -299,6 +299,17 @@ fn extensions_preserve_unknowns_but_not_invalid_known_fields() -> Result<(), Err
     let root = [Field::required(INT), Field::optional(NIL)];
     let additions = [Field::optional(FLAG)];
     let seq = Schema::sequence_extensible(&root, &additions)?;
+    assert_eq!(
+        Schema::sequence_extensible(&root, &[Field::required(FLAG)]).err(),
+        Some(Error::Schema)
+    );
+    // An older sender knows only the root, even for a defaulted addition.
+    let older = b"\x30\x03\x02\x01\x07";
+    check(seq, older)?;
+    let mut constants = [Slot::EMPTY];
+    let yes = FLAG.decode_exact::<8>(&[1, 1, 1], LIMITS, &mut constants, &mut [])?;
+    let defaults = [Field::defaulted(&yes)];
+    check(Schema::sequence_extensible(&root, &defaults)?, older)?;
     let wire = b"\x30\x80\x02\x01\x07\x01\x01\xff\xa0\x80\x05\x00\0\0\x81\x00\0\0";
     let mut slots = [Slot::EMPTY; 5];
     let doc = seq.decode_exact::<8>(wire, LIMITS, &mut slots, &mut [])?;
@@ -318,6 +329,7 @@ fn extensions_preserve_unknowns_but_not_invalid_known_fields() -> Result<(), Err
     );
     for bad in [
         &b"\x30\x02\x80\x00"[..],
+        b"\x30\x03\x01\x01\xff",
         b"\x30\x06\x02\x01\x07\x02\x01\x01",
         b"\x30\x07\x02\x01\x07\x80\x00\x05\x00",
         b"\x30\x08\x02\x01\x07\x80\x00\x01\x01\xff",
@@ -328,7 +340,7 @@ fn extensions_preserve_unknowns_but_not_invalid_known_fields() -> Result<(), Err
         check(seq, b"\x30\x05\x02\x01\x07\x01\x00"),
         Err(Error::Contents)
     );
-    assert!(Schema::sequence_extensible(&root, &root).is_err());
+    assert!(Schema::sequence_extensible(&root, &[Field::optional(INT)]).is_err());
     assert!(Schema::set_extensible(&root, &[Field::optional(Schema::opaque())]).is_err());
     Ok(())
 }
@@ -339,9 +351,20 @@ fn extensible_sets_keep_membership_and_disjoint_identifiers() -> Result<(), Erro
     let root = [Field::required(Schema::choice(&options)?)];
     let additions = [Field::optional(NIL)];
     let set = Schema::set_extensible(&root, &additions)?;
+    assert_eq!(
+        Schema::set_extensible(&root, &[Field::required(NIL)]).err(),
+        Some(Error::Schema)
+    );
+    let older = b"\x31\x03\x02\x01\x07";
+    check(set, older)?;
+    let mut constants = [Slot::EMPTY];
+    let nil = NIL.decode_exact::<8>(&[5, 0], LIMITS, &mut constants, &mut [])?;
+    let defaults = [Field::defaulted(&nil)];
+    check(Schema::set_extensible(&root, &defaults)?, older)?;
     check(set, b"\x31\x09\x80\x00\x05\x00\x40\x00\x01\x01\xff")?;
     for bad in [
         &b"\x31\x02\x80\x00"[..],
+        b"\x31\x02\x05\x00",
         b"\x31\x07\x80\x00\x01\x01\xff\xa0\x00",
         b"\x31\x06\x02\x01\x07\x01\x01\xff",
         b"\x31\x07\x05\x00\x01\x01\xff\x05\x00",

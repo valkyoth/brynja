@@ -23,6 +23,9 @@ transactional or secret-clearing storage.
 Review changes: GeneralizedTime rejects hour 24 even at reduced precision.
 Explicit ISO 2022 shift lists are enforced. The new extensible constructors
 preserve unrecognized TLVs as opaque nodes. Ordinary schemas stay closed.
+Extensible SEQUENCE and SET reject required additions at schema construction.
+Use optional or defaulted additions and check version-specific requirements
+after decoding. Required root fields are unchanged.
 `Schema::bind_open_table` selects a value from a caller-supplied table only
 after checking the discriminator in that SEQUENCE.
 

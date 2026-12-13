@@ -66,7 +66,11 @@ a tag cannot enable a decoder outside the supplied schema.
 
 The closed constructors reject unknown fields. The opt-in
 `sequence_extensible` and `set_extensible` support one extension region
-with disjoint known identifiers. `choice_extensible` preserves an unknown
+with disjoint known identifiers. Under [X.680 §6](https://www.itu.int/rec/T-REC-X.680-202102-I/en),
+an older sender can omit expected additions. The single-region API rejects
+required additions at construction, accepts optional and defaulted additions,
+and leaves version-specific presence checks to the protocol. Required root
+components remain mandatory. `choice_extensible` preserves an unknown
 alternative without giving it a known index. These and `opaque` retain one
 complete framed value per unknown, not a claim of type validity.
 `bind_open_table` looks up a completed, validated discriminator within the

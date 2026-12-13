@@ -1,3 +1,5 @@
+mod teletex;
+
 use super::{GeneralString, KINDS, TeletexString, VideotexString};
 
 #[test]
@@ -44,24 +46,7 @@ fn supplementary_controls_follow_the_current_registration() {
             }
         }
     }
-    for bad in [
-        &b"\x1b\x22H"[..],
-        b"\x1b\x22H\x9b",
-        b"\x1b\x22H\x9b4",
-        b"\x1b\x22H\x9b0 ",
-        b"\x1b\x22H\x9b04m",
-        b"\x1b\x22H\x9b m",
-        b"\x1b\x22H\x9bL",
-        b"\x1b\x22H\x9b4m\x81",
-        b"\x1b\x22H\x9b31m",
-        b"\x1b\x22H\x9b0;4m",
-        b"\x1b\x22H\x8b\x1b\x22H\x8c",
-        b"\x1b\x22A\x81\x1b\x22H\x8b\x81",
-        b"\x1b\x22H\x8b\x1b\x22A\x9b4m",
-        b"\x1b\x22H\x9b6A",
-        b"\x1b(vB\x1b\x22H\x8b\x1b(ue",
-        b"\x1b\x22H\x8b\x1b(vB\x8c\x1b(ue",
-    ] {
+    for &bad in teletex::INVALID_DESIGNATIONS {
         assert!(GeneralString.from_contents(bad, bad.len()).is_err());
     }
     // C0, G0 and G1 retain their meanings when C1 changes twice.
@@ -84,53 +69,10 @@ fn teletex_defaults_lists_and_optional_page_commands() {
             );
         }
     };
-    for suffix in [
-        &b"m"[..],
-        b" J",
-        b" K",
-        b" L",
-        b" S",
-        b" e",
-        b" B",
-        b"15 J",
-        b"3;4m",
-        b"4;24m",
-        b"4;4m",
-        b"26;22;23;24;29m",
-        b";50 B",
-        b"100;200 B",
-        b"0;0 B",
-        b"100 B",
-        b"100; B",
-        b"2 eA\x9bm",
-    ] {
+    for &suffix in teletex::VALID_SUFFIXES {
         check(suffix, true);
     }
-    for suffix in [
-        &b""[..],
-        b" ",
-        b"4 J",
-        b"5 J",
-        b"16 J",
-        b"01 J",
-        b"2 S",
-        b"3 e",
-        b"50;100 B",
-        b"100;150 B",
-        b"100;050 B",
-        b"100;50; B",
-        b";4m",
-        b"4;m",
-        b"3;;4m",
-        b"4;0m",
-        b"2;4m",
-        b"4:3m",
-        b"22;23;24;26;29;m",
-        b"3;4",
-        b"3;4 m",
-        b"31m",
-        b"3;\x9b4m",
-    ] {
+    for &suffix in teletex::INVALID_SUFFIXES {
         check(suffix, false);
     }
     // Test every pairing of the listed rendition parameters without using

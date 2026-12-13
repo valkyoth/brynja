@@ -36,6 +36,7 @@ FACADE_HELPERS = ['scripts/repository/' + name + '.py' for name in (
     'legacy_hardened_cases', 'legacy_hardened_package')]
 FACADE_HELPERS += ['scripts/sha2/sha2_public_api.py']
 FACADE_PACKAGES = (
+    'brynja-encoding-asn1', 'brynja-encoding-der',
     'brynja-cipher-aes', 'brynja-universal-hash-ghash', 'brynja-aead-gcm',
     'brynja-cipher-chacha',
     'brynja-aead-chacha20poly1305',

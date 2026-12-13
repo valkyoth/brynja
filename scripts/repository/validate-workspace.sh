@@ -1,14 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-violations="$(find crates scripts -type f \
-    \( -name '*.rs' -o -name '*.py' -o -name '*.sh' \) \
-    -exec wc -l {} \; | awk '$1 > 500 { print }')"
-if [[ -n "$violations" ]]; then
-    echo "code files exceed 500 lines:" >&2
-    echo "$violations" >&2
-    exit 1
-fi
+python3 scripts/repository/check-source-size.py
 
 while IFS= read -r source; do
     if [[ "$source" == "crates/brynja-crypto-cpu-std/src/lib.rs" || \

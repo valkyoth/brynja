@@ -47344,6 +47344,14 @@
         "crates/brynja-strict/README.md"
       ],
       "toml": {
+        "crates/brynja-encoding-asn1/Cargo.toml": [
+          "package.name",
+          "package.version"
+        ],
+        "crates/brynja-encoding-der/Cargo.toml": [
+          "package.name",
+          "package.version"
+        ],
         "crates/brynja-cipher-aes/Cargo.toml": [
           "package.name",
           "package.version"
@@ -47759,6 +47767,14 @@
         "scripts/hmac/hmac_combined_acceptance.py"
       ],
       "toml": {
+        "crates/brynja-encoding-asn1/Cargo.toml": [
+          "package.name",
+          "package.version"
+        ],
+        "crates/brynja-encoding-der/Cargo.toml": [
+          "package.name",
+          "package.version"
+        ],
         "crates/brynja-cipher-aes/Cargo.toml": [
           "package.name",
           "package.version"
@@ -48100,6 +48116,7 @@
         "package-policy.toml",
         "scripts/sha2/check-sha2-bit-differential.py",
         "scripts/sha2/sha256_policy.py",
+        "scripts/sha2/sha2_package_policy.py",
         "scripts/sha2/sha2_reviewed_hashes.py",
         "scripts/sha2/sha2_test_policy.py",
         "scripts/zeroization/check-zeroization-miri.sh",
@@ -48241,6 +48258,7 @@
         "package-policy.toml",
         "scripts/sha2/check-sha2-bit-differential.py",
         "scripts/sha2/sha256_policy.py",
+        "scripts/sha2/sha2_package_policy.py",
         "scripts/sha2/sha2_reviewed_hashes.py",
         "scripts/sha2/sha2_test_policy.py",
         "scripts/zeroization/check-zeroization-miri.sh",
@@ -50991,6 +51009,8 @@
         "crates/brynja-crypto-cpu",
         "crates/brynja-crypto-cpu-std",
         "crates/brynja-dtls",
+        "crates/brynja-encoding-asn1",
+        "crates/brynja-encoding-der",
         "crates/brynja-hash-core",
         "crates/brynja-hash-parallel",
         "crates/brynja-hash-sha2",
@@ -51429,6 +51449,84 @@
           "path": "Cargo.lock",
           "packages": [
             "brynja-dtls"
+          ]
+        }
+      ]
+    },
+    "package-repository-17a45d54f013fcc0-dependencies-encoding-asn1": {
+      "paths": [
+        "crates/brynja-encoding-asn1/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-asn1/build.rs",
+        "crates/brynja-encoding-asn1/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-asn1/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-asn1"
+        ]
+      },
+      "locks": [
+        {
+          "path": "Cargo.lock",
+          "packages": [
+            "brynja-encoding-asn1"
+          ]
+        }
+      ]
+    },
+    "package-repository-17a45d54f013fcc0-dependencies-encoding-der": {
+      "paths": [
+        "crates/brynja-encoding-der/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-der/build.rs",
+        "crates/brynja-encoding-der/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-der/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-der"
+        ]
+      },
+      "locks": [
+        {
+          "path": "Cargo.lock",
+          "packages": [
+            "brynja-encoding-der"
           ]
         }
       ]
@@ -52518,6 +52616,8 @@
         "crates/brynja-crypto-cpu",
         "crates/brynja-crypto-cpu-std",
         "crates/brynja-dtls",
+        "crates/brynja-encoding-asn1",
+        "crates/brynja-encoding-der",
         "crates/brynja-hash-core",
         "crates/brynja-hash-parallel",
         "crates/brynja-hash-sha2",
@@ -52957,6 +53057,84 @@
           "path": "Cargo.lock",
           "packages": [
             "brynja-dtls"
+          ]
+        }
+      ]
+    },
+    "package-repository-26a0b0fc61844f33-dependencies-encoding-asn1": {
+      "paths": [
+        "crates/brynja-encoding-asn1/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-asn1/build.rs",
+        "crates/brynja-encoding-asn1/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-asn1/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-asn1"
+        ]
+      },
+      "locks": [
+        {
+          "path": "Cargo.lock",
+          "packages": [
+            "brynja-encoding-asn1"
+          ]
+        }
+      ]
+    },
+    "package-repository-26a0b0fc61844f33-dependencies-encoding-der": {
+      "paths": [
+        "crates/brynja-encoding-der/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-der/build.rs",
+        "crates/brynja-encoding-der/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-der/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-der"
+        ]
+      },
+      "locks": [
+        {
+          "path": "Cargo.lock",
+          "packages": [
+            "brynja-encoding-der"
           ]
         }
       ]
@@ -55078,6 +55256,8 @@
         "crates/brynja-crypto-cpu",
         "crates/brynja-crypto-cpu-std",
         "crates/brynja-dtls",
+        "crates/brynja-encoding-asn1",
+        "crates/brynja-encoding-der",
         "crates/brynja-hash-core",
         "crates/brynja-hash-parallel",
         "crates/brynja-hash-sha2",
@@ -55518,6 +55698,84 @@
           "path": "Cargo.lock",
           "packages": [
             "brynja-dtls"
+          ]
+        }
+      ]
+    },
+    "package-repository-7965ceea8904c78e-dependencies-encoding-asn1": {
+      "paths": [
+        "crates/brynja-encoding-asn1/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-asn1/build.rs",
+        "crates/brynja-encoding-asn1/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-asn1/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-asn1"
+        ]
+      },
+      "locks": [
+        {
+          "path": "Cargo.lock",
+          "packages": [
+            "brynja-encoding-asn1"
+          ]
+        }
+      ]
+    },
+    "package-repository-7965ceea8904c78e-dependencies-encoding-der": {
+      "paths": [
+        "crates/brynja-encoding-der/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-der/build.rs",
+        "crates/brynja-encoding-der/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-der/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-der"
+        ]
+      },
+      "locks": [
+        {
+          "path": "Cargo.lock",
+          "packages": [
+            "brynja-encoding-der"
           ]
         }
       ]
@@ -56200,6 +56458,8 @@
         "crates/brynja-crypto-cpu",
         "crates/brynja-crypto-cpu-std",
         "crates/brynja-dtls",
+        "crates/brynja-encoding-asn1",
+        "crates/brynja-encoding-der",
         "crates/brynja-hash-core",
         "crates/brynja-hash-parallel",
         "crates/brynja-hash-sha2",
@@ -56639,6 +56899,84 @@
           "path": "Cargo.lock",
           "packages": [
             "brynja-dtls"
+          ]
+        }
+      ]
+    },
+    "package-repository-88caf3aa426de5bc-dependencies-encoding-asn1": {
+      "paths": [
+        "crates/brynja-encoding-asn1/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-asn1/build.rs",
+        "crates/brynja-encoding-asn1/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-asn1/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-asn1"
+        ]
+      },
+      "locks": [
+        {
+          "path": "Cargo.lock",
+          "packages": [
+            "brynja-encoding-asn1"
+          ]
+        }
+      ]
+    },
+    "package-repository-88caf3aa426de5bc-dependencies-encoding-der": {
+      "paths": [
+        "crates/brynja-encoding-der/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-der/build.rs",
+        "crates/brynja-encoding-der/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-der/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-der"
+        ]
+      },
+      "locks": [
+        {
+          "path": "Cargo.lock",
+          "packages": [
+            "brynja-encoding-der"
           ]
         }
       ]
@@ -58865,6 +59203,8 @@
         "crates/brynja-crypto-cpu",
         "crates/brynja-crypto-cpu-std",
         "crates/brynja-dtls",
+        "crates/brynja-encoding-asn1",
+        "crates/brynja-encoding-der",
         "crates/brynja-hash-core",
         "crates/brynja-hash-parallel",
         "crates/brynja-hash-sha2",
@@ -59303,6 +59643,84 @@
           "path": "Cargo.lock",
           "packages": [
             "brynja-dtls"
+          ]
+        }
+      ]
+    },
+    "package-repository-ce2b1f0c9c412fcb-dependencies-encoding-asn1": {
+      "paths": [
+        "crates/brynja-encoding-asn1/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-asn1/build.rs",
+        "crates/brynja-encoding-asn1/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-asn1/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-asn1"
+        ]
+      },
+      "locks": [
+        {
+          "path": "Cargo.lock",
+          "packages": [
+            "brynja-encoding-asn1"
+          ]
+        }
+      ]
+    },
+    "package-repository-ce2b1f0c9c412fcb-dependencies-encoding-der": {
+      "paths": [
+        "crates/brynja-encoding-der/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-der/build.rs",
+        "crates/brynja-encoding-der/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-der/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-der"
+        ]
+      },
+      "locks": [
+        {
+          "path": "Cargo.lock",
+          "packages": [
+            "brynja-encoding-der"
           ]
         }
       ]
@@ -66930,6 +67348,7 @@
         "crates/brynja-crypto-cpu/src/aes/kat.rs",
         "crates/brynja-crypto-cpu/src/aes/mod.rs",
         "crates/brynja-crypto-cpu/src/aes/riscv64.rs",
+        "crates/brynja-crypto-cpu/src/aes/target.rs",
         "crates/brynja-crypto-cpu/src/aes/tests.rs",
         "crates/brynja-crypto-cpu/src/aes/x86.rs",
         "crates/brynja-crypto-cpu/src/aes/x86_expand.rs",
@@ -67178,6 +67597,7 @@
         "scripts/repository/parallelhash_workspace_policy.py",
         "scripts/repository/strict_workspace_policy.py",
         "scripts/repository/validate-workspace-metadata.py",
+        "scripts/repository/workspace_resolved_graph.py",
         "scripts/sha1/check-sha1-differential.py",
         "scripts/sha2/sha2_public_api.py"
       ],
@@ -67224,7 +67644,8 @@
         "scripts/repository/macos_workspace_policy.py",
         "scripts/repository/parallelhash_workspace_policy.py",
         "scripts/repository/strict_workspace_policy.py",
-        "scripts/repository/validate-workspace-metadata.py"
+        "scripts/repository/validate-workspace-metadata.py",
+        "scripts/repository/workspace_resolved_graph.py"
       ],
       "tools": [
         {
@@ -67587,6 +68008,7 @@
         "docs/assurance/aes128-development.md",
         "docs/cryptographic-api-profile-register.md",
         "docs/legacy-hmac-hosted-qualification.md",
+        "scripts/aes/aes_codegen_runner_tests.py",
         "scripts/aes/check-aes-api.py",
         "scripts/aes/check-aes-operation-cleanup.py",
         "scripts/aes/check-aes-owner-cleanup.py",
@@ -67601,6 +68023,7 @@
         "scripts/cryptography/api_profile_model.py",
         "scripts/cryptography/api_profile_operations.py",
         "scripts/cryptography/api_profile_render.py",
+        "scripts/cryptography/api_profile_schema.py",
         "scripts/cryptography/check-api-profile-contract.sh",
         "scripts/cryptography/check-api-profiles.py",
         "scripts/cryptography/check-secret-owner-compiler.py",
@@ -68316,6 +68739,7 @@
         "docs/assurance/aes-wide-development.md",
         "docs/assurance/aes128-development.md",
         "docs/legacy-hmac-hosted-qualification.md",
+        "scripts/aes/aes_codegen_runner_tests.py",
         "scripts/aes/check-aes-api.py",
         "scripts/aes/check-aes-operation-cleanup.py",
         "scripts/aes/check-aes-owner-cleanup.py",
@@ -68330,6 +68754,7 @@
         "scripts/cryptography/api_profile_model.py",
         "scripts/cryptography/api_profile_operations.py",
         "scripts/cryptography/api_profile_render.py",
+        "scripts/cryptography/api_profile_schema.py",
         "scripts/cryptography/check-api-profile-contract.sh",
         "scripts/cryptography/check-secret-owner-compiler.py",
         "scripts/cryptography/der_owner_contract.py",
@@ -69043,6 +69468,7 @@
         "docs/assurance/aes-wide-development.md",
         "docs/assurance/aes128-development.md",
         "docs/legacy-hmac-hosted-qualification.md",
+        "scripts/aes/aes_codegen_runner_tests.py",
         "scripts/aes/check-aes-api.py",
         "scripts/aes/check-aes-operation-cleanup.py",
         "scripts/aes/check-aes-owner-cleanup.py",
@@ -69057,6 +69483,7 @@
         "scripts/cryptography/api_profile_model.py",
         "scripts/cryptography/api_profile_operations.py",
         "scripts/cryptography/api_profile_render.py",
+        "scripts/cryptography/api_profile_schema.py",
         "scripts/cryptography/check-api-profile-contract.sh",
         "scripts/cryptography/check-secret-owner-compiler.py",
         "scripts/cryptography/der_owner_contract.py",
@@ -73340,6 +73767,8 @@
         "crates/brynja-crypto-cpu",
         "crates/brynja-crypto-cpu-std",
         "crates/brynja-dtls",
+        "crates/brynja-encoding-asn1",
+        "crates/brynja-encoding-der",
         "crates/brynja-hash-core",
         "crates/brynja-hash-parallel",
         "crates/brynja-hash-parallel-std",
@@ -73825,6 +74254,84 @@
           "path": "Cargo.lock",
           "packages": [
             "brynja-dtls"
+          ]
+        }
+      ]
+    },
+    "final-component-repository-3f060a5f15bf3310-dependencies-encoding-asn1": {
+      "paths": [
+        "crates/brynja-encoding-asn1/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-asn1/build.rs",
+        "crates/brynja-encoding-asn1/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-asn1/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-asn1"
+        ]
+      },
+      "locks": [
+        {
+          "path": "Cargo.lock",
+          "packages": [
+            "brynja-encoding-asn1"
+          ]
+        }
+      ]
+    },
+    "final-component-repository-3f060a5f15bf3310-dependencies-encoding-der": {
+      "paths": [
+        "crates/brynja-encoding-der/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-der/build.rs",
+        "crates/brynja-encoding-der/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-der/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-der"
+        ]
+      },
+      "locks": [
+        {
+          "path": "Cargo.lock",
+          "packages": [
+            "brynja-encoding-der"
           ]
         }
       ]
@@ -75818,6 +76325,8 @@
         "crates/brynja-crypto-cpu",
         "crates/brynja-crypto-cpu-std",
         "crates/brynja-dtls",
+        "crates/brynja-encoding-asn1",
+        "crates/brynja-encoding-der",
         "crates/brynja-hash-core",
         "crates/brynja-hash-parallel",
         "crates/brynja-hash-sha2",
@@ -76326,6 +76835,84 @@
           "path": "Cargo.lock",
           "packages": [
             "brynja-dtls"
+          ]
+        }
+      ]
+    },
+    "final-component-repository-c601c3e7699bcd87-dependencies-encoding-asn1": {
+      "paths": [
+        "crates/brynja-encoding-asn1/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-asn1/build.rs",
+        "crates/brynja-encoding-asn1/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-asn1/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-asn1"
+        ]
+      },
+      "locks": [
+        {
+          "path": "Cargo.lock",
+          "packages": [
+            "brynja-encoding-asn1"
+          ]
+        }
+      ]
+    },
+    "final-component-repository-c601c3e7699bcd87-dependencies-encoding-der": {
+      "paths": [
+        "crates/brynja-encoding-der/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-der/build.rs",
+        "crates/brynja-encoding-der/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-der/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-der"
+        ]
+      },
+      "locks": [
+        {
+          "path": "Cargo.lock",
+          "packages": [
+            "brynja-encoding-der"
           ]
         }
       ]
@@ -77181,6 +77768,8 @@
         "crates/brynja-crypto-cpu",
         "crates/brynja-crypto-cpu-std",
         "crates/brynja-dtls",
+        "crates/brynja-encoding-asn1",
+        "crates/brynja-encoding-der",
         "crates/brynja-hash-core",
         "crates/brynja-hash-parallel",
         "crates/brynja-hash-sha2",
@@ -77665,6 +78254,84 @@
           "path": "Cargo.lock",
           "packages": [
             "brynja-dtls"
+          ]
+        }
+      ]
+    },
+    "final-component-repository-dfe1132d65f1e9aa-dependencies-encoding-asn1": {
+      "paths": [
+        "crates/brynja-encoding-asn1/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-asn1/build.rs",
+        "crates/brynja-encoding-asn1/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-asn1/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-asn1"
+        ]
+      },
+      "locks": [
+        {
+          "path": "Cargo.lock",
+          "packages": [
+            "brynja-encoding-asn1"
+          ]
+        }
+      ]
+    },
+    "final-component-repository-dfe1132d65f1e9aa-dependencies-encoding-der": {
+      "paths": [
+        "crates/brynja-encoding-der/src"
+      ],
+      "optional_paths": [
+        "crates/brynja-encoding-der/build.rs",
+        "crates/brynja-encoding-der/README.md"
+      ],
+      "normalize_local_versions": true,
+      "toml": {
+        "crates/brynja-encoding-der/Cargo.toml": [
+          "package.name",
+          "package.edition",
+          "package.rust-version",
+          "package.build",
+          "package.links",
+          "package.autotests",
+          "lib",
+          "test",
+          "features",
+          "dependencies",
+          "dev-dependencies",
+          "build-dependencies",
+          "target",
+          "lints"
+        ],
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-encoding-der"
+        ]
+      },
+      "locks": [
+        {
+          "path": "Cargo.lock",
+          "packages": [
+            "brynja-encoding-der"
           ]
         }
       ]
@@ -95652,6 +96319,8 @@
         "package-repository-17a45d54f013fcc0-dependencies-crypto-cpu",
         "package-repository-17a45d54f013fcc0-dependencies-crypto-cpu-std",
         "package-repository-17a45d54f013fcc0-dependencies-dtls",
+        "package-repository-17a45d54f013fcc0-dependencies-encoding-asn1",
+        "package-repository-17a45d54f013fcc0-dependencies-encoding-der",
         "package-repository-17a45d54f013fcc0-dependencies-hash-core",
         "package-repository-17a45d54f013fcc0-dependencies-hash-parallel",
         "package-repository-17a45d54f013fcc0-dependencies-hash-sha2",
@@ -95806,6 +96475,8 @@
         "package-repository-26a0b0fc61844f33-dependencies-crypto-cpu",
         "package-repository-26a0b0fc61844f33-dependencies-crypto-cpu-std",
         "package-repository-26a0b0fc61844f33-dependencies-dtls",
+        "package-repository-26a0b0fc61844f33-dependencies-encoding-asn1",
+        "package-repository-26a0b0fc61844f33-dependencies-encoding-der",
         "package-repository-26a0b0fc61844f33-dependencies-hash-core",
         "package-repository-26a0b0fc61844f33-dependencies-hash-parallel",
         "package-repository-26a0b0fc61844f33-dependencies-hash-sha2",
@@ -96192,6 +96863,8 @@
         "package-repository-7965ceea8904c78e-dependencies-crypto-cpu",
         "package-repository-7965ceea8904c78e-dependencies-crypto-cpu-std",
         "package-repository-7965ceea8904c78e-dependencies-dtls",
+        "package-repository-7965ceea8904c78e-dependencies-encoding-asn1",
+        "package-repository-7965ceea8904c78e-dependencies-encoding-der",
         "package-repository-7965ceea8904c78e-dependencies-hash-core",
         "package-repository-7965ceea8904c78e-dependencies-hash-parallel",
         "package-repository-7965ceea8904c78e-dependencies-hash-sha2",
@@ -96273,6 +96946,8 @@
         "package-repository-88caf3aa426de5bc-dependencies-crypto-cpu",
         "package-repository-88caf3aa426de5bc-dependencies-crypto-cpu-std",
         "package-repository-88caf3aa426de5bc-dependencies-dtls",
+        "package-repository-88caf3aa426de5bc-dependencies-encoding-asn1",
+        "package-repository-88caf3aa426de5bc-dependencies-encoding-der",
         "package-repository-88caf3aa426de5bc-dependencies-hash-core",
         "package-repository-88caf3aa426de5bc-dependencies-hash-parallel",
         "package-repository-88caf3aa426de5bc-dependencies-hash-sha2",
@@ -96556,6 +97231,8 @@
         "package-repository-ce2b1f0c9c412fcb-dependencies-crypto-cpu",
         "package-repository-ce2b1f0c9c412fcb-dependencies-crypto-cpu-std",
         "package-repository-ce2b1f0c9c412fcb-dependencies-dtls",
+        "package-repository-ce2b1f0c9c412fcb-dependencies-encoding-asn1",
+        "package-repository-ce2b1f0c9c412fcb-dependencies-encoding-der",
         "package-repository-ce2b1f0c9c412fcb-dependencies-hash-core",
         "package-repository-ce2b1f0c9c412fcb-dependencies-hash-parallel",
         "package-repository-ce2b1f0c9c412fcb-dependencies-hash-sha2",
@@ -98290,6 +98967,8 @@
         "final-component-repository-3f060a5f15bf3310-dependencies-crypto-cpu",
         "final-component-repository-3f060a5f15bf3310-dependencies-crypto-cpu-std",
         "final-component-repository-3f060a5f15bf3310-dependencies-dtls",
+        "final-component-repository-3f060a5f15bf3310-dependencies-encoding-asn1",
+        "final-component-repository-3f060a5f15bf3310-dependencies-encoding-der",
         "final-component-repository-3f060a5f15bf3310-dependencies-hash-core",
         "final-component-repository-3f060a5f15bf3310-dependencies-hash-parallel",
         "final-component-repository-3f060a5f15bf3310-dependencies-hash-parallel-std",
@@ -98529,6 +99208,8 @@
         "final-component-repository-c601c3e7699bcd87-dependencies-crypto-cpu",
         "final-component-repository-c601c3e7699bcd87-dependencies-crypto-cpu-std",
         "final-component-repository-c601c3e7699bcd87-dependencies-dtls",
+        "final-component-repository-c601c3e7699bcd87-dependencies-encoding-asn1",
+        "final-component-repository-c601c3e7699bcd87-dependencies-encoding-der",
         "final-component-repository-c601c3e7699bcd87-dependencies-hash-core",
         "final-component-repository-c601c3e7699bcd87-dependencies-hash-parallel",
         "final-component-repository-c601c3e7699bcd87-dependencies-hash-sha2",
@@ -98631,6 +99312,8 @@
         "final-component-repository-dfe1132d65f1e9aa-dependencies-crypto-cpu",
         "final-component-repository-dfe1132d65f1e9aa-dependencies-crypto-cpu-std",
         "final-component-repository-dfe1132d65f1e9aa-dependencies-dtls",
+        "final-component-repository-dfe1132d65f1e9aa-dependencies-encoding-asn1",
+        "final-component-repository-dfe1132d65f1e9aa-dependencies-encoding-der",
         "final-component-repository-dfe1132d65f1e9aa-dependencies-hash-core",
         "final-component-repository-dfe1132d65f1e9aa-dependencies-hash-parallel",
         "final-component-repository-dfe1132d65f1e9aa-dependencies-hash-sha2",

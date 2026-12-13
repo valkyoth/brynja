@@ -8,80 +8,17 @@ import cpu_workspace_fixtures
 import md5_workspace_fixtures
 import parallelhash_workspace_fixtures
 import strict_workspace_policy
-import json
 import re
-import subprocess
-import sys
-import tempfile
 import tomllib
 import legacy_hmac_workspace_policy as legacy_hmac_policy
 from pathlib import Path
 
-VALIDATOR = Path(__file__).with_name("validate-workspace-metadata.py")
+from workspace_metadata_fixtures import (
+    VALIDATOR, check_source_size_boundaries, dependency, graph_dependency,
+    metadata, node, package, package_id,
+    require_rejection, validator_result,
+)
 
-def package(document: dict, name: str) -> dict:
-    return next(item for item in document["packages"] if item["name"] == name)
-
-def package_id(document: dict, name: str) -> str:
-    return package(document, name)["id"]
-
-def node(document: dict, name: str) -> dict:
-    identifier = package_id(document, name)
-    return next(item for item in document["resolve"]["nodes"] if item["id"] == identifier)
-
-def dependency(document: dict, owner: str, name: str) -> dict:
-    return next(
-        item for item in package(document, owner)["dependencies"] if item["name"] == name
-    )
-
-def validator_result(
-    document: dict,
-    mode: str,
-) -> subprocess.CompletedProcess[str]:
-    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8") as fixture:
-        json.dump(document, fixture)
-        fixture.flush()
-        return subprocess.run(
-            [
-                sys.executable,
-                str(VALIDATOR),
-                "--mode",
-                mode,
-                fixture.name,
-            ],
-            check=False,
-            capture_output=True,
-            text=True,
-        )
-
-def require_rejection(
-    document: dict,
-    mode: str,
-    expected: str,
-    label: str,
-) -> None:
-    result = validator_result(document, mode)
-    if result.returncode == 0:
-        raise AssertionError(f"workspace validator accepted {label}")
-    if expected not in result.stderr:
-        raise AssertionError(
-            f"{label} did not report {expected!r}: {result.stderr.strip()}"
-        )
-
-def metadata(*options: str) -> dict:
-    return json.loads(
-        subprocess.check_output(
-            ["cargo", "metadata", "--locked", "--offline", "--format-version", "1", *options],
-            text=True,
-        )
-    )
-
-def graph_dependency(document: dict, owner: str, dependency_name: str) -> dict:
-    return {
-        "name": dependency_name.replace("-", "_"),
-        "pkg": package_id(document, dependency_name),
-        "dep_kinds": [{"kind": None, "target": None}],
-    }
 
 def test_baselines(no_default: dict, all_features: dict) -> None:
     for document, mode in (
@@ -518,6 +455,7 @@ def test_facade_feature_guide(document: dict) -> None:
 
 
 def main() -> int:
+    check_source_size_boundaries()
     test_shared_legacy_hmac_pin()
     no_default = metadata("--no-default-features")
     all_features = metadata("--all-features")

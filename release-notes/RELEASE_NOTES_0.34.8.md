@@ -61,6 +61,13 @@ exact bytes under the protocol's required transfer syntax.
   they do not prove the BER decoder. The crate README fixtures ran 90
   examples on each compiler.
 
+The workspace cleanup split 21 oversized files. Push CI and the final gate now
+run the same [500-line check](../scripts/repository/check-source-size.py) as
+the manual workspace validator. The DER changes move test fixtures only; the
+platform results above precede that move. AES architecture selection moved
+into a private module. The retained Poly1305 replay does not enable that
+module and is not a new native run.
+
 The 2026-12-13 owner-approved metadata refresh covers only the
 [NIST SP 800-90B landing page](https://csrc.nist.gov/pubs/sp/800/90/b/final).
 The visible-text digest changed; the separately downloaded

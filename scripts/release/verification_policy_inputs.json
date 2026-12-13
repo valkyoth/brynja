@@ -24,6 +24,7 @@
       "package-policy.toml",
       "scripts/sha2/check-sha2-bit-differential.py",
       "scripts/sha2/sha256_policy.py",
+      "scripts/sha2/sha2_package_policy.py",
       "scripts/sha2/sha2_reviewed_hashes.py",
       "scripts/sha2/sha2_test_policy.py",
       "scripts/zeroization/check-zeroization-miri.sh",

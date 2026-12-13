@@ -241,7 +241,7 @@
       "object": "domain-local field constants and emitted immediates",
       "phase": "lifetime",
       "source": {
-        "path": "crates/brynja-crypto/src/aes/portable/field.rs",
+        "path": "crates/brynja-cipher-aes/src/aes/portable/field.rs",
         "anchor": "pub(super) fn sbox("
       },
       "mutation": "persistent-byte",

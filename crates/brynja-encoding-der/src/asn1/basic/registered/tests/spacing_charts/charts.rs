@@ -1,0 +1,100 @@
+use super::{GeneralString, GraphicString, KINDS, ObjectDescriptor};
+
+// Independent column masks from the registration charts, columns 2–7;
+// column 2 row 0 (SPACE) and column 7 row 15 (DELETE) are not graphic cells.
+pub(super) type Chart = (u8, u8, u32, [u16; 6]);
+pub(super) const FULL: [u16; 6] = [0xfffe, 0xffff, 0xffff, 0xffff, 0xffff, 0x7fff];
+pub(super) const OCR: [Chart; 7] = [
+    (b'm', 0x5d, 59, [0xfffc, 0xffff, 0xfffe, 0x37ff, 0, 0x1000]),
+    (
+        b'n',
+        0x5c,
+        92,
+        [0xfffe, 0xffff, 0xffff, 0xffff, 0xfffe, 0x3fff],
+    ),
+    (b'o', 0x25, 4, [0x00b8, 0, 0, 0, 0, 0]),
+    (b'p', 0x7c, 64, [0xfffe, 0xffff, 0xffff, 0xffff, 0, 0x1000]),
+    (b'q', 0x25, 1, [0x0020, 0, 0, 0, 0, 0]),
+    (b'r', 0x31, 51, [0x004c, 0xffff, 0xffff, 0xffff, 0, 0]),
+    (b's', 0x3d, 14, [0, 0x3fff, 0, 0, 0, 0]),
+];
+
+// ISO-IR 49, 50 and 51, charts 3.149, 3.154 and 3.159.
+pub(super) const INIS: [Chart; 3] = [
+    (
+        b'W',
+        0x7c,
+        81,
+        [0xffb0, 0x7fff, 0xfffe, 0x2fff, 0xfffe, 0x17ff],
+    ),
+    (b']', 0x3a, 38, [0, 0x7c00, 0, 0xc000, 0xffff, 0x7fff]),
+    (
+        b'^',
+        0x40,
+        82,
+        [0xd000, 0xffff, 0xffff, 0xffff, 0xffff, 0x7fff],
+    ),
+];
+
+pub(super) fn check_cells(charts: &[Chart]) {
+    for &(selector, witness, count, masks) in charts {
+        assert_eq!(masks.iter().map(|m| m.count_ones()).sum::<u32>(), count);
+        for kind in KINDS {
+            let broad = matches!(kind, GraphicString | GeneralString | ObjectDescriptor);
+            for byte in 0..=u8::MAX {
+                let assigned = usize::from(byte / 16)
+                    .checked_sub(2)
+                    .and_then(|i| masks.get(i))
+                    .is_some_and(|m| m & (1 << (byte % 16)) != 0);
+                let first = [27, b'(', selector, byte];
+                assert_eq!(
+                    kind.from_contents(&first, first.len()).is_ok(),
+                    broad && assigned,
+                    "{kind:?} {first:?}"
+                );
+                if (0x20..=0x7f).contains(&byte) {
+                    let later = [27, b'(', selector, witness, byte];
+                    let independent = byte == 0x20 || (byte == 0x7f && kind == GeneralString);
+                    if selector == b'l' {
+                        let underlined = [27, b'(', selector, 0x4c, byte];
+                        assert_eq!(
+                            kind.from_contents(&underlined, underlined.len()).is_ok(),
+                            broad && (assigned || byte == 0x20),
+                            "{kind:?} {underlined:?}"
+                        );
+                    }
+                    assert_eq!(
+                        kind.from_contents(&later, later.len()).is_ok(),
+                        broad && (assigned || independent),
+                        "{kind:?} {later:?}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+pub(super) fn check_transitions(charts: &[Chart]) {
+    for kind in KINDS {
+        let broad = matches!(kind, GraphicString | GeneralString | ObjectDescriptor);
+        for &(selector, first, ..) in charts {
+            for &(other, second, ..) in charts {
+                let pair = [27, b'(', selector, first, 27, b'(', other, second];
+                assert_eq!(
+                    kind.from_contents(&pair, pair.len()).is_ok(),
+                    broad && selector != other
+                );
+            }
+            let unused = [27, b'(', selector];
+            assert!(kind.from_contents(&unused, unused.len()).is_err());
+            for slot in *b")*+" {
+                let higher = [27, slot, selector, first];
+                assert!(kind.from_contents(&higher, higher.len()).is_err());
+            }
+            for mark in *b"LB" {
+                let interrupted = [27, b'(', b'v', mark, 27, b'(', selector, first];
+                assert!(kind.from_contents(&interrupted, interrupted.len()).is_err());
+            }
+        }
+    }
+}

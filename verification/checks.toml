@@ -2336,7 +2336,7 @@ paths = ["assurance/aes-accelerated-campaigns/lib.rs", "assurance/aes-kernel-can
 paths = ["scripts/aes/aes_accelerated_linked_ephemeral_public.py", "scripts/aes/test-aes-accelerated-ephemeral-public.py", "docs/assurance/aes-accelerated-linked-ephemeral-public.md"]
 
 [groups.aes-accelerated-timing]
-paths = ["assurance/aes-accelerated-campaigns/dit-probe.rs", "scripts/aes/check-aes-accelerated-fixed-random.py", "scripts/aes/test-aes-accelerated-fixed-random.py", "scripts/aes/aes_timing_controls.py", "scripts/aes/aes_timing_dispatch.py", "scripts/aes/aes_timing_batch.py", "scripts/aes/aes_timing_slot_crossover.py", "assurance/aes-accelerated-campaigns/timing-controls.rs", "assurance/aes-accelerated-campaigns/timing-dispatch.rs", "assurance/aes-accelerated-campaigns/timing-overhead.rs", "docs/assurance/aes-accelerated-fixed-random.md", "docs/assurance/aes-timing-address-controls.md", "docs/assurance/aes-timing-dispatch-controls.md", "docs/assurance/aes-timing-batch-controls.md"]
+paths = ["assurance/aes-accelerated-campaigns/dit-probe.rs", "scripts/aes/check-aes-accelerated-fixed-random.py", "scripts/aes/test-aes-accelerated-fixed-random.py", "scripts/aes/aes_timing_fixture_cases.py", "scripts/aes/aes_timing_controls.py", "scripts/aes/aes_timing_dispatch.py", "scripts/aes/aes_timing_batch.py", "scripts/aes/aes_timing_slot_crossover.py", "assurance/aes-accelerated-campaigns/timing-controls.rs", "assurance/aes-accelerated-campaigns/timing-dispatch.rs", "assurance/aes-accelerated-campaigns/timing-overhead.rs", "docs/assurance/aes-accelerated-fixed-random.md", "docs/assurance/aes-timing-address-controls.md", "docs/assurance/aes-timing-dispatch-controls.md", "docs/assurance/aes-timing-batch-controls.md"]
 
 [groups.aes-timing-crossover]
 paths = ["assurance/aes-accelerated-campaigns/timing-slot-crossover.rs", "assurance/aes-accelerated-campaigns/timing-slot-driver.rs", "scripts/aes/aes_timing_slot_crossover.py", "scripts/aes/test-aes-timing-slot-crossover.py", "docs/assurance/aes-slot-crossover-design.md"]
@@ -4036,7 +4036,7 @@ unique_lines = ["AES_RISCV_NO_STD_PASS: 1.99.1 facade; 8 bare-metal library buil
 
 
 [groups.aes-riscv-linked]
-paths = ["scripts/aes/check-aes-riscv-linked.py", "scripts/aes/aes_riscv_machine.py", "scripts/aes/aes_riscv_cleanup.py", "scripts/aes/aes_riscv_sessions.py", "scripts/aes/aes_riscv_constructors.py", "scripts/aes/aes_riscv_public.py", "scripts/aes/aes_riscv_secret.py", "scripts/aes/riscv-secret-review.json", "scripts/aes/riscv-public-review.json", "scripts/aes/riscv-constructors-review.json", "scripts/aes/test-aes-riscv-linked.py", "scripts/aes/riscv-machine-fixtures.json", "docs/assurance/aes-riscv-linked.md", "scripts/aes/check-aes-riscv-startup.py", "scripts/aes/aes_riscv_startup.py", "scripts/aes/riscv-startup-review.json", "scripts/aes/startup-arm-reference.json", "assurance/aes-accelerated-campaigns/startup-riscv.rs"]
+paths = ["scripts/aes/check-aes-riscv-linked.py", "scripts/aes/aes_riscv_machine.py", "scripts/aes/aes_riscv_cleanup.py", "scripts/aes/aes_riscv_sessions.py", "scripts/aes/aes_riscv_constructors.py", "scripts/aes/aes_riscv_public.py", "scripts/aes/aes_riscv_secret.py", "scripts/aes/riscv-secret-review.json", "scripts/aes/riscv-public-review.json", "scripts/aes/riscv-constructors-review.json", "scripts/aes/test-aes-riscv-linked.py", "scripts/aes/aes_riscv_linked_fixtures.py", "scripts/aes/aes_riscv_transfer_cases.py", "scripts/aes/aes_riscv_startup_cases.py", "scripts/aes/riscv-machine-fixtures.json", "docs/assurance/aes-riscv-linked.md", "scripts/aes/check-aes-riscv-startup.py", "scripts/aes/aes_riscv_startup.py", "scripts/aes/riscv-startup-review.json", "scripts/aes/startup-arm-reference.json", "assurance/aes-accelerated-campaigns/startup-riscv.rs"]
 
 [[checks]]
 component = "aes"
@@ -4227,7 +4227,7 @@ unique_lines = ["AES_STATIC_PASS: arm-qemu 1.99.1","AES_EXECUTION_KAT_PASS: 128:
 
 # Optional external-key contracts. Mock adapters are not hardware qualification.
 [groups.aes-provider]
-paths = ["scripts/repository/rust_toolchains.py", "Cargo.toml", "rust-toolchain.toml", "crates/brynja-cipher-aes/src/provider.rs", "crates/brynja-cipher-aes/src/aes/provider.rs", "crates/brynja-crypto/tests/aes128_provider.rs", "crates/brynja-crypto/tests/aes192_provider.rs", "crates/brynja-crypto/tests/aes256_provider.rs", "crates/brynja-crypto/tests/aes_provider_common", "crates/brynja-crypto/tests/aes128_provider_regressions", "scripts/aes/check-aes-provider-api.py", "scripts/aes/test-aes-provider-runner.py", "scripts/aes/check-aes-api.py", "scripts/aes/test-aes-runners.py", "scripts/repository/facade_workspace_policy.py"]
+paths = ["scripts/repository/rust_toolchains.py", "Cargo.toml", "rust-toolchain.toml", "crates/brynja-cipher-aes/src/provider.rs", "crates/brynja-cipher-aes/src/aes/provider.rs", "crates/brynja-crypto/tests/aes128_provider.rs", "crates/brynja-crypto/tests/aes192_provider.rs", "crates/brynja-crypto/tests/aes256_provider.rs", "crates/brynja-crypto/tests/aes_provider_common", "crates/brynja-crypto/tests/aes128_provider_regressions", "scripts/aes/check-aes-provider-api.py", "scripts/aes/test-aes-provider-runner.py", "scripts/aes/check-aes-api.py", "scripts/aes/test-aes-runners.py", "scripts/aes/aes_codegen_runner_tests.py", "scripts/repository/facade_workspace_policy.py"]
 [[groups.aes-provider.tools]]
 program = "python3"
 
@@ -5278,7 +5278,7 @@ minimum_tests = 2
 exact_tests = 2
 
 [groups.aes-build]
-paths = ["crates/brynja-cipher-aes", "crates/brynja-universal-hash-ghash", "crates/brynja-aead-gcm", "crates/brynja-crypto/src", "crates/brynja-crypto/tests/aes128.rs", "crates/brynja-crypto/tests/aes_wide.rs", "crates/brynja-crypto/tests/aes_wide_kat.rs", "crates/brynja-crypto/tests/aes_wide_differential.rs", "crates/brynja-crypto/tests/fixtures/aes192", "crates/brynja-crypto/tests/fixtures/aes256", "crates/brynja-crypto/tests/aes128_differential.rs", "crates/brynja-crypto/tests/fixtures/aes128", "scripts/release/test-verification-registry.py"]
+paths = ["crates/brynja-cipher-aes", "crates/brynja-universal-hash-ghash", "crates/brynja-aead-gcm", "crates/brynja-crypto/src", "crates/brynja-crypto/tests/aes128.rs", "crates/brynja-crypto/tests/aes_wide.rs", "crates/brynja-crypto/tests/aes_wide_kat.rs", "crates/brynja-crypto/tests/aes_wide_differential.rs", "crates/brynja-crypto/tests/fixtures/aes192", "crates/brynja-crypto/tests/fixtures/aes256", "crates/brynja-crypto/tests/aes128_differential.rs", "crates/brynja-crypto/tests/fixtures/aes128", "scripts/release/test-verification-registry.py", "scripts/release/verification_runner_inventory.py", "scripts/release/verification_aead_cases.py", "scripts/release/verification_aes_cases.py"]
 optional_paths = ["crates/brynja-crypto/build.rs", ".cargo/config", ".cargo/config.toml"]
 [groups.aes-build.toml]
 "Cargo.toml" = ["workspace.resolver", "workspace.package.edition", "workspace.package.rust-version", "workspace.lints", "workspace.dependencies", "profile.dev", "profile.test", "profile.release"]
@@ -5462,12 +5462,12 @@ exact_tests = 1
 
 # Exact downstream compiler diagnostics and narrow production proofs.
 [groups.aes-runner]
-paths = ["scripts/repository/rust_toolchains.py", "Cargo.toml", "rust-toolchain.toml", "scripts/aes/check-aes-wide-api.py", "scripts/aes/check-aes-api.py", "scripts/aes/test-aes-runners.py", "scripts/hmac/hmac_verifiers.py", "scripts/repository/facade_cargo_environment.py"]
+paths = ["scripts/repository/rust_toolchains.py", "Cargo.toml", "rust-toolchain.toml", "scripts/aes/check-aes-wide-api.py", "scripts/aes/check-aes-api.py", "scripts/aes/test-aes-runners.py", "scripts/aes/aes_codegen_runner_tests.py", "scripts/hmac/hmac_verifiers.py", "scripts/repository/facade_cargo_environment.py"]
 [[groups.aes-runner.tools]]
 program = "python3"
 
 [groups.aes-proof]
-paths = ["assurance/aes-policy/Cargo.toml", "assurance/aes-policy/Cargo.lock", "assurance/aes-policy/src", "crates/brynja-cipher-aes/src/aes/portable.rs", "crates/brynja-cipher-aes/src/aes/portable", "scripts/aes/check-aes-kani.py", "scripts/aes/test-aes-runners.py", "scripts/hmac/hmac_verifiers.py", "scripts/repository/facade_cargo_environment.py", "assurance/policy.toml"]
+paths = ["assurance/aes-policy/Cargo.toml", "assurance/aes-policy/Cargo.lock", "assurance/aes-policy/src", "crates/brynja-cipher-aes/src/aes/portable.rs", "crates/brynja-cipher-aes/src/aes/portable", "scripts/aes/check-aes-kani.py", "scripts/aes/test-aes-runners.py", "scripts/aes/aes_codegen_runner_tests.py", "scripts/hmac/hmac_verifiers.py", "scripts/repository/facade_cargo_environment.py", "assurance/policy.toml"]
 [[groups.aes-proof.tools]]
 program = "python3"
 
@@ -5518,12 +5518,12 @@ unique_lines = ["AES_API_PASS: 1.99.1 58 paired probes"]
 contains = ["AES_API_PASS: 1.99.1 58 paired probes"]
 
 [groups.aes-mutations]
-paths = ["assurance/aes-avs/fixtures", "scripts/aes/check-aes-mutations.py", "scripts/aes/test-aes-runners.py", "scripts/hmac/hmac_verifiers.py", "scripts/repository/facade_cargo_environment.py"]
+paths = ["assurance/aes-avs/fixtures", "scripts/aes/check-aes-mutations.py", "scripts/aes/test-aes-runners.py", "scripts/aes/aes_codegen_runner_tests.py", "scripts/hmac/hmac_verifiers.py", "scripts/repository/facade_cargo_environment.py"]
 [[groups.aes-mutations.tools]]
 program = "python3"
 
 [groups.aes-owner-codegen]
-paths = ["assurance/aes-owner-cleanup/Cargo.toml", "assurance/aes-owner-cleanup/Cargo.lock", "assurance/aes-owner-cleanup/src", "scripts/aes/check-aes-owner-cleanup.py", "scripts/aes/test-aes-runners.py", "scripts/hkdf/hkdf_owner_codegen.py", "scripts/hmac/hmac_engine_codegen.py", "scripts/hmac/hmac_verifiers.py", "scripts/repository/facade_cargo_environment.py"]
+paths = ["assurance/aes-owner-cleanup/Cargo.toml", "assurance/aes-owner-cleanup/Cargo.lock", "assurance/aes-owner-cleanup/src", "scripts/aes/check-aes-owner-cleanup.py", "scripts/aes/test-aes-runners.py", "scripts/aes/aes_codegen_runner_tests.py", "scripts/hkdf/hkdf_owner_codegen.py", "scripts/hmac/hmac_engine_codegen.py", "scripts/hmac/hmac_verifiers.py", "scripts/repository/facade_cargo_environment.py"]
 [[groups.aes-owner-codegen.tools]]
 program = "python3"
 
@@ -5561,7 +5561,7 @@ unique_lines = ["AES owner dispatch complete: 4 configurations; delegated core D
 # Dynamic checks execute downstream checkout fixtures, not packaged archives.
 
 [groups.aes-operation-codegen]
-paths = ["scripts/aes/check-aes-operation-cleanup.py", "scripts/aes/test-aes-runners.py", "scripts/hmac/hmac_engine_codegen.py", "scripts/hmac/hmac_engine_scratch.py", "scripts/hmac/hmac_verifiers.py", "scripts/repository/facade_cargo_environment.py"]
+paths = ["scripts/aes/check-aes-operation-cleanup.py", "scripts/aes/test-aes-runners.py", "scripts/aes/aes_codegen_runner_tests.py", "scripts/hmac/hmac_engine_codegen.py", "scripts/hmac/hmac_engine_scratch.py", "scripts/hmac/hmac_verifiers.py", "scripts/repository/facade_cargo_environment.py"]
 [[groups.aes-operation-codegen.tools]]
 program = "python3"
 
@@ -5725,7 +5725,7 @@ exact_tests = 1
 
 # Package-external HKDF usability; explicit execution, no publication.
 [groups.hkdf-public-api-runner]
-paths = ["Cargo.toml", "Cargo.lock", "assurance/hkdf-public-api-common.rs", "scripts/hkdf/check-hkdf-public-api.py", "scripts/hkdf/test-hkdf-public-api.py", "scripts/repository/facade_cargo_environment.py"]
+paths = ["Cargo.toml", "Cargo.lock", "assurance/hkdf-public-api-common.rs", "scripts/hkdf/check-hkdf-public-api.py", "scripts/hkdf/test-hkdf-public-api.py", "scripts/hkdf/hkdf_consumer_fixture_cases.py", "scripts/repository/facade_cargo_environment.py"]
 optional_paths = [".cargo/config", ".cargo/config.toml"]
 [[groups.hkdf-public-api-runner.tools]]
 program = "python3"

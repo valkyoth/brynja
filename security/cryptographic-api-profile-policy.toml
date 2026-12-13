@@ -80,7 +80,7 @@ sha256 = "cbb469a0dbbb14dabb832789931cb63e787a21ff5ef948bc95c08977dc38e1fb"
 
 [[reviewed-source]]
 path = "scripts/cryptography/aes_owner_contract.py"
-sha256 = "aab01de08544a504f33eb1f3d3ee03bc61645f32efc4412faf1961d6046fcf42"
+sha256 = "1004e9f0994ba5869e9a4ad73a5f1d0e6987d2358c7e6d7313827741fa0cc21c"
 
 [[reviewed-source]]
 path = "scripts/cryptography/test-aes-owner-contract.py"
@@ -104,7 +104,11 @@ sha256 = "012c7a6e107c3796d936bac6259089f539c15dffdc8c4253b51e33b1ec775991"
 
 [[reviewed-source]]
 path = "scripts/aes/test-aes-runners.py"
-sha256 = "838847634424f67bf956911a994969e8ad29b837c8954de5e7e21871d95e8dee"
+sha256 = "6f0813b41c044897d0ced9dd2edfdfc057431a40a88c58831c2af8f2c86d8364"
+
+[[reviewed-source]]
+path = "scripts/aes/aes_codegen_runner_tests.py"
+sha256 = "f97c4b9208a61a6eb4c783bbf3e2be79d3d83f14332b8f1929aa192e6c603963"
 
 [[reviewed-source]]
 path = "assurance/aes-owner-cleanup/Cargo.toml"
@@ -1644,7 +1648,7 @@ sha256 = "cce50eed655542f9e842ee9e0ec7e3255c779c94bedca591b22084f1c7c6b818"
 
 [[reviewed-source]]
 path = "scripts/cryptography/api_profile_contracts.py"
-sha256 = "4b62ecc19b24367654a1b44a3d1a916e5942c28fd17865816a8981c06267fc64"
+sha256 = "14d48c23e673307010562282cf999080d6883dbe84bb8375d26030d9904f5eba"
 
 [[reviewed-source]]
 path = "scripts/cryptography/api_profile_operations.py"
@@ -1652,7 +1656,11 @@ sha256 = "f9edc96642787c108281b9c2ea34148401bbb20944565e6d927bfe48b0d53f6a"
 
 [[reviewed-source]]
 path = "scripts/cryptography/api_profile_model.py"
-sha256 = "b798adac59342f460def1d9f0c90286563b8a566317d5ab5ad2b58174eba1dc9"
+sha256 = "45489cb34e4bea538ebed273267cd7b4d194f6bd3bb15ac32c8b87aebf1ad631"
+
+[[reviewed-source]]
+path = "scripts/cryptography/api_profile_schema.py"
+sha256 = "abf615e328ac0808b867fe84a7380ec04b193ab312378941bff5242ed1392689"
 
 [[reviewed-source]]
 path = "scripts/cryptography/check-secret-owner-compiler.py"

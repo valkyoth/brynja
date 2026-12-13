@@ -58,7 +58,8 @@ REVIEWED_PATHS = {
     'scripts/cryptography/test-aes-owner-contract.py', 'scripts/aes/check-aes-api.py',
     'scripts/repository/rust_toolchains.py',
     'scripts/aes/check-aes-owner-cleanup.py', 'scripts/aes/check-aes-operation-cleanup.py',
-    'scripts/aes/test-aes-runners.py', 'assurance/aes-owner-cleanup/Cargo.toml',
+    'scripts/aes/test-aes-runners.py', 'scripts/aes/aes_codegen_runner_tests.py',
+    'assurance/aes-owner-cleanup/Cargo.toml',
     'assurance/aes-owner-cleanup/Cargo.lock', 'assurance/aes-owner-cleanup/src/lib.rs',
 }
 

@@ -33,7 +33,8 @@ COMPILER_PACKAGES = BASE | {'brynja-sanitization', 'sanitization', 'brynja-test-
     # direct owner tests. This is not a hosted HMAC qualification campaign.
     'brynja-crypto-cpu', 'brynja-crypto-cpu-std', 'brynja-mac-hmac'}
 WORKSPACE_HELPERS = ['scripts/repository/' + p + '.py' for p in (
-    'validate-workspace-metadata', 'parallelhash_workspace_policy', 'strict_workspace_policy',
+    'validate-workspace-metadata', 'workspace_resolved_graph',
+    'parallelhash_workspace_policy', 'strict_workspace_policy',
     'macos_workspace_policy', 'facade_workspace_policy', 'legacy_hmac_workspace_policy')]
 LEGACY_HELPERS = ['scripts/legacy-hmac/' + p + '.py' for p in (
     'check-legacy-hmac-package', 'legacy_hmac_acceptance', 'legacy_hmac_bits',

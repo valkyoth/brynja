@@ -24,8 +24,13 @@ cargo audit
 ```
 
 Do not add third-party dependencies to production cryptographic crates, unsafe
-Rust, implicit std/alloc use, a modern-to-historical dependency edge, or Rust
-files over 500 lines. The standalone `tools/brynja-verify` developer workspace
+Rust, implicit std/alloc use, or a modern-to-historical dependency edge.
+Keep Rust, Python and shell files under `crates/` and `scripts/` at or below
+500 lines, including tests and comments. Run
+`python3 scripts/repository/check-source-size.py` for the same check as CI
+and the final release gate.
+
+The standalone `tools/brynja-verify` developer workspace
 has separately locked and audited tool dependencies; these do not enter
 production package graphs. Report
 exploitable issues privately as described in SECURITY.md.

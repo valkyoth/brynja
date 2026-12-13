@@ -458,6 +458,7 @@ REVIEWED_SOURCE_PATHS = {
     "scripts/cryptography/api_profile_contracts.py",
     "scripts/cryptography/api_profile_operations.py",
     "scripts/cryptography/api_profile_model.py",
+    "scripts/cryptography/api_profile_schema.py",
     "scripts/cryptography/api_profile_render.py",
     "scripts/cryptography/check-api-profile-contract.sh",
     "scripts/cryptography/check-secret-owner-compiler.py",

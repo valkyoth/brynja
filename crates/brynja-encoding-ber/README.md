@@ -116,14 +116,20 @@ For private INTEGER contents, pass a borrowed core region to
 (magnitude). Supply the input width in workspace bytes, plus one byte for
 unsigned inputs. Pass the returned clearing owner by reference to
 `Input::Primitive`. Leading bytes affect normalization and encoded length.
-Exact constraints compare every byte of equal-length values. Budget for
-the whole ENUMERATED list, including every same-length comparison.
+Exact constraints compare every byte of equal-length values. Unlike the
+public writer, the guarded writer charges for the whole ENUMERATED list,
+including every same-length comparison. A work budget sufficient for an
+early public match may therefore be too small for guarded output.
 
-Size the guarded stack for your target. Both measurement and encoding
-limit `NODES` to 256 at compile time. Per node, budget for one `schema::Slot`
-and the `schema::Child` and `schema::Segment` descriptors (alternative
-branches), plus separate reader stack and compiler overhead. Use the
-smallest sufficient capacities. A stack overflow can abort without clearing.
+**Size the guarded stack for your target.** The compile-time limit of 256
+nodes is a ceiling, not a recommended setting. On x86-64 Linux with Rust
+1.90.0 and 1.100.1, `size_of` measured 160 bytes per `schema::Slot`, 32 per
+`schema::Child` and 24 per `schema::Segment`. At `NODES = 256`, the slot and
+child arrays alone total **48 KiB**. The segment array is used on a different
+branch. This is a storage estimate, not a bound on the compiled stack frame.
+Allow for reader depth, locals and compiler temporaries. Use the smallest
+sufficient capacities and check the target stack, especially on embedded
+systems. Stack overflow can abort without running clearing guards.
 
 This is not a private decoder or a constant-time guarantee. Structure,
 lengths, segmentation, validation results and timing must be public.

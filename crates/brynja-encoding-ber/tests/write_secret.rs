@@ -121,9 +121,44 @@ fn guarded_integer_contents_and_workspace_lifetime() -> Result<(), Error> {
 
 #[test]
 fn guarded_constraints_charge_the_full_enumeration() -> Result<(), Error> {
+    use brynja_encoding_ber::schema::Input as PublicInput;
+
     let allowed: &[&[u8]] = &[&[1, 2], &[0], &[1, 3]];
     let schema = Schema::enumerated(allowed)?;
     let exact = schema.exact_contents(&[1, 2])?;
+    // Same first match, same budget: public stops after 1 + 2 + 1 + 2
+    // units. Guarded output must also charge the remaining two entries.
+    let tight = DecodeLimits { work: 6, ..LIMITS };
+    let mut stage = [0; 4];
+    let mut slots = [Slot::EMPTY];
+    let public = schema.prepare::<4>(
+        PublicInput::Primitive(&[1, 2]),
+        tight,
+        &mut stage,
+        &mut slots,
+        &mut [],
+    )?;
+    assert_eq!(public.encoded(), &[10, 2, 1, 2]);
+    let mut storage = [0; 2];
+    let first = own(&mut storage, &[1, 2])?;
+    let mut wire = [0x55; 4];
+    assert_eq!(
+        Destination::new(&mut wire)?
+            .encode::<4, 1>(schema, Input::Primitive(&first), tight, &mut [])
+            .err(),
+        Some(Error::Validation(DecodeError::Work))
+    );
+    assert_eq!(wire, [0; 4]);
+    let full = DecodeLimits { work: 10, ..LIMITS };
+    let guarded = Destination::new(&mut wire)?.encode::<4, 1>(
+        schema,
+        Input::Primitive(&first),
+        full,
+        &mut [],
+    )?;
+    assert_eq!(guarded.into_region().expose(), public.encoded());
+    assert_eq!(wire, [0; 4]);
+
     for raw in [[1, 2], [1, 3], [2, 2], [1, 4]] {
         let mut storage = [0; 2];
         let source = own(&mut storage, &raw)?;

@@ -80,7 +80,7 @@ sha256 = "f9f2d8bb09e30026a502efb843121e2bd1cde27a138fdacb6b4c0c54f4e7b722"
 
 [[reviewed-source]]
 path = "crates/brynja-encoding-ber/tests/write_secret.rs"
-sha256 = "ea4f10e692cff7b902e7df3695740241fc880dd3bf2222dbc3c6f81576278335"
+sha256 = "a723b7653630b7e806b2fa551618bc9a2e107f38b1ee505ddfbb5e5b908ac916"
 
 [[reviewed-source]]
 path = "scripts/cryptography/ber_owner_contract.py"

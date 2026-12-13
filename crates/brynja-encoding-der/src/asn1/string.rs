@@ -75,7 +75,7 @@ impl<'input> CharacterString<'input> {
         kind: CharacterStringKind,
         bytes: &'input [u8],
     ) -> Result<Self, Asn1Error> {
-        if !brynja_encoding_asn1::text::valid_scalars(kind.repertoire(), bytes) {
+        if !brynja_encoding_asn1::text::scalars_only_legacy(kind.repertoire(), bytes) {
             return Err(Asn1Error::InvalidCharacterString);
         }
         Ok(Self { kind, bytes })

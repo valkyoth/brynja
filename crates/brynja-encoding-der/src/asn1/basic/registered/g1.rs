@@ -3,7 +3,7 @@
 use super::{Adjacent, MALFORMED, Pending, RegisteredError, RegisteredKind};
 #[cfg(test)]
 use super::{BasicError, INVALID};
-pub(super) use brynja_encoding_asn1::iso2022::{G1, g1_chart as chart};
+pub(super) use brynja_encoding_asn1::__codec::{G1, g1_chart as chart};
 #[cfg(test)]
 mod tests;
 

@@ -9,6 +9,11 @@
   dependency-free `brynja-encoding-asn1` crate. DER and PKI stay strict;
   neither gains a BER feature. No new historical character set is enabled.
   See [scope and evidence](release-notes/RELEASE_NOTES_0.34.7.md).
+- Distinguished arbitrary-width OID syntax from numeric `u64` groups and
+  the legacy scalar check from full transfer validation. Moved ISO 2022
+  state into a codec-only namespace in the unpublished ASN.1 crate.
+- Check ownership and exact versions of reused workspace dependencies
+  before a registry upload, without republishing unchanged packages.
 
 ## 0.34.6 DER public codec acceptance (internally tagged)
 

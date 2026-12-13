@@ -54,3 +54,26 @@ pub enum BerError {
     /// More input after the root.
     TrailingData,
 }
+
+impl core::fmt::Display for BerError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str(match self {
+            Self::StackTooSmall => "BER depth exceeds stack capacity",
+            Self::Incomplete => "incomplete BER frame",
+            Self::Limit(BerLimit::InputBytes) => "BER input byte limit exceeded",
+            Self::Limit(BerLimit::Depth) => "BER depth limit exceeded",
+            Self::Limit(BerLimit::Nodes) => "BER node limit exceeded",
+            Self::Limit(BerLimit::Work) => "BER work limit exceeded",
+            Self::Limit(BerLimit::TagNumber) => "BER tag number exceeds u64",
+            Self::Limit(BerLimit::Length) => "BER length or offset exceeds usize",
+            Self::NonMinimalTag => "non-minimal BER high tag",
+            Self::ReservedLength => "reserved BER length octet",
+            Self::IndefinitePrimitive => "indefinite length on a primitive BER value",
+            Self::EndOfContents => "invalid BER end-of-contents",
+            Self::Boundary => "BER child crosses a definite boundary",
+            Self::TrailingData => "trailing data after BER frame",
+        })
+    }
+}
+
+impl core::error::Error for BerError {}

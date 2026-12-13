@@ -49,8 +49,8 @@ impl Header {
         Ok(match self {
             Self::High(mut tag) => {
                 tag.number = high_tag_digit(tag.number, byte).map_err(|error| match error {
-                    TagError::NonMinimal => BerError::NonMinimalTag,
                     TagError::Overflow => BerError::Limit(BerLimit::TagNumber),
+                    _ => BerError::NonMinimalTag,
                 })?;
                 More(if byte & 0x80 == 0 {
                     Self::Length(tag)

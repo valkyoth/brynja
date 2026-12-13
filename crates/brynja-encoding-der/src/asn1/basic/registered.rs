@@ -2,7 +2,7 @@
 //! The foundation knows the charts and operand syntax, not the DER rules.
 
 use super::{Asn1Error, BasicError, BasicType, VideotexReentry, VideotexStringProfile};
-use brynja_encoding_asn1::iso2022::{
+use brynja_encoding_asn1::__codec::{
     Adjacent, G0, GeneralStringProfile, Pending, RegisteredError, RegisteredKind, accented,
     g0_designation, ir73, ir77, ir107,
 };
@@ -20,8 +20,8 @@ pub(super) fn error(error: RegisteredError) -> BasicError {
         RegisteredError::InvalidCharacterString => {
             BasicError::Value(Asn1Error::InvalidCharacterString)
         }
-        RegisteredError::UnsupportedRepertoire => BasicError::UnsupportedRepertoire,
         RegisteredError::MacroWorkLimit => BasicError::MacroWorkLimit,
+        _ => BasicError::UnsupportedRepertoire,
     }
 }
 
@@ -89,6 +89,7 @@ fn walk<'a>(
         GraphicString | ObjectDescriptor => (G0::IR_6, false),
         GeneralString => (G0::IR_6, true),
         TeletexString | VideotexString => (G0::IR_102, true),
+        _ => return Err(RegisteredError::UnsupportedRepertoire),
     };
     let mut pending = Pending::NONE;
     let mut primary = c0::Set::initial(kind, profile);

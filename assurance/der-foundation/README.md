@@ -22,7 +22,8 @@ first-party archives: ASN.1, DER, BER, PKI and optional core. It verifies
 the exact v0.34.6 set of 284 DER library tests with all features, and also
 tests both strict entry points in a consumer that depends on BER.
 The [v0.34.7 platform record](v0.34.7-platforms.tsv) adds the two isolation
-tests and separate ASN.1 and BER suites. Earlier matrices are unchanged.
+tests and separate ASN.1 and BER suites. It covers the original candidate
+at `b3678da0`, before the ASN.1 API refinements. Earlier matrices are unchanged.
 
 ## Checking v0.34.6 public codec acceptance
 

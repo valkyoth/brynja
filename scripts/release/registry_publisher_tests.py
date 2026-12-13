@@ -21,7 +21,7 @@ class RegistryPublisher(unittest.TestCase):
         self.waits = []
         self.active = {}
         self.names = ('first', 'second', 'third', 'last')
-        self.plan = {'crates': {n: {'version': '1.0.0', 'change': k} for n, k in
+        self.plan = {'retained_pins': (), 'crates': {n: {'version': '1.0.0', 'change': k} for n, k in
                                zip(self.names, ('initial', 'code', 'initial', 'code'))}}
         self.start(tx.time, 'monotonic', side_effect=lambda: self.now)
         self.start(tx.time, 'time', side_effect=lambda: self.now)

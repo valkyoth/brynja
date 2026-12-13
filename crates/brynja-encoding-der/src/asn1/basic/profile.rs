@@ -1,7 +1,7 @@
 //! Out-of-band agreements for GeneralString and VideotexString; never selected from input lengths.
 
 use super::{BasicError, BasicType, BasicValue, DerLimits, registered};
-use brynja_encoding_asn1::iso2022;
+use brynja_encoding_asn1::__codec as iso2022;
 
 /// Explicit GeneralString context for display addresses, private controls
 /// and the six JAPAN/MARC control extensions.

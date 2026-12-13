@@ -37,9 +37,10 @@ pub const fn string_tag(kind: CharacterStringKind) -> u64 {
 }
 
 /// Check just the alphabet, width and scalar validity, not transfer restrictions.
-/// Used by the historical PKI reader. Use [`valid_transfer`] for the full check.
+/// Only for the historical PKI reader: this can accept unassigned characters
+/// and controls. Use [`valid_transfer`] for the full transfer check.
 #[must_use]
-pub fn valid_scalars(kind: CharacterStringKind, bytes: &[u8]) -> bool {
+pub fn scalars_only_legacy(kind: CharacterStringKind, bytes: &[u8]) -> bool {
     match kind {
         CharacterStringKind::Utf8 => core::str::from_utf8(bytes).is_ok(),
         CharacterStringKind::Numeric => bytes
@@ -88,7 +89,7 @@ pub fn valid_transfer(kind: CharacterStringKind, bytes: &[u8]) -> bool {
     match kind {
         Utf8 => core::str::from_utf8(bytes)
             .is_ok_and(|value| transfer(value.chars().map(u32::from), Form::Utf8)),
-        _ if !valid_scalars(kind, bytes) => false,
+        _ if !scalars_only_legacy(kind, bytes) => false,
         Numeric | Visible | Printable => true,
         Ia5 => transfer(bytes.iter().map(|&b| u32::from(b)), Form::Ia5),
         Bmp => transfer(

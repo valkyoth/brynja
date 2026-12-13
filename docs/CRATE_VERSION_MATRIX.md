@@ -15,6 +15,12 @@ The internal ASN.1, DER and BER packages are each at `0.1.0`, unpublished.
 When selected for a public checkpoint, publish `brynja-encoding-asn1` before
 either codec and `brynja-encoding-der` before `brynja-pki`. The strict
 compatibility path does not pull in BER. This milestone selects no uploads.
+The [v0.30.6 PKI manifest](https://github.com/valkyoth/brynja/blob/v0.30.6/crates/brynja-pki/Cargo.toml)
+depends on `brynja-core`, not the later codecs. First publication requires
+an available name or a verified resume. Before uploads, the publisher also
+checks the exact active version and project owner set of any workspace
+dependency reused from an earlier release, including optional and build
+dependencies. This checks registry state; it does not reserve names.
 
 | Package group | Published version | Change |
 | --- | --- | --- |

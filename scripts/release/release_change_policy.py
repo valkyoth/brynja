@@ -21,6 +21,21 @@ REPOSITORY_ONLY = frozenset(
     }
 )
 
+def retained_pins(packages, selected):
+    """Workspace versions reused by an upload, including optional and build edges."""
+    roots = set(selected)
+    needed = set(roots)
+    pending = list(roots)
+    while pending:
+        for edge in packages[pending.pop()]["dependencies"]:
+            name = edge["name"]
+            if edge.get("kind") == "dev" or name not in packages or name in needed:
+                continue
+            needed.add(name)
+            pending.append(name)
+    return tuple(sorted(needed - roots))
+
+
 def changed_packages(
     packages: dict[str, dict],
     baseline: str,

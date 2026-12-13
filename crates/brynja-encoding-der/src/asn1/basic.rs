@@ -38,6 +38,8 @@ pub enum BasicType {
     /// NULL.
     Null,
     /// Absolute OBJECT IDENTIFIER with a packed first pair of arcs.
+    /// Preserves arbitrary-width groups. Use [`crate::ObjectIdentifier`]
+    /// for the narrower numeric iterator and its `u64` policy.
     ObjectIdentifier,
     /// ObjectDescriptor: descriptive text, not an identifier (GraphicString with tag 7).
     /// Admits the same reviewed graphics as GraphicString.
@@ -189,7 +191,7 @@ impl BasicType {
             Self::Null if !contents.is_empty() => return Err(BasicError::InvalidNull),
             Self::OctetString | Self::Null => Ok(()),
             Self::ObjectIdentifier | Self::RelativeOid => {
-                brynja_encoding_asn1::number::validate_groups(contents)
+                brynja_encoding_asn1::number::validate_groups_unbounded(contents)
                     .map_err(|_| Asn1Error::InvalidObjectIdentifier)
             }
             Self::CharacterString(kind) => {

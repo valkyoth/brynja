@@ -16,6 +16,7 @@ import unittest
 from unittest.mock import patch
 
 import release_crates as publisher
+import release_policy
 import registry_ownership as ownership
 import registry_sequence as sequence
 import registry_transport as transport
@@ -73,7 +74,7 @@ class LegacyFixtureRouting(unittest.TestCase):
 
 class RegistryOwnership(unittest.TestCase):
     def test_first_upload_rejects_existing_names_and_resume_requires_indexed_owner(self):
-        rows = {'crates': {'leaf': {'change': 'initial', 'publish': True, 'version': '0.1.0'}}}
+        rows = {'retained_pins': (), 'crates': {'leaf': {'change': 'initial', 'publish': True, 'version': '0.1.0'}}}
         users = {'users': [{'kind': 'user', 'id': 17}]}
         entry = {'crate': 'leaf', 'num': '0.1.0', 'yanked': False}
         api = {'brynja/owners': users, 'leaf/owners': users}
@@ -95,6 +96,39 @@ class RegistryOwnership(unittest.TestCase):
                         {'users': [{'kind': 'team', 'id': 17}]}, {'users': [{'id': 17}]}):
                 with patch.dict(api, {'leaf/owners': bad}), self.assertRaises(ValueError):
                     sequence.reconcile(rows, ['leaf'], [])
+
+    def test_retained_codec_dependency_must_be_owned_and_active_before_any_upload(self):
+        packages = {
+            'pki': {'dependencies': [{'name': 'der'}, {'name': 'other', 'kind': 'dev'}]},
+            'der': {'dependencies': [{'name': 'asn1', 'optional': True}, {'name': 'external'}]},
+            'asn1': {'dependencies': [{'name': 'core', 'kind': 'build'}]},
+            'core': {'dependencies': []}, 'other': {'dependencies': []},
+        }
+        selected = ('der', 'pki')
+        pins = release_policy.retained_pins(packages, selected)
+        self.assertEqual(pins, ('asn1', 'core'))
+        self.assertEqual(release_policy.retained_pins(packages, ()), ())
+        plan = {'retained_pins': pins, 'crates': {
+            name: {'version': '0.1.0', 'change': 'initial' if name in selected else 'unchanged'}
+            for name in packages}}
+        trusted = {'users': [{'kind': 'user', 'id': 17}]}
+        api = {'brynja/owners': trusted}
+        for name in pins:
+            api[name + '/owners'] = trusted
+            api[name + '/0.1.0'] = {'version': {'crate': name, 'num': '0.1.0', 'yanked': False}}
+        with patch.object(ownership, 'lookup', side_effect=api.get):
+            self.assertEqual(sequence.reconcile(plan, selected, selected), ({('user', 17)}, {}))
+            for key, value in (
+                ('asn1/owners', {'users': [{'kind': 'user', 'id': 18}]}),
+                ('core/owners', {'users': []}),
+                ('asn1/0.1.0', None),
+                ('asn1/0.1.0', {'version': {'crate': 'asn1', 'num': '0.1.0', 'yanked': True}}),
+                ('core/0.1.0', {'version': {'crate': 'core', 'num': '0.1.1', 'yanked': False}}),
+            ):
+                with self.subTest(key=key), patch.dict(api, {key: value}):
+                    for status in (False, True):
+                        with self.assertRaisesRegex(ValueError, 'ownership|registry owners'):
+                            sequence.sequence(plan, selected, selected, self.fail, status=status)
 
     def test_network_failure_is_not_an_available_name(self):
         from urllib.error import HTTPError
@@ -122,7 +156,7 @@ class RegistryOwnership(unittest.TestCase):
                                 ownership.indexed('leaf', '0.1.0', trusted, just_uploaded=fresh)
 
     def test_owner_change_after_first_upload_stops_before_dependent(self):
-        plan = {'stage': 'public', 'version': '0.30.6', 'crates': {
+        plan = {'stage': 'public', 'version': '0.30.6', 'retained_pins': (), 'crates': {
             'leaf': {'publish': True, 'change': 'initial', 'version': '0.1.0'},
             'brynja': {'publish': True, 'change': 'minor', 'version': '0.30.6'}}}
         api = {'brynja/owners': {'users': [{'kind': 'user', 'id': 17}]},
@@ -854,7 +888,7 @@ class ScopedRelease(unittest.TestCase):
             run.assert_called_once_with(['cargo', 'publish', '--registry', 'crates-io', '--no-verify', '--locked', '-p', 'brynja'], dry_run=True)
 
     def test_publication_cli_ignores_legacy_evidence_and_never_runs_checks(self):
-        plan = dict(version='0.25.3', stage='public',
+        plan = dict(version='0.25.3', stage='public', retained_pins=(),
                     crates={'brynja': dict(version='0.25.3', change='code')})
         forbidden = AssertionError('publication must not inspect historical evidence or execute checks')
         with patch('sys.argv', ['release_crates.py', '--version', '0.25.3', '--yes',
@@ -903,7 +937,7 @@ class ScopedRelease(unittest.TestCase):
             self.assertEqual(pages.call_count, 2)
 
     def test_publication_pending_review_is_a_clear_error_not_an_upload(self):
-        plan = dict(version='0.25.3', stage='public',
+        plan = dict(version='0.25.3', stage='public', retained_pins=(),
                     crates={'brynja': dict(version='0.25.3', change='code')})
         with patch('sys.argv', ['release_crates.py', '--yes']), \
              patch.object(publisher, 'validate_repository', return_value=plan), \

@@ -371,8 +371,8 @@ fn parse_tag(
         let octet = bounded_byte(input, position, boundary, boundary_error)?;
         position = position.checked_add(1).ok_or(DerError::TagOverflow)?;
         number = high_tag_digit(number, octet).map_err(|error| match error {
-            TagError::NonMinimal => DerError::NonMinimalTag,
             TagError::Overflow => DerError::TagOverflow,
+            _ => DerError::NonMinimalTag,
         })?;
         if octet & 0x80 == 0 {
             break;

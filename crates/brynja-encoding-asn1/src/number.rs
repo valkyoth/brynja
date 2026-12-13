@@ -24,7 +24,7 @@ pub struct InvalidOid;
 
 /// Decode a single minimal base-128 subidentifier at a group boundary, returning
 /// its value and the next offset. Reject groups too wide for u64.
-pub fn decode_subidentifier(contents: &[u8], start: usize) -> Result<(u64, usize), InvalidOid> {
+pub fn decode_subidentifier_u64(contents: &[u8], start: usize) -> Result<(u64, usize), InvalidOid> {
     let mut value = 0_u64;
     let next = scan_group(contents, start, |digit| {
         value = value
@@ -36,16 +36,30 @@ pub fn decode_subidentifier(contents: &[u8], start: usize) -> Result<(u64, usize
     Ok((value, next))
 }
 
-// Each group denotes a nonnegative integer. The first absolute group packs
-// the first two arcs: 0.x below 40, 1.x below 80, otherwise 2.x.
 /// Check complete, nonempty absolute or relative OID contents without narrowing the arcs.
-pub fn validate_groups(contents: &[u8]) -> Result<(), InvalidOid> {
+/// Use [`validate_groups_u64`] instead if the consumer converts groups to numbers.
+pub fn validate_groups_unbounded(contents: &[u8]) -> Result<(), InvalidOid> {
+    validate(contents, |offset| scan_group(contents, offset, |_| Ok(())))
+}
+
+/// Check the same syntax, requiring every encoded group to fit in `u64`.
+/// For an absolute OID this includes the *combined* first two arcs.
+pub fn validate_groups_u64(contents: &[u8]) -> Result<(), InvalidOid> {
+    validate(contents, |offset| {
+        decode_subidentifier_u64(contents, offset).map(|(_, next)| next)
+    })
+}
+
+fn validate(
+    contents: &[u8],
+    group: impl Fn(usize) -> Result<usize, InvalidOid>,
+) -> Result<(), InvalidOid> {
     if contents.is_empty() {
         return Err(InvalidOid);
     }
     let mut next = 0;
     while next < contents.len() {
-        next = scan_group(contents, next, |_| Ok(()))?;
+        next = group(next)?;
     }
     Ok(())
 }

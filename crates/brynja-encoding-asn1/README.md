@@ -46,15 +46,22 @@ A successful lookup does **not** make a complete BER or DER value.
 ## Contents, not frames
 
 ```rust
-use brynja_encoding_asn1::number::{minimal_integer, validate_groups};
+use brynja_encoding_asn1::number::{minimal_integer, validate_groups_u64, validate_groups_unbounded};
 
 assert!(minimal_integer(&[0, 0x80])); // +128 needs the leading zero
 assert!(!minimal_integer(&[0, 0x7f]));
-assert!(validate_groups(&[42, 0x81, 1]).is_ok());
+assert!(validate_groups_u64(&[42, 0x81, 1]).is_ok());
+let wide = [0x82, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0]; // 2^64
+assert!(validate_groups_unbounded(&wide).is_ok());
+assert!(validate_groups_u64(&wide).is_err());
 ```
 
 Choose the ASN.1 type and enforce byte and work ceilings **before** calling
 these routines. Validate a complete contents stream, not fragments in isolation.
+For numeric OID dispatch, use `validate_groups_u64` for the whole OID,
+including the packed first pair. The unbounded form checks syntax only.
+Use `text::valid_transfer` for the supported transfer rules;
+`scalars_only_legacy` preserves the older reader's narrower checks.
 The restricted string transfer checks use the pinned ISO 10646:2003 assignments
 (Unicode 4.0); scalar validity alone is a different check. ISO 2022 lookups do
 not choose a register, authorize a shift or sanitize text for display. Other
@@ -62,7 +69,9 @@ Japanese CEX commands remain unsupported until the missing standard is available
 
 The calling codec owns length rules, end-of-contents, schema and string
 invocation policy. In particular, DER owns X.690 §11.4 restrictions. BER
-framing uses only the shared identifier logic.
+framing uses only the shared identifier logic. The hidden `__codec` module
+is a public implementation bridge between matched crate versions. Its chart
+and operand operations are not standalone string validators.
 
 ## Hardware
 

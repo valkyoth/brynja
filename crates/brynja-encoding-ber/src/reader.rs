@@ -23,6 +23,9 @@ enum Phase {
 /// Incremental framing of exactly one BER root. STACK is the maximum number
 /// of simultaneously open constructed frames; the caller sets a runtime
 /// ceiling no larger than STACK. A primitive root needs no stack slots.
+/// Storage grows with `STACK`, not the runtime limit. Check
+/// `core::mem::size_of::<Reader<STACK>>()` for your target and leave room
+/// for callers and any compiler temporaries. This is not a stack high-water bound.
 ///
 /// The reader does not retain borrowed chunks. Retain the original bytes if
 /// you need them. Call [`Self::finish`] to check for truncation and accept

@@ -24,6 +24,10 @@ def verify_existing(name, version):
 
 def reconcile(plan, all_steps, steps):
     trusted = registry.owners('brynja')
+    # A retained dependency isn't an upload step, even on a resumed run.
+    # Confirm the complete owner set and active exact pin before sending anything.
+    for name in plan['retained_pins']:
+        registry.indexed(name, plan['crates'][name]['version'], trusted)
     active = {}
     for name in all_steps:
         row = registry.inspect(name, plan['crates'][name], trusted)

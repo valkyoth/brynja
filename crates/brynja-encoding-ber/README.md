@@ -64,6 +64,10 @@ on **every** chunk. Retain the original bytes if you need the exact encoding.
 Events are provisional until `finish()` succeeds. Never treat a completed
 child or an unconsumed suffix as an accepted document.
 
+Even a complete frame can be invalid for its type. For example, `21 00`
+frames an empty constructed value, but BOOLEAN must be primitive.
+Framing also does not reject unassigned universal tags.
+
 | Limit | Charge |
 | --- | --- |
 | `input_bytes` | All octets including headers and terminators |
@@ -81,3 +85,8 @@ No BER operation enables a permissive mode in DER.
 
 The reader uses portable Rust without SIMD or runtime CPU detection. Its
 stack capacity is chosen by the caller, including on embedded targets.
+On x86-64 Linux with Rust 1.100.1, the reader measured 208 bytes plus 72
+bytes per slot (`Reader<64>`: 4,816 bytes). This is not a layout guarantee.
+Check `core::mem::size_of::<Reader<64>>()` on your target. Lowering the
+runtime depth does not shrink the reader. Allow extra space for calls and
+temporaries, including construction and consuming `finish()`.

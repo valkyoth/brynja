@@ -39,11 +39,16 @@ unavailable. The BER reader does not interpret any character set.
   two-octet inputs, the 126 legal long-form widths, split headers and EOCs,
   243 mixed five-level trees, exact limits and one-short budgets.
 - The [hosted replay](../assurance/der-foundation/v0.34.7-platforms.tsv)
-  records 36 combined consumer tests, 23 tests each via DER and PKI,
+  at the original candidate (`b3678da0`) records 36 combined consumer tests, 23 tests each via DER and PKI,
   12 BER tests and 5 shared tests per compiler and execution target.
   Linux x86-64, ARM64 and RV64, Apple Silicon and host-CPU Windows MSVC
   (VBS and Memory Integrity running) account for 70 executables. The 28
   QEMU runs match the ARM64 and RV64 native executable digests.
+- The follow-up separates codec internals from the documented ASN.1 API,
+  names both OID widths and the legacy scalar check, and documents BER
+  stack use. The five-platform table is not a rerun of these changes.
+  The updated all-feature codec and PKI suites passed under 32-bit i686
+  emulation on Rust 1.90.0 (328 tests, not native hardware).
 - The two existing bounded Kani normalization proofs passed. They are
   **not** proofs of the BER state machine. Historical v0.34.6 campaigns
   do not count as runs on refactored sources.

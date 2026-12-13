@@ -27,12 +27,24 @@ pub const fn identifier_parts(first: u8) -> (TagClass, bool, u8) {
 
 /// Failure to extend a high-tag number.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
 pub enum TagError {
     /// Leading zero group or high form used below 31.
     NonMinimal,
     /// The caller's u64 representation cannot hold the number.
     Overflow,
 }
+
+impl core::fmt::Display for TagError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str(match self {
+            Self::NonMinimal => "non-minimal ASN.1 high tag",
+            Self::Overflow => "ASN.1 tag number exceeds u64",
+        })
+    }
+}
+
+impl core::error::Error for TagError {}
 
 /// Accumulate one high-tag octet. Begin at zero and stop on a clear high bit.
 /// A successful first group is nonzero, so zero also identifies the first step.

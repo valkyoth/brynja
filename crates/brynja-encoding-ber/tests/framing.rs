@@ -104,6 +104,10 @@ fn every_two_octet_frame_matches_the_single_header_rule() {
 
 #[test]
 fn all_tag_classes_low_high_and_maximum_number() -> Result<(), BerError> {
+    // Framing alone neither assigns universal types nor checks their forms.
+    for wire in [&[0x21, 0][..], &[0x0f, 0], &[0x1f, 37, 0]] {
+        assert_eq!(decode_exact::<8>(wire, LIMITS)?.encoded(), 0..wire.len());
+    }
     for (bits, class) in [
         (0, TagClass::Universal),
         (0x40, TagClass::Application),
@@ -290,6 +294,9 @@ fn exact_and_short_limits_do_not_reset_between_feeds() -> Result<(), BerError> {
 
 #[test]
 fn depth_zero_atomic_admission_and_sticky_failures() -> Result<(), BerError> {
+    let error: &dyn core::error::Error = &BerError::Limit(BerLimit::Depth);
+    assert_eq!(error.to_string(), "BER depth limit exceeded");
+    assert_eq!(BerError::Incomplete.to_string(), "incomplete BER frame");
     let zero = BerLimits {
         input_bytes: 2,
         depth: 0,

@@ -2,11 +2,13 @@
 
 use super::{Asn1Error, require_primitive};
 use crate::DerElement;
-use brynja_encoding_asn1::number::decode_subidentifier;
+use brynja_encoding_asn1::number::{decode_subidentifier_u64, validate_groups_u64};
 
 /// One borrowed canonical DER OBJECT IDENTIFIER.
 ///
-/// Arc values are bounded to `u64`; wider hostile subidentifiers fail closed.
+/// Every group (including the combined first two arcs) must fit in `u64`.
+/// [`crate::BasicType::ObjectIdentifier`] preserves wider groups as octets.
+/// Validate with this type before using its numeric iterator for an OID policy.
 /// This type intentionally omits diagnostic formatting.
 ///
 /// ```compile_fail
@@ -22,15 +24,7 @@ impl<'input> ObjectIdentifier<'input> {
     pub fn decode(element: DerElement<'input>) -> Result<Self, Asn1Error> {
         require_primitive(element, 6)?;
         let contents = element.contents();
-        if contents.is_empty() {
-            return Err(Asn1Error::InvalidObjectIdentifier);
-        }
-        let mut position = 0;
-        while position < contents.len() {
-            let (_value, next) = decode_subidentifier(contents, position)
-                .map_err(|_| Asn1Error::InvalidObjectIdentifier)?;
-            position = next;
-        }
+        validate_groups_u64(contents).map_err(|_| Asn1Error::InvalidObjectIdentifier)?;
         Ok(Self { contents })
     }
 
@@ -77,7 +71,7 @@ impl Iterator for ObjectIdentifierArcs<'_> {
         if self.position >= self.contents.len() {
             return None;
         }
-        let (value, next) = match decode_subidentifier(self.contents, self.position) {
+        let (value, next) = match decode_subidentifier_u64(self.contents, self.position) {
             Ok(decoded) => decoded,
             Err(_) => {
                 self.failed = true;

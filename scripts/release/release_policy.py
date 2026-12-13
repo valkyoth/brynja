@@ -14,6 +14,7 @@ from checkpoint_policy import is_checkpoint
 from release_change_policy import (
     REPOSITORY_ONLY,
     changed_packages as cumulative_changed_packages,
+    retained_pins,
     validate_cumulative_changes,
 )
 
@@ -480,6 +481,8 @@ def validate_repository(path: Path = DEFAULT_PLAN) -> dict:
         plan,
         cumulative_changed_packages(packages, plan["baseline"]),
     )
+    # Derive this list from Cargo, never from a release-plan assertion.
+    plan["retained_pins"] = retained_pins(packages, publish_plan(plan))
     return plan
 
 

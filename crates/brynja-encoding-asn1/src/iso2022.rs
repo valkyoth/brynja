@@ -6,6 +6,7 @@ pub use registered::{charts::*, ir73, ir77, ir107};
 
 /// Which initial registers and controls the calling schema selected.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
 pub enum RegisteredKind {
     /// GraphicString.
     GraphicString,
@@ -21,6 +22,7 @@ pub enum RegisteredKind {
 
 /// Repertoire and syntax errors, independent of any TLV or schema error.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
 pub enum RegisteredError {
     /// Invalid octets, incomplete graphic or invalid control state.
     InvalidCharacterString,
@@ -29,6 +31,18 @@ pub enum RegisteredError {
     /// A dictionary load or replay exceeds the per-value ceiling.
     MacroWorkLimit,
 }
+
+impl core::fmt::Display for RegisteredError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str(match self {
+            Self::InvalidCharacterString => "invalid registered character string",
+            Self::UnsupportedRepertoire => "unsupported character repertoire",
+            Self::MacroWorkLimit => "character string replay limit exceeded",
+        })
+    }
+}
+
+impl core::error::Error for RegisteredError {}
 
 /// GeneralString agreements. The normal profile accepts no CEX commands.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

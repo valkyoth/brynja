@@ -15,7 +15,7 @@
         "boundary:dns.0.188.0"
       ],
       "brynja_state": "current",
-      "content_sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+      "content_sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
       "content_url": "https://www.iana.org/assignments/dns-parameters/dns-parameters.xml",
       "edition": "Domain Name System (DNS) Parameters",
       "id": "iana:dns-parameters",
@@ -24,7 +24,7 @@
       "last_successful_observation": "2026-08-31",
       "metadata": {
         "created": "",
-        "updated": "2026-12-01"
+        "updated": "2026-12-07"
       },
       "planning_notices": [],
       "publisher": "IANA",
@@ -310,12 +310,15 @@
     {
       "affected_evidence": [],
       "affected_milestones": [
-        "0.34.0"
+        "0.34.0",
+        "0.34.7"
       ],
       "affected_requirements": [
-        "BRY-REQ-ENC-0002"
+        "BRY-REQ-ENC-0002",
+        "BRY-REQ-ENC-0005"
       ],
       "affected_symbols": [
+        "crates/brynja-encoding-ber/src/reader.rs#Reader",
         "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue"
       ],
       "brynja_state": "current",
@@ -344,15 +347,18 @@
         "0.20.0",
         "0.21.0",
         "0.34.0",
+        "0.34.7",
         "0.89.0",
         "0.90.0",
         "0.91.0"
       ],
       "affected_requirements": [
         "BRY-REQ-ENC-0001",
-        "BRY-REQ-ENC-0002"
+        "BRY-REQ-ENC-0002",
+        "BRY-REQ-ENC-0005"
       ],
       "affected_symbols": [
+        "crates/brynja-encoding-ber/src/reader.rs#Reader",
         "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue",
         "crates/brynja-encoding-der/src/der.rs#Reader"
       ],
@@ -382,15 +388,18 @@
         "0.20.0",
         "0.21.0",
         "0.34.0",
+        "0.34.7",
         "0.89.0",
         "0.90.0",
         "0.91.0"
       ],
       "affected_requirements": [
         "BRY-REQ-ENC-0001",
-        "BRY-REQ-ENC-0002"
+        "BRY-REQ-ENC-0002",
+        "BRY-REQ-ENC-0005"
       ],
       "affected_symbols": [
+        "crates/brynja-encoding-ber/src/reader.rs#Reader",
         "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue",
         "crates/brynja-encoding-der/src/der.rs#Reader"
       ],
@@ -7018,6 +7027,11 @@
             "disposition": "track-not-applied",
             "id": 9161,
             "status": "Reported"
+          },
+          {
+            "disposition": "track-not-applied",
+            "id": 9404,
+            "status": "Reported"
           }
         ],
         "updated_by": []
@@ -7671,5 +7685,5 @@
   "policy_sha256": "2fe31ee02727f6ffe5936e963c6e01d45dc71b0d19081c41130e1d78c0e457a7",
   "reviews_sha256": "049c38a26950c0ffe10ffd94c6617f5a41994543ab22da18a7e16f16c1bd4e41",
   "schema": 1,
-  "source_ledger_sha256": "74a9852fa64e47b2b7c0b938ac549e3faa35d4a83afbe6c360978bde5ce64767"
+  "source_ledger_sha256": "2e027f99bc9aa7ca9355c57c44c5fc14de6dcd4a5d0f366f05c88dd4ca454cba"
 }

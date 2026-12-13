@@ -2,7 +2,7 @@
 //! immediately after its base. This attachment order is a profile choice:
 //! the name list defines applicability, not a byte ordering for composites.
 
-use super::BasicError;
+use super::RegisteredError;
 
 // Note 2, rows 16–40. Bit zero denotes column 1. Blank notes and the
 // explicit prohibition (note 10) do not license a composite.
@@ -65,13 +65,13 @@ fn excluded(indicator: u8, index: u16) -> bool {
     positions.binary_search(&index).is_ok()
 }
 
-pub(super) fn suffix(row: u8, column: u8, rest: &[u8]) -> Result<&[u8], BasicError> {
+pub(super) fn suffix(row: u8, column: u8, rest: &[u8]) -> Result<&[u8], RegisteredError> {
     let [0x23, mark @ 0x21..=0x33, tail @ ..] = rest else {
         return Ok(rest);
     };
     // Only assigned direct cells reach here, including punctuation/digits.
     let Some(r) = row.checked_sub(0x30) else {
-        return Err(BasicError::UnsupportedRepertoire);
+        return Err(RegisteredError::UnsupportedRepertoire);
     };
     let c = column.checked_sub(0x21).ok_or(super::INVALID)?;
     let index = u16::from(r)
@@ -86,6 +86,6 @@ pub(super) fn suffix(row: u8, column: u8, rest: &[u8]) -> Result<&[u8], BasicErr
     {
         Ok(tail)
     } else {
-        Err(BasicError::UnsupportedRepertoire)
+        Err(RegisteredError::UnsupportedRepertoire)
     }
 }

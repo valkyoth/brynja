@@ -58,7 +58,16 @@ def bind(policy: dict, ledger: dict) -> None:
 def test_current_repository() -> None:
     register = checker.build_register()
     assert register["schema"] == 2
-    assert len(register["surfaces"]) == 4494
+    assert len(register["surfaces"]) == 4498
+    dns = {s["id"]: s for s in register["surfaces"] if s["id"].startswith("iana.dns-parameters.")}
+    for suffix, value in (("dns-parameters-4.ai-discovery-association.1", "265"),
+                          ("dns-parameters-4.ai-index.1", "266"),
+                          ("dns-parameters-4.267-32767.1", "267-32767"),
+                          ("underscored-globally-scoped-dns-node-names.vtx.1", "SVCB")):
+        row = dns["iana.dns-parameters." + suffix]
+        assert row["owner"] == "0.188.0" and row["disposition"] == "caller-owned"
+        assert row["record"]["fields"]["value"] == value
+    assert "iana.dns-parameters.dns-parameters-4.265-32767.1" not in dns
     for suffix, owner, reference in (
         ("underscored-globally-scoped-dns-node-names.abiz.1", "0.188.0", "draft-toco-abiz-dns-00"),
         ("0x72-0x61-0x64-0x69-0x75-0x73-0x2f-0x31-0x2e-0x30-radius-1-0.1",
@@ -74,7 +83,7 @@ def test_current_repository() -> None:
         for surface in register["surfaces"]
         if surface["disposition"] == "implemented"
     }
-    assert len(implemented) == 82 and {"algorithm.aes-gcm", "algorithm.gmac", "algorithm.chacha20", "algorithm.poly1305", "algorithm.chacha20-poly1305"} <= implemented
+    assert len(implemented) == 83 and {"format.ber.framing", "algorithm.aes-gcm", "algorithm.gmac", "algorithm.chacha20", "algorithm.poly1305", "algorithm.chacha20-poly1305"} <= implemented
     assert "algorithm.aes" not in implemented
     assert all(
         surface_id.startswith("iana.tls-parameters.tls-parameters-5")
@@ -85,7 +94,7 @@ def test_current_repository() -> None:
             "algorithm.hkdf", "algorithm.hmac", "algorithm.kmac", "algorithm.md5", "algorithm.parallelhash", "algorithm.sha1", "algorithm.sha2", "algorithm.sha3-shake", "algorithm.sha512-t", "algorithm.tuplehash",
             "facility.sslkeylogfile.test-support",
             "facility.entropy.secure-random-contract",
-            "format.asn1.values", "format.der.framing", "state.tls.secret-lifetime",
+            "format.asn1.values", "format.ber.framing", "format.der.framing", "state.tls.secret-lifetime",
         }
         for surface_id in implemented
     )
@@ -234,7 +243,7 @@ def test_every_iana_record_is_projected() -> None:
         surface["kind"] in {"iana-entry", "iana-registry"}
         for surface in register["surfaces"]
     )
-    assert actual == expected == 4357
+    assert actual == expected == 4360
 
 
 def test_source_ledger_binding_drift_fails() -> None:

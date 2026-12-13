@@ -1,7 +1,7 @@
 //! NAPLPS syntax is interleaved with protocol octets. Advance through the
 //! original slice, never rewrite it or apply these rules to GeneralString.
-use super::{BasicError, Controls, Domain, Previous};
-use BasicError::UnsupportedRepertoire as Invalid;
+use super::{Controls, Domain, Previous, RegisteredError};
+use RegisteredError::UnsupportedRepertoire as Invalid;
 
 impl Controls {
     // X3.110 §§6.1.4–6.1.6.1: transmission controls, DC1–4 and NUL
@@ -29,7 +29,7 @@ impl Controls {
     // IR 135 sheet 4.101 / X3.110 §6.1.6.5. A control interrupting
     // either NSR address position is reprocessed in the new state. APS
     // requires two actual coordinates. Preserve trailing protocol octets.
-    pub(super) fn address(self, mut rest: &[u8], reset: bool) -> Result<&[u8], BasicError> {
+    pub(super) fn address(self, mut rest: &[u8], reset: bool) -> Result<&[u8], RegisteredError> {
         for _ in 0..2 {
             rest = self.skip(rest);
             match rest {
@@ -104,7 +104,7 @@ pub(super) fn picture<'a>(
     domain: &mut Domain,
     gl: bool,
     gr: bool,
-) -> Result<(Previous, &'a [u8]), BasicError> {
+) -> Result<(Previous, &'a [u8]), RegisteredError> {
     let (&opcode, rest) = body.split_first().ok_or(Invalid)?;
     if !((gl && (0x20..=0x3f).contains(&opcode)) || (gr && (0xa0..=0xbf).contains(&opcode))) {
         return Err(Invalid);

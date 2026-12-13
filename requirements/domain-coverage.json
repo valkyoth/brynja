@@ -3,14 +3,17 @@
     {
       "authority_role": "current",
       "domains": [
+        "ber-foundation",
         "der-foundation"
       ],
       "id": "itu:ITU-T.X.680-202102.pdf",
       "milestones": [
-        "0.34.0"
+        "0.34.0",
+        "0.34.7"
       ],
       "requirement_ids": [
-        "BRY-REQ-ENC-0002"
+        "BRY-REQ-ENC-0002",
+        "BRY-REQ-ENC-0005"
       ],
       "role": "asn1-notation",
       "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
@@ -18,6 +21,7 @@
     {
       "authority_role": "current",
       "domains": [
+        "ber-foundation",
         "der-foundation",
         "key-containers"
       ],
@@ -26,13 +30,15 @@
         "0.20.0",
         "0.21.0",
         "0.34.0",
+        "0.34.7",
         "0.89.0",
         "0.90.0",
         "0.91.0"
       ],
       "requirement_ids": [
         "BRY-REQ-ENC-0001",
-        "BRY-REQ-ENC-0002"
+        "BRY-REQ-ENC-0002",
+        "BRY-REQ-ENC-0005"
       ],
       "role": "der",
       "sha256": "6ac799a2d1ebed36abe39c9eac3586185bfb7db679f801e737189d6fdb1bbd6c"
@@ -40,6 +46,7 @@
     {
       "authority_role": "current",
       "domains": [
+        "ber-foundation",
         "der-foundation",
         "key-containers"
       ],
@@ -48,13 +55,15 @@
         "0.20.0",
         "0.21.0",
         "0.34.0",
+        "0.34.7",
         "0.89.0",
         "0.90.0",
         "0.91.0"
       ],
       "requirement_ids": [
         "BRY-REQ-ENC-0001",
-        "BRY-REQ-ENC-0002"
+        "BRY-REQ-ENC-0002",
+        "BRY-REQ-ENC-0005"
       ],
       "role": "der-erratum",
       "sha256": "bb1acaa66a0897f9e53569d3449ce8fbf0892243ddd0cc430c912ed3178d6835"
@@ -5679,10 +5688,10 @@
   "excluded_normative_section_count": 12,
   "mapped_normative_section_count": 352,
   "normative_section_count": 364,
-  "policy_sha256": "fcc42291c39eef14a81bde4ffe1c72e5f490d29fd6c6bf51c44b69f8accf01da",
-  "requirement_count": 43,
+  "policy_sha256": "d37516c0767154580b09a49b20bc20a4639399174e1ba64cd654f9dd3ebfea73",
+  "requirement_count": 44,
   "schema": 1,
-  "surface_count": 3352,
+  "surface_count": 3353,
   "surfaces": [
     {
       "coverage": "requirement",
@@ -5868,6 +5877,14 @@
       "id": "format.asn1.values",
       "owner": "0.21.0",
       "requirement_id": "BRY-REQ-ENC-0002"
+    },
+    {
+      "coverage": "requirement",
+      "disposition": "implemented",
+      "domain": "pkix",
+      "id": "format.ber.framing",
+      "owner": "0.34.7",
+      "requirement_id": "BRY-REQ-ENC-0005"
     },
     {
       "coverage": "requirement",

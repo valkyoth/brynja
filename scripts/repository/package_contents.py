@@ -43,6 +43,18 @@ def validate(package, members, sources=()):
         tests = {name for name in members if name.startswith("tests/")}
         if package["name"] == "brynja-legacy-hkdf":
             tests -= {"tests/derivation.rs"}
+        elif package["name"] in ("brynja-encoding-asn1", "brynja-encoding-ber"):
+            shared = package["name"] == "brynja-encoding-asn1"
+            contract = "tests/contents.rs" if shared else "tests/framing.rs"
+            extras = ["LICENSE-UNICODE", contract] if shared else [contract]
+            require(package.get("include") == [*SOURCE_INCLUDE, *extras] and "exclude" not in package,
+                    "codec manifest must list its exact contents")
+            require(tests == {contract} and set(extras) <= set(members),
+                    "missing or unexpected codec tests or license")
+            require(all(name in METADATA or name in extras or (name.startswith("src/") and name.endswith(".rs"))
+                        for name in members), "unexpected codec archive member")
+            require(set(sources) <= set(members), "Rust source missing from codec archive")
+            tests = set()
         elif package["name"] == "brynja-encoding-der":
             contract = "tests/reader_contract.rs"
             notice = "LICENSE-UNICODE"

@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-11-30",
+  "checked_at": "2026-12-13",
   "records": [
     {
       "date_reported": "2001-01-19",
@@ -4095,6 +4095,19 @@
       "status": "Reported",
       "type": "Technical",
       "url": "https://errata.rfc-editor.org/eid9161/"
+    },
+    {
+      "date_reported": "2026-12-11",
+      "disposition": "track-not-applied",
+      "id": 9404,
+      "implementation": "planned:v0.10.0",
+      "rationale": "Unverified or held erratum is tracked but cannot alter requirements.",
+      "rfc": 9846,
+      "section": "4.2.2",
+      "security": "Do not let this unverified technical report alter normative behavior; track it against planned:v0.10.0 and recheck official status before dependent implementation and release.",
+      "status": "Reported",
+      "type": "Technical",
+      "url": "https://errata.rfc-editor.org/eid9404/"
     },
     {
       "date_reported": "2026-06-25",

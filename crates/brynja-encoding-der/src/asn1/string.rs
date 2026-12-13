@@ -24,16 +24,21 @@ pub enum CharacterStringKind {
 }
 
 impl CharacterStringKind {
-    pub(super) const fn tag(self) -> u64 {
+    pub(super) const fn repertoire(self) -> brynja_encoding_asn1::text::CharacterStringKind {
+        use brynja_encoding_asn1::text::CharacterStringKind as Kind;
         match self {
-            Self::Utf8 => 12,
-            Self::Numeric => 18,
-            Self::Printable => 19,
-            Self::Ia5 => 22,
-            Self::Visible => 26,
-            Self::Universal => 28,
-            Self::Bmp => 30,
+            Self::Utf8 => Kind::Utf8,
+            Self::Numeric => Kind::Numeric,
+            Self::Printable => Kind::Printable,
+            Self::Ia5 => Kind::Ia5,
+            Self::Visible => Kind::Visible,
+            Self::Universal => Kind::Universal,
+            Self::Bmp => Kind::Bmp,
         }
+    }
+
+    pub(super) const fn tag(self) -> u64 {
+        brynja_encoding_asn1::text::string_tag(self.repertoire())
     }
 }
 
@@ -70,18 +75,7 @@ impl<'input> CharacterString<'input> {
         kind: CharacterStringKind,
         bytes: &'input [u8],
     ) -> Result<Self, Asn1Error> {
-        let valid = match kind {
-            CharacterStringKind::Utf8 => core::str::from_utf8(bytes).is_ok(),
-            CharacterStringKind::Numeric => bytes
-                .iter()
-                .all(|octet| octet.is_ascii_digit() || *octet == b' '),
-            CharacterStringKind::Printable => bytes.iter().all(is_printable),
-            CharacterStringKind::Ia5 => bytes.iter().all(u8::is_ascii),
-            CharacterStringKind::Visible => bytes.iter().all(|octet| (0x20..=0x7e).contains(octet)),
-            CharacterStringKind::Universal => valid_universal(bytes),
-            CharacterStringKind::Bmp => valid_bmp(bytes),
-        };
-        if !valid {
+        if !brynja_encoding_asn1::text::valid_scalars(kind.repertoire(), bytes) {
             return Err(Asn1Error::InvalidCharacterString);
         }
         Ok(Self { kind, bytes })
@@ -111,29 +105,4 @@ impl<'input> CharacterString<'input> {
             _ => core::str::from_utf8(self.bytes).ok(),
         }
     }
-}
-
-fn is_printable(octet: &u8) -> bool {
-    octet.is_ascii_alphanumeric()
-        || matches!(
-            *octet,
-            b' ' | b'\'' | b'(' | b')' | b'+' | b',' | b'-' | b'.' | b'/' | b':' | b'=' | b'?'
-        )
-}
-
-fn valid_bmp(bytes: &[u8]) -> bool {
-    let (units, tail) = bytes.as_chunks::<2>();
-    tail.is_empty()
-        && units.iter().all(|&array| {
-            let scalar = u16::from_be_bytes(array);
-            !(0xd800..=0xdfff).contains(&scalar)
-        })
-}
-
-fn valid_universal(bytes: &[u8]) -> bool {
-    let (units, tail) = bytes.as_chunks::<4>();
-    tail.is_empty()
-        && units
-            .iter()
-            .all(|&array| char::from_u32(u32::from_be_bytes(array)).is_some())
 }

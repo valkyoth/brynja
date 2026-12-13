@@ -1,7 +1,7 @@
 {
-  "policy_sha256": "3e67042d9304306dfdc99214ed43c417284a9f88c4ab0b79ce7cfd8c29e52b28",
+  "policy_sha256": "4477a2274f2530c2b8cd9b9a8132f75420cdc944ed89ba34e2dd05c6f7c2bf0d",
   "schema": 2,
-  "source_ledger_sha256": "74a9852fa64e47b2b7c0b938ac549e3faa35d4a83afbe6c360978bde5ce64767",
+  "source_ledger_sha256": "2e027f99bc9aa7ca9355c57c44c5fc14de6dcd4a5d0f366f05c88dd4ca454cba",
   "surfaces": [
     {
       "code_target": "crates/brynja-crypto/src/aes.rs",
@@ -636,6 +636,21 @@
       "test_target": "crates/brynja-pki/tests/asn1.rs#sequence_set_and_set_of_are_distinct_canonical_boundaries"
     },
     {
+      "code_target": "crates/brynja-encoding-ber/src/reader.rs#Reader",
+      "disposition": "implemented",
+      "domain": "pkix",
+      "id": "format.ber.framing",
+      "kind": "semantic",
+      "normative_sources": [
+        "itu:ITU-T.X.680-202102.pdf",
+        "itu:ITU-T.X.690-202102.pdf",
+        "itu:ITU-T.X.690-202109-Err1.pdf"
+      ],
+      "owner": "0.34.7",
+      "rationale": "Explicit standalone BER framing admits definite lengths and constructed indefinite lengths within fixed limits. It selects no ASN.1 type, delivers no typed or secret output, and changes no DER or PKI acceptance rule.",
+      "test_target": "crates/brynja-encoding-ber/tests/framing.rs#mixed_nesting_preserves_every_original_span"
+    },
+    {
       "code_target": "crates/brynja-tls/src/delegated_credentials.rs",
       "disposition": "future-work",
       "domain": "tls",
@@ -757,7 +772,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "contact-uri-schemes",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "Contact URI Schemes"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -843,7 +858,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "csync-flags",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "Child Synchronization (CSYNC) Flags"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -958,7 +973,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "dhcid-rr-digest-type-codes",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "DHCID RR Digest Type Codes"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -1066,7 +1081,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "dns-catalog-zones",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "DNS Catalog Zones Properties"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -1256,7 +1271,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "dns-dso-type-codes",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "DSO Type Codes"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -1681,7 +1696,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "dns-parameters-10",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "DNS Label Types"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -1899,7 +1914,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "dns-parameters-11",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "DNS EDNS0 Option Codes (OPT)"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -3048,7 +3063,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "dns-parameters-12",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "DNS Header Flags"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -3302,7 +3317,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "dns-parameters-13",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "EDNS Header Flags (16 bits)"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -3460,7 +3475,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "dns-parameters-14",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "EDNS version Number (8 bits)"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -3537,7 +3552,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "dns-parameters-2",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "DNS CLASSes"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -3892,7 +3907,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "dns-parameters-4",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "Resource Record (RR) TYPEs"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -4265,7 +4280,7 @@
       "code_target": "crates/brynja-platform/src/dns.rs",
       "disposition": "caller-owned",
       "domain": "dns",
-      "id": "iana.dns-parameters.dns-parameters-4.265-32767.1",
+      "id": "iana.dns-parameters.dns-parameters-4.267-32767.1",
       "kind": "iana-entry",
       "normative_sources": [
         "iana:dns-parameters",
@@ -4278,7 +4293,7 @@
         "fields": {
           "description": "",
           "type": "Unassigned",
-          "value": "265-32767"
+          "value": "267-32767"
         },
         "references": []
       },
@@ -4814,6 +4829,86 @@
           {
             "data": "rfc6563",
             "type": "rfc"
+          }
+        ]
+      },
+      "registry": {
+        "collection": "dns-parameters",
+        "id": "dns-parameters-4"
+      },
+      "test_target": "tests/surface/dns_boundary.rs#caller_owned"
+    },
+    {
+      "code_target": "crates/brynja-platform/src/dns.rs",
+      "disposition": "caller-owned",
+      "domain": "dns",
+      "id": "iana.dns-parameters.dns-parameters-4.ai-discovery-association.1",
+      "kind": "iana-entry",
+      "normative_sources": [
+        "iana:dns-parameters",
+        "rfc:9460"
+      ],
+      "owner": "0.188.0",
+      "rationale": "DNS resolution, record processing, and DNSSEC remain caller-owned inputs to ECH configuration selection.",
+      "record": {
+        "attributes": {
+          "date": "2026-12-07"
+        },
+        "fields": {
+          "description": "AI Discovery Association",
+          "file": {
+            "attributes": {
+              "type": "template"
+            },
+            "text": "AIDISCA/aidisca-completed-template"
+          },
+          "type": "AIDISCA",
+          "value": "265"
+        },
+        "references": [
+          {
+            "data": "draft-seethiraju-dawn-dan-01",
+            "type": "draft"
+          }
+        ]
+      },
+      "registry": {
+        "collection": "dns-parameters",
+        "id": "dns-parameters-4"
+      },
+      "test_target": "tests/surface/dns_boundary.rs#caller_owned"
+    },
+    {
+      "code_target": "crates/brynja-platform/src/dns.rs",
+      "disposition": "caller-owned",
+      "domain": "dns",
+      "id": "iana.dns-parameters.dns-parameters-4.ai-index.1",
+      "kind": "iana-entry",
+      "normative_sources": [
+        "iana:dns-parameters",
+        "rfc:9460"
+      ],
+      "owner": "0.188.0",
+      "rationale": "DNS resolution, record processing, and DNSSEC remain caller-owned inputs to ECH configuration selection.",
+      "record": {
+        "attributes": {
+          "date": "2026-12-04"
+        },
+        "fields": {
+          "description": "AI Index",
+          "file": {
+            "attributes": {
+              "type": "template"
+            },
+            "text": "AIINDEX/aiindex-completed-template"
+          },
+          "type": "AIINDEX",
+          "value": "266"
+        },
+        "references": [
+          {
+            "data": "draft-seethiraju-dawn-dan-01",
+            "type": "draft"
           }
         ]
       },
@@ -7757,7 +7852,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "dns-parameters-5",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "DNS OpCodes"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -8017,7 +8112,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "dns-parameters-6",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "DNS RCODEs"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -8890,7 +8985,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "dns-parameters-8",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "AFSDB RR Subtype"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -9097,7 +9192,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "dns-parameters-9",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "DHCID RR Identifier Type Codes"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -9272,7 +9367,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "dns-quic-error-codes",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "DNS-over-QUIC Error Codes"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -9551,7 +9646,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "dns-resolver-information-keys",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "DNS Resolver Information Keys"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -9703,7 +9798,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "dsync-location-of-synchronization-endpoints",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "DSYNC: Location of Synchronization Endpoints"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -9892,7 +9987,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "extended-dns-error-codes",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "Extended DNS Error Codes"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -11172,7 +11267,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "extended-dns-sub-error-codes",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "Extended DNS Sub-Error Codes"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -11457,7 +11552,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "extra-text-json-names",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "EXTRA-TEXT JSON Names"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -11647,7 +11742,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "server-cookie-methods",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "DNS Server Cookie Methods"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -11886,7 +11981,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "underscored-globally-scoped-dns-node-names",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "Underscored and Globally Scoped DNS Node Names"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -14298,6 +14393,39 @@
       "code_target": "crates/brynja-platform/src/dns.rs",
       "disposition": "caller-owned",
       "domain": "dns",
+      "id": "iana.dns-parameters.underscored-globally-scoped-dns-node-names.vtx.1",
+      "kind": "iana-entry",
+      "normative_sources": [
+        "iana:dns-parameters",
+        "rfc:9460"
+      ],
+      "owner": "0.188.0",
+      "rationale": "DNS resolution, record processing, and DNSSEC remain caller-owned inputs to ECH configuration selection.",
+      "record": {
+        "attributes": {
+          "date": "2026-12-03"
+        },
+        "fields": {
+          "description": "_vtx",
+          "value": "SVCB"
+        },
+        "references": [
+          {
+            "data": "https://vtx.foundation/spec/v1/core/5/",
+            "type": "uri"
+          }
+        ]
+      },
+      "registry": {
+        "collection": "dns-parameters",
+        "id": "underscored-globally-scoped-dns-node-names"
+      },
+      "test_target": "tests/surface/dns_boundary.rs#caller_owned"
+    },
+    {
+      "code_target": "crates/brynja-platform/src/dns.rs",
+      "disposition": "caller-owned",
+      "domain": "dns",
       "id": "iana.dns-parameters.underscored-globally-scoped-dns-node-names.web.1",
       "kind": "iana-entry",
       "normative_sources": [
@@ -14441,7 +14569,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "zonemd-hash-algorithms",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "ZONEMD Hash Algorithms"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -14658,7 +14786,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "zonemd-schemes",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "ZONEMD Schemes"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"
@@ -14841,7 +14969,7 @@
       "registry": {
         "collection": "dns-parameters",
         "id": "zoneversion-type-values",
-        "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856",
+        "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6",
         "title": "ZONEVERSION TYPE Values"
       },
       "test_target": "tests/surface/dns_boundary.rs#caller_owned"

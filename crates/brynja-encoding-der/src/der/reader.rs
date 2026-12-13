@@ -343,14 +343,15 @@ fn parse_tag(
     limit: usize,
 ) -> Result<(Tag, usize), DerError> {
     let first = bounded_byte(input, start, boundary, boundary_error)?;
-    let class = match first >> 6 {
-        0 => TagClass::Universal,
-        1 => TagClass::Application,
-        2 => TagClass::ContextSpecific,
-        _ => TagClass::Private,
+    use brynja_encoding_asn1::{TagClass as Class, TagError, high_tag_digit, identifier_parts};
+    let (class, constructed, low) = identifier_parts(first);
+    // Keep the historical DER enum's identity and exhaustive public variants.
+    let class = match class {
+        Class::Universal => TagClass::Universal,
+        Class::Application => TagClass::Application,
+        Class::ContextSpecific => TagClass::ContextSpecific,
+        Class::Private => TagClass::Private,
     };
-    let constructed = first & 0x20 != 0;
-    let low = first & 0x1f;
     let mut position = start.checked_add(1).ok_or(DerError::TagOverflow)?;
     if low != 0x1f {
         if matches!(class, TagClass::Universal) && low == 0 {
@@ -369,20 +370,13 @@ fn parse_tag(
         }
         let octet = bounded_byte(input, position, boundary, boundary_error)?;
         position = position.checked_add(1).ok_or(DerError::TagOverflow)?;
-        let group = octet & 0x7f;
-        if count == 2 && group == 0 {
-            return Err(DerError::NonMinimalTag);
-        }
-        number = number
-            .checked_mul(128)
-            .and_then(|value| value.checked_add(u64::from(group)))
-            .ok_or(DerError::TagOverflow)?;
+        number = high_tag_digit(number, octet).map_err(|error| match error {
+            TagError::NonMinimal => DerError::NonMinimalTag,
+            TagError::Overflow => DerError::TagOverflow,
+        })?;
         if octet & 0x80 == 0 {
             break;
         }
-    }
-    if number < 31 {
-        return Err(DerError::NonMinimalTag);
     }
     Ok((Tag::new(class, constructed, number), position))
 }

@@ -2,6 +2,7 @@
 
 use super::{Asn1Error, require_primitive};
 use crate::DerElement;
+use brynja_encoding_asn1::number::decode_subidentifier;
 
 /// One borrowed canonical DER OBJECT IDENTIFIER.
 ///
@@ -26,7 +27,8 @@ impl<'input> ObjectIdentifier<'input> {
         }
         let mut position = 0;
         while position < contents.len() {
-            let (_value, next) = decode_subidentifier(contents, position)?;
+            let (_value, next) = decode_subidentifier(contents, position)
+                .map_err(|_| Asn1Error::InvalidObjectIdentifier)?;
             position = next;
         }
         Ok(Self { contents })
@@ -97,56 +99,5 @@ impl Iterator for ObjectIdentifierArcs<'_> {
             return Some(2);
         }
         Some(value)
-    }
-}
-
-fn decode_subidentifier(contents: &[u8], start: usize) -> Result<(u64, usize), Asn1Error> {
-    let mut value = 0_u64;
-    let next = scan_group(contents, start, |digit| {
-        value = value
-            .checked_mul(128)
-            .and_then(|current| current.checked_add(u64::from(digit)))
-            .ok_or(Asn1Error::InvalidObjectIdentifier)?;
-        Ok(())
-    })?;
-    Ok((value, next))
-}
-
-// Each group denotes a nonnegative integer. The first absolute group packs
-// the first two arcs: 0.x below 40, 1.x below 80, otherwise 2.x.
-pub(super) fn validate_groups(contents: &[u8]) -> Result<(), Asn1Error> {
-    if contents.is_empty() {
-        return Err(Asn1Error::InvalidObjectIdentifier);
-    }
-    let mut next = 0;
-    while next < contents.len() {
-        next = scan_group(contents, next, |_| Ok(()))?;
-    }
-    Ok(())
-}
-
-fn scan_group(
-    contents: &[u8],
-    start: usize,
-    mut digit: impl FnMut(u8) -> Result<(), Asn1Error>,
-) -> Result<usize, Asn1Error> {
-    let first = contents
-        .get(start)
-        .copied()
-        .ok_or(Asn1Error::InvalidObjectIdentifier)?;
-    if first == 0x80 {
-        return Err(Asn1Error::InvalidObjectIdentifier);
-    }
-    let mut position = start;
-    loop {
-        let octet = contents
-            .get(position)
-            .copied()
-            .ok_or(Asn1Error::InvalidObjectIdentifier)?;
-        digit(octet & 0x7f)?;
-        position = position.checked_add(1).ok_or(Asn1Error::ValueOverflow)?;
-        if octet & 0x80 == 0 {
-            return Ok(position);
-        }
     }
 }

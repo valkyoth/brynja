@@ -17,8 +17,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "brynja-encoding-asn1"
+version = "0.1.0"
+
+[[package]]
 name = "brynja-encoding-der"
 version = "0.1.0"
+dependencies = [
+ "brynja-encoding-asn1",
+]
 
 [[package]]
 name = "cc"

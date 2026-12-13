@@ -32,6 +32,14 @@ pub fn write_sequence(
     .write_exact(contents, output)
 }
 
+/// Frame the supplied bytes without exposing BER from PKI or DER.
+pub fn ber_root(wire: &[u8], limits: brynja_encoding_ber::BerLimits)
+    -> Result<brynja_encoding_ber::BerFrame, brynja_encoding_ber::BerError> {
+    brynja_encoding_ber::decode_exact::<8>(wire, limits)
+}
+
+#[cfg(test)]
+mod isolation;
 #[cfg(test)]
 mod schema;
 #[cfg(test)]

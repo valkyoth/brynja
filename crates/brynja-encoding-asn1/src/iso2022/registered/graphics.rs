@@ -1,5 +1,5 @@
 //! Single-byte G0 graphic cells. Stateful marks are handled by the caller.
-use super::{BasicError, INVALID, multibyte};
+use super::{INVALID, RegisteredError, multibyte};
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(super) enum G0 {
@@ -97,7 +97,7 @@ impl Adjacent {
         set: G0,
         octet: u8,
         prefix: super::Pending,
-    ) -> Result<Self, BasicError> {
+    ) -> Result<Self, RegisteredError> {
         // IR 136 sheet 4.106: REP addresses the preceding spacing byte,
         // not an accented glyph. Keep a completed X3.110 primary operand
         // repeatable without turning it into an unmarked VN2 base.
@@ -127,7 +127,7 @@ impl Adjacent {
                     (0x27, b'e') | (b'e', 0x27) | (b',', b'c') | (b'c', b',')
                 )
             {
-                return Err(BasicError::UnsupportedRepertoire);
+                return Err(RegisteredError::UnsupportedRepertoire);
             }
             if matches!(octet, 0x27 | 0x2c)
                 || (octet == 0x22 && chart != b'R')
@@ -140,7 +140,7 @@ impl Adjacent {
                         ..
                     }
                 ) {
-                    return Err(BasicError::UnsupportedRepertoire);
+                    return Err(RegisteredError::UnsupportedRepertoire);
                 }
                 return Ok(if plain {
                     Self::DualUse(chart, octet)
@@ -160,44 +160,18 @@ impl Adjacent {
         })
     }
 
-    pub(super) fn backspace(
-        self,
-        primary: super::c0::Set,
-        rest: &[u8],
-    ) -> Result<Self, BasicError> {
-        // ECMA-6 §7 and B.2.3 permit multiple graphics at one position.
-        // Never eat the next octet as an assumed Latin base: the normal
-        // decoder must check its designation, invocation and full width.
-        if matches!(self, Self::DualUse(..)) {
-            let (primary, input) = match rest {
-                [0x1b, b'!', tail @ ..] => primary.replace_for_replay(tail)?,
-                _ => (primary, rest),
-            };
-            let Some(&next) = input.first() else {
-                return Err(BasicError::UnsupportedRepertoire);
-            };
-            if !(matches!(next, 0x20..=0x7e | 0xa0..=0xff)
-                || matches!(
-                    input,
-                    [
-                        0x1b,
-                        b'(' | b'-' | b'$' | b'&' | b'n' | b'o' | b'|'..=b'~',
-                        ..
-                    ]
-                )
-                || (primary.locking_shifts() && matches!(next, 0x0e | 0x0f))
-                || primary.single_shift(next).is_some())
-            {
-                return Err(BasicError::UnsupportedRepertoire);
-            }
-        }
-        Ok(Self::Backspace {
+    pub(super) fn needs_base(self) -> bool {
+        matches!(self, Self::DualUse(..))
+    }
+
+    pub(super) fn backspace(self) -> Self {
+        Self::Backspace {
             after_graphic: self.is_graphic(),
             french: match self {
                 Self::DualUse(b'R', n) | Self::FrenchBase(n) => Some(n),
                 _ => None,
             },
-        })
+        }
     }
 }
 
@@ -221,7 +195,7 @@ pub(super) fn bibliographic_letter(origin: G0, set: G0, octet: u8) -> bool {
     }
 }
 
-pub(super) fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
+pub(super) fn graphic(set: G0, octet: u8) -> Result<(), RegisteredError> {
     match (set, octet) {
         // IR 59 sheet 3.209 codes each barred, unbarred or combined sign in
         // one cell. IR 68 APL also assigns all 94 positions.
@@ -229,7 +203,7 @@ pub(super) fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
         // IR 38 (DIN 31624) and IR 53 (ISO 5426): the split ligature
         // signs and other non-spacing marks are assigned; 5/12 is not.
         (G0::SpacingChart(b'O' | b'P'), 0x40..=0x5b | 0x5d..=0x5f) => {
-            Err(BasicError::UnsupportedRepertoire)
+            Err(RegisteredError::UnsupportedRepertoire)
         }
         (
             G0::SpacingChart(b'O' | b'P'),
@@ -291,7 +265,7 @@ pub(super) fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
         // graphics until their contextual forms are validated.
         (G0::SpacingChart(b'X'), 0x21..=0x2f | 0x35..=0x38 | 0x3b..=0x3e | 0x5e..=0x5f)
         | (G0::SpacingChart(b'S'), 0x21..=0x27 | 0x34..=0x35) => {
-            Err(BasicError::UnsupportedRepertoire)
+            Err(RegisteredError::UnsupportedRepertoire)
         }
         (G0::SpacingChart(b'X'), 0x41..=0x5d | 0x61..=0x7d)
         | (
@@ -342,19 +316,19 @@ pub(super) fn graphic(set: G0, octet: u8) -> Result<(), BasicError> {
         // IR 128 spacing graphics, sheets 3.407–410.
         (G0::Ir128, 0x21..=0x3f | 0x50..=0x7e) => Ok(()),
         // IR 150 sheet 3.489 note 2: 5/2 is receive-only sigma; send 5/3.
-        (G0::Ir150, 0x52) => Err(BasicError::UnsupportedRepertoire),
+        (G0::Ir150, 0x52) => Err(RegisteredError::UnsupportedRepertoire),
         (G0::Ir150, 0x5a | 0x60 | 0x7a) => Err(INVALID),
         // ISO-IR 170 excludes the twelve national-variant positions.
         (G0::Ir170, 0x21..=0x22 | 0x25..=0x3f | 0x41..=0x5a | 0x5f | 0x61..=0x7a) => Ok(()),
         // ANSEL: these nonspacing positions are assigned, not malformed.
         // Do not admit them without checking the complete combining sequence.
-        (G0::Ir231, 0x60..=0x7b | 0x7e) => Err(BasicError::UnsupportedRepertoire),
+        (G0::Ir231, 0x60..=0x7b | 0x7e) => Err(RegisteredError::UnsupportedRepertoire),
         (G0::Ir231, 0x21..=0x2e | 0x30..=0x3a | 0x3c..=0x3d | 0x40..=0x46) => Ok(()),
         (G0::Ir232, 0x31..=0x4e | 0x50..=0x6e) => Ok(()),
         (G0::Ir151 | G0::Ir207 | G0::Ir230, 0x21..=0x7e) => Ok(()),
         // T.61 Fig. 2 note 4 gives receive aliases; this symmetric profile
         // accepts the supplementary sending forms, not the primary aliases.
-        (G0::Ir102, 0x23 | 0x24) => Err(BasicError::UnsupportedRepertoire),
+        (G0::Ir102, 0x23 | 0x24) => Err(RegisteredError::UnsupportedRepertoire),
         (G0::Ir102, 0x5c | 0x5e | 0x60 | 0x7b | 0x7d | 0x7e) => Err(INVALID),
         // IR 103 spacing graphics, sheets 3.342–345.
         (G0::Ir103, 0x21..=0x28 | 0x2b | 0x30..=0x38 | 0x3b..=0x3f | 0x60..=0x64 | 0x66..=0x7e) => {

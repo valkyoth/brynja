@@ -8,8 +8,8 @@ import shutil
 import subprocess
 
 
-SUITES = {'der_foundation_consumer': 34, 'asn1': 9, 'der_reader': 14,
-          'direct_asn1': 9, 'direct_der_reader': 14}
+SUITES = {'der_foundation_consumer': 36, 'asn1': 9, 'der_reader': 14,
+          'direct_asn1': 9, 'direct_der_reader': 14, 'asn1_contents': 5, 'ber_framing': 12}
 ARM = 'aarch64-unknown-linux-musl'
 RV = 'riscv64gc-unknown-linux-gnu'
 WIN = 'x86_64-pc-windows-msvc'
@@ -27,7 +27,7 @@ def main():
     if args.keep_qemu_binaries:
         args.keep_qemu_binaries.mkdir()
     root = Path(__file__).resolve().parent
-    names = ('brynja-pki', 'brynja-encoding-der', 'brynja-core')
+    names = ('brynja-pki', 'brynja-encoding-der', 'brynja-core', 'brynja-encoding-asn1', 'brynja-encoding-ber')
     expected = {name: root / 'vendor' / name / 'Cargo.toml' for name in names}
     expected['der-foundation-consumer'] = root / 'Cargo.toml'
     home = root / 'empty-cargo-home'
@@ -69,7 +69,7 @@ def main():
         if (len(graph['packages']) != len(expected) or any(
                 p['source'] is not None or Path(p['manifest_path']).resolve() != expected.get(p['name'])
                 for p in graph['packages'])):
-            raise ValueError('hosted dependencies are not the three exported archives')
+            raise ValueError('hosted dependencies are not the five exported archives')
         out = run(cargo + ['test', *flags, '--release', '--tests', '--no-run', '--target', target,
                            '--message-format=json'])
         seen = set()

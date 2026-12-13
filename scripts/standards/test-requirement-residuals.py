@@ -116,7 +116,7 @@ def test_current_residual_repository() -> None:
     assert coverage["authority_count"] == 33
     assert coverage["normative_section_count"] == 182
     assert coverage["mapped_normative_section_count"] == 165
-    assert coverage["surface_count"] == 803
+    assert coverage["surface_count"] == 806
     requirement_map = {item["id"]: item for item in requirements}
     assert all(
         item["id"] in requirement_map[item["requirement_id"]]["decision_ids"]
@@ -147,7 +147,9 @@ def test_october_registry_refresh_does_not_admit_provisional_protocols() -> None
 
 def test_october_errata_statuses_keep_verified_held_and_rejected_distinct() -> None:
     rows = {row['id']: row for row in lib.read_json(standards.ERRATA)['records']}
-    assert len(rows) == 318
+    assert len(rows) == 319
+    assert (rows[9404]["rfc"], rows[9404]["section"], rows[9404]["status"], rows[9404]["disposition"]) == (
+        9846, "4.2.2", "Reported", "track-not-applied")
     for identifier in (4395, 8753, 9040, 9169, 9264, 9270, 9272, 9273, 9274, 9281):
         assert (rows[identifier]['status'], rows[identifier]['disposition']) == ('Verified', 'apply')
     for identifier in (8738, 9231, 9271, 9282, 9283):
@@ -171,7 +173,7 @@ def test_current_bidirectional_closure() -> None:
     assert len(artifact["sources"]) == 132
     assert len(artifact["plans"]) == 2170
     plans = {plan["version"]: plan for plan in artifact["plans"]}
-    for version in ("0.34.7", "0.34.8", "0.34.9"):
+    for version in ("0.34.8", "0.34.9"):
         assert plans[version]["boundary"]["class"] == "planned-authority-admission"
     assert plans["0.34.10"]["boundary"]["class"] == "internal-security-design"
     assert plans["0.34.11"]["boundary"]["class"] == "planned-authority-admission"
@@ -195,12 +197,14 @@ def test_current_bidirectional_closure() -> None:
     for minor in (*range(378, 392), 470):
         for patch in range(last_patches.get(minor, 7) + 1):
             assert plans[f"0.{minor}.{patch}"]["boundary"]["class"] == "planned-authority-admission"
-    assert len(artifact["surfaces"]) == 4494
-    assert len(artifact["requirements"]) == 177
+    assert len(artifact["surfaces"]) == 4498
+    assert len(artifact["requirements"]) == 178
     assert plans["0.31.0"]["requirement_ids"] == ["BRY-REQ-CRYPTO-0022"]
     assert plans["0.31.1"]["requirement_ids"] == ["BRY-REQ-CRYPTO-0009"]
     assert plans["0.29.1"]["requirement_ids"] == ["BRY-REQ-CRYPTO-0021"]
     assert len(artifact["local_rights"]) == 19
+    assert plans["0.34.7"]["requirement_ids"] == ["BRY-REQ-ENC-0005"]
+    assert plans["0.34.7"]["source_ids"] == plans["0.34.0"]["source_ids"]
     assert set(plans["0.34.0"]["source_ids"]) == {
         "itu:ITU-T.X.680-202102.pdf", "itu:ITU-T.X.690-202102.pdf", "itu:ITU-T.X.690-202109-Err1.pdf"}
     assert len(artifact["mutable_authorities"]) == 15

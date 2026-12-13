@@ -1,10 +1,10 @@
-//! DER OID-IRI lexical validation, not URL parsing or OID tree resolution.
-
-use super::Asn1Error;
+//! ASN.1 OID-IRI lexical validation, not URL parsing or OID tree resolution.
 
 mod repertoire;
-#[cfg(test)]
-mod tests;
+
+/// A label or root violates the OID-IRI lexical rules.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct InvalidOidIri;
 
 fn allowed(c: char) -> bool {
     if c.is_ascii() {
@@ -17,27 +17,28 @@ fn allowed(c: char) -> bool {
         .is_some_and(|&(start, _)| start <= n)
 }
 
-fn label(s: &str) -> Result<bool, Asn1Error> {
+fn label(s: &str) -> Result<bool, InvalidOidIri> {
     if s.is_empty() || s.starts_with('-') || s.ends_with('-') {
-        return Err(Asn1Error::InvalidOidIri);
+        return Err(InvalidOidIri);
     }
     let mut numeric = true;
     let mut third_hyphen = false;
     for (i, c) in s.chars().enumerate() {
         if !allowed(c) || (i == 3 && third_hyphen && c == '-') {
-            return Err(Asn1Error::InvalidOidIri);
+            return Err(InvalidOidIri);
         }
         third_hyphen |= i == 2 && c == '-';
         numeric &= c.is_ascii_digit();
     }
     if numeric && s.starts_with('0') && s.len() > 1 {
-        return Err(Asn1Error::InvalidOidIri);
+        return Err(InvalidOidIri);
     }
     Ok(numeric)
 }
 
-pub(super) fn validate(contents: &[u8], absolute: bool) -> Result<(), Asn1Error> {
-    let invalid = Asn1Error::InvalidOidIri;
+/// Validate absolute (leading slash) or relative OID-IRI contents, without resolving names.
+pub fn validate(contents: &[u8], absolute: bool) -> Result<(), InvalidOidIri> {
+    let invalid = InvalidOidIri;
     let text = core::str::from_utf8(contents).map_err(|_| invalid)?;
     let labels = if absolute {
         text.strip_prefix('/').ok_or(invalid)?

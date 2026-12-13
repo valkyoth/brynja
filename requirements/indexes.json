@@ -1266,7 +1266,7 @@
         "iana.dns-parameters.dns-parameters-4.107.1",
         "iana.dns-parameters.dns-parameters-4.110-127.1",
         "iana.dns-parameters.dns-parameters-4.129-248.1",
-        "iana.dns-parameters.dns-parameters-4.265-32767.1",
+        "iana.dns-parameters.dns-parameters-4.267-32767.1",
         "iana.dns-parameters.dns-parameters-4.32770-61439.1",
         "iana.dns-parameters.dns-parameters-4.61441-65279.1",
         "iana.dns-parameters.dns-parameters-4.65280-65534.1",
@@ -1284,6 +1284,8 @@
         "iana.dns-parameters.dns-parameters-4.a-request-for-some-or-all-records-the-server-has-available.1",
         "iana.dns-parameters.dns-parameters-4.a-well-known-service-description.1",
         "iana.dns-parameters.dns-parameters-4.a6-obsolete-use-aaaa.1",
+        "iana.dns-parameters.dns-parameters-4.ai-discovery-association.1",
+        "iana.dns-parameters.dns-parameters-4.ai-index.1",
         "iana.dns-parameters.dns-parameters-4.an-authoritative-name-server.1",
         "iana.dns-parameters.dns-parameters-4.an-eui-48-address.1",
         "iana.dns-parameters.dns-parameters-4.an-eui-64-address.1",
@@ -1569,6 +1571,7 @@
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.voicemsg.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.vouch.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.vpim.1",
+        "iana.dns-parameters.underscored-globally-scoped-dns-node-names.vtx.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.web.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.x402.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.xmpp.1",
@@ -2498,6 +2501,38 @@
       "tests": [
         "planned:positive:tests/requirements/private_keys.rs#admitted_formats",
         "planned:negative:tests/requirements/private_keys.rs#encrypted_ambiguous_and_inconsistent_keys"
+      ]
+    },
+    "BRY-REQ-ENC-0005": {
+      "authority_roles": [
+        "current"
+      ],
+      "decisions": [
+        "format.ber.framing"
+      ],
+      "domains": [
+        "encoding"
+      ],
+      "evidence": [],
+      "invariants": [
+        "resource-bound",
+        "validation",
+        "work-bound"
+      ],
+      "owners": [
+        "0.34.7"
+      ],
+      "sources": [
+        "itu:ITU-T.X.680-202102.pdf",
+        "itu:ITU-T.X.690-202102.pdf",
+        "itu:ITU-T.X.690-202109-Err1.pdf"
+      ],
+      "targets": [
+        "actual-symbol:crates/brynja-encoding-ber/src/reader.rs#Reader"
+      ],
+      "tests": [
+        "planned:positive:crates/brynja-encoding-ber/tests/framing.rs#mixed_nesting_preserves_every_original_span",
+        "planned:negative:crates/brynja-encoding-ber/tests/framing.rs#definite_ancestors_bound_headers_payloads_and_terminators"
       ]
     },
     "BRY-REQ-ENTROPY-0014": {
@@ -6421,6 +6456,7 @@
         "BRY-REQ-ENC-0002",
         "BRY-REQ-ENC-0003",
         "BRY-REQ-ENC-0004",
+        "BRY-REQ-ENC-0005",
         "BRY-REQ-ENTROPY-0014",
         "BRY-REQ-ENTROPY-0124",
         "BRY-REQ-ENTROPY-1241",
@@ -6671,6 +6707,9 @@
       ],
       "format.asn1.values": [
         "BRY-REQ-ENC-0002"
+      ],
+      "format.ber.framing": [
+        "BRY-REQ-ENC-0005"
       ],
       "format.delegated-credential": [
         "BRY-REQ-OPTIONAL-0144"
@@ -7039,7 +7078,7 @@
       "iana.dns-parameters.dns-parameters-4.129-248.1": [
         "BRY-REQ-DNS-0140"
       ],
-      "iana.dns-parameters.dns-parameters-4.265-32767.1": [
+      "iana.dns-parameters.dns-parameters-4.267-32767.1": [
         "BRY-REQ-DNS-0140"
       ],
       "iana.dns-parameters.dns-parameters-4.32770-61439.1": [
@@ -7091,6 +7130,12 @@
         "BRY-REQ-DNS-0140"
       ],
       "iana.dns-parameters.dns-parameters-4.a6-obsolete-use-aaaa.1": [
+        "BRY-REQ-DNS-0140"
+      ],
+      "iana.dns-parameters.dns-parameters-4.ai-discovery-association.1": [
+        "BRY-REQ-DNS-0140"
+      ],
+      "iana.dns-parameters.dns-parameters-4.ai-index.1": [
         "BRY-REQ-DNS-0140"
       ],
       "iana.dns-parameters.dns-parameters-4.an-authoritative-name-server.1": [
@@ -7946,6 +7991,9 @@
         "BRY-REQ-DNS-0140"
       ],
       "iana.dns-parameters.underscored-globally-scoped-dns-node-names.vpim.1": [
+        "BRY-REQ-DNS-0140"
+      ],
+      "iana.dns-parameters.underscored-globally-scoped-dns-node-names.vtx.1": [
         "BRY-REQ-DNS-0140"
       ],
       "iana.dns-parameters.underscored-globally-scoped-dns-node-names.web.1": [
@@ -9372,7 +9420,8 @@
         "BRY-REQ-ENC-0001",
         "BRY-REQ-ENC-0002",
         "BRY-REQ-ENC-0003",
-        "BRY-REQ-ENC-0004"
+        "BRY-REQ-ENC-0004",
+        "BRY-REQ-ENC-0005"
       ],
       "entropy": [
         "BRY-REQ-ENTROPY-0014",
@@ -9689,6 +9738,7 @@
         "BRY-REQ-ENC-0002",
         "BRY-REQ-ENC-0003",
         "BRY-REQ-ENC-0004",
+        "BRY-REQ-ENC-0005",
         "BRY-REQ-ENTROPY-0014",
         "BRY-REQ-ENTROPY-0124",
         "BRY-REQ-ENTROPY-1241",
@@ -9872,6 +9922,7 @@
         "BRY-REQ-ENC-0002",
         "BRY-REQ-ENC-0003",
         "BRY-REQ-ENC-0004",
+        "BRY-REQ-ENC-0005",
         "BRY-REQ-ENTROPY-0014",
         "BRY-REQ-ENTROPY-0124",
         "BRY-REQ-ENTROPY-1241",
@@ -10137,6 +10188,7 @@
         "BRY-REQ-ENC-0002",
         "BRY-REQ-ENC-0003",
         "BRY-REQ-ENC-0004",
+        "BRY-REQ-ENC-0005",
         "BRY-REQ-ENTROPY-0014",
         "BRY-REQ-ENTROPY-0124",
         "BRY-REQ-ENTROPY-1241",
@@ -10655,6 +10707,9 @@
       "0.33.0": [
         "BRY-REQ-CRYPTO-0010"
       ],
+      "0.34.7": [
+        "BRY-REQ-ENC-0005"
+      ],
       "0.44.0": [
         "BRY-REQ-CRYPTO-0011"
       ],
@@ -10773,15 +10828,18 @@
         "BRY-REQ-CTREG-0059"
       ],
       "itu:ITU-T.X.680-202102.pdf": [
-        "BRY-REQ-ENC-0002"
+        "BRY-REQ-ENC-0002",
+        "BRY-REQ-ENC-0005"
       ],
       "itu:ITU-T.X.690-202102.pdf": [
         "BRY-REQ-ENC-0001",
-        "BRY-REQ-ENC-0002"
+        "BRY-REQ-ENC-0002",
+        "BRY-REQ-ENC-0005"
       ],
       "itu:ITU-T.X.690-202109-Err1.pdf": [
         "BRY-REQ-ENC-0001",
-        "BRY-REQ-ENC-0002"
+        "BRY-REQ-ENC-0002",
+        "BRY-REQ-ENC-0005"
       ],
       "nist:NIST.FIPS.180-4.pdf": [
         "BRY-REQ-CRYPTO-0001",
@@ -11335,6 +11393,9 @@
       "actual-symbol:crates/brynja-crypto/src/hkdf/derive.rs#Prk": [
         "BRY-REQ-CRYPTO-0004"
       ],
+      "actual-symbol:crates/brynja-encoding-ber/src/reader.rs#Reader": [
+        "BRY-REQ-ENC-0005"
+      ],
       "actual-symbol:crates/brynja-encoding-der/src/asn1.rs#CanonicalValue": [
         "BRY-REQ-ENC-0002"
       ],
@@ -11863,6 +11924,9 @@
       "planned:negative:crates/brynja-crypto/tests/hkdf_derivation.rs#public_rejections_leave_buffers_unchanged": [
         "BRY-REQ-CRYPTO-0004"
       ],
+      "planned:negative:crates/brynja-encoding-ber/tests/framing.rs#definite_ancestors_bound_headers_payloads_and_terminators": [
+        "BRY-REQ-ENC-0005"
+      ],
       "planned:negative:crates/brynja-mac-hmac/tests/lifecycle.rs#exercise": [
         "BRY-REQ-CRYPTO-0003"
       ],
@@ -12295,6 +12359,9 @@
       ],
       "planned:positive:crates/brynja-crypto/tests/hkdf_derivation.rs#rfc5869_sha256_cases_one_through_three": [
         "BRY-REQ-CRYPTO-0004"
+      ],
+      "planned:positive:crates/brynja-encoding-ber/tests/framing.rs#mixed_nesting_preserves_every_original_span": [
+        "BRY-REQ-ENC-0005"
       ],
       "planned:positive:crates/brynja-mac-hmac/tests/vectors.rs#rfc4231_case1": [
         "BRY-REQ-CRYPTO-0003"

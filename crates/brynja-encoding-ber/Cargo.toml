@@ -1,0 +1,19 @@
+[package]
+name = "brynja-encoding-ber"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Bounded, incremental ASN.1 BER framing without allocation"
+publish = ["crates-io"]
+include = ["Cargo.toml", "LICENSE-APACHE", "LICENSE-MIT", "README.md", "src/**/*.rs", "tests/framing.rs"]
+
+[features]
+default = []
+
+[dependencies]
+brynja-encoding-asn1.workspace = true
+
+[lints]
+workspace = true

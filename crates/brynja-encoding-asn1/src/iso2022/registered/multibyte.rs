@@ -1,6 +1,6 @@
 //! Registered multibyte graphic sets invoked in GL.
 
-use super::{BasicError, BasicType, INVALID};
+use super::{INVALID, RegisteredError, RegisteredKind};
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(super) enum Set {
@@ -26,10 +26,10 @@ pub(super) enum Set {
 }
 
 pub(super) fn designation(
-    kind: BasicType,
+    kind: RegisteredKind,
     intermediate: u8,
     rest: &[u8],
-) -> Result<(Set, &[u8]), BasicError> {
+) -> Result<(Set, &[u8]), RegisteredError> {
     let (set, tail) = match (intermediate, rest) {
         (b'$', [b'@', tail @ ..]) => (Set::Ir42, tail),
         (b'$', [b'A', tail @ ..]) => (Set::Ir58, tail),
@@ -52,12 +52,14 @@ pub(super) fn designation(
         (b'&', [b'@', 0x1b, b'$', b'B', tail @ ..]) => (Set::Ir168, tail),
         (b'$', [] | [b'(']) => return Err(INVALID),
         (b'&', prefix) if b"@\x1b$B".starts_with(prefix) => return Err(INVALID),
-        _ => return Err(BasicError::UnsupportedRepertoire),
+        _ => return Err(RegisteredError::UnsupportedRepertoire),
     };
     if !matches!(set, Set::Ir87 | Set::Ir165 | Set::Ir168)
         && !matches!(
             kind,
-            BasicType::GraphicString | BasicType::GeneralString | BasicType::ObjectDescriptor
+            RegisteredKind::GraphicString
+                | RegisteredKind::GeneralString
+                | RegisteredKind::ObjectDescriptor
         )
     {
         return Err(INVALID);
@@ -66,10 +68,15 @@ pub(super) fn designation(
 }
 
 impl Set {
-    pub(super) fn consume_pair(self, row: u8, col: u8, rest: &[u8]) -> Result<&[u8], BasicError> {
+    pub(super) fn consume_pair(
+        self,
+        row: u8,
+        col: u8,
+        rest: &[u8],
+    ) -> Result<&[u8], RegisteredError> {
         // IR 169 indicators are suffixes, never standalone cells.
         if self == Self::Ir169 && row == 0x23 && (0x21..=0x33).contains(&col) {
-            return Err(BasicError::UnsupportedRepertoire);
+            return Err(RegisteredError::UnsupportedRepertoire);
         }
         if !self.direct_graphic(row, col) {
             return Err(INVALID);

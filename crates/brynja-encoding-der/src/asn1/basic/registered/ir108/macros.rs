@@ -1,7 +1,7 @@
 //! X3.110 §§5.5, 6.1.6.3 and 6.2.2. Validate local and agreed
 //! references iteratively; never emit substituted or transmitted bytes.
-use super::{BasicError, Controls, Domain, Previous, Registers, after_control};
-use BasicError::UnsupportedRepertoire as Invalid;
+use super::{Controls, Domain, Previous, RegisteredError, Registers, after_control};
+use RegisteredError::UnsupportedRepertoire as Invalid;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) struct State {
@@ -27,7 +27,7 @@ impl State {
         &mut self,
         body: &'a [u8],
         previous: Previous,
-    ) -> Result<(Previous, &'a [u8]), BasicError> {
+    ) -> Result<(Previous, &'a [u8]), RegisteredError> {
         if let [0x1f, rest @ ..] = body {
             self.reset();
             return Ok((Previous::Control, Controls::Naplps.address(rest, true)?));
@@ -41,7 +41,7 @@ impl State {
     // A definition delimiter may interrupt an NSR address. A reference
     // stored in a definition is data, not a call. A stored DEF which
     // depends on a different entry state must be checked when called.
-    fn stored(mut self, mut bytes: &[u8]) -> Result<(), BasicError> {
+    fn stored(mut self, mut bytes: &[u8]) -> Result<(), RegisteredError> {
         let mut previous = Previous::Control;
         loop {
             bytes = Controls::Naplps.skip(bytes);
@@ -89,7 +89,7 @@ impl Transition {
 struct Name(u8);
 
 impl Name {
-    fn new(raw: u8) -> Result<Self, BasicError> {
+    fn new(raw: u8) -> Result<Self, RegisteredError> {
         Ok(Self((raw & 0x7f).checked_sub(0x20).ok_or(Invalid)?))
     }
 
@@ -130,7 +130,7 @@ impl<'a> Names<'a> {
         }
     }
 
-    pub(super) fn finish(&self) -> Result<(), BasicError> {
+    pub(super) fn finish(&self) -> Result<(), RegisteredError> {
         if self.pending == 0 {
             Ok(())
         } else {
@@ -138,7 +138,7 @@ impl<'a> Names<'a> {
         }
     }
 
-    pub(super) fn clear(&mut self) -> Result<(), BasicError> {
+    pub(super) fn clear(&mut self) -> Result<(), RegisteredError> {
         self.finish()?;
         self.bodies.fill(&[]);
         self.transmit = 0;
@@ -146,11 +146,11 @@ impl<'a> Names<'a> {
         Ok(())
     }
 
-    fn charge(&mut self, len: usize) -> Result<(), BasicError> {
+    fn charge(&mut self, len: usize) -> Result<(), RegisteredError> {
         self.remaining = self
             .remaining
             .checked_sub(len)
-            .ok_or(BasicError::MacroWorkLimit)?;
+            .ok_or(RegisteredError::MacroWorkLimit)?;
         Ok(())
     }
 
@@ -158,7 +158,7 @@ impl<'a> Names<'a> {
         &mut self,
         mut declarations: &'a [u8],
         presentation: bool,
-    ) -> Result<(), BasicError> {
+    ) -> Result<(), RegisteredError> {
         self.charge(declarations.len())?;
         let mut initial = State::new(presentation);
         loop {
@@ -179,7 +179,7 @@ impl<'a> Names<'a> {
         opcode: u8,
         data: &'a [u8],
         state: &mut State,
-    ) -> Result<&'a [u8], BasicError> {
+    ) -> Result<&'a [u8], RegisteredError> {
         let (&raw, rest) = Controls::Naplps.skip(data).split_first().ok_or(Invalid)?;
         let name = Name::new(raw)?;
         let bit = name.bit();
@@ -224,13 +224,13 @@ impl<'a> Names<'a> {
         name: u8,
         state: &mut State,
         rest: &'a [u8],
-    ) -> Result<(), BasicError> {
+    ) -> Result<(), RegisteredError> {
         self.run(state, rest, Some(Name::new(name)?), None)
     }
 
     // A PDI's numeric run ends only at a real boundary in the restored
     // context. A name cannot double as an operand of the preceding command.
-    fn boundary(picture: bool, resume: &[u8], state: &State) -> Result<(), BasicError> {
+    fn boundary(picture: bool, resume: &[u8], state: &State) -> Result<(), RegisteredError> {
         if picture && state.registers.numeric(Controls::Naplps.skip(resume)) {
             Err(Invalid)
         } else {
@@ -247,7 +247,7 @@ impl<'a> Names<'a> {
         mut bytes: &'a [u8],
         mut call: Option<Name>,
         installing: Option<Name>,
-    ) -> Result<(), BasicError> {
+    ) -> Result<(), RegisteredError> {
         let mut frames = [None; 96];
         let mut depth = 0usize;
         let mut active = 0u128;
@@ -365,7 +365,7 @@ impl<'a> Names<'a> {
 
 // The first direct or escaped definition delimiter belongs to the wire,
 // independently of the graphics active when the body is later checked.
-fn collect(bytes: &[u8]) -> Result<(&[u8], &[u8]), BasicError> {
+fn collect(bytes: &[u8]) -> Result<(&[u8], &[u8]), RegisteredError> {
     for (pos, _) in bytes.iter().enumerate() {
         let (payload, rest) = bytes.split_at(pos);
         if rest.starts_with(b"\x1b%@") {

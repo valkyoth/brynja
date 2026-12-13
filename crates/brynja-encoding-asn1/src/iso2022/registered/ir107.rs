@@ -1,8 +1,9 @@
 //! Teletex presentation controls (T.61 §§3.3.3.4, 4.2.4.2 and Annexes D/E).
-use super::BasicError;
+use super::RegisteredError;
 
-pub(super) fn sequence(bytes: &[u8]) -> Result<&[u8], BasicError> {
-    let unsupported = BasicError::UnsupportedRepertoire;
+/// Consume control sequence operands and return the unconsumed suffix.
+pub fn sequence(bytes: &[u8]) -> Result<&[u8], RegisteredError> {
+    let unsupported = RegisteredError::UnsupportedRepertoire;
     // T.61 Annex D §5.4.2 does not impose a count or execution
     // order on variable-length selector lists. The public input limit
     // bounds the scan; do not copy, sort, execute or deduplicate them.

@@ -1,12 +1,12 @@
 //! Distinct ISO-IR 31 and 55 encodings. Validate the mark(s) and the
 //! following letter as one operand. Never normalise one chart to the other.
-use super::BasicError;
+use super::RegisteredError;
 
-const UNSUPPORTED: BasicError = BasicError::UnsupportedRepertoire;
+const UNSUPPORTED: RegisteredError = RegisteredError::UnsupportedRepertoire;
 
 // In both charts, letter case differs by one column bit. Test the original
 // octet as well where a sign is specific to one case.
-fn base(rest: &[u8], valid: impl FnOnce(u8, u8) -> bool) -> Result<&[u8], BasicError> {
+fn base(rest: &[u8], valid: impl FnOnce(u8, u8) -> bool) -> Result<&[u8], RegisteredError> {
     let (&letter, tail) = rest.split_first().ok_or(UNSUPPORTED)?;
     if valid(letter, letter & !0x20) {
         Ok(tail)
@@ -18,7 +18,7 @@ fn base(rest: &[u8], valid: impl FnOnce(u8, u8) -> bool) -> Result<&[u8], BasicE
 // ISO 5428:1980 §5.2: visual order, including iota subscript *before* a
 // capital even though it prints to its right. IR 55 notes 3/4 and the ISO
 // table specify smooth at 2/5, rough at 2/6; don't rely on the Latin names.
-pub(super) fn ir55(first: u8, rest: &[u8]) -> Result<&[u8], BasicError> {
+pub(super) fn ir55(first: u8, rest: &[u8]) -> Result<&[u8], RegisteredError> {
     let (mark, accent, rest) = match (first, rest) {
         // The circumflex is *above* the breathing or diaeresis.
         (0x24, [next @ (0x23 | 0x25 | 0x26), tail @ ..]) => (*next, true, tail),
@@ -49,7 +49,7 @@ pub(super) fn ir55(first: u8, rest: &[u8]) -> Result<&[u8], BasicError> {
 
 // IR 31 sheets 3.107–108 encode breathing + accent as ONE mark, in
 // different cells for each case. 2/3 and 2/15 also encode diaeresis.
-pub(super) fn ir31(first: u8, rest: &[u8]) -> Result<&[u8], BasicError> {
+pub(super) fn ir31(first: u8, rest: &[u8]) -> Result<&[u8], RegisteredError> {
     let (below, rest) = match rest {
         [0x2a, tail @ ..] if first != 0x2a => (true, tail),
         [0x29, tail @ ..] if first == 0x24 => {

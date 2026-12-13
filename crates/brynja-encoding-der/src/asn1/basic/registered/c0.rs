@@ -1,6 +1,8 @@
 //! Primary control sets in the registered-string profile (X.690 Table 3).
 
-use super::{Adjacent, BasicError, BasicType, GeneralStringProfile, INVALID, Pending};
+use super::{
+    Adjacent, GeneralStringProfile, MALFORMED as INVALID, Pending, RegisteredError, RegisteredKind,
+};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) struct Set {
@@ -33,10 +35,10 @@ pub(super) enum SingleShift {
 }
 
 impl Set {
-    pub(super) fn initial(kind: BasicType, profile: Option<GeneralStringProfile>) -> Self {
+    pub(super) fn initial(kind: RegisteredKind, profile: Option<GeneralStringProfile>) -> Self {
         let chart = match kind {
-            BasicType::GeneralString | BasicType::VideotexString => Chart::Ir1,
-            BasicType::TeletexString => Chart::Ir106,
+            RegisteredKind::GeneralString | RegisteredKind::VideotexString => Chart::Ir1,
+            RegisteredKind::TeletexString => Chart::Ir106,
             _ => Chart::Absent,
         };
         Self { chart, profile }
@@ -50,7 +52,7 @@ impl Set {
     }
 
     pub(super) fn private_iso6429(self) -> bool {
-        self.profile.is_some_and(|p| p.private_iso6429)
+        self.profile.is_some_and(|p| p.allows_private_iso6429())
     }
 
     pub(super) fn absent() -> Self {
@@ -134,34 +136,31 @@ impl Set {
         pending: Pending,
         previous: Adjacent,
         graphics: super::c1::GraphicContext,
-    ) -> Result<&[u8], BasicError> {
+    ) -> Result<&[u8], RegisteredError> {
         match (self.chart, octet) {
             // IR 74 p. 7 delegates CEX to JIS C 6225. Admit only
             // the six parameterless pairs used with JIS X 0208:1990 in
             // JAPAN/MARC. Never consume a free-form parameter suffix.
-            (Chart::Ir74, 0x1c) if pending == Pending::None
-                && self.profile.is_some_and(|profile| profile.japan_marc_cex)
-                && graphics.invokes_registered_g0(super::G0::Multibyte(super::multibyte::Set::Ir168)) => {
-                match rest {
-                    [0x4e..=0x53, tail @ ..] => Ok(tail),
-                    _ => Err(BasicError::UnsupportedRepertoire),
-                }
+            (Chart::Ir74, 0x1c) if pending == Pending::NONE => {
+                let profile = self.profile.ok_or(RegisteredError::UnsupportedRepertoire)?;
+                let japanese = graphics.invokes_registered_g0(super::G0::IR_168);
+                profile.cex(japanese, rest)
             }
-            (Chart::Ir134, 0x1f) if pending == Pending::None => {
-                self.profile.ok_or(BasicError::UnsupportedRepertoire)?.address(rest)
+            (Chart::Ir134, 0x1f) if pending == Pending::NONE => {
+                self.profile.ok_or(RegisteredError::UnsupportedRepertoire)?.address(rest)
             }
             // IR 134 sheet 4.95: repeat the preceding graphic, not a byte
             // of a control or an unfinished character. Preserve, never expand.
-            (Chart::Ir134, 0x12) if pending == Pending::None
+            (Chart::Ir134, 0x12) if pending == Pending::NONE
                 && previous.is_graphic() => match rest {
                     [0x40..=0x7f, tail @ ..] => Ok(tail),
-                    _ => Err(BasicError::UnsupportedRepertoire),
+                    _ => Err(RegisteredError::UnsupportedRepertoire),
                 },
             // T.101 I: APS and NSR use columns 4–7. T.101 III: APS uses
             // columns 2–7 or 10–15. Never perform terminal recovery.
-            (Chart::Ir132, 0x1c | 0x1f) | (Chart::Ir135, 0x1c) if pending == Pending::None => {
+            (Chart::Ir132, 0x1c | 0x1f) | (Chart::Ir135, 0x1c) if pending == Pending::NONE => {
                 let [row, col, tail @ ..] = rest else {
-                    return Err(BasicError::UnsupportedRepertoire);
+                    return Err(RegisteredError::UnsupportedRepertoire);
                 };
                 let valid = |b| match self.chart {
                     Chart::Ir132 => matches!(b, 0x40..=0x7f),
@@ -170,7 +169,7 @@ impl Set {
                 if valid(*row) && valid(*col) {
                     Ok(tail)
                 } else {
-                    Err(BasicError::UnsupportedRepertoire)
+                    Err(RegisteredError::UnsupportedRepertoire)
                 }
             }
             (Chart::Ir1, 0x08..=0x0d) | (Chart::Ir106, 0x08 | 0x0a | 0x0c | 0x0d | 0x1a) => {
@@ -183,7 +182,7 @@ impl Set {
             (Chart::Ir1 | Chart::Ir7 | Chart::Ir26 | Chart::Ir36 | Chart::Ir74 | Chart::Ir130 | Chart::Ir140,
                 0..=6 | 16..=24 | 26)
             | (Chart::Ir1 | Chart::Ir7 | Chart::Ir26 | Chart::Ir36 | Chart::Ir74 | Chart::Ir130, 25)
-            | (Chart::Ir1, 0x07 | 0x1c..=0x1f) if pending == Pending::None => Ok(rest),
+            | (Chart::Ir1, 0x07 | 0x1c..=0x1f) if pending == Pending::NONE => Ok(rest),
             // Newspaper sheets 4.10–13 and 4.15–17: FO, QL, KW, QC, QR
             // and JY take no operand. Preserve KW; do not delete any text.
             (Chart::Ir7 | Chart::Ir26, 7..=10 | 13 | 29..=31)
@@ -195,15 +194,15 @@ impl Set {
             | (Chart::Ir132 | Chart::Ir135, 7..=13 | 24 | 30)
             | (Chart::Ir135, 26)
             | (Chart::Ir134, 0 | 8..=13 | 17 | 20 | 24 | 30)
-                if pending == Pending::None =>
+                if pending == Pending::NONE =>
             {
                 Ok(rest)
             }
-            _ => Err(BasicError::UnsupportedRepertoire),
+            _ => Err(RegisteredError::UnsupportedRepertoire),
         }
     }
 
-    fn designation(self, bytes: &[u8]) -> Result<(Self, &[u8]), BasicError> {
+    fn designation(self, bytes: &[u8]) -> Result<(Self, &[u8]), RegisteredError> {
         let (&selector, rest) = bytes.split_first().ok_or(INVALID)?;
         let next = match selector {
             b'@' => Chart::Ir1,
@@ -219,7 +218,7 @@ impl Set {
             b'J' => Chart::Ir134,
             b'K' => Chart::Ir135,
             b'L' => Chart::Ir140,
-            _ => return Err(BasicError::UnsupportedRepertoire),
+            _ => return Err(RegisteredError::UnsupportedRepertoire),
         };
         if self.chart == next {
             return Err(INVALID);
@@ -233,7 +232,7 @@ impl Set {
         ))
     }
 
-    pub(super) fn replace_for_replay(self, bytes: &[u8]) -> Result<(Self, &[u8]), BasicError> {
+    pub(super) fn replace_for_replay(self, bytes: &[u8]) -> Result<(Self, &[u8]), RegisteredError> {
         let (next, rest) = self.designation(bytes)?;
         // The enclosing definition or reset decoder checks actual use in its live slots.
         // ESC may start a designation or lock, but not another unused C0 change.
@@ -253,7 +252,7 @@ impl Set {
         bytes: &[u8],
         previous: Adjacent,
         graphics: super::c1::GraphicContext,
-    ) -> Result<(Self, &[u8]), BasicError> {
+    ) -> Result<(Self, &[u8]), RegisteredError> {
         let (next, rest) = self.designation(bytes)?;
         // ECMA-35 §8.5.1: designation also invokes C0. X.690 §11.4:
         // require immediate use before accepting the change.
@@ -269,9 +268,41 @@ impl Set {
         {
             return Ok((next, rest));
         }
-        next.consume(first, tail, Pending::None, previous, graphics)?;
+        next.consume(first, tail, Pending::NONE, previous, graphics)?;
         // The admitted first control still has to take effect. In particular,
         // BACKSPACE can change the meaning of an adjacent national graphic.
         Ok((next, rest))
     }
+}
+
+pub(super) fn backspace(
+    previous: Adjacent,
+    primary: Set,
+    rest: &[u8],
+) -> Result<Adjacent, RegisteredError> {
+    if previous.needs_base() {
+        let (primary, input) = match rest {
+            [0x1b, b'!', tail @ ..] => primary.replace_for_replay(tail)?,
+            _ => (primary, rest),
+        };
+        let Some(&next) = input.first() else {
+            return Err(RegisteredError::UnsupportedRepertoire);
+        };
+        if !(matches!(next, 0x20..=0x7e | 0xa0..=0xff)
+            || matches!(
+                input,
+                [
+                    0x1b,
+                    b'(' | b'-' | b'$' | b'&' | b'n' | b'o' | b'|'..=b'~',
+                    ..
+                ]
+            )
+            || (primary.locking_shifts() && matches!(next, 0x0e | 0x0f))
+            || primary.single_shift(next).is_some())
+        {
+            return Err(RegisteredError::UnsupportedRepertoire);
+        }
+    }
+
+    Ok(previous.backspace())
 }

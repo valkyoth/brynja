@@ -13,6 +13,13 @@ from pathlib import Path
 # policy. For a new source, also update verification_script_bindings.py and
 # regenerate verification/extra-checks.json.
 LIB = Path("crates/brynja-pki/src/lib.rs")
+FOUNDATION = Path("crates/brynja-encoding-asn1/src/lib.rs")
+NUMBER = Path("crates/brynja-encoding-asn1/src/number.rs")
+ISO2022 = Path("crates/brynja-encoding-asn1/src/iso2022.rs")
+REGISTER_RULES = Path("crates/brynja-encoding-asn1/src/iso2022/registered.rs")
+CHARTS = Path("crates/brynja-encoding-asn1/src/iso2022/registered/charts.rs")
+G1_CHART = Path("crates/brynja-encoding-asn1/src/iso2022/registered/g1.rs")
+IDENTIFIER = Path("crates/brynja-encoding-asn1/src/identifier.rs")
 ASN1 = Path("crates/brynja-encoding-der/src/asn1.rs")
 BASIC = Path("crates/brynja-encoding-der/src/asn1/basic.rs")
 SCHEMA = Path("crates/brynja-encoding-der/src/schema.rs")
@@ -26,32 +33,32 @@ PROFILE = Path("crates/brynja-encoding-der/src/asn1/basic/profile.rs")
 GENERAL_DATE = Path("crates/brynja-encoding-der/src/asn1/basic/general_time/date.rs")
 INTERVAL = Path("crates/brynja-encoding-der/src/asn1/basic/general_time/interval.rs")
 REGISTERED = Path("crates/brynja-encoding-der/src/asn1/basic/registered.rs")
-GRAPHICS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/graphics.rs")
-GREEK = Path("crates/brynja-encoding-der/src/asn1/basic/registered/greek.rs")
-BLISS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/bliss.rs")
-STACKS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/stacks.rs")
+GRAPHICS = Path("crates/brynja-encoding-asn1/src/iso2022/registered/graphics.rs")
+GREEK = Path("crates/brynja-encoding-asn1/src/iso2022/registered/greek.rs")
+BLISS = Path("crates/brynja-encoding-asn1/src/iso2022/registered/bliss.rs")
+STACKS = Path("crates/brynja-encoding-asn1/src/iso2022/registered/stacks.rs")
 C0 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/c0.rs")
 C1 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/c1.rs")
 C1_AREAS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/c1/areas.rs")
 DEFINITION = Path("crates/brynja-encoding-der/src/asn1/basic/registered/definition.rs")
 INVOCATION = Path("crates/brynja-encoding-der/src/asn1/basic/registered/invocation.rs")
 G1 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/g1.rs")
-IR73 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir73.rs")
-IR77 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir77.rs")
-IR107 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir107.rs")
+IR73 = Path("crates/brynja-encoding-asn1/src/iso2022/registered/ir73.rs")
+IR77 = Path("crates/brynja-encoding-asn1/src/iso2022/registered/ir77.rs")
+IR107 = Path("crates/brynja-encoding-asn1/src/iso2022/registered/ir107.rs")
 IR108 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108.rs")
 IR108_REGISTERS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108/registers.rs")
 IR108_TEXT = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108/registers/text.rs")
 IR108_MACROS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108/macros.rs")
 IR108_RESET = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108/reset.rs")
 IR108_WIRE = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108/wire.rs")
-MULTIBYTE = Path("crates/brynja-encoding-der/src/asn1/basic/registered/multibyte.rs")
+MULTIBYTE = Path("crates/brynja-encoding-asn1/src/iso2022/registered/multibyte.rs")
 BASIC_PROOFS = Path("crates/brynja-encoding-der/src/asn1/basic/proofs.rs")
 REAL = Path("crates/brynja-encoding-der/src/asn1/basic/real.rs")
-IRI = Path("crates/brynja-encoding-der/src/asn1/basic/iri.rs")
-IRI_TABLE = Path("crates/brynja-encoding-der/src/asn1/basic/iri/repertoire.rs")
-TEXT = Path("crates/brynja-encoding-der/src/asn1/basic/text.rs")
-TEXT_TABLE = Path("crates/brynja-encoding-der/src/asn1/basic/text/repertoire.rs")
+IRI = Path("crates/brynja-encoding-asn1/src/iri.rs")
+IRI_TABLE = Path("crates/brynja-encoding-asn1/src/iri/repertoire.rs")
+TEXT = Path("crates/brynja-encoding-asn1/src/text.rs")
+TEXT_TABLE = Path("crates/brynja-encoding-asn1/src/text/repertoire.rs")
 BIT_STRING = Path("crates/brynja-encoding-der/src/asn1/bit_string.rs")
 CONSTRUCTED = Path("crates/brynja-encoding-der/src/asn1/constructed.rs")
 ERROR = Path("crates/brynja-encoding-der/src/asn1/error.rs")
@@ -65,6 +72,13 @@ TEST = Path("crates/brynja-pki/tests/asn1.rs")
 MANIFEST = Path("crates/brynja-pki/Cargo.toml")
 PACKAGE_POLICY = Path("package-policy.toml")
 SOURCES = (
+    FOUNDATION,
+    NUMBER,
+    ISO2022,
+    REGISTER_RULES,
+    CHARTS,
+    G1_CHART,
+    IDENTIFIER,
     LIB,
     ASN1,
     BASIC,
@@ -116,52 +130,59 @@ SOURCES = (
     VALUE,
 )
 EXPECTED_SHA256 = {
+    FOUNDATION: "23566b8e884fd6ffb5dcf89dec48396c242d0a66eb0a3a9742e6147b4d00af0b",
+    NUMBER: "9816614481d10da171e51580d4724d148e434a98e6425be8856b74a5042ea864",
+    ISO2022: "c0359c90323d3eaf7305abd92bfb8db931d31ed3ec91320bf5295d1fac609241",
+    REGISTER_RULES: "99fdca8c30da855692469737238785b7327c4519a20a600a54d45a989a0b173e",
+    CHARTS: "6723f0da9208ac9a6ac64265a104f7f00a8e6dac62d81df5585c442535bd9748",
+    G1_CHART: "5e133952116eadcd03c4f84986c20f8bf6328a83aebf208ff3ec174ddbef9a17",
+    IDENTIFIER: "f7dbd343ec3504ec115179a0d6bb5a893b2fed27d82c1a4dd99d85640682fae7",
     LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
     ASN1: "29ce934648d631ecda008fbe941fc372ce4a1603bda0f61a9b2e2740a8a0262b",
-    BASIC: "637ba0d6bce4936b67a4f500bb08f1cc8c3b0d8f03a7a37d140ddcdc8eff5dec",
+    BASIC: "3ccbcdd493131ff230f03405c83c07c8597ba54d00aebebf4b19346b8b436b43",
     SCHEMA: "732ea472e982744c6dd317d596ba43fd99e6aa1d28989968ca25e43fb270d678",
     SCHEMA_READ: "417e897edd6778ccce1d78069b032dbf709d7fb055d559c3ee78455dd4bb9f38",
     SCHEMA_WRITE: "7db4462daa84eaed2e6aef41e86c899c5ed377eaadee559eca4deca9fc21bed5",
     SCHEMA_SECRET: "ca9062f5ed8177be2a24b2ddb94c665514ce174ec5882ed5a1f498f6e978d43b",
     ASSOCIATED: "8335a48485e2259a475e0bff57306ed3809c092bec637a8872b3086f5cae4b5a",
-    REGISTERED: "17f9a42ff023991193ca76b583a43c6ba416f6d2850ac0ebeb63fb9543241a4b",
-    GRAPHICS: "072796e1b4e669c562ce6557685ce8d427039d1cedef021ca15419d8585ad4bc",
-    GREEK: "fe7b731dd4a3bf219009e5245a14fbcea2a1df5c7380a744a58187624e0b60fc",
-    BLISS: "8f54237e9f332d0d4b9cfc95d57b6fa9cebeed8692108de6efcdfefcb9d73074",
-    STACKS: "fe0788ea0d1fbce88bec940c43499d4134db2d737946d481338f32c0ebd2f421",
-    C1: "5ed2d465d6f8bbdb83d7e1798a76ecd25c5bfa2e1f42074d4a38bbbbf5d6cf92",
-    C1_AREAS: "108efd718da55220442b7497439b11339c55382fe9afb64e4ccf57ea19ef58ad",
-    DEFINITION: "1ba6830185166837a8553d12904901412d7c499516e6ffaed89406bdfed3266f",
-    INVOCATION: "49632af177e24363f4376d41b9df51bd06e41b7229146d33175dded549d58ff6",
-    IR77: "dcf1959197f9baefa6373e6db7024390e97be0036757290be34d0a4da5360ccd",
-    IR107: "c322dbbc779409ccc3de3d2c81486748f625813d386d9a9e8b757c2fae1142c4",
-    C0: "ae45f1c7ff71fd9589fbad725527d29d00b53af1196db4fd1ed07fa7166d7d24",
-    IR108: "7e6defde939770dbb8637133b11d9c0609bafc820ad76ec737134615a5b7ba7e",
-    IR108_REGISTERS: "06291b924b0af56628c74e484107c6eff58e17ce60f97a14330f1e263483797b",
-    IR108_TEXT: "2169b264a7f57aaf4545b84048489a54fd11ef0c926718255be02aca6a86c430",
-    IR108_MACROS: "396fcccb18529adda9012a3fc342f99d6836bd88aee412d19350b10fb02dd425",
-    IR108_RESET: "61025ecaf8657af1cdcec23e1ae40c2959f4ec45599e9b5cba96293c0b7d755c",
-    IR108_WIRE: "405602bcb45c9500c2f6d675e52942979d4637d11c64b32fc80ffa983359f6b4",
-    IR73: "dbcf891146720fb8d04920b40dde91566d23b68fc70923ca81379e0394c07962",
-    MULTIBYTE: "c4e92f758d6689d99f0e58e0feac756b4eb9a6e395095d4127d317370c790b8d",
-    G1: "a11564185eb099a5b2c7b204db18706b64e1d621f15857270e4f62800ed3dc2c",
+    REGISTERED: "7418d30c84bd17b132bafd1e11b06f24aac32261db692f4748611d31320172f4",
+    GRAPHICS: "07c65e552de0af235e33732ba240700f5989268cd4b0a98b5519d95dd179e789",
+    GREEK: "d60fd96daaa6ebeaf82ccd9b3667be18c3d2d1cb0a6255b6b3534c608eaec1e7",
+    BLISS: "12c0fccdf84f9f573ef17adb194efa59f215db4116cfdf68bcafd324237e78b9",
+    STACKS: "4eb64228e1fde0142de29766ca142350a23392596b1c3eedf44422cd0ebd765b",
+    C1: "6f59deb86ed75dff76f9ad23c98288c3282ae61301cfefa2afb88ccf49e6d0c1",
+    C1_AREAS: "5bee36ef9b9f3e8f29736ed56f19034a11c7ef53481f1625e46639e6fc3d051a",
+    DEFINITION: "519b61eb76cbb36d1380bdf91b7a4704d48b9888fedc6805f32829ef4e8eaf85",
+    INVOCATION: "62affaaf589545018cb4f24ddf02333589c0622049274c3f640fd6e48fdea9e0",
+    IR77: "9149a2e5eeefc161012143ecaae6ef670486e478b08e14d6b967e27d5ca8d8f6",
+    IR107: "c855038c3fe50c8688fdb7786b7388bc43c4796082190b398c6ba1e4cf67e4be",
+    C0: "b49fbb00a71e19fe07287e0bfca87bd1d44dc698665a52b138b929381994bc4e",
+    IR108: "77ad0ec65562d3ba38b52a000f0f71d8bae99173b4fbf3d0717a6f3415590af6",
+    IR108_REGISTERS: "89c8c1aa067a904595bd11be232def6c5c8daa14080c1688ae53c1166db1285e",
+    IR108_TEXT: "3aedcde168dd56e923f5b139f76b339a58353bdf8e1e745beb1d2c4dde6a7741",
+    IR108_MACROS: "3e3526340cfd3f54102ef5104907a9a8066061383bc059bf2c1388d29ee94489",
+    IR108_RESET: "ff7cce0809fed211ea9bb30ce09b6341c51a07c01d96f17cc623c594b25a0559",
+    IR108_WIRE: "b28dd0333bb4f69c49ed6ae3fa95baaf175995bb6d22bee21878adbf0434c373",
+    IR73: "e54b76eaf06829a131a2f1ea7fda8bd10b1fe94166703e365a21f21ed40ea2d4",
+    MULTIBYTE: "601270cea77ef4cf19907c59c5f5c0129864d7c80956b8861e5a963a32a7c1cf",
+    G1: "375a4dad3adaefca885790709f724817e8c6ca7b05c4262f38d0dc651968d569",
     GENERAL_TIME: "a85fd77b7f20a84a6e52144341fb04e3a49938d4f5a34e1eac91505d6db70124",
-    PROFILE: "3b7ea860b8d35fc773260325ab72fd05e1dafabcbb854d7fa9410f877da07118",
+    PROFILE: "b9a2a66b324c357b6681dddec9934f140ad9f3a756f4c48d625b93027b804233",
     GENERAL_DATE: "7cfe18c07cc3a8976dfd68d8c4111aa5abe69d0636e6b1df162f13bc9d5d235f",
     INTERVAL: "93248ce9ae5b2ef6134b0ccde9ca48254b9009bcdc239882878445c28397b76b",
     DURATION: "89cabeb33326ee1a936e006410270a8a370a6f2090f4069417178f4ae85c5233",
-    IRI: "9fabc2f69e4793d7306f6d4cb190ba1a8c70004bc1c02f408f712d27a7f068cb",
+    IRI: "64e07071e915b85b22b74076ad73a0c22e3b9dd19386e17935d9bd1fee6c17bb",
     IRI_TABLE: "a42559bacaa23921587d1802fb1be6d2a80c74882d2db2e22d2d93bd830ebe64",
-    TEXT: "7d632fa049030d7ae7772aed8f1af8568c15efe071c180c373cb97845e081632",
+    TEXT: "25677290f678ed73ef9c9c926ba929bb61bbe21cfb765480dedfc3cae708064b",
     TEXT_TABLE: "9efb5a77ace78e6caa1205853432560c805936ff96bb1bb2fcce0af523972ed3",
     REAL: "3f5549960068a9f5afcb7ff850195d474b398792228149c40f1e09bb21e1925f",
     BASIC_PROOFS: "da7465d50a5ce4a0b8eec6a8d1420c1c9b8ef3fe3699d5d70e859e144e9c07b1",
     BIT_STRING: "bd06c8b24f3b9eeebea4cfc57a76c992c3861c80057ba3703e4f49cdffac3538",
     CONSTRUCTED: "2cb44f57ceb5404e3caacd92d76c5f2bd1ba22e285cb8e973aa2b7591a9075fc",
     ERROR: "2264d4ad77fc29ac8c81e144ada54fe7de306abb744d4f5fb6198676c8a55340",
-    INTEGER: "e096e93507953ce5da2cf8a2e6309b6dd9173e3152b093a648cd32ae55fb36c8",
-    OID: "6d38ad8b5c9d9bb5f369a7072cf1433984a13cbf7ff8485b0de49d7b39807253",
-    STRING: "45f25537bed77dda3c239008045c8970c7f20ef817372faf73cb09fedf8286f9",
+    INTEGER: "e1df4560f34172ff0ff5806fad5652715ce0e8c181598d9c0400dbc3fd1d354a",
+    OID: "2df7c3b897446a20dbde293cc29af9cff799a94810c2c0f6305e65d581a95e3d",
+    STRING: "180fe86aa6e7ffa107fe774ece1fecd6e8e261675f621b1797d963a5998d712c",
     TIME: "768a6498d0680e3b082bf807d6f0e158c0cc8731b1e6d0170c7f67806e08cdc8",
     USEFUL_TIME: "4a16c7445f6fd7ec67054a78796831933d11bf277c721138adcfd22fc7ede0cf",
     VALUE: "4f7ccf770eb0b9ca2b729174a9a1bba8a52c1eb6b7807a893a2d2efd7b22f69d",
@@ -199,7 +220,13 @@ def load_sources(root: Path) -> dict[Path, tuple[str, str]]:
 
 
 def validate_structure(sources: dict[Path, tuple[str, str]]) -> None:
-    all_code = "\n".join(code for _text, code in sources.values())
+    declaration = "#![forbid(unsafe_code)]"
+    if declaration not in sources[FOUNDATION][1].splitlines():
+        fail("shared ASN.1 crate must forbid unsafe code")
+    all_code = "\n".join(
+        line for path, (_text, code) in sources.items() for line in code.splitlines()
+        if path != FOUNDATION or line != declaration
+    )
     for forbidden in (
         "unsafe",
         'extern "C"',
@@ -237,7 +264,7 @@ def validate_structure(sources: dict[Path, tuple[str, str]]) -> None:
                   "require_primitive(element, self.tag())", "contents.len() > max_octets"):
         require(sources[BASIC][1], token, "typed basic codec")
 
-    integer = sources[INTEGER][1]
+    integer = sources[INTEGER][1] + sources[NUMBER][1]
     for token in (
         "pub struct CanonicalInteger<'input>",
         "bytes.split_first()",
@@ -259,7 +286,7 @@ def validate_structure(sources: dict[Path, tuple[str, str]]) -> None:
     ):
         require(bit_string, token, "string octets")
 
-    oid = sources[OID][1]
+    oid = sources[OID][1] + sources[NUMBER][1]
     for token in (
         "pub struct ObjectIdentifier<'input>",
         "if first == 0x80",
@@ -269,7 +296,7 @@ def validate_structure(sources: dict[Path, tuple[str, str]]) -> None:
     ):
         require(oid, token, "OBJECT IDENTIFIER")
 
-    string = sources[STRING][1]
+    string = sources[STRING][1] + sources[TEXT][1]
     for token in (
         "pub enum CharacterStringKind",
         "core::str::from_utf8(bytes).is_ok()",

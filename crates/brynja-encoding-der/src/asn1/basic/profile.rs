@@ -1,6 +1,7 @@
 //! Out-of-band agreements for GeneralString and VideotexString; never selected from input lengths.
 
 use super::{BasicError, BasicType, BasicValue, DerLimits, registered};
+use brynja_encoding_asn1::iso2022;
 
 /// Explicit GeneralString context for display addresses, private controls
 /// and the six JAPAN/MARC control extensions.
@@ -20,21 +21,19 @@ use super::{BasicError, BasicType, BasicValue, DerLimits, registered};
 /// assert_eq!(value.kind(), BasicType::GeneralString);
 /// assert!(BasicType::GeneralString.from_contents(body, 6).is_err());
 /// ```
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub struct GeneralStringProfile {
-    display: Option<(u16, u16)>,
-    pub(super) private_iso6429: bool,
-    pub(super) japan_marc_cex: bool,
+#[derive(Clone, Copy, Eq, PartialEq)]
+pub struct GeneralStringProfile(iso2022::GeneralStringProfile);
+
+impl core::fmt::Debug for GeneralStringProfile {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        self.0.fmt(f)
+    }
 }
 
 impl GeneralStringProfile {
     /// The same grammar as [`BasicType::GeneralString`], without private
     /// control agreements or display dimensions.
-    pub const STANDARD: Self = Self {
-        display: None,
-        private_iso6429: false,
-        japan_marc_cex: false,
-    };
+    pub const STANDARD: Self = Self(iso2022::GeneralStringProfile::STANDARD);
 
     /// Admit the private-use wire forms of ISO 6429 in an agreed protocol.
     ///
@@ -53,10 +52,7 @@ impl GeneralStringProfile {
     /// ```
     #[must_use]
     pub const fn with_private_iso6429(self) -> Self {
-        Self {
-            private_iso6429: true,
-            ..self
-        }
+        Self(self.0.with_private_iso6429())
     }
 
     /// Admit the six JAPAN/MARC two-octet controls in a GeneralString.
@@ -79,22 +75,16 @@ impl GeneralStringProfile {
     /// ```
     #[must_use]
     pub const fn with_japan_marc_cex(self) -> Self {
-        Self {
-            japan_marc_cex: true,
-            ..self
-        }
+        Self(self.0.with_japan_marc_cex())
     }
 
     /// Set the agreed IR 134 display dimensions (each 1–4095).
     /// When either exceeds 63, both coordinates use two six-bit digits.
     pub const fn for_ir134(rows: u16, columns: u16) -> Option<Self> {
-        if rows == 0 || columns == 0 || rows > 4095 || columns > 4095 {
-            return None;
+        match iso2022::GeneralStringProfile::for_ir134(rows, columns) {
+            Some(profile) => Some(Self(profile)),
+            None => None,
         }
-        Some(Self {
-            display: Some((rows, columns)),
-            ..Self::STANDARD
-        })
     }
 
     /// Check GeneralString contents (no TLV), enforcing the public byte ceiling.
@@ -108,7 +98,12 @@ impl GeneralStringProfile {
             return Err(BasicError::ContentsLimit);
         }
         let kind = BasicType::GeneralString;
-        registered::validate(kind, contents, Some(self))?;
+        registered::validate(
+            iso2022::RegisteredKind::GeneralString,
+            contents,
+            Some(self.0),
+        )
+        .map_err(registered::error)?;
         Ok(BasicValue {
             kind,
             contents,
@@ -124,29 +119,6 @@ impl GeneralStringProfile {
     ) -> Result<BasicValue<'_>, BasicError> {
         let contents = BasicType::GeneralString.primitive_contents::<STACK>(wire, limits)?;
         self.from_contents(contents, limits.value_bytes())
-    }
-
-    // IR 134 sheet 4.96. A single high dimension widens BOTH fields.
-    // Do not let a missing column fall through as ordinary text.
-    pub(super) fn address(self, bytes: &[u8]) -> Result<&[u8], BasicError> {
-        let (rows, columns) = self.display.ok_or(BasicError::UnsupportedRepertoire)?;
-        let wide = rows > 63 || columns > 63;
-        let (row, rest) = coordinate(bytes, wide)?;
-        let (column, tail) = coordinate(rest, wide)?;
-        if row == 0 || column == 0 || row > rows || column > columns {
-            return Err(BasicError::UnsupportedRepertoire);
-        }
-        Ok(tail)
-    }
-}
-
-fn coordinate(bytes: &[u8], wide: bool) -> Result<(u16, &[u8]), BasicError> {
-    match (wide, bytes) {
-        (true, [hi @ 0x40..=0x7f, lo @ 0x40..=0x7f, rest @ ..]) => {
-            Ok(((u16::from(hi & 0x3f) << 6) | u16::from(lo & 0x3f), rest))
-        }
-        (false, [cell @ 0x40..=0x7f, rest @ ..]) => Ok((u16::from(cell & 0x3f), rest)),
-        _ => Err(BasicError::UnsupportedRepertoire),
     }
 }
 
@@ -217,14 +189,7 @@ impl<'d> VideotexStringProfile<'d> {
     // One allowance per value. Count the supplied dictionary once when
     // sizing it, but charge every reload. Keep schema and codec in sync.
     pub(crate) fn replay_allowance(self, bytes: &[u8]) -> Option<usize> {
-        if !bytes.windows(3).any(|w| w == b"\x1b%A") {
-            return None;
-        }
-        let ceiling = bytes
-            .len()
-            .saturating_add(self.definitions.len())
-            .saturating_mul(8);
-        Some(self.budget.min(ceiling))
+        iso2022::replay_allowance(bytes, self.definitions, self.budget)
     }
 
     /// Initialize each new IR 108 session from complete DEF or DEFT
@@ -275,7 +240,7 @@ impl<'d> VideotexStringProfile<'d> {
         if contents.len() > max_octets {
             return Err(BasicError::ContentsLimit);
         }
-        registered::videotex(contents, self)?;
+        registered::videotex(contents, self).map_err(registered::error)?;
         Ok(BasicValue {
             kind: BasicType::VideotexString,
             contents,

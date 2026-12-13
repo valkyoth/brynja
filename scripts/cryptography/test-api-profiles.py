@@ -268,7 +268,7 @@ def main() -> int:
     first = model.build_register(policy, surfaces)
     second = model.build_register(policy, surfaces)
     assert model.json_bytes(first) == model.json_bytes(second)
-    assert len(first["capabilities"]) == 137
+    assert len(first["capabilities"]) == 138
     poly = next(row for row in first["capabilities"] if row["id"] == "algorithm.poly1305")
     assert (poly["owner"], poly["profile"], poly["disposition"]) == ("0.31.0", "poly1305", "implemented")
     assert set(poly["operations"]) == {"import-key", "generate-authenticator", "verify-authenticator"}
@@ -305,6 +305,17 @@ def main() -> int:
     assert len(first["api_dimensions"]) == 22
     assert len(first["current_secret_owners"]) == 8
     assert len(first["registered_secret_owners"]) == 11
+    ber = next(row for row in first["capabilities"] if row["id"] == "format.ber.framing")
+    assert (ber["owner"], ber["profile"], ber["disposition"]) == ("0.34.7", "ber-framing", "implemented")
+    assert set(ber["operations"]) == {"read-public-frame"}
+    def claim_ber_writer(policy, _surfaces):
+        profile = policy["profile"]["ber-framing"]
+        profile["forbidden"].remove("export")
+        profile["required"].append("export")
+    rejects(claim_ber_writer, "BER framing cannot grant")
+    def reassign_ber(policy, _surfaces):
+        next(a for a in policy["assignment"] if a["profile"] == "ber-framing")["profile"] = "public-format"
+    rejects(reassign_ber, "public BER framing assignment")
     der = next(row for row in first["capabilities"] if row["id"] == "format.der.framing")
     assert set(der["operations"]) == {"encode-public", "decode-public", "encode-secret"}
     assert der["api"]["ownership"]["owner"] == "0.34.5"

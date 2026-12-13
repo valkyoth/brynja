@@ -2,7 +2,7 @@
 //! Filing, annotation and indexing are independent attributes: each kind
 //! has its own end marker, not a length, a recursive sublanguage or a stack.
 use super::super::c0;
-use super::{Adjacent, BasicError, GraphicContext, INVALID, Pending, Set};
+use super::{Adjacent, GraphicContext, INVALID, Pending, RegisteredError, Set};
 
 const NON_SORTING: u16 = 1;
 const ANNOTATION: u16 = 2;
@@ -64,12 +64,12 @@ impl Area {
         self.open != 0 || self.next != Next::Free
     }
 
-    fn observe(&mut self, previous: Adjacent) -> Result<(), BasicError> {
+    fn observe(&mut self, previous: Adjacent) -> Result<(), RegisteredError> {
         if previous.is_graphic() {
             self.text |= self.open;
             self.next = match (self.next, previous) {
-                (Next::Blank, Adjacent::Space) => Next::Nonblank,
-                (Next::Blank, _) | (Next::Nonblank, Adjacent::Space) => return Err(INVALID),
+                (Next::Blank, Adjacent::SPACE) => Next::Nonblank,
+                (Next::Blank, _) | (Next::Nonblank, Adjacent::SPACE) => return Err(INVALID),
                 _ => Next::Free,
             };
         }
@@ -82,7 +82,7 @@ impl Area {
             && (self.open == 0 || (self.open == PERMUTATION && self.cyclic && self.text != 0))
     }
 
-    fn mark(&mut self, mask: u16, opening: bool, cyclic: bool) -> Result<(), BasicError> {
+    fn mark(&mut self, mask: u16, opening: bool, cyclic: bool) -> Result<(), RegisteredError> {
         if opening {
             // IR 40 explicitly excludes keyword and permutation information
             // from an item specification. No second open of the same kind.
@@ -118,8 +118,8 @@ impl Area {
         pending: Pending,
         invocation: GraphicContext,
         previous: Adjacent,
-    ) -> Result<bool, BasicError> {
-        if pending == Pending::None {
+    ) -> Result<bool, RegisteredError> {
+        if pending == Pending::NONE {
             self.observe(previous)?;
         }
         if self.active()
@@ -132,15 +132,15 @@ impl Area {
             return Err(INVALID);
         }
         if self.open == INSTRUCTION {
-            if octet != 0x0b || pending != Pending::None {
+            if octet != 0x0b || pending != Pending::NONE {
                 return Err(INVALID);
             }
             self.mark(INSTRUCTION, false, false)?;
             return Ok(true);
         }
         if let Some((mask, opening)) = attribute(set, octet) {
-            if pending != Pending::None {
-                return Err(BasicError::UnsupportedRepertoire);
+            if pending != Pending::NONE {
+                return Err(RegisteredError::UnsupportedRepertoire);
             }
             self.mark(mask, opening, set != Set::Ir40 && previous.is_graphic())?;
             return Ok(true);
@@ -155,10 +155,10 @@ impl Area {
             _ => None,
         };
         if let Some(next) = join {
-            if pending != Pending::None
+            if pending != Pending::NONE
                 || (octet != 0x99
                     && (!previous.is_graphic()
-                        || (set == Set::Ir40 && previous == Adjacent::Space)))
+                        || (set == Set::Ir40 && previous == Adjacent::SPACE)))
             {
                 return Err(INVALID);
             }
@@ -174,7 +174,7 @@ impl Area {
         if self.open != 0 {
             // Partial-line shifts change presentation, not filing. A field
             // reference or filler alone also cannot make a span nonempty.
-            if pending == Pending::None
+            if pending == Pending::NONE
                 && matches!(
                     (set, octet),
                     (Set::Ir124, 0x8b | 0x8c) | (Set::Ir40, 0x8a..=0x8c)
@@ -187,8 +187,8 @@ impl Area {
         if !primary.starts_instruction(octet) {
             return Ok(false);
         }
-        if pending != Pending::None {
-            return Err(BasicError::UnsupportedRepertoire);
+        if pending != Pending::NONE {
+            return Err(RegisteredError::UnsupportedRepertoire);
         }
         self.mark(INSTRUCTION, true, false)?;
         Ok(true)

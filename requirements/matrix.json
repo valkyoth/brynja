@@ -1,7 +1,7 @@
 {
-  "closure_policy_sha256": "fedaecb7817c11b0554240b751cc1196484b4c5e3f752b92e88eaf227a0b7775",
-  "domain_policy_sha256": "fcc42291c39eef14a81bde4ffe1c72e5f490d29fd6c6bf51c44b69f8accf01da",
-  "policy_sha256": "904e8abdbe4ebc2ed14180a76e1a1987182709004bc26eb6a97820943347f347",
+  "closure_policy_sha256": "60eee848627a61c44950908e5a042791bf5d19f634def3760905c63307d7eb98",
+  "domain_policy_sha256": "d37516c0767154580b09a49b20bc20a4639399174e1ba64cd654f9dd3ebfea73",
+  "policy_sha256": "98a1de19822e4bea68f9ef7370c228bba8238d9529f483a99bb2b1991450857d",
   "requirements": [
     {
       "applicability": "delegate",
@@ -4476,7 +4476,7 @@
         "iana.dns-parameters.dns-parameters-4.107.1",
         "iana.dns-parameters.dns-parameters-4.110-127.1",
         "iana.dns-parameters.dns-parameters-4.129-248.1",
-        "iana.dns-parameters.dns-parameters-4.265-32767.1",
+        "iana.dns-parameters.dns-parameters-4.267-32767.1",
         "iana.dns-parameters.dns-parameters-4.32770-61439.1",
         "iana.dns-parameters.dns-parameters-4.61441-65279.1",
         "iana.dns-parameters.dns-parameters-4.65280-65534.1",
@@ -4494,6 +4494,8 @@
         "iana.dns-parameters.dns-parameters-4.a-request-for-some-or-all-records-the-server-has-available.1",
         "iana.dns-parameters.dns-parameters-4.a-well-known-service-description.1",
         "iana.dns-parameters.dns-parameters-4.a6-obsolete-use-aaaa.1",
+        "iana.dns-parameters.dns-parameters-4.ai-discovery-association.1",
+        "iana.dns-parameters.dns-parameters-4.ai-index.1",
         "iana.dns-parameters.dns-parameters-4.an-authoritative-name-server.1",
         "iana.dns-parameters.dns-parameters-4.an-eui-48-address.1",
         "iana.dns-parameters.dns-parameters-4.an-eui-64-address.1",
@@ -4779,6 +4781,7 @@
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.voicemsg.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.vouch.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.vpim.1",
+        "iana.dns-parameters.underscored-globally-scoped-dns-node-names.vtx.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.web.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.x402.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.xmpp.1",
@@ -4818,7 +4821,7 @@
       "owner": "0.188.0",
       "profile": "optional-legacy-residual",
       "residual": "No protocol implementation, interoperability, audit, source-rights, or production-readiness claim is made by this planning requirement.",
-      "revision": 12,
+      "revision": 13,
       "scope": "protocol",
       "sources": [
         {
@@ -4835,7 +4838,7 @@
             "0.3.5",
             "0.188.0"
           ],
-          "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856"
+          "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6"
         },
         {
           "authority_role": "caller-owned",
@@ -9541,12 +9544,13 @@
       "owner": "0.20.0",
       "profile": "crypto-encoding-pkix",
       "residual": "The ITU publications remain local-only provenance inputs, and the implementation must retain the original signed bytes where PKIX requires them.",
-      "revision": 5,
+      "revision": 6,
       "scope": "protocol",
       "sources": [
         {
           "authority_role": "current",
           "domains": [
+            "ber-foundation",
             "der-foundation",
             "key-containers"
           ],
@@ -9556,6 +9560,7 @@
             "0.20.0",
             "0.21.0",
             "0.34.0",
+            "0.34.7",
             "0.89.0",
             "0.90.0",
             "0.91.0"
@@ -9566,6 +9571,7 @@
         {
           "authority_role": "current",
           "domains": [
+            "ber-foundation",
             "der-foundation",
             "key-containers"
           ],
@@ -9575,6 +9581,7 @@
             "0.20.0",
             "0.21.0",
             "0.34.0",
+            "0.34.7",
             "0.89.0",
             "0.90.0",
             "0.91.0"
@@ -9628,18 +9635,20 @@
       "owner": "0.21.0",
       "profile": "crypto-encoding-pkix",
       "residual": "RFC 5912 is downstream schema context only: its modules, open types, AlgorithmIdentifier rules, and certificate structures remain unimplemented; unsupported ASN.1 types cannot enter through generic open-type handling.",
-      "revision": 8,
+      "revision": 9,
       "scope": "protocol",
       "sources": [
         {
           "authority_role": "current",
           "domains": [
+            "ber-foundation",
             "der-foundation"
           ],
           "id": "itu:ITU-T.X.680-202102.pdf",
           "kind": "local",
           "milestones": [
-            "0.34.0"
+            "0.34.0",
+            "0.34.7"
           ],
           "role": "asn1-notation",
           "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
@@ -9647,6 +9656,7 @@
         {
           "authority_role": "current",
           "domains": [
+            "ber-foundation",
             "der-foundation",
             "key-containers"
           ],
@@ -9656,6 +9666,7 @@
             "0.20.0",
             "0.21.0",
             "0.34.0",
+            "0.34.7",
             "0.89.0",
             "0.90.0",
             "0.91.0"
@@ -9666,6 +9677,7 @@
         {
           "authority_role": "current",
           "domains": [
+            "ber-foundation",
             "der-foundation",
             "key-containers"
           ],
@@ -9675,6 +9687,7 @@
             "0.20.0",
             "0.21.0",
             "0.34.0",
+            "0.34.7",
             "0.89.0",
             "0.90.0",
             "0.91.0"
@@ -10143,6 +10156,111 @@
         }
       ],
       "work_bound": "Private-key decoding uses fixed policy size ceilings, bounded DER work, and no attacker-selected arithmetic width or automatic decryption."
+    },
+    {
+      "applicability": "apply",
+      "decision": "enforce",
+      "decision_ids": [
+        "format.ber.framing"
+      ],
+      "deviation_rationale": null,
+      "domain": "encoding",
+      "evidence": [],
+      "evidence_gap": "Split, limit, header and nested-frame tests exercise X.690 clause 8.1. Independent review, typed decoding, encoding and wider BER conformance are separate steps.",
+      "id": "BRY-REQ-ENC-0005",
+      "invariants": [
+        "resource-bound",
+        "validation",
+        "work-bound"
+      ],
+      "lifecycle": "implemented",
+      "mapping_rationale": "X.680 defines the common class and type context. X.690 clause 8.1 with the corrected high-tag illustration governs the BER wire structure; clauses 8.2 onward are not typed claims.",
+      "mapping_scope": "reviewed-domain",
+      "owner": "0.34.7",
+      "profile": "crypto-encoding-pkix",
+      "residual": "The identifier representation is u64 and offsets use usize. Framing does not select a schema, validate primitive contents, accept CER or authorize certificate or signature processing.",
+      "revision": 1,
+      "scope": "protocol",
+      "sources": [
+        {
+          "authority_role": "current",
+          "domains": [
+            "ber-foundation",
+            "der-foundation"
+          ],
+          "id": "itu:ITU-T.X.680-202102.pdf",
+          "kind": "local",
+          "milestones": [
+            "0.34.0",
+            "0.34.7"
+          ],
+          "role": "asn1-notation",
+          "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
+        },
+        {
+          "authority_role": "current",
+          "domains": [
+            "ber-foundation",
+            "der-foundation",
+            "key-containers"
+          ],
+          "id": "itu:ITU-T.X.690-202102.pdf",
+          "kind": "local",
+          "milestones": [
+            "0.20.0",
+            "0.21.0",
+            "0.34.0",
+            "0.34.7",
+            "0.89.0",
+            "0.90.0",
+            "0.91.0"
+          ],
+          "role": "der",
+          "sha256": "6ac799a2d1ebed36abe39c9eac3586185bfb7db679f801e737189d6fdb1bbd6c"
+        },
+        {
+          "authority_role": "current",
+          "domains": [
+            "ber-foundation",
+            "der-foundation",
+            "key-containers"
+          ],
+          "id": "itu:ITU-T.X.690-202109-Err1.pdf",
+          "kind": "local",
+          "milestones": [
+            "0.20.0",
+            "0.21.0",
+            "0.34.0",
+            "0.34.7",
+            "0.89.0",
+            "0.90.0",
+            "0.91.0"
+          ],
+          "role": "der-erratum",
+          "sha256": "bb1acaa66a0897f9e53569d3449ce8fbf0892243ddd0cc430c912ed3178d6835"
+        }
+      ],
+      "statement": "The standalone BER reader accepts exactly one bounded frame, handles constructed indefinite lengths only with matched end-of-contents, and never enables a permissive DER or PKI mode.",
+      "strength": "INVARIANT",
+      "targets": [
+        {
+          "kind": "actual-symbol",
+          "target": "crates/brynja-encoding-ber/src/reader.rs#Reader"
+        }
+      ],
+      "tests": [
+        {
+          "polarity": "positive",
+          "status": "planned",
+          "target": "crates/brynja-encoding-ber/tests/framing.rs#mixed_nesting_preserves_every_original_span"
+        },
+        {
+          "polarity": "negative",
+          "status": "planned",
+          "target": "crates/brynja-encoding-ber/tests/framing.rs#definite_ancestors_bound_headers_payloads_and_terminators"
+        }
+      ],
+      "work_bound": "Charge bytes plus begun elements across every chunk; enforce input, node, work and open constructed depth ceilings before consumption or descent. Exact original spans require caller-retained bytes."
     },
     {
       "applicability": "apply",
@@ -21758,7 +21876,7 @@
       "owner": "0.5.0",
       "profile": "tls-dtls-quic",
       "residual": "Wire emission and protocol state transitions remain owned by their version-specific engines and later verification milestones.",
-      "revision": 11,
+      "revision": 12,
       "scope": "protocol",
       "sources": [
         {
@@ -21875,6 +21993,11 @@
               "disposition": "track-not-applied",
               "id": 9161,
               "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
+              "status": "Reported"
             }
           ],
           "id": "rfc:9846",
@@ -21985,7 +22108,7 @@
       "owner": "0.10.0",
       "profile": "tls-dtls-quic",
       "residual": "The abstract contract and executable verification are complete; byte-backed ownership, interoperability, and independent review remain outside this milestone.",
-      "revision": 8,
+      "revision": 9,
       "scope": "protocol",
       "sources": [
         {
@@ -22019,6 +22142,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -22254,7 +22382,7 @@
       "owner": "0.19.0",
       "profile": "tls-dtls-quic",
       "residual": "Individual algorithms and facilities remain unavailable until their owning milestone changes the corresponding future-work decision.",
-      "revision": 7,
+      "revision": 8,
       "scope": "protocol",
       "sources": [
         {
@@ -22288,6 +22416,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -22393,7 +22526,7 @@
       "owner": "0.112.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 7,
+      "revision": 8,
       "scope": "protocol",
       "sources": [
         {
@@ -22604,6 +22737,11 @@
               "disposition": "track-not-applied",
               "id": 9161,
               "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
+              "status": "Reported"
             }
           ],
           "id": "rfc:9846",
@@ -22768,7 +22906,7 @@
       "owner": "0.123.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -22954,6 +23092,11 @@
               "disposition": "track-not-applied",
               "id": 9161,
               "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
+              "status": "Reported"
             }
           ],
           "id": "rfc:9846",
@@ -23053,7 +23196,7 @@
       "owner": "0.136.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -23162,6 +23305,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -23317,7 +23465,7 @@
       "owner": "0.137.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -23426,6 +23574,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -24666,7 +24819,7 @@
       "owner": "0.130.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -24733,6 +24886,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -24839,7 +24997,7 @@
       "owner": "0.131.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -25032,6 +25190,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -26579,7 +26742,7 @@
       "owner": "0.134.1",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 5,
+      "revision": 6,
       "scope": "protocol",
       "sources": [
         {
@@ -26715,6 +26878,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -27025,7 +27193,7 @@
       "owner": "0.105.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -27059,6 +27227,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -27165,7 +27338,7 @@
       "owner": "0.106.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -27199,6 +27372,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -27310,7 +27488,7 @@
       "owner": "0.107.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -27344,6 +27522,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -27470,7 +27653,7 @@
       "owner": "0.108.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 8,
+      "revision": 9,
       "scope": "protocol",
       "sources": [
         {
@@ -27586,6 +27769,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -27738,7 +27926,7 @@
       "owner": "0.109.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -27772,6 +27960,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -27893,7 +28086,7 @@
       "owner": "0.110.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 9,
+      "revision": 10,
       "scope": "protocol",
       "sources": [
         {
@@ -28196,6 +28389,11 @@
               "disposition": "track-not-applied",
               "id": 9161,
               "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
+              "status": "Reported"
             }
           ],
           "id": "rfc:9846",
@@ -28366,7 +28564,7 @@
       "owner": "0.111.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -28449,6 +28647,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -28555,7 +28758,7 @@
       "owner": "0.114.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 9,
+      "revision": 10,
       "scope": "protocol",
       "sources": [
         {
@@ -28728,6 +28931,11 @@
               "disposition": "track-not-applied",
               "id": 9161,
               "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
+              "status": "Reported"
             }
           ],
           "id": "rfc:9846",
@@ -28848,7 +29056,7 @@
       "owner": "0.113.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -28882,6 +29090,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -29018,7 +29231,7 @@
       "owner": "0.115.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 8,
+      "revision": 9,
       "scope": "protocol",
       "sources": [
         {
@@ -29140,6 +29353,11 @@
               "disposition": "track-not-applied",
               "id": 9161,
               "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
+              "status": "Reported"
             }
           ],
           "id": "rfc:9846",
@@ -29240,7 +29458,7 @@
       "owner": "0.116.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -29274,6 +29492,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -29380,7 +29603,7 @@
       "owner": "0.117.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -29414,6 +29637,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -29525,7 +29753,7 @@
       "owner": "0.118.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -29593,6 +29821,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -29714,7 +29947,7 @@
       "owner": "0.119.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -29782,6 +30015,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -29894,7 +30132,7 @@
       "owner": "0.120.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -29987,6 +30225,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -30098,7 +30341,7 @@
       "owner": "0.121.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -30132,6 +30375,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -30249,7 +30497,7 @@
       "owner": "0.122.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -30283,6 +30531,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -30389,7 +30642,7 @@
       "owner": "0.124.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -30499,6 +30752,11 @@
               "disposition": "track-not-applied",
               "id": 9161,
               "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
+              "status": "Reported"
             }
           ],
           "id": "rfc:9846",
@@ -30604,7 +30862,7 @@
       "owner": "0.125.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -30687,6 +30945,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -30798,7 +31061,7 @@
       "owner": "0.126.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -30908,6 +31171,11 @@
               "disposition": "track-not-applied",
               "id": 9161,
               "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
+              "status": "Reported"
             }
           ],
           "id": "rfc:9846",
@@ -31013,7 +31281,7 @@
       "owner": "0.126.2",
       "profile": "tls-dtls-quic",
       "residual": "The facility remains disabled by default and cannot silently grant renewed application authorization.",
-      "revision": 7,
+      "revision": 8,
       "scope": "protocol",
       "sources": [
         {
@@ -31047,6 +31315,11 @@
             {
               "disposition": "track-not-applied",
               "id": 9161,
+              "status": "Reported"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9404,
               "status": "Reported"
             }
           ],
@@ -31416,9 +31689,9 @@
       "work_bound": "Binder, certificate, signature, Finished, PSK lookup and provisional state use existing bounded handshake and pending-operation ceilings."
     }
   ],
-  "residual_policy_sha256": "7fc13ee19a26eab3d899a6bf038778ea4c15c8e1f1f9fbad0e035b3f6f3547ca",
+  "residual_policy_sha256": "34e3f2637c1cd5663d0adf64abb76330aeeb4e67c05713f7707061bdfd3106fd",
   "schema": 5,
-  "source_ledger_sha256": "74a9852fa64e47b2b7c0b938ac549e3faa35d4a83afbe6c360978bde5ce64767",
-  "surface_register_sha256": "7076694d10d58e228113b82b99be298ad123998bd57c779d71396c492cc1b575",
-  "transport_policy_sha256": "b39aadad137455d2801602b0f5ca2e4d46c775fd7f5b89c27fdd93c36fe252cc"
+  "source_ledger_sha256": "2e027f99bc9aa7ca9355c57c44c5fc14de6dcd4a5d0f366f05c88dd4ca454cba",
+  "surface_register_sha256": "821ed35a8eee5abdbfb5dfca90cbbf25a715884b00409896925795e356e7552c",
+  "transport_policy_sha256": "fe05c5ec980bd2d617388d549001550709e11533cf534ac5168080e75f0cac13"
 }

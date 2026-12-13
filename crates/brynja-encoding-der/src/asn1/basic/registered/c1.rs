@@ -1,6 +1,9 @@
 //! Supplementary controls: the same octet can mean different things in each set.
 
-use super::{Adjacent, BasicError, BasicType, G0, INVALID, Pending, g1, ir73, ir77, ir107};
+use super::{
+    Adjacent, G0, MALFORMED as INVALID, Pending, RegisteredError, RegisteredKind, g1, ir73, ir77,
+    ir107,
+};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Set {
@@ -68,7 +71,7 @@ impl GraphicContext {
 // The same non-definition C1 grammar applies at top level and in a macro.
 // RPC validates the following graphic but leaves it to the caller's text
 // decoder. A selector/count is never interpreted as an independent graphic.
-fn ir133_item(code: u8, rest: &[u8], graphics: GraphicContext) -> Result<&[u8], BasicError> {
+fn ir133_item(code: u8, rest: &[u8], graphics: GraphicContext) -> Result<&[u8], RegisteredError> {
     match (code, rest) {
         (0x80..=0x8a | 0x8e..=0x8f | 0x99..=0x9a | 0x9e..=0x9f, _) => Ok(rest),
         (0x8b, [0x41 | 0x44 | 0x45, tail @ ..])
@@ -76,7 +79,7 @@ fn ir133_item(code: u8, rest: &[u8], graphics: GraphicContext) -> Result<&[u8], 
         | (0x91, [0x40..=0x47 | 0x4f, tail @ ..])
         | (0x92, [0x40 | 0x4f, tail @ ..]) => Ok(tail),
         (0x98, [0x40..=0x7f, tail @ ..]) if graphics.rpc_operand(tail).is_some() => Ok(tail),
-        _ => Err(BasicError::UnsupportedRepertoire),
+        _ => Err(RegisteredError::UnsupportedRepertoire),
     }
 }
 
@@ -93,12 +96,12 @@ fn direct_unit(
             set.graphic(byte | 0x80).ok()?
         }
         (Some(_), _) => return None,
-        (_, 0x20) if prefix != Pending::None => prefix.space().ok()?,
+        (_, 0x20) if prefix != Pending::NONE => prefix.space().ok()?,
         (_, 0x21..=0x7e) => {
             let (next, tail) = prefix.consume(g0, byte, rest).ok()?;
             // A multibyte cell is one character. Do not treat multi-mark
             // clusters consumed in a single parser step as one operand.
-            if matches!(g0, G0::Multibyte(_)) || tail.len() == rest.len() {
+            if g0.is_multibyte() || tail.len() == rest.len() {
                 return Some((next, tail));
             }
             return None;
@@ -115,10 +118,10 @@ pub(super) fn direct_character<'a>(
     bytes: &'a [u8],
     mut step: impl FnMut(Pending, &'a [u8]) -> Option<(Pending, &'a [u8])>,
 ) -> Option<&'a [u8]> {
-    let (mut pending, mut tail) = step(Pending::None, bytes)?;
-    while pending != Pending::None {
+    let (mut pending, mut tail) = step(Pending::NONE, bytes)?;
+    while pending != Pending::NONE {
         (pending, tail) = step(pending, tail)?;
-        if pending != Pending::None {
+        if pending != Pending::NONE {
             return None;
         }
     }
@@ -144,10 +147,10 @@ impl Set {
         )
     }
 
-    pub(super) fn initial(kind: BasicType) -> Self {
+    pub(super) fn initial(kind: RegisteredKind) -> Self {
         match kind {
-            BasicType::VideotexString => Self::Ir73,
-            BasicType::TeletexString => Self::Ir107,
+            RegisteredKind::VideotexString => Self::Ir73,
+            RegisteredKind::TeletexString => Self::Ir107,
             _ => Self::Absent,
         }
     }
@@ -160,28 +163,28 @@ impl Set {
         graphics: GraphicContext,
         previous: Adjacent,
         primary: super::c0::Set,
-    ) -> Result<&[u8], BasicError> {
+    ) -> Result<&[u8], RegisteredError> {
         match (self, first) {
-            (Self::Ir73, _) if pending == Pending::None => ir73::consume(first, rest),
+            (Self::Ir73, _) if pending == Pending::NONE => ir73::consume(first, rest),
             (Self::Ir107, 0x8b | 0x8c) => {
                 pending.control()?;
                 Ok(rest)
             }
-            (Self::Ir107, 0x9b) if pending == Pending::None => ir107::sequence(rest),
-            (Self::Ir56 | Self::Ir77, 0x9b) if pending == Pending::None => {
+            (Self::Ir107, 0x9b) if pending == Pending::NONE => ir107::sequence(rest),
+            (Self::Ir56 | Self::Ir77, 0x9b) if pending == Pending::NONE => {
                 ir77::sequence(rest, previous, primary.private_iso6429())
             }
-            (Self::Ir77, 0x91 | 0x92) if pending == Pending::None && primary.private_iso6429() => {
+            (Self::Ir77, 0x91 | 0x92) if pending == Pending::NONE && primary.private_iso6429() => {
                 Ok(rest)
             }
-            (Self::Ir77, 0x90 | 0x9d..=0x9f) if pending == Pending::None => {
+            (Self::Ir77, 0x90 | 0x9d..=0x9f) if pending == Pending::NONE => {
                 ir77::command_string(rest)
             }
             // CCH has a defined graphic operand, including SPACE. Validate
             // the predecessor but preserve both it and CCH in the DER value.
-            (Self::Ir77, 0x94) if pending == Pending::None && previous.is_graphic() => Ok(rest),
-            (Self::Ir133, _) if pending == Pending::None => ir133_item(first, rest, graphics),
-            (Self::Ir136, _) if pending == Pending::None => {
+            (Self::Ir77, 0x94) if pending == Pending::NONE && previous.is_graphic() => Ok(rest),
+            (Self::Ir133, _) if pending == Pending::NONE => ir133_item(first, rest, graphics),
+            (Self::Ir136, _) if pending == Pending::NONE => {
                 super::ir108::registered_control(first, rest, previous)
             }
             // Standalone presentation controls. Do not consume a parameter,
@@ -190,18 +193,18 @@ impl Set {
             | (Self::Ir56, 0x80..=0x9a | 0x9c..=0x9f)
             | (Self::Ir77, 0x84..=0x85 | 0x88..=0x8d | 0x93 | 0x95)
             | (Self::Ir124, 0x8b..=0x8c)
-                if pending == Pending::None =>
+                if pending == Pending::NONE =>
             {
                 Ok(rest)
             }
-            _ => Err(BasicError::UnsupportedRepertoire),
+            _ => Err(RegisteredError::UnsupportedRepertoire),
         }
     }
 
     pub(super) fn designation(
         intermediate: u8,
         bytes: &[u8],
-    ) -> Result<Option<(Self, &[u8])>, BasicError> {
+    ) -> Result<Option<(Self, &[u8])>, RegisteredError> {
         if intermediate == b'&' {
             // Revision identifier shared with graphic revisions. Consume only
             // the complete ISO-IR 124 prefix; leave other escapes to G0.
@@ -222,7 +225,7 @@ impl Set {
             b'E' => Self::Ir40,
             b'F' => Self::Ir136,
             b'H' => Self::Ir107,
-            _ => return Err(BasicError::UnsupportedRepertoire),
+            _ => return Err(RegisteredError::UnsupportedRepertoire),
         };
         Ok(Some((next, rest)))
     }
@@ -231,21 +234,21 @@ impl Set {
         self,
         next: Self,
         rest: &[u8],
-        kind: BasicType,
+        kind: RegisteredKind,
         pending: Pending,
-    ) -> Result<(Self, &[u8]), BasicError> {
-        if kind != BasicType::GeneralString || self == next {
+    ) -> Result<(Self, &[u8]), RegisteredError> {
+        if kind != RegisteredKind::GeneralString || self == next {
             return Err(INVALID);
         }
-        if pending != Pending::None {
-            return Err(BasicError::UnsupportedRepertoire);
+        if pending != Pending::NONE {
+            return Err(RegisteredError::UnsupportedRepertoire);
         }
         // ECMA-35 §8.5.2: no separate invocation after C1 designation.
         // Require immediate C1 use, but let the main loop handle that byte
         // exactly once (including a span opener). Designation is not a graphic.
         match rest.first() {
             Some(0x80..=0x9f) => Ok((next, rest)),
-            Some(_) => Err(BasicError::UnsupportedRepertoire),
+            Some(_) => Err(RegisteredError::UnsupportedRepertoire),
             None => Err(INVALID),
         }
     }

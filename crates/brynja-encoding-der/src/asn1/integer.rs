@@ -29,12 +29,7 @@ impl<'input> CanonicalInteger<'input> {
     }
 
     pub(super) fn from_contents(bytes: &'input [u8]) -> Result<Self, Asn1Error> {
-        let Some((&first, rest)) = bytes.split_first() else {
-            return Err(Asn1Error::InvalidInteger);
-        };
-        if let Some(&second) = rest.first()
-            && redundant_sign(first, second)
-        {
+        if !brynja_encoding_asn1::number::minimal_integer(bytes) {
             return Err(Asn1Error::InvalidInteger);
         }
         Ok(Self { bytes })
@@ -89,10 +84,6 @@ impl<'input> CanonicalInteger<'input> {
         copy_to_end(bytes, &mut output)?;
         Ok(u64::from_be_bytes(output))
     }
-}
-
-pub(super) fn redundant_sign(first: u8, second: u8) -> bool {
-    (first == 0 && second & 0x80 == 0) || (first == 0xff && second & 0x80 != 0)
 }
 
 fn copy_to_end<const N: usize>(

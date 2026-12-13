@@ -1,7 +1,7 @@
 schema = 1
 milestone = "0.3.5"
-source_ledger_sha256 = "74a9852fa64e47b2b7c0b938ac549e3faa35d4a83afbe6c360978bde5ce64767"
-surface_register_sha256 = "7076694d10d58e228113b82b99be298ad123998bd57c779d71396c492cc1b575"
+source_ledger_sha256 = "2e027f99bc9aa7ca9355c57c44c5fc14de6dcd4a5d0f366f05c88dd4ca454cba"
+surface_register_sha256 = "821ed35a8eee5abdbfb5dfca90cbbf25a715884b00409896925795e356e7552c"
 
 [[surface_group]]
 id = "BRY-REQ-APPLICATION-0130"
@@ -368,7 +368,7 @@ surface_ids = [
   "iana.dns-parameters.dns-parameters-4.107.1",
   "iana.dns-parameters.dns-parameters-4.110-127.1",
   "iana.dns-parameters.dns-parameters-4.129-248.1",
-  "iana.dns-parameters.dns-parameters-4.265-32767.1",
+  "iana.dns-parameters.dns-parameters-4.267-32767.1",
   "iana.dns-parameters.dns-parameters-4.32770-61439.1",
   "iana.dns-parameters.dns-parameters-4.61441-65279.1",
   "iana.dns-parameters.dns-parameters-4.extensible-delegation-indirection-temporary-registered-2026-10-16-expires-2027-10-16.1",
@@ -387,6 +387,8 @@ surface_ids = [
   "iana.dns-parameters.dns-parameters-4.a-null-rr-experimental.1",
   "iana.dns-parameters.dns-parameters-4.a-request-for-some-or-all-records-the-server-has-available.1",
   "iana.dns-parameters.dns-parameters-4.a-well-known-service-description.1",
+  "iana.dns-parameters.dns-parameters-4.ai-discovery-association.1",
+  "iana.dns-parameters.dns-parameters-4.ai-index.1",
   "iana.dns-parameters.dns-parameters-4.a6-obsolete-use-aaaa.1",
   "iana.dns-parameters.dns-parameters-4.an-authoritative-name-server.1",
   "iana.dns-parameters.dns-parameters-4.an-eui-48-address.1",
@@ -671,6 +673,7 @@ surface_ids = [
   "iana.dns-parameters.underscored-globally-scoped-dns-node-names.voicemsg.1",
   "iana.dns-parameters.underscored-globally-scoped-dns-node-names.vouch.1",
   "iana.dns-parameters.underscored-globally-scoped-dns-node-names.vpim.1",
+  "iana.dns-parameters.underscored-globally-scoped-dns-node-names.vtx.1",
   "iana.dns-parameters.underscored-globally-scoped-dns-node-names.web.1",
   "iana.dns-parameters.underscored-globally-scoped-dns-node-names.x402.1",
   "iana.dns-parameters.underscored-globally-scoped-dns-node-names.xmpp.1",

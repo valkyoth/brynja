@@ -1,18 +1,21 @@
 //! Change an ordinary graphic register and read its mandatory first use.
 //! Shared by the outer value and local macro bodies; neither accepts an
 //! unused designation or a lock that does not change the active area.
-use super::{Adjacent, BasicError, BasicType, G0, INVALID, Pending, c0, g0_designation, g1};
+use super::{
+    Adjacent, G0, MALFORMED as INVALID, Pending, RegisteredError, RegisteredKind, c0,
+    g0_designation, g1,
+};
 
 pub(super) fn change<'a>(
-    kind: BasicType,
+    kind: RegisteredKind,
     primary: c0::Set,
     (current, active): (&mut G0, &mut g1::State),
     pending: Pending,
     previous: Adjacent,
     bytes: &'a [u8],
-) -> Result<(Pending, Adjacent, &'a [u8]), BasicError> {
+) -> Result<(Pending, Adjacent, &'a [u8]), RegisteredError> {
     use g1::State;
-    let plain = pending == Pending::None;
+    let plain = pending == Pending::NONE;
     match bytes {
         [ss, first @ 0x20..=0x7f, tail @ ..] if primary.super_shift(*ss) => {
             // Ordinary DER has just G0 and possibly G1. Shift a single
@@ -29,7 +32,7 @@ pub(super) fn change<'a>(
                     let gr = *first | 0x80;
                     Ok((set.following(gr, previous)?, set.adjacency(gr), tail))
                 }
-                _ => Err(BasicError::UnsupportedRepertoire),
+                _ => Err(RegisteredError::UnsupportedRepertoire),
             }
         }
         [0x0e, tail @ ..] if primary.locking_shifts() => {
@@ -50,9 +53,12 @@ pub(super) fn change<'a>(
                     (next, end, previous.graphic(*current, *first, pending)?)
                 }
                 0x7f if plain
-                    && !matches!(kind, BasicType::GraphicString | BasicType::ObjectDescriptor) =>
+                    && !matches!(
+                        kind,
+                        RegisteredKind::GraphicString | RegisteredKind::ObjectDescriptor
+                    ) =>
                 {
-                    (Pending::None, rest, Adjacent::Other)
+                    (Pending::NONE, rest, Adjacent::OTHER)
                 }
                 _ => return Err(INVALID),
             };
@@ -65,7 +71,7 @@ pub(super) fn change<'a>(
             *active = state;
             Ok((next, adjacent, rest))
         }
-        [0x1b, b'-', ..] => Err(BasicError::UnsupportedRepertoire),
+        [0x1b, b'-', ..] => Err(RegisteredError::UnsupportedRepertoire),
         [0x1b, intermediate, tail @ ..] => {
             let (chart, rest) = g0_designation(kind, *intermediate, tail)?;
             if chart == *current {
@@ -79,7 +85,7 @@ pub(super) fn change<'a>(
                         *active = active.restore()?;
                         tail
                     }
-                    _ => return Err(BasicError::UnsupportedRepertoire),
+                    _ => return Err(RegisteredError::UnsupportedRepertoire),
                 }
             } else {
                 rest
@@ -101,8 +107,8 @@ pub(super) fn text<'a>(
     (current, active): (&mut G0, &mut g1::State),
     mut previous: Adjacent,
     mut bytes: &'a [u8],
-) -> Result<(Adjacent, &'a [u8]), BasicError> {
-    let mut pending = Pending::None;
+) -> Result<(Adjacent, &'a [u8]), RegisteredError> {
+    let mut pending = Pending::NONE;
     loop {
         let (&code, tail) = bytes.split_first().ok_or(INVALID)?;
         (pending, previous, bytes) = match (*active, code) {
@@ -115,7 +121,7 @@ pub(super) fn text<'a>(
                 (next, previous.graphic(*current, code, pending)?, rest)
             }
             _ => change(
-                BasicType::GeneralString,
+                RegisteredKind::GeneralString,
                 primary,
                 (current, active),
                 pending,
@@ -123,7 +129,7 @@ pub(super) fn text<'a>(
                 bytes,
             )?,
         };
-        if pending == Pending::None {
+        if pending == Pending::NONE {
             return previous
                 .is_graphic()
                 .then_some((previous, bytes))

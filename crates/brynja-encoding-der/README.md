@@ -29,7 +29,8 @@
 > This standalone codec is unpublished. Existing applications can keep their `brynja_pki` imports.
 
 This `no_std` crate reads and writes DER without heap allocation. Public codecs
-have no dependencies by default. Select `secret-output` to use `brynja-core`
+share only the first-party `brynja-encoding-asn1` foundation by default.
+BER is a separate crate and cannot relax DER. Select `secret-output` to use `brynja-core`
 clearing owners. `brynja-pki` still re-exports the original reader types.
 
 | Capability | Implemented | Independently verified |

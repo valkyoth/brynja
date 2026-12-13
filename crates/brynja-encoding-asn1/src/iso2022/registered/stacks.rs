@@ -1,8 +1,8 @@
 //! Bibliographic nonspacing marks. Process exactly one graphic per transition.
 //! No mark buffer, look-ahead, normalization or maximum number of marks.
-use super::{BasicError, G0, Pending, graphics::bibliographic_letter};
+use super::{G0, Pending, RegisteredError, graphics::bibliographic_letter};
 
-const BAD: BasicError = BasicError::UnsupportedRepertoire;
+const BAD: RegisteredError = RegisteredError::UnsupportedRepertoire;
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(super) struct Stack {
@@ -53,7 +53,7 @@ fn mark(set: G0, cell: u8) -> Option<Mark> {
 }
 
 impl Stack {
-    pub(super) fn start(origin: G0, byte: u8) -> Option<Result<Pending, BasicError>> {
+    pub(super) fn start(origin: G0, byte: u8) -> Option<Result<Pending, RegisteredError>> {
         let stack = Self {
             origin,
             below: false,
@@ -62,7 +62,7 @@ impl Stack {
         Some(stack.push(mark(origin, byte)?))
     }
 
-    fn push(mut self, next: Mark) -> Result<Pending, BasicError> {
+    fn push(mut self, next: Mark) -> Result<Pending, RegisteredError> {
         // ISO 5426 §5.1 and Z39.47 §4.3: read left to right and top to
         // bottom. Equal-side marks keep their wire order. The right half
         // must be present in the next cluster before its base is accepted.
@@ -82,7 +82,7 @@ impl Stack {
         Ok(Pending::Stack(self))
     }
 
-    pub(super) fn consume(self, set: G0, byte: u8) -> Result<Pending, BasicError> {
+    pub(super) fn consume(self, set: G0, byte: u8) -> Result<Pending, RegisteredError> {
         if self.origin == set
             && let Some(next) = mark(set, byte)
         {

@@ -4,7 +4,7 @@ import hashlib
 import itertools
 from pathlib import Path
 
-TABLE = Path(__file__).resolve().parents[2] / 'crates/brynja-encoding-der/src/asn1/basic/text/repertoire.rs'
+TABLE = Path(__file__).resolve().parents[2] / 'crates/brynja-encoding-asn1/src/text/repertoire.rs'
 DIGEST = '77818a7e04c563a6a628e4f10be60323bf13f08e9fb208bffce11057b008ad7e'
 AGE_DIGEST = '71d76c089283543a7d871ecb2414ad7b3fa3f1057a52fc7b7ae79b2c0d9912f1'
 

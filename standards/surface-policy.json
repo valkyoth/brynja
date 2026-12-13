@@ -511,6 +511,18 @@
     },
     {
       "decision": {
+        "code_target": "crates/brynja-encoding-ber/src/reader.rs#Reader",
+        "disposition": "implemented",
+        "domain": "pkix",
+        "owner": "0.34.7",
+        "rationale": "Explicit standalone BER framing admits definite lengths and constructed indefinite lengths within fixed limits. It selects no ASN.1 type, delivers no typed or secret output, and changes no DER or PKI acceptance rule.",
+        "sources": ["itu:ITU-T.X.680-202102.pdf", "itu:ITU-T.X.690-202102.pdf", "itu:ITU-T.X.690-202109-Err1.pdf"],
+        "test_target": "crates/brynja-encoding-ber/tests/framing.rs#mixed_nesting_preserves_every_original_span"
+      },
+      "id": "format.ber.framing"
+    },
+    {
+      "decision": {
         "code_target": "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue",
         "disposition": "implemented",
         "domain": "pkix",
@@ -1700,5 +1712,5 @@
     }
   ],
   "schema": 1,
-  "source_ledger_sha256": "74a9852fa64e47b2b7c0b938ac549e3faa35d4a83afbe6c360978bde5ce64767"
+  "source_ledger_sha256": "2e027f99bc9aa7ca9355c57c44c5fc14de6dcd4a5d0f366f05c88dd4ca454cba"
 }

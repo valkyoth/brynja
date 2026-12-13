@@ -1,21 +1,21 @@
 [release]
-version = "0.34.6"
-milestone = "0.34.6"
+version = "0.34.7"
+milestone = "0.34.7"
 baseline = "0.30.6"
-cumulative_milestones = ["0.31.0", "0.31.1", "0.31.2", "0.31.3", "0.32.0", "0.32.1", "0.32.2", "0.33.0", "0.33.1", "0.33.2", "0.34.0", "0.34.1", "0.34.2", "0.34.3", "0.34.4", "0.34.5", "0.34.6"]
+cumulative_milestones = ["0.31.0", "0.31.1", "0.31.2", "0.31.3", "0.32.0", "0.32.1", "0.32.2", "0.33.0", "0.33.1", "0.33.2", "0.34.0", "0.34.1", "0.34.2", "0.34.3", "0.34.4", "0.34.5", "0.34.6", "0.34.7"]
 policy = "independent"
 stage = "internal"
 # Legacy explicit runner default only; routine gates use final-checks.toml, not this selector.
 verification = "affected"
 exceptional = true
-exception_reason = "Hostile-input DER codec acceptance, including schema validation and secret output, requires scoped review before the internal tag."
+exception_reason = "New bounded BER input framing and moving shared ASN.1 contents checks require scoped review before the internal tag."
 
 [crates."brynja"]
-previous_version = "0.34.5"
-version = "0.34.6"
+previous_version = "0.34.6"
+version = "0.34.7"
 change = "metadata"
 publish = false
-reason = "Internal DER public codec acceptance; no facade feature or PKI compatibility changes."
+reason = "Internal BER framing and shared ASN.1 primitives. No facade feature or PKI API changes."
 
 [crates."brynja-math-prime-field"]
 previous_version = "unpublished"
@@ -192,12 +192,26 @@ change = "unchanged"
 publish = false
 reason = "Retain the v0.30.6 checkpoint version; no new upload selected."
 
+[crates."brynja-encoding-asn1"]
+previous_version = "unpublished"
+version = "0.1.0"
+change = "unpublished"
+publish = false
+reason = "Dependency-free shared ASN.1 identifiers, primitive checks and character repertoires."
+
+[crates."brynja-encoding-ber"]
+previous_version = "unpublished"
+version = "0.1.0"
+change = "unpublished"
+publish = false
+reason = "Standalone bounded BER framing only. Not a typed reader or writer."
+
 [crates."brynja-encoding-der"]
 previous_version = "unpublished"
 version = "0.1.0"
 change = "code"
 publish = false
-reason = "Public DER by default; optional core-backed secret-output ownership. No registry upload selected."
+reason = "Strict DER over the shared ASN.1 primitives; optional core-backed secret-output ownership. No registry upload selected."
 
 [crates."brynja-pki"]
 previous_version = "0.3.1"

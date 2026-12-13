@@ -173,7 +173,8 @@ class ScopedRelease(unittest.TestCase):
         record = gate['RECORD'].read_text()
         source = gate['source_digest'](scoped.ROOT)
         def validate(record, source):
-            gate['validate'](record, source, '0.34.6')
+            gate['validate'](record, source, '0.34.7')
+        gate['validate'](record, '364d1e7c249aae6f51efaad9041660be29b2bc7056a2b2cd8af3098bb0b96397', '0.34.6')
         # Preserve the tagged inputs as well as the reviewed DER-only helper change.
         gate['validate'](record, 'dc5ecf397574d87f0de587dfad7451833096908f2e44081c94a5f2b3203425af', '0.34.5')
         gate['validate'](record, 'e8d400c93924bf2c831e7b64cc8964d5aa3c33e1ad5a5f0d1150211dd3f99fd0', '0.34.4')
@@ -386,7 +387,7 @@ class ScopedRelease(unittest.TestCase):
 
     def test_der_frozen_platform_record_keeps_each_execution_and_replay(self):
         for milestone in ('0.34.3', '0.34.4', '0.34.4-schema-update', '0.34.4-open-pair',
-                          '0.34.5', '0.34.6', '0.34.6-conformance'):
+                          '0.34.5', '0.34.6', '0.34.6-conformance', '0.34.7'):
             with self.subTest(milestone=milestone):
                 self.check_der_platform_record(milestone)
 
@@ -397,7 +398,11 @@ class ScopedRelease(unittest.TestCase):
         data = (root / f'assurance/der-foundation/v{milestone}-platforms.tsv').read_bytes()
         def verify(body):
             return progress.platform_report(body, milestone)
-        self.assertEqual(verify(data), 50)
+        self.assertEqual(verify(data), 70 if milestone == '0.34.7' else 50)
+        if milestone == '0.34.7':
+            for old, new in ((b'36', b'34'), (b'12', b'11'), (b'5', b'4')):
+                with self.assertRaisesRegex(ValueError, 'incomplete'):
+                    verify(data.replace(b'\t' + old + b'\t', b'\t' + new + b'\t', 1))
         if milestone == '0.34.6-conformance':
             for old_count in (b'28', b'30'):
                 with self.assertRaisesRegex(ValueError, 'incomplete'):
@@ -469,13 +474,15 @@ class ScopedRelease(unittest.TestCase):
                     progress.load(root)
 
     def test_fixed_limb_internal_milestone_is_scoped_and_does_not_publish(self):
-        plan = scoped.load('0.34.6')
+        plan = scoped.load('0.34.7')
         commands = {check['id']: check['command'] for check in plan['checks']}
-        self.assertEqual(len(commands), 56)
+        self.assertEqual(len(commands), 57)
+        self.assertEqual(commands['ber-framing-contract'], ['python3', 'scripts/pki/test-ber-framing.py'])
+        self.assertIn('ber-framing-contract', plan['ci_checks'])
         self.assertIn("codec-fuzz-controls", plan["ci_checks"])
         self.assertEqual(commands['der-acceptance-evidence'],
                          ['python3', 'scripts/pki/der_progress.py', '--require-evidence'])
-        self.assertEqual(commands['der-ownership'], ['python3', 'scripts/pki/check-der-consumer.py'])
+        self.assertEqual(commands['der-ownership'], ['python3', 'scripts/pki/check-der-consumer.py', '--require-complete'])
         self.assertIn('der-ownership', plan['ci_checks'])
         self.assertEqual(commands['der-cleanup'], ['python3', 'scripts/pki/check-der-cleanup.py'])
         fixture = ['python3', 'scripts/pki/check-der-ownership.py']
@@ -519,7 +526,7 @@ class ScopedRelease(unittest.TestCase):
              'brynja-legacy-hkdf', '--no-default-features', '--features', 'brynja-crypto/chacha20poly1305-x86,brynja-crypto/chacha20poly1305-neon,brynja-mac-poly1305/poly1305-rvv,brynja-crypto/hazmat-chacha20,brynja-crypto/gmac-execution,brynja-crypto/aes-gcm-execution,brynja-crypto/hazmat-aes-block,brynja-crypto/external-key-provider,brynja-crypto/ghash-runtime-execution'])
         lint = commands['crypto-lint']
         self.assertIn('brynja-cipher-chacha', lint)
-        self.assertEqual(lint[lint.index('--features') + 1], 'brynja-math-fixed/secret-exponent,' + commands['crypto-tests'][-1]
+        self.assertEqual(lint[lint.index('--features') + 1], 'brynja-encoding-der/secret-output,brynja-math-fixed/secret-exponent,' + commands['crypto-tests'][-1]
                          + ',brynja-cipher-chacha/chacha20-sse2,brynja-cipher-chacha/chacha20-neon')
         self.assertEqual(commands['aes-provider-api'],
                          ['python3', 'scripts/aes/check-aes-provider-api.py'])
@@ -591,11 +598,16 @@ class ScopedRelease(unittest.TestCase):
                                  or 'check-aes-kani.py' in arg
                                  or 'check-aes-dataflow.py' in arg for arg in command))
         release = tomllib.loads((scoped.ROOT / 'release-crates.toml').read_text())
-        self.assertEqual(release['release']['version'], '0.34.6')
+        self.assertEqual(release['release']['version'], '0.34.7')
         self.assertEqual(release['release']['baseline'], '0.30.6')
-        self.assertEqual(release['crates']['brynja']['previous_version'], '0.34.5')
+        self.assertEqual(release['crates']['brynja']['previous_version'], '0.34.6')
         self.assertEqual(release['crates']['brynja']['change'], 'metadata')
-        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2', '0.31.3', '0.32.0', '0.32.1', '0.32.2', '0.33.0', '0.33.1', '0.33.2', '0.34.0', '0.34.1', '0.34.2', '0.34.3', '0.34.4', '0.34.5', '0.34.6'])
+        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2', '0.31.3', '0.32.0', '0.32.1', '0.32.2', '0.33.0', '0.33.1', '0.33.2', '0.34.0', '0.34.1', '0.34.2', '0.34.3', '0.34.4', '0.34.5', '0.34.6', '0.34.7'])
+        for name in ('brynja-encoding-ber', 'brynja-encoding-der'):
+            self.assertLess(publisher.PUBLISH_ORDER.index('brynja-encoding-asn1'), publisher.PUBLISH_ORDER.index(name))
+        for name in ('brynja-encoding-asn1', 'brynja-encoding-ber', 'brynja-encoding-der'):
+            self.assertIn(name, packages)
+            self.assertIn(name, commands['crypto-format'])
         self.assertIn('standalone portable Poly1305', plan['scope'])
         for name in ('brynja-cipher-aes', 'brynja-universal-hash-ghash'):
             self.assertLess(publisher.PUBLISH_ORDER.index(name), publisher.PUBLISH_ORDER.index('brynja-aead-gcm'))
@@ -610,7 +622,7 @@ class ScopedRelease(unittest.TestCase):
         self.assertFalse(any('--differential' in cmd for cmd in commands.values()))
         self.assertEqual(release['release']['stage'], 'internal')
         self.assertTrue(release['release']['exceptional'])
-        self.assertIn('Hostile-input DER', release['release']['exception_reason'])
+        self.assertIn('bounded BER input framing', release['release']['exception_reason'])
         self.assertLess(publisher.PUBLISH_ORDER.index('brynja-encoding-der'),
                         publisher.PUBLISH_ORDER.index('brynja-pki'))
         self.assertEqual(release['crates']['brynja-crypto-cpu']['change'], 'code')
@@ -975,7 +987,7 @@ class ScopedRelease(unittest.TestCase):
             self.assertNotEqual(first, second)
             self.assertFalse(second.exists())
         self.assertTrue((stale / 'old-test-binary').is_file())
-        plan = scoped.load('0.34.6')
+        plan = scoped.load('0.34.7')
         for name in ('der-ownership-core', 'der-ownership-adapter', 'prime-field-foundation', 'fixed-limb-foundation', 'chacha20poly1305-vectors', 'poly1305-vectors'):
             self.assertTrue(next(c for c in plan['checks'] if c['id'] == name)['fresh_cargo_target'])
 

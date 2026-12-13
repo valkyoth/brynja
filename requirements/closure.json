@@ -2021,20 +2021,23 @@
       "version": "0.34.6"
     },
     {
-      "boundary": {
-        "class": "planned-authority-admission",
-        "rationale": "Standalone BER needs an authenticated X.680/X.690 type and encoding-rule inventory, edition, errata and rights review. DER acceptance alone does not establish BER framing, decoding of alternative forms or streaming writer coverage."
-      },
-      "requirement_ids": [],
+      "boundary": null,
+      "requirement_ids": [
+        "BRY-REQ-ENC-0005"
+      ],
       "scope": "After v0.34.6, establish the standalone zero-external-dependency no_std brynja-encoding-ber leaf and its complete X.690 BER rule inventory; implement bounded definite and indefinite constructed framing without relaxing strict DER.",
-      "source_ids": [],
+      "source_ids": [
+        "itu:ITU-T.X.680-202102.pdf",
+        "itu:ITU-T.X.690-202102.pdf",
+        "itu:ITU-T.X.690-202109-Err1.pdf"
+      ],
       "title": "BER Ownership And Bounded Framing",
       "version": "0.34.7"
     },
     {
       "boundary": {
         "class": "planned-authority-admission",
-        "rationale": "Standalone BER needs an authenticated X.680/X.690 type and encoding-rule inventory, edition, errata and rights review. DER acceptance alone does not establish BER framing, decoding of alternative forms or streaming writer coverage."
+        "rationale": "BER framing admits X.690 clause 8.1 only. Each subsequent type and encoding alternative needs its own authority and coverage before typed decoding or streaming output can be claimed."
       },
       "requirement_ids": [],
       "scope": "Decode the full BER value and schema inventory, including noncanonical alternatives, constructed strings and exact received bytes; expose bounded borrowed or caller-workspace values without requiring DER normalization.",
@@ -2045,7 +2048,7 @@
     {
       "boundary": {
         "class": "planned-authority-admission",
-        "rationale": "Standalone BER needs an authenticated X.680/X.690 type and encoding-rule inventory, edition, errata and rights review. DER acceptance alone does not establish BER framing, decoding of alternative forms or streaming writer coverage."
+        "rationale": "BER framing admits X.690 clause 8.1 only. Each subsequent type and encoding alternative needs its own authority and coverage before typed decoding or streaming output can be claimed."
       },
       "requirement_ids": [],
       "scope": "Implement paired BER encoding for the entire type/schema inventory in brynja-encoding-ber, including definite and indefinite streaming output, segmented strings and hardened secret-output ownership.",
@@ -26312,7 +26315,7 @@
         "iana.dns-parameters.dns-parameters-4.107.1",
         "iana.dns-parameters.dns-parameters-4.110-127.1",
         "iana.dns-parameters.dns-parameters-4.129-248.1",
-        "iana.dns-parameters.dns-parameters-4.265-32767.1",
+        "iana.dns-parameters.dns-parameters-4.267-32767.1",
         "iana.dns-parameters.dns-parameters-4.32770-61439.1",
         "iana.dns-parameters.dns-parameters-4.61441-65279.1",
         "iana.dns-parameters.dns-parameters-4.65280-65534.1",
@@ -26330,6 +26333,8 @@
         "iana.dns-parameters.dns-parameters-4.a-request-for-some-or-all-records-the-server-has-available.1",
         "iana.dns-parameters.dns-parameters-4.a-well-known-service-description.1",
         "iana.dns-parameters.dns-parameters-4.a6-obsolete-use-aaaa.1",
+        "iana.dns-parameters.dns-parameters-4.ai-discovery-association.1",
+        "iana.dns-parameters.dns-parameters-4.ai-index.1",
         "iana.dns-parameters.dns-parameters-4.an-authoritative-name-server.1",
         "iana.dns-parameters.dns-parameters-4.an-eui-48-address.1",
         "iana.dns-parameters.dns-parameters-4.an-eui-64-address.1",
@@ -26615,6 +26620,7 @@
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.voicemsg.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.vouch.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.vpim.1",
+        "iana.dns-parameters.underscored-globally-scoped-dns-node-names.vtx.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.web.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.x402.1",
         "iana.dns-parameters.underscored-globally-scoped-dns-node-names.xmpp.1",
@@ -26979,6 +26985,19 @@
       "source_ids": [
         "rfc:5958",
         "rfc:8017"
+      ]
+    },
+    {
+      "decision_ids": [
+        "format.ber.framing"
+      ],
+      "id": "BRY-REQ-ENC-0005",
+      "lifecycle": "implemented",
+      "owner": "0.34.7",
+      "source_ids": [
+        "itu:ITU-T.X.680-202102.pdf",
+        "itu:ITU-T.X.690-202102.pdf",
+        "itu:ITU-T.X.690-202109-Err1.pdf"
       ]
     },
     {
@@ -28528,7 +28547,7 @@
       "requirement_ids": [
         "BRY-REQ-DNS-0140"
       ],
-      "sha256": "231f9a863178a59f1d2dadd284987298b082a373866470b38e660f32e2d42856"
+      "sha256": "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6"
     },
     {
       "id": "iana:hpke",
@@ -28649,10 +28668,12 @@
     {
       "id": "itu:ITU-T.X.680-202102.pdf",
       "milestones": [
-        "0.34.0"
+        "0.34.0",
+        "0.34.7"
       ],
       "requirement_ids": [
-        "BRY-REQ-ENC-0002"
+        "BRY-REQ-ENC-0002",
+        "BRY-REQ-ENC-0005"
       ],
       "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
     },
@@ -28662,13 +28683,15 @@
         "0.20.0",
         "0.21.0",
         "0.34.0",
+        "0.34.7",
         "0.89.0",
         "0.90.0",
         "0.91.0"
       ],
       "requirement_ids": [
         "BRY-REQ-ENC-0001",
-        "BRY-REQ-ENC-0002"
+        "BRY-REQ-ENC-0002",
+        "BRY-REQ-ENC-0005"
       ],
       "sha256": "6ac799a2d1ebed36abe39c9eac3586185bfb7db679f801e737189d6fdb1bbd6c"
     },
@@ -28678,13 +28701,15 @@
         "0.20.0",
         "0.21.0",
         "0.34.0",
+        "0.34.7",
         "0.89.0",
         "0.90.0",
         "0.91.0"
       ],
       "requirement_ids": [
         "BRY-REQ-ENC-0001",
-        "BRY-REQ-ENC-0002"
+        "BRY-REQ-ENC-0002",
+        "BRY-REQ-ENC-0005"
       ],
       "sha256": "bb1acaa66a0897f9e53569d3449ce8fbf0892243ddd0cc430c912ed3178d6835"
     },
@@ -31714,6 +31739,12 @@
       ]
     },
     {
+      "id": "format.ber.framing",
+      "requirement_ids": [
+        "BRY-REQ-ENC-0005"
+      ]
+    },
+    {
       "id": "format.delegated-credential",
       "requirement_ids": [
         "BRY-REQ-OPTIONAL-0144"
@@ -32434,7 +32465,7 @@
       ]
     },
     {
-      "id": "iana.dns-parameters.dns-parameters-4.265-32767.1",
+      "id": "iana.dns-parameters.dns-parameters-4.267-32767.1",
       "requirement_ids": [
         "BRY-REQ-DNS-0140"
       ]
@@ -32537,6 +32568,18 @@
     },
     {
       "id": "iana.dns-parameters.dns-parameters-4.a6-obsolete-use-aaaa.1",
+      "requirement_ids": [
+        "BRY-REQ-DNS-0140"
+      ]
+    },
+    {
+      "id": "iana.dns-parameters.dns-parameters-4.ai-discovery-association.1",
+      "requirement_ids": [
+        "BRY-REQ-DNS-0140"
+      ]
+    },
+    {
+      "id": "iana.dns-parameters.dns-parameters-4.ai-index.1",
       "requirement_ids": [
         "BRY-REQ-DNS-0140"
       ]
@@ -34247,6 +34290,12 @@
     },
     {
       "id": "iana.dns-parameters.underscored-globally-scoped-dns-node-names.vpim.1",
+      "requirement_ids": [
+        "BRY-REQ-DNS-0140"
+      ]
+    },
+    {
+      "id": "iana.dns-parameters.underscored-globally-scoped-dns-node-names.vtx.1",
       "requirement_ids": [
         "BRY-REQ-DNS-0140"
       ]

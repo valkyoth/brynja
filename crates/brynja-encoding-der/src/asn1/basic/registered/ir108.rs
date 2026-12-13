@@ -1,7 +1,5 @@
 //! ISO-IR 108; ANSI X3.110-1983 §§4.3–4.4, 5.1–5.4, 6.1–6.2. Syntax only.
 
-use super::{Adjacent, BasicError, c1};
-
 #[cfg(test)]
 mod colour_tests;
 #[cfg(test)]
@@ -20,6 +18,8 @@ mod macro_tests;
 mod tests;
 #[cfg(test)]
 mod wire_tests;
+
+use super::{Adjacent, RegisteredError, c1};
 
 mod macros;
 mod registers;
@@ -42,13 +42,13 @@ enum Previous {
 impl Previous {
     fn adjacent(self) -> Adjacent {
         match self {
-            Self::Graphic => Adjacent::Ir136Spacing,
+            Self::Graphic => Adjacent::IR_136_SPACING,
             Self::Registered(adjacent) => adjacent,
             Self::Start
             | Self::Control
             | Self::Reference(_)
             | Self::Picture
-            | Self::ClearMacros => Adjacent::Other,
+            | Self::ClearMacros => Adjacent::OTHER,
         }
     }
 }
@@ -92,7 +92,7 @@ enum Body {
 }
 
 impl Body {
-    fn boundary<'a>(&mut self, code: u8, data: &'a [u8]) -> Result<&'a [u8], BasicError> {
+    fn boundary<'a>(&mut self, code: u8, data: &'a [u8]) -> Result<&'a [u8], RegisteredError> {
         let (next, tail) = match (code, Controls::Naplps.skip(data)) {
             // §6.2.3: consecutive DEFD advances the slot without a name.
             (0x83, tail) if *self == Self::Glyph => (Self::Glyph, tail),
@@ -101,7 +101,7 @@ impl Body {
                 (Self::Texture, tail)
             }
             (0x85, tail) if *self != Self::Segment => (Self::Segment, tail),
-            _ => return Err(BasicError::UnsupportedRepertoire),
+            _ => return Err(RegisteredError::UnsupportedRepertoire),
         };
         *self = next;
         Ok(tail)
@@ -161,19 +161,19 @@ impl Domain {
 }
 
 // Registered IR 135 has no NAPLPS transport interleaving.
-pub(super) fn after_reset_address(rest: &[u8]) -> Result<&[u8], BasicError> {
+pub(super) fn after_reset_address(rest: &[u8]) -> Result<&[u8], RegisteredError> {
     Controls::Ir136.address(rest, true)
 }
 
 pub(super) struct Session<'a> {
-    profile: super::super::VideotexStringProfile<'a>,
+    profile: super::VideotexStringProfile<'a>,
     state: macros::State,
     names: macros::Names<'a>,
     entered: bool,
 }
 
 impl<'a> Session<'a> {
-    pub(super) fn new(profile: super::super::VideotexStringProfile<'a>) -> Self {
+    pub(super) fn new(profile: super::VideotexStringProfile<'a>) -> Self {
         Self {
             profile,
             state: macros::State::new(profile.presentation),
@@ -182,14 +182,14 @@ impl<'a> Session<'a> {
         }
     }
 
-    pub(super) fn finish(&self) -> Result<(), BasicError> {
+    pub(super) fn finish(&self) -> Result<(), RegisteredError> {
         self.names.finish()
     }
 
     // ECMA-35 §15.4.2 restores the outer ISO 2022 state. The protocol
     // must supply the lifetime of the separate NAPLPS presentation state.
-    fn start(&mut self, body: &[u8]) -> Result<(), BasicError> {
-        use super::super::VideotexReentry;
+    fn start(&mut self, body: &[u8]) -> Result<(), RegisteredError> {
+        use super::VideotexReentry;
         if self.entered {
             match self.profile.reentry {
                 VideotexReentry::Retain => return Ok(()),
@@ -197,7 +197,7 @@ impl<'a> Session<'a> {
                     if self.state != macros::State::new(self.profile.presentation)
                         && !body.starts_with(&[0x1f]) =>
                 {
-                    return Err(BasicError::UnsupportedRepertoire);
+                    return Err(RegisteredError::UnsupportedRepertoire);
                 }
                 _ => (),
             }
@@ -211,10 +211,10 @@ impl<'a> Session<'a> {
 
     /// Return is recognized only between complete items, not inside
     /// a graphic or a format effector's operands.
-    pub(super) fn segment(&mut self, bytes: &'a [u8]) -> Result<&'a [u8], BasicError> {
+    pub(super) fn segment(&mut self, bytes: &'a [u8]) -> Result<&'a [u8], RegisteredError> {
         let mut body = bytes
             .strip_prefix(b"A")
-            .ok_or(BasicError::UnsupportedRepertoire)?;
+            .ok_or(RegisteredError::UnsupportedRepertoire)?;
         self.start(Controls::Naplps.skip(body))?;
         let mut previous = Previous::Start;
         let mut mode = Body::Segment;
@@ -232,7 +232,7 @@ impl<'a> Session<'a> {
             }
             if let [0x1b, b'%', b'@', tail @ ..] = body {
                 if previous == Previous::Start || mode != Body::Segment {
-                    return Err(BasicError::UnsupportedRepertoire);
+                    return Err(RegisteredError::UnsupportedRepertoire);
                 }
                 return Ok(tail);
             }

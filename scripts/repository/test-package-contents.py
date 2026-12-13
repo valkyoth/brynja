@@ -87,6 +87,23 @@ class ContentsTests(unittest.TestCase):
             with self.subTest(wrong=wrong), self.assertRaisesRegex(ValueError, "Poly1305 archive"):
                 contents.validate(crate, self.members + wrong)
 
+    def test_new_codecs_ship_only_the_reviewed_contract_and_notices(self):
+        for name, extras in (("asn1", ["LICENSE-UNICODE", "tests/contents.rs"]), ("ber", ["tests/framing.rs"])):
+            crate = {"name": "brynja-encoding-" + name, "include": [*contents.SOURCE_INCLUDE, *extras]}
+            members = self.members + extras
+            contents.validate(crate, members)
+            for missing in extras:
+                with self.subTest(name=name, missing=missing), self.assertRaises(ValueError):
+                    contents.validate(crate, [item for item in members if item != missing])
+            for extra in ("tests/other.rs", "build.rs", "src/table.txt"):
+                with self.subTest(name=name, extra=extra), self.assertRaises(ValueError):
+                    contents.validate(crate, members + [extra])
+            with self.assertRaises(ValueError):
+                contents.validate(crate, members, ["src/missing.rs"])
+            for edit in ({"exclude": extras}, {"include": [*contents.SOURCE_INCLUDE, "tests/**/*.rs"]}):
+                with self.assertRaises(ValueError):
+                    contents.validate({**crate, **edit}, members)
+
     def test_der_contract_requires_exact_manifest_and_members(self):
         test = "tests/reader_contract.rs"
         notice = "LICENSE-UNICODE"

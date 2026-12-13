@@ -1,5 +1,6 @@
 """Replay the v0.20/v0.21 corpora unchanged against the packaged compatibility API."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -7,6 +8,7 @@ import sys
 import tarfile
 import tomllib
 import asn1_value_policy
+import ber_progress
 import der_progress
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'cryptography'))
@@ -22,6 +24,8 @@ SCHEMA_LIBRARY = {
     'schema::tests::replay_ceiling_covers_default_and_agreed_profiles',
 }
 SCHEMA_CONSUMER = {
+    'isolation::ber_only_lengths_never_cross_the_der_or_pki_boundary',
+    'isolation::framing_does_not_infer_a_type_or_an_agreement',
     'schema::conformance::primitive_examples_check_contents_independently_of_round_trips',
     'schema::conformance::numeric_constructors_match_signed_widths_and_exact_real_octets',
     'schema::conformance::tagged_choice_in_set_omits_default_inside_bounded_sequence',
@@ -68,7 +72,16 @@ def check_standalone_lock(lock, versions):
     if (len(packages) != len(versions)
             or any('source' in p for p in packages)
             or {p['name']: p['version'] for p in packages} != versions):
-        raise ValueError('standalone DER lock must contain only the exact DER and core archives')
+        raise ValueError('standalone DER lock must contain only the exact DER, ASN.1 and core archives')
+
+
+def check_der_baseline(output):
+    # All 284 feature-inclusive library tests at v0.34.6, independent of run order.
+    names = sorted(line[5:-7] for line in output.splitlines()
+                   if line.startswith('test ') and line.endswith(' ... ok'))
+    digest = hashlib.sha256('\n'.join(names).encode()).hexdigest()
+    if digest != '2607eefbe10a1072c8055a8491c946acedc9b5798182d2dba9d3140d1b9f3944':
+        raise ValueError('packaged DER library regression set changed')
 
 
 def main():
@@ -79,15 +92,25 @@ def main():
     destination = args.export
     # Source check on ordinary CI; the named registry check executes the solver.
     asn1_value_policy.validate(ROOT)
+    codec_tests = ber_progress.load()
     checkpoints = der_progress.load(ROOT, strict=args.require_complete)
     leaf = 'brynja-pki'
     fixture = ROOT / 'assurance/der-foundation/consumer'
     direct = 'brynja-encoding-der'
     core = 'brynja-core'
-    with archived_math(leaf, fixture, 'der-foundation-consumer', companion=direct, extra=(core,)) as (helpers, consumer, env, patches, manifests):
+    shared = 'brynja-encoding-asn1'
+    ber = 'brynja-encoding-ber'
+    with archived_math(leaf, fixture, 'der-foundation-consumer', companion=direct,
+                       extra=(core, shared, ber)) as (helpers, consumer, env, patches, manifests):
         run = helpers['run']
         tests = consumer / 'tests'
         tests.mkdir()
+        for target, (name, suite, _) in ber_progress.SUITES.items():
+            package = manifests[name].parent
+            shutil.copyfile(package / 'tests' / (suite + '.rs'), tests / (target + '.rs'))
+            if name == shared and (package / 'LICENSE-UNICODE').read_bytes() != (
+                    ROOT / 'crates' / name / 'LICENSE-UNICODE').read_bytes():
+                raise ValueError('missing or changed Unicode data license in ASN.1 archive')
         # PKI has historically excluded its integration tests from its archive.
         # Only the test inputs come from the checkout, never the implementations.
         for suite in ('asn1.rs', 'der_reader.rs'):
@@ -108,10 +131,31 @@ def main():
         (standalone.parent / 'Cargo.toml').write_text(
             f'[workspace]\nmembers = ["{standalone.name}"]\nresolver = "3"\n')
         run(['cargo', '+' + ENDPOINTS[0], *patches, 'generate-lockfile', '--offline'], standalone, env)
-        standalone_archives = {name: manifests[name] for name in (direct, core)}
+        standalone_archives = {name: manifests[name] for name in (direct, shared, core)}
         versions = {name: tomllib.loads(path.read_text())['package']['version']
                     for name, path in standalone_archives.items()}
         check_standalone_lock(tomllib.loads((standalone.parent / 'Cargo.lock').read_text()), versions)
+        # Run both new packages on their own as well: no feature unification
+        # through the compatibility fixture and no edits to the exported locks.
+        for target, (name, suite, count) in ber_progress.SUITES.items():
+            package = consumer.parent / ('standalone-' + name) / name
+            shutil.copytree(manifests[name].parent, package)
+            (package.parent / 'Cargo.toml').write_text(f'[workspace]\nmembers = ["{name}"]\nresolver = "3"\n')
+            local = {name: package / 'Cargo.toml'}
+            if name == ber:
+                local[shared] = manifests[shared]
+            run(['cargo', '+' + ENDPOINTS[0], *patches, 'generate-lockfile', '--offline'], package, env)
+            for version in ENDPOINTS:
+                cargo = ['cargo', '+' + version, *patches]
+                flags = ['--locked', '--offline']
+                info = run(cargo + ['metadata', '--format-version=1', *flags], package, env)
+                require_archive_graph(json.loads(info.stdout), local)
+                output = run(cargo + ['test', *flags, '--release', '--test', suite], package, env)
+                der_progress.require_passes(codec_tests[target], output.stdout.splitlines())
+                if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in output.stdout:
+                    raise ValueError(f'incomplete standalone {name} suite: {version}')
+                run(cargo + ['test', *flags, '--doc'], package, env)
+                run(cargo + ['check', *flags, '--target', 'thumbv7em-none-eabi'], package, env)
         for version in ENDPOINTS:
             cargo = ['cargo', '+' + version, *patches]
             flags = ['--locked', '--offline']
@@ -119,12 +163,12 @@ def main():
             graph = json.loads(info.stdout)
             require_archive_graph(graph, {k: v for k, v in manifests.items() if k != core})
             packages = {p['name']: p for p in graph['packages']}
-            deps = packages[direct]['dependencies']
-            if ([(d['name'], d['optional']) for d in deps] != [(core, True)]
-                    or [d['name'] for d in packages[leaf]['dependencies']] != [direct]):
-                raise ValueError('DER allows only optional core; PKI must depend only on DER')
+            for name, expected in ((direct, [(core, True), (shared, False)]), (leaf, [(direct, False)]),
+                                   (ber, [(shared, False)]), (shared, [])):
+                if sorted((d['name'], d['optional']) for d in packages[name]['dependencies']) != expected:
+                    raise ValueError(f'packaged codec boundary changed: {name}')
             secret = ['--features', 'secret-output']
-            for features, expected in (([], {direct: manifests[direct]}), (secret, standalone_archives)):
+            for features, expected in (([], {n: manifests[n] for n in (direct, shared)}), (secret, standalone_archives)):
                 info = run(cargo + ['metadata', '--format-version=1', *flags, *features], standalone, env)
                 require_archive_graph(json.loads(info.stdout), expected)
             enabled = json.loads(run(cargo + ['metadata', '--format-version=1', *flags, *secret], consumer, env).stdout)
@@ -408,6 +452,7 @@ def main():
                     raise ValueError(f'missing packaged DER Videotex palette test: {version} {name}')
             run(cargo + ['test', *flags, '--doc'], standalone, env)
             private = run(cargo + ['test', *flags, *secret, '--release', '--lib'], standalone, env)
+            check_der_baseline(private.stdout)
             der_progress.require_passes(SECRET_LIBRARY, private.stdout.splitlines())
             run(cargo + ['test', *flags, *secret, '--doc'], standalone, env)
             private_api = run(cargo + ['test', *flags, *secret, '--release', '--lib'], consumer, env)
@@ -417,8 +462,11 @@ def main():
             if f'test result: ok. {external + len(SECRET_CONSUMER)} passed; 0 failed; 0 ignored;' not in private_api.stdout:
                 raise ValueError(f'incomplete packaged DER secret-output suite: {version}')
             for target, count in ((['--lib'], external), (['--test', 'der_reader'], 14), (['--test', 'asn1'], 9),
-                                  (['--test', 'direct_der_reader'], 14), (['--test', 'direct_asn1'], 9)):
+                                  (['--test', 'direct_der_reader'], 14), (['--test', 'direct_asn1'], 9),
+                                  *((['--test', n], count) for n, (_, _, count) in ber_progress.SUITES.items())):
                 result = run(cargo + ['test', *flags, '--release', *target], consumer, env)
+                if target[-1] in codec_tests:
+                    der_progress.require_passes(codec_tests[target[-1]], result.stdout.splitlines())
                 if target == ['--lib']:
                     der_progress.require_passes({der_progress.EXTERNAL} | SCHEMA_CONSUMER, result.stdout.splitlines())
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
@@ -426,19 +474,19 @@ def main():
             run(cargo + ['check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
             registered = sum(line.startswith('test asn1::basic::registered::') and line.endswith(' ... ok') for line in writer)
             passed = sum(line.startswith('test ') and line.endswith(' ... ok') for line in writer)
-            print(f'DER archives {version}: framing 14 + values 9 per route, external {external}; Cortex-M PASS; '
+            print(f'Codec archives {version}: ASN.1 5 + BER 12, DER framing 14 + values 9 per route, external {external}; Cortex-M PASS; '
                   f'standalone reader 3 and {passed} library tests (including {registered} registered strings); '
                   f'plus secret-output {len(SECRET_LIBRARY)} library and {len(SECRET_CONSUMER)} consumer cases; doctests PASS')
         if destination is not None:
             # Use paths relative to this external manifest, never back into the checkout.
             with (consumer / 'Cargo.toml').open('a') as manifest:
                 manifest.write('\n[patch.crates-io]\n')
-                for name in (leaf, direct, core):
+                for name in (leaf, direct, core, shared, ber):
                     manifest.write(f'{name} = {{ path = "vendor/{name}" }}\n')
             with tarfile.open(destination, 'x:') as archive:
                 for item in ('Cargo.toml', 'Cargo.lock', 'src', 'tests'):
                     archive.add(consumer / item, arcname=item)
-                for name in (leaf, direct, core):
+                for name in (leaf, direct, core, shared, ber):
                     archive.add(manifests[name].parent, arcname=f'vendor/{name}')
                 archive.add(Path(__file__).with_name('der_hosted.py'), arcname='der_hosted.py')
 

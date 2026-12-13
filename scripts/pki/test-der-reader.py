@@ -37,6 +37,7 @@ def reject(label: str, mutation) -> None:
 
 
 def main() -> int:
+    policy.validate(ROOT)  # A broken baseline must not make every rejection pass.
     reject("unsafe", lambda root: replace(root, policy.READER, "pub fn next_event", "pub unsafe fn next_event"))
     reject("ffi", lambda root: replace(root, policy.DER, "mod tag;", 'extern "C" {}\nmod tag;'))
     reject("std", lambda root: replace(root, policy.ERROR, "pub enum", "use std::vec::Vec;\npub enum"))

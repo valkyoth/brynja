@@ -150,8 +150,8 @@ rationale = "These validation milestones require a dated, rights-reviewed FIPS 1
 
 [[plan_boundary]]
 class = "planned-authority-admission"
-versions = ["0.34.7", "0.34.8", "0.34.9"]
-rationale = "Standalone BER needs an authenticated X.680/X.690 type and encoding-rule inventory, edition, errata and rights review. DER acceptance alone does not establish BER framing, decoding of alternative forms or streaming writer coverage."
+versions = ["0.34.8", "0.34.9"]
+rationale = "BER framing admits X.690 clause 8.1 only. Each subsequent type and encoding alternative needs its own authority and coverage before typed decoding or streaming output can be claimed."
 
 [[plan_boundary]]
 class = "internal-security-design"

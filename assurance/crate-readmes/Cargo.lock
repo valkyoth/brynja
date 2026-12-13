@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "brynja"
-version = "0.34.6"
+version = "0.34.7"
 dependencies = [
  "brynja-core",
  "brynja-crypto",
@@ -63,6 +63,8 @@ dependencies = [
  "brynja-crypto-cpu",
  "brynja-crypto-cpu-std",
  "brynja-dtls",
+ "brynja-encoding-asn1",
+ "brynja-encoding-ber",
  "brynja-encoding-der",
  "brynja-hash-core",
  "brynja-hash-parallel",
@@ -147,8 +149,22 @@ name = "brynja-dtls"
 version = "0.1.10"
 
 [[package]]
+name = "brynja-encoding-asn1"
+version = "0.1.0"
+
+[[package]]
+name = "brynja-encoding-ber"
+version = "0.1.0"
+dependencies = [
+ "brynja-encoding-asn1",
+]
+
+[[package]]
 name = "brynja-encoding-der"
 version = "0.1.0"
+dependencies = [
+ "brynja-encoding-asn1",
+]
 
 [[package]]
 name = "brynja-hash-core"

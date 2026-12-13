@@ -1,8 +1,8 @@
 //! Graphic decoding shared by active, single-shifted and post-reset registers.
 use super::super::super::{Pending, accented};
 use super::{
-    Adjacent, BasicError, BasicType, Controls, G0, Invalid, Previous, Registers, Set, Shift, Slot,
-    c0, g0_designation, g1,
+    Adjacent, Controls, G0, Invalid, Previous, RegisteredError, RegisteredKind, Registers, Set,
+    Shift, Slot, c0, g0_designation, g1,
 };
 
 impl Registers {
@@ -11,7 +11,7 @@ impl Registers {
         mark: u8,
         rest: &'a [u8],
         primary: c0::Set,
-    ) -> Result<&'a [u8], BasicError> {
+    ) -> Result<&'a [u8], RegisteredError> {
         let (base, tail) = match rest {
             [b' ', tail @ ..] if self.left().has_space_delete() => {
                 return Ok(tail);
@@ -45,7 +45,7 @@ impl Registers {
         mut mark: u8,
         mut rest: &'a [u8],
         primary: c0::Set,
-    ) -> Result<&'a [u8], BasicError> {
+    ) -> Result<&'a [u8], RegisteredError> {
         let c = Controls::Naplps;
         loop {
             rest = c.skip(rest);
@@ -90,11 +90,11 @@ impl Registers {
         previous: Previous,
         primary: c0::Set,
         controls: Controls,
-    ) -> Result<(Previous, &'a [u8]), BasicError> {
+    ) -> Result<(Previous, &'a [u8]), RegisteredError> {
         let cell = byte & 0x7f;
         let rest = match set {
             Set::Primary if b"AEIOUY".contains(&cell) => {
-                return Ok((Previous::Registered(Adjacent::Ir6Vowel), tail));
+                return Ok((Previous::Registered(Adjacent::IR_6_VOWEL), tail));
             }
             Set::Primary if (0x21..=0x7e).contains(&cell) => tail,
             Set::Supplementary if matches!(cell,0x21..=0x3f | 0x50..=0x7e) => tail,
@@ -105,22 +105,22 @@ impl Registers {
             Set::Mosaic if matches!(cell,0x20..=0x3f | 0x5f..=0x7f) => tail,
             Set::Drcs => tail, // all 96 slots are spacing, including undefined slots (§5.6)
             Set::RegisteredG0(chart) if (0x21..=0x7e).contains(&byte) => {
-                let (pending, rest) = Pending::None.consume(chart, byte, tail)?;
-                if pending != Pending::None {
+                let (pending, rest) = Pending::NONE.consume(chart, byte, tail)?;
+                if pending != Pending::NONE {
                     return self.finish_registered(pending, rest, primary);
                 }
                 return Ok((
                     Previous::Registered(previous.adjacent().graphic(
                         chart,
                         byte,
-                        Pending::None,
+                        Pending::NONE,
                     )?),
                     rest,
                 ));
             }
             Set::RegisteredG1(chart) => {
                 let pending = chart.following(cell | 0x80, previous.adjacent())?;
-                if chart == g1::G1::Ir180 {
+                if chart == g1::G1::IR_180 {
                     return Ok((Previous::Registered(chart.adjacency(cell | 0x80)), tail));
                 }
                 return self.finish_registered(pending, tail, primary);
@@ -136,7 +136,7 @@ impl Registers {
         &self,
         prefix: Pending,
         bytes: &'a [u8],
-    ) -> Result<(Pending, &'a [u8]), BasicError> {
+    ) -> Result<(Pending, &'a [u8]), RegisteredError> {
         let (&byte, tail) = bytes.split_first().ok_or(Invalid)?;
         let set = match byte {
             0x20..=0x7f => self.left(),
@@ -154,7 +154,7 @@ impl Registers {
                 prefix.consume(chart, byte, tail)
             }
             Set::Primary if (0x21..=0x7e).contains(&(byte & 0x7f)) => {
-                prefix.consume(G0::Ir6, byte & 0x7f, tail)
+                prefix.consume(G0::IR_6, byte & 0x7f, tail)
             }
             _ => Err(Invalid),
         }
@@ -165,12 +165,12 @@ impl Registers {
         mut pending: Pending,
         mut rest: &'a [u8],
         primary: c0::Set,
-    ) -> Result<(Previous, &'a [u8]), BasicError> {
-        while pending != Pending::None {
+    ) -> Result<(Previous, &'a [u8]), RegisteredError> {
+        while pending != Pending::NONE {
             // A G0 companion designation must introduce a real cell, never
             // SPACE or DELETE. Only SI may be needed to actually invoke G0.
             if let [0x1b, i @ (b'(' | b'$' | b'&'), data @ ..] = rest {
-                let (chart, data) = g0_designation(BasicType::GeneralString, *i, data)?;
+                let (chart, data) = g0_designation(RegisteredKind::GeneralString, *i, data)?;
                 let set = Set::from_g0(chart);
                 if self.slots.contains(&set) {
                     return Err(Invalid);
@@ -192,7 +192,7 @@ impl Registers {
                 // Both halves can invoke the same IR 142 chart. A lock
                 // changes only the area, not the pending underline.
                 let (set, data, _) = self.select(Some(Slot::G1), rest, Controls::Ir136, primary)?;
-                if !matches!(set, Set::RegisteredG1(g1::G1::Ir142)) {
+                if !matches!(set, Set::RegisteredG1(g1::G1::IR_142)) {
                     return Err(Invalid);
                 }
                 rest = data;
@@ -209,6 +209,6 @@ impl Registers {
             }
             (pending, rest) = self.registered_step(pending, rest)?;
         }
-        Ok((Previous::Registered(Adjacent::Graphic), rest))
+        Ok((Previous::Registered(Adjacent::GRAPHIC), rest))
     }
 }

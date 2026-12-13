@@ -9,7 +9,7 @@ import itertools
 from pathlib import Path
 import re
 
-TABLE = Path(__file__).resolve().parents[2] / 'crates/brynja-encoding-der/src/asn1/basic/iri/repertoire.rs'
+TABLE = Path(__file__).resolve().parents[2] / 'crates/brynja-encoding-asn1/src/iri/repertoire.rs'
 DIGEST = '90b45b777346bef027556f9c6cb3ea5d7d745bd60d6762855c08d8a22d34f771'
 AGE_DIGEST = '33fa45b76ed5d84437103a6366b855c4390084fdd2c4878e1ffbb6e7c4b2d4e1'
 

@@ -1,7 +1,7 @@
 //! T.101 control definitions in GeneralString, including the continuation
 //! after an IR 135 reset. Only the defining C1 owns its boundaries.
-use super::{Adjacent, BasicError, BasicType, Pending, c0, c1, invocation, ir108};
-use BasicError::UnsupportedRepertoire;
+use super::{Adjacent, Pending, RegisteredError, RegisteredKind, c0, c1, invocation, ir108};
+use RegisteredError::UnsupportedRepertoire;
 use c1::{Area, GraphicContext};
 
 struct Body {
@@ -27,7 +27,11 @@ struct Frame {
 }
 
 impl Frame {
-    fn open<'a>(local: &Body, command: u8, rest: &'a [u8]) -> Result<(Self, &'a [u8]), BasicError> {
+    fn open<'a>(
+        local: &Body,
+        command: u8,
+        rest: &'a [u8],
+    ) -> Result<(Self, &'a [u8]), RegisteredError> {
         let owner = local.supplementary;
         let (stored, bytes) = match (owner, command, rest) {
             (c1::Set::Ir133, 0x95, [selector @ 0x40..=0x42, 0x20..=0x7f, tail @ ..]) => {
@@ -91,13 +95,13 @@ pub(super) fn read<'a>(
     supplementary: c1::Set,
     graphics: &mut GraphicContext,
     primary: &mut c0::Set,
-) -> Result<&'a [u8], BasicError> {
+) -> Result<&'a [u8], RegisteredError> {
     let mut local = Body {
         graphics: *graphics,
         format: ir108::Format::INITIAL,
         primary: *primary,
         supplementary,
-        previous: Adjacent::Other,
+        previous: Adjacent::OTHER,
         area: Area::OUTSIDE,
     };
     // A second introducer for the same C1 closes the first definition.
@@ -120,11 +124,11 @@ pub(super) fn read<'a>(
             (owner, local.primary),
             code,
             tail,
-            Pending::None,
+            Pending::NONE,
             local.graphics,
             local.previous,
         )? {
-            local.previous = Adjacent::Other;
+            local.previous = Adjacent::OTHER;
             bytes = tail;
             continue;
         }
@@ -132,7 +136,7 @@ pub(super) fn read<'a>(
             local.graphics = GraphicContext::AfterReset(ir108::Registers::INITIAL);
             local.format = ir108::Format::INITIAL;
             local.supplementary = c1::Set::Ir136;
-            local.previous = Adjacent::Other;
+            local.previous = Adjacent::OTHER;
             bytes = ir108::after_reset_address(tail)?;
             continue;
         }
@@ -147,7 +151,7 @@ pub(super) fn read<'a>(
                 .filter(|f| f.owner == owner)
                 .ok_or(UnsupportedRepertoire)?;
             frame.close(&mut local);
-            local.previous = Adjacent::Other;
+            local.previous = Adjacent::OTHER;
             active = suspended.take();
             if active.is_none() && matches!(local.graphics, GraphicContext::Ordinary(..)) {
                 (*graphics, *primary) = (local.graphics, local.primary);
@@ -157,7 +161,7 @@ pub(super) fn read<'a>(
             continue;
         }
         if owner.definition_start(code) {
-            local.previous = Adjacent::Other;
+            local.previous = Adjacent::OTHER;
             if let Some(frame) = active.take() {
                 if owner == frame.owner {
                     if code == 0x83 && frame.glyph {
@@ -195,7 +199,7 @@ impl Body {
         bytes: &'a [u8],
         tail: &'a [u8],
         photo: bool,
-    ) -> Result<&'a [u8], BasicError> {
+    ) -> Result<&'a [u8], RegisteredError> {
         if let [0x1b, b'!', rest @ ..] = bytes {
             // Validate immediate use in this loop, without handing an NSR
             // (and the rest of the caller's value) to the top-level decoder.
@@ -209,17 +213,17 @@ impl Body {
             let (next, operand) = self.supplementary.replace(
                 next,
                 operand,
-                BasicType::GeneralString,
-                Pending::None,
+                RegisteredKind::GeneralString,
+                Pending::NONE,
             )?;
             self.supplementary = next;
             if !operand.first().is_some_and(|b| next.filing_operand(*b)) {
-                self.previous = Adjacent::Other;
+                self.previous = Adjacent::OTHER;
             }
             return Ok(operand);
         }
         let previous = self.previous;
-        self.previous = Adjacent::Other;
+        self.previous = Adjacent::OTHER;
         if self.supplementary.c1_shift(code)
             && let GraphicContext::AfterReset(regs) = &mut self.graphics
         {
@@ -246,7 +250,7 @@ impl Body {
             0x80..=0x9f => self.supplementary.consume(
                 code,
                 tail,
-                Pending::None,
+                Pending::NONE,
                 self.graphics,
                 previous,
                 self.primary,
@@ -261,9 +265,9 @@ impl Body {
             0..=0x1f => {
                 let rest =
                     self.primary
-                        .consume(code, tail, Pending::None, previous, self.graphics)?;
+                        .consume(code, tail, Pending::NONE, previous, self.graphics)?;
                 if self.primary.is_backspace(code) {
-                    self.previous = previous.backspace(self.primary, rest)?;
+                    self.previous = c0::backspace(previous, self.primary, rest)?;
                 }
                 Ok(rest)
             }
@@ -271,7 +275,11 @@ impl Body {
         }
     }
 
-    fn changed<'a>(&mut self, bytes: &'a [u8], previous: Adjacent) -> Result<&'a [u8], BasicError> {
+    fn changed<'a>(
+        &mut self,
+        bytes: &'a [u8],
+        previous: Adjacent,
+    ) -> Result<&'a [u8], RegisteredError> {
         let GraphicContext::Ordinary(current, active) = &mut self.graphics else {
             return Err(UnsupportedRepertoire);
         };

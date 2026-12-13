@@ -15,6 +15,7 @@ secret-output = ["dep:brynja-core"]
 
 [dependencies]
 brynja-core = { workspace = true, optional = true }
+brynja-encoding-asn1.workspace = true
 
 [lints]
 workspace = true

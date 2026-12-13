@@ -1,18 +1,19 @@
 //! ISO-IR 56/77 CSI: ISO 6429:1983 Tables 2–3, §§5.3–5.4 and ECMA-48:1984 §8.2.
 //! Recognise boundaries only. Counts never index memory or affect the host.
-use super::{Adjacent, BasicError};
+use super::{RegisteredError, charts::Adjacent};
 
 // ISO-IR 77, DCS/OSC/PM/APC: these are bit combinations, not characters
 // decoded with the surrounding G0/G1 or C0. Do not execute, normalize or
 // scan past a bad octet looking for a later terminator.
-pub(super) fn command_string(bytes: &[u8]) -> Result<&[u8], BasicError> {
+/// Consume an IR 77 command string, returning the suffix after its terminator.
+pub fn command_string(bytes: &[u8]) -> Result<&[u8], RegisteredError> {
     let end = bytes
         .iter()
         .position(|b| !matches!(b, 0x08..=0x0d | 0x20..=0x7e))
-        .ok_or(BasicError::UnsupportedRepertoire)?;
+        .ok_or(RegisteredError::UnsupportedRepertoire)?;
     match bytes.get(end..) {
         Some([0x9c, tail @ ..]) => Ok(tail),
-        _ => Err(BasicError::UnsupportedRepertoire),
+        _ => Err(RegisteredError::UnsupportedRepertoire),
     }
 }
 
@@ -47,12 +48,9 @@ fn selector(digits: &[u8]) -> Option<u8> {
     }
 }
 
-pub(super) fn sequence(
-    bytes: &[u8],
-    previous: Adjacent,
-    private: bool,
-) -> Result<&[u8], BasicError> {
-    let unsupported = BasicError::UnsupportedRepertoire;
+/// Consume control sequence operands and return the unconsumed suffix.
+pub fn sequence(bytes: &[u8], previous: Adjacent, private: bool) -> Result<&[u8], RegisteredError> {
+    let unsupported = RegisteredError::UnsupportedRepertoire;
     let end = bytes
         .iter()
         .position(|b| !(0x30..=0x3f).contains(b))

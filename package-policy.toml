@@ -182,10 +182,22 @@ required = ["brynja-crypto-cpu", "brynja-hash-sha2"]
 optional = { sponge-execution = "brynja-hash-sha3", protected-memory = "brynja-core", strict-kmac = "brynja-mac-kmac", strict-tuplehash = "brynja-hash-tuple", hmac-execution = "brynja-mac-hmac" }
 features = ["runtime-execution", "sha256-batch"]
 
-[packages.brynja-encoding-der]
+[packages.brynja-encoding-asn1]
 class = "modern-shared"
 publish = "crates-io"
 required = []
+optional = {}
+
+[packages.brynja-encoding-ber]
+class = "modern-shared"
+publish = "crates-io"
+required = ["brynja-encoding-asn1"]
+optional = {}
+
+[packages.brynja-encoding-der]
+class = "modern-shared"
+publish = "crates-io"
+required = ["brynja-encoding-asn1"]
 optional = { secret-output = "brynja-core" }
 
 [packages.brynja-pki]

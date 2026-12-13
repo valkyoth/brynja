@@ -10,6 +10,7 @@ from pathlib import Path
 
 
 LIB = Path("crates/brynja-pki/src/lib.rs")
+IDENTIFIER = Path("crates/brynja-encoding-asn1/src/identifier.rs")
 DER = Path("crates/brynja-encoding-der/src/der.rs")
 ERROR = Path("crates/brynja-encoding-der/src/der/error.rs")
 LIMITS = Path("crates/brynja-encoding-der/src/der/limits.rs")
@@ -17,13 +18,14 @@ READER = Path("crates/brynja-encoding-der/src/der/reader.rs")
 TAG = Path("crates/brynja-encoding-der/src/der/tag.rs")
 MANIFEST = Path("crates/brynja-pki/Cargo.toml")
 PACKAGE_POLICY = Path("package-policy.toml")
-SOURCES = (LIB, DER, ERROR, LIMITS, READER, TAG)
+SOURCES = (IDENTIFIER, LIB, DER, ERROR, LIMITS, READER, TAG)
 EXPECTED_SHA256 = {
+    IDENTIFIER: "f7dbd343ec3504ec115179a0d6bb5a893b2fed27d82c1a4dd99d85640682fae7",
     LIB: "9c112442ef79295cb573c1167988e5d70b3fa099026b9aebc972d40e5d68bb31",
     DER: "9cdbade4dc46c56a0cb82e185b74f3991a53a8a817ef242e7ddbcbb2f0399c5a",
     ERROR: "e5a46237a5c3ad984ed9295b0f26da3bd8bee13d3488cf3b57f59413bfc566b9",
     LIMITS: "ff94ef0439d57f4165aafac9d5082a2599158a98a6495b3dee48f8093e2b9612",
-    READER: "c89150d2ec8ea63c10a2d9f3c11c40c7e5c3c1819e5195618b618a14c5e195e4",
+    READER: "e2426f5e1a085fd0ceddad4bd04fbc10f1e8ddd87cd865ea53f5f9c40f1dec39",
     TAG: "44639647920a1a75bd5150a9d322b163828999d26024551fd4319b5f4fdfa0e4",
 }
 
@@ -110,6 +112,8 @@ def validate_structure(sources: dict[Path, tuple[str, str]]) -> None:
     if re.search(r"pub\s+(input_bytes|depth|nodes|children|work):", limits):
         fail("DER limits became caller-mutable")
 
+    for token in ("prefix == 0 && group == 0", "number < 31", "checked_mul(128)"):
+        require(sources[IDENTIFIER][1], token, "shared high-tag reader")
     reader = sources[READER][1]
     for token in (
         "pub struct Reader<'input, const STACK: usize>",

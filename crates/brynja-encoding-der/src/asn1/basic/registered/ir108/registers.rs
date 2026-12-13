@@ -1,8 +1,8 @@
 //! X3.110 Table 1 designates a set in a slot; Table 2 invokes a slot in an area.
 
-use super::super::{Adjacent, BasicType, G0, c0, g0_designation, g1};
-use super::{BasicError, Controls, Domain, Previous, wire};
-use BasicError::UnsupportedRepertoire as Invalid;
+use super::super::{Adjacent, G0, RegisteredKind, c0, g0_designation, g1};
+use super::{Controls, Domain, Previous, RegisteredError, wire};
+use RegisteredError::UnsupportedRepertoire as Invalid;
 
 mod text;
 
@@ -28,8 +28,8 @@ pub(super) enum Set {
 impl Set {
     fn from_g0(chart: G0) -> Self {
         match chart {
-            G0::Ir6 => Self::Primary,
-            G0::Ir128 => Self::Supplementary,
+            G0::IR_6 => Self::Primary,
+            G0::IR_128 => Self::Supplementary,
             _ => Self::RegisteredG0(chart),
         }
     }
@@ -113,8 +113,8 @@ impl Registers {
             return super::c1::direct_character(bytes, |prefix, input| {
                 let (&first, remaining) = input.split_first()?;
                 let (pending, end) = self.registered_step(prefix, input).ok()?;
-                let multibyte =
-                    first < 0x80 && matches!(self.left(), Set::RegisteredG0(G0::Multibyte(_)));
+                let multibyte = first < 0x80
+                    && matches!(self.left(), Set::RegisteredG0(chart) if chart.is_multibyte());
                 (multibyte || end.len() == remaining.len()).then_some((pending, end))
             });
         }
@@ -153,7 +153,7 @@ impl Registers {
         bytes: &'a [u8],
         primary: c0::Set,
         previous: Adjacent,
-    ) -> Result<(Adjacent, &'a [u8]), BasicError> {
+    ) -> Result<(Adjacent, &'a [u8]), RegisteredError> {
         let (previous, rest) =
             self.registered_item(bytes, None, Previous::Registered(previous), primary)?;
         let adjacent = previous.adjacent();
@@ -171,7 +171,7 @@ impl Registers {
         tail: &'a [u8],
         primary: c0::Set,
         previous: Adjacent,
-    ) -> Result<(Adjacent, &'a [u8]), BasicError> {
+    ) -> Result<(Adjacent, &'a [u8]), RegisteredError> {
         let slot = match code {
             0x8e => Slot::G2,
             0x8f => Slot::G3,
@@ -191,7 +191,7 @@ impl Registers {
         Ok((effect.adjacent(), end))
     }
 
-    fn designate(&mut self, intermediate: u8, final_byte: u8) -> Result<Slot, BasicError> {
+    fn designate(&mut self, intermediate: u8, final_byte: u8) -> Result<Slot, RegisteredError> {
         let [a, b, c, d] = &mut self.slots;
         let (slot, old) = match intermediate {
             b'(' => (Slot::G0, a),
@@ -218,7 +218,10 @@ impl Registers {
 
     // The compact profile requires a designation or lock to introduce
     // an item from that very slot. No pending state crosses a segment.
-    fn designation<'a>(&mut self, body: &'a [u8]) -> Result<(Option<Slot>, &'a [u8]), BasicError> {
+    fn designation<'a>(
+        &mut self,
+        body: &'a [u8],
+    ) -> Result<(Option<Slot>, &'a [u8]), RegisteredError> {
         let c = Controls::Naplps;
         if let Some((i @ (b'('..=b'+' | b'-'..=b'/'), data)) = c.esc(body) {
             let (&f, tail) = c.skip(data).split_first().ok_or(Invalid)?;
@@ -230,7 +233,7 @@ impl Registers {
     // X3.110 §4.3.2 and Table 2: in the presentation grammar a
     // designation and a locking shift are persistent commands. SS2/3 are
     // still tied to one graphic, unless interrupted by a C0 command.
-    fn format<'a>(&mut self, body: &'a [u8]) -> Result<Option<&'a [u8]>, BasicError> {
+    fn format<'a>(&mut self, body: &'a [u8]) -> Result<Option<&'a [u8]>, RegisteredError> {
         if !self.presentation {
             return Ok(None);
         }
@@ -261,7 +264,7 @@ impl Registers {
         body: &'a [u8],
         domain: &mut Domain,
         previous: Previous,
-    ) -> Result<(Previous, &'a [u8]), BasicError> {
+    ) -> Result<(Previous, &'a [u8]), RegisteredError> {
         if let Some(next) = self.format(body)? {
             return Ok((Previous::Control, next));
         }
@@ -286,15 +289,15 @@ impl Registers {
         domain: Option<&mut Domain>,
         previous: Previous,
         primary: c0::Set,
-    ) -> Result<(Previous, &'a [u8]), BasicError> {
+    ) -> Result<(Previous, &'a [u8]), RegisteredError> {
         let (slot, new, rest) = match body {
             [0x1b, i @ (b'(' | b'$' | b'&'), rest @ ..] => {
-                let (chart, rest) = g0_designation(BasicType::GeneralString, *i, rest)?;
+                let (chart, rest) = g0_designation(RegisteredKind::GeneralString, *i, rest)?;
                 (Slot::G0, Set::from_g0(chart), rest)
             }
             [0x1b, b'-', f, rest @ ..] => {
                 let new = match g1::chart(*f)? {
-                    g1::G1::Ir129 => Set::Mosaic,
+                    g1::G1::IR_129 => Set::Mosaic,
                     chart => Set::RegisteredG1(chart),
                 };
                 (Slot::G1, new, rest)
@@ -346,7 +349,7 @@ impl Registers {
         body: &'a [u8],
         controls: Controls,
         primary: c0::Set,
-    ) -> Result<(Set, &'a [u8], Shift), BasicError> {
+    ) -> Result<(Set, &'a [u8], Shift), RegisteredError> {
         let (slot, bytes, shift) =
             if let Some((low, slot, bytes)) = Self::lock(body, controls, primary) {
                 let active = if low { &mut self.gl } else { &mut self.gr };
@@ -392,7 +395,7 @@ impl Registers {
         previous: Previous,
         controls: Controls,
         primary: c0::Set,
-    ) -> Result<(Previous, &'a [u8]), BasicError> {
+    ) -> Result<(Previous, &'a [u8]), RegisteredError> {
         let old_left = self.left();
         let (set, bytes, shift) = self.select(required, body, controls, primary)?;
         let [byte @ (0x20..=0x7f | 0xa0..=0xff), tail @ ..] = bytes else {
@@ -430,9 +433,9 @@ impl Registers {
                         && !old_left.has_space_delete())) =>
             {
                 let previous = if *byte == b' ' {
-                    Adjacent::Space
+                    Adjacent::SPACE
                 } else {
-                    Adjacent::Other
+                    Adjacent::OTHER
                 };
                 Ok((Previous::Registered(previous), tail))
             }

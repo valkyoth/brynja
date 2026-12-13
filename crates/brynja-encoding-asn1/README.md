@@ -1,0 +1,65 @@
+<p align="center">
+  <b>Security-first, first-party Rust, no_std cryptography and secure protocols.</b><br>
+  Built in small reviewable releases with strict modern, legacy, and research isolation.
+</p>
+
+<div align="center">
+  <a href="https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-asn1">Source (unpublished)</a>
+  |
+  <a href="https://github.com/valkyoth/brynja/blob/main/crates/brynja-encoding-asn1/src/lib.rs">API source</a>
+  |
+  <a href="https://github.com/valkyoth/brynja/blob/main/docs/RELEASE_PLAN.md">Release Plan</a>
+  |
+  <a href="https://github.com/valkyoth/brynja/blob/main/docs/threat-model.md">Threat Model</a>
+  |
+  <a href="https://github.com/valkyoth/brynja/blob/main/SECURITY.md">Security</a>
+</div>
+
+<br>
+
+<p align="center">
+  <a href="https://github.com/valkyoth/brynja">
+    <img width="840" src="https://raw.githubusercontent.com/valkyoth/brynja/main/.github/images/brynja.webp" alt="Brynja security-first Rust cryptography and secure protocols overview">
+  </a>
+</p>
+
+# brynja-encoding-asn1
+
+> [Official Brynja crate directory](https://github.com/valkyoth/brynja#workspace) · [Modern façade on crates.io](https://crates.io/crates/brynja).
+> This dependency-free `no_std` foundation is unpublished. Most applications
+> should select [strict DER](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-der)
+> or [BER framing](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-ber) instead.
+
+The two codecs share identifiers and reusable ASN.1 contents checks.
+This crate has no framing policy, type dispatch, allocation, or `unsafe` code.
+A successful lookup does **not** make a complete BER or DER value.
+
+| Shared building block | Implemented | Independently verified |
+| --- | :---: | :---: |
+| Identifier class, constructed bit and checked base-128 high tags | ✅ | ❌ |
+| Signed INTEGER minimality, binary OID groups and OID-IRI spelling | ✅ | ❌ |
+| Character alphabets, scalar checks and transfer repertoires | ✅ | ❌ |
+| ISO 2022 charts, multibyte pairs, combining marks, selected control operands | ✅ | ❌ |
+| Six JAPAN/MARC IR 74 CEX operands by agreement with IR 168 in GL | ✅ | ❌ |
+| Full JIS C 6225:1979 CEX command and operand table | ❌ | ❌ |
+
+## Contents, not frames
+
+```rust
+use brynja_encoding_asn1::number::{minimal_integer, validate_groups};
+
+assert!(minimal_integer(&[0, 0x80])); // +128 needs the leading zero
+assert!(!minimal_integer(&[0, 0x7f]));
+assert!(validate_groups(&[42, 0x81, 1]).is_ok());
+```
+
+Choose the ASN.1 type and enforce byte and work ceilings **before** calling
+these routines. Validate a complete contents stream, not fragments in isolation.
+The restricted string transfer checks use the pinned ISO 10646:2003 assignments
+(Unicode 4.0); scalar validity alone is a different check. ISO 2022 lookups do
+not choose a register, authorize a shift or sanitize text for display. Other
+Japanese CEX commands remain unsupported until the missing standard is available.
+
+The calling codec owns length rules, end-of-contents, schema and string
+invocation policy. In particular DER owns X.690 §11.4 restrictions. BER
+v0.34.7 consumes only the shared identifier logic.

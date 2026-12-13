@@ -157,7 +157,7 @@ def test() -> None:
     assert len(register["authorities"]) == 132
     notation = next(row for row in register["authorities"] if row["id"] == "itu:ITU-T.X.680-202102.pdf")
     assert notation["last_successful_observation"] == "2026-12-02"
-    assert notation["affected_requirements"] == ["BRY-REQ-ENC-0002"]
+    assert notation["affected_requirements"] == ["BRY-REQ-ENC-0002", "BRY-REQ-ENC-0005"]
     assert {row["id"].split(":", 1)[0] for row in register["authorities"]} == {
         "iana", "itu", "nist", "rfc", "riscv"
     }

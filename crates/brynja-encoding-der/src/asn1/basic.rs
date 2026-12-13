@@ -1,21 +1,20 @@
 //! Strict, public universal primitive codecs. No schema or key semantics.
 
-use super::{
-    Asn1Error, CanonicalInteger, CharacterString, CharacterStringKind, bit_string, integer,
-    object_identifier, time, value,
-};
+use super::{Asn1Error, CanonicalInteger, CharacterStringKind, bit_string, time, value};
 use crate::{DerError, DerEvent, DerFramePlan, DerLimits, DerWriteError, Reader, TagClass};
 
 mod duration;
 mod general_time;
 mod profile;
 pub use profile::{GeneralStringProfile, VideotexReentry, VideotexStringProfile};
-mod iri;
+#[cfg(test)]
+mod iri {
+    mod tests;
+}
 #[cfg(kani)]
 mod proofs;
 mod real;
 mod registered;
-mod text;
 pub use real::RealParts;
 #[cfg(test)]
 mod tests;
@@ -174,22 +173,30 @@ impl BasicType {
                 CanonicalInteger::from_contents(contents).map(|_| ())
             }
             Self::BitString => bit_string::bit_contents(contents).map(|_| ()),
-            Self::OidIri | Self::RelativeOidIri => iri::validate(contents, self == Self::OidIri),
+            Self::OidIri | Self::RelativeOidIri => {
+                brynja_encoding_asn1::iri::validate(contents, self == Self::OidIri)
+                    .map_err(|_| Asn1Error::InvalidOidIri)
+            }
             Self::Real => real::parse(contents).map(|_| ()),
             Self::GraphicString
             | Self::ObjectDescriptor
             | Self::GeneralString
             | Self::TeletexString
             | Self::VideotexString => {
-                registered::validate(self, contents, None)?;
+                registered::ordinary(self, contents)?;
                 Ok(())
             }
             Self::Null if !contents.is_empty() => return Err(BasicError::InvalidNull),
             Self::OctetString | Self::Null => Ok(()),
             Self::ObjectIdentifier | Self::RelativeOid => {
-                object_identifier::validate_groups(contents)
+                brynja_encoding_asn1::number::validate_groups(contents)
+                    .map_err(|_| Asn1Error::InvalidObjectIdentifier)
             }
-            Self::CharacterString(kind) => text::validate(kind, contents),
+            Self::CharacterString(kind) => {
+                brynja_encoding_asn1::text::valid_transfer(kind.repertoire(), contents)
+                    .then_some(())
+                    .ok_or(Asn1Error::InvalidCharacterString)
+            }
             Self::UtcTime => time::UtcTime::from_contents(contents).map(|_| ()),
             Self::GeneralizedTime => time::GeneralizedTime::validate_standalone(contents),
             Self::Date => time::useful::date(contents),
@@ -288,7 +295,7 @@ impl<'a> BasicValue<'a> {
         while let Some((&first, rest)) = signed.split_first() {
             if !rest
                 .first()
-                .is_some_and(|&second| integer::redundant_sign(first, second))
+                .is_some_and(|&second| brynja_encoding_asn1::number::redundant_sign(first, second))
             {
                 break;
             }

@@ -17,6 +17,7 @@ POLICY_FILES = (
     POLICY_DIRECTORY / "ct.toml",
 )
 SOURCE_DOMAINS = {
+    "ber-foundation",
     "der-foundation",
     "ct",
     "key-containers",

@@ -3,7 +3,7 @@ domain = "encoding"
 
 [[requirement]]
 id = "BRY-REQ-ENC-0001"
-revision = 5
+revision = 6
 owner = "0.20.0"
 lifecycle = "implemented"
 decision_ids = ["format.der.framing"]
@@ -20,7 +20,7 @@ mapping_rationale = "This reviewed cross-domain rule maps the foundational DER a
 
 [[requirement]]
 id = "BRY-REQ-ENC-0002"
-revision = 6
+revision = 7
 owner = "0.21.0"
 lifecycle = "implemented"
 decision_ids = ["format.asn1.values"]
@@ -68,3 +68,20 @@ work_bound = "Private-key decoding uses fixed policy size ceilings, bounded DER 
 evidence_gap = "Format vectors, malformed corpora, key-consistency tests, owned-region destruction, and integration review remain unresolved until v0.90.4."
 residual = "Encrypted PKCS8, arbitrary algorithms, RSA key generation, and secret-bearing diagnostic formatting remain explicit version-one exclusions."
 mapping_rationale = "The private-key-container semantic surface directly cites RFC 5958 and RFC 8017 and remains bound to its dedicated secret-owning input milestone."
+
+[[requirement]]
+id = "BRY-REQ-ENC-0005"
+revision = 1
+owner = "0.34.7"
+lifecycle = "implemented"
+decision_ids = ["format.ber.framing"]
+sources = [{ id = "itu:ITU-T.X.680-202102.pdf", authority_role = "current" }, { id = "itu:ITU-T.X.690-202102.pdf", authority_role = "current" }, { id = "itu:ITU-T.X.690-202109-Err1.pdf", authority_role = "current" }]
+statement = "The standalone BER reader accepts exactly one bounded frame, handles constructed indefinite lengths only with matched end-of-contents, and never enables a permissive DER or PKI mode."
+invariants = ["resource-bound", "validation", "work-bound"]
+target = "crates/brynja-encoding-ber/src/reader.rs#Reader"
+positive_test = "crates/brynja-encoding-ber/tests/framing.rs#mixed_nesting_preserves_every_original_span"
+negative_test = "crates/brynja-encoding-ber/tests/framing.rs#definite_ancestors_bound_headers_payloads_and_terminators"
+work_bound = "Charge bytes plus begun elements across every chunk; enforce input, node, work and open constructed depth ceilings before consumption or descent. Exact original spans require caller-retained bytes."
+evidence_gap = "Split, limit, header and nested-frame tests exercise X.690 clause 8.1. Independent review, typed decoding, encoding and wider BER conformance are separate steps."
+residual = "The identifier representation is u64 and offsets use usize. Framing does not select a schema, validate primitive contents, accept CER or authorize certificate or signature processing."
+mapping_rationale = "X.680 defines the common class and type context. X.690 clause 8.1 with the corrected high-tag illustration governs the BER wire structure; clauses 8.2 onward are not typed claims."

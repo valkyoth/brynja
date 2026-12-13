@@ -1,7 +1,8 @@
 //! Parallel Videotex controls (ETS 300 072, Part 1 §§3.3.2, 3.5–3.6).
-use super::{BasicError, INVALID};
+use super::{INVALID, RegisteredError};
 
-pub(super) fn consume(first: u8, rest: &[u8]) -> Result<&[u8], BasicError> {
+/// Consume an IR 73 attribute or presentation sequence.
+pub fn consume(first: u8, rest: &[u8]) -> Result<&[u8], RegisteredError> {
     match first {
         0x80..=0x9a | 0x9c..=0x9f => return Ok(rest),
         0x9b => (),
@@ -9,7 +10,7 @@ pub(super) fn consume(first: u8, rest: &[u8]) -> Result<&[u8], BasicError> {
     }
     let (&param, rest) = rest.split_first().ok_or(INVALID)?;
     if !param.is_ascii_digit() {
-        return Err(BasicError::UnsupportedRepertoire);
+        return Err(RegisteredError::UnsupportedRepertoire);
     }
     let (&next, tail) = rest.split_first().ok_or(INVALID)?;
     if matches!(
@@ -26,20 +27,20 @@ pub(super) fn consume(first: u8, rest: &[u8]) -> Result<&[u8], BasicError> {
     let (upper, rest) = row(param, rest)?;
     let (&separator, rest) = rest.split_first().ok_or(INVALID)?;
     if separator != b';' {
-        return Err(BasicError::UnsupportedRepertoire);
+        return Err(RegisteredError::UnsupportedRepertoire);
     }
     let (&param, rest) = rest.split_first().ok_or(INVALID)?;
     let (lower, rest) = row(param, rest)?;
     let (&end, tail) = rest.split_first().ok_or(INVALID)?;
     if upper > lower || !matches!(end, b'U' | b'V') {
-        return Err(BasicError::UnsupportedRepertoire);
+        return Err(RegisteredError::UnsupportedRepertoire);
     }
     Ok(tail)
 }
 
-fn row(first: u8, mut rest: &[u8]) -> Result<([u8; 3], &[u8]), BasicError> {
+fn row(first: u8, mut rest: &[u8]) -> Result<([u8; 3], &[u8]), RegisteredError> {
     if !first.is_ascii_digit() {
-        return Err(BasicError::UnsupportedRepertoire);
+        return Err(RegisteredError::UnsupportedRepertoire);
     }
     // Left-pad to three digits so that byte order is numeric order.
     let mut value = [b'0', b'0', first];
@@ -55,7 +56,7 @@ fn row(first: u8, mut rest: &[u8]) -> Result<([u8; 3], &[u8]), BasicError> {
         rest = tail;
     }
     if value == *b"000" {
-        return Err(BasicError::UnsupportedRepertoire);
+        return Err(RegisteredError::UnsupportedRepertoire);
     }
     Ok((value, rest))
 }

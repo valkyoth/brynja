@@ -284,28 +284,40 @@ class ReleaseCodecCases:
                     progress.load(root)
 
     def test_der_evidence_deferral_is_visible_and_expires(self):
-        def fixture(version='0.34.7', stage='internal', due='0.34.10', active=False,
-                    release_version=None):
+        def fixture(version, stage='internal', due='0.34.10', active=False,
+                    release_version=None, ber=False):
             self.write('release-crates.toml',
                        f'[release]\nversion="{release_version or version}"\nstage="{stage}"\n')
             marker = f'deferred_der_evidence="{due}"\n' if due else ''
             check = 'der-acceptance-evidence' if active else 'fixture'
+            extra = ('[[checks]]\nid="ber-acceptance-evidence"\ncommand=["ber"]\n'
+                     'timeout_seconds=1\n' if ber else '')
             self.write(scoped.PLAN, f'schema=1\nversion="{version}"\nscope="fixture"\n{marker}'
-                       f'[[checks]]\nid="{check}"\ncommand=["fixture"]\ntimeout_seconds=1\n')
+                       f'[[checks]]\nid="{check}"\ncommand=["fixture"]\ntimeout_seconds=1\n{extra}')
             with contextlib.redirect_stdout(io.StringIO()) as output:
                 scoped.gate(version, listing=True, root=self.root)
             return output.getvalue()
 
-        self.assertIn('DEFERRED (not passed): der-acceptance-evidence', fixture())
-        for options in (dict(stage='public'), dict(release_version='0.34.8'),
-                        dict(due='0.34.11'), dict(active=True)):
-            with self.subTest(options=options), self.assertRaisesRegex(ValueError, 'deferral'):
-                fixture(**options)
-        for version in ('0.34.7', '0.34.8', '0.34.9', '0.34.10'):
+        for version in ('0.34.7', '0.34.8', '0.34.9'):
             with self.subTest(version=version):
-                if version != '0.34.7':
+                notice = fixture(version)
+                self.assertIn('DEFERRED (not passed): der-acceptance-evidence', notice)
+                self.assertIn(f'internal v{version}', notice)
+                self.assertIn('joint DER/BER evidence required at v0.34.10', notice)
+                for options in (dict(stage='public'), dict(release_version='0.34.10'),
+                                dict(due='0.34.11'), dict(active=True)):
                     with self.assertRaisesRegex(ValueError, 'deferral'):
-                        fixture(version)
+                        fixture(version, **options)
                 with self.assertRaisesRegex(ValueError, 'missing DER'):
                     fixture(version, due=None)
                 self.assertNotIn('DEFERRED', fixture(version, due=None, active=True))
+        with self.assertRaisesRegex(ValueError, 'deferral'):
+            fixture('0.34.8', release_version='0.34.9')
+        for version in ('0.34.6', '0.34.10', '0.34.11'):
+            with self.subTest(version=version), self.assertRaisesRegex(ValueError, 'deferral'):
+                fixture(version)
+        with self.assertRaisesRegex(ValueError, 'missing DER'):
+            fixture('0.34.10', due=None, ber=True)
+        with self.assertRaisesRegex(ValueError, 'missing BER'):
+            fixture('0.34.10', due=None, active=True)
+        self.assertNotIn('DEFERRED', fixture('0.34.10', due=None, active=True, ber=True))

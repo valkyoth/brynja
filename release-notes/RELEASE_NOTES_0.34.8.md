@@ -84,8 +84,10 @@ The visible-text digest changed; the separately downloaded
 [January 2018 PDF](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-90B.pdf)
 still matches the pinned document. Neither the edition nor entropy rules changed.
 
-These are first-party results. Independent review and the final release
-checks remain outstanding. The v0.34.7-only DER evidence exception has
-expired. The older DER campaign is **not** a run on this shared code.
+The [owner-supplied retest](../security/pentest/v0.34.8.md) passed for
+`3a860232`. Separately, the owner deferred the DER campaign evidence for
+internal v0.34.8 and v0.34.9 until joint acceptance at v0.34.10. This is
+**deferred, not passed**: the older results predate the shared code.
+DER regression and package checks remain mandatory.
 [v0.34.9 and v0.34.10](../docs/RELEASE_PLAN.md#v0349---ber-typed-encoding-and-streaming-output)
 own writing and joint DER/BER acceptance respectively.

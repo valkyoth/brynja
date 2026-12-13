@@ -10,14 +10,14 @@ class ReleasePlanCases:
     def test_fixed_limb_internal_milestone_is_scoped_and_does_not_publish(self):
         plan = scoped.load('0.34.8')
         commands = {check['id']: check['command'] for check in plan['checks']}
-        self.assertEqual(len(commands), 58)
+        self.assertEqual(len(commands), 57)
         self.assertEqual(commands['workspace-source-size'], ['python3', 'scripts/repository/check-source-size.py'])
         self.assertIn('workspace-source-size', plan['ci_checks'])
         self.assertEqual(commands['ber-framing-contract'], ['python3', 'scripts/pki/test-ber-framing.py'])
         self.assertIn('ber-framing-contract', plan['ci_checks'])
         self.assertIn("codec-fuzz-controls", plan["ci_checks"])
-        self.assertEqual(commands['der-acceptance-evidence'], ['python3', 'scripts/pki/der_progress.py', '--require-evidence'])
-        self.assertNotIn('deferred_der_evidence', plan)
+        self.assertEqual(plan['deferred_der_evidence'], '0.34.10')
+        self.assertNotIn('der-acceptance-evidence', commands)
         self.assertNotIn('der-acceptance-evidence', plan['ci_checks'])
         self.assertIn('typed and schema-aware BER decoding', plan['scope'])
         self.assertEqual(commands['der-ownership'], ['python3', 'scripts/pki/check-der-consumer.py', '--require-complete'])
@@ -75,7 +75,7 @@ class ReleasePlanCases:
         self.assertEqual(commands['facade-integration'],
             ['cargo', 'check', '--locked', '-p', 'brynja', '--no-default-features'])
         self.assertEqual(set(plan['ci_checks']), set(commands) -
-                         {'der-acceptance-evidence', 'chacha20poly1305-packaged-endpoints', 'aes-leaf-identity', 'sbom', 'dependency-policy', 'advisories', 'gmac-public-consumer', 'aead-packaged-endpoints', 'ghash-package-controls', 'ghash-packaged-endpoints',
+                         {'chacha20poly1305-packaged-endpoints', 'aes-leaf-identity', 'sbom', 'dependency-policy', 'advisories', 'gmac-public-consumer', 'aead-packaged-endpoints', 'ghash-package-controls', 'ghash-packaged-endpoints',
                           'ghash-packaged-runtime-x86', 'hkdf-package-runner-tests', 'hkdf-packaged-endpoints',
                           'aes-downstream-endpoints', 'aes-consumer-format',
                           'aes-consumer-lint-direct', 'aes-consumer-lint-facade'})

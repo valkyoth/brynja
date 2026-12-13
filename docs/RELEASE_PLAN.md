@@ -8260,12 +8260,14 @@ Exit criteria:
 
 ### v0.34.8 - Complete Typed And Schema-Aware BER Decoding
 
-Status: awaiting pentest
+Status: awaiting green CI
 
 See the [reader and platform results](../release-notes/RELEASE_NOTES_0.34.8.md)
-and [clause map](../assurance/ber-foundation/README.md). This internal
-milestone requires scoped review of the public BER decoder and shared
-ASN.1 changes. The v0.34.7 evidence exception does not carry forward.
+and [clause map](../assurance/ber-foundation/README.md). The scoped review
+of the decoder passed at `3a860232`. The owner separately deferred the
+source-matched DER campaign evidence for internal v0.34.8 and v0.34.9
+until joint DER/BER acceptance at v0.34.10. Earlier results do not count
+as a pass. DER regression and package checks remain required.
 
 Plan scope: Decode the full BER value and schema inventory, including noncanonical alternatives, constructed strings and exact received bytes; expose bounded borrowed or caller-workspace values without requiring DER normalization.
 
@@ -8307,6 +8309,7 @@ Verification:
 - Compare definite and indefinite writer output with independent encodings, decode with an independent reader and exercise write/read across arbitrary chunk boundaries.
 - Test exact fit, short buffers, overflow, interrupted sinks, repeated finish and unfinished children; verify unchanged transactional outputs, clearing on failure/unwind and terminal behavior after partial emission.
 - Confirm that secret output cannot be accidentally routed to an ordinary public sink and that BER selection does not alter DER emission.
+- Internal v0.34.9 is the last milestone eligible for the DER campaign deferral. Keep all DER regression checks and report the evidence as deferred, not passed.
 
 Exit criteria:
 
@@ -8339,7 +8342,9 @@ Exit criteria:
 
 - The named public operations and verification above must pass without weakening DER or claiming functionality assigned to a later stop.
 - Require full fuzz checks for **both DER and BER** on the same release
-  candidate, including the shared ASN.1 code. Match DER coverage in BER
+  candidate, including the shared ASN.1 code. Restore `der-acceptance-evidence`
+  and add `ber-acceptance-evidence` to the final gate; no deferral is allowed.
+  Match DER coverage in BER
   and require at least one hour per target in each suite. The suites may
   run in parallel. Record results separately for each codec; any missing,
   stale, incomplete or failing result blocks v0.34.10.

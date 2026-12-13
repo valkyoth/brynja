@@ -22,6 +22,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAN = 'scripts/release/final-checks.toml'
+DER_DEFERRAL_VERSIONS = ('0.34.7', '0.34.8', '0.34.9')
+BER_ACCEPTANCE = '0.34.10'
 
 
 def enabled(version: str) -> bool:
@@ -53,14 +55,17 @@ def load(version: str, root: Path = ROOT) -> dict:
         seen.add(check['id'])
     if 'deferred_der_evidence' in plan:
         release = tomllib.loads((root / 'release-crates.toml').read_text())['release']
-        if (plan['version'] != '0.34.7' or release.get('version') != '0.34.7'
+        if (plan['version'] not in DER_DEFERRAL_VERSIONS
+                or release.get('version') != plan['version']
                 or release.get('stage') != 'internal'
-                or plan['deferred_der_evidence'] != '0.34.10'
+                or plan['deferred_der_evidence'] != BER_ACCEPTANCE
                 or 'der-acceptance-evidence' in seen):
-            raise ValueError('DER evidence deferral is only valid for internal v0.34.7')
-    elif plan['version'] in ('0.34.7', '0.34.8', '0.34.9', '0.34.10'):
+            raise ValueError('DER evidence deferral is only valid for internal v0.34.7–v0.34.9')
+    elif plan['version'] in (*DER_DEFERRAL_VERSIONS, BER_ACCEPTANCE):
         if 'der-acceptance-evidence' not in seen:
             raise ValueError('missing DER acceptance evidence check')
+        if plan['version'] == BER_ACCEPTANCE and 'ber-acceptance-evidence' not in seen:
+            raise ValueError('missing BER acceptance evidence check')
     return plan
 
 
@@ -167,8 +172,8 @@ def gate(version: str, selected: str | None = None, *, listing: bool = False, ci
         raise ValueError(f'unknown final check: {selected}; no broader selection')
     print(f"Finite release scope: {plan['scope']}")
     if 'deferred_der_evidence' in plan:
-        print('DEFERRED (not passed): der-acceptance-evidence for internal v0.34.7 only; '
-              'joint DER/BER evidence required at v0.34.10.')
+        print(f"DEFERRED (not passed): der-acceptance-evidence for internal v{plan['version']}; "
+              f"joint DER/BER evidence required at v{BER_ACCEPTANCE}.")
     if listing:
         for check in chosen:
             print(f"{check['id']}: {check['command']} (limit {check['timeout_seconds']}s)")

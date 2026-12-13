@@ -65,6 +65,11 @@ OPERATION_CONTRACTS = {
     "ber-reading": {
         "decode-public": ("public-non-secret", "not-applicable", "not-applicable"),
     },
+    "ber-writing": {
+        "encode-public": ("public-non-secret", "unchanged-destination", "not-applicable"),
+        "stream-public": ("public-non-secret", "retire-and-discard-prefix", "not-applicable"),
+        "encode-secret": ("typed-secret-owned", "clear-complete-secret-destination", "not-applicable"),
+    },
     "ber-framing": {
         "read-public-frame": ("public-non-secret", "not-applicable", "not-applicable"),
     },

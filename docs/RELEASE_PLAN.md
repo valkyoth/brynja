@@ -8292,7 +8292,13 @@ Exit criteria:
 
 ### v0.34.9 - BER Typed Encoding And Streaming Output
 
-Status: planned
+Status: awaiting pentest
+
+See the [writer and platform results](../release-notes/RELEASE_NOTES_0.34.9.md)
+and [clause map](../assurance/ber-foundation/README.md). The guarded
+binary destination and public stream contracts require scoped review.
+The internal milestone selects no uploads. Standalone BER acceptance and
+the joint hour-long checks remain at v0.34.10 and v0.34.13 respectively.
 
 Plan scope: Implement paired BER encoding for the entire type/schema inventory in brynja-encoding-ber, including definite and indefinite streaming output, segmented strings and hardened secret-output ownership.
 

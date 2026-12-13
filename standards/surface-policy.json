@@ -535,6 +535,18 @@
     },
     {
       "decision": {
+        "code_target": "crates/brynja-encoding-ber/src/schema/write.rs#Input",
+        "disposition": "implemented",
+        "domain": "pkix",
+        "owner": "0.34.9",
+        "rationale": "Explicit BER output preserves the selected representation and supplied component order. Typed public staging validates before exact copy; public stream failures retire the writer without rollback. Optional guarded binary destinations never use a public sink.",
+        "sources": ["itu:ITU-T.X.680-202102.pdf", "itu:ITU-T.X.690-202102.pdf", "itu:ITU-T.X.690-202109-Err1.pdf"],
+        "test_target": "crates/brynja-encoding-ber/tests/write_stream.rs#sink_cuts_report_exact_acknowledgement_and_retire"
+      },
+      "id": "format.ber.writing"
+    },
+    {
+      "decision": {
         "code_target": "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue",
         "disposition": "implemented",
         "domain": "pkix",
@@ -1724,5 +1736,5 @@
     }
   ],
   "schema": 1,
-  "source_ledger_sha256": "6a6182a75fa6524f5c58edabce2afe9960a29cc9346af042e3eee1be015e7380"
+  "source_ledger_sha256": "e8ccf18feae39ff4144a0b2c7388f3ba381ba09c42267610fd58dbda9b38b9f7"
 }

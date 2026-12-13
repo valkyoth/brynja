@@ -153,6 +153,8 @@ impl<'a> Document<'_, 'a, '_> {
 }
 
 struct Machine<'s, 'a, 'w, const STACK: usize> {
+    #[cfg(feature = "secret-output")]
+    binary_only: bool,
     root: Schema<'s>,
     limits: DecodeLimits,
     reader: Reader<STACK>,
@@ -173,6 +175,8 @@ impl<'s, 'a, 'w, const STACK: usize> Machine<'s, 'a, 'w, STACK> {
         scratch: &'a mut [u8],
     ) -> Result<Self, Error> {
         Ok(Self {
+            #[cfg(feature = "secret-output")]
+            binary_only: false,
             root,
             limits,
             reader: Reader::new(limits.framing)?,
@@ -297,6 +301,10 @@ impl<'s, 'a, 'w, const STACK: usize> Machine<'s, 'a, 'w, STACK> {
                 },
             )
         };
+        #[cfg(feature = "secret-output")]
+        if self.binary_only {
+            super::secret::admit(schema)?;
+        }
         slot.0 = Some(Record {
             opaque: matches!(schema.body, Body::Opaque),
             frame: None,
@@ -368,6 +376,21 @@ impl<'s, 'a, 'w, const STACK: usize> Machine<'s, 'a, 'w, STACK> {
 }
 
 impl<'s> Schema<'s> {
+    // Never return this document outside the guarded output implementation.
+    #[cfg(feature = "secret-output")]
+    pub(super) fn check_binary<'a, 'w, const STACK: usize>(
+        self,
+        wire: &'a [u8],
+        limits: DecodeLimits,
+        slots: &'w mut [Slot],
+        scratch: &'a mut [u8],
+    ) -> Result<Document<'s, 'a, 'w>, Error> {
+        let mut machine = Machine::<STACK>::new(self, limits, slots, scratch)?;
+        machine.binary_only = true;
+        machine.advance(wire)?;
+        machine.finish(wire)
+    }
+
     /// Check exactly one complete document in an immutable input slice.
     /// Slots and scratch may be reused after failure but must not be
     /// interpreted as a partial decode.

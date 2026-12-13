@@ -29,10 +29,10 @@
 > This standalone crate is unpublished. Choose it explicitly for BER. For strict DER, use
 > [brynja-encoding-der](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-der).
 
-Decode public BER bytes without allocation, recursion, `std` or third-party
-dependencies. Choose **framing** to find boundaries, **BasicType** to check
-one known value, or **Schema** to validate a document. The application
-chooses the type. Nothing here verifies a signature or certificate.
+Read and write BER without allocation, recursion, `std` or third-party
+dependencies. Choose **framing** to work with boundaries, **BasicType** to
+check one known value, or **Schema** to check a whole document. You choose
+the type. Nothing here verifies a signature or certificate.
 
 | Capability | Implemented | Independently verified |
 | --- | :---: | :---: |
@@ -47,7 +47,74 @@ chooses the type. Nothing here verifies a signature or certificate.
 | Bound open fields, EXTERNAL, INSTANCE OF, EMBEDDED PDV and CHARACTER STRING | ✅ | ❌ |
 | Six optional JAPAN/MARC IR 74 CEX commands | ✅ | ❌ |
 | Full Japanese JIS C 6225:1979 CEX command and operand table | ❌ | ❌ |
-| Encoding, streaming output and secret-output ownership | ❌ | ❌ |
+| Exact-buffer encoding, typed staging and mixed definite/indefinite output | ✅ | ❌ |
+| Public streaming with short writes and terminal failures | ✅ | ❌ |
+| Guarded binary output with the opt-in `secret-output` feature | ✅ | ❌ |
+
+## Write a value
+
+| What you need | Entry point | Completion |
+| --- | --- | --- |
+| Raw public framing | `BerFramePlan::measure` | `write_exact` checks boundaries, **not** the type |
+| Checked public bytes | `Schema::prepare` | Borrow `Document::encoded()` or commit with `write_exact` |
+| Public streaming, no retention | `StreamWriter::new` | `finish()` checks framing only |
+| Public streaming, typed | `Schema::encoder` | `finish()` checks the schema with caller-retained bytes |
+| Private binary structures | `schema::secret::Destination` | `encode` returns a clearing owner, never a public document |
+
+This example writes an OCTET STRING before its total length is known.
+The sink receives a header, two fragments, and a final end marker.
+
+```rust
+use brynja_encoding_ber::{BerLength, BerLimits, TagClass};
+use brynja_encoding_ber::{schema::Segment, stream::StreamWriter};
+
+let limits = BerLimits { input_bytes: 32, depth: 1, nodes: 3, work: 35 };
+let mut bytes = Vec::new(); // example sink only; the codec does not allocate
+let mut sink = |part: &[u8]| { bytes.extend_from_slice(part); part.len() };
+let mut writer = StreamWriter::<1>::new(&mut sink, limits)?;
+writer.begin(TagClass::Universal, 4, BerLength::Indefinite)?;
+writer.chunk(Segment::Octets(b"ab"))?;
+writer.chunk(Segment::Octets(b"c"))?;
+writer.end()?;
+assert_eq!(writer.finish()?, 11);
+assert_eq!(bytes, b"\x24\x80\x04\x02ab\x04\x01c\0\0");
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+Short positive writes are retried. Return zero for failure. **Discard the
+entire message** after a failure, cancellation or unwind, even if the
+prefix looks complete. `StreamError::written` counts acknowledged bytes;
+the writer cannot withdraw bytes already delivered. Always close each
+open element explicitly and finish exactly once.
+
+For staged output, `Schema::encoded_len` sizes storage, not validity.
+Pass `Input::Primitive` transfer octets or use `Input::signed`, `unsigned`,
+`bits`, `oid`, `relative_oid`, `boolean` or `Real::encode`. Supply complete
+child encodings to `Input::Children`, with declaration indices for fields,
+or one alternative to `Input::Selected`. Use `Input::Segments` to split
+strings. `prepare` checks the aggregate and may modify its work areas on
+failure. The final exact destination is separate and unchanged on error.
+
+The usual definite length is shortest. `LengthForm::Long(n)` selects an
+explicit width where offered. Only constructed values can be indefinite.
+SET order, supplied defaults, nonzero BOOLEAN octets and unused low bits
+are preserved. This is not a canonicalizer.
+
+### Private output
+
+`secret-output` adds only the optional `brynja-core` dependency. Use
+`schema::secret::Input` and an exact nonempty `Destination` for binary
+leaves (BOOLEAN, INTEGER, ENUMERATED, BIT/OCTET STRING, NULL and numeric
+OIDs) and structures composed from them. Text, REAL, opaque values and
+unknown additions are not supported on this route. Drop clears the output;
+`into_region()` transfers that duty. Joined-string scratch is cleared on
+entry and exit, including recoverable unwind. The source remains yours.
+See the [ownership example](https://github.com/valkyoth/brynja/blob/main/crates/brynja-encoding-ber/src/schema/secret.rs).
+
+This is not a private decoder or a constant-time guarantee. Structure,
+lengths, segmentation, validation results and timing must be public.
+Clearing does not cover caller copies, forgotten owners, registers,
+compiler spills, aborts or power loss.
 
 ## Decode a value
 
@@ -151,7 +218,7 @@ and [coverage and limitations](https://github.com/valkyoth/brynja/blob/main/assu
 
 ## Hardware
 
-The reader uses portable Rust without SIMD or runtime CPU detection. Its
+The codec uses portable Rust without SIMD or runtime CPU detection. Its
 stack capacity is chosen by the caller, including on embedded targets.
 On x86-64 Linux with Rust 1.100.1, the reader measured 208 bytes plus 72
 bytes per slot (`Reader<64>`: 4,816 bytes). This is not a layout guarantee.

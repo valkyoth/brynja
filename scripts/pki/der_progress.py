@@ -27,6 +27,23 @@ CEX = {
 }
 
 
+def check_standalone_lock(lock, versions):
+    packages = lock['package']
+    if (len(packages) != len(versions)
+            or any('source' in p for p in packages)
+            or {p['name']: p['version'] for p in packages} != versions):
+        raise ValueError('standalone DER lock must contain only the exact DER, ASN.1 and core archives')
+
+
+def check_der_baseline(output):
+    # All 284 feature-inclusive library tests at v0.34.6, independent of run order.
+    names = sorted(line[5:-7] for line in output.splitlines()
+                   if line.startswith('test ') and line.endswith(' ... ok'))
+    digest = hashlib.sha256('\n'.join(names).encode()).hexdigest()
+    if digest != '2607eefbe10a1072c8055a8491c946acedc9b5798182d2dba9d3140d1b9f3944':
+        raise ValueError('packaged DER library regression set changed')
+
+
 def validate(records, inventory, *, strict=False, full=False):
     if set(records) != {'milestone', 'baseline', 'remaining', 'resolved'} or records['milestone'] != VERSION:
         raise ValueError('wrong DER progress schema or milestone')
@@ -85,6 +102,7 @@ def platform_report(data, milestone='0.34.3'):
         '0.34.6-conformance': ('34', '3d9da29cbaf0f25631bb47ceb742081ca014209e92d7af1e5f4644dc42deb1e7'),
         '0.34.7': ('36', '2c6b167f161944a21bed1c443b5ea88e68852acaee8d0d3deae430194d93edde'),
         '0.34.8': ('38', '996c5d04fd3117504bcfca5f9cf006c2157ba5f2108d5b4557b6e25618ae7e93'),
+        '0.34.9': ('38', '579000e68162ba9ebb900889b1a3bf9051a155f78c9d3f2a33a9743086a9fa01'),
     }[milestone]
     targets = {
         'aarch64-apple-darwin': ('native',),
@@ -95,11 +113,14 @@ def platform_report(data, milestone='0.34.3'):
     }
     suites = {'der_foundation_consumer': consumer, 'asn1': '9', 'direct_asn1': '9',
               'der_reader': '14', 'direct_der_reader': '14'}
-    if milestone in ('0.34.7', '0.34.8'):
+    if milestone in ('0.34.7', '0.34.8', '0.34.9'):
         suites.update(asn1_contents='5', ber_framing='12')
-    if milestone == '0.34.8':
+    if milestone in ('0.34.8', '0.34.9'):
         suites.update(ber_values='11', ber_temporal='9', ber_strings='10', ber_schema='7',
                       ber_associated='4', ber_stream='6', ber_tags='2')
+    if milestone == '0.34.9':
+        suites.update(ber_schema='11', ber_write_framing='4', ber_write_values='11',
+                      ber_write_schema='7', ber_write_stream='6', ber_write_secret='5')
     expected = {(target, mode, version, name)
                 for target, modes in targets.items() for mode in modes
                 for version in ('1.90.0', '1.100.1') for name in suites}
@@ -172,6 +193,9 @@ def load(root, *, strict=False, full=False, verbose=False):
     if version >= (0, 34, 8):
         count = platform_report((folder / 'v0.34.8-platforms.tsv').read_bytes(), '0.34.8')
         print(f'  Frozen v0.34.8 typed BER matrix: {count} executables, not a new execution.')
+    if version >= (0, 34, 9):
+        count = platform_report((folder / 'v0.34.9-platforms.tsv').read_bytes(), '0.34.9')
+        print(f'  Frozen v0.34.9 BER writer matrix: {count} executables, not a new execution.')
     print(f"  B1b profile only; deferred: {CEX['blocker']}. Reopen: {CEX['reopen_when']}.")
     if verbose:
         for key, item in todo.items():

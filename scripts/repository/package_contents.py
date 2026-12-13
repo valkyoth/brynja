@@ -48,6 +48,8 @@ def validate(package, members, sources=()):
             contracts = ["tests/contents.rs"] if shared else [
                 "tests/framing.rs", "tests/values.rs", "tests/strings.rs", "tests/schema.rs",
                 "tests/associated.rs", "tests/stream.rs", "tests/temporal.rs", "tests/tags.rs",
+                "tests/write_framing.rs", "tests/write_values.rs", "tests/write_schema.rs",
+                "tests/write_stream.rs", "tests/write_secret.rs", "tests/encode/mod.rs",
             ]
             extras = ["LICENSE-UNICODE", *contracts] if shared else contracts
             require(package.get("include") == [*SOURCE_INCLUDE, *extras] and "exclude" not in package,

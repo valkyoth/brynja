@@ -1,7 +1,7 @@
 schema = 1
 milestone = "0.3.4"
-source_ledger_sha256 = "6a6182a75fa6524f5c58edabce2afe9960a29cc9346af042e3eee1be015e7380"
-surface_register_sha256 = "b00354ca8f2a873317414f685df9376d0f0125efe05c3c6ef2be78b02bebdb48"
+source_ledger_sha256 = "e8ccf18feae39ff4144a0b2c7388f3ba381ba09c42267610fd58dbda9b38b9f7"
+surface_register_sha256 = "6962258541acc10b0da1fc7052563288f9e63c3fe41be5d5adb09e3936f23196"
 source_domains = ["dtls", "quic", "tls12", "tls13", "tls13-session"]
 surface_domains = ["dtls", "quic", "tls", "tls12", "tls13"]
 surface_auto_requirements = true

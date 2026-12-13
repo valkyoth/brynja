@@ -89,7 +89,8 @@ class ContentsTests(unittest.TestCase):
 
     def test_new_codecs_ship_only_the_reviewed_contract_and_notices(self):
         ber = ["tests/" + suite + ".rs" for suite in
-               ("framing", "values", "strings", "schema", "associated", "stream", "temporal", "tags")]
+               ("framing", "values", "strings", "schema", "associated", "stream", "temporal", "tags",
+                "write_framing", "write_values", "write_schema", "write_stream", "write_secret", "encode/mod")]
         for name, extras in (("asn1", ["LICENSE-UNICODE", "tests/contents.rs"]), ("ber", ber)):
             crate = {"name": "brynja-encoding-" + name, "include": [*contents.SOURCE_INCLUDE, *extras]}
             members = self.members + extras

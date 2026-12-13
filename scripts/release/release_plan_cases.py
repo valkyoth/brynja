@@ -8,7 +8,7 @@ import scoped_release as scoped
 
 class ReleasePlanCases:
     def test_fixed_limb_internal_milestone_is_scoped_and_does_not_publish(self):
-        plan = scoped.load('0.34.8')
+        plan = scoped.load('0.34.9')
         commands = {check['id']: check['command'] for check in plan['checks']}
         self.assertEqual(len(commands), 57)
         self.assertEqual(commands['workspace-source-size'], ['python3', 'scripts/repository/check-source-size.py'])
@@ -20,6 +20,7 @@ class ReleasePlanCases:
         for codec in ('der', 'ber', 'cer'):
             self.assertNotIn(f'{codec}-acceptance-evidence', commands)
             self.assertNotIn(f'{codec}-acceptance-evidence', plan['ci_checks'])
+        self.assertIn('bounded typed BER encoding', plan['scope'])
         self.assertIn('typed and schema-aware BER decoding', plan['scope'])
         self.assertEqual(commands['der-ownership'], ['python3', 'scripts/pki/check-der-consumer.py', '--require-complete'])
         self.assertIn('der-ownership', plan['ci_checks'])
@@ -137,11 +138,11 @@ class ReleasePlanCases:
                                  or 'check-aes-kani.py' in arg
                                  or 'check-aes-dataflow.py' in arg for arg in command))
         release = tomllib.loads((scoped.ROOT / 'release-crates.toml').read_text())
-        self.assertEqual(release['release']['version'], '0.34.8')
+        self.assertEqual(release['release']['version'], '0.34.9')
         self.assertEqual(release['release']['baseline'], '0.30.6')
-        self.assertEqual(release['crates']['brynja']['previous_version'], '0.34.7')
+        self.assertEqual(release['crates']['brynja']['previous_version'], '0.34.8')
         self.assertEqual(release['crates']['brynja']['change'], 'metadata')
-        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2', '0.31.3', '0.32.0', '0.32.1', '0.32.2', '0.33.0', '0.33.1', '0.33.2', '0.34.0', '0.34.1', '0.34.2', '0.34.3', '0.34.4', '0.34.5', '0.34.6', '0.34.7', '0.34.8'])
+        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2', '0.31.3', '0.32.0', '0.32.1', '0.32.2', '0.33.0', '0.33.1', '0.33.2', '0.34.0', '0.34.1', '0.34.2', '0.34.3', '0.34.4', '0.34.5', '0.34.6', '0.34.7', '0.34.8', '0.34.9'])
         for name in ('brynja-encoding-ber', 'brynja-encoding-der'):
             self.assertLess(publisher.PUBLISH_ORDER.index('brynja-encoding-asn1'), publisher.PUBLISH_ORDER.index(name))
         for name in ('brynja-encoding-asn1', 'brynja-encoding-ber', 'brynja-encoding-der'):
@@ -164,7 +165,7 @@ class ReleasePlanCases:
         self.assertFalse(any('--differential' in cmd for cmd in commands.values()))
         self.assertEqual(release['release']['stage'], 'internal')
         self.assertTrue(release['release']['exceptional'])
-        self.assertIn('bounded BER input framing', release['release']['exception_reason'])
+        self.assertIn('optional guarded binary output', release['release']['exception_reason'])
         self.assertLess(publisher.PUBLISH_ORDER.index('brynja-encoding-der'),
                         publisher.PUBLISH_ORDER.index('brynja-pki'))
         self.assertEqual(release['crates']['brynja-crypto-cpu']['change'], 'code')

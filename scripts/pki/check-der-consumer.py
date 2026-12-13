@@ -1,6 +1,5 @@
 """Replay the v0.20/v0.21 corpora unchanged against the packaged compatibility API."""
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -8,6 +7,7 @@ import sys
 import tarfile
 import tomllib
 import asn1_value_policy
+import ber_interop
 import ber_progress
 import der_progress
 
@@ -69,26 +69,10 @@ SECRET_CONSUMER = {
 }
 
 
-def check_standalone_lock(lock, versions):
-    packages = lock['package']
-    if (len(packages) != len(versions)
-            or any('source' in p for p in packages)
-            or {p['name']: p['version'] for p in packages} != versions):
-        raise ValueError('standalone DER lock must contain only the exact DER, ASN.1 and core archives')
-
-
-def check_der_baseline(output):
-    # All 284 feature-inclusive library tests at v0.34.6, independent of run order.
-    names = sorted(line[5:-7] for line in output.splitlines()
-                   if line.startswith('test ') and line.endswith(' ... ok'))
-    digest = hashlib.sha256('\n'.join(names).encode()).hexdigest()
-    if digest != '2607eefbe10a1072c8055a8491c946acedc9b5798182d2dba9d3140d1b9f3944':
-        raise ValueError('packaged DER library regression set changed')
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--export', type=Path, metavar='NEW_TAR', help='export this verified offline consumer for hosted tests')
+    parser.add_argument('--ber-interop', action='store_true', help='also compare offline packaged BER output with installed pyasn1')
     parser.add_argument('--require-complete', action='store_true', help='also require every v0.34.3 rule closed')
     args = parser.parse_args()
     destination = args.export
@@ -105,6 +89,7 @@ def main():
         run = helpers['run']
         tests = consumer / 'tests'
         tests.mkdir()
+        shutil.copytree(manifests[ber].parent / 'tests/encode', tests / 'encode')
         for target, (name, suite, _) in ber_progress.SUITES.items():
             package = manifests[name].parent
             shutil.copyfile(package / 'tests' / (suite + '.rs'), tests / (target + '.rs'))
@@ -134,7 +119,7 @@ def main():
         standalone_archives = {name: manifests[name] for name in (direct, shared, core)}
         versions = {name: tomllib.loads(path.read_text())['package']['version']
                     for name, path in standalone_archives.items()}
-        check_standalone_lock(tomllib.loads((standalone.parent / 'Cargo.lock').read_text()), versions)
+        der_progress.check_standalone_lock(tomllib.loads((standalone.parent / 'Cargo.lock').read_text()), versions)
         # Run isolated packages without feature unification or edits to exported locks.
         for name in (shared, ber):
             package = consumer.parent / ('standalone-' + name) / name
@@ -152,12 +137,22 @@ def main():
                 for target, (owner, suite, count) in ber_progress.SUITES.items():
                     if name != owner:
                         continue
-                    output = run(cargo + ['test', *flags, '--release', '--test', suite], package, env)
+                    extra = ber_progress.suite_flags(target)
+                    output = run(cargo + ['test', *flags, *extra, '--release', '--test', suite], package, env)
                     der_progress.require_passes(codec_tests[target], output.stdout.splitlines())
                     if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in output.stdout:
                         raise ValueError(f'incomplete standalone {name} {suite} suite: {version}')
                 run(cargo + ['test', *flags, '--doc'], package, env)
                 run(cargo + ['check', *flags, '--target', 'thumbv7em-none-eabi'], package, env)
+                if name == ber:
+                    guarded = [*flags, '--features', 'secret-output']
+                    info = run(cargo + ['metadata', '--format-version=1', *guarded], package, env)
+                    require_archive_graph(json.loads(info.stdout), {**local, core: manifests[core]})
+                    unit = run(cargo + ['test', *guarded, '--release', '--lib'], package, env)
+                    der_progress.require_passes({'schema::secret::partial_initialization_and_join_scratch_clear_on_unwind'},
+                                                unit.stdout.splitlines())
+                    run(cargo + ['test', *guarded, '--doc'], package, env)
+                    run(cargo + ['check', *guarded, '--target', 'thumbv7em-none-eabi'], package, env)
         for version in ENDPOINTS:
             cargo = ['cargo', '+' + version, *patches]
             flags = ['--locked', '--offline']
@@ -166,7 +161,7 @@ def main():
             require_archive_graph(graph, {k: v for k, v in manifests.items() if k != core})
             packages = {p['name']: p for p in graph['packages']}
             for name, expected in ((direct, [(core, True), (shared, False)]), (leaf, [(direct, False)]),
-                                   (ber, [(shared, False)]), (shared, [])):
+                                   (ber, [(core, True), (shared, False)]), (shared, [])):
                 if sorted((d['name'], d['optional']) for d in packages[name]['dependencies']) != expected:
                     raise ValueError(f'packaged codec boundary changed: {name}')
             secret = ['--features', 'secret-output']
@@ -454,7 +449,7 @@ def main():
                     raise ValueError(f'missing packaged DER Videotex palette test: {version} {name}')
             run(cargo + ['test', *flags, '--doc'], standalone, env)
             private = run(cargo + ['test', *flags, *secret, '--release', '--lib'], standalone, env)
-            check_der_baseline(private.stdout)
+            der_progress.check_der_baseline(private.stdout)
             der_progress.require_passes(SECRET_LIBRARY, private.stdout.splitlines())
             run(cargo + ['test', *flags, *secret, '--doc'], standalone, env)
             private_api = run(cargo + ['test', *flags, *secret, '--release', '--lib'], consumer, env)
@@ -466,7 +461,8 @@ def main():
             for target, count in ((['--lib'], external), (['--test', 'der_reader'], 14), (['--test', 'asn1'], 9),
                                   (['--test', 'direct_der_reader'], 14), (['--test', 'direct_asn1'], 9),
                                   *((['--test', n], count) for n, (_, _, count) in ber_progress.SUITES.items())):
-                result = run(cargo + ['test', *flags, '--release', *target], consumer, env)
+                extra = ber_progress.suite_flags(target[-1])
+                result = run(cargo + ['test', *flags, *extra, '--release', *target], consumer, env)
                 if target[-1] in codec_tests:
                     der_progress.require_passes(codec_tests[target[-1]], result.stdout.splitlines())
                 if target == ['--lib']:
@@ -474,10 +470,12 @@ def main():
                 if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
                     raise ValueError(f'missing packaged DER result: {version} {target}')
             run(cargo + ['check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
+            if args.ber_interop:
+                ber_interop.compare(run, cargo, consumer, env, flags, version)
             registered = sum(line.startswith('test asn1::basic::registered::') and line.endswith(' ... ok') for line in writer)
             passed = sum(line.startswith('test ') and line.endswith(' ... ok') for line in writer)
             ber_count = sum(count for name, _, count in ber_progress.SUITES.values() if name == ber)
-            print(f'Codec archives {version}: ASN.1 5 + BER {ber_count}, DER framing 14 + values 9 per route, external {external}; Cortex-M PASS; '
+            print(f'Codec archives {version}: ASN.1 5 + BER {ber_count} and guarded unwind, DER framing 14 + values 9 per route, external {external}; Cortex-M PASS; '
                   f'standalone reader 3 and {passed} library tests (including {registered} registered strings); '
                   f'plus secret-output {len(SECRET_LIBRARY)} library and {len(SECRET_CONSUMER)} consumer cases; doctests PASS')
         if destination is not None:

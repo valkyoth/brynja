@@ -8,7 +8,7 @@ rust-version = "1.90"
 publish = false
 
 [features]
-secret-output = ["brynja-encoding-der/secret-output", "dep:brynja-core"]
+secret-output = ["brynja-encoding-der/secret-output", "brynja-encoding-ber/secret-output", "dep:brynja-core"]
 
 [dependencies]
 brynja-core = { version = "=0.11.0", default-features = false, optional = true }

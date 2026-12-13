@@ -74,11 +74,22 @@ const TYPED: ber::DecodeLimits = ber::DecodeLimits {
 
 #[test]
 fn boolean_value_and_der_membership_are_independent() -> Result<(), &'static str> {
+    use ber::schema::{Input, Schema, Slot};
     let limits = strict().map_err(|_| "limits")?;
     for b in 0..=u8::MAX {
         let wire = [1, 1, b];
         assert_eq!(super::ber_flag(&wire, TYPED), Ok(Some(b != 0)));
         assert_eq!(BasicType::Boolean.decode_exact::<8>(&wire, limits).is_ok(), matches!(b, 0 | 255));
+        let mut public = [0; 3];
+        Schema::basic(ber::BasicType::Boolean)
+            .prepare::<8>(Input::Primitive(&[b]), TYPED, &mut [0; 3], &mut [Slot::EMPTY], &mut [])
+            .map_err(|_| "BER preparation")?
+            .write_exact(&mut public).map_err(|_| "BER commit")?;
+        assert_eq!(public, wire);
+        let mut canonical = [0; 3];
+        der::BasicValue::boolean(b != 0).plan::<8>(limits).map_err(|_| "DER plan")?
+            .write_exact(&mut canonical).map_err(|_| "DER commit")?;
+        assert_eq!(canonical, [1, 1, if b == 0 { 0 } else { 255 }]);
     }
     Ok(())
 }

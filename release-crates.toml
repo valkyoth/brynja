@@ -1,21 +1,21 @@
 [release]
-version = "0.34.8"
-milestone = "0.34.8"
+version = "0.34.9"
+milestone = "0.34.9"
 baseline = "0.30.6"
-cumulative_milestones = ["0.31.0", "0.31.1", "0.31.2", "0.31.3", "0.32.0", "0.32.1", "0.32.2", "0.33.0", "0.33.1", "0.33.2", "0.34.0", "0.34.1", "0.34.2", "0.34.3", "0.34.4", "0.34.5", "0.34.6", "0.34.7", "0.34.8"]
+cumulative_milestones = ["0.31.0", "0.31.1", "0.31.2", "0.31.3", "0.32.0", "0.32.1", "0.32.2", "0.33.0", "0.33.1", "0.33.2", "0.34.0", "0.34.1", "0.34.2", "0.34.3", "0.34.4", "0.34.5", "0.34.6", "0.34.7", "0.34.8", "0.34.9"]
 policy = "independent"
 stage = "internal"
 # Legacy explicit runner default only; routine gates use final-checks.toml, not this selector.
 verification = "affected"
 exceptional = true
-exception_reason = "Typed and schema-directed decoding over bounded BER input framing and shared ASN.1 controls and time grammar require scoped review before the internal tag."
+exception_reason = "BER encoding, incremental public output and optional guarded binary output require scoped review before the internal tag."
 
 [crates."brynja"]
-previous_version = "0.34.7"
-version = "0.34.8"
+previous_version = "0.34.8"
+version = "0.34.9"
 change = "metadata"
 publish = false
-reason = "Internal typed BER decoding and shared ASN.1 syntax. No facade feature or PKI API changes."
+reason = "Internal BER encoding and guarded output. No facade feature or PKI API changes."
 
 [crates."brynja-math-prime-field"]
 previous_version = "unpublished"
@@ -204,7 +204,7 @@ previous_version = "unpublished"
 version = "0.1.0"
 change = "code"
 publish = false
-reason = "Standalone bounded BER framing and typed, schema-directed decoding. No writer."
+reason = "Standalone bounded BER framing, typed and schema-directed input and output, public streams and opt-in guarded binary destinations."
 
 [crates."brynja-encoding-der"]
 previous_version = "unpublished"

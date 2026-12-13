@@ -3,7 +3,7 @@ domain = "encoding"
 
 [[requirement]]
 id = "BRY-REQ-ENC-0001"
-revision = 7
+revision = 8
 owner = "0.20.0"
 lifecycle = "implemented"
 decision_ids = ["format.der.framing"]
@@ -20,7 +20,7 @@ mapping_rationale = "This reviewed cross-domain rule maps the foundational DER a
 
 [[requirement]]
 id = "BRY-REQ-ENC-0002"
-revision = 8
+revision = 9
 owner = "0.21.0"
 lifecycle = "implemented"
 decision_ids = ["format.asn1.values"]
@@ -71,7 +71,7 @@ mapping_rationale = "The private-key-container semantic surface directly cites R
 
 [[requirement]]
 id = "BRY-REQ-ENC-0005"
-revision = 2
+revision = 3
 owner = "0.34.7"
 lifecycle = "implemented"
 decision_ids = ["format.ber.framing"]
@@ -82,13 +82,13 @@ target = "crates/brynja-encoding-ber/src/reader.rs#Reader"
 positive_test = "crates/brynja-encoding-ber/tests/framing.rs#mixed_nesting_preserves_every_original_span"
 negative_test = "crates/brynja-encoding-ber/tests/framing.rs#definite_ancestors_bound_headers_payloads_and_terminators"
 work_bound = "Charge bytes plus begun elements across every chunk; enforce input, node, work and open constructed depth ceilings before consumption or descent. Exact original spans require caller-retained bytes."
-evidence_gap = "Split, limit, header and nested-frame tests exercise X.690 clause 8.1. Independent review, typed decoding, encoding and wider BER conformance are separate steps."
+evidence_gap = "Split, limit, header and nested-frame tests exercise X.690 clause 8.1. Typed reading and writing are separate requirements. Independent review and wider BER acceptance remain separate steps."
 residual = "The identifier representation is u64 and offsets use usize. Framing does not select a schema, validate primitive contents, accept CER or authorize certificate or signature processing."
 mapping_rationale = "X.680 defines the common class and type context. X.690 clause 8.1 with the corrected high-tag illustration governs the BER wire structure; clauses 8.2 onward are not typed claims."
 
 [[requirement]]
 id = "BRY-REQ-ENC-0006"
-revision = 1
+revision = 2
 owner = "0.34.8"
 lifecycle = "implemented"
 decision_ids = ["format.ber.values"]
@@ -99,6 +99,23 @@ target = "crates/brynja-encoding-ber/src/schema/read.rs#Decoder"
 positive_test = "crates/brynja-encoding-ber/tests/stream.rs#every_split_and_bytewise_preserve_exact_ranges"
 negative_test = "crates/brynja-encoding-ber/tests/stream.rs#truncation_trailing_data_and_terminal_errors"
 work_bound = "Charge cumulative framing and typed work for each document. Bound depth, elements, total input, per-value bytes, field probes, fragment assembly and macro work. Caller storage limits retained bytes, logical nodes and scratch."
-evidence_gap = "Named clause tests and the packaged platform matrix are first-party evidence. Independent review, a BER writer and the joint DER/BER acceptance campaign are separate steps."
+evidence_gap = "Named clause tests and the packaged platform matrix are first-party evidence. Writing is a separate requirement. Independent review and joint DER/BER/CER verification are separate steps."
 residual = "No secret output, rendering, syntax negotiation, certificate acceptance, DER normalization or CER. Agreed registered profiles are explicit; only six JAPAN/MARC CEX controls are supported until the missing JIS tables are available."
 mapping_rationale = "X.680 supplies the types and associated schemas. X.690 clause 8, with the corrected identifier example, defines primitive and constructed encodings, alternatives and transfer syntax boundaries."
+
+[[requirement]]
+id = "BRY-REQ-ENC-0007"
+revision = 1
+owner = "0.34.9"
+lifecycle = "implemented"
+decision_ids = ["format.ber.writing"]
+sources = [{ id = "itu:ITU-T.X.680-202102.pdf", authority_role = "current" }, { id = "itu:ITU-T.X.690-202102.pdf", authority_role = "current" }, { id = "itu:ITU-T.X.690-202109-Err1.pdf", authority_role = "current" }]
+statement = "Emit bounded BER with checked lengths, typed staged output, nested definite and indefinite constructed forms and explicit public stream completion. Preserve supplied SET order, present defaults and legal segmented strings. Separate guarded binary output from public sinks."
+invariants = ["resource-bound", "validation", "work-bound"]
+target = "crates/brynja-encoding-ber/src/schema/write.rs#Input"
+positive_test = "crates/brynja-encoding-ber/tests/write_stream.rs#sink_cuts_report_exact_acknowledgement_and_retire"
+negative_test = "crates/brynja-encoding-ber/tests/write_secret.rs#early_length_and_late_slot_or_field_failure_clear_output"
+work_bound = "Checked sums and descriptor counts bound staging. Reuse cumulative framing and schema limits, caller buffers and fixed stacks. Retry positive short writes only. A partial failure retires the public stream. Failure or drop clears guarded output and private join scratch."
+evidence_gap = "Named fixed answers, archive tests and independent comparisons cover selected representations. Standalone BER acceptance belongs to v0.34.10 and joint hour-long verification to v0.34.13."
+residual = "No public sink rollback, confidential metadata, general private decoder, canonicalization, certificate acceptance, automatic syntax choice or complete JIS CEX table. Private output is limited to selected binary leaves. No CER or CMS."
+mapping_rationale = "X.680 supplies the declared types, tags and associated structures. X.690 clause 8 with Erratum 1 defines BER writer forms, length alternatives, components and ends. Stream completion, caller limits and cleanup are additional local API obligations."

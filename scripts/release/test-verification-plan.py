@@ -276,18 +276,25 @@ def nested_fixture_tests() -> None:
 
 
 def entrypoint_tests() -> None:
-    # Release preflight and ordinary CI are distinct entrypoints.
+    # Scoped releases exit before the historical verification catalog.
     tag = (plans.ROOT / "scripts/tag_gate.sh").read_text()
     preflight = "python3 scripts/release/run-verification.py plan --check"
-    assert tag.index(preflight) < tag.index("\nscripts/checks.sh")
+    scoped = "python3 scripts/release/scoped_release.py"
+    assert tag.index(f'exec {scoped} "$@"') < tag.index(preflight) < tag.index("\nscripts/checks.sh")
     for phase in ("asan", "kani"):
         assert f"python3 scripts/release/run-verification.py {phase}" in tag
     ci = (plans.ROOT / ".github/workflows/ci.yml").read_text()
-    assert ci.index(preflight + " --ci") < ci.index("- name: Install Rust toolchain")
+    checks = ci.split("\n  checks:\n", 1)[1].split("\n  audit:\n", 1)[0]
+    listing = f"run: {scoped} --ci --list\n"
+    execution = f"run: {scoped} --ci\n"
+    assert checks.count(listing) == checks.count(execution) == 1
+    assert checks.index(listing) < checks.index("run: cargo fetch --locked\n") < checks.index(execution)
+    assert preflight not in ci and "scripts/checks.sh --full-catalog" not in ci
     assert "BRYNJA_FULL_VERIFICATION_APPROVAL" not in ci
-    assert "run: scripts/checks.sh --ci\n" in ci
     assert "--ci" not in tag
-    assert "exec python3 scripts/release/run-verification.py repository" in (plans.ROOT / "scripts/checks.sh").read_text()
+    wrapper = (plans.ROOT / "scripts/checks.sh").read_text()
+    historical = 'exec python3 scripts/release/run-verification.py repository "$@"'
+    assert wrapper.index(f'exec {scoped} --ci "$@"') < wrapper.index(historical) < wrapper.index("# BEGIN VERIFICATION CATALOG")
 
 
 def fingerprint_tests() -> None:
@@ -316,9 +323,21 @@ def fingerprint_tests() -> None:
 
 def kani_dispatch_tests() -> None:
     if os.name == "nt":
-        return  # Native shell trace is exercised by the Linux repository CI job.
+        return  # The historical shell runner is POSIX-only.
     with tempfile.TemporaryDirectory() as temporary:
         root = Path(temporary)
+        # This test records fake rustup calls, not workspace proof coverage.
+        # Exercise the historical runner against the actual seven packages
+        # it dispatches. Later, separately registered harnesses are not inputs.
+        packages = {"legacy-md5", "legacy-sha1", "hash-sha2", "hash-sha3",
+                    "mac-kmac", "hash-tuple", "hash-parallel"}
+        (root / "crates").mkdir()
+        (root / "assurance").mkdir()
+        policy = "assurance/policy.toml"
+        (root / policy).symlink_to(plans.ROOT / policy)
+        for package in packages:
+            path = "crates/brynja-" + package
+            (root / path).symlink_to(plans.ROOT / path, target_is_directory=True)
         fake = root / "rustup"
         fake.write_text('''#!/usr/bin/env python3
 import json, os, pathlib, sys
@@ -338,8 +357,8 @@ else:
         env = dict(os.environ, PATH=str(root) + os.pathsep + os.environ["PATH"], TRACE=str(trace))
         def run(*args, fail="", banner="Kani Rust Verifier 0.68.0 (cargo plugin)\nCBMC 6.11.0"):
             trace.write_text("")
-            result = subprocess.run(["bash", "scripts/assurance/check-kani.sh", *args],
-                                    cwd=plans.ROOT, env=dict(env, FAIL_PACKAGE=fail, KANI_BANNER=banner),
+            result = subprocess.run(["bash", plans.ROOT / "scripts/assurance/check-kani.sh", *args],
+                                    cwd=root, env=dict(env, FAIL_PACKAGE=fail, KANI_BANNER=banner),
                                     capture_output=True, text=True, timeout=30)
             return result.returncode, [json.loads(line) for line in trace.read_text().splitlines()]
         status, calls = run("--required-groups", "sha2")
@@ -356,6 +375,7 @@ else:
             assert status != 0 and not calls
         status, calls = run("--required")
         assert status == 0 and len(calls) == 9
+        assert {call[call.index("-p") + 1] for call in calls} == {"brynja-" + p for p in packages}
         status, calls = run("--required-groups", "sha3")
         assert status == 0 and len(calls) == 2
         assert calls[1] == ["run", "1.90.0-x86_64-unknown-linux-gnu", "cargo", "kani", "-p",

@@ -7,7 +7,7 @@ use crate::{
 use brynja_encoding_asn1::{iri, number, text};
 
 mod numbers;
-mod real;
+pub(crate) mod real;
 mod registered;
 mod time;
 

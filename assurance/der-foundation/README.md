@@ -14,6 +14,21 @@ two primitive milestones in the same table. This proves at least one exact
 wire example per tag, not every permitted value. See the
 [repertoire limits and next gates](../../release-notes/RELEASE_NOTES_0.34.3.md#coverage-and-remaining-work).
 
+## Checking v0.34.9 BER output alongside strict DER
+
+The [writer inventory](../ber-foundation/README.md#typed-decoding-and-encoding)
+adds 33 packaged writer tests to the current 65 BER reader tests.
+The external consumer also emits all 256 BER BOOLEAN forms beside DER's
+two canonical forms, with both guarded features enabled and disabled.
+The archive runner checks the private partial-write unwind separately.
+Use `--ber-interop` for the additional independent comparison.
+
+The [v0.34.9 platform record](v0.34.9-platforms.tsv) covers both compilers
+on five hosted targets. Each combination runs 19 executables and 187 tests:
+98 BER, 5 shared ASN.1, 23 each through DER and PKI, and 38 external
+consumer cases. The additional Linux ARM64 and RV64 QEMU replays use
+the same executables as the native runs (266 rows, 190 distinct binaries).
+
 ## Checking v0.34.8 typed BER and strict DER together
 
 The [v0.34.8 platform record](v0.34.8-platforms.tsv) covers both compilers
@@ -22,8 +37,8 @@ and five native targets. Each combination runs 14 executables and 150 tests:
 consumer cases. Four of the consumer cases compare the independent BER
 and DER boundaries. Native Linux ARM64 and RV64 use the same executable
 digests as the QEMU runs. The 196 rows represent 140 distinct binaries.
-The [typed inventory](../ber-foundation/README.md#typed-decoding) maps
-the BER tests to types and clauses. Writing BER is separate work.
+The [typed inventory](../ber-foundation/README.md#typed-decoding-and-encoding)
+maps the BER tests to types and clauses. Writing was not part of this matrix.
 
 ## Checking v0.34.7 codec isolation
 

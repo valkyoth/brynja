@@ -1,7 +1,7 @@
 {
-  "closure_policy_sha256": "a17fd28042d739906173af696053db77c9ba8a529d0868a27ce7182d7e9b5982",
-  "domain_policy_sha256": "421d214049f8b584510602d9fa314a944a068c1e815549f7d0626c9c607605bc",
-  "policy_sha256": "512841c7c0a852149713acbbb4ad7868433780d4460e0f938cb206e34a0044b7",
+  "closure_policy_sha256": "bc92057ba69cb4e735f0d8605a8ea22ed762b99811a4e0a6c7f2b03c4a53e593",
+  "domain_policy_sha256": "7543613650fe12721b804f9f1b972a55a11eb90a1fead8a28322845e9bc6861f",
+  "policy_sha256": "b6d52acc21e0eade023a5073146d0721be0f3aeea7a99621dff4af1abfb1f8d9",
   "requirements": [
     {
       "applicability": "delegate",
@@ -9544,7 +9544,7 @@
       "owner": "0.20.0",
       "profile": "crypto-encoding-pkix",
       "residual": "The ITU publications remain local-only provenance inputs, and the implementation must retain the original signed bytes where PKIX requires them.",
-      "revision": 7,
+      "revision": 8,
       "scope": "protocol",
       "sources": [
         {
@@ -9562,6 +9562,7 @@
             "0.34.0",
             "0.34.7",
             "0.34.8",
+            "0.34.9",
             "0.89.0",
             "0.90.0",
             "0.91.0"
@@ -9584,6 +9585,7 @@
             "0.34.0",
             "0.34.7",
             "0.34.8",
+            "0.34.9",
             "0.89.0",
             "0.90.0",
             "0.91.0"
@@ -9637,7 +9639,7 @@
       "owner": "0.21.0",
       "profile": "crypto-encoding-pkix",
       "residual": "RFC 5912 is downstream schema context only: its modules, open types, AlgorithmIdentifier rules, and certificate structures remain unimplemented; unsupported ASN.1 types cannot enter through generic open-type handling.",
-      "revision": 10,
+      "revision": 11,
       "scope": "protocol",
       "sources": [
         {
@@ -9651,7 +9653,8 @@
           "milestones": [
             "0.34.0",
             "0.34.7",
-            "0.34.8"
+            "0.34.8",
+            "0.34.9"
           ],
           "role": "asn1-notation",
           "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
@@ -9671,6 +9674,7 @@
             "0.34.0",
             "0.34.7",
             "0.34.8",
+            "0.34.9",
             "0.89.0",
             "0.90.0",
             "0.91.0"
@@ -9693,6 +9697,7 @@
             "0.34.0",
             "0.34.7",
             "0.34.8",
+            "0.34.9",
             "0.89.0",
             "0.90.0",
             "0.91.0"
@@ -10171,7 +10176,7 @@
       "deviation_rationale": null,
       "domain": "encoding",
       "evidence": [],
-      "evidence_gap": "Split, limit, header and nested-frame tests exercise X.690 clause 8.1. Independent review, typed decoding, encoding and wider BER conformance are separate steps.",
+      "evidence_gap": "Split, limit, header and nested-frame tests exercise X.690 clause 8.1. Typed reading and writing are separate requirements. Independent review and wider BER acceptance remain separate steps.",
       "id": "BRY-REQ-ENC-0005",
       "invariants": [
         "resource-bound",
@@ -10184,7 +10189,7 @@
       "owner": "0.34.7",
       "profile": "crypto-encoding-pkix",
       "residual": "The identifier representation is u64 and offsets use usize. Framing does not select a schema, validate primitive contents, accept CER or authorize certificate or signature processing.",
-      "revision": 2,
+      "revision": 3,
       "scope": "protocol",
       "sources": [
         {
@@ -10198,7 +10203,8 @@
           "milestones": [
             "0.34.0",
             "0.34.7",
-            "0.34.8"
+            "0.34.8",
+            "0.34.9"
           ],
           "role": "asn1-notation",
           "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
@@ -10218,6 +10224,7 @@
             "0.34.0",
             "0.34.7",
             "0.34.8",
+            "0.34.9",
             "0.89.0",
             "0.90.0",
             "0.91.0"
@@ -10240,6 +10247,7 @@
             "0.34.0",
             "0.34.7",
             "0.34.8",
+            "0.34.9",
             "0.89.0",
             "0.90.0",
             "0.91.0"
@@ -10279,7 +10287,7 @@
       "deviation_rationale": null,
       "domain": "encoding",
       "evidence": [],
-      "evidence_gap": "Named clause tests and the packaged platform matrix are first-party evidence. Independent review, a BER writer and the joint DER/BER acceptance campaign are separate steps.",
+      "evidence_gap": "Named clause tests and the packaged platform matrix are first-party evidence. Writing is a separate requirement. Independent review and joint DER/BER/CER verification are separate steps.",
       "id": "BRY-REQ-ENC-0006",
       "invariants": [
         "resource-bound",
@@ -10292,7 +10300,7 @@
       "owner": "0.34.8",
       "profile": "crypto-encoding-pkix",
       "residual": "No secret output, rendering, syntax negotiation, certificate acceptance, DER normalization or CER. Agreed registered profiles are explicit; only six JAPAN/MARC CEX controls are supported until the missing JIS tables are available.",
-      "revision": 1,
+      "revision": 2,
       "scope": "protocol",
       "sources": [
         {
@@ -10306,7 +10314,8 @@
           "milestones": [
             "0.34.0",
             "0.34.7",
-            "0.34.8"
+            "0.34.8",
+            "0.34.9"
           ],
           "role": "asn1-notation",
           "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
@@ -10326,6 +10335,7 @@
             "0.34.0",
             "0.34.7",
             "0.34.8",
+            "0.34.9",
             "0.89.0",
             "0.90.0",
             "0.91.0"
@@ -10348,6 +10358,7 @@
             "0.34.0",
             "0.34.7",
             "0.34.8",
+            "0.34.9",
             "0.89.0",
             "0.90.0",
             "0.91.0"
@@ -10377,6 +10388,117 @@
         }
       ],
       "work_bound": "Charge cumulative framing and typed work for each document. Bound depth, elements, total input, per-value bytes, field probes, fragment assembly and macro work. Caller storage limits retained bytes, logical nodes and scratch."
+    },
+    {
+      "applicability": "apply",
+      "decision": "enforce",
+      "decision_ids": [
+        "format.ber.writing"
+      ],
+      "deviation_rationale": null,
+      "domain": "encoding",
+      "evidence": [],
+      "evidence_gap": "Named fixed answers, archive tests and independent comparisons cover selected representations. Standalone BER acceptance belongs to v0.34.10 and joint hour-long verification to v0.34.13.",
+      "id": "BRY-REQ-ENC-0007",
+      "invariants": [
+        "resource-bound",
+        "validation",
+        "work-bound"
+      ],
+      "lifecycle": "implemented",
+      "mapping_rationale": "X.680 supplies the declared types, tags and associated structures. X.690 clause 8 with Erratum 1 defines BER writer forms, length alternatives, components and ends. Stream completion, caller limits and cleanup are additional local API obligations.",
+      "mapping_scope": "reviewed-domain",
+      "owner": "0.34.9",
+      "profile": "crypto-encoding-pkix",
+      "residual": "No public sink rollback, confidential metadata, general private decoder, canonicalization, certificate acceptance, automatic syntax choice or complete JIS CEX table. Private output is limited to selected binary leaves. No CER or CMS.",
+      "revision": 1,
+      "scope": "protocol",
+      "sources": [
+        {
+          "authority_role": "current",
+          "domains": [
+            "ber-foundation",
+            "der-foundation"
+          ],
+          "id": "itu:ITU-T.X.680-202102.pdf",
+          "kind": "local",
+          "milestones": [
+            "0.34.0",
+            "0.34.7",
+            "0.34.8",
+            "0.34.9"
+          ],
+          "role": "asn1-notation",
+          "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
+        },
+        {
+          "authority_role": "current",
+          "domains": [
+            "ber-foundation",
+            "der-foundation",
+            "key-containers"
+          ],
+          "id": "itu:ITU-T.X.690-202102.pdf",
+          "kind": "local",
+          "milestones": [
+            "0.20.0",
+            "0.21.0",
+            "0.34.0",
+            "0.34.7",
+            "0.34.8",
+            "0.34.9",
+            "0.89.0",
+            "0.90.0",
+            "0.91.0"
+          ],
+          "role": "der",
+          "sha256": "6ac799a2d1ebed36abe39c9eac3586185bfb7db679f801e737189d6fdb1bbd6c"
+        },
+        {
+          "authority_role": "current",
+          "domains": [
+            "ber-foundation",
+            "der-foundation",
+            "key-containers"
+          ],
+          "id": "itu:ITU-T.X.690-202109-Err1.pdf",
+          "kind": "local",
+          "milestones": [
+            "0.20.0",
+            "0.21.0",
+            "0.34.0",
+            "0.34.7",
+            "0.34.8",
+            "0.34.9",
+            "0.89.0",
+            "0.90.0",
+            "0.91.0"
+          ],
+          "role": "der-erratum",
+          "sha256": "bb1acaa66a0897f9e53569d3449ce8fbf0892243ddd0cc430c912ed3178d6835"
+        }
+      ],
+      "statement": "Emit bounded BER with checked lengths, typed staged output, nested definite and indefinite constructed forms and explicit public stream completion. Preserve supplied SET order, present defaults and legal segmented strings. Separate guarded binary output from public sinks.",
+      "strength": "INVARIANT",
+      "targets": [
+        {
+          "kind": "actual-symbol",
+          "target": "crates/brynja-encoding-ber/src/schema/write.rs#Input"
+        }
+      ],
+      "tests": [
+        {
+          "polarity": "positive",
+          "status": "planned",
+          "target": "crates/brynja-encoding-ber/tests/write_stream.rs#sink_cuts_report_exact_acknowledgement_and_retire"
+        },
+        {
+          "polarity": "negative",
+          "status": "planned",
+          "target": "crates/brynja-encoding-ber/tests/write_secret.rs#early_length_and_late_slot_or_field_failure_clear_output"
+        }
+      ],
+      "work_bound": "Checked sums and descriptor counts bound staging. Reuse cumulative framing and schema limits, caller buffers and fixed stacks. Retry positive short writes only. A partial failure retires the public stream. Failure or drop clears guarded output and private join scratch."
     },
     {
       "applicability": "apply",
@@ -31805,9 +31927,9 @@
       "work_bound": "Binder, certificate, signature, Finished, PSK lookup and provisional state use existing bounded handshake and pending-operation ceilings."
     }
   ],
-  "residual_policy_sha256": "cc4f58436c3f62802aebb3a7d82f7afc25d72beb6c9e997c47af06e9c54e112c",
+  "residual_policy_sha256": "c24de881ad8db8d2bef04b8c7bb5c7bf5f72d709c9db97f2d120361c2d592489",
   "schema": 5,
-  "source_ledger_sha256": "6a6182a75fa6524f5c58edabce2afe9960a29cc9346af042e3eee1be015e7380",
-  "surface_register_sha256": "b00354ca8f2a873317414f685df9376d0f0125efe05c3c6ef2be78b02bebdb48",
-  "transport_policy_sha256": "ea6747b42fec7c692416666eeb99d35eec103b15178ca19a9104c0b880e9eed3"
+  "source_ledger_sha256": "e8ccf18feae39ff4144a0b2c7388f3ba381ba09c42267610fd58dbda9b38b9f7",
+  "surface_register_sha256": "6962258541acc10b0da1fc7052563288f9e63c3fe41be5d5adb09e3936f23196",
+  "transport_policy_sha256": "87357c229643b80dc948d268154f90798ee19a44d66a9c2168762441289c3ced"
 }

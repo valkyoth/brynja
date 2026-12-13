@@ -65,7 +65,7 @@ pub enum Real<'a> {
     },
 }
 
-pub(super) fn parse(bytes: &[u8]) -> Option<Real<'_>> {
+pub(crate) fn parse(bytes: &[u8]) -> Option<Real<'_>> {
     match bytes {
         [] => Some(Real::PlusZero),
         [0x40] => Some(Real::PlusInfinity),

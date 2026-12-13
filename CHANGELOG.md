@@ -1,6 +1,18 @@
 # Changelog
 
-## 0.34.8 Typed and schema-aware BER decoding (in development)
+## 0.34.9 BER encoding and streaming output (in development)
+
+- Added checked BER sizing, typed staged output and exact-buffer commits
+  for the v0.34.8 schema inventory. SET order, present defaults and legal
+  alternative encodings are preserved.
+- Added definite and indefinite public streams with explicit completion,
+  segmented strings, short-write handling and terminal errors.
+- Added optional `secret-output` in the standalone BER crate for binary
+  structures. Output and joined scratch are guarded; public sinks cannot
+  roll back. No DER, PKI or façade feature change.
+  See [scope and evidence](release-notes/RELEASE_NOTES_0.34.9.md).
+
+## 0.34.8 Typed and schema-aware BER decoding (internally tagged)
 
 - Added `BasicType` and `Schema` for explicitly selected public values, with
   both exact received bytes and assembled string payloads. A streamed

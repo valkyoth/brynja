@@ -312,16 +312,19 @@
       "affected_milestones": [
         "0.34.0",
         "0.34.7",
-        "0.34.8"
+        "0.34.8",
+        "0.34.9"
       ],
       "affected_requirements": [
         "BRY-REQ-ENC-0002",
         "BRY-REQ-ENC-0005",
-        "BRY-REQ-ENC-0006"
+        "BRY-REQ-ENC-0006",
+        "BRY-REQ-ENC-0007"
       ],
       "affected_symbols": [
         "crates/brynja-encoding-ber/src/reader.rs#Reader",
         "crates/brynja-encoding-ber/src/schema/read.rs#Decoder",
+        "crates/brynja-encoding-ber/src/schema/write.rs#Input",
         "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue"
       ],
       "brynja_state": "current",
@@ -352,6 +355,7 @@
         "0.34.0",
         "0.34.7",
         "0.34.8",
+        "0.34.9",
         "0.89.0",
         "0.90.0",
         "0.91.0"
@@ -360,11 +364,13 @@
         "BRY-REQ-ENC-0001",
         "BRY-REQ-ENC-0002",
         "BRY-REQ-ENC-0005",
-        "BRY-REQ-ENC-0006"
+        "BRY-REQ-ENC-0006",
+        "BRY-REQ-ENC-0007"
       ],
       "affected_symbols": [
         "crates/brynja-encoding-ber/src/reader.rs#Reader",
         "crates/brynja-encoding-ber/src/schema/read.rs#Decoder",
+        "crates/brynja-encoding-ber/src/schema/write.rs#Input",
         "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue",
         "crates/brynja-encoding-der/src/der.rs#Reader"
       ],
@@ -396,6 +402,7 @@
         "0.34.0",
         "0.34.7",
         "0.34.8",
+        "0.34.9",
         "0.89.0",
         "0.90.0",
         "0.91.0"
@@ -404,11 +411,13 @@
         "BRY-REQ-ENC-0001",
         "BRY-REQ-ENC-0002",
         "BRY-REQ-ENC-0005",
-        "BRY-REQ-ENC-0006"
+        "BRY-REQ-ENC-0006",
+        "BRY-REQ-ENC-0007"
       ],
       "affected_symbols": [
         "crates/brynja-encoding-ber/src/reader.rs#Reader",
         "crates/brynja-encoding-ber/src/schema/read.rs#Decoder",
+        "crates/brynja-encoding-ber/src/schema/write.rs#Input",
         "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue",
         "crates/brynja-encoding-der/src/der.rs#Reader"
       ],
@@ -984,8 +993,8 @@
       "last_successful_observation": "2026-08-31",
       "metadata": {
         "landing_projection": "visible-text-v1",
-        "landing_sha256": "5fffbfc8108428a6fda0bd91e8ca4354a530e2603a75df884ffa14cd9a5cd069",
-        "landing_size": 2256
+        "landing_sha256": "740416a56df545b144bd1d42c219738291255972ee638ca1f434f46924cec657",
+        "landing_size": 2303
       },
       "planning_notices": [],
       "publisher": "NIST",
@@ -7694,5 +7703,5 @@
   "policy_sha256": "2fe31ee02727f6ffe5936e963c6e01d45dc71b0d19081c41130e1d78c0e457a7",
   "reviews_sha256": "049c38a26950c0ffe10ffd94c6617f5a41994543ab22da18a7e16f16c1bd4e41",
   "schema": 1,
-  "source_ledger_sha256": "6a6182a75fa6524f5c58edabce2afe9960a29cc9346af042e3eee1be015e7380"
+  "source_ledger_sha256": "e8ccf18feae39ff4144a0b2c7388f3ba381ba09c42267610fd58dbda9b38b9f7"
 }

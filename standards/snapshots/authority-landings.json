@@ -62,8 +62,8 @@
     },
     "https://csrc.nist.gov/pubs/sp/800/90/b/final": {
       "projection": "visible-text-v1",
-      "sha256": "5fffbfc8108428a6fda0bd91e8ca4354a530e2603a75df884ffa14cd9a5cd069",
-      "size": 2256
+      "sha256": "740416a56df545b144bd1d42c219738291255972ee638ca1f434f46924cec657",
+      "size": 2303
     },
     "https://csrc.nist.gov/pubs/sp/800/90/c/final": {
       "projection": "visible-text-v1",

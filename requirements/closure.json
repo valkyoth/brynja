@@ -2049,13 +2049,16 @@
       "version": "0.34.8"
     },
     {
-      "boundary": {
-        "class": "planned-authority-admission",
-        "rationale": "The X.690 BER reader does not establish writer behavior. Check the encoding alternatives, length planning, streaming and failure semantics separately before authorizing output."
-      },
-      "requirement_ids": [],
+      "boundary": null,
+      "requirement_ids": [
+        "BRY-REQ-ENC-0007"
+      ],
       "scope": "Implement paired BER encoding for the entire type/schema inventory in brynja-encoding-ber, including definite and indefinite streaming output, segmented strings and hardened secret-output ownership.",
-      "source_ids": [],
+      "source_ids": [
+        "itu:ITU-T.X.680-202102.pdf",
+        "itu:ITU-T.X.690-202102.pdf",
+        "itu:ITU-T.X.690-202109-Err1.pdf"
+      ],
       "title": "BER Typed Encoding And Streaming Output",
       "version": "0.34.9"
     },
@@ -27051,6 +27054,19 @@
     },
     {
       "decision_ids": [
+        "format.ber.writing"
+      ],
+      "id": "BRY-REQ-ENC-0007",
+      "lifecycle": "implemented",
+      "owner": "0.34.9",
+      "source_ids": [
+        "itu:ITU-T.X.680-202102.pdf",
+        "itu:ITU-T.X.690-202102.pdf",
+        "itu:ITU-T.X.690-202109-Err1.pdf"
+      ]
+    },
+    {
+      "decision_ids": [
         "facility.entropy.secure-random-contract"
       ],
       "id": "BRY-REQ-ENTROPY-0014",
@@ -28719,12 +28735,14 @@
       "milestones": [
         "0.34.0",
         "0.34.7",
-        "0.34.8"
+        "0.34.8",
+        "0.34.9"
       ],
       "requirement_ids": [
         "BRY-REQ-ENC-0002",
         "BRY-REQ-ENC-0005",
-        "BRY-REQ-ENC-0006"
+        "BRY-REQ-ENC-0006",
+        "BRY-REQ-ENC-0007"
       ],
       "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
     },
@@ -28736,6 +28754,7 @@
         "0.34.0",
         "0.34.7",
         "0.34.8",
+        "0.34.9",
         "0.89.0",
         "0.90.0",
         "0.91.0"
@@ -28744,7 +28763,8 @@
         "BRY-REQ-ENC-0001",
         "BRY-REQ-ENC-0002",
         "BRY-REQ-ENC-0005",
-        "BRY-REQ-ENC-0006"
+        "BRY-REQ-ENC-0006",
+        "BRY-REQ-ENC-0007"
       ],
       "sha256": "6ac799a2d1ebed36abe39c9eac3586185bfb7db679f801e737189d6fdb1bbd6c"
     },
@@ -28756,6 +28776,7 @@
         "0.34.0",
         "0.34.7",
         "0.34.8",
+        "0.34.9",
         "0.89.0",
         "0.90.0",
         "0.91.0"
@@ -28764,7 +28785,8 @@
         "BRY-REQ-ENC-0001",
         "BRY-REQ-ENC-0002",
         "BRY-REQ-ENC-0005",
-        "BRY-REQ-ENC-0006"
+        "BRY-REQ-ENC-0006",
+        "BRY-REQ-ENC-0007"
       ],
       "sha256": "bb1acaa66a0897f9e53569d3449ce8fbf0892243ddd0cc430c912ed3178d6835"
     },
@@ -31803,6 +31825,12 @@
       "id": "format.ber.values",
       "requirement_ids": [
         "BRY-REQ-ENC-0006"
+      ]
+    },
+    {
+      "id": "format.ber.writing",
+      "requirement_ids": [
+        "BRY-REQ-ENC-0007"
       ]
     },
     {

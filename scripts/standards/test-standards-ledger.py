@@ -32,7 +32,7 @@ def test_current_repository() -> None:
     assert len(ledger["rfcs"]) == 105
     assert len(ledger["local_authorities"]) == 19
     notation = next(row for row in ledger["local_authorities"] if row["filename"] == "ITU-T.X.680-202102.pdf")
-    assert notation["domains"] == ["ber-foundation", "der-foundation"] and notation["milestones"] == ["0.34.0", "0.34.7", "0.34.8"]
+    assert notation["domains"] == ["ber-foundation", "der-foundation"] and notation["milestones"] == ["0.34.0", "0.34.7", "0.34.8", "0.34.9"]
     assert notation["role"] == "asn1-notation"
     assert len(ledger["registries"]) == 8
     assert any(item["number"] == 10024 for item in ledger["rfcs"])

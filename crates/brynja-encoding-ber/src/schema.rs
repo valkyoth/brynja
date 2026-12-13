@@ -57,9 +57,13 @@ use brynja_encoding_asn1::number;
 mod associated;
 mod binding;
 mod read;
+#[cfg(feature = "secret-output")]
+pub mod secret;
+mod write;
 pub use associated::{External, ExternalEncoding, Identification};
 pub use binding::{Bound, OpenPair};
 pub use read::{Decoder, Document, Node, Slot};
+pub use write::{Child, Input, Segment};
 
 #[derive(Clone, Copy)]
 enum Body<'s> {

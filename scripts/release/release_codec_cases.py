@@ -21,7 +21,8 @@ class ReleaseCodecCases:
         record = gate['RECORD'].read_text()
         source = gate['source_digest'](scoped.ROOT)
         def validate(record, source):
-            gate['validate'](record, source, '0.34.8')
+            gate['validate'](record, source, '0.34.9')
+        gate['validate'](record, 'e9f320e017a14ab491320b5446ca5913a97a322d81176126e84fb6289bd6d6b4', '0.34.8')
         gate['validate'](record, '920eb6d55651d5826324cd3690748be9b9e9f1d99613ea88208ecc13f2d99c18', '0.34.7')
         gate['validate'](record, '364d1e7c249aae6f51efaad9041660be29b2bc7056a2b2cd8af3098bb0b96397', '0.34.6')
         # Preserve the tagged inputs as well as the reviewed DER-only helper change.
@@ -126,7 +127,7 @@ class ReleaseCodecCases:
                 verify('\n'.join(lines), enabled)
 
     def test_der_standalone_lock_is_exact_and_local(self):
-        gate = scoped.ROOT / 'scripts/pki/check-der-consumer.py'
+        gate = scoped.ROOT / 'scripts/pki/der_progress.py'
         with patch.object(sys, 'path', [str(gate.parent), *sys.path]):
             check = runpy.run_path(str(gate))['check_standalone_lock']
         versions = {'brynja-encoding-der': '0.1.0', 'brynja-core': '0.11.0'}
@@ -197,7 +198,7 @@ class ReleaseCodecCases:
 
     def test_der_frozen_platform_record_keeps_each_execution_and_replay(self):
         for milestone in ('0.34.3', '0.34.4', '0.34.4-schema-update', '0.34.4-open-pair',
-                          '0.34.5', '0.34.6', '0.34.6-conformance', '0.34.7', '0.34.8'):
+                          '0.34.5', '0.34.6', '0.34.6-conformance', '0.34.7', '0.34.8', '0.34.9'):
             with self.subTest(milestone=milestone):
                 self.check_der_platform_record(milestone)
 
@@ -208,7 +209,7 @@ class ReleaseCodecCases:
         data = (root / f'assurance/der-foundation/v{milestone}-platforms.tsv').read_bytes()
         def verify(body):
             return progress.platform_report(body, milestone)
-        self.assertEqual(verify(data), {'0.34.8': 140, '0.34.7': 70}.get(milestone, 50))
+        self.assertEqual(verify(data), {'0.34.9': 190, '0.34.8': 140, '0.34.7': 70}.get(milestone, 50))
         if milestone == '0.34.7':
             for old, new in ((b'36', b'34'), (b'12', b'11'), (b'5', b'4')):
                 with self.assertRaisesRegex(ValueError, 'incomplete'):

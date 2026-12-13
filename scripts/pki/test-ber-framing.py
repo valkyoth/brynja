@@ -1,4 +1,4 @@
-"""Prevent the v0.34.8 inventory and the production dependency boundary from drifting."""
+"""Prevent the BER inventory and the production dependency boundary from drifting."""
 import copy
 import tomllib
 import unittest
@@ -45,7 +45,8 @@ class BerContract(unittest.TestCase):
         packaged = {target: count for target, (_, _, count) in policy.SUITES.items()}
         hosted = {t: n for t, n in der_hosted.SUITES.items() if t.startswith(('ber_', 'asn1_'))}
         self.assertEqual(hosted, packaged)
-        self.assertEqual(sum(hosted.values()), 70)
+        self.assertEqual(sum(hosted.values()), 103)
+        self.assertEqual([k for k in packaged if policy.suite_flags(k)], ['ber_write_secret'])
 
     def test_typed_witnesses_are_named_and_bound_to_the_clause(self):
         for clause, (reader, *tests) in policy.READERS.items():
@@ -56,6 +57,27 @@ class BerContract(unittest.TestCase):
         for test in self.tests['ber_stream']:
             with self.subTest(test=test), self.assertRaises(ValueError):
                 policy.inventory(self.document.replace(test, 'unknown'), self.tests)
+
+    def test_writer_bindings_cover_both_tables(self):
+        self.assertEqual(policy.WRITERS.keys(), policy.TYPED.keys() | policy.FRAMING.keys())
+        for clause, tests in policy.WRITERS.items():
+            row, = (line for line in self.document.splitlines() if line.startswith('| ' + clause + ' |'))
+            for name in tests:
+                replaced = self.document.replace(row, row.replace(name, 'wrong_test'))
+                with self.subTest(clause=clause, test=name), self.assertRaises(ValueError):
+                    policy.inventory(replaced, self.tests)
+
+    def test_core_remains_an_explicit_writer_opt_in(self):
+        for name in (DER, BER):
+            for key, value in (('default', ['secret-output']), ('secret-output', [])):
+                edited = copy.deepcopy(self.packages)
+                edited[name]['features'][key] = value
+                with self.subTest(name=name, key=key), self.assertRaises(ValueError):
+                    policy.boundaries(edited, self.workspace)
+            edited = copy.deepcopy(self.packages)
+            del edited[name]['dependencies']['brynja-core']['optional']
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                policy.boundaries(edited, self.workspace)
 
     def test_every_registered_test_is_required(self):
         for target in self.tests.keys() - {'asn1_contents'}:

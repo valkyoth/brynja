@@ -2567,6 +2567,38 @@
         "planned:negative:crates/brynja-encoding-ber/tests/stream.rs#truncation_trailing_data_and_terminal_errors"
       ]
     },
+    "BRY-REQ-ENC-0007": {
+      "authority_roles": [
+        "current"
+      ],
+      "decisions": [
+        "format.ber.writing"
+      ],
+      "domains": [
+        "encoding"
+      ],
+      "evidence": [],
+      "invariants": [
+        "resource-bound",
+        "validation",
+        "work-bound"
+      ],
+      "owners": [
+        "0.34.9"
+      ],
+      "sources": [
+        "itu:ITU-T.X.680-202102.pdf",
+        "itu:ITU-T.X.690-202102.pdf",
+        "itu:ITU-T.X.690-202109-Err1.pdf"
+      ],
+      "targets": [
+        "actual-symbol:crates/brynja-encoding-ber/src/schema/write.rs#Input"
+      ],
+      "tests": [
+        "planned:positive:crates/brynja-encoding-ber/tests/write_stream.rs#sink_cuts_report_exact_acknowledgement_and_retire",
+        "planned:negative:crates/brynja-encoding-ber/tests/write_secret.rs#early_length_and_late_slot_or_field_failure_clear_output"
+      ]
+    },
     "BRY-REQ-ENTROPY-0014": {
       "authority_roles": [
         "current"
@@ -6490,6 +6522,7 @@
         "BRY-REQ-ENC-0004",
         "BRY-REQ-ENC-0005",
         "BRY-REQ-ENC-0006",
+        "BRY-REQ-ENC-0007",
         "BRY-REQ-ENTROPY-0014",
         "BRY-REQ-ENTROPY-0124",
         "BRY-REQ-ENTROPY-1241",
@@ -6746,6 +6779,9 @@
       ],
       "format.ber.values": [
         "BRY-REQ-ENC-0006"
+      ],
+      "format.ber.writing": [
+        "BRY-REQ-ENC-0007"
       ],
       "format.delegated-credential": [
         "BRY-REQ-OPTIONAL-0144"
@@ -9458,7 +9494,8 @@
         "BRY-REQ-ENC-0003",
         "BRY-REQ-ENC-0004",
         "BRY-REQ-ENC-0005",
-        "BRY-REQ-ENC-0006"
+        "BRY-REQ-ENC-0006",
+        "BRY-REQ-ENC-0007"
       ],
       "entropy": [
         "BRY-REQ-ENTROPY-0014",
@@ -9777,6 +9814,7 @@
         "BRY-REQ-ENC-0004",
         "BRY-REQ-ENC-0005",
         "BRY-REQ-ENC-0006",
+        "BRY-REQ-ENC-0007",
         "BRY-REQ-ENTROPY-0014",
         "BRY-REQ-ENTROPY-0124",
         "BRY-REQ-ENTROPY-1241",
@@ -9962,6 +10000,7 @@
         "BRY-REQ-ENC-0004",
         "BRY-REQ-ENC-0005",
         "BRY-REQ-ENC-0006",
+        "BRY-REQ-ENC-0007",
         "BRY-REQ-ENTROPY-0014",
         "BRY-REQ-ENTROPY-0124",
         "BRY-REQ-ENTROPY-1241",
@@ -10229,6 +10268,7 @@
         "BRY-REQ-ENC-0004",
         "BRY-REQ-ENC-0005",
         "BRY-REQ-ENC-0006",
+        "BRY-REQ-ENC-0007",
         "BRY-REQ-ENTROPY-0014",
         "BRY-REQ-ENTROPY-0124",
         "BRY-REQ-ENTROPY-1241",
@@ -10753,6 +10793,9 @@
       "0.34.8": [
         "BRY-REQ-ENC-0006"
       ],
+      "0.34.9": [
+        "BRY-REQ-ENC-0007"
+      ],
       "0.44.0": [
         "BRY-REQ-CRYPTO-0011"
       ],
@@ -10873,19 +10916,22 @@
       "itu:ITU-T.X.680-202102.pdf": [
         "BRY-REQ-ENC-0002",
         "BRY-REQ-ENC-0005",
-        "BRY-REQ-ENC-0006"
+        "BRY-REQ-ENC-0006",
+        "BRY-REQ-ENC-0007"
       ],
       "itu:ITU-T.X.690-202102.pdf": [
         "BRY-REQ-ENC-0001",
         "BRY-REQ-ENC-0002",
         "BRY-REQ-ENC-0005",
-        "BRY-REQ-ENC-0006"
+        "BRY-REQ-ENC-0006",
+        "BRY-REQ-ENC-0007"
       ],
       "itu:ITU-T.X.690-202109-Err1.pdf": [
         "BRY-REQ-ENC-0001",
         "BRY-REQ-ENC-0002",
         "BRY-REQ-ENC-0005",
-        "BRY-REQ-ENC-0006"
+        "BRY-REQ-ENC-0006",
+        "BRY-REQ-ENC-0007"
       ],
       "nist:NIST.FIPS.180-4.pdf": [
         "BRY-REQ-CRYPTO-0001",
@@ -11445,6 +11491,9 @@
       "actual-symbol:crates/brynja-encoding-ber/src/schema/read.rs#Decoder": [
         "BRY-REQ-ENC-0006"
       ],
+      "actual-symbol:crates/brynja-encoding-ber/src/schema/write.rs#Input": [
+        "BRY-REQ-ENC-0007"
+      ],
       "actual-symbol:crates/brynja-encoding-der/src/asn1.rs#CanonicalValue": [
         "BRY-REQ-ENC-0002"
       ],
@@ -11979,6 +12028,9 @@
       "planned:negative:crates/brynja-encoding-ber/tests/stream.rs#truncation_trailing_data_and_terminal_errors": [
         "BRY-REQ-ENC-0006"
       ],
+      "planned:negative:crates/brynja-encoding-ber/tests/write_secret.rs#early_length_and_late_slot_or_field_failure_clear_output": [
+        "BRY-REQ-ENC-0007"
+      ],
       "planned:negative:crates/brynja-mac-hmac/tests/lifecycle.rs#exercise": [
         "BRY-REQ-CRYPTO-0003"
       ],
@@ -12417,6 +12469,9 @@
       ],
       "planned:positive:crates/brynja-encoding-ber/tests/stream.rs#every_split_and_bytewise_preserve_exact_ranges": [
         "BRY-REQ-ENC-0006"
+      ],
+      "planned:positive:crates/brynja-encoding-ber/tests/write_stream.rs#sink_cuts_report_exact_acknowledgement_and_retire": [
+        "BRY-REQ-ENC-0007"
       ],
       "planned:positive:crates/brynja-mac-hmac/tests/vectors.rs#rfc4231_case1": [
         "BRY-REQ-CRYPTO-0003"

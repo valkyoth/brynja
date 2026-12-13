@@ -1,4 +1,4 @@
-"""Owned BER framing and typed decoding inventory. Only the package runner certifies test execution."""
+"""BER reader/writer contract inventory. Only the package runner certifies execution."""
 from pathlib import Path
 import re
 import tomllib
@@ -117,6 +117,70 @@ READERS = {
                 'duration_order_fractions_and_zeroes',
                 'duration_visits_original_units_without_converting_to_seconds'),
 }
+# Keep the writer bindings independent of the human-readable ledger.
+WRITERS = {
+    '8.1.1.1–3': ('frame_mixed_nesting_and_exact_destination',
+                  'explicit_closes_and_exact_boundaries'),
+    '8.1.1.4–5': ('frame_short_minimal_and_padded_lengths',),
+    '8.1.2.1–3': ('frame_classes_high_tags_and_maximum_width',),
+    '8.1.2.4': ('frame_classes_high_tags_and_maximum_width',),
+    '8.1.2.5': ('frame_overflow_and_exact_resource_limits',),
+    '8.1.3.1–2': ('frame_short_minimal_and_padded_lengths',
+                  'frame_mixed_nesting_and_exact_destination'),
+    '8.1.3.3–4': ('frame_overflow_and_exact_resource_limits',),
+    '8.1.3.5': ('frame_short_minimal_and_padded_lengths',),
+    '8.1.3.6': ('frame_mixed_nesting_and_exact_destination',
+                'definite_primitive_splits_and_nested_empty_values'),
+    '8.1.4': ('frame_mixed_nesting_and_exact_destination',
+              'explicit_closes_and_exact_boundaries'),
+    '8.1.5': ('frame_mixed_nesting_and_exact_destination',
+              'explicit_closes_and_exact_boundaries'),
+    'limits': ('frame_overflow_and_exact_resource_limits',
+               'nested_message_uses_one_budget'),
+    'stack': ('definite_primitive_splits_and_nested_empty_values',),
+    '8.1.2.6–7': ('implicit_explicit_and_choice_preserve_effective_form',
+                  'bound_open_types_and_discriminator_table'),
+    '8.2': ('boolean_true_false_and_null',
+            'signed_unsigned_boolean_and_bit_constructors'),
+    '8.3': ('signed_integer_and_enumerated_membership',
+            'signed_unsigned_boolean_and_bit_constructors'),
+    '8.4': ('signed_integer_and_enumerated_membership',),
+    '8.5': ('real_preserves_binary_special_decimal_and_zero_forms',
+            'exact_real_parts_avoid_float_conversion'),
+    '8.6': ('segmented_bits_nested_alignment_and_named_positions',
+            'signed_unsigned_boolean_and_bit_constructors',
+            'typed_stream_checks_fragments_on_finish_and_limits'),
+    '8.7': ('nested_octets_and_segment_boundaries',
+            'sink_cuts_report_exact_acknowledgement_and_retire'),
+    '8.8': ('boolean_true_false_and_null',),
+    '8.9': ('sequence_and_set_use_declaration_indices_and_preserve_defaults',
+            'extension_placement_and_opaque_selection'),
+    '8.10': ('collections_preserve_order_and_enforce_one_item_per_child',),
+    '8.11': ('sequence_and_set_use_declaration_indices_and_preserve_defaults',
+             'extension_placement_and_opaque_selection'),
+    '8.12': ('collections_preserve_order_and_enforce_one_item_per_child',),
+    '8.13': ('implicit_explicit_and_choice_preserve_effective_form',
+             'extension_placement_and_opaque_selection'),
+    '8.14': ('implicit_explicit_and_choice_preserve_effective_form',),
+    '8.15': ('bound_open_types_and_discriminator_table',),
+    '8.16': ('instance_and_external_reference_encodings',),
+    '8.17': ('embedded_pdv_and_unrestricted_character_identification',),
+    '8.18': ('instance_and_external_reference_encodings',),
+    '8.19': ('object_identifiers_and_iri_alphabets',
+             'oid_constructor_handles_the_full_second_arc'),
+    '8.20': ('object_identifiers_and_iri_alphabets',
+             'oid_constructor_handles_the_full_second_arc'),
+    '8.21': ('object_identifiers_and_iri_alphabets',),
+    '8.22': ('object_identifiers_and_iri_alphabets',),
+    '8.23': ('repertoires_split_characters_and_agreement',),
+    '8.24': ('embedded_pdv_and_unrestricted_character_identification',),
+    '8.25': ('repertoires_split_characters_and_agreement',),
+    '8.26.1': ('modern_time_and_compact_date_forms',),
+    '8.26.2': ('modern_time_and_compact_date_forms',),
+    '8.26.3': ('modern_time_and_compact_date_forms',),
+    '8.26.4': ('modern_time_and_compact_date_forms',),
+    '8.26.5': ('modern_time_and_compact_date_forms',),
+}
 SUITES = {
     'asn1_contents': (ASN1, 'contents', 5),
     'ber_framing': (BER, 'framing', 12),
@@ -127,7 +191,16 @@ SUITES = {
     'ber_stream': (BER, 'stream', 6),
     'ber_temporal': (BER, 'temporal', 9),
     'ber_tags': (BER, 'tags', 2),
+    'ber_write_framing': (BER, 'write_framing', 4),
+    'ber_write_values': (BER, 'write_values', 11),
+    'ber_write_schema': (BER, 'write_schema', 7),
+    'ber_write_stream': (BER, 'write_stream', 6),
+    'ber_write_secret': (BER, 'write_secret', 5),
 }
+
+
+def suite_flags(target):
+    return ['--features', 'secret-output'] if target == 'ber_write_secret' else []
 
 
 def test_names(source):
@@ -135,7 +208,7 @@ def test_names(source):
 
 
 def inventory(document, witnesses):
-    """Match the published clause tables to the reviewed reader boundary."""
+    """Match the published clause tables to packaged reader and writer witnesses."""
     active, typed, covered, cases = {}, {}, set(), set()
     for line in document.splitlines():
         if not line.startswith('| ') or line.startswith(('| X.690 ', '| --- ')):
@@ -144,6 +217,8 @@ def inventory(document, witnesses):
         clause = cells[0]
         if not all(cells) or clause in active or clause in typed:
             raise ValueError(f'empty or repeated BER rule: {clause}')
+        if tuple(cells.pop().split(', ')) != WRITERS.get(clause):
+            raise ValueError(f'wrong BER writer tests: {clause}')
         if len(cells) == 5:
             _, _, reader, witness, _ = cells
             active[clause] = reader
@@ -160,20 +235,27 @@ def inventory(document, witnesses):
     if active != FRAMING or typed != TYPED:
         raise ValueError('BER framing or typed ownership changed')
     expected = set().union(*(names for target, names in witnesses.items()
-                             if target.startswith('ber_') and target not in ('ber_stream', 'ber_framing')))
+                             if target.startswith('ber_') and not target.startswith('ber_write_')
+                             and target not in ('ber_stream', 'ber_framing')))
     stream = set(re.findall(r'^- `(\w+)`$', document, re.MULTILINE))
     if covered != witnesses['ber_framing'] or cases != expected or stream != witnesses['ber_stream']:
         raise ValueError('BER rule and packaged test inventory disagree')
+    writer = set().union(*(names for target, names in witnesses.items()
+                           if target.startswith('ber_write_')))
+    lifecycle = set(re.findall(r'^- Writer: `(\w+)`$', document, re.MULTILINE))
+    if (lifecycle != witnesses['ber_write_stream'] | witnesses['ber_write_secret']
+            or writer != lifecycle.union(*WRITERS.values())):
+        raise ValueError('BER writer and packaged test inventory disagree')
 
 
 def boundaries(packages, root):
-    """Reject optional, target-only and build edges, even when inactive."""
+    """Only the guarded writers may introduce an optional core edge."""
     deps = {'workspace': True}
-    for name, edges in ((ASN1, {}), (BER, {ASN1: deps}), (DER, {ASN1: deps,
-                         'brynja-core': {'workspace': True, 'optional': True}}), (PKI, {DER: deps})):
+    codec = {ASN1: deps, 'brynja-core': {'workspace': True, 'optional': True}}
+    for name, edges in ((ASN1, {}), (BER, codec), (DER, codec), (PKI, {DER: deps})):
         manifest = packages[name]
         features = {'default': []}
-        if name == DER:
+        if name in (DER, BER):
             features['secret-output'] = ['dep:brynja-core']
         if (manifest.get('dependencies', {}) != edges or manifest['features'] != features
                 or {'target', 'build-dependencies', 'dev-dependencies'} & manifest.keys()

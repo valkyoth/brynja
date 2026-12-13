@@ -10,6 +10,9 @@
 - Added optional `secret-output` in the standalone BER crate for binary
   structures. Output and joined scratch are guarded; public sinks cannot
   roll back. No DER, PKI or façade feature change.
+- Added guarded signed and unsigned INTEGER construction. Guarded
+  enumeration checks now budget for the full list and stack-backed
+  private operations require `NODES <= 256`.
   See [scope and evidence](release-notes/RELEASE_NOTES_0.34.9.md).
 
 ## 0.34.8 Typed and schema-aware BER decoding (internally tagged)

@@ -5,6 +5,38 @@ use brynja_encoding_asn1::number;
 
 const INVALID: Error = Error::Validation(DecodeError::Contents);
 
+// Return borrowed slices only. Both output routes use the same normalization,
+// but private bytes never pass through a public Input or ordinary scratch.
+pub(in crate::schema) fn signed_digits(mut bytes: &[u8]) -> Result<&[u8], Error> {
+    while let [first, second, ..] = bytes {
+        if !number::redundant_sign(*first, *second) {
+            break;
+        }
+        bytes = bytes.get(1..).ok_or(INVALID)?;
+    }
+    if bytes.is_empty() {
+        Err(INVALID)
+    } else {
+        Ok(bytes)
+    }
+}
+
+pub(in crate::schema) fn magnitude(bytes: &[u8]) -> Result<(&[u8], &[u8]), Error> {
+    if bytes.is_empty() {
+        return Err(INVALID);
+    }
+    let Some(start) = bytes.iter().position(|&b| b != 0) else {
+        return Ok((&[], &[0]));
+    };
+    let digits = bytes.get(start..).ok_or(INVALID)?;
+    let sign: &[u8] = if matches!(digits.first(), Some(128..=255)) {
+        &[0]
+    } else {
+        &[]
+    };
+    Ok((sign, digits))
+}
+
 impl<'a> Input<'a> {
     /// BOOLEAN contents. Chooses FF for true and 00 for false. To keep a
     /// specific nonzero octet, use [Self::Primitive] instead.
@@ -14,34 +46,18 @@ impl<'a> Input<'a> {
 
     /// INTEGER or ENUMERATED contents from signed big-endian bytes of
     /// any width, removing redundant sign octets. Rejects empty input.
-    pub fn signed(mut bytes: &'a [u8]) -> Result<Self, Error> {
-        while let [first, second, ..] = bytes {
-            if !number::redundant_sign(*first, *second) {
-                break;
-            }
-            bytes = bytes.get(1..).ok_or(INVALID)?;
-        }
-        if bytes.is_empty() {
-            return Err(INVALID);
-        }
-        Ok(Self::Primitive(bytes))
+    pub fn signed(bytes: &'a [u8]) -> Result<Self, Error> {
+        Ok(Self::Primitive(signed_digits(bytes)?))
     }
 
     /// INTEGER or ENUMERATED contents from a nonempty unsigned magnitude.
     /// Use up to one more scratch byte than the input for a positive sign.
     pub fn unsigned(bytes: &[u8], scratch: &'a mut [u8]) -> Result<Self, Error> {
-        if bytes.is_empty() {
-            return Err(INVALID);
-        }
-        let Some(start) = bytes.iter().position(|&b| b != 0) else {
+        let (sign, digits) = magnitude(bytes)?;
+        // Preserve the public constructor's scratch-free representation of zero.
+        if digits == [0] {
             return Ok(Self::Primitive(&[0]));
-        };
-        let digits = bytes.get(start..).ok_or(INVALID)?;
-        let sign = if matches!(digits.first(), Some(128..=255)) {
-            &[0][..]
-        } else {
-            &[]
-        };
+        }
         Ok(Self::Primitive(join(&[sign, digits], scratch)?))
     }
 

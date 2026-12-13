@@ -7,6 +7,11 @@
 //! on exit. Inputs stay with their own owners. No public sink, partial document
 //! or public slot array is returned.
 //!
+//! Use [Input::signed_into] or [Input::unsigned_into] for INTEGER contents.
+//! Exact constraints process the whole equal-length value; ENUMERATED
+//! charges all entries and every same-length candidate, even after a match.
+//! Open-type selectors remain public and select a schema by value.
+//!
 //! This profile is **not constant time**. Tags, lengths, structure, segment
 //! boundaries, unused-bit counts, constraints, validation results and timing
 //! must be safe to disclose. It does not erase caller copies, forgotten
@@ -38,7 +43,14 @@
 
 use super::{Body, Document, Schema, Slot, write};
 use crate::{BasicType, DecodeError, DecodeLimits, EncodeError as Error, LengthForm};
-use brynja_core::{OwnedSecretRegion, SecretRegionInitialization, clear_owned_region};
+use brynja_core::{
+    Choice, ConstantTimeEq, OwnedSecretRegion, SecretRegionInitialization, clear_owned_region,
+};
+
+/// Upper bound for the stack-backed `NODES` parameter, not a recommended
+/// stack size. Use the smallest capacity your schema requires. See
+/// [Destination::encode] for the storage cost.
+pub const MAX_NODES: usize = 256;
 
 /// One complete BER encoding. No implicit exposure, cloning or formatting.
 ///
@@ -115,9 +127,39 @@ pub enum Input<'a> {
 }
 
 impl Input<'_> {
+    /// Normalize an unsigned big-endian magnitude to minimal positive or
+    /// zero INTEGER contents. Allow one extra byte for a possible sign octet.
+    /// Pass the returned owner to [Input::Primitive]. The entire workspace
+    /// is cleared before use, including on insufficient capacity. Only the
+    /// initialized prefix is retained, and it clears on drop.
+    ///
+    /// Normalization depends on leading bytes. Lengths and timing must be public.
+    pub fn unsigned_into<'a>(
+        source: &OwnedSecretRegion<'_>,
+        workspace: &'a mut [u8],
+    ) -> Result<OwnedSecretRegion<'a>, Error> {
+        let (sign, digits) = write::contents::magnitude(source.expose())?;
+        integer_into(sign, digits, workspace)
+    }
+
+    /// Normalize signed big-endian two's complement to minimal INTEGER
+    /// contents. The input length is sufficient workspace. The same
+    /// ownership and disclosure rules apply as for [Self::unsigned_into].
+    pub fn signed_into<'a>(
+        source: &OwnedSecretRegion<'_>,
+        workspace: &'a mut [u8],
+    ) -> Result<OwnedSecretRegion<'a>, Error> {
+        integer_into(
+            &[],
+            write::contents::signed_digits(source.expose())?,
+            workspace,
+        )
+    }
+
     /// Measure the exact destination length without exposing the payload.
     /// As with [Schema::encoded_len], this checks layout only. The binary
-    /// profile and contents are checked by [Destination::encode].
+    /// profile and contents are checked by [Destination::encode]. The
+    /// [MAX_NODES] compile-time bound applies to this operation too.
     pub fn encoded_len<const STACK: usize, const NODES: usize>(
         &self,
         schema: Schema<'_>,
@@ -130,6 +172,12 @@ impl Input<'_> {
         &self,
         use_input: impl FnOnce(write::Input<'_>) -> Result<R, Error>,
     ) -> Result<R, Error> {
+        const {
+            assert!(
+                NODES <= MAX_NODES,
+                "guarded BER exceeds the stack-backed node ceiling"
+            )
+        };
         match *self {
             Self::Primitive(region) => use_input(write::Input::Primitive(region.expose())),
             Self::Empty => use_input(write::Input::Primitive(&[])),
@@ -152,6 +200,25 @@ impl Input<'_> {
             }
         }
     }
+}
+
+fn integer_into<'a>(
+    sign: &[u8],
+    digits: &[u8],
+    workspace: &'a mut [u8],
+) -> Result<OwnedSecretRegion<'a>, Error> {
+    let _cleared = clear_owned_region(workspace).map_err(|_| Error::Workspace)?;
+    let len = sign
+        .len()
+        .checked_add(digits.len())
+        .ok_or(Error::Workspace)?;
+    let used = workspace.get_mut(..len).ok_or(Error::Workspace)?;
+    let mut init = SecretRegionInitialization::begin(used).map_err(|_| Error::Workspace)?;
+    if !sign.is_empty() {
+        init.write(sign).map_err(|_| Error::Workspace)?;
+    }
+    init.write(digits).map_err(|_| Error::Workspace)?;
+    init.finish().map_err(|_| Error::Workspace)
 }
 
 /// Fresh, write-only destination. Dropping it cancels and clears the output.
@@ -188,6 +255,20 @@ impl<'a> Destination<'a> {
     /// caller's workspace must fit all joined data, excluding bit counts;
     /// use an empty slice without constructed strings. The entire workspace
     /// is cleared even on an early size error.
+    ///
+    /// Both sizing and encoding reject `NODES > 256` at compile time. Budget
+    /// per node for one [Slot], one [super::Child] and one [super::Segment]
+    /// (the last two are alternative branches). Add room for `STACK` reader
+    /// levels, other locals and compiler temporaries. Check the target stack
+    /// separately: overflow can abort without running any clearing guards.
+    ///
+    /// ```compile_fail,E0080
+    /// use brynja_encoding_ber::{DecodeLimits, schema::{Schema, secret::Input}};
+    /// fn too_large(schema: Schema<'_>, limits: DecodeLimits) {
+    ///     let _ = Input::Empty.encoded_len::<1, 257>(schema, limits);
+    /// }
+    /// # fn main() { let _ = std::hint::black_box(too_large as fn(_, _)); }
+    /// ```
     pub fn encode<const STACK: usize, const NODES: usize>(
         mut self,
         schema: Schema<'_>,
@@ -226,6 +307,45 @@ impl Workspace<'_> {
 impl Drop for Workspace<'_> {
     fn drop(&mut self) {
         self.clear();
+    }
+}
+
+// Lengths and schema choices are public. Don't branch on a matching byte
+// prefix or the position of a match in the enumeration.
+fn equal(data: &[u8], expected: &[u8]) -> Choice {
+    if data.len() != expected.len() {
+        return Choice::FALSE;
+    }
+    data.iter()
+        .zip(expected)
+        .fold(Choice::TRUE, |same, (a, b)| same.and(a.ct_eq(b)))
+}
+
+pub(super) fn constraints(
+    schema: Schema<'_>,
+    data: &[u8],
+    limits: &mut DecodeLimits,
+) -> Result<(), DecodeError> {
+    let mut valid = Choice::TRUE;
+    if let Some(expected) = schema.exact {
+        limits.charge(data.len().min(expected.len()))?;
+        valid = equal(data, expected);
+    }
+    if let Body::Enumeration(allowed) = schema.body {
+        let mut found = Choice::FALSE;
+        for &candidate in allowed {
+            limits.charge(1)?;
+            if candidate.len() == data.len() {
+                limits.charge(data.len())?;
+                found = found.or(equal(data, candidate));
+            }
+        }
+        valid = valid.and(found);
+    }
+    if valid.expose_public() {
+        Ok(())
+    } else {
+        Err(DecodeError::Constraint)
     }
 }
 

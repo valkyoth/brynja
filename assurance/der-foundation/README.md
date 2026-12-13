@@ -17,14 +17,16 @@ wire example per tag, not every permitted value. See the
 ## Checking v0.34.9 BER output alongside strict DER
 
 The [writer inventory](../ber-foundation/README.md#typed-decoding-and-encoding)
-adds 33 packaged writer tests to the current 65 BER reader tests.
+adds 36 packaged writer tests to the current 65 BER reader tests.
 The external consumer also emits all 256 BER BOOLEAN forms beside DER's
 two canonical forms, with both guarded features enabled and disabled.
 The archive runner checks the private partial-write unwind separately.
 Use `--ber-interop` for the additional independent comparison.
 
-The [v0.34.9 platform record](v0.34.9-platforms.tsv) covers both compilers
-on five hosted targets. Each combination runs 19 executables and 187 tests:
+The [v0.34.9 platform record](v0.34.9-platforms.tsv) predates the guarded
+INTEGER and constraint changes. It covers the code at `954f760d`, not the
+three subsequent tests or their implementation. Each of the two compilers
+on five hosted targets ran 19 executables and 187 tests:
 98 BER, 5 shared ASN.1, 23 each through DER and PKI, and 38 external
 consumer cases. The additional Linux ARM64 and RV64 QEMU replays use
 the same executables as the native runs (266 rows, 190 distinct binaries).

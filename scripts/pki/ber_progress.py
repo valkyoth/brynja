@@ -195,7 +195,7 @@ SUITES = {
     'ber_write_values': (BER, 'write_values', 11),
     'ber_write_schema': (BER, 'write_schema', 7),
     'ber_write_stream': (BER, 'write_stream', 6),
-    'ber_write_secret': (BER, 'write_secret', 5),
+    'ber_write_secret': (BER, 'write_secret', 8),
 }
 
 

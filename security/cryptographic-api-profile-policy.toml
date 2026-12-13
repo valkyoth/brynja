@@ -1,4 +1,8 @@
 [[reviewed-source]]
+path = "crates/brynja-encoding-ber/src/schema/write/contents.rs"
+sha256 = "96b6371b1a424580649ede820cd65ebf71c3d48c1938a3aae7297a46fc259e85"
+
+[[reviewed-source]]
 path = "crates/brynja-encoding-ber/Cargo.toml"
 sha256 = "c0cde079c814b9c7bfcdb9d7978548627a25ac28add99fa45b69bb5ec5d7f568"
 
@@ -32,7 +36,7 @@ sha256 = "1b899fd90e51ba5e3e7384939eb13b8296fb7232e4c5e8e9580cec7756502ba5"
 
 [[reviewed-source]]
 path = "crates/brynja-encoding-ber/src/schema.rs"
-sha256 = "baf5dff259b90ecb51b56e059d040f53fff28fe7baf052fcd7e31dd73716bc92"
+sha256 = "4673194d0ad0952b5fbb24241260f6dc5d912d1de2785a8bf4f7ba146145102d"
 
 [[reviewed-source]]
 path = "crates/brynja-encoding-ber/src/schema/associated.rs"
@@ -44,7 +48,7 @@ sha256 = "740a1c5b35659b6d8f031da233a617f353d364cf1c9d5440789608c4e4291889"
 
 [[reviewed-source]]
 path = "crates/brynja-encoding-ber/src/schema/read.rs"
-sha256 = "a2a2804744ecf9f7b868e70b99db99ec5f1d396a17f979eb85205fd1978d428f"
+sha256 = "a04d8ef6bbec4441c0f5b5aa6c73f29e00ccd091044d7359737726e22c26c502"
 
 [[reviewed-source]]
 path = "crates/brynja-encoding-ber/src/schema/read/level.rs"
@@ -56,11 +60,11 @@ sha256 = "757fa2f06a081f03c8a4f2adb0a91a61882f3fa9534680b269d810f74d965928"
 
 [[reviewed-source]]
 path = "crates/brynja-encoding-ber/src/schema/secret.rs"
-sha256 = "3629f427213fb748fd71207b29b8c9bae66ad08ef98ae408399f119edcf0c18f"
+sha256 = "39f52353d6242b65a50b3a8650a6a6ae20814841eaeb6e66a314fc515e284be9"
 
 [[reviewed-source]]
 path = "crates/brynja-encoding-ber/src/schema/write.rs"
-sha256 = "07cf2f2913ab4771619f0ba053ff05727d4bb746b3ee36e7a4d887328185d2b9"
+sha256 = "68ddc6203a4c8b67a326bdf402ccb7f36beee3fb32ac0e5830446188b30fd1c1"
 
 [[reviewed-source]]
 path = "crates/brynja-encoding-ber/src/schema/write/plan.rs"
@@ -76,15 +80,15 @@ sha256 = "f9f2d8bb09e30026a502efb843121e2bd1cde27a138fdacb6b4c0c54f4e7b722"
 
 [[reviewed-source]]
 path = "crates/brynja-encoding-ber/tests/write_secret.rs"
-sha256 = "7e740dc9f83a799b432f9a4d54d4218b849678050e6ac9a3401152f57ea4dbcc"
+sha256 = "ea4f10e692cff7b902e7df3695740241fc880dd3bf2222dbc3c6f81576278335"
 
 [[reviewed-source]]
 path = "scripts/cryptography/ber_owner_contract.py"
-sha256 = "b2e8b51a6b3ea7ce4faca5a01ea927df4799521841fb0b036dac2562c1b39914"
+sha256 = "d25eef89a866f015fe8c7645e4ae3132b730b0d4eceacca7790896f75dc7eeb3"
 
 [[reviewed-source]]
 path = "scripts/pki/test-ber-framing.py"
-sha256 = "26af669409cd2a55bb433ea466a053eeba78d1ac3a1ac337aa37533ecce1cbb4"
+sha256 = "b9ba97381309f712ab2aca0faf8ddb91fe3f8f70f091f813e46d8ee904ccc288"
 
 [[reviewed-source]]
 path = "assurance/der-foundation/consumer/src/secret.rs"
@@ -528,9 +532,9 @@ feature = "secret-output"
 symbol = "crates/brynja-encoding-ber/src/schema/secret.rs#brynja_encoding_ber::schema::secret::Encoded"
 destination_symbol = "crates/brynja-encoding-ber/src/schema/secret.rs#brynja_encoding_ber::schema::secret::Destination"
 fields = ["Destination.init:secret-region-initialization","Destination.capacity:public","Encoded.0:owned-secret-region","Workspace.0:borrowed-joined-payload"]
-temporaries = ["sources:caller-owned-borrows","header:public-tag-and-length","children:references-and-public-metadata","slots:references-and-public-metadata","output:guarded-in-place","scratch:guarded-joined-payload"]
+temporaries = ["sources:caller-owned-borrows","header:public-tag-and-length","children:references-and-public-metadata","slots:references-and-public-metadata","output:guarded-in-place","integer-contents:guarded-prefix","scratch:guarded-joined-payload"]
 public_metadata = ["lengths","shape","tags","component-order","fragment-boundaries","unused-bit-counts","constraint-and-discriminator-comparisons","validation-result","timing"]
-creation_bindings = ["crates/brynja-encoding-ber/src/schema/secret.rs#brynja_encoding_ber::schema::secret::Destination::new","crates/brynja-core/src/secret_memory.rs#SecretRegionInitialization::begin","crates/brynja-encoding-ber/src/schema/secret.rs#brynja_encoding_ber::schema::secret::Destination::encode","crates/brynja-core/src/secret_memory.rs#SecretRegionInitialization::finish"]
+creation_bindings = ["crates/brynja-encoding-ber/src/schema/secret.rs#brynja_encoding_ber::schema::secret::Input::signed_into","crates/brynja-encoding-ber/src/schema/secret.rs#brynja_encoding_ber::schema::secret::Input::unsigned_into","crates/brynja-encoding-ber/src/schema/secret.rs#brynja_encoding_ber::schema::secret::Destination::new","crates/brynja-core/src/secret_memory.rs#SecretRegionInitialization::begin","crates/brynja-encoding-ber/src/schema/secret.rs#brynja_encoding_ber::schema::secret::Destination::encode","crates/brynja-core/src/secret_memory.rs#SecretRegionInitialization::finish"]
 transfer_binding = "crates/brynja-encoding-ber/src/schema/secret.rs#brynja_encoding_ber::schema::secret::Encoded::into_region"
 delegated_owners = ["core.secret-region-initialization","core.owned-secret-region"]
 sanitization_symbol = "crates/brynja-core/src/secret_memory_volatile.rs#zeroize_region_volatile"

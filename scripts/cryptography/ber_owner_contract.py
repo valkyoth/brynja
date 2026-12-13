@@ -19,6 +19,7 @@ RECORD = {
         "children:references-and-public-metadata",
         "slots:references-and-public-metadata",
         "output:guarded-in-place",
+        "integer-contents:guarded-prefix",
         "scratch:guarded-joined-payload"
     ],
     "public_metadata": [
@@ -33,6 +34,8 @@ RECORD = {
         "timing"
     ],
     "creation_bindings": [
+        "crates/brynja-encoding-ber/src/schema/secret.rs#brynja_encoding_ber::schema::secret::Input::signed_into",
+        "crates/brynja-encoding-ber/src/schema/secret.rs#brynja_encoding_ber::schema::secret::Input::unsigned_into",
         "crates/brynja-encoding-ber/src/schema/secret.rs#brynja_encoding_ber::schema::secret::Destination::new",
         "crates/brynja-core/src/secret_memory.rs#SecretRegionInitialization::begin",
         "crates/brynja-encoding-ber/src/schema/secret.rs#brynja_encoding_ber::schema::secret::Destination::encode",
@@ -69,7 +72,7 @@ REVIEWED_PATHS = {
     "crates/brynja-encoding-ber/Cargo.toml",
     *("crates/brynja-encoding-ber/src/" + path + ".rs" for path in (
         "lib", "writer", "stream", "schema", "schema/secret", "schema/write",
-        "schema/write/plan", "schema/read", "schema/read/level", "schema/read/string",
+        "schema/write/plan", "schema/write/contents", "schema/read", "schema/read/level", "schema/read/string",
         "schema/associated", "schema/binding", "basic", "basic/numbers",
         "reader", "frame", "header", "limits",
     )),

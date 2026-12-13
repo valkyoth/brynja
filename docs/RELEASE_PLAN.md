@@ -8341,6 +8341,7 @@ Deliverables:
 Verification:
 
 - Cross-decode in both directions with independent tools or authoritative fixtures covering the complete inventory; assert semantic round trips, not byte identity for arbitrary BER. Check exact bytes separately for received spans and chosen writer forms.
+- Distinguish provisional public stream output from staged commits. A typed sink can receive bytes before the final semantic check; callers must discard the whole message unless `finish()` succeeds.
 - Run bounded parser/writer differential fuzzing, split/truncation/limit cases, strict DER negative controls, secret cleanup and package-external no_std checks on the supported compiler and platform matrix. Record portable implementation only; do not infer acceleration or certification.
 - Apply the hostile-codec pentest and retest policy to the full implementation delta; incomplete interoperability, bounds, isolation or cleanup evidence keeps final acceptance open.
 

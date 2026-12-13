@@ -36,26 +36,38 @@ the caller. Structure, lengths, segmentation, validation results and timing
 must be public. This is not a private decoder, a constant-time guarantee,
 or a claim about compiler copies, forgotten owners or aborts.
 
+The review follow-up adds guarded `signed_into` and `unsigned_into` to
+prepare minimal INTEGER contents in caller-provided clearing storage.
+Normalization depends on leading bytes. Exact constraints compare all
+equal-length bytes, and guarded enumeration checks charge the full table.
+The private sizing and encoding operations cap `NODES` at 256. Applications
+still need to budget stack space for their target.
+
 ## Verification
 
 - [Clause map and test inventory](../assurance/ber-foundation/README.md):
-  65 packaged BER reader tests, 33 writer tests and a separate library
+  65 packaged BER reader tests, 36 writer tests and a separate library
   test for interrupted guarded initialization. The archive checks both
   Rust 1.90.0 and 1.100.1, including Cortex-M compilation, doctests,
   the 284 feature-inclusive DER library tests and both strict import paths.
   The external consumer compares all 256 BER BOOLEAN contents with DER's
   two canonical encodings.
-- [Hosted results](../assurance/der-foundation/v0.34.9-platforms.tsv):
+- [Original hosted results](../assurance/der-foundation/v0.34.9-platforms.tsv)
+  cover the code at `954f760d` **before** the review follow-up:
   187 tests per compiler and target across Linux x86-64, ARM64 and RV64,
   Apple Silicon, and Windows x86-64 MSVC in the dedicated host-CPU guest
   with VBS and Memory Integrity active. The 76 QEMU replays used the same
   ARM64 and RV64 binaries. In total: 190 distinct executables, 266 suite
   runs and 2,618 passing test executions.
+- After the changes, the updated archive passed 190 tests per compiler on
+  Linux x86-64 and under QEMU for Linux ARM64 and RV64. The BER suite
+  also passed under QEMU for s390x on both compilers and i686 on 1.90.0.
+  Windows MSVC and Apple Silicon were compile-checked, not rerun natively.
 - On both compilers, the staged and streaming encoders matched pyasn1
   0.6.5 for 1,584 records each. Its decoder recovered the expected INTEGER,
   OBJECT IDENTIFIER and OCTET STRING fields without a remainder. This is
   a comparison for one SEQUENCE schema, not independent verification of
-  all BER semantics. To repeat with pyasn1 installed on the test host:
+  all BER semantics. To repeat, [install the pinned test wheel](../assurance/ber-foundation/README.md#checks) and run:
   `python3 scripts/pki/check-der-consumer.py --require-complete --ber-interop`.
 
 The owner-approved 2026-12-13 [NIST SP 800-90B page](https://csrc.nist.gov/pubs/sp/800/90/b/final)

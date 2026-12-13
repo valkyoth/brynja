@@ -25364,7 +25364,7 @@
       ]
     }
   ],
-  "policy_sha256": "49f6aa18dd333ab3893acae9ae93cb814e3f85606484f9baa0b2d73e0de1c273",
+  "policy_sha256": "61ec48c7973adff88e73068a48cef7632930d35196e6695bd88b21e1e315d5a7",
   "registered_secret_owners": [
     {
       "capability": "algorithm.hkdf",
@@ -26167,6 +26167,8 @@
         "crates/brynja-core/src/secret_memory.rs#OwnedSecretRegion::clear"
       ],
       "creation_bindings": [
+        "crates/brynja-encoding-ber/src/schema/secret.rs#brynja_encoding_ber::schema::secret::Input::signed_into",
+        "crates/brynja-encoding-ber/src/schema/secret.rs#brynja_encoding_ber::schema::secret::Input::unsigned_into",
         "crates/brynja-encoding-ber/src/schema/secret.rs#brynja_encoding_ber::schema::secret::Destination::new",
         "crates/brynja-core/src/secret_memory.rs#SecretRegionInitialization::begin",
         "crates/brynja-encoding-ber/src/schema/secret.rs#brynja_encoding_ber::schema::secret::Destination::encode",
@@ -26239,6 +26241,7 @@
         "children:references-and-public-metadata",
         "slots:references-and-public-metadata",
         "output:guarded-in-place",
+        "integer-contents:guarded-prefix",
         "scratch:guarded-joined-payload"
       ],
       "transfer_binding": "crates/brynja-encoding-ber/src/schema/secret.rs#brynja_encoding_ber::schema::secret::Encoded::into_region"

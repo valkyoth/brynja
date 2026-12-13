@@ -9,7 +9,7 @@ use brynja_encoding_ber::{
     TagClass::Application,
     schema::{
         Field, Schema, Slot,
-        secret::{Child, Destination, Encoded, Input},
+        secret::{Child, Destination, Encoded, Input, MAX_NODES},
     },
 };
 
@@ -67,6 +67,105 @@ fn guarded_primitive_transfer_cancellation_and_unwind() -> Result<(), Error> {
     assert_eq!(payload.expose(), b"ab");
     drop(payload);
     assert_eq!(storage, [0; 2]);
+    Ok(())
+}
+
+#[test]
+fn guarded_integer_contents_and_workspace_lifetime() -> Result<(), Error> {
+    let vectors: &[(&[u8], &[u8], &[u8])] = &[
+        (&[0, 0, 0], &[0], &[0]),
+        (&[0, 0x7f], &[0x7f], &[0x7f]),
+        (&[0x80], &[0x80], &[0, 0x80]),
+        (&[0, 0, 0x80], &[0, 0x80], &[0, 0x80]),
+        (&[0xff, 0xff], &[0xff], &[0, 0xff, 0xff]),
+        (&[0xff, 0x80], &[0x80], &[0, 0xff, 0x80]),
+        (&[0xff, 0x7f], &[0xff, 0x7f], &[0, 0xff, 0x7f]),
+    ];
+    for &(raw, signed, unsigned) in vectors {
+        let mut storage = [0; 3];
+        let source = own(storage.get_mut(..raw.len()).ok_or(Error::Workspace)?, raw)?;
+        for (is_signed, expected) in [(true, signed), (false, unsigned)] {
+            let mut work = [0x55; 5];
+            let value = if is_signed {
+                Input::signed_into(&source, &mut work)?
+            } else {
+                Input::unsigned_into(&source, &mut work)?
+            };
+            assert_eq!(value.expose(), expected);
+            let mut wire = vec![0x55; expected.len() + 2];
+            let encoded = encode(&mut wire, Schema::basic(Integer), Input::Primitive(&value))?;
+            let mut answer = vec![
+                2,
+                u8::try_from(expected.len()).map_err(|_| Error::Workspace)?,
+            ];
+            answer.extend_from_slice(expected);
+            assert_eq!(encoded.into_region().expose(), answer);
+            assert!(wire.iter().all(|&b| b == 0));
+            drop(value);
+            assert_eq!(work, [0; 5]);
+            let mut short = vec![0x55; expected.len() - 1];
+            let failure = if is_signed {
+                Input::signed_into(&source, &mut short)
+            } else {
+                Input::unsigned_into(&source, &mut short)
+            };
+            assert_eq!(failure.err(), Some(Error::Workspace));
+            assert!(short.iter().all(|&b| b == 0));
+            assert_eq!(source.expose(), raw);
+        }
+        drop(source);
+        assert_eq!(storage, [0; 3]);
+    }
+    Ok(())
+}
+
+#[test]
+fn guarded_constraints_charge_the_full_enumeration() -> Result<(), Error> {
+    let allowed: &[&[u8]] = &[&[1, 2], &[0], &[1, 3]];
+    let schema = Schema::enumerated(allowed)?;
+    let exact = schema.exact_contents(&[1, 2])?;
+    for raw in [[1, 2], [1, 3], [2, 2], [1, 4]] {
+        let mut storage = [0; 2];
+        let source = own(&mut storage, &raw)?;
+        // Tag + value bytes + three candidates + two equal-width comparisons.
+        // The extra exact constraint charges two more, even on a mismatch.
+        for (ty, cost, valid) in [
+            (schema, 10, raw == [1, 2] || raw == [1, 3]),
+            (exact, 12, raw == [1, 2]),
+        ] {
+            for work in [cost - 1, cost] {
+                let mut wire = [0x55; 4];
+                let result = Destination::new(&mut wire)?.encode::<4, 1>(
+                    ty,
+                    Input::Primitive(&source),
+                    DecodeLimits { work, ..LIMITS },
+                    &mut [],
+                );
+                let expected = if work < cost {
+                    Some(Error::Validation(DecodeError::Work))
+                } else if valid {
+                    None
+                } else {
+                    Some(Error::Validation(DecodeError::Constraint))
+                };
+                assert_eq!(result.err(), expected);
+                assert_eq!(wire, [0; 4]);
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn guarded_node_capacity_is_bounded() -> Result<(), Error> {
+    assert_eq!(MAX_NODES, 256);
+    let len = Input::Empty.encoded_len::<4, MAX_NODES>(NIL, LIMITS)?;
+    assert_eq!(len, 2);
+    let mut dst = [0x55; 2];
+    let value =
+        Destination::new(&mut dst)?.encode::<4, MAX_NODES>(NIL, Input::Empty, LIMITS, &mut [])?;
+    assert_eq!(value.into_region().expose(), &[5, 0]);
+    assert_eq!(dst, [0; 2]);
     Ok(())
 }
 

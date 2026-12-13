@@ -143,6 +143,9 @@ these contracts independently of the clause map:
 - Writer: `explicit_closes_and_exact_boundaries`
 - Writer: `typed_stream_checks_fragments_on_finish_and_limits`
 - Writer: `guarded_primitive_transfer_cancellation_and_unwind`
+- Writer: `guarded_integer_contents_and_workspace_lifetime`
+- Writer: `guarded_constraints_charge_the_full_enumeration`
+- Writer: `guarded_node_capacity_is_bounded`
 - Writer: `guarded_nested_segments_transfer_and_cleanup`
 - Writer: `mixed_public_fields_choice_tags_and_collections`
 - Writer: `binary_profile_checks_selected_leaves_and_extensions`
@@ -181,8 +184,17 @@ including the strict DER/PKI corpus with BER present. The
 [v0.34.9 release notes](../../release-notes/RELEASE_NOTES_0.34.9.md) distinguish
 the current platform results from historical matrices.
 
-Add `--ber-interop` with pyasn1 installed in the checking environment
-(tested with 0.6.5). [The public comparison](interop.rs) builds a SEQUENCE
+For `--ber-interop`, install the [pinned wheel](requirements-interop.txt)
+in a clean virtual environment from the repository root:
+
+```sh
+python3 -m pip install --only-binary=:all: --require-hashes -r assurance/ber-foundation/requirements-interop.txt
+python3 scripts/pki/check-der-consumer.py --require-complete --ber-interop
+```
+
+Pip verifies the wheel digest at installation. The comparison checks the
+distribution and imported module versions, not the integrity of an existing
+Python environment. [The public comparison](interop.rs) builds a SEQUENCE
 of INTEGER, OBJECT IDENTIFIER and OCTET STRING using both the staged and
 typed stream APIs. In each of 1,584 cases per compiler, compare the emitted
 bytes against the independent BER encoder and check its decoder returns the

@@ -13,7 +13,7 @@ SUITES = {'der_foundation_consumer': 38, 'asn1': 9, 'der_reader': 14,
           'ber_values': 11, 'ber_temporal': 9, 'ber_strings': 10, 'ber_schema': 11,
           'ber_associated': 4, 'ber_stream': 6, 'ber_tags': 2,
           'ber_write_framing': 4, 'ber_write_values': 11, 'ber_write_schema': 7,
-          'ber_write_stream': 6, 'ber_write_secret': 5}
+          'ber_write_stream': 6, 'ber_write_secret': 8}
 ARM = 'aarch64-unknown-linux-musl'
 RV = 'riscv64gc-unknown-linux-gnu'
 WIN = 'x86_64-pc-windows-msvc'

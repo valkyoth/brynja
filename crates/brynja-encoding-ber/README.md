@@ -111,6 +111,20 @@ unknown additions are not supported on this route. Drop clears the output;
 entry and exit, including recoverable unwind. The source remains yours.
 See the [ownership example](https://github.com/valkyoth/brynja/blob/main/crates/brynja-encoding-ber/src/schema/secret.rs).
 
+For private INTEGER contents, pass a borrowed core region to
+`schema::secret::Input::signed_into` (two's complement) or `unsigned_into`
+(magnitude). Supply the input width in workspace bytes, plus one byte for
+unsigned inputs. Pass the returned clearing owner by reference to
+`Input::Primitive`. Leading bytes affect normalization and encoded length.
+Exact constraints compare every byte of equal-length values. Budget for
+the whole ENUMERATED list, including every same-length comparison.
+
+Size the guarded stack for your target. Both measurement and encoding
+limit `NODES` to 256 at compile time. Per node, budget for one `schema::Slot`
+and the `schema::Child` and `schema::Segment` descriptors (alternative
+branches), plus separate reader stack and compiler overhead. Use the
+smallest sufficient capacities. A stack overflow can abort without clearing.
+
 This is not a private decoder or a constant-time guarantee. Structure,
 lengths, segmentation, validation results and timing must be public.
 Clearing does not cover caller copies, forgotten owners, registers,

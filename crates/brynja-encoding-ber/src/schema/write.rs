@@ -3,7 +3,7 @@
 use super::{Body, Document, Schema, Slot};
 use crate::{DecodeError, DecodeLimits, EncodeError as Error, LengthForm, writer::LENGTH};
 
-mod contents;
+pub(super) mod contents;
 mod plan;
 pub(super) use plan::Plan;
 

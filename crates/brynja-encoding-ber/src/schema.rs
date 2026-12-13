@@ -399,7 +399,12 @@ impl<'s> Schema<'s> {
         data: &[u8],
         unused: u8,
         limits: &mut DecodeLimits,
+        #[cfg(feature = "secret-output")] binary_only: bool,
     ) -> Result<(), Error> {
+        #[cfg(feature = "secret-output")]
+        if binary_only && (self.exact.is_some() || matches!(self.body, Body::Enumeration(_))) {
+            return secret::constraints(self, data, limits);
+        }
         if let Some(expected) = self.exact {
             limits.charge(data.len().min(expected.len()))?;
             if data != expected {

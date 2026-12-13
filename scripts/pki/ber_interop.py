@@ -1,12 +1,23 @@
 """Independent, opt-in public BER comparison. No codec library depends on pyasn1."""
 from itertools import product
+from importlib import metadata
+import re
 import shutil
 
 from ber_progress import FOLDER
 
 
+def require_version(installed):
+    pin = (FOLDER / 'requirements-interop.txt').read_text(encoding='ascii').strip()
+    match = re.fullmatch(r'pyasn1==([0-9]+\.[0-9]+\.[0-9]+) --hash=sha256:[0-9a-f]{64}', pin)
+    if not match or installed != match[1]:
+        raise ValueError('BER comparison requires the pinned pyasn1 wheel in requirements-interop.txt')
+
+
 def compare(run, cargo, consumer, env, flags, version):
+    require_version(metadata.version('pyasn1'))
     import pyasn1
+    require_version(pyasn1.__version__)
     from pyasn1.codec.ber import decoder, encoder
     from pyasn1.type import namedtype, univ
 

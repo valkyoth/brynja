@@ -2,7 +2,9 @@
 import copy
 import tomllib
 import unittest
+from unittest.mock import patch
 
+import ber_interop
 import ber_progress as policy
 import der_hosted
 from ber_progress import ASN1, BER, DER, PKI, ROOT
@@ -45,8 +47,17 @@ class BerContract(unittest.TestCase):
         packaged = {target: count for target, (_, _, count) in policy.SUITES.items()}
         hosted = {t: n for t, n in der_hosted.SUITES.items() if t.startswith(('ber_', 'asn1_'))}
         self.assertEqual(hosted, packaged)
-        self.assertEqual(sum(hosted.values()), 103)
+        self.assertEqual(sum(hosted.values()), 106)
         self.assertEqual([k for k in packaged if policy.suite_flags(k)], ['ber_write_secret'])
+
+    def test_optional_interop_requires_the_pinned_version_and_hash(self):
+        ber_interop.require_version('0.6.5')
+        for version in ('0.6.4', '0.6.5rc1', '0.6.6'):
+            with self.assertRaises(ValueError):
+                ber_interop.require_version(version)
+        with patch('pathlib.Path.read_text', return_value='pyasn1==0.6.5'):
+            with self.assertRaises(ValueError):
+                ber_interop.require_version('0.6.5')
 
     def test_typed_witnesses_are_named_and_bound_to_the_clause(self):
         for clause, (reader, *tests) in policy.READERS.items():

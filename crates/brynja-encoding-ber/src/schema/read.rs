@@ -351,9 +351,13 @@ impl<'s, 'a, 'w, const STACK: usize> Machine<'s, 'a, 'w, STACK> {
             .ok_or(Error::Workspace)?;
         let data = payload.bytes(wire, joined).ok_or(Error::Workspace)?;
         kind.validate(data, profile, &mut self.limits, spare)?;
-        level
-            .schema
-            .check_constraints(data, unused, &mut self.limits)?;
+        level.schema.check_constraints(
+            data,
+            unused,
+            &mut self.limits,
+            #[cfg(feature = "secret-output")]
+            self.binary_only,
+        )?;
         let record = self.record(level.index)?;
         record.frame = Some(frame);
         record.payload = Some(payload);

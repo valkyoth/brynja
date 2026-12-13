@@ -117,6 +117,11 @@ jobs:
         run: cargo fetch --locked
       - name: Keep AES fault research out of published crates
         run: python3 scripts/aes/test-aes-fault-archive.py
+      - name: Install the pinned BER comparison wheel for the component checks
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ber-interop"
+          "$RUNNER_TEMP/ber-interop/bin/python3" -m pip --isolated install --no-deps --only-binary=:all: --require-hashes -r assurance/ber-foundation/requirements-interop.txt
+          echo "$RUNNER_TEMP/ber-interop/bin" >> "$GITHUB_PATH"
       - name: Run the agreed component and integration checks
         run: python3 scripts/release/scoped_release.py --ci
 

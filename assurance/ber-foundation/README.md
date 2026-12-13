@@ -186,11 +186,13 @@ including the strict DER/PKI corpus with BER present. Run
 guarded imports plus the no-BER baseline. The [v0.34.10 release notes](../../release-notes/RELEASE_NOTES_0.34.10.md)
 summarize the platform results.
 
-For `--ber-interop`, install the [pinned wheel](requirements-interop.txt)
-in a clean virtual environment from the repository root:
+Both the v0.34.10 component and final checks require `--ber-interop` on
+**both** consumers. The archive commands without it are local development
+checks only. Install the [pinned test wheel](requirements-interop.txt) in
+a clean, activated virtual environment from the repository root:
 
 ```sh
-python3 -m pip install --only-binary=:all: --require-hashes -r assurance/ber-foundation/requirements-interop.txt
+python3 -m pip --isolated install --no-deps --only-binary=:all: --require-hashes -r assurance/ber-foundation/requirements-interop.txt
 python3 scripts/pki/check-der-consumer.py --require-complete --ber-interop
 python3 scripts/pki/check-ber-consumer.py --ber-interop
 ```
@@ -202,6 +204,6 @@ of INTEGER, OBJECT IDENTIFIER and OCTET STRING using both the staged and
 typed stream APIs. In each of 1,584 cases per compiler, compare the emitted
 bytes against the independent BER encoder and check its decoder returns the
 original values with no remainder. Sizes are 0–260, 511, 512 and 513;
-chunk widths are 1, 7 and 128, each in both length modes. This optional
+chunk widths are 1, 7 and 128, each in both length modes. This test-only
 tool is not in the crate or its dependency graph. This is interoperability
 evidence for the stated subset, not independent verification of the codec.

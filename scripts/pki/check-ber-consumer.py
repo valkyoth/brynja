@@ -56,6 +56,8 @@ def main():
     parser.add_argument('--ber-interop', action='store_true', help='also cross-check public answers with pinned pyasn1')
     parser.add_argument('--export', type=Path, metavar='NEW_TAR', help='export verified offline hosted inputs')
     args = parser.parse_args()
+    if args.ber_interop:
+        ber_interop.verified_version()
     helpers = runpy.run_path(str(ROOT / 'scripts/hkdf/check-hkdf-public-api.py'))
     with helpers['cargo_environment'].private_directory(ROOT) as temporary:
         root = Path(temporary)

@@ -8315,7 +8315,7 @@ Verification:
 - Compare definite and indefinite writer output with independent encodings, decode with an independent reader and exercise write/read across arbitrary chunk boundaries.
 - Test exact fit, short buffers, overflow, interrupted sinks, repeated finish and unfinished children; verify unchanged transactional outputs, clearing on failure/unwind and terminal behavior after partial emission.
 - Confirm that secret output cannot be accidentally routed to an ordinary public sink and that BER selection does not alter DER emission.
-- For internal v0.34.9 through v0.34.12, report only the hour-long codec runs as deferred to v0.34.13, not passed. Keep the normal checks, scoped reviews and green GitHub requirements for each tag.
+- At v0.34.9 only the hour-long codec runs were deferred to v0.34.13, not passed. See v0.34.10 for the subsequent owner decision. Keep the normal checks, scoped reviews and green GitHub requirements for each tag.
 
 Exit criteria:
 
@@ -8329,8 +8329,9 @@ Status: awaiting pentest
 See the [standalone results](../release-notes/RELEASE_NOTES_0.34.10.md)
 and [external fixture map](../assurance/ber-foundation/ACCEPTANCE.md).
 The development façade exposes `brynja::ber` only by explicit selection.
-This internal milestone selects no uploads. The joint hour-long runs
-remain due at v0.34.13.
+This internal milestone selects no uploads. The owner deferred the bounded
+BER campaign as well as the joint hour-long runs to v0.34.13. Neither is
+counted as passed here.
 
 Plan scope: Close full standalone BER encode/decode acceptance after v0.34.9, with independent interoperability, strict DER isolation, package-external no_std consumers and a hardened output profile; CMS later reuses this codec without implying CER support.
 
@@ -8348,15 +8349,16 @@ Verification:
 
 - Cross-decode in both directions with independent tools or authoritative fixtures covering the complete inventory; assert semantic round trips, not byte identity for arbitrary BER. Check exact bytes separately for received spans and chosen writer forms.
 - Distinguish provisional public stream output from staged commits. A typed sink can receive bytes before the final semantic check; callers must discard the whole message unless `finish()` succeeds.
-- Run bounded parser/writer differential fuzzing, split/truncation/limit cases, strict DER negative controls, secret cleanup and package-external no_std checks on the supported compiler and platform matrix. Record portable implementation only; do not infer acceleration or certification.
+- Require the pinned independent BER comparison for both package consumers. Run split/truncation/limit cases, strict DER negative controls, secret cleanup and package-external no_std checks on the supported compiler and platform matrix. Record portable implementation only; do not infer acceleration or certification.
 - Apply the hostile-codec pentest and retest policy to the full implementation delta; incomplete interoperability, bounds, isolation or cleanup evidence keeps final acceptance open.
 
 Exit criteria:
 
 - The named public operations and verification above must pass without weakening DER or claiming functionality assigned to a later stop.
 - Accept the BER codec here with the regular interoperability, package and
-  regression checks. Defer the hour-long DER and BER runs to v0.34.13
-  so they cover the same candidate as CER. This does not grant CER acceptance.
+  regression checks. The bounded BER parser/writer campaign and hour-long
+  DER and BER runs move to v0.34.13 so they cover the same candidate as
+  CER. This does not grant CER acceptance.
 - `v0.34.10 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
 
 ### v0.34.11 - CER Ownership And Canonical Decoding
@@ -8428,6 +8430,7 @@ Deliverables:
 Verification:
 
 - Compare canonical output byte-for-byte and cross-decode with independent implementations or authoritative fixtures. Cover all three codecs together and separately, including deterministic streaming, negative controls and secret-output cleanup.
+- Resolve the separate bounded BER parser/writer differential testing obligation deferred from v0.34.10. The earlier deterministic examples are not a campaign result.
 - Run the packaged no_std, compiler endpoint and supported platform matrix. Distinguish native execution, emulation and compile-only evidence.
 - Run the complete DER, BER and CER suites together on the same candidate, including the shared ASN.1 dependency. Require at least one hour per target, not one hour divided between codecs. Runs may proceed in parallel; record separate source-matched results for each codec.
 

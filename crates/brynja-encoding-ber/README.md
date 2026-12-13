@@ -144,7 +144,12 @@ For private INTEGER contents, pass a borrowed core region to
 `schema::secret::Input::signed_into` (two's complement) or `unsigned_into`
 (magnitude). Supply the input width in workspace bytes, plus one byte for
 unsigned inputs. Pass the returned clearing owner by reference to
-`Input::Primitive`. Leading bytes affect normalization and encoded length.
+`Input::Primitive`. Leading sign or zero octets affect normalization;
+timing and length can reveal the minimal INTEGER width. Named-bit checks
+scan trailing zeroes, so timing and validation can reveal the position of
+the last set bit. Use a fixed-width OCTET STRING instead only if your
+protocol defines one. Do not pad a minimal INTEGER with redundant bytes.
+
 Exact constraints compare every byte of equal-length values. Unlike the
 public writer, the guarded writer charges for the whole ENUMERATED list,
 including every same-length comparison. A work budget sufficient for an
@@ -245,6 +250,17 @@ different records, versions or layers in the application.
 | `choice_extensible` | An unknown tag yields an opaque node without a choice index. A malformed known alternative still fails. |
 | `opaque` | Retain exactly one framed TLV. Nested framing is checked, but contents are **not** type-checked. Inspect `is_opaque()` and `encoded()`; apply protocol policy before using it. |
 | `bind_open_table` | Select a required, optional or absent value from the first child's validated integer, enumeration or OID contents. Duplicate keys and unknown selectors fail. |
+
+Use `Document::children(parent)` for the immediate children in received
+order. It scans the document once; repeated `child(parent, field)`
+lookups can cost quadratic time. Neither charges the decode work budget.
+For a complete traversal use `node(i)` over `0..node_count()` in preorder.
+
+UTCTime carries only two year digits. Decoding checks the day against
+2000–2099 without assigning a century. When your protocol supplies the
+first two digits, call `Temporal::utc_date` to recheck the calendar:
+`000229000000Z` gives February 29 with `utc_date(20)` but `None` with
+`utc_date(19)`. The helper does not adjust the time zone.
 
 GeneralizedTime excludes hour 24. UTCTime accepts either sign on a zero
 offset (X.680 §47.3); GeneralizedTime follows ISO 8601 and rejects negative

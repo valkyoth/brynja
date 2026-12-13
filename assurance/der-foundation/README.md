@@ -223,11 +223,12 @@ the text or figures in Git or a crate.
 
 ## Replaying the packaged platform checks
 
-Export both bundles from the repository root, using two **new** file names:
+Install the [pinned comparison dependency](../ber-foundation/README.md#checks),
+then export both bundles from the repository root using two **new** file names:
 
 ```sh
-python3 scripts/pki/check-der-consumer.py --require-complete --export /path/to/codec.tar
-python3 scripts/pki/check-ber-consumer.py --export /path/to/ber.tar
+python3 scripts/pki/check-der-consumer.py --require-complete --ber-interop --export /path/to/codec.tar
+python3 scripts/pki/check-ber-consumer.py --ber-interop --export /path/to/ber.tar
 ```
 
 Each command checks the unpacked packages on both compiler endpoints and

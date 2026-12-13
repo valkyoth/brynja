@@ -11,6 +11,9 @@
 //! Exact constraints process the whole equal-length value; ENUMERATED
 //! charges all entries and every same-length candidate, even after a match.
 //! Open-type selectors remain public and select a schema by value.
+//! Named-bit validation scans trailing zeroes and can reveal the last
+//! set bit. INTEGER normalization inspects leading sign or zero octets;
+//! its timing and output length can reveal the value's significant width.
 //!
 //! This profile is **not constant time**. Tags, lengths, structure, segment
 //! boundaries, unused-bit counts, constraints, validation results and timing
@@ -133,7 +136,7 @@ impl Input<'_> {
     /// is cleared before use, including on insufficient capacity. Only the
     /// initialized prefix is retained, and it clears on drop.
     ///
-    /// Normalization depends on leading bytes. Lengths and timing must be public.
+    /// Timing and encoded length can reveal the magnitude's byte width.
     pub fn unsigned_into<'a>(
         source: &OwnedSecretRegion<'_>,
         workspace: &'a mut [u8],
@@ -145,6 +148,7 @@ impl Input<'_> {
     /// Normalize signed big-endian two's complement to minimal INTEGER
     /// contents. The input length is sufficient workspace. The same
     /// ownership and disclosure rules apply as for [Self::unsigned_into].
+    /// Timing and encoded length can reveal the minimal signed byte width.
     pub fn signed_into<'a>(
         source: &OwnedSecretRegion<'_>,
         workspace: &'a mut [u8],

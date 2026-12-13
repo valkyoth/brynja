@@ -65,9 +65,10 @@ pub fn collections() {
         ),
     ] {
         pair(schema, Input::Children(Definite, &children), wire, |doc| {
-            for (i, n) in [-2, 3, -2].into_iter().enumerate() {
-                assert_eq!(doc.child(0, i).unwrap().value().unwrap().integer(), Ok(n));
-            }
+            let items = doc
+                .children(0)
+                .map(|child| (child.field(), child.value().unwrap().integer().unwrap()));
+            assert!(items.eq([(0, -2), (1, 3), (2, -2)]));
         });
     }
 }

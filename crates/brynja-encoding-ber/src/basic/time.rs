@@ -49,7 +49,8 @@ pub enum Temporal<'a> {
     DateTime(Date, Clock<'a>),
     /// DURATION components without the implicit P. See [BasicValue::visit_duration].
     Duration(&'a str),
-    /// Universal time; do not infer a century using a certificate policy.
+    /// Two-digit year. Day checks use 2000–2099 so February 29 in year
+    /// 00 remains possible. Resolve the century with [Self::utc_date].
     UtcTime {
         /// Low two digits only.
         year: u8,
@@ -62,6 +63,29 @@ pub enum Temporal<'a> {
     },
     /// Four-digit date and time with optional zone.
     GeneralizedTime(Date, Clock<'a>),
+}
+
+impl Temporal<'_> {
+    /// Recheck a UTCTime date with the protocol's two high year digits.
+    /// For example, `20` selects 2000–2099. Returns `None` for another
+    /// type, an invalid calendar date, or a year outside 0000–9999.
+    /// This does not convert the transmitted time to a different zone.
+    #[must_use]
+    pub fn utc_date(self, century: u16) -> Option<Date> {
+        let Self::UtcTime {
+            year, month, day, ..
+        } = self
+        else {
+            return None;
+        };
+        if century > 99 || year > 99 {
+            return None;
+        }
+        let year = century.checked_mul(100)?.checked_add(u16::from(year))?;
+        (1..=days_in_month(year, month))
+            .contains(&day)
+            .then_some(Date { year, month, day })
+    }
 }
 
 /// A component of a DURATION without rounding to a machine number.

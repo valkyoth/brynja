@@ -140,15 +140,20 @@ impl<'a> Document<'_, 'a, '_> {
         })
     }
 
-    /// Linear lookup by immediate parent and declaration index (or item
-    /// ordinal). None for absent fields, including omitted defaults. Prefer
-    /// a single preorder pass for many lookups.
+    /// One linear scan per lookup, outside the decode budget. Returns
+    /// None for absent fields, including omitted defaults. Use [Self::children]
+    /// rather than repeating this lookup for every field or item ordinal.
     pub fn child(&self, parent: usize, field: usize) -> Option<Node<'a>> {
-        let i = self.slots.iter().position(|slot| {
-            slot.0
-                .is_some_and(|r| r.links.parent == Some(parent) && r.links.field == field)
-        })?;
-        self.node(i)
+        self.children(parent).find(|node| node.field() == field)
+    }
+
+    /// Immediate children of a preorder index in received order, or none
+    /// for a leaf or unknown index. One scan over the document, outside
+    /// the decode budget. Use [Self::node] in preorder to visit every level.
+    pub fn children(&self, parent: usize) -> impl Iterator<Item = Node<'a>> + '_ {
+        self.slots.iter().enumerate().filter_map(move |(i, slot)| {
+            (slot.0?.links.parent == Some(parent)).then(|| self.node(i))?
+        })
     }
 }
 

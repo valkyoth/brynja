@@ -31,6 +31,11 @@ fn instance_of_matches_type_id_and_explicit_value() -> Result<(), Error> {
     let wire = [0x28, 8, 6, 1, 42, 0xa0, 3, 2, 1, 9];
     let mut slots = [Slot::EMPTY; 4];
     let doc = schema.decode_exact::<8>(&wire, LIMITS, &mut slots, &mut [])?;
+    assert!(doc.children(0).map(|n| n.field()).eq([0, 1]));
+    assert!(doc.children(2).map(|n| n.encoded()).eq([&[2, 1, 9][..]]));
+    for index in [1, 3, doc.node_count(), usize::MAX] {
+        assert_eq!(doc.children(index).count(), 0);
+    }
     assert_eq!(
         doc.child(0, 0)
             .and_then(|n| n.value())

@@ -204,8 +204,27 @@ fn duration_order_fractions_and_zeroes() -> Result<(), Error> {
 #[test]
 fn projections_keep_offset_precision_and_short_year() -> Result<(), Error> {
     use brynja_encoding_ber::{Clock, Date as Calendar, Temporal};
+    let leap = UtcTime.decode_exact::<8>(b"\x17\x0d000229000000Z", LIMITS, &mut [])?;
+    let projection = leap.temporal().ok_or(Error::Schema)?;
+    for century in [19, 21, 100, u16::MAX] {
+        assert_eq!(projection.utc_date(century), None);
+    }
+    for (century, year) in [(16, 1600), (20, 2000), (24, 2400)] {
+        assert_eq!(
+            projection.utc_date(century),
+            Some(Calendar {
+                year,
+                month: 2,
+                day: 29
+            })
+        );
+    }
     let wire = b"\x17\x0f8201020700-0500";
     let short = UtcTime.decode_exact::<8>(wire, LIMITS, &mut [])?;
+    let projection = short.temporal().ok_or(Error::Schema)?;
+    assert_eq!(projection.utc_date(19).map(|d| d.year), Some(1982));
+    assert_eq!(projection.utc_date(20).map(|d| d.year), Some(2082));
+    assert_eq!(projection.utc_date(99).map(|d| d.year), Some(9982));
     assert_eq!(
         short.temporal(),
         Some(Temporal::UtcTime {
@@ -244,6 +263,7 @@ fn projections_keep_offset_precision_and_short_year() -> Result<(), Error> {
         ),
     ] {
         let value = GeneralizedTime.decode_exact::<8>(wire, LIMITS, &mut [])?;
+        assert_eq!(value.temporal().ok_or(Error::Schema)?.utc_date(20), None);
         assert_eq!(
             value.temporal(),
             Some(Temporal::GeneralizedTime(

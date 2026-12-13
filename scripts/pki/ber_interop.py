@@ -1,4 +1,4 @@
-"""Independent, opt-in public BER comparison. No codec library depends on pyasn1."""
+"""Independent public BER comparison required at acceptance, not by codec libraries."""
 from itertools import product
 from importlib import metadata
 import re
@@ -15,8 +15,12 @@ def require_version(installed):
 
 
 def verified_version():
-    require_version(metadata.version('pyasn1'))
-    import pyasn1
+    try:
+        require_version(metadata.version('pyasn1'))
+        import pyasn1
+    except (metadata.PackageNotFoundError, ModuleNotFoundError) as error:
+        raise ValueError('Missing pyasn1; install the pinned wheel as described in '
+                         'assurance/ber-foundation/README.md#checks') from error
     require_version(pyasn1.__version__)
     return pyasn1.__version__
 

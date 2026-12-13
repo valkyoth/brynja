@@ -75,6 +75,8 @@ def main():
     parser.add_argument('--ber-interop', action='store_true', help='also compare offline packaged BER output with installed pyasn1')
     parser.add_argument('--require-complete', action='store_true', help='also require every v0.34.3 rule closed')
     args = parser.parse_args()
+    if args.ber_interop:
+        ber_interop.verified_version()
     destination = args.export
     # Source check on ordinary CI; the named registry check executes the solver.
     asn1_value_policy.validate(ROOT)

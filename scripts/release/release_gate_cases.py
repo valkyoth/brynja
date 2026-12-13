@@ -112,6 +112,19 @@ class ReleaseGateCases:
         with self.assertRaises(AssertionError):
             validate(workflow.replace(fetch, '').replace('\n  audit:\n', '\n  audit:\n' + fetch))
 
+    def test_pinned_ber_comparison_environment_precedes_component_gate(self):
+        workflow = (scoped.ROOT / '.github/workflows/ci.yml').read_text()
+        checks = workflow.split('\n  checks:\n', 1)[1].split('\n  audit:', 1)[0]
+        steps = [
+            'python3 -m venv "$RUNNER_TEMP/ber-interop"',
+            '"$RUNNER_TEMP/ber-interop/bin/python3" -m pip --isolated install --no-deps '
+            '--only-binary=:all: --require-hashes -r assurance/ber-foundation/requirements-interop.txt',
+            'echo "$RUNNER_TEMP/ber-interop/bin" >> "$GITHUB_PATH"',
+            'run: python3 scripts/release/scoped_release.py --ci',
+        ]
+        lines = [line.strip() for line in checks.splitlines()]
+        self.assertEqual([line for line in lines if line in steps], steps)
+
     def test_only_explicit_final_checks_run_no_evidence(self):
         # An unrelated tracker failure/missing receipt must not block this gate.
         self.write('verification/results.json', '{"status":"outdated, failed"}')

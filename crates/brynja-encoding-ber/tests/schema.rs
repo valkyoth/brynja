@@ -104,6 +104,7 @@ fn set_accepts_every_order_but_not_duplicate_alternatives() -> Result<(), Error>
                 }
                 let mut slots = [Slot::EMPTY; 4];
                 let doc = set.decode_exact::<8>(&wire, LIMITS, &mut slots, &mut [])?;
+                assert!(doc.children(0).map(|n| n.encoded()).eq([a, b, c]));
                 for (i, &item) in elements.iter().enumerate() {
                     assert_eq!(doc.child(0, i).map(|n| n.encoded()), Some(item));
                 }

@@ -314,6 +314,7 @@ class ReleaseCodecCases:
                 self.assertIn('DEFERRED (not passed)', notice)
                 self.assertIn(f'internal v{version}', notice)
                 self.assertIn('joint DER/BER/CER evidence required at v0.34.13', notice)
+                self.assertEqual('bounded BER campaign due at v0.34.13' in notice, patch >= 10)
                 self.assertIn('fixture:', notice)
                 for options in (dict(stage='public'), dict(release_version='0.34.13'),
                                 dict(due='0.34.10'), dict(due='0.34.14'),

@@ -11,7 +11,8 @@ class ReleasePlanCases:
         plan = scoped.load('0.34.10')
         commands = {check['id']: check['command'] for check in plan['checks']}
         self.assertEqual(len(commands), 58)
-        self.assertEqual(commands['ber-acceptance'], ['python3', 'scripts/pki/check-ber-consumer.py'])
+        self.assertEqual(commands['ber-acceptance'],
+                         ['python3', 'scripts/pki/check-ber-consumer.py', '--ber-interop'])
         self.assertIn('ber-acceptance', plan['ci_checks'])
         self.assertIn('standalone BER acceptance', plan['scope'])
         self.assertEqual(commands['workspace-source-size'], ['python3', 'scripts/repository/check-source-size.py'])
@@ -25,7 +26,8 @@ class ReleasePlanCases:
             self.assertNotIn(f'{codec}-acceptance-evidence', plan['ci_checks'])
         self.assertIn('bounded typed BER encoding', plan['scope'])
         self.assertIn('typed and schema-aware BER decoding', plan['scope'])
-        self.assertEqual(commands['der-ownership'], ['python3', 'scripts/pki/check-der-consumer.py', '--require-complete'])
+        self.assertEqual(commands['der-ownership'],
+                         ['python3', 'scripts/pki/check-der-consumer.py', '--require-complete', '--ber-interop'])
         self.assertIn('der-ownership', plan['ci_checks'])
         self.assertEqual(commands['der-cleanup'], ['python3', 'scripts/pki/check-der-cleanup.py'])
         fixture = ['python3', 'scripts/pki/check-der-ownership.py']

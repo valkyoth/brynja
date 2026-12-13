@@ -140,7 +140,9 @@ pub fn clocks() {
     ];
     for &(kind, contents, wire, expected) in cases {
         scalar(kind, Input::Primitive(contents), wire, |v| {
-            assert_eq!(v.temporal(), Some(expected))
+            let temporal = v.temporal().unwrap();
+            assert_eq!(temporal, expected);
+            assert_eq!(temporal.utc_date(20), (kind == B::UtcTime).then_some(date));
         });
     }
 }

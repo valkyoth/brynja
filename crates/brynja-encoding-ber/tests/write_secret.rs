@@ -280,6 +280,23 @@ fn mixed_public_fields_choice_tags_and_collections() -> Result<(), Error> {
 
 #[test]
 fn binary_profile_checks_selected_leaves_and_extensions() -> Result<(), Error> {
+    // Trailing zeroes do not count toward the named width. A later
+    // set bit changes validity even at the same encoded length.
+    for (last, accepted) in [(0, true), (1, false)] {
+        let mut source = [0; 3];
+        let payload = own(&mut source, &[0, 0x80, last])?;
+        let mut dst = [0x55; 5];
+        let result = encode(&mut dst, Schema::named_bits(1), Input::Primitive(&payload));
+        if accepted {
+            assert_eq!(result?.into_region().expose(), [3, 3, 0, 0x80, 0]);
+        } else {
+            assert_eq!(
+                result.err(),
+                Some(Error::Validation(DecodeError::Constraint))
+            );
+        }
+        assert_eq!(dst, [0; 5]);
+    }
     let mut child = [0; 2];
     let tagged = OCTETS.implicit(Application, 2)?;
     let leaf = encode(&mut child, tagged, Input::Empty)?;

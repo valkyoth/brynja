@@ -105,7 +105,13 @@ class BerContract(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 ber_matrix.graph(info, ROOT, 'direct')
 
-    def test_optional_interop_requires_the_pinned_version_and_hash(self):
+    def test_interop_requires_the_pinned_version_and_hash(self):
+        with patch.object(ber_interop.metadata, 'version', side_effect=ber_interop.metadata.PackageNotFoundError):
+            with self.assertRaisesRegex(ValueError, 'Missing pyasn1'):
+                ber_interop.verified_version()
+        with patch.object(ber_interop.metadata, 'version', return_value='0.6.4'):
+            with self.assertRaisesRegex(ValueError, 'pinned pyasn1'):
+                ber_interop.verified_version()
         ber_interop.require_version('0.6.5')
         for version in ('0.6.4', '0.6.5rc1', '0.6.6'):
             with self.assertRaises(ValueError):

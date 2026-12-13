@@ -2,6 +2,12 @@
 
 ## 0.34.10 Standalone BER acceptance (in development)
 
+- Added `Temporal::utc_date` to recheck a two-digit UTCTime date with a
+  caller-selected century and `Document::children` for one-pass sibling
+  traversal. Clarified guarded named-bit and integer disclosure limits.
+- Required the pinned independent BER comparison for both archive checks
+  in CI and the release gate. The bounded BER and joint hour-long codec
+  campaigns remain outstanding at v0.34.13.
 - Added the default-off `ber` and `ber-secret-output` features to the
   unpublished façade. Use `brynja::ber` or the standalone
   `brynja-encoding-ber` crate. DER and PKI stay strict.

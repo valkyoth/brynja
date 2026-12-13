@@ -183,6 +183,8 @@ def gate(version: str, selected: str | None = None, *, listing: bool = False, ci
         raise ValueError(f'unknown final check: {selected}; no broader selection')
     print(f"Finite release scope: {plan['scope']}")
     if 'deferred_codec_evidence' in plan:
+        if plan['version'] in ('0.34.10', '0.34.11', '0.34.12'):
+            print(f'DEFERRED (not passed): bounded BER campaign due at v{JOINT_ACCEPTANCE}.')
         print(f"DEFERRED (not passed): hour-long codec runs for internal v{plan['version']}; "
               f"joint DER/BER/CER evidence required at v{JOINT_ACCEPTANCE}.")
     if listing:

@@ -54,7 +54,7 @@ context even where they use the same bytes as another example.
 | 8.23, 8.25 | 7, 12, 18–22, 25–28, 30 | `repertoires` | ObjectDescriptor and every restricted character family, primitive and fragmented |
 | 8.25–26 | 14, 23, 24, 31–34 | `clocks` | UTC and generalized time, TIME, compact dates, clocks, combined date-time and duration |
 
-The [optional pyasn1 comparison](README.md#checks) independently encodes
+The [required pyasn1 comparison](README.md#checks) independently encodes
 and decodes 23 matching forms per route and decodes four more by value:
 TRUE, binary REAL and segmented BIT STRING and OCTET STRING. It also checks
 1,584 records per compiler for a separate three-field schema. It does not

@@ -39,6 +39,27 @@ impl OpenPair<'_> {
 }
 
 impl<'s> Schema<'s> {
+    /// A SEQUENCE containing a discriminator followed by its bound value.
+    /// Check every key against the numeric or OID discriminator schema at
+    /// construction. Match the first child's validated contents exactly at
+    /// decode time. Unknown keys fail even if the second field is absent.
+    /// Use [Self::opaque] in an individual entry for framing-only retention.
+    pub fn bind_open_table(
+        discriminator: &'s Self,
+        entries: &'s [(&'s [u8], Bound<'s>)],
+    ) -> Result<Self, Error> {
+        if entries.is_empty() {
+            return Err(Error::Schema);
+        }
+        for (i, (key, _)) in entries.iter().enumerate() {
+            discriminator.exact_contents(key)?;
+            if entries.iter().take(i).any(|(other, _)| other == key) {
+                return Err(Error::Schema);
+            }
+        }
+        Ok(Self::universal(16, Body::Open(discriminator, entries)))
+    }
+
     /// Constrain a numeric or OID discriminator. Only types with a unique
     /// contents encoding may be used. Non-minimal BER *lengths* remain legal.
     pub fn exact_contents(mut self, bytes: &'s [u8]) -> Result<Self, Error> {

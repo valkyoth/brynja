@@ -36,7 +36,8 @@
 //!
 //! [`DecodeLimits::framing`] accounts for all wire nodes and octets, including
 //! fragments. Typed work counts tag alternatives visited, SET duplicate
-//! probes, fields at completion, octets copied for assembly, logical payload
+//! probes, fields at completion, table entries and selector octets compared,
+//! opaque selections, octets copied for assembly, logical payload
 //! octets validated, a second pass for ESC Fe GeneralString, enum candidates and compared octets, and the allowance
 //! reserved for IR 108 replay. The remaining parser steps are bounded by
 //! framing work. Slots are needed for semantic nodes only; constructed
@@ -62,14 +63,18 @@ pub use read::{Decoder, Document, Node, Slot};
 
 #[derive(Clone, Copy)]
 enum Body<'s> {
+    Opaque,
+    Open(&'s Schema<'s>, &'s [(&'s [u8], Bound<'s>)]),
     Basic(BasicType, Agreement<'s>),
     Enumeration(&'s [&'s [u8]]),
     NamedBits(usize),
     Fields(&'s [Field<'s>], bool),
+    Extensions(&'s [Field<'s>], &'s [Field<'s>], bool),
     Of(&'s Schema<'s>, usize, usize),
     Explicit(&'s Schema<'s>),
     Identified(Identification<'s>),
     Choice(&'s [Schema<'s>]),
+    ExtensibleChoice(&'s [Schema<'s>]),
 }
 
 /// Trusted descriptor, not a received identifier. The primitive/constructed
@@ -137,6 +142,18 @@ impl<'s> Field<'s> {
 }
 
 impl<'s> Schema<'s> {
+    /// Accept one framed TLV without interpreting its contents. Even nested
+    /// frames must be complete and fit the framing limits. Inspect the
+    /// original bytes with [Node::encoded]; [Node::value] returns None.
+    /// This is not validation of a particular ASN.1 type.
+    pub const fn opaque() -> Self {
+        Self {
+            tag: None,
+            body: Body::Opaque,
+            exact: None,
+        }
+    }
+
     const fn universal(number: u64, body: Body<'s>) -> Self {
         Self {
             tag: Some((TagClass::Universal, number)),
@@ -175,6 +192,10 @@ impl<'s> Schema<'s> {
     /// of ECMA-35 Table 7. Seven-bit codes, reserved facilities, and the
     /// separately predefined ECMA-43 environments are not selected here.
     /// A prefix may accompany a GeneralString or Videotex agreement.
+    /// Within each shift family, listing any facilities restricts use to
+    /// those listed (P, R–W for locks; Z and `[` for single shifts). With no
+    /// list, layout and repertoire rules still apply. A restricts designations
+    /// to G0. E and K do not request conversion to a seven-bit code.
     pub fn with_announcers(mut self, prefix: &'s [u8]) -> Result<Self, Error> {
         let Body::Basic(kind, profile) = &mut self.body else {
             return Err(Error::Schema);
@@ -244,16 +265,35 @@ impl<'s> Schema<'s> {
         })
     }
 
+    /// Like [Self::choice], but preserve an unknown tag as an opaque node
+    /// with no choice index. A known tag always requires its declared form.
+    pub fn choice_extensible(options: &'s [Self]) -> Result<Self, Error> {
+        Self::choice(options)?;
+        Ok(Self {
+            tag: None,
+            body: Body::ExtensibleChoice(options),
+            exact: None,
+        })
+    }
+
+    fn wildcard(self) -> bool {
+        matches!(self.body, Body::Opaque | Body::ExtensibleChoice(_))
+    }
+
     fn alternatives(&self) -> &[Self] {
         match self.body {
-            Body::Choice(options) => options,
+            Body::Opaque => &[],
+            Body::Choice(options) | Body::ExtensibleChoice(options) => options,
             _ => core::slice::from_ref(self),
         }
     }
     fn overlaps(&self, other: &Self) -> bool {
-        self.alternatives()
-            .iter()
-            .any(|a| other.alternatives().iter().any(|b| a.tag == b.tag))
+        self.wildcard()
+            || other.wildcard()
+            || self
+                .alternatives()
+                .iter()
+                .any(|a| other.alternatives().iter().any(|b| a.tag == b.tag))
     }
 
     /// Ordered components. Consecutive skippable fields and their next
@@ -264,6 +304,43 @@ impl<'s> Schema<'s> {
     /// Unordered components with disjoint effective tags.
     pub fn set(fields: &'s [Field<'s>]) -> Result<Self, Error> {
         Self::fields(fields, true)
+    }
+
+    /// SEQUENCE with a single trailing extension region. Declare known
+    /// additions in order after the root. Use optional fields for additions
+    /// older senders can omit. Unknown trailing TLVs are opaque. All known
+    /// tags must be disjoint; use explicit wrappers for wildcards.
+    pub fn sequence_extensible(
+        root: &'s [Field<'s>],
+        additions: &'s [Field<'s>],
+    ) -> Result<Self, Error> {
+        Self::extensions(root, additions, false)
+    }
+
+    /// Like [Self::sequence_extensible] but unordered. Unknown tags may
+    /// occur anywhere, at most once per class and tag number.
+    pub fn set_extensible(
+        root: &'s [Field<'s>],
+        additions: &'s [Field<'s>],
+    ) -> Result<Self, Error> {
+        Self::extensions(root, additions, true)
+    }
+
+    fn extensions(
+        root: &'s [Field<'s>],
+        additions: &'s [Field<'s>],
+        set: bool,
+    ) -> Result<Self, Error> {
+        let fields = root.iter().chain(additions);
+        for (i, f) in fields.clone().enumerate() {
+            if f.schema.wildcard() || fields.clone().take(i).any(|p| p.schema.overlaps(&f.schema)) {
+                return Err(Error::Schema);
+            }
+        }
+        Ok(Self::universal(
+            if set { 17 } else { 16 },
+            Body::Extensions(root, additions, set),
+        ))
     }
     fn fields(fields: &'s [Field<'s>], set: bool) -> Result<Self, Error> {
         for (i, field) in fields.iter().enumerate() {
@@ -305,6 +382,46 @@ impl<'s> Schema<'s> {
         }
     }
 
+    fn check_constraints(
+        self,
+        data: &[u8],
+        unused: u8,
+        limits: &mut DecodeLimits,
+    ) -> Result<(), Error> {
+        if let Some(expected) = self.exact {
+            limits.charge(data.len().min(expected.len()))?;
+            if data != expected {
+                return Err(Error::Constraint);
+            }
+        }
+        match self.body {
+            Body::Enumeration(allowed) => {
+                for &candidate in allowed {
+                    limits.charge(1)?;
+                    if candidate.len() == data.len() {
+                        limits.charge(data.len())?;
+                        if candidate == data {
+                            return Ok(());
+                        }
+                    }
+                }
+                Err(Error::Constraint)
+            }
+            Body::NamedBits(width) => {
+                let bits = crate::Bits {
+                    bytes: data,
+                    unused,
+                }
+                .named();
+                if bits.len_bits()? > width {
+                    return Err(Error::Constraint);
+                }
+                Ok(())
+            }
+            _ => Ok(()),
+        }
+    }
+
     fn select(
         self,
         tag: Tag,
@@ -322,6 +439,10 @@ impl<'s> Schema<'s> {
                 }
                 return Ok(Some((s, self.tag.is_none().then_some(i))));
             }
+        }
+        if self.wildcard() {
+            limits.charge(1)?;
+            return Ok(Some((Self::opaque(), None)));
         }
         Ok(None)
     }

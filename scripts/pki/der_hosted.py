@@ -10,7 +10,7 @@ import subprocess
 
 SUITES = {'der_foundation_consumer': 38, 'asn1': 9, 'der_reader': 14,
           'direct_asn1': 9, 'direct_der_reader': 14, 'asn1_contents': 5, 'ber_framing': 12,
-          'ber_values': 11, 'ber_temporal': 9, 'ber_strings': 10, 'ber_schema': 7,
+          'ber_values': 11, 'ber_temporal': 9, 'ber_strings': 10, 'ber_schema': 11,
           'ber_associated': 4, 'ber_stream': 6, 'ber_tags': 2}
 ARM = 'aarch64-unknown-linux-musl'
 RV = 'riscv64gc-unknown-linux-gnu'

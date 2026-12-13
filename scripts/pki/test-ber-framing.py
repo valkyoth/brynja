@@ -45,7 +45,7 @@ class BerContract(unittest.TestCase):
         packaged = {target: count for target, (_, _, count) in policy.SUITES.items()}
         hosted = {t: n for t, n in der_hosted.SUITES.items() if t.startswith(('ber_', 'asn1_'))}
         self.assertEqual(hosted, packaged)
-        self.assertEqual(sum(hosted.values()), 66)
+        self.assertEqual(sum(hosted.values()), 70)
 
     def test_typed_witnesses_are_named_and_bound_to_the_clause(self):
         for clause, (reader, *tests) in policy.READERS.items():

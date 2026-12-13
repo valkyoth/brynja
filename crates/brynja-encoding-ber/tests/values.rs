@@ -262,6 +262,14 @@ fn decimal_real_field_grammar_and_signs() -> Result<(), Error> {
             b"",
             Some(b"+0"),
         ),
+        (
+            b"\x031.E+00",
+            DecimalForm::Nr3,
+            false,
+            b"1",
+            b"",
+            Some(b"+00"),
+        ),
     ] {
         let wire = tlv(Real, field);
         let v = Real.decode_exact::<8>(&wire, LIMITS, &mut [])?;
@@ -299,6 +307,9 @@ fn decimal_real_field_grammar_and_signs() -> Result<(), Error> {
             b"\x03.1E+",
             b"\x031.e0",
             b"\x031.e-00",
+            b"\x031.E0",
+            b"\x031.E00",
+            b"\x031.E-0",
             b"\x03.0e2",
             b"\x031.e1e2",
         ],

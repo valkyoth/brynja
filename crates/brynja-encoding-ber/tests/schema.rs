@@ -293,3 +293,177 @@ fn open_pair_requires_one_binding_and_the_same_wire_selector() -> Result<(), Err
     );
     Ok(())
 }
+
+#[test]
+fn extensions_preserve_unknowns_but_not_invalid_known_fields() -> Result<(), Error> {
+    let root = [Field::required(INT), Field::optional(NIL)];
+    let additions = [Field::optional(FLAG)];
+    let seq = Schema::sequence_extensible(&root, &additions)?;
+    let wire = b"\x30\x80\x02\x01\x07\x01\x01\xff\xa0\x80\x05\x00\0\0\x81\x00\0\0";
+    let mut slots = [Slot::EMPTY; 5];
+    let doc = seq.decode_exact::<8>(wire, LIMITS, &mut slots, &mut [])?;
+    assert_eq!(doc.node_count(), 5);
+    assert!(doc.child(0, 1).is_none());
+    assert_eq!(
+        doc.child(0, 2).and_then(|n| n.value()?.boolean()),
+        Some(true)
+    );
+    let ext = doc.child(0, 3).ok_or(Error::Membership)?;
+    assert!(ext.is_opaque() && ext.value().is_none());
+    assert_eq!(ext.encoded(), b"\xa0\x80\x05\x00\0\0");
+    assert_eq!(doc.child(0, 4).map(|n| n.encoded()), Some(&b"\x81\0"[..]));
+    assert_eq!(
+        check(Schema::sequence(&root)?, wire),
+        Err(Error::Membership)
+    );
+    for bad in [
+        &b"\x30\x02\x80\x00"[..],
+        b"\x30\x06\x02\x01\x07\x02\x01\x01",
+        b"\x30\x07\x02\x01\x07\x80\x00\x05\x00",
+        b"\x30\x08\x02\x01\x07\x80\x00\x01\x01\xff",
+    ] {
+        assert_eq!(check(seq, bad), Err(Error::Membership));
+    }
+    assert_eq!(
+        check(seq, b"\x30\x05\x02\x01\x07\x01\x00"),
+        Err(Error::Contents)
+    );
+    assert!(Schema::sequence_extensible(&root, &root).is_err());
+    assert!(Schema::set_extensible(&root, &[Field::optional(Schema::opaque())]).is_err());
+    Ok(())
+}
+
+#[test]
+fn extensible_sets_keep_membership_and_disjoint_identifiers() -> Result<(), Error> {
+    let options = [INT, FLAG];
+    let root = [Field::required(Schema::choice(&options)?)];
+    let additions = [Field::optional(NIL)];
+    let set = Schema::set_extensible(&root, &additions)?;
+    check(set, b"\x31\x09\x80\x00\x05\x00\x40\x00\x01\x01\xff")?;
+    for bad in [
+        &b"\x31\x02\x80\x00"[..],
+        b"\x31\x07\x80\x00\x01\x01\xff\xa0\x00",
+        b"\x31\x06\x02\x01\x07\x01\x01\xff",
+        b"\x31\x07\x05\x00\x01\x01\xff\x05\x00",
+    ] {
+        assert_eq!(check(set, bad), Err(Error::Membership));
+    }
+    Ok(())
+}
+
+#[test]
+fn opaque_and_extensible_choice_keep_frame_limits() -> Result<(), Error> {
+    let arms = [INT, FLAG];
+    let open = Schema::choice_extensible(&arms)?;
+    let wire = b"\xa0\x80\x30\x02\x05\x00\0\0";
+    for schema in [open, Schema::opaque()] {
+        let mut slots = [Slot::EMPTY];
+        let mut retained = [0; 8];
+        let mut stream = schema.decoder::<8>(LIMITS, &mut slots, &mut [], &mut retained)?;
+        for b in wire {
+            stream.feed(core::slice::from_ref(b))?;
+        }
+        let doc = stream.finish()?;
+        let root = doc.node(0).ok_or(Error::Membership)?;
+        assert!(root.is_opaque() && root.choice().is_none() && root.value().is_none());
+        assert_eq!(root.encoded(), wire);
+        assert_eq!(doc.node_count(), 1);
+        assert!(check(schema, b"\xa0\x80\x30\x02\x05\x00").is_err());
+        assert!(check(schema, b"\xa0\x02\x05\x01").is_err());
+        assert!(check(schema, b"\x80\x00\x81\x00").is_err());
+        let mut limits = LIMITS;
+        limits.framing.nodes = 2;
+        assert!(matches!(
+            schema.decode_exact::<8>(wire, limits, &mut slots, &mut []),
+            Err(Error::Framing(_))
+        ));
+        limits = LIMITS;
+        limits.value_bytes = 3;
+        assert_eq!(
+            schema
+                .decode_exact::<8>(wire, limits, &mut slots, &mut [])
+                .err(),
+            Some(Error::ValueLimit)
+        );
+    }
+    let mut slots = [Slot::EMPTY];
+    let one = DecodeLimits { work: 1, ..LIMITS };
+    Schema::opaque().decode_exact::<8>(wire, one, &mut slots, &mut [])?;
+    let none = DecodeLimits { work: 0, ..LIMITS };
+    assert_eq!(
+        Schema::opaque()
+            .decode_exact::<8>(wire, none, &mut slots, &mut [])
+            .err(),
+        Some(Error::Work)
+    );
+    let known = open.decode_exact::<8>(b"\x02\x01\x05", LIMITS, &mut slots, &mut [])?;
+    assert_eq!(known.node(0).and_then(|n| n.choice()), Some(0));
+    assert_eq!(check(open, b"\x02\x00"), Err(Error::Contents));
+    assert_eq!(check(open, b"\x22\x00"), Err(Error::Tag));
+    assert!(Schema::set(&[Field::optional(open), Field::required(NIL)]).is_err());
+    assert!(Schema::sequence(&[Field::optional(INT), Field::required(open)]).is_err());
+    Ok(())
+}
+
+#[test]
+fn open_table_selects_from_completed_wire_discriminator() -> Result<(), Error> {
+    let id = Schema::basic(ObjectIdentifier);
+    let entries: [(&[u8], Bound<'_>); 4] = [
+        (b"*", Bound::Required(INT)),
+        (b"+", Bound::Optional(NIL)),
+        (b",", Bound::Absent),
+        (b"-", Bound::Required(Schema::opaque())),
+    ];
+    let table = Schema::bind_open_table(&id, &entries)?;
+    let wire = b"\x30\x80\x06\x81\x01*\x02\x01\x07\0\0";
+    let mut slots = [Slot::EMPTY; 3];
+    for split in 0..=wire.len() {
+        let (left, right) = wire.split_at(split);
+        let mut retained = [0; 11];
+        let mut decoder = table.decoder::<8>(LIMITS, &mut slots, &mut [], &mut retained)?;
+        decoder.feed(left)?;
+        decoder.feed(right)?;
+        let doc = decoder.finish()?;
+        assert_eq!(
+            doc.child(0, 1)
+                .and_then(|n| n.value())
+                .ok_or(Error::Schema)?
+                .integer()?,
+            7
+        );
+        assert_eq!(doc.encoded(), wire);
+    }
+    check(table, b"\x30\x03\x06\x01+")?;
+    check(table, b"\x30\x05\x06\x01+\x05\x00")?;
+    check(table, b"\x30\x03\x06\x01,")?;
+    check(table, b"\x30\x05\x06\x01-\xa0\x00")?;
+    for bad in [
+        &b"\x30\x03\x06\x01*"[..],
+        b"\x30\x05\x06\x01*\x05\x00",
+        b"\x30\x05\x06\x01,\x05\x00",
+        b"\x30\x07\x06\x01+\x05\x00\x05\x00",
+        b"\x30\x00",
+    ] {
+        assert!(check(table, bad).is_err());
+    }
+    assert_eq!(check(table, b"\x30\x03\x06\x01."), Err(Error::Constraint));
+    assert_eq!(
+        check(table, b"\x30\x05\x06\x01.\x05\x00"),
+        Err(Error::Constraint)
+    );
+    assert!(Schema::bind_open_table(&id, &[]).is_err());
+    assert!(Schema::bind_open_table(&id, &[(b"*".as_slice(), Bound::Absent); 2]).is_err());
+    assert!(Schema::bind_open_table(&id, &[(b"\x80", Bound::Absent)]).is_err());
+    assert!(Schema::bind_open_table(&FLAG, &entries).is_err());
+    // Three tag selections, two payload octets, one entry and one key octet.
+    let exact = DecodeLimits { work: 7, ..LIMITS };
+    table.decode_exact::<8>(wire, exact, &mut slots, &mut [])?;
+    let short = DecodeLimits { work: 6, ..LIMITS };
+    assert_eq!(
+        table
+            .decode_exact::<8>(wire, short, &mut slots, &mut [])
+            .err(),
+        Some(Error::Work)
+    );
+    Ok(())
+}

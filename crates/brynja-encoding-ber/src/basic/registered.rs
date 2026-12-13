@@ -286,7 +286,7 @@ impl Graphics for Registers {
         };
         if let Some(slot) = shift {
             if slot >= 2 {
-                self.rules.single(*rest.first().ok_or(INVALID)?)?;
+                self.rules.single(slot, *rest.first().ok_or(INVALID)?)?;
             }
             return self
                 .chart(slot)

@@ -64,6 +64,14 @@ The last column carries the independent writer fixtures into v0.34.9.
 Applications select historical repertoires, alternatives and open bindings;
 a tag cannot enable a decoder outside the supplied schema.
 
+The closed constructors reject unknown fields. The opt-in
+`sequence_extensible` and `set_extensible` support one extension region
+with disjoint known identifiers. `choice_extensible` preserves an unknown
+alternative without giving it a known index. These and `opaque` retain one
+complete framed value per unknown, not a claim of type validity.
+`bind_open_table` looks up a completed, validated discriminator within the
+same SEQUENCE; an unknown key never selects a default parser.
+
 | X.690 | Universal tags | Type family | Reader in v0.34.8 | Packaged tests | Writer fixture for v0.34.9 |
 | --- | --- | --- | --- | --- | --- |
 | 8.1.2.6–7 | schema | Effective identifiers | Schema::choice | universal_numbers_and_constructed_bit_are_not_inferred, implicit_tag_keeps_the_selected_value_contract, ambiguous_schemas_are_rejected_before_receiving_data | Selected alternative and information-object field tags, absent or ambiguous bindings |
@@ -74,13 +82,13 @@ a tag cannot enable a decoder outside the supplied schema.
 | 8.6 | 3 | BIT STRING | BasicValue::bits | bit_string_segments_align_recursively_and_ignore_padding, named_bits_accept_trailing_zeros_but_not_unknown_positions | Empty, padding counts, nonfinal fragment alignment, named bits, recursive segments |
 | 8.7 | 4 | OCTET STRING | BasicValue::payload | nested_octets_keep_payload_and_original_terminators | Primitive, empty and nested segments, bad segment type, aggregate budget |
 | 8.8 | 5 | NULL | BasicType::Null | null_is_always_empty | Empty primitive only; reject contents and constructed form |
-| 8.9 | 16 | SEQUENCE | Schema::sequence | sequence_tracks_omission_and_explicit_default | Ordered fields, optional and default present or omitted, unknown components |
+| 8.9 | 16 | SEQUENCE | Schema::sequence | sequence_tracks_omission_and_explicit_default, extensions_preserve_unknowns_but_not_invalid_known_fields | Ordered fields, optional and default present or omitted, unknown components |
 | 8.10 | 16 | SEQUENCE OF | Schema::sequence_of | collection_ordinal_order_and_count_bounds | Empty and repeated items, ordering, type and count mismatches |
-| 8.11 | 17 | SET | Schema::set | set_accepts_every_order_but_not_duplicate_alternatives | Permutations, duplicate or missing fields, explicit defaults |
+| 8.11 | 17 | SET | Schema::set | set_accepts_every_order_but_not_duplicate_alternatives, extensible_sets_keep_membership_and_disjoint_identifiers | Permutations, duplicate or missing fields, explicit defaults |
 | 8.12 | 17 | SET OF | Schema::set_of | collection_ordinal_order_and_count_bounds | Unsorted items, repetitions, invalid items and cardinality |
-| 8.13 | schema | CHOICE | Schema::choice | choice_never_falls_back_to_unlisted_universal_types | One selected alternative; no invented wrapper or fallback |
+| 8.13 | schema | CHOICE | Schema::choice | choice_never_falls_back_to_unlisted_universal_types, opaque_and_extensible_choice_keep_frame_limits | One selected alternative; no invented wrapper or fallback |
 | 8.14 | schema | Prefixes and tagging | Schema::explicit | prefixes_preserve_forms_and_explicit_cardinality, implicit_tag_keeps_the_selected_value_contract | Encoding prefixes, explicit wrapper cardinality, implicit form and nesting |
-| 8.15 | schema | Open type | Schema::bind_open_pair | open_pair_requires_one_binding_and_the_same_wire_selector | Exactly one complete selected value; fail unknown bindings |
+| 8.15 | schema | Open type | Schema::bind_open_pair | open_pair_requires_one_binding_and_the_same_wire_selector, open_table_selects_from_completed_wire_discriminator | Exactly one complete selected value; fail unknown bindings |
 | 8.16 | 8 | INSTANCE OF | External::instance_of | instance_of_matches_type_id_and_explicit_value | Identifier and explicit value relationship; reject conflicting types |
 | 8.17 | 11 | EMBEDDED PDV | Identification::embedded_pdv | embedded_pdv_identification_and_data | Identification alternatives and bounded data; incompatible identification |
 | 8.18 | 8 | EXTERNAL | External::new | external_reference_combinations_and_encoding_alternatives | Direct and indirect references, descriptor, single value, octet and bit alternatives; reject conflicting selections |
@@ -127,6 +135,13 @@ negotiated transfer syntaxes remain protocol responsibilities.
   registered strings start with X.690 Table 3. ACS requires a schema-bound
   eight-bit prefix. No seven-bit or separate ECMA-43 environment is selected.
   The C1 form and SS2/SS3 area must stay consistent in a code.
+  A restricts designations to G0; an explicit list of locking shifts or
+  single shifts restricts the respective family to the announced members.
+- X.680 §46.2 excludes end-of-day midnight for GeneralizedTime, unlike
+  TIME-OF-DAY and DATE-TIME. §47.3 gives UTCTime its own signed offset syntax.
+- [ISO 6093:1985 §8.3](https://cdn.standards.iteh.ai/samples/12285/039296509e8b40f3b25ba025de60365d/ISO-6093-1985.pdf#page=7)
+  applies through X.690 §8.5.8. A zero NR3 exponent needs a plus sign;
+  BER permits more than one zero digit, unlike DER §11.3.2.6.
 - The [shared foundation](../../crates/brynja-encoding-asn1/README.md)
   preserves the six opt-in JAPAN/MARC controls. The rest of the withdrawn
   JIS C 6225:1979 CEX table is deferred until the standard is available.
@@ -139,4 +154,5 @@ dependency boundaries, then `python3 scripts/pki/check-der-consumer.py --require
 to execute the isolated packaged contracts. The latter runs both compilers,
 including the strict DER/PKI corpus with BER present. See the
 [hosted results](../der-foundation/v0.34.8-platforms.tsv) for the frozen
-platform matrix. These are first-party checks, not independent review.
+platform matrix before the review fixes (7 schema tests, not the current 11).
+These are first-party checks, not independent review.

@@ -127,6 +127,7 @@ fn decimal(code: u8, bytes: &[u8]) -> Option<Real<'_>> {
         let (left, tail) = digits.split_at(i);
         let (_, exp) = tail.split_first()?;
         let n = unsigned(exp);
+        // ISO 6093 §8.3 requires '+' for zero; BER still permits extra digits.
         if n.is_empty()
             || !n.iter().all(u8::is_ascii_digit)
             || (n.iter().all(|&b| b == b'0') && !exp.starts_with(b"+"))

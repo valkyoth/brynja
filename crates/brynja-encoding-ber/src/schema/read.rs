@@ -43,6 +43,7 @@ impl Payload {
 
 #[derive(Clone, Copy)]
 struct Record {
+    opaque: bool,
     frame: Option<BerFrame>,
     links: Links,
     payload: Option<Payload>,
@@ -52,6 +53,7 @@ struct Record {
 /// their original order. String segments are visible in the encoded bytes.
 #[derive(Clone, Copy)]
 pub struct Node<'a> {
+    opaque: bool,
     frame: BerFrame,
     encoded: &'a [u8],
     links: Links,
@@ -59,6 +61,11 @@ pub struct Node<'a> {
 }
 
 impl<'a> Node<'a> {
+    /// True for a framing-only node. Contents have not been type-checked.
+    pub const fn is_opaque(self) -> bool {
+        self.opaque
+    }
+
     /// Original absolute ranges and received identifier.
     pub const fn frame(self) -> BerFrame {
         self.frame
@@ -72,6 +79,7 @@ impl<'a> Node<'a> {
         self.links.parent
     }
     /// Declaration index, collection ordinal, or zero at the root or inside a wrapper.
+    /// Unknown extensions use indices after all declared fields, in receipt order.
     pub const fn field(self) -> usize {
         self.links.field
     }
@@ -79,7 +87,7 @@ impl<'a> Node<'a> {
     pub const fn choice(self) -> Option<usize> {
         self.links.choice
     }
-    /// Logical basic value, including any joined string. None for structures.
+    /// Logical basic value, including any joined string. None for structures and opaque nodes.
     pub const fn value(self) -> Option<BasicValue<'a>> {
         self.value
     }
@@ -124,6 +132,7 @@ impl<'a> Document<'_, 'a, '_> {
             }),
         };
         Some(Node {
+            opaque: record.opaque,
             frame,
             encoded,
             links: record.links,
@@ -149,6 +158,7 @@ struct Machine<'s, 'a, 'w, const STACK: usize> {
     reader: Reader<STACK>,
     levels: [Option<Level<'s>>; STACK],
     segments: Option<Segments>,
+    opaque_depth: Option<usize>,
     scratch: &'a mut [u8],
     used: usize,
     slots: &'w mut [Slot],
@@ -168,6 +178,7 @@ impl<'s, 'a, 'w, const STACK: usize> Machine<'s, 'a, 'w, STACK> {
             reader: Reader::new(limits.framing)?,
             levels: [None; STACK],
             segments: None,
+            opaque_depth: None,
             scratch,
             used: 0,
             slots,
@@ -178,6 +189,18 @@ impl<'s, 'a, 'w, const STACK: usize> Machine<'s, 'a, 'w, STACK> {
     fn advance(&mut self, wire: &[u8]) -> Result<(), Error> {
         let mut tail = wire.get(self.reader.position()..).ok_or(Error::Workspace)?;
         while let Some(event) = self.reader.next_event(&mut tail)? {
+            if let Some(depth) = self.opaque_depth {
+                // Reader still validates every nested frame and charges its
+                // node, octets and depth. Do not select any nested schema.
+                if let BerEvent::End(frame) = event
+                    && frame.header().depth() == depth
+                {
+                    let level = self.pop(frame)?;
+                    self.opaque_depth = None;
+                    self.opaque(level.index, frame)?;
+                }
+                continue;
+            }
             if let Some(segments) = self.segments.as_mut() {
                 if let BerEvent::End(frame) = event
                     && frame.header().depth() == segments.depth
@@ -194,12 +217,18 @@ impl<'s, 'a, 'w, const STACK: usize> Machine<'s, 'a, 'w, STACK> {
 
             match event {
                 BerEvent::Primitive(frame) => {
-                    let level = self.begin(frame.header())?;
-                    self.value(level, frame, None, wire)?;
+                    let level = self.begin(frame.header(), wire)?;
+                    if matches!(level.schema.body, Body::Opaque) {
+                        self.opaque(level.index, frame)?;
+                    } else {
+                        self.value(level, frame, None, wire)?;
+                    }
                 }
                 BerEvent::Start(header) => {
-                    let level = self.begin(header)?;
-                    if let Some((kind, _)) = level.schema.scalar() {
+                    let level = self.begin(header, wire)?;
+                    if matches!(level.schema.body, Body::Opaque) {
+                        self.opaque_depth = Some(header.depth());
+                    } else if let Some((kind, _)) = level.schema.scalar() {
                         self.segments = Some(Segments::new(kind, header.depth(), self.used));
                     }
                     *self
@@ -232,7 +261,15 @@ impl<'s, 'a, 'w, const STACK: usize> Machine<'s, 'a, 'w, STACK> {
             .ok_or(Error::Workspace)
     }
 
-    fn begin(&mut self, header: BerHeader) -> Result<Level<'s>, Error> {
+    fn opaque(&mut self, index: usize, frame: BerFrame) -> Result<(), Error> {
+        if frame.contents().len() > self.limits.value_bytes {
+            return Err(Error::ValueLimit);
+        }
+        self.record(index)?.frame = Some(frame);
+        Ok(())
+    }
+
+    fn begin(&mut self, header: BerHeader, wire: &[u8]) -> Result<Level<'s>, Error> {
         let (prior, next) = self
             .slots
             .split_at_mut_checked(self.count)
@@ -244,7 +281,7 @@ impl<'s, 'a, 'w, const STACK: usize> Machine<'s, 'a, 'w, STACK> {
                 .get_mut(i)
                 .and_then(Option::as_mut)
                 .ok_or(Error::Membership)?;
-            parent.next(header.tag(), prior, &mut self.limits)?
+            parent.next(header.tag(), prior, wire, &mut self.limits)?
         } else {
             let (schema, choice) = self
                 .root
@@ -261,6 +298,7 @@ impl<'s, 'a, 'w, const STACK: usize> Machine<'s, 'a, 'w, STACK> {
             )
         };
         slot.0 = Some(Record {
+            opaque: matches!(schema.body, Body::Opaque),
             frame: None,
             links,
             payload: None,
@@ -330,49 +368,11 @@ impl<'s, 'a, 'w, const STACK: usize> Machine<'s, 'a, 'w, STACK> {
 }
 
 impl<'s> Schema<'s> {
-    fn check_constraints(
-        self,
-        data: &[u8],
-        unused: u8,
-        limits: &mut DecodeLimits,
-    ) -> Result<(), Error> {
-        if let Some(expected) = self.exact {
-            limits.charge(data.len().min(expected.len()))?;
-            if data != expected {
-                return Err(Error::Constraint);
-            }
-        }
-        match self.body {
-            Body::Enumeration(allowed) => {
-                for &candidate in allowed {
-                    limits.charge(1)?;
-                    if candidate.len() == data.len() {
-                        limits.charge(data.len())?;
-                        if candidate == data {
-                            return Ok(());
-                        }
-                    }
-                }
-                Err(Error::Constraint)
-            }
-            Body::NamedBits(width) => {
-                let bits = crate::Bits {
-                    bytes: data,
-                    unused,
-                }
-                .named();
-                if bits.len_bits()? > width {
-                    return Err(Error::Constraint);
-                }
-                Ok(())
-            }
-            _ => Ok(()),
-        }
-    }
-
     /// Check exactly one complete document in an immutable input slice.
     /// Slots and scratch may be reused after failure but must not be
     /// interpreted as a partial decode.
+    /// Public data only: slots and scratch are not cleared, even on failure.
+    /// Do not use this API for unencrypted private keys.
     pub fn decode_exact<'a, 'w, const STACK: usize>(
         self,
         wire: &'a [u8],
@@ -391,6 +391,8 @@ impl<'s> Schema<'s> {
     /// Start a chunked document. Retain the original bytes in `retained`;
     /// `scratch` holds joined payloads separately. Each feed copies the
     /// supplied bytes once in addition to the usual framing and typed work.
+    /// Public data only: retained input, scratch and slots are not cleared
+    /// on completion, failure or drop. Keep private-key material out of them.
     pub fn decoder<'a, 'w, const STACK: usize>(
         self,
         limits: DecodeLimits,

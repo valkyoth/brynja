@@ -20,6 +20,12 @@ fragmented value does not replace its encoding. A missing DEFAULT does not
 create a node. On error there is no document; caller buffers are not
 transactional or secret-clearing storage.
 
+Review changes: GeneralizedTime rejects hour 24 even at reduced precision.
+Explicit ISO 2022 shift lists are enforced. The new extensible constructors
+preserve unrecognized TLVs as opaque nodes. Ordinary schemas stay closed.
+`Schema::bind_open_table` selects a value from a caller-supplied table only
+after checking the discriminator in that SEQUENCE.
+
 The [clause map](../assurance/ber-foundation/README.md) connects each type
 family to the applicable rules and tests. The schema chooses the allowed
 alternatives, including legacy strings, tags and open types. BIT STRING can
@@ -43,7 +49,7 @@ exact bytes under the protocol's required transfer syntax.
 ## Reproduction and evidence
 
 - `python3 scripts/pki/test-ber-framing.py` checks the inventory and isolation.
-  The [61 packaged tests](../crates/brynja-encoding-ber/tests) include
+  The [65 packaged tests](../crates/brynja-encoding-ber/tests) include
   alternate encodings, field membership, exact spans, every split of a
   nested document, malformed fragments, explicit end-of-input and limits.
 - `python3 scripts/pki/check-der-consumer.py --require-complete` checks
@@ -51,7 +57,8 @@ exact bytes under the protocol's required transfer syntax.
   both strict entry points and the original 284 feature-inclusive DER library
   tests. Added consumer tests distinguish valid BER from DER in the same graph.
 - The [platform record](../assurance/der-foundation/v0.34.8-platforms.tsv)
-  has 150 tests per compiler and execution target. Native Linux x86-64, ARM64
+  predates the review fixes and has 150 tests per compiler and execution
+  target. It is not evidence for the updated decoder. Native Linux x86-64, ARM64
   and RV64, Apple Silicon and Windows x86-64 MSVC (host CPU guest, VBS and
   Memory Integrity running) account for 140 executables. The 56 Linux QEMU
   replays use the same ARM64 and RV64 executable digests.

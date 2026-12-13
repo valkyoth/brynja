@@ -20,11 +20,12 @@ pub struct Date {
 /// conversion to a physical instant is implied.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Clock<'a> {
-    /// Local hour; 24 can denote the end of day.
+    /// Local hour; only TIME-OF-DAY and DATE-TIME permit end-of-day 24.
     pub hour: u8,
     /// Missing for hour precision.
     pub minute: Option<u8>,
-    /// Missing for minute or hour precision.
+    /// Missing for minute or hour precision. Without a zone, second 60
+    /// is syntactic only: no UTC position or leap-second date is checked.
     pub second: Option<u8>,
     /// Fraction digits of the last present unit without the separator.
     /// Empty when no fraction was supplied. Trailing zeroes are retained.
@@ -199,6 +200,8 @@ fn suffix(bytes: &[u8], general: bool) -> Option<(&[u8], Option<i16>)> {
     let n = i16::from(hours)
         .checked_mul(60)?
         .checked_add(i16::from(minutes))?;
+    // X.680 §47.3 gives UTCTime its own signed hhmm grammar. The
+    // ISO 8601 negative-zero restriction belongs to GeneralizedTime.
     if general && sign == b'-' && n == 0 {
         return None;
     }
@@ -231,6 +234,10 @@ fn generalized(bytes: &[u8]) -> Option<Temporal<'_>> {
         }
         _ => return None,
     };
+    // X.680 §46.2 excludes end-of-day midnight at every precision.
+    if h > 23 || m > 59 || s > 60 {
+        return None;
+    }
     let result = Temporal::GeneralizedTime(
         Date { year, month, day },
         Clock {
@@ -241,12 +248,6 @@ fn generalized(bytes: &[u8]) -> Option<Temporal<'_>> {
             offset_minutes: offset,
         },
     );
-    if (h, m, s) == (24, 0, 0) && fraction.iter().all(|&b| b == b'0') {
-        return Some(result);
-    }
-    if h > 23 || m > 59 || s > 60 {
-        return None;
-    }
     if s == 60
         && let Some(n) = offset
     {

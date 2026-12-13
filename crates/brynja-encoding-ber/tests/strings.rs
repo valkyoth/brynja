@@ -210,6 +210,9 @@ fn useful_types_can_split_across_any_octet() -> Result<(), Error> {
     fragments(UtcTime, b"8201020700-0500", true)?;
     fragments(UtcTime, b"8201020700-0", false)?;
     fragments(GeneralizedTime, b"1985110621,140-02", true)?;
+    fragments(GeneralizedTime, b"20240229000000,0+01", true)?;
+    fragments(GeneralizedTime, b"20240229240000,0+01", false)?;
+    fragments(GeneralizedTime, b"2024022924Z", false)?;
     fragments(GeneralizedTime, b"1985110621.", false)?;
     fragments(ObjectDescriptor, b"Item \x1b$B!!", true)?;
     fragments(ObjectDescriptor, b"Item \x1b$B!", false)
@@ -384,6 +387,29 @@ fn announcers_require_an_exact_caller_agreement() -> Result<(), Error> {
     assert!(agreed(b"\x1b C", b"\x1b C\x1b)B\x0eA").is_err());
     assert!(agreed(b"\x1b H", b"\x1b H\x1b-A").is_err());
     agreed(b"\x1b B", b"\x1b B\x1b)B\x0eA")?;
+    for (prefix, body, valid) in [
+        (&b"\x1b Z"[..], &b"\x1b*B\x1b\"C\x8eX"[..], true),
+        (b"\x1b Z", b"\x1b+B\x1b\"C\x8fX", false),
+        (b"\x1b [", b"\x1b+B\x1b\"C\x8fX", true),
+        (b"\x1b [", b"\x1b*B\x1b\"C\x8eX", false),
+        (b"\x1b P", b"\x1b*B\x1bnX", false),
+        (b"\x1b T", b"\x1b*B\x1bnX", true),
+        (b"\x1b T", b"\x1b*B\x1b}\xd8", false),
+        (b"\x1b U", b"\x1b*B\x1b}\xd8", true),
+        (b"\x1b A", b"\x1b*B\x1b\"C\x8eX", false),
+        (b"\x1b A", b"\x1b+B", false),
+        (b"\x1b P\x1b R", b"\x1b)B\x0eA\x0fZ", true),
+        (b"\x1b R", b"\x1b)B\x0eA\x0fZ", false),
+        (b"\x1b S", b"\x1b-A\x1b~\xa1", true),
+        (b"\x1b V", b"\x1b+B\x1boX", true),
+        (b"\x1b W", b"\x1b/A\x1b|\xa3", true),
+    ] {
+        assert_eq!(
+            agreed(prefix, &[prefix, body].concat()).is_ok(),
+            valid,
+            "{prefix:?} {body:?}"
+        );
+    }
     Ok(())
 }
 

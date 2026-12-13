@@ -127,12 +127,18 @@ enum Layout {
 #[derive(Clone, Copy)]
 pub(super) struct Facilities {
     layout: Layout,
+    locking: u32,
+    singles: u32,
     small_only: bool,
     escaped: Option<bool>,
     single_right: Option<bool>,
 }
 
 impl Facilities {
+    fn bit(f: u8) -> u32 {
+        1u32 << (f & 31)
+    }
+
     fn parse(kind: RegisteredKind, prefix: &[u8]) -> Result<Self, Error> {
         let (chunks, tail) = prefix.as_chunks::<3>();
         if !tail.is_empty() {
@@ -145,9 +151,9 @@ impl Facilities {
             {
                 return Err(Error::Schema);
             }
-            flags |= 1u32 << (f & 31);
+            flags |= Self::bit(f);
         }
-        let has = |f: u8| flags & (1u32 << (f & 31)) != 0;
+        let has = |f: u8| flags & Self::bit(f) != 0;
         let mut layouts = b"ABCD".iter().copied().filter(|&f| has(f));
         let layout = match layouts.next() {
             Some(b'A') => Layout::G0Only,
@@ -155,14 +161,15 @@ impl Facilities {
             Some(_) => Layout::Split,
             None => Layout::Flexible,
         };
-        let locking = b"PRSTUVW".iter().any(|&b| has(b));
+        let locking = flags & b"PRSTUVW".iter().fold(0, |bits, &f| bits | Self::bit(f));
+        let singles = flags & (Self::bit(b'Z') | Self::bit(b'['));
         let no_locks = matches!(layout, Layout::G0Only | Layout::Split);
         let no_controls = matches!(
             kind,
             RegisteredKind::GraphicString | RegisteredKind::ObjectDescriptor
         );
         if layouts.next().is_some()
-            || (no_locks && locking)
+            || (no_locks && locking != 0)
             || (layout == Layout::LeftOnly && b"SUW\\".iter().any(|&b| has(b)))
             || (has(b'F') && has(b'G'))
             || (has(b'H') && has(b'I'))
@@ -172,6 +179,8 @@ impl Facilities {
         }
         Ok(Self {
             layout,
+            locking,
+            singles,
             small_only: has(b'H'),
             escaped: (has(b'F') || has(b'G')).then_some(has(b'F')),
             single_right: if has(b'\\') {
@@ -189,6 +198,19 @@ impl Facilities {
     }
 
     pub(super) fn lock(self, slot: usize, right: bool) -> Result<(), RegisteredError> {
+        let facility = match (slot, right) {
+            (0, false) => b'P',
+            (1, false) => b'R',
+            (1, true) => b'S',
+            (2, false) => b'T',
+            (2, true) => b'U',
+            (3, false) => b'V',
+            (3, true) => b'W',
+            _ => return Err(UNKNOWN),
+        };
+        if self.locking != 0 && self.locking & Self::bit(facility) == 0 {
+            return Err(UNKNOWN);
+        }
         match self.layout {
             Layout::Flexible => Ok(()),
             Layout::LeftOnly if !right && slot < 2 => Ok(()),
@@ -197,13 +219,21 @@ impl Facilities {
     }
 
     pub(super) fn designate(self, slot: u8, large: bool) -> Result<(), RegisteredError> {
-        if self.small_only && large || self.layout == Layout::G0Only && slot == 1 {
+        if self.small_only && large || self.layout == Layout::G0Only && slot != 0 {
             return Err(UNKNOWN);
         }
         Ok(())
     }
 
-    pub(super) fn single(&mut self, operand: u8) -> Result<(), RegisteredError> {
+    pub(super) fn single(&mut self, slot: usize, operand: u8) -> Result<(), RegisteredError> {
+        let facility = match slot {
+            2 => b'Z',
+            3 => b'[',
+            _ => return Err(UNKNOWN),
+        };
+        if self.singles != 0 && self.singles & Self::bit(facility) == 0 {
+            return Err(UNKNOWN);
+        }
         let right = operand >= 128;
         if *self.single_right.get_or_insert(right) != right {
             return Err(INVALID);

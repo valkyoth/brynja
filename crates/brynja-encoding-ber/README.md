@@ -118,6 +118,20 @@ DEFAULT has no encoded node. Use the field's `default_encoding()` if needed.
 Choose CHOICE arms, historical repertoires and open-type bindings explicitly.
 Validation is not display sanitization. Never send raw contents to a terminal.
 
+| Schema choice | What happens on input |
+| --- | --- |
+| `sequence`, `set`, `choice` | Closed by default. Reject unlisted fields and alternatives. |
+| `sequence_extensible`, `set_extensible` | Require disjoint known tags. Retain unknown trailing SEQUENCE fields or distinct unknown SET fields as opaque nodes. Mark known additions optional if older senders may omit them. |
+| `choice_extensible` | An unknown tag yields an opaque node without a choice index. A malformed known alternative still fails. |
+| `opaque` | Retain exactly one framed TLV. Nested framing is checked, but contents are **not** type-checked. Inspect `is_opaque()` and `encoded()`; apply protocol policy before using it. |
+| `bind_open_table` | Select a required, optional or absent value from the first child's validated integer, enumeration or OID contents. Duplicate keys and unknown selectors fail. |
+
+GeneralizedTime excludes hour 24. UTCTime accepts either sign on a zero
+offset (X.680 §47.3); GeneralizedTime follows ISO 8601 and rejects negative
+zero. TIME intervals keep the same zone category at both ends: a numeric
+offset may be inherited or changed, but not replaced by UTC notation `Z`.
+Without a zone, second 60 is a syntax check, not a verified leap second.
+
 | Storage or budget | How to size it |
 | --- | --- |
 | `Slot::EMPTY` array | One slot per semantic node, not per string fragment |
@@ -128,7 +142,10 @@ Validation is not display sanitization. Never send raw contents to a terminal.
 
 Use `Schema::decode_exact` for slices. With a decoder, call `feed` for each
 chunk, then `finish` at the end of input. Only success returns a `Document`.
-Storage may have changed on error; it is for **public data only**. See the
+Storage may have changed on error; it is for **public data only**. Neither
+entry point clears input, retained bytes, scratch or slots. Do not pass
+unencrypted private keys (including PKCS #12 key bags). Callers own the
+buffers and their cleanup on every exit. See the
 [schema example](https://github.com/valkyoth/brynja/blob/main/crates/brynja-encoding-ber/src/schema.rs)
 and [coverage and limitations](https://github.com/valkyoth/brynja/blob/main/assurance/ber-foundation/README.md).
 

@@ -61,6 +61,12 @@ exact bytes under the protocol's required transfer syntax.
   they do not prove the BER decoder. The crate README fixtures ran 90
   examples on each compiler.
 
+The 2026-12-13 owner-approved metadata refresh covers only the
+[NIST SP 800-90B landing page](https://csrc.nist.gov/pubs/sp/800/90/b/final).
+The visible-text digest changed; the separately downloaded
+[January 2018 PDF](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-90B.pdf)
+still matches the pinned document. Neither the edition nor entropy rules changed.
+
 These are first-party results. Independent review and the final release
 checks remain outstanding. The v0.34.7-only DER evidence exception has
 expired. The older DER campaign is **not** a run on this shared code.

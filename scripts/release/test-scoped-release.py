@@ -507,15 +507,42 @@ class ScopedRelease(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'CEX limitation'):
                     progress.load(root)
 
+    def test_der_evidence_deferral_is_visible_and_expires(self):
+        def fixture(version='0.34.7', stage='internal', due='0.34.10', active=False,
+                    release_version=None):
+            self.write('release-crates.toml',
+                       f'[release]\nversion="{release_version or version}"\nstage="{stage}"\n')
+            marker = f'deferred_der_evidence="{due}"\n' if due else ''
+            check = 'der-acceptance-evidence' if active else 'fixture'
+            self.write(scoped.PLAN, f'schema=1\nversion="{version}"\nscope="fixture"\n{marker}'
+                       f'[[checks]]\nid="{check}"\ncommand=["fixture"]\ntimeout_seconds=1\n')
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                scoped.gate(version, listing=True, root=self.root)
+            return output.getvalue()
+
+        self.assertIn('DEFERRED (not passed): der-acceptance-evidence', fixture())
+        for options in (dict(stage='public'), dict(release_version='0.34.8'),
+                        dict(due='0.34.11'), dict(active=True)):
+            with self.subTest(options=options), self.assertRaisesRegex(ValueError, 'deferral'):
+                fixture(**options)
+        for version in ('0.34.7', '0.34.8', '0.34.9', '0.34.10'):
+            with self.subTest(version=version):
+                if version != '0.34.7':
+                    with self.assertRaisesRegex(ValueError, 'deferral'):
+                        fixture(version)
+                with self.assertRaisesRegex(ValueError, 'missing DER'):
+                    fixture(version, due=None)
+                self.assertNotIn('DEFERRED', fixture(version, due=None, active=True))
+
     def test_fixed_limb_internal_milestone_is_scoped_and_does_not_publish(self):
         plan = scoped.load('0.34.7')
         commands = {check['id']: check['command'] for check in plan['checks']}
-        self.assertEqual(len(commands), 57)
+        self.assertEqual(len(commands), 56)
         self.assertEqual(commands['ber-framing-contract'], ['python3', 'scripts/pki/test-ber-framing.py'])
         self.assertIn('ber-framing-contract', plan['ci_checks'])
         self.assertIn("codec-fuzz-controls", plan["ci_checks"])
-        self.assertEqual(commands['der-acceptance-evidence'],
-                         ['python3', 'scripts/pki/der_progress.py', '--require-evidence'])
+        self.assertNotIn('der-acceptance-evidence', commands)
+        self.assertEqual(plan['deferred_der_evidence'], '0.34.10')
         self.assertEqual(commands['der-ownership'], ['python3', 'scripts/pki/check-der-consumer.py', '--require-complete'])
         self.assertIn('der-ownership', plan['ci_checks'])
         self.assertEqual(commands['der-cleanup'], ['python3', 'scripts/pki/check-der-cleanup.py'])
@@ -573,7 +600,7 @@ class ScopedRelease(unittest.TestCase):
         self.assertEqual(set(plan['ci_checks']), set(commands) -
                          {'chacha20poly1305-packaged-endpoints', 'aes-leaf-identity', 'sbom', 'dependency-policy', 'advisories', 'gmac-public-consumer', 'aead-packaged-endpoints', 'ghash-package-controls', 'ghash-packaged-endpoints',
                           'ghash-packaged-runtime-x86', 'hkdf-package-runner-tests', 'hkdf-packaged-endpoints',
-                          'der-acceptance-evidence', 'aes-downstream-endpoints', 'aes-consumer-format',
+                          'aes-downstream-endpoints', 'aes-consumer-format',
                           'aes-consumer-lint-direct', 'aes-consumer-lint-facade'})
         self.assertEqual(commands['aes-owner-contract'],
                          ['python3', 'scripts/cryptography/test-aes-owner-contract.py'])

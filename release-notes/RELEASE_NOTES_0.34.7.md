@@ -1,9 +1,15 @@
 # v0.34.7 — BER framing and shared ASN.1 primitives
 
-**Internal candidate for review.** No registry uploads or new façade
+**Internal candidate awaiting GitHub checks.** No registry uploads or new façade
 features. No typed BER reader, writer, CER, CMS or certificate validation.
 The [clause map](../assurance/ber-foundation/README.md) lists implemented
 rules and the outstanding v0.34.8–10 work.
+
+**Deferred, not passed:** the v0.34.6 DER campaign predates the shared
+ASN.1 extraction. The owner deferred fresh DER campaign evidence for this
+internal milestone only. The DER regression suite remains required.
+[v0.34.10](../docs/RELEASE_PLAN.md#v03410---complete-standalone-ber-public-codec-acceptance)
+requires current results for both DER and BER on the same candidate.
 
 ## Choose a boundary
 

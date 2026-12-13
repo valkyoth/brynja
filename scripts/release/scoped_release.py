@@ -51,6 +51,16 @@ def load(version: str, root: Path = ROOT) -> dict:
                 or not 1 <= check['timeout_seconds'] <= 1200):
             raise ValueError('invalid finite release check')
         seen.add(check['id'])
+    if 'deferred_der_evidence' in plan:
+        release = tomllib.loads((root / 'release-crates.toml').read_text())['release']
+        if (plan['version'] != '0.34.7' or release.get('version') != '0.34.7'
+                or release.get('stage') != 'internal'
+                or plan['deferred_der_evidence'] != '0.34.10'
+                or 'der-acceptance-evidence' in seen):
+            raise ValueError('DER evidence deferral is only valid for internal v0.34.7')
+    elif plan['version'] in ('0.34.7', '0.34.8', '0.34.9', '0.34.10'):
+        if 'der-acceptance-evidence' not in seen:
+            raise ValueError('missing DER acceptance evidence check')
     return plan
 
 
@@ -156,6 +166,9 @@ def gate(version: str, selected: str | None = None, *, listing: bool = False, ci
     if not chosen:
         raise ValueError(f'unknown final check: {selected}; no broader selection')
     print(f"Finite release scope: {plan['scope']}")
+    if 'deferred_der_evidence' in plan:
+        print('DEFERRED (not passed): der-acceptance-evidence for internal v0.34.7 only; '
+              'joint DER/BER evidence required at v0.34.10.')
     if listing:
         for check in chosen:
             print(f"{check['id']}: {check['command']} (limit {check['timeout_seconds']}s)")

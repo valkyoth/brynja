@@ -8222,7 +8222,7 @@ Exit criteria:
 
 ### v0.34.7 - BER Ownership And Bounded Framing
 
-Status: in progress
+Status: awaiting green CI
 
 See the [implementation and platform results](../release-notes/RELEASE_NOTES_0.34.7.md)
 and [BER clause map](../assurance/ber-foundation/README.md). This internal
@@ -8252,6 +8252,10 @@ Verification:
 Exit criteria:
 
 - The named public operations and verification above must pass without weakening DER or claiming functionality assigned to a later stop.
+- For internal v0.34.7 only, the owner deferred the source-matched DER
+  campaign evidence check. The v0.34.6 results predate the ASN.1 split
+  and do not count as a pass. The DER regression checks remain required.
+  The exception expires here; v0.34.10 requires fresh results for both codecs.
 - `v0.34.7 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
 
 ### v0.34.8 - Complete Typed And Schema-Aware BER Decoding
@@ -8327,6 +8331,11 @@ Verification:
 Exit criteria:
 
 - The named public operations and verification above must pass without weakening DER or claiming functionality assigned to a later stop.
+- Require full fuzz checks for **both DER and BER** on the same release
+  candidate, including the shared ASN.1 code. Match DER coverage in BER
+  and require at least one hour per target in each suite. The suites may
+  run in parallel. Record results separately for each codec; any missing,
+  stale, incomplete or failing result blocks v0.34.10.
 - `v0.34.10 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
 
 ### v0.34.11 - HKDF With Explicit SHA-3 Selection

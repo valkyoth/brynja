@@ -9,7 +9,7 @@
       "evidence": [],
       "invariants": [],
       "owners": [
-        "0.178.0"
+        "0.188.0"
       ],
       "sources": [
         "iana.tls-extensiontype-values.alpn-protocol-ids"
@@ -97,14 +97,14 @@
         "work-bound"
       ],
       "owners": [
-        "0.178.0"
+        "0.188.0"
       ],
       "sources": [
         "iana:tls-extensiontype-values",
         "rfc:7301"
       ],
       "targets": [
-        "boundary:boundary:application.0.178.0"
+        "boundary:boundary:application.0.188.0"
       ],
       "tests": [
         "planned:positive:tests/surface/alpn.rs#opaque_round_trip",
@@ -129,7 +129,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.194.0"
+        "0.204.0"
       ],
       "sources": [
         "iana:tls-extensiontype-values",
@@ -167,7 +167,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.194.0"
+        "0.204.0"
       ],
       "sources": [
         "iana:tls-extensiontype-values",
@@ -294,7 +294,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.196.0"
+        "0.206.0"
       ],
       "sources": [
         "iana:tls-extensiontype-values",
@@ -332,7 +332,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.196.2"
+        "0.206.2"
       ],
       "sources": [
         "iana:tls-extensiontype-values"
@@ -693,7 +693,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.44.0"
+        "0.54.0"
       ],
       "sources": [
         "rfc:3279",
@@ -730,7 +730,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.47.0"
+        "0.57.0"
       ],
       "sources": [
         "rfc:8032",
@@ -763,7 +763,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.51.0"
+        "0.61.0"
       ],
       "sources": [
         "rfc:3279"
@@ -1104,7 +1104,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.100.0"
+        "0.110.0"
       ],
       "sources": [
         "rfc:6962",
@@ -1135,7 +1135,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.100.0"
+        "0.110.0"
       ],
       "sources": [
         "iana:trans"
@@ -1605,14 +1605,14 @@
         "work-bound"
       ],
       "owners": [
-        "0.188.0"
+        "0.198.0"
       ],
       "sources": [
         "iana:dns-parameters",
         "rfc:9460"
       ],
       "targets": [
-        "boundary:boundary:dns.0.188.0"
+        "boundary:boundary:dns.0.198.0"
       ],
       "tests": [
         "planned:positive:tests/surface/dns_boundary.rs#caller_owned",
@@ -1637,7 +1637,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.146.0"
+        "0.156.0"
       ],
       "sources": [
         "rfc:9147"
@@ -1669,7 +1669,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.147.0"
+        "0.157.0"
       ],
       "sources": [
         "rfc:6347",
@@ -1702,7 +1702,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.148.0"
+        "0.158.0"
       ],
       "sources": [
         "rfc:9147"
@@ -1733,7 +1733,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.149.0"
+        "0.159.0"
       ],
       "sources": [
         "rfc:9147"
@@ -1764,7 +1764,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.150.0"
+        "0.160.0"
       ],
       "sources": [
         "rfc:9147"
@@ -1796,7 +1796,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.151.0"
+        "0.161.0"
       ],
       "sources": [
         "rfc:6347",
@@ -1828,7 +1828,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.152.0"
+        "0.162.0"
       ],
       "sources": [
         "rfc:9147"
@@ -1859,7 +1859,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.153.0"
+        "0.163.0"
       ],
       "sources": [
         "rfc:9147"
@@ -1890,7 +1890,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.154.0"
+        "0.164.0"
       ],
       "sources": [
         "rfc:9147"
@@ -1921,7 +1921,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.155.0"
+        "0.165.0"
       ],
       "sources": [
         "rfc:9147"
@@ -1952,7 +1952,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.156.0"
+        "0.166.0"
       ],
       "sources": [
         "rfc:9147"
@@ -1983,7 +1983,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.157.0"
+        "0.167.0"
       ],
       "sources": [
         "rfc:9147"
@@ -2015,7 +2015,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.158.0"
+        "0.168.0"
       ],
       "sources": [
         "rfc:6347",
@@ -2049,7 +2049,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.159.0"
+        "0.169.0"
       ],
       "sources": [
         "rfc:6347",
@@ -2082,7 +2082,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.160.0"
+        "0.170.0"
       ],
       "sources": [
         "rfc:6347",
@@ -2115,7 +2115,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.155.1"
+        "0.165.1"
       ],
       "sources": [
         "rfc:9853"
@@ -2147,7 +2147,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.188.0"
+        "0.198.0"
       ],
       "sources": [
         "rfc:9460",
@@ -2180,7 +2180,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.189.0"
+        "0.199.0"
       ],
       "sources": [
         "rfc:9180",
@@ -2212,7 +2212,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.190.0"
+        "0.200.0"
       ],
       "sources": [
         "rfc:9180",
@@ -2244,7 +2244,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.191.0"
+        "0.201.0"
       ],
       "sources": [
         "rfc:9848",
@@ -2277,7 +2277,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.188.1"
+        "0.198.1"
       ],
       "sources": [
         "rfc:9460",
@@ -2310,7 +2310,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.188.0"
+        "0.198.0"
       ],
       "sources": [
         "iana:tls-extensiontype-values",
@@ -2358,7 +2358,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.188.0"
+        "0.198.0"
       ],
       "sources": [
         "iana:tls-ech-configuration-extensions",
@@ -2456,7 +2456,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.89.0"
+        "0.99.0"
       ],
       "sources": [
         "rfc:7468"
@@ -2489,7 +2489,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.90.4"
+        "0.100.4"
       ],
       "sources": [
         "rfc:5958",
@@ -2652,7 +2652,7 @@
         "side-channel"
       ],
       "owners": [
-        "0.168.0"
+        "0.178.0"
       ],
       "sources": [
         "nist:NIST.SP.800-90B.pdf"
@@ -2684,7 +2684,7 @@
         "side-channel"
       ],
       "owners": [
-        "0.169.0"
+        "0.179.0"
       ],
       "sources": [
         "nist:NIST.SP.800-90Ar1.pdf"
@@ -2716,7 +2716,7 @@
         "side-channel"
       ],
       "owners": [
-        "0.170.0"
+        "0.180.0"
       ],
       "sources": [
         "nist:NIST.SP.800-90Ar1.pdf",
@@ -2751,7 +2751,7 @@
         "side-channel"
       ],
       "owners": [
-        "0.186.1"
+        "0.196.1"
       ],
       "sources": [
         "iana:hpke",
@@ -2785,7 +2785,7 @@
         "side-channel"
       ],
       "owners": [
-        "0.187.0"
+        "0.197.0"
       ],
       "sources": [
         "iana:hpke",
@@ -2819,7 +2819,7 @@
         "side-channel"
       ],
       "owners": [
-        "0.187.1"
+        "0.197.1"
       ],
       "sources": [
         "iana:hpke",
@@ -2896,7 +2896,7 @@
         "side-channel"
       ],
       "owners": [
-        "0.186.1"
+        "0.196.1"
       ],
       "sources": [
         "iana:hpke",
@@ -2930,7 +2930,7 @@
         "side-channel"
       ],
       "owners": [
-        "0.187.2"
+        "0.197.2"
       ],
       "sources": [
         "rfc:9180"
@@ -2952,7 +2952,7 @@
       "evidence": [],
       "invariants": [],
       "owners": [
-        "0.164.0"
+        "0.174.0"
       ],
       "sources": [
         "rfc:10024#4.2"
@@ -2996,7 +2996,7 @@
       "evidence": [],
       "invariants": [],
       "owners": [
-        "0.178.0"
+        "0.188.0"
       ],
       "sources": [
         "iana.tls-extensiontype-values.alpn-protocol-ids"
@@ -3017,7 +3017,7 @@
       "evidence": [],
       "invariants": [],
       "owners": [
-        "0.196.0"
+        "0.206.0"
       ],
       "sources": [
         "iana.tls-extensiontype-values.tls-extensiontype-values-1.reserved-for-private-use.1"
@@ -3080,7 +3080,7 @@
       "evidence": [],
       "invariants": [],
       "owners": [
-        "0.242.0"
+        "0.252.0"
       ],
       "sources": [
         "rfc:2246#3"
@@ -3110,7 +3110,7 @@
         "algorithm-admission"
       ],
       "owners": [
-        "0.241.0"
+        "0.251.0"
       ],
       "sources": [
         "rfc:4346"
@@ -3142,7 +3142,7 @@
         "algorithm-admission"
       ],
       "owners": [
-        "0.244.0"
+        "0.254.0"
       ],
       "sources": [
         "rfc:6101",
@@ -3173,7 +3173,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.245.0"
+        "0.255.0"
       ],
       "sources": [
         "rfc:6176"
@@ -3201,7 +3201,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.246.0"
+        "0.256.0"
       ],
       "sources": [],
       "targets": [
@@ -3227,7 +3227,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.247.0"
+        "0.257.0"
       ],
       "sources": [],
       "targets": [
@@ -3253,7 +3253,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.248.0"
+        "0.258.0"
       ],
       "sources": [],
       "targets": [
@@ -3338,7 +3338,7 @@
         "algorithm-admission"
       ],
       "owners": [
-        "0.240.0"
+        "0.250.0"
       ],
       "sources": [
         "iana:tls-parameters",
@@ -3369,7 +3369,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.240.0"
+        "0.250.0"
       ],
       "sources": [],
       "targets": [
@@ -3419,7 +3419,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.196.3"
+        "0.206.3"
       ],
       "sources": [
         "iana:tls-parameters"
@@ -3451,7 +3451,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.99.0"
+        "0.109.0"
       ],
       "sources": [
         "rfc:5754",
@@ -3483,7 +3483,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.99.1"
+        "0.109.1"
       ],
       "sources": [
         "rfc:7633"
@@ -3515,7 +3515,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.99.2"
+        "0.109.2"
       ],
       "sources": [
         "rfc:9919"
@@ -3546,7 +3546,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.99.3"
+        "0.109.3"
       ],
       "sources": [
         "rfc:9919"
@@ -3577,7 +3577,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.196.2"
+        "0.206.2"
       ],
       "sources": [
         "rfc:6961"
@@ -3609,7 +3609,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.184.0"
+        "0.194.0"
       ],
       "sources": [
         "rfc:6066"
@@ -3670,7 +3670,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.184.0"
+        "0.194.0"
       ],
       "sources": [
         "iana:tls-extensiontype-values",
@@ -3702,7 +3702,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.185.0"
+        "0.195.0"
       ],
       "sources": [
         "rfc:7250"
@@ -3733,7 +3733,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.192.0"
+        "0.202.0"
       ],
       "sources": [
         "rfc:9345"
@@ -3764,7 +3764,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.193.0"
+        "0.203.0"
       ],
       "sources": [
         "iana:tls-extensiontype-values",
@@ -3796,7 +3796,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.194.0"
+        "0.204.0"
       ],
       "sources": [
         "iana:tls-extensiontype-values",
@@ -3828,7 +3828,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.194.1"
+        "0.204.1"
       ],
       "sources": [
         "iana:tls-extensiontype-values",
@@ -3861,7 +3861,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.91.0"
+        "0.101.0"
       ],
       "sources": [
         "rfc:5280",
@@ -3893,7 +3893,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.92.0"
+        "0.102.0"
       ],
       "sources": [
         "rfc:3986",
@@ -3930,7 +3930,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.93.0"
+        "0.103.0"
       ],
       "sources": [
         "rfc:5280"
@@ -3962,7 +3962,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.94.0"
+        "0.104.0"
       ],
       "sources": [
         "rfc:3279",
@@ -3999,7 +3999,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.95.0"
+        "0.105.0"
       ],
       "sources": [
         "rfc:5280",
@@ -4031,7 +4031,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.96.0"
+        "0.106.0"
       ],
       "sources": [
         "rfc:5280",
@@ -4063,7 +4063,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.97.0"
+        "0.107.0"
       ],
       "sources": [
         "rfc:5280"
@@ -4093,7 +4093,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.98.0"
+        "0.108.0"
       ],
       "sources": [
         "rfc:5280",
@@ -4124,7 +4124,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.98.1"
+        "0.108.1"
       ],
       "sources": [
         "rfc:9608"
@@ -4155,7 +4155,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.104.0"
+        "0.114.0"
       ],
       "sources": [
         "rfc:9925"
@@ -4185,13 +4185,13 @@
         "work-bound"
       ],
       "owners": [
-        "0.94.0"
+        "0.104.0"
       ],
       "sources": [
         "iana:smi-numbers"
       ],
       "targets": [
-        "boundary:boundary:pkix.0.94.0"
+        "boundary:boundary:pkix.0.104.0"
       ],
       "tests": [
         "planned:positive:tests/surface/smi_boundary.rs#caller_owned",
@@ -4217,7 +4217,7 @@
         "side-channel"
       ],
       "owners": [
-        "0.161.0"
+        "0.171.0"
       ],
       "sources": [
         "nist:NIST.FIPS.203.pdf",
@@ -4249,7 +4249,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.104.0"
+        "0.114.0"
       ],
       "sources": [
         "rfc:9935"
@@ -4280,7 +4280,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.138.0"
+        "0.148.0"
       ],
       "sources": [
         "rfc:9000"
@@ -4312,7 +4312,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.138.0"
+        "0.148.0"
       ],
       "sources": [
         "rfc:9000",
@@ -4344,7 +4344,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.139.0"
+        "0.149.0"
       ],
       "sources": [
         "rfc:9001"
@@ -4377,7 +4377,7 @@
         "key-lifecycle"
       ],
       "owners": [
-        "0.140.0"
+        "0.150.0"
       ],
       "sources": [
         "rfc:9001",
@@ -4410,7 +4410,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.141.0"
+        "0.151.0"
       ],
       "sources": [
         "rfc:9000",
@@ -4442,7 +4442,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.142.0"
+        "0.152.0"
       ],
       "sources": [
         "rfc:9001"
@@ -4474,7 +4474,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.143.0"
+        "0.153.0"
       ],
       "sources": [
         "rfc:9000",
@@ -4507,7 +4507,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.144.0"
+        "0.154.0"
       ],
       "sources": [
         "rfc:9000",
@@ -4540,7 +4540,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.145.0"
+        "0.155.0"
       ],
       "sources": [
         "rfc:9000",
@@ -4574,7 +4574,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.143.1"
+        "0.153.1"
       ],
       "sources": [
         "rfc:9001"
@@ -4604,13 +4604,13 @@
         "work-bound"
       ],
       "owners": [
-        "0.138.0"
+        "0.148.0"
       ],
       "sources": [
         "iana:quic"
       ],
       "targets": [
-        "boundary:boundary:quic.0.138.0"
+        "boundary:boundary:quic.0.148.0"
       ],
       "tests": [
         "planned:positive:tests/surface/quic_boundary.rs#caller_owned",
@@ -4635,7 +4635,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.196.4"
+        "0.206.4"
       ],
       "sources": [
         "iana:tls-extensiontype-values"
@@ -4669,7 +4669,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.108.0"
+        "0.118.0"
       ],
       "sources": [
         "iana:tls-extensiontype-values"
@@ -4706,7 +4706,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.155.1"
+        "0.165.1"
       ],
       "sources": [
         "iana:tls-extensiontype-values",
@@ -4738,7 +4738,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.155.1"
+        "0.165.1"
       ],
       "sources": [
         "iana:tls-parameters"
@@ -4876,7 +4876,7 @@
       "evidence": [],
       "invariants": [],
       "owners": [
-        "0.111.0"
+        "0.121.0"
       ],
       "sources": [
         "iana.tls-parameters.tls-parameters-4.tls-aes-128-gcm-sha256.1"
@@ -4897,7 +4897,7 @@
       "evidence": [],
       "invariants": [],
       "owners": [
-        "0.196.1"
+        "0.206.1"
       ],
       "sources": [
         "iana.tls-extensiontype-values.tls-extensiontype-values-1.heartbeat.1"
@@ -4992,7 +4992,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.196.1"
+        "0.206.1"
       ],
       "sources": [
         "rfc:6520"
@@ -5053,7 +5053,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.112.0"
+        "0.122.0"
       ],
       "sources": [
         "rfc:8996",
@@ -5086,7 +5086,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.123.0"
+        "0.133.0"
       ],
       "sources": [
         "rfc:5705",
@@ -5119,7 +5119,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.136.0"
+        "0.146.0"
       ],
       "sources": [
         "rfc:9325",
@@ -5151,7 +5151,7 @@
         "work-bound"
       ],
       "owners": [
-        "0.137.0"
+        "0.147.0"
       ],
       "sources": [
         "rfc:9325",
@@ -5184,7 +5184,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.127.0"
+        "0.137.0"
       ],
       "sources": [
         "rfc:5246",
@@ -5220,7 +5220,7 @@
         "key-lifecycle"
       ],
       "owners": [
-        "0.128.0"
+        "0.138.0"
       ],
       "sources": [
         "rfc:5246",
@@ -5253,7 +5253,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.129.0"
+        "0.139.0"
       ],
       "sources": [
         "rfc:5246",
@@ -5289,7 +5289,7 @@
         "key-lifecycle"
       ],
       "owners": [
-        "0.130.0"
+        "0.140.0"
       ],
       "sources": [
         "rfc:7627",
@@ -5322,7 +5322,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.131.0"
+        "0.141.0"
       ],
       "sources": [
         "rfc:5746",
@@ -5356,7 +5356,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.132.0"
+        "0.142.0"
       ],
       "sources": [
         "rfc:5246",
@@ -5388,7 +5388,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.133.0"
+        "0.143.0"
       ],
       "sources": [
         "rfc:5288",
@@ -5423,7 +5423,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.134.0"
+        "0.144.0"
       ],
       "sources": [
         "rfc:5077",
@@ -5456,7 +5456,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.135.0"
+        "0.145.0"
       ],
       "sources": [
         "rfc:9325"
@@ -5487,7 +5487,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.127.1"
+        "0.137.1"
       ],
       "sources": [
         "rfc:9155",
@@ -5519,7 +5519,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.127.2"
+        "0.137.2"
       ],
       "sources": [
         "rfc:9851"
@@ -5551,7 +5551,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.196.2"
+        "0.206.2"
       ],
       "sources": [
         "iana:tls-extensiontype-values",
@@ -5583,7 +5583,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.134.1"
+        "0.144.1"
       ],
       "sources": [
         "rfc:6066",
@@ -5615,7 +5615,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.196.2"
+        "0.206.2"
       ],
       "sources": [
         "rfc:6961"
@@ -5646,7 +5646,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.126.4"
+        "0.136.4"
       ],
       "sources": [
         "rfc:9963"
@@ -5677,7 +5677,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.105.0"
+        "0.115.0"
       ],
       "sources": [
         "rfc:9846"
@@ -5708,7 +5708,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.106.0"
+        "0.116.0"
       ],
       "sources": [
         "rfc:9846"
@@ -5739,7 +5739,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.107.0"
+        "0.117.0"
       ],
       "sources": [
         "rfc:9846"
@@ -5770,7 +5770,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.108.0"
+        "0.118.0"
       ],
       "sources": [
         "rfc:6066",
@@ -5803,7 +5803,7 @@
         "key-lifecycle"
       ],
       "owners": [
-        "0.109.0"
+        "0.119.0"
       ],
       "sources": [
         "rfc:9846"
@@ -5834,7 +5834,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.110.0"
+        "0.120.0"
       ],
       "sources": [
         "rfc:6066",
@@ -5870,7 +5870,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.111.0"
+        "0.121.0"
       ],
       "sources": [
         "rfc:8448",
@@ -5902,7 +5902,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.114.0"
+        "0.124.0"
       ],
       "sources": [
         "rfc:6066",
@@ -5935,7 +5935,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.113.0"
+        "0.123.0"
       ],
       "sources": [
         "rfc:9846"
@@ -5966,7 +5966,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.115.0"
+        "0.125.0"
       ],
       "sources": [
         "rfc:6066",
@@ -5998,7 +5998,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.116.0"
+        "0.126.0"
       ],
       "sources": [
         "rfc:9846"
@@ -6029,7 +6029,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.117.0"
+        "0.127.0"
       ],
       "sources": [
         "rfc:9846"
@@ -6061,7 +6061,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.118.0"
+        "0.128.0"
       ],
       "sources": [
         "rfc:5077",
@@ -6094,7 +6094,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.119.0"
+        "0.129.0"
       ],
       "sources": [
         "rfc:5077",
@@ -6127,7 +6127,7 @@
         "key-lifecycle"
       ],
       "owners": [
-        "0.120.0"
+        "0.130.0"
       ],
       "sources": [
         "rfc:9257",
@@ -6159,7 +6159,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.121.0"
+        "0.131.0"
       ],
       "sources": [
         "rfc:9846"
@@ -6191,7 +6191,7 @@
         "key-lifecycle"
       ],
       "owners": [
-        "0.122.0"
+        "0.132.0"
       ],
       "sources": [
         "rfc:9846"
@@ -6222,7 +6222,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.124.0"
+        "0.134.0"
       ],
       "sources": [
         "rfc:9325",
@@ -6255,7 +6255,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.125.0"
+        "0.135.0"
       ],
       "sources": [
         "rfc:8448",
@@ -6287,7 +6287,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.126.0"
+        "0.136.0"
       ],
       "sources": [
         "rfc:9325",
@@ -6319,7 +6319,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.126.2"
+        "0.136.2"
       ],
       "sources": [
         "rfc:9846"
@@ -6351,7 +6351,7 @@
         "key-lifecycle"
       ],
       "owners": [
-        "0.120.1"
+        "0.130.1"
       ],
       "sources": [
         "rfc:9258"
@@ -6383,7 +6383,7 @@
         "key-lifecycle"
       ],
       "owners": [
-        "0.120.2"
+        "0.130.2"
       ],
       "sources": [
         "rfc:9257"
@@ -6415,7 +6415,7 @@
         "version-separation"
       ],
       "owners": [
-        "0.126.3"
+        "0.136.3"
       ],
       "sources": [
         "rfc:9973"
@@ -10380,318 +10380,361 @@
         "BRY-REQ-TESTING-0010",
         "BRY-REQ-TLS-0010"
       ],
-      "0.100.0": [
+      "0.100.4": [
+        "BRY-REQ-ENC-0004"
+      ],
+      "0.101.0": [
+        "BRY-REQ-PKIX-0001"
+      ],
+      "0.102.0": [
+        "BRY-REQ-PKIX-0002"
+      ],
+      "0.103.0": [
+        "BRY-REQ-PKIX-0003"
+      ],
+      "0.104.0": [
+        "BRY-REQ-PKIX-0004",
+        "BRY-REQ-PKIXREG-0053"
+      ],
+      "0.105.0": [
+        "BRY-REQ-PKIX-0005"
+      ],
+      "0.106.0": [
+        "BRY-REQ-PKIX-0006"
+      ],
+      "0.107.0": [
+        "BRY-REQ-PKIX-0007"
+      ],
+      "0.108.0": [
+        "BRY-REQ-PKIX-0008"
+      ],
+      "0.108.1": [
+        "BRY-REQ-PKIX-0009"
+      ],
+      "0.109.0": [
+        "BRY-REQ-OCSP-0001"
+      ],
+      "0.109.1": [
+        "BRY-REQ-OCSP-0002"
+      ],
+      "0.109.2": [
+        "BRY-REQ-OCSP-0003"
+      ],
+      "0.109.3": [
+        "BRY-REQ-OCSP-0004"
+      ],
+      "0.110.0": [
         "BRY-REQ-CT-0001",
         "BRY-REQ-CTREG-0059"
       ],
-      "0.104.0": [
+      "0.114.0": [
         "BRY-REQ-PKIX-0010",
         "BRY-REQ-PQPKIX-0046"
       ],
-      "0.105.0": [
+      "0.115.0": [
         "BRY-REQ-TLS13-0061"
       ],
-      "0.106.0": [
+      "0.116.0": [
         "BRY-REQ-TLS13-0062"
       ],
-      "0.107.0": [
+      "0.117.0": [
         "BRY-REQ-TLS13-0063"
       ],
-      "0.108.0": [
+      "0.118.0": [
         "BRY-REQ-RFC6066X-0148",
         "BRY-REQ-TLS13-0064"
       ],
-      "0.109.0": [
+      "0.119.0": [
         "BRY-REQ-TLS13-0065"
       ],
-      "0.110.0": [
+      "0.120.0": [
         "BRY-REQ-TLS13-0066"
       ],
-      "0.111.0": [
+      "0.121.0": [
         "BRY-REQ-TLS-0001",
         "BRY-REQ-TLS13-0067"
       ],
-      "0.112.0": [
+      "0.122.0": [
         "BRY-REQ-TLS-0068"
       ],
-      "0.113.0": [
+      "0.123.0": [
         "BRY-REQ-TLS13-0070"
       ],
-      "0.114.0": [
+      "0.124.0": [
         "BRY-REQ-TLS13-0069"
       ],
-      "0.115.0": [
+      "0.125.0": [
         "BRY-REQ-TLS13-0071"
       ],
-      "0.116.0": [
+      "0.126.0": [
         "BRY-REQ-TLS13-0072"
       ],
-      "0.117.0": [
+      "0.127.0": [
         "BRY-REQ-TLS13-0073"
       ],
-      "0.118.0": [
+      "0.128.0": [
         "BRY-REQ-TLS13-0074"
       ],
-      "0.119.0": [
+      "0.129.0": [
         "BRY-REQ-TLS13-0075"
       ],
-      "0.120.0": [
+      "0.130.0": [
         "BRY-REQ-TLS13-0076"
       ],
-      "0.120.1": [
+      "0.130.1": [
         "BRY-REQ-TLS13-0761"
       ],
-      "0.120.2": [
+      "0.130.2": [
         "BRY-REQ-TLS13-0762"
       ],
-      "0.121.0": [
+      "0.131.0": [
         "BRY-REQ-TLS13-0077"
       ],
-      "0.122.0": [
+      "0.132.0": [
         "BRY-REQ-TLS13-0078"
       ],
-      "0.123.0": [
+      "0.133.0": [
         "BRY-REQ-TLS-0079"
       ],
-      "0.124.0": [
+      "0.134.0": [
         "BRY-REQ-TLS13-0080"
       ],
-      "0.125.0": [
+      "0.135.0": [
         "BRY-REQ-TLS13-0081"
       ],
-      "0.126.0": [
+      "0.136.0": [
         "BRY-REQ-TLS13-0082"
       ],
-      "0.126.2": [
+      "0.136.2": [
         "BRY-REQ-TLS13-0721"
       ],
-      "0.126.3": [
+      "0.136.3": [
         "BRY-REQ-TLS13-0763"
       ],
-      "0.126.4": [
+      "0.136.4": [
         "BRY-REQ-TLS13-0046"
       ],
-      "0.127.0": [
+      "0.137.0": [
         "BRY-REQ-TLS12-0083"
       ],
-      "0.127.1": [
+      "0.137.1": [
         "BRY-REQ-TLS12-0831"
       ],
-      "0.127.2": [
+      "0.137.2": [
         "BRY-REQ-TLS12-0832"
       ],
-      "0.128.0": [
+      "0.138.0": [
         "BRY-REQ-TLS12-0084"
       ],
-      "0.129.0": [
-        "BRY-REQ-TLS12-0085"
-      ],
-      "0.130.0": [
-        "BRY-REQ-TLS12-0086"
-      ],
-      "0.131.0": [
-        "BRY-REQ-TLS12-0087"
-      ],
-      "0.132.0": [
-        "BRY-REQ-TLS12-0088"
-      ],
-      "0.133.0": [
-        "BRY-REQ-TLS12-0089"
-      ],
-      "0.134.0": [
-        "BRY-REQ-TLS12-0090"
-      ],
-      "0.134.1": [
-        "BRY-REQ-TLS12EXT-0901"
-      ],
-      "0.135.0": [
-        "BRY-REQ-TLS12-0091"
-      ],
-      "0.136.0": [
-        "BRY-REQ-TLS-0092"
-      ],
-      "0.137.0": [
-        "BRY-REQ-TLS-0093"
-      ],
-      "0.138.0": [
-        "BRY-REQ-QUIC-0093",
-        "BRY-REQ-QUIC-0094",
-        "BRY-REQ-QUICREG-0094"
-      ],
       "0.139.0": [
-        "BRY-REQ-QUIC-0095"
+        "BRY-REQ-TLS12-0085"
       ],
       "0.14.0": [
         "BRY-REQ-ENTROPY-0014"
       ],
       "0.140.0": [
-        "BRY-REQ-QUIC-0096"
+        "BRY-REQ-TLS12-0086"
       ],
       "0.141.0": [
-        "BRY-REQ-QUIC-0097"
+        "BRY-REQ-TLS12-0087"
       ],
       "0.142.0": [
-        "BRY-REQ-QUIC-0098"
+        "BRY-REQ-TLS12-0088"
       ],
       "0.143.0": [
-        "BRY-REQ-QUIC-0099"
-      ],
-      "0.143.1": [
-        "BRY-REQ-QUIC-0991"
+        "BRY-REQ-TLS12-0089"
       ],
       "0.144.0": [
-        "BRY-REQ-QUIC-0100"
+        "BRY-REQ-TLS12-0090"
+      ],
+      "0.144.1": [
+        "BRY-REQ-TLS12EXT-0901"
       ],
       "0.145.0": [
-        "BRY-REQ-QUIC-0101"
+        "BRY-REQ-TLS12-0091"
       ],
       "0.146.0": [
-        "BRY-REQ-DTLS-0102"
+        "BRY-REQ-TLS-0092"
       ],
       "0.147.0": [
-        "BRY-REQ-DTLS-0103"
+        "BRY-REQ-TLS-0093"
       ],
       "0.148.0": [
-        "BRY-REQ-DTLS-0104"
+        "BRY-REQ-QUIC-0093",
+        "BRY-REQ-QUIC-0094",
+        "BRY-REQ-QUICREG-0094"
       ],
       "0.149.0": [
-        "BRY-REQ-DTLS-0105"
+        "BRY-REQ-QUIC-0095"
       ],
       "0.150.0": [
-        "BRY-REQ-DTLS-0106"
+        "BRY-REQ-QUIC-0096"
       ],
       "0.151.0": [
-        "BRY-REQ-DTLS-0107"
+        "BRY-REQ-QUIC-0097"
       ],
       "0.152.0": [
-        "BRY-REQ-DTLS-0108"
+        "BRY-REQ-QUIC-0098"
       ],
       "0.153.0": [
-        "BRY-REQ-DTLS-0109"
+        "BRY-REQ-QUIC-0099"
+      ],
+      "0.153.1": [
+        "BRY-REQ-QUIC-0991"
       ],
       "0.154.0": [
-        "BRY-REQ-DTLS-0110"
+        "BRY-REQ-QUIC-0100"
       ],
       "0.155.0": [
+        "BRY-REQ-QUIC-0101"
+      ],
+      "0.156.0": [
+        "BRY-REQ-DTLS-0102"
+      ],
+      "0.157.0": [
+        "BRY-REQ-DTLS-0103"
+      ],
+      "0.158.0": [
+        "BRY-REQ-DTLS-0104"
+      ],
+      "0.159.0": [
+        "BRY-REQ-DTLS-0105"
+      ],
+      "0.160.0": [
+        "BRY-REQ-DTLS-0106"
+      ],
+      "0.161.0": [
+        "BRY-REQ-DTLS-0107"
+      ],
+      "0.162.0": [
+        "BRY-REQ-DTLS-0108"
+      ],
+      "0.163.0": [
+        "BRY-REQ-DTLS-0109"
+      ],
+      "0.164.0": [
+        "BRY-REQ-DTLS-0110"
+      ],
+      "0.165.0": [
         "BRY-REQ-DTLS-0111"
       ],
-      "0.155.1": [
+      "0.165.1": [
         "BRY-REQ-DTLS-1111",
         "BRY-REQ-RRCREG-0148",
         "BRY-REQ-RRCTYPE-0111"
       ],
-      "0.156.0": [
+      "0.166.0": [
         "BRY-REQ-DTLS-0112"
       ],
-      "0.157.0": [
+      "0.167.0": [
         "BRY-REQ-DTLS-0113"
       ],
-      "0.158.0": [
+      "0.168.0": [
         "BRY-REQ-DTLS-0114"
       ],
-      "0.159.0": [
+      "0.169.0": [
         "BRY-REQ-DTLS-0115"
       ],
-      "0.160.0": [
+      "0.170.0": [
         "BRY-REQ-DTLS-0116"
       ],
-      "0.161.0": [
+      "0.171.0": [
         "BRY-REQ-PQ-0117"
       ],
-      "0.164.0": [
+      "0.174.0": [
         "BRY-REQ-HYB-0001"
       ],
-      "0.168.0": [
+      "0.178.0": [
         "BRY-REQ-ENTROPY-0124"
       ],
-      "0.169.0": [
+      "0.179.0": [
         "BRY-REQ-ENTROPY-1241"
       ],
-      "0.170.0": [
+      "0.180.0": [
         "BRY-REQ-ENTROPY-1242"
       ],
-      "0.178.0": [
+      "0.188.0": [
         "BRY-REQ-APP-0001",
         "BRY-REQ-APPLICATION-0130",
         "BRY-REQ-IANA-0002"
       ],
-      "0.184.0": [
+      "0.19.0": [
+        "BRY-REQ-TLS-0019"
+      ],
+      "0.194.0": [
         "BRY-REQ-OCSP-0006",
         "BRY-REQ-OPTIONAL-0136"
       ],
-      "0.185.0": [
+      "0.195.0": [
         "BRY-REQ-OPTIONAL-0137"
       ],
-      "0.186.1": [
+      "0.196.1": [
         "BRY-REQ-HPKE-0138",
         "BRY-REQ-HPKEREG-0138"
       ],
-      "0.187.0": [
+      "0.197.0": [
         "BRY-REQ-HPKE-0139"
       ],
-      "0.187.1": [
+      "0.197.1": [
         "BRY-REQ-HPKE-1391"
       ],
-      "0.187.2": [
+      "0.197.2": [
         "BRY-REQ-HPKEX-1391"
       ],
-      "0.188.0": [
+      "0.198.0": [
         "BRY-REQ-DNS-0140",
         "BRY-REQ-ECH-0140",
         "BRY-REQ-ECHEXT-0140",
         "BRY-REQ-ECHREG-0140"
       ],
-      "0.188.1": [
+      "0.198.1": [
         "BRY-REQ-ECH-1401"
       ],
-      "0.189.0": [
+      "0.199.0": [
         "BRY-REQ-ECH-0141"
       ],
-      "0.19.0": [
-        "BRY-REQ-TLS-0019"
+      "0.20.0": [
+        "BRY-REQ-ENC-0001"
       ],
-      "0.190.0": [
+      "0.200.0": [
         "BRY-REQ-ECH-0142"
       ],
-      "0.191.0": [
+      "0.201.0": [
         "BRY-REQ-ECH-0143"
       ],
-      "0.192.0": [
+      "0.202.0": [
         "BRY-REQ-OPTIONAL-0144"
       ],
-      "0.193.0": [
+      "0.203.0": [
         "BRY-REQ-OPTIONAL-0145"
       ],
-      "0.194.0": [
+      "0.204.0": [
         "BRY-REQ-CERTEXT-0146",
         "BRY-REQ-CERTREG-0146",
         "BRY-REQ-OPTIONAL-0146"
       ],
-      "0.194.1": [
+      "0.204.1": [
         "BRY-REQ-OPTIONAL-1461"
       ],
-      "0.196.0": [
+      "0.206.0": [
         "BRY-REQ-COMPOSE-0148",
         "BRY-REQ-IANA-0003"
       ],
-      "0.196.1": [
+      "0.206.1": [
         "BRY-REQ-TLS-0002",
         "BRY-REQ-TLS-0018"
       ],
-      "0.196.2": [
+      "0.206.2": [
         "BRY-REQ-COMPOSEX-0148",
         "BRY-REQ-OCSP-0005",
         "BRY-REQ-TLS12EXT-0058",
         "BRY-REQ-TLS12X-0058"
       ],
-      "0.196.3": [
+      "0.206.3": [
         "BRY-REQ-LEGACYTLSFACREG-0148"
       ],
-      "0.196.4": [
+      "0.206.4": [
         "BRY-REQ-RFC6066CFG-0148"
-      ],
-      "0.20.0": [
-        "BRY-REQ-ENC-0001"
       ],
       "0.21.0": [
         "BRY-REQ-ENC-0002"
@@ -10723,33 +10766,33 @@
       "0.24.26": [
         "BRY-REQ-CRYPTO-0020"
       ],
-      "0.240.0": [
+      "0.25.0": [
+        "BRY-REQ-CRYPTO-0003"
+      ],
+      "0.250.0": [
         "BRY-REQ-LEGACY-0800",
         "BRY-REQ-LEGACYSSL1-0800"
       ],
-      "0.241.0": [
+      "0.251.0": [
         "BRY-REQ-LEGACY-0100"
       ],
-      "0.242.0": [
+      "0.252.0": [
         "BRY-REQ-LEG-0001"
       ],
-      "0.244.0": [
+      "0.254.0": [
         "BRY-REQ-LEGACY-0300"
       ],
-      "0.245.0": [
+      "0.255.0": [
         "BRY-REQ-LEGACY-0400"
       ],
-      "0.246.0": [
+      "0.256.0": [
         "BRY-REQ-LEGACY-0500"
       ],
-      "0.247.0": [
+      "0.257.0": [
         "BRY-REQ-LEGACY-0600"
       ],
-      "0.248.0": [
+      "0.258.0": [
         "BRY-REQ-LEGACY-0700"
-      ],
-      "0.25.0": [
-        "BRY-REQ-CRYPTO-0003"
       ],
       "0.26.0": [
         "BRY-REQ-CRYPTO-0004"
@@ -10796,63 +10839,20 @@
       "0.34.9": [
         "BRY-REQ-ENC-0007"
       ],
-      "0.44.0": [
-        "BRY-REQ-CRYPTO-0011"
-      ],
-      "0.47.0": [
-        "BRY-REQ-CRYPTO-0012"
-      ],
       "0.5.0": [
         "BRY-REQ-TLS-0005"
       ],
-      "0.51.0": [
+      "0.54.0": [
+        "BRY-REQ-CRYPTO-0011"
+      ],
+      "0.57.0": [
+        "BRY-REQ-CRYPTO-0012"
+      ],
+      "0.61.0": [
         "BRY-REQ-CRYPTO-0013"
       ],
-      "0.89.0": [
-        "BRY-REQ-ENC-0003"
-      ],
-      "0.90.4": [
-        "BRY-REQ-ENC-0004"
-      ],
-      "0.91.0": [
-        "BRY-REQ-PKIX-0001"
-      ],
-      "0.92.0": [
-        "BRY-REQ-PKIX-0002"
-      ],
-      "0.93.0": [
-        "BRY-REQ-PKIX-0003"
-      ],
-      "0.94.0": [
-        "BRY-REQ-PKIX-0004",
-        "BRY-REQ-PKIXREG-0053"
-      ],
-      "0.95.0": [
-        "BRY-REQ-PKIX-0005"
-      ],
-      "0.96.0": [
-        "BRY-REQ-PKIX-0006"
-      ],
-      "0.97.0": [
-        "BRY-REQ-PKIX-0007"
-      ],
-      "0.98.0": [
-        "BRY-REQ-PKIX-0008"
-      ],
-      "0.98.1": [
-        "BRY-REQ-PKIX-0009"
-      ],
       "0.99.0": [
-        "BRY-REQ-OCSP-0001"
-      ],
-      "0.99.1": [
-        "BRY-REQ-OCSP-0002"
-      ],
-      "0.99.2": [
-        "BRY-REQ-OCSP-0003"
-      ],
-      "0.99.3": [
-        "BRY-REQ-OCSP-0004"
+        "BRY-REQ-ENC-0003"
       ]
     },
     "sources": {
@@ -11558,10 +11558,10 @@
       "boundary:boundary:application-alpn-semantics": [
         "BRY-REQ-APP-0001"
       ],
-      "boundary:boundary:application.0.178.0": [
+      "boundary:boundary:application.0.188.0": [
         "BRY-REQ-APPLICATION-0130"
       ],
-      "boundary:boundary:dns.0.188.0": [
+      "boundary:boundary:dns.0.198.0": [
         "BRY-REQ-DNS-0140"
       ],
       "boundary:boundary:iana-designated-expert": [
@@ -11571,7 +11571,7 @@
         "BRY-REQ-KEYLOGREG-0010",
         "BRY-REQ-OPERATIONS-0010"
       ],
-      "boundary:boundary:pkix.0.94.0": [
+      "boundary:boundary:pkix.0.104.0": [
         "BRY-REQ-PKIXREG-0053"
       ],
       "boundary:boundary:private-use-codepoints": [
@@ -11580,7 +11580,7 @@
       "boundary:boundary:quic-transport-owned": [
         "BRY-REQ-QUIC-0093"
       ],
-      "boundary:boundary:quic.0.138.0": [
+      "boundary:boundary:quic.0.148.0": [
         "BRY-REQ-QUICREG-0094"
       ],
       "legacy-boundary:crates/brynja-legacy-ssl3/src/lib.rs": [

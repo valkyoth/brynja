@@ -6,7 +6,7 @@ owners and legacy HKDF. See the [official directory](../README.md#workspace) for
 registry links and the [feature guide](facade-features.md) for what to select.
 Publication is not independent verification or authorization to use an unfinished protocol.
 
-The [v0.34.10 candidate](../release-notes/RELEASE_NOTES_0.34.10.md)
+The [internally tagged v0.34.10](../release-notes/RELEASE_NOTES_0.34.10.md)
 checks standalone BER through the leaf and the unpublished façade. Select
 `ber` for `brynja::ber` or `ber-secret-output` for guarded binary output
 as well. Both are off by default. PKI continues to use strict DER.
@@ -15,7 +15,7 @@ The [v0.34.9 writer](../release-notes/RELEASE_NOTES_0.34.9.md),
 [v0.34.7 framing reader](../release-notes/RELEASE_NOTES_0.34.7.md) are
 internally tagged. BER and DER share dependency-free ASN.1 routines, not
 acceptance policy. The bounded BER campaign and joint hour-long DER/BER/CER
-checks are deferred to v0.34.13, not passed here. Independent pyasn1
+checks are deferred to v0.35.2, not passed here. Independent pyasn1
 comparisons are required for both archive checks now.
 
 The internally tagged [v0.34.6 DER profile](../release-notes/RELEASE_NOTES_0.34.6.md)
@@ -171,15 +171,18 @@ explicit DER, format, key-role and prerequisite closure without changing any
 current implementation claim. The [BER rule inventory](../assurance/ber-foundation/README.md)
 distinguishes framing from the v0.34.8–v0.34.10 decoding, encoding and
 acceptance milestones before CMS integration. DER decoding stays strict.
-[Standalone CER](RELEASE_PLAN.md#v03411---cer-ownership-and-canonical-decoding)
-is planned for v0.34.11–v0.34.13, followed by HKDF-SHA3 at v0.34.14.
+[Standalone CER](RELEASE_PLAN.md#v0350---cer-ownership-and-canonical-decoding)
+is planned for v0.35.0–v0.35.2, followed by HKDF-SHA3 and the next
+crates.io checkpoint at v0.35.3. See the [ASN.1 release trains](VERSION_PLAN.md#asn1-release-trains)
+for the remaining codecs, full compiler, ECN and XSD mapping before
+X25519 resumes at v0.45.0.
 The former standalone hash and legacy plans are now
-consolidated into the pre-1.0 roadmap, with final release gates through v0.495.0.
+consolidated into the pre-1.0 roadmap, with final release gates through v0.505.0.
 The [reusable cryptography additions](CRYPTO_REUSE_PLAN.md) cover standalone
 Brynja APIs, hardware/SIMD and error-preserving usability, not work in `eth`.
-Current generated planning coverage is 2173 non-RC rows
-(2174 milestones including the release candidate), 132 authorities, 4,498
-surfaces and 178 requirements; numerical summaries in the historical v0.3.x
+Current generated planning coverage is 2229 non-RC rows
+(2230 milestones including the release candidate), 132 authorities, 4,500
+surfaces and 180 requirements; numerical summaries in the historical v0.3.x
 implementation narrative below describe those earlier passes.
 
 Status: v0.20.0 published; milestones through v0.24.53 tagged. The v0.24.48
@@ -923,7 +926,7 @@ Version 0.3.1 adds explicit protocol-surface decisions:
   production SSLKEYLOGFILE, TLS 1.3 post-handshake authentication,
   certificate-with-external-PSK, legacy PKCS1 client signatures, ML-KEM PKIX
   credentials and unsigned X.509 certificates; the original HPKE non-base-mode
-  exclusion is now superseded by separately planned v0.187.2-v0.187.5
+  exclusion is now superseded by separately planned v0.197.2-v0.197.5
   PSK/Auth/AuthPSK implementation and acceptance milestones;
 - QUIC version-specific cryptography and certificate compression remain
   explicit bounded future work, while unknown extensions are safely ignored
@@ -1019,7 +1022,7 @@ Version 0.3.5 completes the optional, legacy, operational, and residual pass:
   with delegated sections accepted only when another bundle records an exact
   owner;
 - the DTLS RRC state, extension, ContentType 27, and message registry are fixed
-  at v0.155.1, while stream TLS must reject RRC admission;
+  at v0.165.1, while stream TLS must reject RRC admission;
 - RFC 6066 is split among exact TLS 1.2, TLS 1.3, SNI, status, alert,
   terminology, bounded peer ClientHello ignore, and configuration-rejection
   decisions instead of being mapped wholesale to OCSP; and
@@ -1085,7 +1088,7 @@ Version 0.6.0 adds bounded numeric and resource foundations:
 - small-domain arithmetic and advance matrices are exhaustively checked, with
   additional boundary, representation, zero-budget, and compile-fail tests;
 - the reviewed 2026-07-31 IANA DNS snapshot adds three registries and
-  seventeen entries, all explicitly caller-owned by v0.188.0, bringing the
+  seventeen entries, all explicitly caller-owned by v0.198.0, bringing the
   then-current register to 4,444 surfaces without admitting provisional draft
   text or advancing a protocol implementation claim;
 - the reviewed 2026-08-09 refresh adds only one caller-owned provisional
@@ -1560,10 +1563,10 @@ findings. A final full-delta review through exact signed candidate
 `3f889a2c07ae513235fd8cb9056faa983f2135e9` substantiated no open Critical,
 High, or Medium vulnerability and confirmed both remediations. Permanent
 failure remains caller-session-scoped and is currently
-non-exploitable because no service is approved or executable; v0.175.0 now
+non-exploitable because no service is approved or executable; v0.185.0 now
 explicitly requires a module-wide irreversible latch that sibling sessions
 cannot bypass before that changes. The application-implementable self-test
-runner likewise grants no execution or approved status; v0.173.0/v0.175.1
+runner likewise grants no execution or approved status; v0.183.0/v0.185.1
 require an opaque module-owned attestation issued only by complete final-image
 tests before either can become reachable. v0.17.0 selects no crates.io
 publication.
@@ -1604,7 +1607,7 @@ release with no code claiming erasure; the repository-owner retest passed.
 Everything beyond those foundation domains remains governance and planning
 evidence, not protocol implementation. Final Standards Track RFC 10024 and
 the matching IANA assignments now resolve the source gate for exactly three
-planned ECDHE-ML-KEM groups. Their implementation remains owned by v0.164.0,
+planned ECDHE-ML-KEM groups. Their implementation remains owned by v0.174.0,
 and draft or private identifiers remain forbidden. Non-RFC legacy requirements
 carry machine-checked blocked lifecycles and exact blocker targets until source
 provenance and rights are authenticated. FIPS validation

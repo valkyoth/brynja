@@ -61,8 +61,9 @@ formats and acceptance gates. Those deserve separate minor versions, not one
 DER, Edwards curves, PKIX issuance/PQ profiles, DRBG families, OpenPGP
 prerequisites and legacy protocol families also get coherent minor groups.
 Future groups from v0.25 onward are bounded to twelve stops by the schedule
-validator, except v0.34. That series allows fifteen stops to keep the three
-X.690 codecs together before HKDF-SHA3 and preserve v0.35.0 for X25519.
+validator. The [ASN.1 release trains](VERSION_PLAN.md#asn1-release-trains)
+supersede the old numbering in this historical audit: v0.34 closes BER,
+v0.35 closes X.690 and HKDF-SHA3, and X25519 resumes at v0.45.0.
 A small count does not itself make a scope reviewable: implementation
 must still split newly discovered complexity before its consumer begins.
 

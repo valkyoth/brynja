@@ -21,11 +21,11 @@ typed and streaming output, and v0.34.10 the complete public codec gate.
 The standalone `brynja-encoding-ber` is usable without CMS; the later CMS
 milestones consume it, retaining their own DER-subobject and CER restrictions.
 
-Standalone CER follows BER in `brynja-encoding-cer`: v0.34.11 for canonical
-decoding, v0.34.12 for encoding and streaming, and v0.34.13 for independent
+Standalone CER follows BER in `brynja-encoding-cer`: v0.35.0 for canonical
+decoding, v0.35.1 for encoding and streaming, and v0.35.2 for independent
 and joint X.690 acceptance. The three leaves share only identical rules via
 `brynja-encoding-asn1`. CMS must still choose the allowed syntax per field.
-HKDF-SHA3 moves to v0.34.14 before the v0.35.0 publication checkpoint.
+HKDF-SHA3 closes the v0.35.3 checkpoint. See the [subsequent families](VERSION_PLAN.md#asn1-release-trains) for the compiler and remaining rules.
 
 The initial operation-direction review expanded 528 stops to 556. Catalogue
 consolidation added 630 stops, producing 1186. The subsequent
@@ -50,18 +50,18 @@ current algorithm status, dependency, CPU admission or release cadence changes.
 | --- | --- |
 | DER reading existed, but no reusable writer or full type/schema acceptance was assigned | v0.34.0 ownership/type inventory; v0.34.1 length/framing writer; v0.34.2 basic value pairs; v0.34.3 extended value pairs; v0.34.4 schema/constructed rules; v0.34.5 hardened serialization; v0.34.6 standalone final acceptance |
 | A DER writer inside PKI would force crypto to depend on PKI or duplicate encoders | One future `brynja-encoding-der` leaf; existing `brynja-pki` APIs re-export it, and ECDSA/key-format consumers depend downward on the same owner |
-| P-521 closed ECDH but had no explicit ECDSA stop | v0.49.5 complete P-521 signing/verifying and portable fixture; v0.49.6 signature-specific backend/final acceptance |
-| Ephemeral-only key-lifecycle wording could prevent legitimate static agreement | v0.50.0 explicitly reusable static owners; v0.50.1 static/ephemeral acceptance; single-use ephemeral rules remain intact |
-| PEM scope did not explicitly close public output APIs | Standalone `brynja-encoding-pem`: v0.89.0 bounded decoding; v0.89.1 transactional encoding; v0.89.2 paired acceptance through the leaf and façade |
-| Private-key formats were explicit, standalone public-key formats less so | v0.90.5 SPKI; v0.90.6 raw and PKCS1 public formats; v0.90.7 independent format/operation acceptance |
-| QUIC transport parameters named parsing without equally explicit caller-facing encoding | Both directions in v0.141.0; v0.141.1 public codec acceptance, without moving transport authority into Brynja |
-| PKIX completion wording ran ahead of executable ML-KEM and possible hybrid components | v0.104.0 and v0.104.2 remain structural where primitives are unavailable; v0.104.3 and v0.104.4 close only the then-executable surface; v0.166.1–v0.166.3 close executable PQ PKIX integration after its prerequisites |
-| Argon2 depended on an unnamed private BLAKE2b implementation | v0.216.0 sequential BLAKE2b and keyed mode; v0.216.1 hardened unkeyed ownership; v0.216.2 portable acceptance; v0.216.3 backend/final acceptance; Argon2 reuses it and owns its exact H-prime composition |
-| EAX could hide a second MAC implementation | v0.217.0 reusable AES-CMAC generation/verification; v0.217.1 public/backend acceptance; EAX reuses it for its specified domain-separated OMAC operations |
-| OpenPGP client acceptance promised export but had no equally explicit implementation owner | v0.235.2 public/protected-secret and explicitly authorized typed-secret unprotected export, paired with import; non-exportable handles stay non-exportable |
-| Early RSA wording incorrectly said v1 would not generate keys | v0.43.0 owns complete generation/import/validation before private operations at v0.46.0 |
-| An early substrate gate could demand algorithms intentionally scheduled much later | v0.87.2 distinguishes completed consumer dependencies from explicitly numbered later owners; no executable forward dependency is permitted |
-| A late protocol integration could conceal an unfinished standalone direction | v0.491.1 whole-project public-operation closure before integrated release rehearsal |
+| P-521 closed ECDH but had no explicit ECDSA stop | v0.59.5 complete P-521 signing/verifying and portable fixture; v0.59.6 signature-specific backend/final acceptance |
+| Ephemeral-only key-lifecycle wording could prevent legitimate static agreement | v0.60.0 explicitly reusable static owners; v0.60.1 static/ephemeral acceptance; single-use ephemeral rules remain intact |
+| PEM scope did not explicitly close public output APIs | Standalone `brynja-encoding-pem`: v0.99.0 bounded decoding; v0.99.1 transactional encoding; v0.99.2 paired acceptance through the leaf and façade |
+| Private-key formats were explicit, standalone public-key formats less so | v0.100.5 SPKI; v0.100.6 raw and PKCS1 public formats; v0.100.7 independent format/operation acceptance |
+| QUIC transport parameters named parsing without equally explicit caller-facing encoding | Both directions in v0.151.0; v0.151.1 public codec acceptance, without moving transport authority into Brynja |
+| PKIX completion wording ran ahead of executable ML-KEM and possible hybrid components | v0.114.0 and v0.114.2 remain structural where primitives are unavailable; v0.114.3 and v0.114.4 close only the then-executable surface; v0.176.1–v0.176.3 close executable PQ PKIX integration after its prerequisites |
+| Argon2 depended on an unnamed private BLAKE2b implementation | v0.226.0 sequential BLAKE2b and keyed mode; v0.226.1 hardened unkeyed ownership; v0.226.2 portable acceptance; v0.226.3 backend/final acceptance; Argon2 reuses it and owns its exact H-prime composition |
+| EAX could hide a second MAC implementation | v0.227.0 reusable AES-CMAC generation/verification; v0.227.1 public/backend acceptance; EAX reuses it for its specified domain-separated OMAC operations |
+| OpenPGP client acceptance promised export but had no equally explicit implementation owner | v0.245.2 public/protected-secret and explicitly authorized typed-secret unprotected export, paired with import; non-exportable handles stay non-exportable |
+| Early RSA wording incorrectly said v1 would not generate keys | v0.53.0 owns complete generation/import/validation before private operations at v0.56.0 |
+| An early substrate gate could demand algorithms intentionally scheduled much later | v0.97.2 distinguishes completed consumer dependencies from explicitly numbered later owners; no executable forward dependency is permitted |
+| A late protocol integration could conceal an unfinished standalone direction | v0.501.1 whole-project public-operation closure before integrated release rehearsal |
 
 The DER rule/type inventory is derived from authenticated ASN.1 and DER
 authorities, including edition-specific rules and errata. DER is not shorthand
@@ -99,17 +99,17 @@ test does not establish correct EAX composition.
 | RSA, other ECC, DSA, ElGamal and regional algorithms | Key operations and sign/verify, agreement or encrypt/decrypt are assigned to named owners and acceptance rows; the P-521 and static-owner additions close the explicit gaps above. |
 | ML-DSA, SLH-DSA and ML-KEM | Sign/verify or keygen/encapsulate/decapsulate already have full chains; PQ PKIX use now closes after executable prerequisites. |
 | Compression | DEFLATE, ZLIB, Brotli, Zstandard, LZS and BZip2 already assign both encoding and decoding plus public acceptance. Checksums are verification values, not reversible encodings. |
-| PKCS8, SEC1, PKCS1 and encrypted containers | Private import/export already has v0.90.0-.4 acceptance; it now explicitly reuses earlier DER and is complemented by public-key container acceptance. |
-| PKIX requests, certificates, CRLs and OCSP | Validation and generation/issuance are separately assigned at v0.91-v0.104; extended PQ closure is explicit at v0.166.3. Trust/path validation is not simply the inverse of issuance. |
+| PKCS8, SEC1, PKCS1 and encrypted containers | Private import/export already has v0.100.0-.4 acceptance; it now explicitly reuses earlier DER and is complemented by public-key container acceptance. |
+| PKIX requests, certificates, CRLs and OCSP | Validation and generation/issuance are separately assigned at v0.101-v0.114; extended PQ closure is explicit at v0.176.3. Trust/path validation is not simply the inverse of issuance. |
 | TLS 1.3 and TLS 1.2 | Codec, client/server, record protection, session and extension directions close through conformance and optional/legacy integration gates; incomplete handshake stages are not complete TLS products. |
 | QUIC/TLS | The handshake and parameter boundary has input/output APIs; full QUIC packet transport, loss recovery and network I/O remain caller-owned. |
-| DTLS | Record/epoch, fragment/reassembly, flights, timers and client/server operations close through v0.160.0; standard-forbidden or out-of-profile operations retain explicit dispositions. |
+| DTLS | Record/epoch, fragment/reassembly, flights, timers and client/server operations close through v0.170.0; standard-forbidden or out-of-profile operations retain explicit dispositions. |
 | Entropy, DRBG and FIPS | Generation, reseeding, lifecycle and self-tests are operation sets rather than reversible codecs; validation is a distinct artifact/certificate process, not API completeness. |
 | HPKE, ECH, delegated credentials and certificate compression | KEM encapsulation/decapsulation, seal/open, both ECH roles and compression receive/send already have explicit owners and acceptance. Static key reuse now has a separate underlying lifecycle owner. |
 | Ecosystem and platform adapters | Host effects and framework traits remain optional downstream boundaries; adapter convenience cannot replace a missing core operation or add native cryptography. |
 | OpenPGP | Packet, key, sign/verify, encrypt/decrypt, wrap/unwrap, armor and both compression directions are assigned; explicit key export and primitive prerequisites are added above. Application trust, storage and discovery remain caller-owned. |
-| Named legacy protocols | Both client/server and applicable send/receive operations remain scheduled through v0.249.0, with dangerous selection and source-rights blockers rather than silent modern fallback. |
-| Final product | v0.491.1 checks the complete public operation inventory, followed by integrated rehearsal, external audit, remediation and exact-candidate gates. |
+| Named legacy protocols | Both client/server and applicable send/receive operations remain scheduled through v0.259.0, with dangerous selection and source-rights blockers rather than silent modern fallback. |
+| Final product | v0.501.1 checks the complete public operation inventory, followed by integrated rehearsal, external audit, remediation and exact-candidate gates. |
 
 ## Enforcement And Follow-Up
 
@@ -138,7 +138,7 @@ remain separate throughout.
   93 family sequences and their source/API/lifecycle/acceptance boundaries are
   checked, including reuse instead of duplicate SHA, MAC and password owners.
 - Prerequisites: corrected SHA-512/t reuse to v0.23.2 and bound MDC to complete
-  DES acceptance at v0.59.2; Threefish, scrypt internals and research arithmetic
+  DES acceptance at v0.69.2; Threefish, scrypt internals and research arithmetic
   precede their consumers. Missing newly authenticated dependencies require
   explicit child patches before implementation, never private partial copies.
 - Regression coverage: 416 catalogue-specific negative fixtures reject lost

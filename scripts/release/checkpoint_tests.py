@@ -27,6 +27,14 @@ class Checkpoints(unittest.TestCase):
         self.assertEqual(before, after)
         self.assertNotIn('0.25.3', after)
 
+    def test_asn1_checkpoints_and_resumed_ladder(self):
+        for minor, last in ((35, 3), (40, 7), (45, 0)):
+            self.assertEqual(policy.milestone_class(f'0.{minor}.{last}'), 'public')
+            for patch in range(last):
+                self.assertEqual(policy.milestone_class(f'0.{minor}.{patch}'), 'internal')
+        for minor in (36, 37, 38, 39, 41, 42, 43, 44):
+            self.assertEqual(policy.milestone_class(f'0.{minor}.0'), 'internal')
+
     def test_invalid_catalogs_fail_closed(self):
         for edit in (
             lambda d: d.update(schema=True),

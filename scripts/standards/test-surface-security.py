@@ -27,13 +27,13 @@ def test_current_security_boundaries() -> None:
 def test_november_registry_allocations_do_not_enable_protocols() -> None:
     rows = {item['id']: item for item in current_surfaces()}
     expected = {
-        'iana.tls-parameters.tls-parameters-8.mlkem1024x448.1': ('future-work', '0.51.0'),
-        'iana.tls-parameters.tls-parameters-4.tls-belt-che256-belt-hash.1': ('future-work', '0.51.0'),
-        'iana.tls-extensiontype-values.tls-extensiontype-values-1.dane-clientid.1': ('future-work', '0.196.0'),
-        'iana.tls-extensiontype-values.tls-extensiontype-values-1.trust-anchors-temporary-registered-2026-11-18-expires-2027-11-18.1': ('future-work', '0.196.0'),
-        'iana.smi-numbers.smi-numbers-1.3.6.1.5.5.7.0.id-mod-tn-ocsp-module-2026.1': ('caller-owned', '0.94.0'),
-        'iana.dns-parameters.underscored-globally-scoped-dns-node-names.trooth-key.1': ('caller-owned', '0.188.0'),
-        'iana.tls-extensiontype-values.alpn-protocol-ids.0x61-0x6d-0x62-0x65-0x73-0x61-0x73-0x71-0x6c-ambesasql.1': ('caller-owned', '0.178.0'),
+        'iana.tls-parameters.tls-parameters-8.mlkem1024x448.1': ('future-work', '0.61.0'),
+        'iana.tls-parameters.tls-parameters-4.tls-belt-che256-belt-hash.1': ('future-work', '0.61.0'),
+        'iana.tls-extensiontype-values.tls-extensiontype-values-1.dane-clientid.1': ('future-work', '0.206.0'),
+        'iana.tls-extensiontype-values.tls-extensiontype-values-1.trust-anchors-temporary-registered-2026-11-18-expires-2027-11-18.1': ('future-work', '0.206.0'),
+        'iana.smi-numbers.smi-numbers-1.3.6.1.5.5.7.0.id-mod-tn-ocsp-module-2026.1': ('caller-owned', '0.104.0'),
+        'iana.dns-parameters.underscored-globally-scoped-dns-node-names.trooth-key.1': ('caller-owned', '0.198.0'),
+        'iana.tls-extensiontype-values.alpn-protocol-ids.0x61-0x6d-0x62-0x65-0x73-0x61-0x73-0x71-0x6c-ambesasql.1': ('caller-owned', '0.188.0'),
     }
     for identifier, boundary in expected.items():
         row = rows[identifier]
@@ -47,7 +47,7 @@ def test_september_registry_refresh_does_not_admit_draft_authority() -> None:
                         ("mldsa87", "0x0906")):
         entry = surfaces[f"iana.tls-parameters.tls-signaturescheme.{name}.1"]
         assert entry["disposition"] == "future-work"
-        assert entry["owner"] == "0.51.0"
+        assert entry["owner"] == "0.61.0"
         assert entry["record"]["fields"] == {
             "description": name, "recommended": "N", "value": value,
         }
@@ -59,7 +59,7 @@ def test_september_registry_refresh_does_not_admit_draft_authority() -> None:
         "iana.smi-numbers.security-smime-0.id-mod-composite-mlkem-cms-2026.1"
     ]
     assert entry["disposition"] == "caller-owned"
-    assert entry["owner"] == "0.94.0"
+    assert entry["owner"] == "0.104.0"
     assert entry["record"]["fields"]["value"] == "91"
     assert entry["record"]["references"] == [
         {"type": "draft", "data": "RFC-ietf-lamps-cms-composite-kem-03"},
@@ -72,13 +72,13 @@ def test_october_registry_refresh_retains_unimplemented_draft_boundaries() -> No
     for name, value in (('tls-aegis-256-sha512', '0x13,0x06'),
                         ('tls-aegis-128l-sha256', '0x13,0x07')):
         row = surfaces[f'iana.tls-parameters.tls-parameters-4.{name}.1']
-        assert (row['disposition'], row['owner']) == ('future-work', '0.51.0')
+        assert (row['disposition'], row['owner']) == ('future-work', '0.61.0')
         assert row['record']['fields']['value'] == value
         assert row['record']['fields']['rec'] == 'N'
         assert row['record']['references'] == [{'type': 'draft', 'data': 'draft-denis-tls-aegis-07'}]
         assert row['normative_sources'] == ['iana:tls-parameters', 'rfc:9846']
     row = surfaces['iana.smi-numbers.smi-numbers-1.3.6.1.5.5.7.0.id-mod-composite-mlkem-2025.1']
-    assert (row['disposition'], row['owner']) == ('caller-owned', '0.94.0')
+    assert (row['disposition'], row['owner']) == ('caller-owned', '0.104.0')
     assert row['record']['fields']['value'] == '129'
     assert row['record']['references'] == [{'type': 'draft', 'data': 'RFC-ietf-lamps-pq-composite-kem-23'}]
     assert row['normative_sources'] == ['iana:smi-numbers', 'rfc:5280']
@@ -98,7 +98,7 @@ def test_october_iftype_refresh_remains_caller_owned() -> None:
         "iana.smi-numbers.smi-numbers-5."
         "wayside-communication-over-optical-supervisory-channel.1"
     ]
-    assert (row["disposition"], row["owner"]) == ("caller-owned", "0.94.0")
+    assert (row["disposition"], row["owner"]) == ("caller-owned", "0.104.0")
     assert row["record"]["fields"] == {
         "description": "Wayside Communication over Optical Supervisory Channel",
         "name": "waysideOsc",

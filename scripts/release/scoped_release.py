@@ -22,16 +22,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAN = 'scripts/release/final-checks.toml'
-JOINT_ACCEPTANCE = '0.34.13'
+JOINT_ACCEPTANCE = '0.35.2'
+X690_PUBLICATION = '0.35.3'
 # Required evidence without an explicit internal milestone deferral.
 CODEC_EVIDENCE = {
     '0.34.7': ('der',),
     '0.34.8': ('der',),
     '0.34.9': ('der',),
     '0.34.10': ('der', 'ber'),
-    '0.34.11': ('der', 'ber'),
-    '0.34.12': ('der', 'ber'),
+    '0.35.0': ('der', 'ber'),
+    '0.35.1': ('der', 'ber'),
     JOINT_ACCEPTANCE: ('der', 'ber', 'cer'),
+    X690_PUBLICATION: ('der', 'ber', 'cer'),
 }
 
 
@@ -66,12 +68,13 @@ def load(version: str, root: Path = ROOT) -> dict:
         raise ValueError('obsolete DER-only deferral; review the joint codec evidence schedule')
     if 'deferred_codec_evidence' in plan:
         release = tomllib.loads((root / 'release-crates.toml').read_text())['release']
-        if (plan['version'] not in CODEC_EVIDENCE or plan['version'] == JOINT_ACCEPTANCE
+        if (plan['version'] not in CODEC_EVIDENCE
+                or plan['version'] in (JOINT_ACCEPTANCE, X690_PUBLICATION)
                 or release.get('version') != plan['version']
                 or release.get('stage') != 'internal'
                 or plan['deferred_codec_evidence'] != JOINT_ACCEPTANCE
                 or any(f'{codec}-acceptance-evidence' in seen for codec in CODEC_EVIDENCE[JOINT_ACCEPTANCE])):
-            raise ValueError('codec evidence deferral is only valid for internal v0.34.7–v0.34.12')
+            raise ValueError('codec evidence deferral is only valid for internal v0.34.7–v0.35.1')
     else:
         milestone = plan['version'].partition('-rc.')[0]
         for codec in CODEC_EVIDENCE.get(milestone, ()):
@@ -183,7 +186,7 @@ def gate(version: str, selected: str | None = None, *, listing: bool = False, ci
         raise ValueError(f'unknown final check: {selected}; no broader selection')
     print(f"Finite release scope: {plan['scope']}")
     if 'deferred_codec_evidence' in plan:
-        if plan['version'] in ('0.34.10', '0.34.11', '0.34.12'):
+        if plan['version'] in ('0.34.10', '0.35.0', '0.35.1'):
             print(f'DEFERRED (not passed): bounded BER campaign due at v{JOINT_ACCEPTANCE}.')
         print(f"DEFERRED (not passed): hour-long codec runs for internal v{plan['version']}; "
               f"joint DER/BER/CER evidence required at v{JOINT_ACCEPTANCE}.")

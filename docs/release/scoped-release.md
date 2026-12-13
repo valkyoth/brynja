@@ -18,13 +18,15 @@ The passing scoped pentest/retest requirement also applies to development
 releases, including 0.26.x. This does not change the separate crates.io
 checkpoint cadence or require a full cryptographic campaign for each tag.
 
-For the remaining internal X.690 milestones through v0.34.12, set
-`deferred_codec_evidence = "0.34.13"` in the final check plan. Only the
-hour-long runs are deferred. Keep the ordinary codec checks for each tag.
-At [v0.34.13](../RELEASE_PLAN.md#v03413---complete-standalone-cer-and-joint-x690-acceptance)
+For the remaining internal X.690 milestones through v0.35.1, set
+`deferred_codec_evidence = "0.35.2"` in the final check plan. The bounded
+BER check and the joint hour-long runs remain outstanding. Keep all other
+ordinary codec checks for each tag.
+At [v0.35.2](../RELEASE_PLAN.md#v0352---complete-standalone-cer-and-joint-x690-acceptance)
 remove the marker and require separate DER, BER and CER evidence checks
-on the same candidate. This schedule supersedes the earlier v0.34.10
-deadline in the signed release records.
+on the same candidate. This is the v0.34.13 obligation under its new number.
+At the v0.35.3 publication checkpoint, require the same evidence checks
+again. Reuse matching results; do not carry them over changed codec inputs.
 
 If GitHub finds a problem, fix and test that problem, update any affected review
 disposition, push again and wait for green. Do not automatically repeat completed

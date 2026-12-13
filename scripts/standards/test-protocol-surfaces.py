@@ -34,13 +34,13 @@ def test_current_repository() -> None:
                           ("dns-parameters-4.267-32767.1", "267-32767"),
                           ("underscored-globally-scoped-dns-node-names.vtx.1", "SVCB")):
         row = dns["iana.dns-parameters." + suffix]
-        assert row["owner"] == "0.188.0" and row["disposition"] == "caller-owned"
+        assert row["owner"] == "0.198.0" and row["disposition"] == "caller-owned"
         assert row["record"]["fields"]["value"] == value
     assert "iana.dns-parameters.dns-parameters-4.265-32767.1" not in dns
     for suffix, owner, reference in (
-        ("underscored-globally-scoped-dns-node-names.abiz.1", "0.188.0", "draft-toco-abiz-dns-00"),
+        ("underscored-globally-scoped-dns-node-names.abiz.1", "0.198.0", "draft-toco-abiz-dns-00"),
         ("0x72-0x61-0x64-0x69-0x75-0x73-0x2f-0x31-0x2e-0x30-radius-1-0.1",
-         "0.178.0", "RFC-ietf-radext-radiusdtls-bis-18"),
+         "0.188.0", "RFC-ietf-radext-radiusdtls-bis-18"),
     ):
         row, = (item for item in register["surfaces"] if item["id"].endswith(suffix))
         assert row["owner"] == owner and row["disposition"] == "caller-owned"

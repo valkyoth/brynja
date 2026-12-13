@@ -8,7 +8,7 @@ from pathlib import Path
 import roadmap_schedule
 
 REGISTER = Path(__file__).resolve().parents[2] / "docs/ROADMAP_EXPANSION_REGISTER.json"
-REGISTER_SHA256 = "b55137432a8930ed78e57cff693abf0a1bca9246bfe86fb5e92de0da6528cd47"
+REGISTER_SHA256 = "d36627b472d206121467cc38498971ae1d6ef4c5b8cfb29b6882ec6785d543d2"
 DOMAINS = {"crypto", "legacy", "research", "password", "utility", "format", "protocol"}
 
 
@@ -91,7 +91,7 @@ def validate(entries, data=None, schedule=None):
             r["id"].startswith("expansion:") and
             351 <= int(r["id"].split(":")[1].split(".")[1]) <= 474)}
     expected_owned |= {f"0.24.{i}" for i in range(24, 30)}
-    expected_owned |= {f"0.100.{i}" for i in range(1, 7)}
+    expected_owned |= {f"0.110.{i}" for i in range(1, 7)}
     if owned != expected_owned:
         raise ValueError("expansion contains unowned or missing milestones")
     integrated = scheduled[data["final_integration"]]

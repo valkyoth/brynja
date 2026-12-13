@@ -1,24 +1,24 @@
 schema = 1
 milestone = "0.3.4"
-source_ledger_sha256 = "e8ccf18feae39ff4144a0b2c7388f3ba381ba09c42267610fd58dbda9b38b9f7"
-surface_register_sha256 = "6962258541acc10b0da1fc7052563288f9e63c3fe41be5d5adb09e3936f23196"
+source_ledger_sha256 = "f266394a7a4a830c67a16d1ca6dfe96af09284ac57be599d38ff6d69e96146a0"
+surface_register_sha256 = "f401175dc5b202cb8d903d4cd7d5ed385a8d21cdcbaf8b85a29933a0b479a3ed"
 source_domains = ["dtls", "quic", "tls12", "tls13", "tls13-session"]
 surface_domains = ["dtls", "quic", "tls", "tls12", "tls13"]
 surface_auto_requirements = true
 surface_exclusion = []
 owner_milestones = [
   "0.10.0",
-  "0.105.0", "0.106.0", "0.107.0", "0.108.0", "0.109.0", "0.110.0",
-  "0.111.0", "0.112.0", "0.114.0", "0.113.0", "0.115.0", "0.116.0",
-  "0.117.0", "0.118.0", "0.119.0", "0.120.0", "0.120.1", "0.120.2",
-  "0.121.0", "0.122.0", "0.123.0", "0.124.0", "0.125.0", "0.126.0",
-  "0.127.0", "0.127.1", "0.127.2", "0.128.0", "0.129.0", "0.130.0",
-  "0.131.0", "0.132.0", "0.133.0", "0.134.0", "0.134.1", "0.135.0", "0.136.0",
-  "0.137.0", "0.138.0", "0.139.0", "0.140.0", "0.141.0", "0.142.0",
-  "0.143.0", "0.143.1", "0.144.0", "0.145.0", "0.146.0",
-  "0.147.0", "0.148.0", "0.149.0", "0.150.0", "0.151.0",
-  "0.152.0", "0.153.0", "0.154.0", "0.155.0", "0.155.1",
-  "0.156.0", "0.157.0", "0.158.0", "0.159.0", "0.160.0",
+  "0.115.0", "0.116.0", "0.117.0", "0.118.0", "0.119.0", "0.120.0",
+  "0.121.0", "0.122.0", "0.124.0", "0.123.0", "0.125.0", "0.126.0",
+  "0.127.0", "0.128.0", "0.129.0", "0.130.0", "0.130.1", "0.130.2",
+  "0.131.0", "0.132.0", "0.133.0", "0.134.0", "0.135.0", "0.136.0",
+  "0.137.0", "0.137.1", "0.137.2", "0.138.0", "0.139.0", "0.140.0",
+  "0.141.0", "0.142.0", "0.143.0", "0.144.0", "0.144.1", "0.145.0", "0.146.0",
+  "0.147.0", "0.148.0", "0.149.0", "0.150.0", "0.151.0", "0.152.0",
+  "0.153.0", "0.153.1", "0.154.0", "0.155.0", "0.156.0",
+  "0.157.0", "0.158.0", "0.159.0", "0.160.0", "0.161.0",
+  "0.162.0", "0.163.0", "0.164.0", "0.165.0", "0.165.1",
+  "0.166.0", "0.167.0", "0.168.0", "0.169.0", "0.170.0",
 ]
 
 [[authority_exclusion]]
@@ -28,79 +28,79 @@ rationale = "SSLKEYLOGFILE is an operational test-support-only facility whose co
 
 [[surface_defer_group]]
 domain = "tls"
-owner = "0.184.0"
+owner = "0.194.0"
 deferred_to = "0.3.5"
 rationale = "The optional Record Size Limit facility is normatively populated during the optional and residual v0.3.5 closure."
 
 [[surface_defer_group]]
 domain = "tls"
-owner = "0.185.0"
+owner = "0.195.0"
 deferred_to = "0.3.5"
 rationale = "The optional Raw Public Key facility is normatively populated during the optional and residual v0.3.5 closure."
 
 [[surface_defer_group]]
 domain = "tls"
-owner = "0.192.0"
+owner = "0.202.0"
 deferred_to = "0.3.5"
 rationale = "The optional delegated-credential facility is normatively populated during the optional and residual v0.3.5 closure."
 
 [[surface_defer_group]]
 domain = "tls"
-owner = "0.193.0"
+owner = "0.203.0"
 deferred_to = "0.3.5"
 rationale = "The optional certificate-decompression receive provider is normatively populated during the optional and residual v0.3.5 closure."
 
 [[surface_defer_group]]
 domain = "tls"
-owner = "0.194.0"
+owner = "0.204.0"
 deferred_to = "0.3.5"
 rationale = "Precompressed certificate artifact validation is normatively populated during the optional and residual v0.3.5 closure."
 
 [[surface_defer_group]]
 domain = "tls"
-owner = "0.194.1"
+owner = "0.204.1"
 deferred_to = "0.3.5"
 rationale = "Certificate-compression send integration is normatively populated during the optional and residual v0.3.5 closure."
 
 [[surface_defer_group]]
 domain = "tls"
-owner = "0.196.0"
+owner = "0.206.0"
 deferred_to = "0.3.5"
 rationale = "The optional HPKE-authenticated TLS facility and exclusions are normatively populated during the optional v0.3.5 closure."
 
 [[surface_defer_group]]
 domain = "tls"
-owner = "0.196.4"
+owner = "0.206.4"
 deferred_to = "0.3.5"
 rationale = "The complete RFC 6066 compatibility configuration facility is normatively populated by the residual closure and implemented through its explicit pre-1.0 owner."
 
 [[surface_defer_group]]
 domain = "tls"
-owner = "0.108.0"
+owner = "0.118.0"
 deferred_to = "0.3.5"
 rationale = "The four explicitly known unsupported RFC 6066 registry entries are shared handshake-codec wire surfaces closed by the v0.3.5 residual bundle, while the TLS 1.2 semantic engine state remains in transport coverage."
 
 [[surface_defer_group]]
 domain = "dtls"
-owner = "0.155.1"
+owner = "0.165.1"
 deferred_to = "0.3.5"
-rationale = "The DTLS RRC extension and IANA message registry share the v0.155.1 DTLS implementation boundary but their exact registry closure is retained by the residual v0.3.5 bundle."
+rationale = "The DTLS RRC extension and IANA message registry share the v0.165.1 DTLS implementation boundary but their exact registry closure is retained by the residual v0.3.5 bundle."
 
 [[surface_defer_group]]
 domain = "tls12"
-owner = "0.196.2"
+owner = "0.206.2"
 deferred_to = "0.3.5"
 rationale = "The complete status_request_v2 compatibility registry and protocol surfaces are normatively populated by the residual closure under their explicit pre-1.0 owner."
 
 [[surface_defer_group]]
 domain = "tls"
-owner = "0.196.2"
+owner = "0.206.2"
 deferred_to = "0.3.5"
 rationale = "The complete cached-information and related certificate-status compatibility facilities are normatively populated by the residual closure under their explicit pre-1.0 owner."
 
 [[surface_defer_group]]
 domain = "tls"
-owner = "0.196.3"
+owner = "0.206.3"
 deferred_to = "0.3.5"
 rationale = "Supplemental data, user mapping, and authorization-data compatibility facilities are normatively populated by the residual closure under their explicit pre-1.0 owner."
 
@@ -117,86 +117,86 @@ requirement_id = "BRY-REQ-TLS-0019"
 
 [[surface_group]]
 domain = "tls"
-owner = "0.196.1"
+owner = "0.206.1"
 disposition = "future-work"
 requirement_id = "BRY-REQ-TLS-0018"
 
 [[surface_group]]
 domain = "tls"
-owner = "0.105.0"
+owner = "0.115.0"
 requirement_id = "BRY-REQ-TLS13-0061"
 
 [[surface_group]]
 domain = "tls"
-owner = "0.118.0"
+owner = "0.128.0"
 requirement_id = "BRY-REQ-TLS13-0074"
 
 [[surface_group]]
 domain = "tls"
-owner = "0.123.0"
+owner = "0.133.0"
 requirement_id = "BRY-REQ-TLS-0079"
 
 [[surface_group]]
 domain = "tls12"
-owner = "0.127.0"
+owner = "0.137.0"
 requirement_id = "BRY-REQ-TLS12-0083"
 
 [[surface_group]]
 domain = "tls13"
-owner = "0.126.4"
+owner = "0.136.4"
 disposition = "future-work"
 requirement_id = "BRY-REQ-TLS13-0046"
 
 [[surface_group]]
 domain = "tls13"
-owner = "0.105.0"
+owner = "0.115.0"
 requirement_id = "BRY-REQ-TLS13-0061"
 
 [[surface_group]]
 domain = "tls13"
-owner = "0.111.0"
+owner = "0.121.0"
 requirement_id = "BRY-REQ-TLS13-0067"
 
 [[surface_group]]
 domain = "tls13"
-owner = "0.112.0"
+owner = "0.122.0"
 requirement_id = "BRY-REQ-TLS-0068"
 
 [[surface_group]]
 domain = "tls13"
-owner = "0.114.0"
+owner = "0.124.0"
 requirement_id = "BRY-REQ-TLS13-0069"
 
 [[surface_group]]
 domain = "tls13"
-owner = "0.126.2"
+owner = "0.136.2"
 disposition = "future-work"
 requirement_id = "BRY-REQ-TLS13-0721"
 
 [[surface_group]]
 domain = "tls13"
-owner = "0.126.3"
+owner = "0.136.3"
 disposition = "future-work"
 requirement_id = "BRY-REQ-TLS13-0763"
 
 [[surface_group]]
 domain = "quic"
-owner = "0.138.0"
+owner = "0.148.0"
 disposition = "future-work"
 requirement_id = "BRY-REQ-QUIC-0094"
 
 [[surface_group]]
 domain = "quic"
-owner = "0.138.0"
+owner = "0.148.0"
 disposition = "caller-owned"
 requirement_id = "BRY-REQ-QUIC-0093"
 
 [[surface_group]]
 domain = "dtls"
-owner = "0.146.0"
+owner = "0.156.0"
 requirement_id = "BRY-REQ-DTLS-0102"
 
 [[surface_group]]
 domain = "dtls"
-owner = "0.154.0"
+owner = "0.164.0"
 requirement_id = "BRY-REQ-DTLS-0110"

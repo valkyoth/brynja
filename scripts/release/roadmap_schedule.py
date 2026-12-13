@@ -41,7 +41,7 @@ def validate_manifest(data):
         raise ValueError("roadmap schedule schema or immutable boundary drift")
     records = data["milestones"]
     versions = [r["version"] for r in records]
-    if len(records) != 2174 or len(set(versions)) != len(records):
+    if len(records) != 2230 or len(set(versions)) != len(records):
         raise ValueError("missing or duplicate scheduled milestone")
     if len({r["id"] for r in records}) != len(records):
         raise ValueError("duplicate stable milestone identity")
@@ -61,13 +61,12 @@ def validate_manifest(data):
                 raise ValueError("executable prerequisite missing or scheduled after consumer")
         if len(set(record["requires"])) != len(record["requires"]):
             raise ValueError("duplicate prerequisite")
-    if list(minors) != list(range(1, 496)):
+    if list(minors) != list(range(1, 506)):
         raise ValueError("unexplained minor-version gap")
     for minor, patches in minors.items():
         if patches != list(range(len(patches))):
             raise ValueError("unexplained patch-version gap")
-        # Keep all three X.690 codecs before the existing HKDF and X25519 stops.
-        if minor >= 25 and len(patches) > (15 if minor == 34 else 12):
+        if minor >= 25 and len(patches) > 12:
             raise ValueError("future family needs separate minor versions")
     if graph_hash(data) != data["audited_graph_sha256"]:
         raise ValueError("audited prerequisite graph changed without review")

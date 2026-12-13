@@ -3,7 +3,7 @@ domain = "encoding"
 
 [[requirement]]
 id = "BRY-REQ-ENC-0001"
-revision = 8
+revision = 9
 owner = "0.20.0"
 lifecycle = "implemented"
 decision_ids = ["format.der.framing"]
@@ -38,7 +38,7 @@ mapping_rationale = "X.680 tables 1 and 8 identify universal types in the covera
 [[requirement]]
 id = "BRY-REQ-ENC-0003"
 revision = 3
-owner = "0.89.0"
+owner = "0.99.0"
 lifecycle = "planned"
 decision_ids = ["format.pem"]
 sources = [{ id = "rfc:7468", authority_role = "current" }]
@@ -48,13 +48,13 @@ target = "crates/brynja-pki/src/pem.rs#PemReader"
 positive_test = "tests/requirements/pem.rs#rfc7468_objects"
 negative_test = "tests/requirements/pem.rs#labels_padding_counts_and_trailing_data"
 work_bound = "Decoding is linear in bounded input bytes and applies hard per-object, chain-count, aggregate-size, label, and whitespace ceilings."
-evidence_gap = "RFC examples, malformed Base64 and armor corpora, chain-bound tests, and fuzz evidence remain unresolved until v0.89.0."
+evidence_gap = "RFC examples, malformed Base64 and armor corpora, chain-bound tests, and fuzz evidence remain unresolved until v0.99.0."
 residual = "Encrypted private-key armor and unknown labels remain rejected unless a later independently reviewed version admits them."
 mapping_rationale = "The PEM semantic surface cites RFC 7468 directly and is owned by the bounded Base64, armor, and chain-container milestone."
 
 [[requirement]]
 id = "BRY-REQ-ENC-0004"
-owner = "0.90.4"
+owner = "0.100.4"
 lifecycle = "planned"
 revision = 4
 decision_ids = ["format.private-key-containers"]
@@ -65,13 +65,13 @@ target = "crates/brynja-pki/src/key_format.rs#PrivateKeyInput"
 positive_test = "tests/requirements/private_keys.rs#admitted_formats"
 negative_test = "tests/requirements/private_keys.rs#encrypted_ambiguous_and_inconsistent_keys"
 work_bound = "Private-key decoding uses fixed policy size ceilings, bounded DER work, and no attacker-selected arithmetic width or automatic decryption."
-evidence_gap = "Format vectors, malformed corpora, key-consistency tests, owned-region destruction, and integration review remain unresolved until v0.90.4."
+evidence_gap = "Format vectors, malformed corpora, key-consistency tests, owned-region destruction, and integration review remain unresolved until v0.100.4."
 residual = "Encrypted PKCS8, arbitrary algorithms, RSA key generation, and secret-bearing diagnostic formatting remain explicit version-one exclusions."
 mapping_rationale = "The private-key-container semantic surface directly cites RFC 5958 and RFC 8017 and remains bound to its dedicated secret-owning input milestone."
 
 [[requirement]]
 id = "BRY-REQ-ENC-0005"
-revision = 3
+revision = 4
 owner = "0.34.7"
 lifecycle = "implemented"
 decision_ids = ["format.ber.framing"]
@@ -88,7 +88,7 @@ mapping_rationale = "X.680 defines the common class and type context. X.690 clau
 
 [[requirement]]
 id = "BRY-REQ-ENC-0006"
-revision = 2
+revision = 3
 owner = "0.34.8"
 lifecycle = "implemented"
 decision_ids = ["format.ber.values"]
@@ -105,7 +105,7 @@ mapping_rationale = "X.680 supplies the types and associated schemas. X.690 clau
 
 [[requirement]]
 id = "BRY-REQ-ENC-0007"
-revision = 1
+revision = 2
 owner = "0.34.9"
 lifecycle = "implemented"
 decision_ids = ["format.ber.writing"]
@@ -116,6 +116,6 @@ target = "crates/brynja-encoding-ber/src/schema/write.rs#Input"
 positive_test = "crates/brynja-encoding-ber/tests/write_stream.rs#sink_cuts_report_exact_acknowledgement_and_retire"
 negative_test = "crates/brynja-encoding-ber/tests/write_secret.rs#early_length_and_late_slot_or_field_failure_clear_output"
 work_bound = "Checked sums and descriptor counts bound staging. Reuse cumulative framing and schema limits, caller buffers and fixed stacks. Retry positive short writes only. A partial failure retires the public stream. Failure or drop clears guarded output and private join scratch."
-evidence_gap = "Named fixed answers, archive tests and independent comparisons cover selected representations. Standalone BER acceptance belongs to v0.34.10 and joint hour-long verification to v0.34.13."
+evidence_gap = "Named fixed answers, archive tests and independent comparisons cover selected representations. Standalone BER acceptance belongs to v0.34.10 and joint hour-long verification to v0.35.2."
 residual = "No public sink rollback, confidential metadata, general private decoder, canonicalization, certificate acceptance, automatic syntax choice or complete JIS CEX table. Private output is limited to selected binary leaves. No CER or CMS."
 mapping_rationale = "X.680 supplies the declared types, tags and associated structures. X.690 clause 8 with Erratum 1 defines BER writer forms, length alternatives, components and ends. Stream completion, caller limits and cleanup are additional local API obligations."

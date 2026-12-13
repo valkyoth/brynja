@@ -38,7 +38,7 @@ id = "tls-parameters"
 url = "https://www.iana.org/assignments/tls-parameters/tls-parameters.xml"
 expected_sha256 = "aa977bbbf31983f5e91bf6f84d5d318d316382722ee362842cc6461b20969c3f"
 domains = ["standards", "tls12", "tls13", "dtls", "hybrid"]
-milestones = ["0.3.0", "0.3.1", "0.3.4", "0.164.0"]
+milestones = ["0.3.0", "0.3.1", "0.3.4", "0.174.0"]
 
 [[registry]]
 id = "tls-extensiontype-values"
@@ -52,42 +52,42 @@ id = "tls-ech-configuration-extensions"
 url = "https://www.iana.org/assignments/tls-ech-configuration-extensions/tls-ech-configuration-extensions.xml"
 expected_sha256 = "b481939a3ea685209a7026e508ba554d904ec5afc6439d29a2bc2e13b6053e98"
 domains = ["ech"]
-milestones = ["0.3.0", "0.3.1", "0.3.5", "0.188.0"]
+milestones = ["0.3.0", "0.3.1", "0.3.5", "0.198.0"]
 
 [[registry]]
 id = "hpke"
 url = "https://www.iana.org/assignments/hpke/hpke.xml"
 expected_sha256 = "c266ccb736cb5bf87e1dab1236abf54943ee02d912daa19bdd5653ad119c7e43"
 domains = ["hpke", "ech"]
-milestones = ["0.3.0", "0.3.1", "0.3.5", "0.186.1"]
+milestones = ["0.3.0", "0.3.1", "0.3.5", "0.196.1"]
 
 [[registry]]
 id = "quic"
 url = "https://www.iana.org/assignments/quic/quic.xml"
 expected_sha256 = "04ac5756a4e1220c7c3be1941af3c7ba9e0e106f4b75afae2383532e00ae6443"
 domains = ["quic"]
-milestones = ["0.3.0", "0.3.1", "0.3.4", "0.138.0"]
+milestones = ["0.3.0", "0.3.1", "0.3.4", "0.148.0"]
 
 [[registry]]
 id = "trans"
 url = "https://www.iana.org/assignments/trans/trans.xml"
 expected_sha256 = "c861d172ca324e939d2495f3ec03551ed3fbf9118cd791ada1da4a3c52566066"
 domains = ["ct"]
-milestones = ["0.3.0", "0.3.1", "0.3.3", "0.100.0"]
+milestones = ["0.3.0", "0.3.1", "0.3.3", "0.110.0"]
 
 [[registry]]
 id = "smi-numbers"
 url = "https://www.iana.org/assignments/smi-numbers/smi-numbers.xml"
 expected_sha256 = "9cedb6b025adb7fe96bafe952cce445c5cc437aa000ca4cd56de9d8ff149dda7"
 domains = ["pkix", "ocsp"]
-milestones = ["0.3.0", "0.3.1", "0.3.3", "0.89.0"]
+milestones = ["0.3.0", "0.3.1", "0.3.3", "0.99.0"]
 
 [[registry]]
 id = "dns-parameters"
 url = "https://www.iana.org/assignments/dns-parameters/dns-parameters.xml"
 expected_sha256 = "56c80d7a67f2e5358b3427b7192c8acab9fffc965fb8e0f4f6fd2dbe71f8b6e6"
 domains = ["ech"]
-milestones = ["0.3.0", "0.3.1", "0.3.5", "0.188.0"]
+milestones = ["0.3.0", "0.3.1", "0.3.5", "0.198.0"]
 
 [[domain]]
 id = "standards"
@@ -115,7 +115,7 @@ local = ["RISCV.Crypto.Scalar-1.0.1.pdf", "RISCV.Crypto.Vector-1.0.pdf"]
 
 [[domain]]
 id = "public-key"
-milestones = ["0.32.0", "0.33.0", "0.35.0", "0.36.0", "0.37.0", "0.38.0", "0.39.0", "0.40.0", "0.41.0", "0.42.0", "0.44.0", "0.45.0", "0.46.0", "0.47.0"]
+milestones = ["0.32.0", "0.33.0", "0.45.0", "0.46.0", "0.47.0", "0.48.0", "0.49.0", "0.50.0", "0.51.0", "0.52.0", "0.54.0", "0.55.0", "0.56.0", "0.57.0"]
 rfcs = [3279, 4055, 5480, 5756, 5758, 6979, 7748, 8017, 8032, 8410, 8813, 9295]
 local = ["NIST.FIPS.186-5.pdf", "NIST.SP.800-186.pdf", "NIST.SP.800-56Ar3.pdf"]
 
@@ -133,103 +133,103 @@ local = ["ITU-T.X.680-202102.pdf", "ITU-T.X.690-202102.pdf", "ITU-T.X.690-202109
 
 [[domain]]
 id = "key-containers"
-milestones = ["0.20.0", "0.21.0", "0.89.0", "0.90.0", "0.91.0"]
+milestones = ["0.20.0", "0.21.0", "0.99.0", "0.100.0", "0.101.0"]
 rfcs = [5912, 5958, 7468, 8017]
 local = ["ITU-T.X.690-202102.pdf", "ITU-T.X.690-202109-Err1.pdf"]
 
 [[domain]]
 id = "pkix"
-milestones = ["0.91.0", "0.92.0", "0.93.0", "0.94.0", "0.95.0", "0.96.0", "0.97.0", "0.98.0", "0.98.1"]
+milestones = ["0.101.0", "0.102.0", "0.103.0", "0.104.0", "0.105.0", "0.106.0", "0.107.0", "0.108.0", "0.108.1"]
 rfcs = [3986, 5280, 5890, 5891, 5892, 6818, 8753, 9525, 9549, 9598, 9608, 9618, 9925, 10007]
 local = []
 
 [[domain]]
 id = "ocsp"
-milestones = ["0.99.0", "0.99.1", "0.99.2", "0.99.3", "0.115.0"]
+milestones = ["0.109.0", "0.109.1", "0.109.2", "0.109.3", "0.125.0"]
 rfcs = [5754, 6066, 6960, 6961, 7633, 9654, 9919]
 local = []
 
 [[domain]]
 id = "ct"
-milestones = ["0.100.0", "0.115.0"]
+milestones = ["0.110.0", "0.125.0"]
 rfcs = [6962, 9162]
 local = []
 
 [[domain]]
 id = "tls13"
-milestones = ["0.10.0", "0.105.0", "0.106.0", "0.107.0", "0.108.0", "0.109.0", "0.110.0", "0.111.0", "0.112.0", "0.114.0", "0.113.0", "0.115.0", "0.116.0", "0.117.0", "0.118.0", "0.119.0", "0.120.0", "0.120.1", "0.120.2", "0.121.0", "0.122.0", "0.123.0", "0.124.0", "0.125.0", "0.126.0"]
+milestones = ["0.10.0", "0.115.0", "0.116.0", "0.117.0", "0.118.0", "0.119.0", "0.120.0", "0.121.0", "0.122.0", "0.124.0", "0.123.0", "0.125.0", "0.126.0", "0.127.0", "0.128.0", "0.129.0", "0.130.0", "0.130.1", "0.130.2", "0.131.0", "0.132.0", "0.133.0", "0.134.0", "0.135.0", "0.136.0"]
 rfcs = [6066, 6520, 7301, 7685, 8448, 8701, 8996, 9325, 9846, 9850, 9852, 9963]
 local = []
 
 [[domain]]
 id = "tls13-session"
-milestones = ["0.118.0", "0.119.0", "0.120.0", "0.120.1", "0.120.2", "0.121.0", "0.122.0", "0.123.0"]
+milestones = ["0.128.0", "0.129.0", "0.130.0", "0.130.1", "0.130.2", "0.131.0", "0.132.0", "0.133.0"]
 rfcs = [5077, 5705, 5929, 9257, 9258, 9266, 9846, 9973]
 local = []
 
 [[domain]]
 id = "tls12"
-milestones = ["0.127.0", "0.127.1", "0.127.2", "0.128.0", "0.129.0", "0.130.0", "0.131.0", "0.132.0", "0.133.0", "0.134.0", "0.135.0", "0.136.0", "0.137.0"]
+milestones = ["0.137.0", "0.137.1", "0.137.2", "0.138.0", "0.139.0", "0.140.0", "0.141.0", "0.142.0", "0.143.0", "0.144.0", "0.145.0", "0.146.0", "0.147.0"]
 rfcs = [5246, 5288, 5289, 5746, 6066, 6176, 7465, 7507, 7627, 7905, 7919, 8422, 9155, 9325, 9846, 9851, 10015]
 local = []
 
 [[domain]]
 id = "tls12-rfc6066"
-milestones = ["0.134.1"]
+milestones = ["0.144.1"]
 rfcs = [6066]
 local = []
 
 [[domain]]
 id = "quic"
-milestones = ["0.138.0", "0.139.0", "0.140.0", "0.141.0", "0.142.0", "0.143.0", "0.144.0", "0.145.0"]
+milestones = ["0.148.0", "0.149.0", "0.150.0", "0.151.0", "0.152.0", "0.153.0", "0.154.0", "0.155.0"]
 rfcs = [9000, 9001, 9002, 9369]
 local = []
 
 [[domain]]
 id = "dtls"
-milestones = ["0.146.0", "0.147.0", "0.148.0", "0.149.0", "0.150.0", "0.151.0", "0.152.0", "0.153.0", "0.154.0", "0.155.0", "0.156.0", "0.157.0", "0.158.0", "0.159.0", "0.160.0"]
+milestones = ["0.156.0", "0.157.0", "0.158.0", "0.159.0", "0.160.0", "0.161.0", "0.162.0", "0.163.0", "0.164.0", "0.165.0", "0.166.0", "0.167.0", "0.168.0", "0.169.0", "0.170.0"]
 rfcs = [6347, 9146, 9147, 9325, 9853, 10015]
 local = []
 
 [[domain]]
 id = "hybrid"
-milestones = ["0.161.0", "0.162.0", "0.163.0", "0.164.0", "0.165.0", "0.166.0"]
+milestones = ["0.171.0", "0.172.0", "0.173.0", "0.174.0", "0.175.0", "0.176.0"]
 rfcs = [9935, 9954, 10024]
 local = ["NIST.FIPS.203.pdf", "NIST.SP.800-227.pdf"]
 
 [[domain]]
 id = "hpke"
-milestones = ["0.186.1", "0.187.0", "0.187.1"]
+milestones = ["0.196.1", "0.197.0", "0.197.1"]
 rfcs = [9180]
 local = []
 
 [[domain]]
 id = "ech"
-milestones = ["0.188.0", "0.188.1", "0.189.0", "0.190.0", "0.191.0"]
+milestones = ["0.198.0", "0.198.1", "0.199.0", "0.200.0", "0.201.0"]
 rfcs = [9180, 9460, 9848, 9849]
 local = []
 
 [[domain]]
 id = "optional"
-milestones = ["0.184.0", "0.185.0", "0.192.0", "0.193.0", "0.194.0", "0.194.1"]
+milestones = ["0.194.0", "0.195.0", "0.202.0", "0.203.0", "0.204.0", "0.204.1"]
 rfcs = [7250, 8449, 8879, 9345]
 local = []
 
 [[domain]]
 id = "legacy"
 milestones = [
-  "0.240.0", "0.241.0", "0.241.1", "0.241.2", "0.242.0", "0.242.1",
-  "0.242.2", "0.243.0", "0.243.1", "0.243.2", "0.244.0", "0.244.1",
-  "0.244.2", "0.245.0", "0.245.1", "0.245.2", "0.246.0",
-  "0.246.1", "0.246.2", "0.247.0", "0.247.1", "0.248.0",
-  "0.248.1", "0.249.0",
+  "0.250.0", "0.251.0", "0.251.1", "0.251.2", "0.252.0", "0.252.1",
+  "0.252.2", "0.253.0", "0.253.1", "0.253.2", "0.254.0", "0.254.1",
+  "0.254.2", "0.255.0", "0.255.1", "0.255.2", "0.256.0",
+  "0.256.1", "0.256.2", "0.257.0", "0.257.1", "0.258.0",
+  "0.258.1", "0.259.0",
 ]
 rfcs = [2246, 4346, 6101, 6151, 6176, 7568, 8996]
 local = []
 
 [[domain]]
 id = "entropy"
-milestones = ["0.14.0", "0.168.0", "0.169.0", "0.170.0", "0.173.0", "0.174.0"]
+milestones = ["0.14.0", "0.178.0", "0.179.0", "0.180.0", "0.183.0", "0.184.0"]
 rfcs = []
 local = ["NIST.SP.800-90Ar1.pdf", "NIST.SP.800-90B.pdf", "NIST.SP.800-90C.pdf"]
 
@@ -243,13 +243,13 @@ reason = "Superseded TLS extension baseline; RFC 6066 is locked."
 source = 3279
 relation = "updated-by"
 target = 4491
-reason = "Not yet locked: v0.74.0-v0.75.2 and v0.102.3 must authenticate and admit the complete GOST primitive and legacy-PKIX profiles before implementation."
+reason = "Not yet locked: v0.84.0-v0.85.2 and v0.112.3 must authenticate and admit the complete GOST primitive and legacy-PKIX profiles before implementation."
 
 [[closure_exclusion]]
 source = 3279
 relation = "updated-by"
 target = 8692
-reason = "Not yet locked: v0.102.0 must authenticate and schedule the complete SHAKE-based legacy-PKIX profiles before implementation."
+reason = "Not yet locked: v0.112.0 must authenticate and schedule the complete SHAKE-based legacy-PKIX profiles before implementation."
 
 [[closure_exclusion]]
 source = 3986
@@ -356,12 +356,12 @@ reason = "YANG document guidance is outside Brynja registry policy."
 [[blocker]]
 id = "ecdhe-ml-kem-groups"
 status = "resolved"
-owner = "0.164.0"
+owner = "0.174.0"
 required_registry = "tls-parameters"
 required_final_rfc = true
 required_final_iana_codepoints = true
 drafts_forbidden = true
-reason = "Final Standards Track RFC 10024 and final IANA values now define the three admitted hybrid groups; implementation remains planned only for v0.164.0 and drafts and private values remain forbidden."
+reason = "Final Standards Track RFC 10024 and final IANA values now define the three admitted hybrid groups; implementation remains planned only for v0.174.0 and drafts and private values remain forbidden."
 
 [[domain]]
 id = "legacy-md5"

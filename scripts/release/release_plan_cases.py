@@ -20,7 +20,7 @@ class ReleasePlanCases:
         self.assertEqual(commands['ber-framing-contract'], ['python3', 'scripts/pki/test-ber-framing.py'])
         self.assertIn('ber-framing-contract', plan['ci_checks'])
         self.assertIn("codec-fuzz-controls", plan["ci_checks"])
-        self.assertEqual(plan['deferred_codec_evidence'], '0.34.13')
+        self.assertEqual(plan['deferred_codec_evidence'], '0.35.2')
         for codec in ('der', 'ber', 'cer'):
             self.assertNotIn(f'{codec}-acceptance-evidence', commands)
             self.assertNotIn(f'{codec}-acceptance-evidence', plan['ci_checks'])

@@ -128,14 +128,14 @@ def test_current_residual_repository() -> None:
 def test_october_registry_refresh_does_not_admit_provisional_protocols() -> None:
     rows = {row['id']: row for row in lib.read_json(surfaces.REGISTER)['surfaces']}
     expected = {
-        'iana.dns-parameters.dns-parameters-4.extensible-delegation-indirection-temporary-registered-2026-10-16-expires-2027-10-16.1': ('caller-owned', '0.188.0', '54'),
-        'iana.dns-parameters.dns-parameters-4.extensible-delegation-temporary-registered-2026-10-16-expires-2027-10-16.1': ('caller-owned', '0.188.0', '61440'),
-        'iana.quic.quic-frame-types.reset-stream-at.1': ('caller-owned', '0.138.0', '0x24'),
-        'iana.quic.quic-transport.reset-stream-at.1': ('caller-owned', '0.138.0', '0x1d'),
-        'iana.smi-numbers.smi-numbers-1.3.6.1.5.5.7.1.id-pe-mtccertificationauthority-sha256.1': ('future-work', '0.94.0', '38'),
-        'iana.smi-numbers.smi-numbers-1.3.6.1.5.5.7.6.id-alg-mtcproof.1': ('future-work', '0.94.0', '67'),
-        'iana.smi-numbers.smi-numbers-1.3.6.1.5.5.7.25.id-rdna-trustanchorid.1': ('caller-owned', '0.94.0', '3'),
-        'iana.tls-extensiontype-values.alpn-protocol-ids.0x6e-0x2d-0x70-0x61-0x6d-0x70-0x2f-0x33-n-pamp-3.1': ('caller-owned', '0.178.0', 'N-PAMP, crypto generation 3'),
+        'iana.dns-parameters.dns-parameters-4.extensible-delegation-indirection-temporary-registered-2026-10-16-expires-2027-10-16.1': ('caller-owned', '0.198.0', '54'),
+        'iana.dns-parameters.dns-parameters-4.extensible-delegation-temporary-registered-2026-10-16-expires-2027-10-16.1': ('caller-owned', '0.198.0', '61440'),
+        'iana.quic.quic-frame-types.reset-stream-at.1': ('caller-owned', '0.148.0', '0x24'),
+        'iana.quic.quic-transport.reset-stream-at.1': ('caller-owned', '0.148.0', '0x1d'),
+        'iana.smi-numbers.smi-numbers-1.3.6.1.5.5.7.1.id-pe-mtccertificationauthority-sha256.1': ('future-work', '0.104.0', '38'),
+        'iana.smi-numbers.smi-numbers-1.3.6.1.5.5.7.6.id-alg-mtcproof.1': ('future-work', '0.104.0', '67'),
+        'iana.smi-numbers.smi-numbers-1.3.6.1.5.5.7.25.id-rdna-trustanchorid.1': ('caller-owned', '0.104.0', '3'),
+        'iana.tls-extensiontype-values.alpn-protocol-ids.0x6e-0x2d-0x70-0x61-0x6d-0x70-0x2f-0x33-n-pamp-3.1': ('caller-owned', '0.188.0', 'N-PAMP, crypto generation 3'),
     }
     for name, (disposition, owner, value) in expected.items():
         row = rows[name]
@@ -171,15 +171,15 @@ def test_october_errata_statuses_keep_verified_held_and_rejected_distinct() -> N
 def test_current_bidirectional_closure() -> None:
     artifact = closure_build()
     assert len(artifact["sources"]) == 132
-    assert len(artifact["plans"]) == 2173
+    assert len(artifact["plans"]) == 2229
     plans = {plan["version"]: plan for plan in artifact["plans"]}
     assert plans["0.34.9"]["boundary"] is None
     assert plans["0.34.10"]["boundary"]["class"] == "internal-security-design"
-    assert plans["0.34.11"]["boundary"]["class"] == "planned-authority-admission"
-    assert plans["0.34.12"]["boundary"]["class"] == "planned-authority-admission"
-    assert plans["0.34.13"]["boundary"]["class"] == "internal-security-design"
-    assert plans["0.34.14"]["boundary"]["class"] == "planned-authority-admission"
-    assert plans["0.34.14"]["title"] == "HKDF With Explicit SHA-3 Selection"
+    assert plans["0.35.0"]["boundary"]["class"] == "planned-authority-admission"
+    assert plans["0.35.1"]["boundary"]["class"] == "planned-authority-admission"
+    assert plans["0.35.2"]["boundary"]["class"] == "internal-security-design"
+    assert plans["0.35.3"]["boundary"]["class"] == "planned-authority-admission"
+    assert plans["0.35.3"]["title"] == "HKDF With Explicit SHA-3 Selection"
     assert plans["0.26.1"]["title"] == "HKDF Public API Usability Acceptance"
     for patch in range(30, 56):
         assert plans[f"0.24.{patch}"]["boundary"]["class"] == "planned-authority-admission"
@@ -196,8 +196,11 @@ def test_current_bidirectional_closure() -> None:
         assert plans[f"0.24.{patch}"]["title"] == title
     # The reusable-cryptography expansion must retain an authority boundary
     # at every implementation and acceptance stop, not just add version rows.
-    last_patches = {378: 8, 379: 8, 380: 7, 381: 8, 388: 8, 470: 8}
-    for minor in (*range(378, 392), 470):
+    for minor, last in enumerate((4, 4, 6, 5, 7, 5, 6, 5, 5), start=36):
+        for patch in range(last + 1):
+            assert plans[f"0.{minor}.{patch}"]["boundary"]["class"] == "planned-authority-admission"
+    last_patches = {388: 8, 389: 8, 390: 7, 391: 8, 398: 8, 480: 8}
+    for minor in (*range(388, 402), 480):
         for patch in range(last_patches.get(minor, 7) + 1):
             assert plans[f"0.{minor}.{patch}"]["boundary"]["class"] == "planned-authority-admission"
     assert len(artifact["surfaces"]) == 4500
@@ -288,7 +291,7 @@ def test_nonrepresentative_test_target_drift_fails() -> None:
 
 
 def test_nonrepresentative_owner_drift_fails() -> None:
-    register, policy = mutated_nonrepresentative("owner", "0.131.0")
+    register, policy = mutated_nonrepresentative("owner", "0.141.0")
     assert_fails(
         "contains incompatible surfaces", residual_build, policy, register
     )

@@ -48,7 +48,7 @@ Private helpers are fine; a crate per function or speculative shared trait is no
 | ChaCha20 and RFC 8439 AEAD (0.30.x–0.31.x) | The stream cipher and one-time MAC each have a standalone crate. The AEAD depends on both; neither depends on the AEAD. |
 | AES, GHASH, GCM and GMAC (0.30.x) | One AES family crate covers all three key widths. Raw GHASH is a universal hash, not a MAC. GCM and GMAC share one construction crate but expose distinct operations. This split does not add modes, POLYVAL or new backend claims. |
 | DER, elliptic curves and PKI (0.34.x onward) | Reuse the DER leaf for signature encodings and key formats; group arithmetic belongs to its family, not to PKI, TLS or a separate crate for every operation. |
-| BLAKE2b and Argon2; AES and CMAC (0.216.x onward) | The construction depends on the primitive and owns its own framing and key policy, never a private copy of the underlying algorithm. |
+| BLAKE2b and Argon2; AES and CMAC (0.226.x onward) | The construction depends on the primitive and owns its own framing and key policy, never a private copy of the underlying algorithm. |
 | TLS, QUIC, legacy protocols and later catalogue entries | Respect the named package or provider port. Prefer the authenticated construction for records; use a narrow primitive where the protocol specifically needs one, such as header protection. Keep legacy dependencies out of modern graphs. |
 
 Façades may re-export the owning types under their existing names and gates;
@@ -69,32 +69,32 @@ that would otherwise need to depend on the whole façade.
 
 Cross-check of the future registers: the [catalogue](CATALOGUE_SCOPE_REGISTER.json)
 assigns packages to all 93 families. Of the 141 [expansion families](ROADMAP_EXPANSION_REGISTER.json),
-two intentionally name a façade: 0.367.x adds detached/scatter-gather **adapters**
-in `brynja-crypto`, and 0.470.x tests the aggregate public API through `brynja`.
+two intentionally name a façade: 0.377.x adds detached/scatter-gather **adapters**
+in `brynja-crypto`, and 0.480.x tests the aggregate public API through `brynja`.
 Neither owns new primitive arithmetic. Before the catalogue starts, some rows
 name a capability rather than a crate (for example P-256 group operations,
-agreement and signatures at 0.37.x–0.39.x). Apply the same rule there: name the
+agreement and signatures at 0.47.x–0.49.x). Apply the same rule there: name the
 actual family owner at admission and build the consumers over it.
 
 ## Numbered implementation chains
 
 | Versions | Complete reusable capability |
 | --- | --- |
-| 0.378.0–0.378.8 | First-party constant-time utilities, fallible consumer boundaries, sizing/workspace and error-preserving adapters |
-| 0.379.0–0.379.8 | Prehashed and recoverable secp256k1 signing, verification, key recovery and bounded batches |
-| 0.380.0–0.380.7 | Distinct Concatenation and X9.63 KDF profiles, typed secret outputs and accelerated derivation |
-| 0.381.0–0.381.8 | Fully specified ECIES suites, encrypt/decrypt, shared/authenticated information, resource bounds and accelerated composition |
-| 0.382.0–0.382.7 | BN254 base/scalar/extension fields, validated G1/G2 operations, scalar multiplication and MSM |
-| 0.383.0–0.383.7 | BN254 Miller loops, final exponentiation, pairing and multi-pairing/product verification |
-| 0.384.0–0.384.7 | BLS12-381/BN254 scalar-field polynomial arithmetic, evaluation, interpolation and quotients |
-| 0.385.0–0.385.7 | Exact finite-field FFT/IFFT subgroup/coset domains and coefficient/evaluation conversion |
-| 0.386.0–0.386.7 | Explicit GF(256)/GF(65536) Reed–Solomon encoding, parity verification/update and erasure reconstruction |
-| 0.387.0–0.387.7 | Prime-field evaluation-code extension, indexed recovery and consistency checking |
-| 0.388.0–0.388.8 | Variable-width public modular arithmetic/exponentiation over arbitrary odd/even nonzero moduli |
-| 0.389.0–0.389.7 | BLAKE2b/s compression APIs and explicitly bounded configurable-round BLAKE2b |
-| 0.390.0–0.390.7 | Original Keccak-224/256/384/512 ordinary/hardened operational hardware/SIMD and downstream use |
-| 0.391.0–0.391.7 | BLS12-381 complete consumer group/MSM/pairing and accepted hash-to-curve interfaces |
-| 0.470.0–0.470.8 | Standalone package-external cryptographic API and final native acceptance, without downstream migration work |
+| 0.388.0–0.388.8 | First-party constant-time utilities, fallible consumer boundaries, sizing/workspace and error-preserving adapters |
+| 0.389.0–0.389.8 | Prehashed and recoverable secp256k1 signing, verification, key recovery and bounded batches |
+| 0.390.0–0.390.7 | Distinct Concatenation and X9.63 KDF profiles, typed secret outputs and accelerated derivation |
+| 0.391.0–0.391.8 | Fully specified ECIES suites, encrypt/decrypt, shared/authenticated information, resource bounds and accelerated composition |
+| 0.392.0–0.392.7 | BN254 base/scalar/extension fields, validated G1/G2 operations, scalar multiplication and MSM |
+| 0.393.0–0.393.7 | BN254 Miller loops, final exponentiation, pairing and multi-pairing/product verification |
+| 0.394.0–0.394.7 | BLS12-381/BN254 scalar-field polynomial arithmetic, evaluation, interpolation and quotients |
+| 0.395.0–0.395.7 | Exact finite-field FFT/IFFT subgroup/coset domains and coefficient/evaluation conversion |
+| 0.396.0–0.396.7 | Explicit GF(256)/GF(65536) Reed–Solomon encoding, parity verification/update and erasure reconstruction |
+| 0.397.0–0.397.7 | Prime-field evaluation-code extension, indexed recovery and consistency checking |
+| 0.398.0–0.398.8 | Variable-width public modular arithmetic/exponentiation over arbitrary odd/even nonzero moduli |
+| 0.399.0–0.399.7 | BLAKE2b/s compression APIs and explicitly bounded configurable-round BLAKE2b |
+| 0.400.0–0.400.7 | Original Keccak-224/256/384/512 ordinary/hardened operational hardware/SIMD and downstream use |
+| 0.401.0–0.401.7 | BLS12-381 complete consumer group/MSM/pairing and accepted hash-to-curve interfaces |
+| 0.480.0–0.480.8 | Standalone package-external cryptographic API and final native acceptance, without downstream migration work |
 
 Each chain has authority/API admission, individually scoped implementation
 steps, secret/error lifecycle closure, a frozen portable public fixture,
@@ -105,14 +105,14 @@ reviewable unit, insert another numbered step before it, not hidden follow-up
 work after acceptance. Merely adding a trait is not completing its algorithm.
 
 The original SHA/AES/HMAC/HKDF/PBKDF2/scrypt/RIPEMD milestones remain in place.
-Original Keccak is still implemented at 0.352.x before its execution backfill.
-Existing 0.371.x secp256k1, 0.376.x BLS arithmetic and 0.377.x hash-to-curve
-precede these new consumers. BLS signatures move to 0.447.x; commitments/KZG
-move to 0.448.x and explicitly require accepted FFT/polynomial/MSM owners.
+Original Keccak is still implemented at 0.362.x before its execution backfill.
+Existing 0.381.x secp256k1, 0.386.x BLS arithmetic and 0.387.x hash-to-curve
+precede these new consumers. BLS signatures move to 0.457.x; commitments/KZG
+move to 0.458.x and explicitly require accepted FFT/polynomial/MSM owners.
 Both BLS signatures and KZG gain dedicated hardware and SIMD integration
 steps at patches .5/.6 before their final evidence at .7.
-The final cryptographic consumer closure at 0.470.x precedes large protocols
-starting at 0.471.x. Noise moves to 0.474.x: its complete protocol acceptance
+The final cryptographic consumer closure at 0.480.x precedes large protocols
+starting at 0.481.x. Noise moves to 0.484.x: its complete protocol acceptance
 remains there, not a circular prerequisite of the crypto-only closure.
 
 The renumbering preserves stable capability IDs. Original unstarted minors
@@ -188,7 +188,7 @@ At each family closure, run a pinned self-contained public consumer exercising
 the complete reusable operation against packaged Brynja, with independent vectors,
 fault injection and compiled ownership negatives. Run no_std/feature/dependency
 checks and force portable plus each promised supported hardware/SIMD route.
-The final 0.470.x fixture uses only Brynja runtime cryptography; external
+The final 0.480.x fixture uses only Brynja runtime cryptography; external
 independent oracles stay dev-only. Verify exact outputs, errors, accepted input
 domains and resource limits, not just successful compilation. There is no
 requirement to remove code or dependencies from any other repository.

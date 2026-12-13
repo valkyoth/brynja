@@ -52,6 +52,10 @@ The optional guarded path is a binary output profile, not a secret decoder.
   QEMU with the same executable hashes. Total: **230 distinct executables,
   322 suite runs and 3,472 passing test executions**. See the
   [replay instructions](../assurance/der-foundation/README.md#replaying-the-packaged-platform-checks).
+- Outside those totals, the public and guarded cases in `direct-secret`
+  and `facade-secret` also passed under QEMU on big-endian s390x with
+  both compilers and 32-bit i686 musl on Rust 1.90.0 (93 executions).
+  These are extra portability checks, not native platform results.
 
 ## Boundaries
 

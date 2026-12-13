@@ -34,6 +34,25 @@ dependencies. Choose **framing** to work with boundaries, **BasicType** to
 check one known value, or **Schema** to check a whole document. You choose
 the type. Nothing here verifies a signature or certificate.
 
+## What's implemented
+
+| Capability | Implemented | Independently verified |
+| --- | :---: | :---: |
+| All four classes, low and high tags through `u64::MAX` | ✅ | ❌ |
+| Short and long lengths (1–126 digits, including leading zeroes) fitting `usize` | ✅ | ❌ |
+| Mixed definite and indefinite constructed values, exact terminator handling | ✅ | ❌ |
+| Fragmented input, exact original byte ranges, explicit per-document ceilings | ✅ | ❌ |
+| BOOLEAN, INTEGER, ENUMERATED, REAL, NULL, OIDs and IRIs | ✅ | ❌ |
+| Primitive and nested constructed bit, octet and character strings | ✅ | ❌ |
+| Time types, dates, durations and intervals | ✅ | ❌ |
+| SEQUENCE, SET, OF, CHOICE, tagging, OPTIONAL and DEFAULT | ✅ | ❌ |
+| Bound open fields, EXTERNAL, INSTANCE OF, EMBEDDED PDV and CHARACTER STRING | ✅ | ❌ |
+| Six optional JAPAN/MARC IR 74 CEX commands | ✅ | ❌ |
+| Full Japanese JIS C 6225:1979 CEX command and operand table | ❌ | ❌ |
+| Exact-buffer encoding, typed staging and mixed definite/indefinite output | ✅ | ❌ |
+| Public streaming with short writes and terminal failures | ✅ | ❌ |
+| Guarded binary output with the opt-in `secret-output` feature | ✅ | ❌ |
+
 ## Imports
 
 For the development checkout, choose **one** route. The published façade
@@ -57,25 +76,6 @@ brynja-encoding-ber = { path = "../brynja/crates/brynja-encoding-ber", default-f
 Use `secret-output` on the leaf and the matching `brynja-core` for direct
 guarded examples. Cargo features are additive. Keep input public even
 when another dependency opts into guarded output.
-
-## What's implemented
-
-| Capability | Implemented | Independently verified |
-| --- | :---: | :---: |
-| All four classes, low and high tags through `u64::MAX` | ✅ | ❌ |
-| Short and long lengths (1–126 digits, including leading zeroes) fitting `usize` | ✅ | ❌ |
-| Mixed definite and indefinite constructed values, exact terminator handling | ✅ | ❌ |
-| Fragmented input, exact original byte ranges, explicit per-document ceilings | ✅ | ❌ |
-| BOOLEAN, INTEGER, ENUMERATED, REAL, NULL, OIDs and IRIs | ✅ | ❌ |
-| Primitive and nested constructed bit, octet and character strings | ✅ | ❌ |
-| Time types, dates, durations and intervals | ✅ | ❌ |
-| SEQUENCE, SET, OF, CHOICE, tagging, OPTIONAL and DEFAULT | ✅ | ❌ |
-| Bound open fields, EXTERNAL, INSTANCE OF, EMBEDDED PDV and CHARACTER STRING | ✅ | ❌ |
-| Six optional JAPAN/MARC IR 74 CEX commands | ✅ | ❌ |
-| Full Japanese JIS C 6225:1979 CEX command and operand table | ❌ | ❌ |
-| Exact-buffer encoding, typed staging and mixed definite/indefinite output | ✅ | ❌ |
-| Public streaming with short writes and terminal failures | ✅ | ❌ |
-| Guarded binary output with the opt-in `secret-output` feature | ✅ | ❌ |
 
 ## Write a value
 

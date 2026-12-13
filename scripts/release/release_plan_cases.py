@@ -16,9 +16,10 @@ class ReleasePlanCases:
         self.assertEqual(commands['ber-framing-contract'], ['python3', 'scripts/pki/test-ber-framing.py'])
         self.assertIn('ber-framing-contract', plan['ci_checks'])
         self.assertIn("codec-fuzz-controls", plan["ci_checks"])
-        self.assertEqual(plan['deferred_der_evidence'], '0.34.10')
-        self.assertNotIn('der-acceptance-evidence', commands)
-        self.assertNotIn('der-acceptance-evidence', plan['ci_checks'])
+        self.assertEqual(plan['deferred_codec_evidence'], '0.34.13')
+        for codec in ('der', 'ber', 'cer'):
+            self.assertNotIn(f'{codec}-acceptance-evidence', commands)
+            self.assertNotIn(f'{codec}-acceptance-evidence', plan['ci_checks'])
         self.assertIn('typed and schema-aware BER decoding', plan['scope'])
         self.assertEqual(commands['der-ownership'], ['python3', 'scripts/pki/check-der-consumer.py', '--require-complete'])
         self.assertIn('der-ownership', plan['ci_checks'])

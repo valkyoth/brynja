@@ -8255,7 +8255,7 @@ Exit criteria:
 - For internal v0.34.7 only, the owner deferred the source-matched DER
   campaign evidence check. The v0.34.6 results predate the ASN.1 split
   and do not count as a pass. The DER regression checks remain required.
-  The exception expires here; v0.34.10 requires fresh results for both codecs.
+  That original exception expired here; see the revised v0.34.13 deadline below.
 - `v0.34.7 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
 
 ### v0.34.8 - Complete Typed And Schema-Aware BER Decoding
@@ -8264,10 +8264,10 @@ Status: released
 
 See the [reader and platform results](../release-notes/RELEASE_NOTES_0.34.8.md)
 and [clause map](../assurance/ber-foundation/README.md). The scoped review
-of the decoder passed at `3a860232`. The owner separately deferred the
-source-matched DER campaign evidence for internal v0.34.8 and v0.34.9
-until joint DER/BER acceptance at v0.34.10. Earlier results do not count
-as a pass. DER regression and package checks remain required.
+of the decoder passed at `3a860232`. After this tag the owner moved the
+hour-long runs from v0.34.10 to joint DER/BER/CER acceptance at v0.34.13.
+Earlier results do not count as a pass. Regression and package checks
+remain required.
 
 Plan scope: Decode the full BER value and schema inventory, including noncanonical alternatives, constructed strings and exact received bytes; expose bounded borrowed or caller-workspace values without requiring DER normalization.
 
@@ -8309,7 +8309,7 @@ Verification:
 - Compare definite and indefinite writer output with independent encodings, decode with an independent reader and exercise write/read across arbitrary chunk boundaries.
 - Test exact fit, short buffers, overflow, interrupted sinks, repeated finish and unfinished children; verify unchanged transactional outputs, clearing on failure/unwind and terminal behavior after partial emission.
 - Confirm that secret output cannot be accidentally routed to an ordinary public sink and that BER selection does not alter DER emission.
-- Internal v0.34.9 is the last milestone eligible for the DER campaign deferral. Keep all DER regression checks and report the evidence as deferred, not passed.
+- For internal v0.34.9 through v0.34.12, report only the hour-long codec runs as deferred to v0.34.13, not passed. Keep the normal checks, scoped reviews and green GitHub requirements for each tag.
 
 Exit criteria:
 
@@ -8341,13 +8341,9 @@ Verification:
 Exit criteria:
 
 - The named public operations and verification above must pass without weakening DER or claiming functionality assigned to a later stop.
-- Require full fuzz checks for **both DER and BER** on the same release
-  candidate, including the shared ASN.1 code. Restore `der-acceptance-evidence`
-  and add `ber-acceptance-evidence` to the final gate; no deferral is allowed.
-  Match DER coverage in BER
-  and require at least one hour per target in each suite. The suites may
-  run in parallel. Record results separately for each codec; any missing,
-  stale, incomplete or failing result blocks v0.34.10.
+- Accept the BER codec here with the regular interoperability, package and
+  regression checks. Defer the hour-long DER and BER runs to v0.34.13
+  so they cover the same candidate as CER. This does not grant CER acceptance.
 - `v0.34.10 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
 
 ### v0.34.11 - CER Ownership And Canonical Decoding
@@ -8373,6 +8369,7 @@ Verification:
 Exit criteria:
 
 - The standalone reader and schema checks pass without changing either existing codec. Document repertoire limits, including the unresolved JIS C 6225 tables; do not claim writing or CMS support.
+- Record the hour-long runs as deferred to v0.34.13. All reader and isolation checks remain required.
 - `v0.34.11 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
 
 ### v0.34.12 - CER Canonical Encoding And Streaming Output
@@ -8398,6 +8395,7 @@ Verification:
 Exit criteria:
 
 - The reader accepts every expected encoding and the writer matches independent answers. Round trips alone are insufficient.
+- This is the last internal tag eligible for the hour-long run deferral. Keep all writer, cleanup and interoperability checks.
 - `v0.34.12 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
 
 ### v0.34.13 - Complete Standalone CER And Joint X.690 Acceptance
@@ -8417,11 +8415,12 @@ Deliverables:
 Verification:
 
 - Compare canonical output byte-for-byte and cross-decode with independent implementations or authoritative fixtures. Cover all three codecs together and separately, including deterministic streaming, negative controls and secret-output cleanup.
-- Run the packaged no_std, compiler endpoint and supported platform matrix. Distinguish native execution, emulation and compile-only evidence. Preserve the v0.34.10 joint DER/BER requirement; this later check cannot postpone or replace it.
-- Run the complete DER, BER and CER suites on the same candidate, including the shared ASN.1 dependency. Require fresh source-matched campaign evidence for each codec, at least one hour per target, with separate results and no credit for stale or incomplete runs.
+- Run the packaged no_std, compiler endpoint and supported platform matrix. Distinguish native execution, emulation and compile-only evidence.
+- Run the complete DER, BER and CER suites together on the same candidate, including the shared ASN.1 dependency. Require at least one hour per target, not one hour divided between codecs. Runs may proceed in parallel; record separate source-matched results for each codec.
 
 Exit criteria:
 
+- Remove the deferral. Require `der-acceptance-evidence`, `ber-acceptance-evidence` and `cer-acceptance-evidence` in the final gate. Missing, stale, incomplete or failing evidence for any codec blocks this tag.
 - Close the three-way interoperability and isolation matrix before including CER in the next publication plan. No automatic protocol admission, general ASN.1 compiler or unrestricted character repertoire is implied.
 - `v0.34.13 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
 

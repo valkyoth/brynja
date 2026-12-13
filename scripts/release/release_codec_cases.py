@@ -283,41 +283,52 @@ class ReleaseCodecCases:
                 with self.assertRaisesRegex(ValueError, 'CEX limitation'):
                     progress.load(root)
 
-    def test_der_evidence_deferral_is_visible_and_expires(self):
-        def fixture(version, stage='internal', due='0.34.10', active=False,
-                    release_version=None, ber=False):
+    def test_codec_evidence_deferral_is_visible_and_expires(self):
+        def fixture(version, stage='internal', due='0.34.13', codecs=(),
+                    release_version=None, key='deferred_codec_evidence'):
             self.write('release-crates.toml',
                        f'[release]\nversion="{release_version or version}"\nstage="{stage}"\n')
-            marker = f'deferred_der_evidence="{due}"\n' if due else ''
-            check = 'der-acceptance-evidence' if active else 'fixture'
-            extra = ('[[checks]]\nid="ber-acceptance-evidence"\ncommand=["ber"]\n'
-                     'timeout_seconds=1\n' if ber else '')
+            marker = f'{key}="{due}"\n' if due else ''
+            checks = ''.join(
+                f'[[checks]]\nid="{codec}-acceptance-evidence"\ncommand=["{codec}"]\ntimeout_seconds=1\n'
+                for codec in codecs
+            )
             self.write(scoped.PLAN, f'schema=1\nversion="{version}"\nscope="fixture"\n{marker}'
-                       f'[[checks]]\nid="{check}"\ncommand=["fixture"]\ntimeout_seconds=1\n{extra}')
+                       '[[checks]]\nid="fixture"\ncommand=["fixture"]\ntimeout_seconds=1\n' + checks)
             with contextlib.redirect_stdout(io.StringIO()) as output:
                 scoped.gate(version, listing=True, root=self.root)
             return output.getvalue()
 
-        for version in ('0.34.7', '0.34.8', '0.34.9'):
+        all_codecs = ('der', 'ber', 'cer')
+        for patch in range(7, 13):
+            version = f'0.34.{patch}'
             with self.subTest(version=version):
                 notice = fixture(version)
-                self.assertIn('DEFERRED (not passed): der-acceptance-evidence', notice)
+                self.assertIn('DEFERRED (not passed)', notice)
                 self.assertIn(f'internal v{version}', notice)
-                self.assertIn('joint DER/BER evidence required at v0.34.10', notice)
-                for options in (dict(stage='public'), dict(release_version='0.34.10'),
-                                dict(due='0.34.11'), dict(active=True)):
+                self.assertIn('joint DER/BER/CER evidence required at v0.34.13', notice)
+                self.assertIn('fixture:', notice)
+                for options in (dict(stage='public'), dict(release_version='0.34.13'),
+                                dict(due='0.34.10'), dict(due='0.34.14'),
+                                dict(key='deferred_der_evidence'),
+                                *(dict(codecs=(name,)) for name in all_codecs)):
                     with self.assertRaisesRegex(ValueError, 'deferral'):
                         fixture(version, **options)
                 with self.assertRaisesRegex(ValueError, 'missing DER'):
                     fixture(version, due=None)
-                self.assertNotIn('DEFERRED', fixture(version, due=None, active=True))
+                if patch >= 10:
+                    with self.assertRaisesRegex(ValueError, 'missing BER'):
+                        fixture(version, due=None, codecs=('der',))
+                self.assertNotIn('DEFERRED', fixture(version, due=None, codecs=all_codecs))
         with self.assertRaisesRegex(ValueError, 'deferral'):
-            fixture('0.34.8', release_version='0.34.9')
-        for version in ('0.34.6', '0.34.10', '0.34.11'):
+            fixture('0.34.10', release_version='0.34.11')
+        for version in ('0.34.6', '0.34.13-rc.1', '0.34.13', '0.34.14'):
             with self.subTest(version=version), self.assertRaisesRegex(ValueError, 'deferral'):
                 fixture(version)
-        with self.assertRaisesRegex(ValueError, 'missing DER'):
-            fixture('0.34.10', due=None, ber=True)
-        with self.assertRaisesRegex(ValueError, 'missing BER'):
-            fixture('0.34.10', due=None, active=True)
-        self.assertNotIn('DEFERRED', fixture('0.34.10', due=None, active=True, ber=True))
+        for version in ('0.34.13-rc.1', '0.34.13'):
+            for missing in all_codecs:
+                others = tuple(name for name in all_codecs if name != missing)
+                with self.subTest(version=version, missing=missing):
+                    with self.assertRaisesRegex(ValueError, 'missing ' + missing.upper()):
+                        fixture(version, due=None, codecs=others)
+            self.assertNotIn('DEFERRED', fixture(version, due=None, codecs=all_codecs))

@@ -77,3 +77,67 @@ impl core::fmt::Display for BerError {
 }
 
 impl core::error::Error for BerError {}
+
+/// Per-document limits for typed decoding, in addition to the supplied buffers.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct DecodeLimits {
+    /// Bounds for the existing framing reader, including all fragments and EOCs.
+    pub framing: BerLimits,
+    /// Maximum octets in each logical value, after joining fragments. For BIT
+    /// STRING this counts data octets only, not unused-bit count octets.
+    pub value_bytes: usize,
+    /// Additional work for schema matching, fragment assembly and validation.
+    /// See [`crate::schema`] for the charging rules. Zero is a real ceiling.
+    pub work: usize,
+}
+
+impl DecodeLimits {
+    pub(crate) fn charge(&mut self, n: usize) -> Result<(), DecodeError> {
+        self.work = self.work.checked_sub(n).ok_or(DecodeError::Work)?;
+        Ok(())
+    }
+}
+
+/// A typed decode or descriptor error. No input bytes are included.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum DecodeError {
+    /// A framing failure, including truncation or a framing limit.
+    Framing(BerError),
+    /// Invalid or ambiguous schema, constant or open type binding.
+    Schema,
+    /// Unexpected tag or prohibited primitive/constructed form.
+    Tag,
+    /// Missing, duplicate or unrecognized field, or invalid cardinality.
+    Membership,
+    /// A selected scalar or string has invalid contents.
+    Contents,
+    /// Registration or agreement outside the selected character profile.
+    Repertoire,
+    /// A fragment has the wrong type or a nonfinal segment ends mid-octet.
+    Fragment,
+    /// Value does not satisfy the selected constraint.
+    Constraint,
+    /// Logical value exceeds the configured per-value bound.
+    ValueLimit,
+    /// Insufficient typed work or character replay allowance.
+    Work,
+    /// Too few schema slots, retained input octets or string assembly bytes.
+    Workspace,
+    /// A validated number is too wide for a requested machine conversion.
+    Range,
+}
+
+impl From<BerError> for DecodeError {
+    fn from(error: BerError) -> Self {
+        Self::Framing(error)
+    }
+}
+
+impl core::fmt::Display for DecodeError {
+    fn fmt(&self, out: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(out, "BER decode: {self:?}")
+    }
+}
+
+impl core::error::Error for DecodeError {}

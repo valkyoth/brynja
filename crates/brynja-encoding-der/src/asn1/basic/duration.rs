@@ -12,79 +12,29 @@ struct Piece<'a> {
     time_marker: bool,
 }
 
-// Visit only the components that survive DER canonicalization. Every input
-// component, even one that can be omitted on write, must satisfy the grammar.
+// X.690 §11.9: omit nonfinal zero units, preserving final precision.
 fn visit<'a>(
-    mut bytes: &'a [u8],
+    bytes: &'a [u8],
     strict: bool,
     mut retain: impl FnMut(Piece<'a>) -> Result<(), Asn1Error>,
 ) -> Result<(), Asn1Error> {
-    let invalid = Asn1Error::InvalidTime;
-    let mut previous = 0;
-    let mut clock = false;
     let mut emitted_clock = false;
-    loop {
-        if let Some(after) = bytes.strip_prefix(b"T") {
-            if clock {
-                return Err(invalid);
-            }
-            clock = true;
-            bytes = after;
+    let mut outcome = Ok(());
+    let spelling = brynja_encoding_asn1::__codec::time::duration(bytes, |piece| {
+        if outcome.is_ok() && !piece.nonfinal_zero {
+            outcome = retain(Piece {
+                number: piece.number,
+                unit: piece.unit,
+                time_marker: piece.clock && !emitted_clock,
+            });
+            emitted_clock |= piece.clock;
         }
-        let boundary = bytes
-            .iter()
-            .position(u8::is_ascii_alphabetic)
-            .ok_or(invalid)?;
-        let (number, suffix) = bytes.split_at(boundary);
-        let (&unit, rest) = suffix.split_first().ok_or(invalid)?;
-        let rank = match (clock, unit) {
-            (false, b'W') if previous == 0 && rest.is_empty() => 1,
-            (false, b'Y') => 1,
-            (false, b'M') => 2,
-            (false, b'D') => 3,
-            (true, b'H') => 4,
-            (true, b'M') => 5,
-            (true, b'S') => 6,
-            _ => return Err(invalid),
-        };
-        if rank <= previous {
-            return Err(invalid);
-        }
-        previous = rank;
-
-        let digit_end = number
-            .iter()
-            .position(|b| !b.is_ascii_digit())
-            .unwrap_or(number.len());
-        let (whole, tail) = number.split_at(digit_end);
-        if whole.is_empty() || (whole.len() > 1 && whole.starts_with(b"0")) {
-            return Err(invalid);
-        }
-        if let Some((&separator, fraction)) = tail.split_first()
-            && (!(separator == b'.' || (!strict && separator == b','))
-                || !rest.is_empty()
-                || fraction.is_empty()
-                || !fraction.iter().all(u8::is_ascii_digit))
-        {
-            return Err(invalid);
-        }
-        if number == b"0" && !rest.is_empty() {
-            if strict {
-                return Err(invalid);
-            }
-        } else {
-            retain(Piece {
-                number,
-                unit,
-                time_marker: clock && !emitted_clock,
-            })?;
-            emitted_clock |= clock;
-        }
-        if rest.is_empty() {
-            return Ok(());
-        }
-        bytes = rest;
+    })
+    .ok_or(Asn1Error::InvalidTime)?;
+    if strict && (spelling.comma || spelling.nonfinal_zero) {
+        return Err(Asn1Error::InvalidTime);
     }
+    outcome
 }
 
 pub(super) fn validate(contents: &[u8]) -> Result<(), Asn1Error> {

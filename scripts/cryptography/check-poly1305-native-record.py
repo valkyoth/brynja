@@ -89,6 +89,8 @@ def validate(record, source, release):
         # plus a facade version. The packaging helper adds ASN.1 to that
         # facade and checks only its payload. No native replay inputs changed.
         ('0.34.7', '920eb6d55651d5826324cd3690748be9b9e9f1d99613ea88208ecc13f2d99c18'),
+        # Only Cargo.lock's facade version differs from v0.34.7 in this input set.
+        ('0.34.8', 'b915522b36b06ece3202dfbdf75c127aa4aa7a021355b0c50d5e27da280acc08'),
     }
     if (release, source) in carry_forward:
         source = 'b23c9a46c3dfcdf8dee521f58fccd57a07539d1e5c868b1c2ed8d67fe15dc355'

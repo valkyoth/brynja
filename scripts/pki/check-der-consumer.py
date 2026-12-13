@@ -24,6 +24,8 @@ SCHEMA_LIBRARY = {
     'schema::tests::replay_ceiling_covers_default_and_agreed_profiles',
 }
 SCHEMA_CONSUMER = {
+    'isolation::boolean_value_and_der_membership_are_independent',
+    'isolation::ber_scalar_alternatives_do_not_relax_der',
     'isolation::ber_only_lengths_never_cross_the_der_or_pki_boundary',
     'isolation::framing_does_not_infer_a_type_or_an_agreement',
     'schema::conformance::primitive_examples_check_contents_independently_of_round_trips',
@@ -94,12 +96,10 @@ def main():
     asn1_value_policy.validate(ROOT)
     codec_tests = ber_progress.load()
     checkpoints = der_progress.load(ROOT, strict=args.require_complete)
-    leaf = 'brynja-pki'
+    leaf, direct = ber_progress.PKI, ber_progress.DER
     fixture = ROOT / 'assurance/der-foundation/consumer'
-    direct = 'brynja-encoding-der'
     core = 'brynja-core'
-    shared = 'brynja-encoding-asn1'
-    ber = 'brynja-encoding-ber'
+    shared, ber = ber_progress.ASN1, ber_progress.BER
     with archived_math(leaf, fixture, 'der-foundation-consumer', companion=direct,
                        extra=(core, shared, ber)) as (helpers, consumer, env, patches, manifests):
         run = helpers['run']
@@ -135,9 +135,8 @@ def main():
         versions = {name: tomllib.loads(path.read_text())['package']['version']
                     for name, path in standalone_archives.items()}
         check_standalone_lock(tomllib.loads((standalone.parent / 'Cargo.lock').read_text()), versions)
-        # Run both new packages on their own as well: no feature unification
-        # through the compatibility fixture and no edits to the exported locks.
-        for target, (name, suite, count) in ber_progress.SUITES.items():
+        # Run isolated packages without feature unification or edits to exported locks.
+        for name in (shared, ber):
             package = consumer.parent / ('standalone-' + name) / name
             shutil.copytree(manifests[name].parent, package)
             (package.parent / 'Cargo.toml').write_text(f'[workspace]\nmembers = ["{name}"]\nresolver = "3"\n')
@@ -150,10 +149,13 @@ def main():
                 flags = ['--locked', '--offline']
                 info = run(cargo + ['metadata', '--format-version=1', *flags], package, env)
                 require_archive_graph(json.loads(info.stdout), local)
-                output = run(cargo + ['test', *flags, '--release', '--test', suite], package, env)
-                der_progress.require_passes(codec_tests[target], output.stdout.splitlines())
-                if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in output.stdout:
-                    raise ValueError(f'incomplete standalone {name} suite: {version}')
+                for target, (owner, suite, count) in ber_progress.SUITES.items():
+                    if name != owner:
+                        continue
+                    output = run(cargo + ['test', *flags, '--release', '--test', suite], package, env)
+                    der_progress.require_passes(codec_tests[target], output.stdout.splitlines())
+                    if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in output.stdout:
+                        raise ValueError(f'incomplete standalone {name} {suite} suite: {version}')
                 run(cargo + ['test', *flags, '--doc'], package, env)
                 run(cargo + ['check', *flags, '--target', 'thumbv7em-none-eabi'], package, env)
         for version in ENDPOINTS:
@@ -474,7 +476,8 @@ def main():
             run(cargo + ['check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
             registered = sum(line.startswith('test asn1::basic::registered::') and line.endswith(' ... ok') for line in writer)
             passed = sum(line.startswith('test ') and line.endswith(' ... ok') for line in writer)
-            print(f'Codec archives {version}: ASN.1 5 + BER 12, DER framing 14 + values 9 per route, external {external}; Cortex-M PASS; '
+            ber_count = sum(count for name, _, count in ber_progress.SUITES.values() if name == ber)
+            print(f'Codec archives {version}: ASN.1 5 + BER {ber_count}, DER framing 14 + values 9 per route, external {external}; Cortex-M PASS; '
                   f'standalone reader 3 and {passed} library tests (including {registered} registered strings); '
                   f'plus secret-output {len(SECRET_LIBRARY)} library and {len(SECRET_CONSUMER)} consumer cases; doctests PASS')
         if destination is not None:

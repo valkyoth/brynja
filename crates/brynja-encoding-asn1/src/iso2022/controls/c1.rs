@@ -1,8 +1,8 @@
 //! Supplementary controls: the same octet can mean different things in each set.
 
 use super::{
-    Adjacent, G0, MALFORMED as INVALID, Pending, RegisteredError, RegisteredKind, g1, ir73, ir77,
-    ir107,
+    Adjacent, G0, Graphics, MALFORMED as INVALID, Pending, RegisteredError, RegisteredKind, ir73,
+    ir77, ir107,
 };
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -23,25 +23,23 @@ mod areas;
 pub(super) use areas::Area;
 
 #[derive(Clone, Copy)]
-pub(super) enum GraphicContext {
-    Ordinary(G0, g1::State),
+pub(super) enum GraphicContext<G> {
+    Ordinary(G),
     AfterReset(super::ir108::Registers),
 }
 
-impl GraphicContext {
+impl<G: Graphics> GraphicContext<G> {
     // Look up the active chart, not a designation shadowed by a lock.
     pub(super) fn invokes_registered_g0(self, chart: G0) -> bool {
         match self {
-            Self::Ordinary(g0, g1) => g1.left().is_none() && g0 == chart,
+            Self::Ordinary(state) => state.active(chart),
             Self::AfterReset(registers) => registers.invokes_registered_g0(chart),
         }
     }
 
     fn rpc_operand(self, bytes: &[u8]) -> Option<&[u8]> {
         match self {
-            Self::Ordinary(g0, g1) => {
-                direct_character(bytes, |prefix, input| direct_unit((g0, g1), prefix, input))
-            }
+            Self::Ordinary(state) => state.rpc(bytes),
             Self::AfterReset(registers) => registers.rpc_operand(bytes),
         }
     }
@@ -51,15 +49,26 @@ impl GraphicContext {
         match octet {
             0x20..=0x7e | 0xa0..=0xff => true,
             0x7f => match self {
-                Self::Ordinary(_, g1) => g1.left().is_some(),
+                Self::Ordinary(state) => state.delete_is_graphic(),
                 Self::AfterReset(registers) => registers.graphic_at_delete(),
             },
             0x1b => {
+                if !G::IMMEDIATE && !reset {
+                    // A change of control set or coding system cannot
+                    // satisfy an outstanding graphic operand.
+                    return matches!(
+                        rest,
+                        [
+                            b'('..=b'+' | b'-'..=b'/' | b'$' | b'n' | b'o' | b'|'..=b'~',
+                            ..,
+                        ]
+                    ) || rest.starts_with(b"&@\x1b$");
+                }
                 matches!(rest, [b'(' | b'-' | b'$' | b'~', ..])
                     || rest.starts_with(b"&@\x1b$B")
                     || (reset && matches!(rest, [b'n' | b'o' | b'|' | b'}', ..]))
             }
-            byte if reset && primary.single_shift(byte).is_some() => true,
+            byte if (reset || !G::IMMEDIATE) && primary.single_shift(byte).is_some() => true,
             byte if !reset && primary.super_shift(byte) => true,
             0x0e => primary.locking_shifts(),
             0x0f => primary.locking_shifts() && matches!(rest, [0x20..=0x7e, ..]),
@@ -71,7 +80,11 @@ impl GraphicContext {
 // The same non-definition C1 grammar applies at top level and in a macro.
 // RPC validates the following graphic but leaves it to the caller's text
 // decoder. A selector/count is never interpreted as an independent graphic.
-fn ir133_item(code: u8, rest: &[u8], graphics: GraphicContext) -> Result<&[u8], RegisteredError> {
+fn ir133_item(
+    code: u8,
+    rest: &[u8],
+    graphics: GraphicContext<impl Graphics>,
+) -> Result<&[u8], RegisteredError> {
     match (code, rest) {
         (0x80..=0x8a | 0x8e..=0x8f | 0x99..=0x9a | 0x9e..=0x9f, _) => Ok(rest),
         (0x8b, [0x41 | 0x44 | 0x45, tail @ ..])
@@ -83,38 +96,11 @@ fn ir133_item(code: u8, rest: &[u8], graphics: GraphicContext) -> Result<&[u8], 
     }
 }
 
-// IR 133 sheet 4.92: one transmitted G-set character, or a non-spacing
-// character and its following base. No scan across controls/designations.
-fn direct_unit(
-    (g0, g1): (G0, g1::State),
-    prefix: Pending,
-    bytes: &[u8],
-) -> Option<(Pending, &[u8])> {
-    let (&byte, rest) = bytes.split_first()?;
-    let next = match (g1.at(byte), byte) {
-        (Some(set), _) if set.accepts_prefix(prefix, byte | 0x80) => {
-            set.graphic(byte | 0x80).ok()?
-        }
-        (Some(_), _) => return None,
-        (_, 0x20) if prefix != Pending::NONE => prefix.space().ok()?,
-        (_, 0x21..=0x7e) => {
-            let (next, tail) = prefix.consume(g0, byte, rest).ok()?;
-            // A multibyte cell is one character. Do not treat multi-mark
-            // clusters consumed in a single parser step as one operand.
-            if g0.is_multibyte() || tail.len() == rest.len() {
-                return Some((next, tail));
-            }
-            return None;
-        }
-        _ => return None,
-    };
-    Some((next, rest))
-}
-
 // In text, a complete reviewed cluster may require several steps. A repeat
 // has exactly one graphic operand, optionally introduced by a single mark.
 // Both callers consume at least one byte per successful step and never shift.
-pub(super) fn direct_character<'a>(
+/// Check one directly invoked IR 133 operand, including a possible mark.
+pub fn direct_character<'a>(
     bytes: &'a [u8],
     mut step: impl FnMut(Pending, &'a [u8]) -> Option<(Pending, &'a [u8])>,
 ) -> Option<&'a [u8]> {
@@ -160,7 +146,7 @@ impl Set {
         first: u8,
         rest: &[u8],
         pending: Pending,
-        graphics: GraphicContext,
+        graphics: GraphicContext<impl Graphics>,
         previous: Adjacent,
         primary: super::c0::Set,
     ) -> Result<&[u8], RegisteredError> {
@@ -181,7 +167,7 @@ impl Set {
                 ir77::command_string(rest)
             }
             // CCH has a defined graphic operand, including SPACE. Validate
-            // the predecessor but preserve both it and CCH in the DER value.
+            // the predecessor but preserve both it and CCH in the string.
             (Self::Ir77, 0x94) if pending == Pending::NONE && previous.is_graphic() => Ok(rest),
             (Self::Ir133, _) if pending == Pending::NONE => ir133_item(first, rest, graphics),
             (Self::Ir136, _) if pending == Pending::NONE => {
@@ -228,6 +214,22 @@ impl Set {
             _ => return Err(RegisteredError::UnsupportedRepertoire),
         };
         Ok(Some((next, rest)))
+    }
+
+    pub(super) fn select(
+        self,
+        kind: RegisteredKind,
+        pending: Pending,
+    ) -> Result<Self, RegisteredError> {
+        if pending != Pending::NONE {
+            return Err(RegisteredError::UnsupportedRepertoire);
+        }
+        match (kind, self) {
+            (RegisteredKind::GeneralString, _)
+            | (RegisteredKind::TeletexString, Self::Ir107)
+            | (RegisteredKind::VideotexString, Self::Ir73) => Ok(self),
+            _ => Err(RegisteredError::UnsupportedRepertoire),
+        }
     }
 
     pub(super) fn replace(

@@ -1,6 +1,6 @@
 # BER rule inventory and verification
 
-v0.34.7 implements **framing**, not typed BER or an encoder. The public
+v0.34.8 adds **typed and schema-directed decoding** to v0.34.7 framing. The public
 [BER reader](../../crates/brynja-encoding-ber) and
 [strict DER codec](../../crates/brynja-encoding-der) both use
 [brynja-encoding-asn1](../../crates/brynja-encoding-asn1). Neither codec
@@ -14,12 +14,12 @@ and [X.690 (02/2021) with Erratum 1 (09/2021)](https://www.itu.int/rec/T-REC-X.6
 The erratum corrects the high-tag illustration (Figure 4); the identifier
 tests exercise the transition at 31 and the continuation bits.
 The [ledger](../../standards/source-policy.toml) binds all three sources
-to this milestone and [BRY-REQ-ENC-0005](../../requirements/domains/encoding.toml).
+to this milestone and [BRY-REQ-ENC-0005 / BRY-REQ-ENC-0006](../../requirements/domains/encoding.toml).
 Official English PDFs are **local only** under the
 [rights policy](../../requirements/authority-claims.toml); their
 [digests](../../references/LOCAL_SHA256SUMS), not their text, are tracked.
 
-Only the grammar of a single frame is checked. An identifier is never an
+`Reader` alone checks the grammar of a single frame. An identifier is never an
 instruction to run a decoder. Keep the original bytes for any later protocol
 decision. The caller supplies four cumulative ceilings and the fixed stack
 capacity. A tag must fit `u64`; a length and its absolute end must fit
@@ -30,8 +30,8 @@ outside that accounting are constructing the fixed stack and making calls.
 ## Clause map
 
 Each entry includes its numbered descendants unless split below. Ranges
-are inclusive. Reader symbols in the first table are current; names in
-the second are **future test obligations**, not test results. All BER
+are inclusive. Reader symbols and test names below are checked by
+[ber_progress.py](../../scripts/pki/ber_progress.py). All BER
 writer work (including definite and streaming forms) belongs to v0.34.9.
 A writer test must check emitted bytes independently, not only decode them.
 
@@ -51,7 +51,7 @@ A writer test must check emitted bytes independently, not only decode them.
 | limits | Cumulative bytes, nodes, work and depth | Reader::consume | exact_and_short_limits_do_not_reset_between_feeds | no partial commit at any ceiling |
 | stack | Iterative close including zero-length children | Reader::close | deep_empty_frames_unwind_iteratively | nested completion within fixed space |
 
-## Remaining type obligations
+## Typed decoding
 
 Use the [common type labels](../der-foundation/consumer/src/universal-tags.md)
 from X.680 Tables 1 and 8, not the DER acceptance columns. Tag 0 is the
@@ -59,44 +59,61 @@ terminator above. Tag 15 and 37+ have no assigned type in this edition.
 A syntactically valid identifier alone does not grant an assignment. The
 same tag can have different meanings; a schema must select the reader.
 
-Each family below is **pending** for both the v0.34.8 reader and v0.34.9
-writer. The final column specifies independent positive and negative fixtures
-for each direction. v0.34.10 must verify all three columns before broader
-acceptance. No automatic dispatch of historical strings, CHOICE alternatives
-or open types is permitted.
+Each family below has a reader and one or more named packaged tests.
+The last column carries the independent writer fixtures into v0.34.9.
+Applications select historical repertoires, alternatives and open bindings;
+a tag cannot enable a decoder outside the supplied schema.
 
-| X.690 | Universal tags | Reader and writer family | Required cases |
-| --- | --- | --- | --- |
-| 8.1.2.6–7 | schema | Effective identifiers | Selected alternative and information-object field tags, absent or ambiguous bindings |
-| 8.2 | 1 | BOOLEAN | All nonzero true forms, false, wrong size and form |
-| 8.3 | 2 | INTEGER | Minimal two's complement across sign boundaries; reject empty or redundant prefixes |
-| 8.4 | 10 | ENUMERATED | INTEGER encoding plus schema membership and extension limits |
-| 8.5 | 9 | REAL | Signed zero, special, binary and decimal forms; bases, scale, exponents, signs, invalid combinations |
-| 8.6 | 3 | BIT STRING | Empty, padding counts, nonfinal fragment alignment, named bits, recursive segments |
-| 8.7 | 4 | OCTET STRING | Primitive, empty and nested segments, bad segment type, aggregate budget |
-| 8.8 | 5 | NULL | Empty primitive only; reject contents and constructed form |
-| 8.9 | 16 | SEQUENCE | Ordered fields, optional and default present or omitted, unknown components |
-| 8.10 | 16 | SEQUENCE OF | Empty and repeated items, ordering, type and count mismatches |
-| 8.11 | 17 | SET | Permutations, duplicate or missing fields, explicit defaults |
-| 8.12 | 17 | SET OF | Unsorted items, repetitions, invalid items and cardinality |
-| 8.13 | schema | CHOICE | One selected alternative; no invented wrapper or fallback |
-| 8.14 | schema | Prefixes and tagging | Encoding prefixes, explicit wrapper cardinality, implicit form and nesting |
-| 8.15 | schema | Open type | Exactly one complete selected value; fail unknown bindings |
-| 8.16 | 8 | INSTANCE OF | Identifier and explicit value relationship; reject conflicting types |
-| 8.17 | 11 | EMBEDDED PDV | Identification alternatives and bounded data; incompatible identification |
-| 8.18 | 8 | EXTERNAL | Direct and indirect references, descriptor, single value, octet and bit alternatives; reject conflicting selections |
-| 8.19 | 6 | OBJECT IDENTIFIER | Packed first pair, arc boundaries, minimal base-128 groups, truncations |
-| 8.20 | 13 | RELATIVE-OID | Independent arcs, no packing, empty or unterminated groups |
-| 8.21 | 35 | OID-IRI | Primitive UTF-8 absolute notation, invalid root and separators |
-| 8.22 | 36 | RELATIVE-OID-IRI | Relative notation, malformed UTF-8 and leading slash |
-| 8.23 | 12,18,19,20,21,22,25,26,27,28,30 | Restricted character strings | Every repertoire separately; initial designations, escapes, announcers, controls, agreement, fragments, split code units and malformed endings |
-| 8.24 | 29 | CHARACTER STRING | Identification and string-value, missing or incompatible syntax |
-| 8.25 | 7,23,24 | ObjectDescriptor, UTCTime and GeneralizedTime | Underlying definitions, repertoires, offsets and precision; invalid calendar values |
-| 8.26.1 | 14 | TIME | Lexical options, interval boundaries, UTF-8, invalid forms |
-| 8.26.2 | 31 | DATE | Calendar boundaries, separator removal, impossible days |
-| 8.26.3 | 32 | TIME-OF-DAY | Clock ranges, wrong punctuation or missing fields |
-| 8.26.4 | 33 | DATE-TIME | Combined representation and invalid date/time boundaries |
-| 8.26.5 | 34 | DURATION | Component order, fractions, notation transformation, empty values |
+| X.690 | Universal tags | Type family | Reader in v0.34.8 | Packaged tests | Writer fixture for v0.34.9 |
+| --- | --- | --- | --- | --- | --- |
+| 8.1.2.6–7 | schema | Effective identifiers | Schema::choice | universal_numbers_and_constructed_bit_are_not_inferred, implicit_tag_keeps_the_selected_value_contract, ambiguous_schemas_are_rejected_before_receiving_data | Selected alternative and information-object field tags, absent or ambiguous bindings |
+| 8.2 | 1 | BOOLEAN | BasicValue::boolean | boolean_all_octets_and_padded_lengths | All nonzero true forms, false, wrong size and form |
+| 8.3 | 2 | INTEGER | BasicValue::integer | signed_integer_boundaries_and_machine_projection | Minimal two's complement across sign boundaries; reject empty or redundant prefixes |
+| 8.4 | 10 | ENUMERATED | Schema::enumerated | enumerated_membership_and_extensions | INTEGER encoding plus schema membership and extension limits |
+| 8.5 | 9 | REAL | BasicValue::real | binary_real_uses_base_scale_and_signed_exponent, real_special_values, decimal_real_field_grammar_and_signs | Signed zero, special, binary and decimal forms; bases, scale, exponents, signs, invalid combinations |
+| 8.6 | 3 | BIT STRING | BasicValue::bits | bit_string_segments_align_recursively_and_ignore_padding, named_bits_accept_trailing_zeros_but_not_unknown_positions | Empty, padding counts, nonfinal fragment alignment, named bits, recursive segments |
+| 8.7 | 4 | OCTET STRING | BasicValue::payload | nested_octets_keep_payload_and_original_terminators | Primitive, empty and nested segments, bad segment type, aggregate budget |
+| 8.8 | 5 | NULL | BasicType::Null | null_is_always_empty | Empty primitive only; reject contents and constructed form |
+| 8.9 | 16 | SEQUENCE | Schema::sequence | sequence_tracks_omission_and_explicit_default | Ordered fields, optional and default present or omitted, unknown components |
+| 8.10 | 16 | SEQUENCE OF | Schema::sequence_of | collection_ordinal_order_and_count_bounds | Empty and repeated items, ordering, type and count mismatches |
+| 8.11 | 17 | SET | Schema::set | set_accepts_every_order_but_not_duplicate_alternatives | Permutations, duplicate or missing fields, explicit defaults |
+| 8.12 | 17 | SET OF | Schema::set_of | collection_ordinal_order_and_count_bounds | Unsorted items, repetitions, invalid items and cardinality |
+| 8.13 | schema | CHOICE | Schema::choice | choice_never_falls_back_to_unlisted_universal_types | One selected alternative; no invented wrapper or fallback |
+| 8.14 | schema | Prefixes and tagging | Schema::explicit | prefixes_preserve_forms_and_explicit_cardinality, implicit_tag_keeps_the_selected_value_contract | Encoding prefixes, explicit wrapper cardinality, implicit form and nesting |
+| 8.15 | schema | Open type | Schema::bind_open_pair | open_pair_requires_one_binding_and_the_same_wire_selector | Exactly one complete selected value; fail unknown bindings |
+| 8.16 | 8 | INSTANCE OF | External::instance_of | instance_of_matches_type_id_and_explicit_value | Identifier and explicit value relationship; reject conflicting types |
+| 8.17 | 11 | EMBEDDED PDV | Identification::embedded_pdv | embedded_pdv_identification_and_data | Identification alternatives and bounded data; incompatible identification |
+| 8.18 | 8 | EXTERNAL | External::new | external_reference_combinations_and_encoding_alternatives | Direct and indirect references, descriptor, single value, octet and bit alternatives; reject conflicting selections |
+| 8.19 | 6 | OBJECT IDENTIFIER | BasicValue::arcs | absolute_oid_root_pairs_and_large_arcs | Packed first pair, arc boundaries, minimal base-128 groups, truncations |
+| 8.20 | 13 | RELATIVE-OID | BasicValue::arcs | relative_oid_unpacked_and_minimal | Independent arcs, no packing, empty or unterminated groups |
+| 8.21 | 35 | OID-IRI | BasicType::OidIri | oid_iri_absolute_labels | Primitive UTF-8 absolute notation, invalid root and separators |
+| 8.22 | 36 | RELATIVE-OID-IRI | BasicType::RelativeOidIri | relative_oid_iri_labels | Relative notation, malformed UTF-8 and leading slash |
+| 8.23 | 12,18,19,20,21,22,25,26,27,28,30 | Restricted character strings | BasicType::CharacterString | every_restricted_repertoire_joins_octets_before_validation, noncanonical_designations_locks_and_single_shifts, japan_marc_is_explicit_and_limited_to_six_selectors, videotex_replay_is_bounded_across_fragment_boundaries, announcers_require_an_exact_caller_agreement, c1_and_single_shift_forms_stay_consistent | Every repertoire separately; initial designations, escapes, announcers, controls, agreement, fragments, split code units and malformed endings |
+| 8.24 | 29 | CHARACTER STRING | Identification::character_string | unrestricted_character_string_syntax_and_transfer_octets | Identification and string-value, missing or incompatible syntax |
+| 8.25 | 7,23,24 | ObjectDescriptor, UTCTime and GeneralizedTime | BasicValue::temporal | legacy_clocks_offsets_precision_and_calendar, projections_keep_offset_precision_and_short_year, useful_types_can_split_across_any_octet | Underlying definitions, repertoires, offsets and precision; invalid calendar values |
+| 8.26.1 | 14 | TIME | BasicType::Time | time_intervals_and_noncanonical_spellings | Lexical options, interval boundaries, UTF-8, invalid forms |
+| 8.26.2 | 31 | DATE | BasicType::Date | compact_date_boundaries | Calendar boundaries, separator removal, impossible days |
+| 8.26.3 | 32 | TIME-OF-DAY | BasicType::TimeOfDay | compact_clock_boundaries | Clock ranges, wrong punctuation or missing fields |
+| 8.26.4 | 33 | DATE-TIME | BasicType::DateTime | compact_date_time_boundaries, compact_views_keep_end_of_day_and_leap_seconds | Combined representation and invalid date/time boundaries |
+| 8.26.5 | 34 | DURATION | BasicValue::visit_duration | duration_order_fractions_and_zeroes, duration_visits_original_units_without_converting_to_seconds | Component order, fractions, notation transformation, empty values |
+
+## Incremental decoding and storage
+
+`Schema::decoder` processes each chunk against cumulative limits; only
+`Decoder::finish` produces a document. The common checks apply to every
+typed row, including untagged and implicitly tagged values:
+
+- `every_split_and_bytewise_preserve_exact_ranges`
+- `truncation_trailing_data_and_terminal_errors`
+- `no_result_from_short_slots_join_or_retention`
+- `exact_cumulative_limits_do_not_reset_between_feeds`
+- `empty_values_and_traversal_stack_have_explicit_bounds`
+- `tag_alternatives_and_sibling_checks_consume_typed_work`
+
+Nodes keep their original ranges; the caller retains all bytes during a
+streamed read. A logical value may also borrow joined bytes from a second
+buffer. Clocks preserve explicit precision; calendar interpretation and
+negotiated transfer syntaxes remain protocol responsibilities.
 
 ## Transfer syntax and exclusions
 
@@ -106,6 +123,10 @@ or open types is permitted.
 - §§9–11 impose CER/DER restrictions, not a second BER policy. In particular
   do not apply DER §11.4 state-selection rules to BER. Annexes A–C are
   reference examples and identifiers, not additional implemented APIs.
+- [ECMA-35 §§8, 15.2](https://ecma-international.org/wp-content/uploads/ECMA-35_6th_edition_december_1994.pdf):
+  registered strings start with X.690 Table 3. ACS requires a schema-bound
+  eight-bit prefix. No seven-bit or separate ECMA-43 environment is selected.
+  The C1 form and SS2/SS3 area must stay consistent in a code.
 - The [shared foundation](../../crates/brynja-encoding-asn1/README.md)
   preserves the six opt-in JAPAN/MARC controls. The rest of the withdrawn
   JIS C 6225:1979 CEX table is deferred until the standard is available.
@@ -117,5 +138,5 @@ Run `python3 scripts/pki/test-ber-framing.py` for the inventory and
 dependency boundaries, then `python3 scripts/pki/check-der-consumer.py --require-complete`
 to execute the isolated packaged contracts. The latter runs both compilers,
 including the strict DER/PKI corpus with BER present. See the
-[hosted results](../der-foundation/v0.34.7-platforms.tsv) for the frozen
+[hosted results](../der-foundation/v0.34.8-platforms.tsv) for the frozen
 platform matrix. These are first-party checks, not independent review.

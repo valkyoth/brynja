@@ -173,8 +173,7 @@ def test_current_bidirectional_closure() -> None:
     assert len(artifact["sources"]) == 132
     assert len(artifact["plans"]) == 2170
     plans = {plan["version"]: plan for plan in artifact["plans"]}
-    for version in ("0.34.8", "0.34.9"):
-        assert plans[version]["boundary"]["class"] == "planned-authority-admission"
+    assert plans["0.34.9"]["boundary"]["class"] == "planned-authority-admission"
     assert plans["0.34.10"]["boundary"]["class"] == "internal-security-design"
     assert plans["0.34.11"]["boundary"]["class"] == "planned-authority-admission"
     assert plans["0.26.1"]["title"] == "HKDF Public API Usability Acceptance"
@@ -197,14 +196,16 @@ def test_current_bidirectional_closure() -> None:
     for minor in (*range(378, 392), 470):
         for patch in range(last_patches.get(minor, 7) + 1):
             assert plans[f"0.{minor}.{patch}"]["boundary"]["class"] == "planned-authority-admission"
-    assert len(artifact["surfaces"]) == 4498
-    assert len(artifact["requirements"]) == 178
+    assert len(artifact["surfaces"]) == 4499
+    assert len(artifact["requirements"]) == 179
     assert plans["0.31.0"]["requirement_ids"] == ["BRY-REQ-CRYPTO-0022"]
     assert plans["0.31.1"]["requirement_ids"] == ["BRY-REQ-CRYPTO-0009"]
     assert plans["0.29.1"]["requirement_ids"] == ["BRY-REQ-CRYPTO-0021"]
     assert len(artifact["local_rights"]) == 19
     assert plans["0.34.7"]["requirement_ids"] == ["BRY-REQ-ENC-0005"]
     assert plans["0.34.7"]["source_ids"] == plans["0.34.0"]["source_ids"]
+    assert plans["0.34.8"]["requirement_ids"] == ["BRY-REQ-ENC-0006"]
+    assert plans["0.34.8"]["source_ids"] == plans["0.34.0"]["source_ids"]
     assert set(plans["0.34.0"]["source_ids"]) == {
         "itu:ITU-T.X.680-202102.pdf", "itu:ITU-T.X.690-202102.pdf", "itu:ITU-T.X.690-202109-Err1.pdf"}
     assert len(artifact["mutable_authorities"]) == 15

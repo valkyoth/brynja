@@ -84,6 +84,7 @@ def platform_report(data, milestone='0.34.3'):
         '0.34.6': ('28', '130886ab05dad332d3af71ba3dc002c15eb475cbf5c8d7f9fbe5ec9109507ae2'),
         '0.34.6-conformance': ('34', '3d9da29cbaf0f25631bb47ceb742081ca014209e92d7af1e5f4644dc42deb1e7'),
         '0.34.7': ('36', '2c6b167f161944a21bed1c443b5ea88e68852acaee8d0d3deae430194d93edde'),
+        '0.34.8': ('38', '996c5d04fd3117504bcfca5f9cf006c2157ba5f2108d5b4557b6e25618ae7e93'),
     }[milestone]
     targets = {
         'aarch64-apple-darwin': ('native',),
@@ -94,8 +95,11 @@ def platform_report(data, milestone='0.34.3'):
     }
     suites = {'der_foundation_consumer': consumer, 'asn1': '9', 'direct_asn1': '9',
               'der_reader': '14', 'direct_der_reader': '14'}
-    if milestone == '0.34.7':
+    if milestone in ('0.34.7', '0.34.8'):
         suites.update(asn1_contents='5', ber_framing='12')
+    if milestone == '0.34.8':
+        suites.update(ber_values='11', ber_temporal='9', ber_strings='10', ber_schema='7',
+                      ber_associated='4', ber_stream='6', ber_tags='2')
     expected = {(target, mode, version, name)
                 for target, modes in targets.items() for mode in modes
                 for version in ('1.90.0', '1.100.1') for name in suites}
@@ -165,6 +169,9 @@ def load(root, *, strict=False, full=False, verbose=False):
     if version >= (0, 34, 7):
         count = platform_report((folder / 'v0.34.7-platforms.tsv').read_bytes(), '0.34.7')
         print(f'  Frozen v0.34.7 ASN.1/BER/DER matrix: {count} executables, not a new execution.')
+    if version >= (0, 34, 8):
+        count = platform_report((folder / 'v0.34.8-platforms.tsv').read_bytes(), '0.34.8')
+        print(f'  Frozen v0.34.8 typed BER matrix: {count} executables, not a new execution.')
     print(f"  B1b profile only; deferred: {CEX['blocker']}. Reopen: {CEX['reopen_when']}.")
     if verbose:
         for key, item in todo.items():

@@ -5,7 +5,8 @@ use super::{
 };
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) struct Set {
+/// Active primary control set.
+pub struct Set {
     chart: Chart,
     profile: Option<GeneralStringProfile>,
 }
@@ -29,8 +30,11 @@ enum Chart {
 }
 
 #[derive(Clone, Copy)]
-pub(super) enum SingleShift {
+/// Target of a non-locking shift.
+pub enum SingleShift {
+    /// Invoke graphic register two for one character.
     G2,
+    /// Invoke graphic register three for one character.
     G3,
 }
 
@@ -87,7 +91,8 @@ impl Set {
             )
     }
 
-    pub(super) fn locking_shifts(self) -> bool {
+    /// Whether positions 0/14 and 0/15 perform locking shifts.
+    pub fn locking_shifts(self) -> bool {
         matches!(
             self.chart,
             Chart::Ir1
@@ -110,13 +115,15 @@ impl Set {
 
     // IR 7 sheet 4.12 / IR 26 sheet 4.17: unnumbered, non-locking
     // "other" graphic set. Not SS2 just because IR 36 uses this position.
-    pub(super) fn super_shift(self, byte: u8) -> bool {
+    /// Whether this byte temporarily switches to the other graphic set.
+    pub fn super_shift(self, byte: u8) -> bool {
         byte == 0x1c && matches!(self.chart, Chart::Ir7 | Chart::Ir26)
     }
 
     // These controls invoke an already designated set; the ordinary
     // GeneralString starting state has neither G2 nor G3.
-    pub(super) fn single_shift(self, byte: u8) -> Option<SingleShift> {
+    /// Which register to invoke for the next character, if any.
+    pub fn single_shift(self, byte: u8) -> Option<SingleShift> {
         match (self.chart, byte) {
             (Chart::Ir36, 0x1c)
             | (Chart::Ir106 | Chart::Ir140 | Chart::Ir132 | Chart::Ir134 | Chart::Ir135, 0x19) => {
@@ -135,7 +142,7 @@ impl Set {
         rest: &[u8],
         pending: Pending,
         previous: Adjacent,
-        graphics: super::c1::GraphicContext,
+        graphics: super::c1::GraphicContext<impl super::Graphics>,
     ) -> Result<&[u8], RegisteredError> {
         match (self.chart, octet) {
             // IR 74 p. 7 delegates CEX to JIS C 6225. Admit only
@@ -177,7 +184,7 @@ impl Set {
             }
             // X.680 Table 8; ECMA-35 §6.4.2. An assigned transmission or
             // device control is a character. There is no transport frame
-            // inside a DER value: DLE cannot quote ESC, CAN cannot erase a
+            // inside a string value: DLE cannot quote ESC, CAN cannot erase a
             // prefix, NUL and EM cannot truncate it. IR 140 replaces EM by SS2.
             (Chart::Ir1 | Chart::Ir7 | Chart::Ir26 | Chart::Ir36 | Chart::Ir74 | Chart::Ir130 | Chart::Ir140,
                 0..=6 | 16..=24 | 26)
@@ -202,7 +209,7 @@ impl Set {
         }
     }
 
-    fn designation(self, bytes: &[u8]) -> Result<(Self, &[u8]), RegisteredError> {
+    fn designation(self, bytes: &[u8], immediate: bool) -> Result<(Self, &[u8]), RegisteredError> {
         let (&selector, rest) = bytes.split_first().ok_or(INVALID)?;
         let next = match selector {
             b'@' => Chart::Ir1,
@@ -220,7 +227,7 @@ impl Set {
             b'L' => Chart::Ir140,
             _ => return Err(RegisteredError::UnsupportedRepertoire),
         };
-        if self.chart == next {
+        if immediate && self.chart == next {
             return Err(INVALID);
         }
         Ok((
@@ -232,8 +239,22 @@ impl Set {
         ))
     }
 
+    pub(super) fn select(
+        self,
+        bytes: &[u8],
+        kind: RegisteredKind,
+    ) -> Result<(Self, &[u8]), RegisteredError> {
+        let (next, rest) = self.designation(bytes, false)?;
+        match (kind, next.chart) {
+            (RegisteredKind::GeneralString, _)
+            | (RegisteredKind::TeletexString, Chart::Ir106)
+            | (RegisteredKind::VideotexString, Chart::Ir1) => Ok((next, rest)),
+            _ => Err(RegisteredError::UnsupportedRepertoire),
+        }
+    }
+
     pub(super) fn replace_for_replay(self, bytes: &[u8]) -> Result<(Self, &[u8]), RegisteredError> {
-        let (next, rest) = self.designation(bytes)?;
+        let (next, rest) = self.designation(bytes, true)?;
         // The enclosing definition or reset decoder checks actual use in its live slots.
         // ESC may start a designation or lock, but not another unused C0 change.
         match rest {
@@ -251,9 +272,9 @@ impl Set {
         self,
         bytes: &[u8],
         previous: Adjacent,
-        graphics: super::c1::GraphicContext,
+        graphics: super::c1::GraphicContext<impl super::Graphics>,
     ) -> Result<(Self, &[u8]), RegisteredError> {
-        let (next, rest) = self.designation(bytes)?;
+        let (next, rest) = self.designation(bytes, true)?;
         // ECMA-35 §8.5.1: designation also invokes C0. X.690 §11.4:
         // require immediate use before accepting the change.
         let (&first, tail) = rest.split_first().ok_or(INVALID)?;

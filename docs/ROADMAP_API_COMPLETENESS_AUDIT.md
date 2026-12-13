@@ -18,7 +18,7 @@ bidirectional codec. No defect in those implementations is asserted here.
 Standalone BER follows accepted DER without changing DER-only consumers:
 v0.34.7 owns bounded framing, v0.34.8 typed and schema-aware input, v0.34.9
 typed and streaming output, and v0.34.10 the complete public codec gate.
-The planned `brynja-encoding-ber` is usable without CMS; the later CMS
+The standalone `brynja-encoding-ber` is usable without CMS; the later CMS
 milestones consume it, retaining their own DER-subobject and CER restrictions.
 
 The initial operation-direction review expanded 528 stops to 556. Catalogue

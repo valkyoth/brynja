@@ -3,7 +3,7 @@ domain = "encoding"
 
 [[requirement]]
 id = "BRY-REQ-ENC-0001"
-revision = 6
+revision = 7
 owner = "0.20.0"
 lifecycle = "implemented"
 decision_ids = ["format.der.framing"]
@@ -20,7 +20,7 @@ mapping_rationale = "This reviewed cross-domain rule maps the foundational DER a
 
 [[requirement]]
 id = "BRY-REQ-ENC-0002"
-revision = 7
+revision = 8
 owner = "0.21.0"
 lifecycle = "implemented"
 decision_ids = ["format.asn1.values"]
@@ -71,7 +71,7 @@ mapping_rationale = "The private-key-container semantic surface directly cites R
 
 [[requirement]]
 id = "BRY-REQ-ENC-0005"
-revision = 1
+revision = 2
 owner = "0.34.7"
 lifecycle = "implemented"
 decision_ids = ["format.ber.framing"]
@@ -85,3 +85,20 @@ work_bound = "Charge bytes plus begun elements across every chunk; enforce input
 evidence_gap = "Split, limit, header and nested-frame tests exercise X.690 clause 8.1. Independent review, typed decoding, encoding and wider BER conformance are separate steps."
 residual = "The identifier representation is u64 and offsets use usize. Framing does not select a schema, validate primitive contents, accept CER or authorize certificate or signature processing."
 mapping_rationale = "X.680 defines the common class and type context. X.690 clause 8.1 with the corrected high-tag illustration governs the BER wire structure; clauses 8.2 onward are not typed claims."
+
+[[requirement]]
+id = "BRY-REQ-ENC-0006"
+revision = 1
+owner = "0.34.8"
+lifecycle = "implemented"
+decision_ids = ["format.ber.values"]
+sources = [{ id = "itu:ITU-T.X.680-202102.pdf", authority_role = "current" }, { id = "itu:ITU-T.X.690-202102.pdf", authority_role = "current" }, { id = "itu:ITU-T.X.690-202109-Err1.pdf", authority_role = "current" }]
+statement = "The standalone BER decoder checks public values against caller-selected schemas, joins legal string fragments, and retains exact received bytes independently of typed projections. It does not relax DER or enable a PKI fallback."
+invariants = ["resource-bound", "validation", "work-bound"]
+target = "crates/brynja-encoding-ber/src/schema/read.rs#Decoder"
+positive_test = "crates/brynja-encoding-ber/tests/stream.rs#every_split_and_bytewise_preserve_exact_ranges"
+negative_test = "crates/brynja-encoding-ber/tests/stream.rs#truncation_trailing_data_and_terminal_errors"
+work_bound = "Charge cumulative framing and typed work for each document. Bound depth, elements, total input, per-value bytes, field probes, fragment assembly and macro work. Caller storage limits retained bytes, logical nodes and scratch."
+evidence_gap = "Named clause tests and the packaged platform matrix are first-party evidence. Independent review, a BER writer and the joint DER/BER acceptance campaign are separate steps."
+residual = "No secret output, rendering, syntax negotiation, certificate acceptance, DER normalization or CER. Agreed registered profiles are explicit; only six JAPAN/MARC CEX controls are supported until the missing JIS tables are available."
+mapping_rationale = "X.680 supplies the types and associated schemas. X.690 clause 8, with the corrected identifier example, defines primitive and constructed encodings, alternatives and transfer syntax boundaries."

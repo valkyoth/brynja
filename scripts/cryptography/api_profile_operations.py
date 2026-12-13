@@ -62,6 +62,9 @@ OPERATION_CONTRACTS = {
     "public-component": {
         "public-component-output": ("public-non-secret", "unchanged-destination", "not-applicable"),
     },
+    "ber-reading": {
+        "decode-public": ("public-non-secret", "not-applicable", "not-applicable"),
+    },
     "ber-framing": {
         "read-public-frame": ("public-non-secret", "not-applicable", "not-applicable"),
     },

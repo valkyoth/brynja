@@ -6,10 +6,12 @@ owners and legacy HKDF. See the [official directory](../README.md#workspace) for
 registry links and the [feature guide](facade-features.md) for what to select.
 Publication is not independent verification or authorization to use an unfinished protocol.
 
-The [v0.34.7 candidate](../release-notes/RELEASE_NOTES_0.34.7.md) adds an
-explicit, standalone BER framing reader for public bytes. BER and DER share
-dependency-free ASN.1 primitives, not acceptance policy. Neither the façade
-nor PKI enables BER. Typed BER decoding and writing are still planned.
+The [v0.34.8 candidate](../release-notes/RELEASE_NOTES_0.34.8.md) adds
+typed and schema-aware BER decoding of public data to the
+[internally tagged v0.34.7 framing reader](../release-notes/RELEASE_NOTES_0.34.7.md).
+BER and DER share dependency-free ASN.1 routines, not acceptance policy.
+Neither the façade nor PKI enables BER. BER writing and secret-output
+ownership are planned for v0.34.9.
 
 The internally tagged [v0.34.6 DER profile](../release-notes/RELEASE_NOTES_0.34.6.md)
 includes the [v0.34.5 guarded output](../release-notes/RELEASE_NOTES_0.34.5.md),

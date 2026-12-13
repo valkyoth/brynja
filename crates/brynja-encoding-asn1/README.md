@@ -28,7 +28,7 @@
 > [Official Brynja crate directory](https://github.com/valkyoth/brynja#workspace) · [Modern façade on crates.io](https://crates.io/crates/brynja).
 > This dependency-free `no_std` foundation is unpublished. Most applications
 > should select [strict DER](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-der)
-> or [BER framing](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-ber) instead.
+> or [BER decoding](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-ber) instead.
 
 The two codecs share identifiers and reusable ASN.1 contents checks.
 This crate has no framing policy, type dispatch, allocation, or `unsafe` code.
@@ -39,7 +39,9 @@ A successful lookup does **not** make a complete BER or DER value.
 | Identifier class, constructed bit and checked base-128 high tags | ✅ | ❌ |
 | Signed INTEGER minimality, binary OID groups and OID-IRI spelling | ✅ | ❌ |
 | Character alphabets, scalar checks and transfer repertoires | ✅ | ❌ |
-| ISO 2022 charts, multibyte pairs, combining marks, selected control operands | ✅ | ❌ |
+| ISO 2022 charts, multibyte pairs, combining marks and control operands | ✅ | ❌ |
+| Registered control syntax and bounded IR 108 macro processing | ✅ | ❌ |
+| Shared date, time, duration and interval syntax checks | ✅ | ❌ |
 | Six JAPAN/MARC IR 74 CEX operands by agreement with IR 168 in GL | ✅ | ❌ |
 | Full JIS C 6225:1979 CEX command and operand table | ❌ | ❌ |
 
@@ -68,10 +70,11 @@ not choose a register, authorize a shift or sanitize text for display. Other
 Japanese CEX commands remain unsupported until the missing standard is available.
 
 The calling codec owns length rules, end-of-contents, schema and string
-invocation policy. In particular, DER owns X.690 §11.4 restrictions. BER
-framing uses only the shared identifier logic. The hidden `__codec` module
-is a public implementation bridge between matched crate versions. Its chart
-and operand operations are not standalone string validators.
+invocation policy. In particular, DER owns X.690 §11.4 restrictions and
+canonical time spelling. BER framing uses only identifier logic. Typed BER
+and DER share syntax checks, not permission to accept a particular encoding.
+The hidden `__codec` module is a public implementation bridge between matched
+crate versions, not a standalone decoder.
 
 ## Hardware
 

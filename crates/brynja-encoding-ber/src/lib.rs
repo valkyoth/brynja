@@ -1,8 +1,12 @@
-//! Bounded incremental BER framing for public bytes.
+//! Bounded incremental BER decoding for public bytes.
 //!
 //! Use [`decode_exact`] for a slice or [`Reader`] across input chunks.
 //! Framing does not validate typed contents or authorize processing. For
 //! signed data, keep the exact original bytes and apply the protocol's rules.
+//!
+//! To check a value, select a [`BasicType`] or describe it with [`schema::Schema`].
+//! Only a finished typed document authorizes access to its checked nodes.
+//! This crate never selects a string repertoire or an open type from a tag alone.
 //!
 //! ```
 //! use brynja_encoding_ber::{BerLimits, Reader};
@@ -21,14 +25,21 @@
 #![forbid(unsafe_code)]
 
 pub use brynja_encoding_asn1::TagClass;
+pub use brynja_encoding_asn1::text::CharacterStringKind;
 
+mod basic;
 mod frame;
 mod header;
 mod limits;
 mod reader;
+pub mod schema;
 
+pub use basic::{
+    BasicType, BasicValue, Bits, Clock, Date, DecimalForm, DurationComponent, GeneralStringProfile,
+    OidArcs, Real, RealBase, Temporal, VideotexReentry, VideotexStringProfile,
+};
 pub use frame::{BerEvent, BerFrame, BerHeader, BerLength, Tag};
-pub use limits::{BerError, BerLimit, BerLimits};
+pub use limits::{BerError, BerLimit, BerLimits, DecodeError, DecodeLimits};
 pub use reader::Reader;
 
 /// Validate exactly one complete BER frame, without selecting a schema.

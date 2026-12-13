@@ -110,13 +110,13 @@ impl Area {
 
     // True consumes one delimiter. False delegates one complete step to
     // the outer decoder, which checks the real chart, shifts and accents.
-    pub(in super::super) fn delimiter(
+    pub(in super::super) fn delimiter<G: super::Graphics>(
         &mut self,
         (set, primary): (Set, c0::Set),
         octet: u8,
         rest: &[u8],
         pending: Pending,
-        invocation: GraphicContext,
+        invocation: GraphicContext<G>,
         previous: Adjacent,
     ) -> Result<bool, RegisteredError> {
         if pending == Pending::NONE {
@@ -124,7 +124,8 @@ impl Area {
         }
         if self.active()
             && (invocation.starts(primary, octet, rest)
-                || (set.c1_shift(octet) && matches!(invocation, GraphicContext::AfterReset(_))))
+                || (set.c1_shift(octet)
+                    && (!G::IMMEDIATE || matches!(invocation, GraphicContext::AfterReset(_)))))
         {
             return Ok(false);
         }

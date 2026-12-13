@@ -1,9 +1,10 @@
-"""Prevent the v0.34.7 inventory and the production dependency boundary from drifting."""
+"""Prevent the v0.34.8 inventory and the production dependency boundary from drifting."""
 import copy
 import tomllib
 import unittest
 
 import ber_progress as policy
+import der_hosted
 from ber_progress import ASN1, BER, DER, PKI, ROOT
 
 
@@ -31,14 +32,37 @@ class BerContract(unittest.TestCase):
             row, = (line for line in self.document.splitlines() if line.startswith('| ' + clause + ' |'))
             for replacement in ('', row + '\n' + row, row.replace(clause, '8.99', 1)):
                 with self.subTest(clause=clause), self.assertRaises(ValueError):
-                    policy.inventory(self.document.replace(row, replacement), self.tests['ber_framing'])
+                    policy.inventory(self.document.replace(row, replacement), self.tests)
 
     def test_no_changed_reader_tag_or_empty_future_case(self):
         for old, new in (('Reader::close', 'Reader::begin'), ('8.5 | 9', '8.5 | 10'),
                          ('8.11 | 17', '8.11 | 16'), ('Identifier and explicit value relationship; reject conflicting types', ''),
                          ('mixed_nesting_preserves_every_original_span', 'invented')):
             with self.subTest(field=old), self.assertRaises(ValueError):
-                policy.inventory(self.document.replace(old, new), self.tests['ber_framing'])
+                policy.inventory(self.document.replace(old, new), self.tests)
+
+    def test_hosted_suite_counts_match_archive(self):
+        packaged = {target: count for target, (_, _, count) in policy.SUITES.items()}
+        hosted = {t: n for t, n in der_hosted.SUITES.items() if t.startswith(('ber_', 'asn1_'))}
+        self.assertEqual(hosted, packaged)
+        self.assertEqual(sum(hosted.values()), 66)
+
+    def test_typed_witnesses_are_named_and_bound_to_the_clause(self):
+        for clause, (reader, *tests) in policy.READERS.items():
+            row, = (line for line in self.document.splitlines() if line.startswith('| ' + clause + ' |'))
+            for field in (reader, *tests):
+                with self.subTest(clause=clause, field=field), self.assertRaises(ValueError):
+                    policy.inventory(self.document.replace(row, row.replace(field, 'unknown')), self.tests)
+        for test in self.tests['ber_stream']:
+            with self.subTest(test=test), self.assertRaises(ValueError):
+                policy.inventory(self.document.replace(test, 'unknown'), self.tests)
+
+    def test_every_registered_test_is_required(self):
+        for target in self.tests.keys() - {'asn1_contents'}:
+            edited = copy.deepcopy(self.tests)
+            edited[target].pop()
+            with self.subTest(target=target), self.assertRaises(ValueError):
+                policy.inventory(self.document, edited)
 
     def test_no_codec_back_edges_or_permissive_features(self):
         for name, dependency in ((ASN1, DER), (ASN1, 'other'), (BER, DER), (DER, BER), (PKI, BER)):

@@ -121,7 +121,7 @@ local = ["NIST.FIPS.186-5.pdf", "NIST.SP.800-186.pdf", "NIST.SP.800-56Ar3.pdf"]
 
 [[domain]]
 id = "ber-foundation"
-milestones = ["0.34.7"]
+milestones = ["0.34.7", "0.34.8"]
 rfcs = []
 local = ["ITU-T.X.680-202102.pdf", "ITU-T.X.690-202102.pdf", "ITU-T.X.690-202109-Err1.pdf"]
 

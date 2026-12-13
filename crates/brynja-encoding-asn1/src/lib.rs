@@ -18,10 +18,15 @@ pub mod iri;
 mod iso2022;
 pub mod number;
 pub mod text;
+mod time;
 
 /// Implementation bridge for the exact-version Brynja codecs only.
 /// This is public for cross-crate access, not an application validator.
 #[doc(hidden)]
 pub mod __codec {
     pub use super::iso2022::*;
+    /// Calendar and time notation shared by both codecs.
+    pub mod time {
+        pub use crate::time::*;
+    }
 }

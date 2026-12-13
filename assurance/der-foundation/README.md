@@ -14,6 +14,17 @@ two primitive milestones in the same table. This proves at least one exact
 wire example per tag, not every permitted value. See the
 [repertoire limits and next gates](../../release-notes/RELEASE_NOTES_0.34.3.md#coverage-and-remaining-work).
 
+## Checking v0.34.8 typed BER and strict DER together
+
+The [v0.34.8 platform record](v0.34.8-platforms.tsv) covers both compilers
+and five native targets. Each combination runs 14 executables and 150 tests:
+61 BER, 5 shared ASN.1, 23 each through DER and PKI, and 38 external
+consumer cases. Four of the consumer cases compare the independent BER
+and DER boundaries. Native Linux ARM64 and RV64 use the same executable
+digests as the QEMU runs. The 196 rows represent 140 distinct binaries.
+The [typed inventory](../ber-foundation/README.md#typed-decoding) maps
+the BER tests to types and clauses. Writing BER is separate work.
+
 ## Checking v0.34.7 codec isolation
 
 The [BER clause map](../ber-foundation/README.md) describes the two
@@ -196,17 +207,17 @@ and extract it into a fresh private directory. No Rust checkout or registry
 access is needed on the test host; the toolchains must already be installed.
 
 From that directory run `python3 der_hosted.py` for the native target.
-The runner checks Cargo's resolved paths and all seven optimized test
+The runner checks Cargo's resolved paths and all fourteen optimized test
 executables: 14 framing and 9 typed-value cases on each of the leaf and PKI
 paths, plus 6 external-consumer reader cases, 4 framing writer cases,
-1 standalone basic value case, 19 schema cases, 2 isolation cases and 4 typed
-secret-output cases. The two new executables cover 5 shared ASN.1 and 12 BER cases.
+1 standalone basic value case, 19 schema cases, 4 isolation cases and 4 typed
+secret-output cases. The remaining nine executables cover 5 shared ASN.1 and 61 BER cases.
 It reports the SHA-256 of
 each executable alongside its compiler, target, suite and passing count.
 
 On the Linux builder, `--qemu aarch64-unknown-linux-musl` or
 `--qemu riscv64gc-unknown-linux-gnu` runs the same suites under user-mode
-emulation. Add `--keep-qemu-binaries NEW_DIR` to retain the fourteen tested ELFs.
+emulation. Add `--keep-qemu-binaries NEW_DIR` to retain all 28 ELFs from the two compilers.
 For native replay, check each hash on the destination and run each ELF with
 `--test-threads=1`; require the expected pass count, zero failed, ignored
 or filtered tests, and exit status zero.

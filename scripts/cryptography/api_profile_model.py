@@ -304,17 +304,20 @@ def validate_policy(policy: dict, surfaces: dict, root: Path = ROOT) -> dict[str
         fail("explicit unsafe or nonstandard rejections are incomplete")
     validate_cleanup(policy, root)
     semantic = {row["id"]: row for row in surfaces["surfaces"] if row["kind"] == "semantic"}
-    if len(semantic) != 138:
+    if len(semantic) != 139:
         fail("semantic capability count drifted")
     for name, profile in policy["profile"].items():
         validate_profile(name, profile, set(dimensions), policy)
     assignments = assignment_map(policy, set(semantic))
-    framing = 'ber-framing'
-    if {k for k, v in assignments.items() if v == framing} != {'format.ber.framing'}:
-        fail('public BER framing assignment drifted')
-    if (policy['profile'][framing]['secret_template'] != 'none'
-            or 'export' not in policy['profile'][framing]['forbidden']):
-        fail('BER framing cannot grant secret ownership or a writer')
+    for name, surface, label in (
+        ('ber-reading', 'format.ber.values', 'reader'),
+        ('ber-framing', 'format.ber.framing', 'framing'),
+    ):
+        if {k for k, v in assignments.items() if v == name} != {surface}:
+            fail(f'public BER {label} assignment drifted')
+        profile = policy['profile'][name]
+        if profile['secret_template'] != 'none' or 'export' not in profile['forbidden']:
+            fail(f'BER {label} cannot grant secret ownership or a writer')
     try:
         contracts.der_owner_contract.validate_profile(policy, assignments)
     except ValueError as error:

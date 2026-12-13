@@ -8222,7 +8222,7 @@ Exit criteria:
 
 ### v0.34.7 - BER Ownership And Bounded Framing
 
-Status: awaiting green CI
+Status: released
 
 See the [implementation and platform results](../release-notes/RELEASE_NOTES_0.34.7.md)
 and [BER clause map](../assurance/ber-foundation/README.md). This internal
@@ -8260,7 +8260,12 @@ Exit criteria:
 
 ### v0.34.8 - Complete Typed And Schema-Aware BER Decoding
 
-Status: planned
+Status: awaiting pentest
+
+See the [reader and platform results](../release-notes/RELEASE_NOTES_0.34.8.md)
+and [clause map](../assurance/ber-foundation/README.md). This internal
+milestone requires scoped review of the public BER decoder and shared
+ASN.1 changes. The v0.34.7 evidence exception does not carry forward.
 
 Plan scope: Decode the full BER value and schema inventory, including noncanonical alternatives, constructed strings and exact received bytes; expose bounded borrowed or caller-workspace values without requiring DER normalization.
 

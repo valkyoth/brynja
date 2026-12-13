@@ -268,7 +268,7 @@ def main() -> int:
     first = model.build_register(policy, surfaces)
     second = model.build_register(policy, surfaces)
     assert model.json_bytes(first) == model.json_bytes(second)
-    assert len(first["capabilities"]) == 138
+    assert len(first["capabilities"]) == 139
     poly = next(row for row in first["capabilities"] if row["id"] == "algorithm.poly1305")
     assert (poly["owner"], poly["profile"], poly["disposition"]) == ("0.31.0", "poly1305", "implemented")
     assert set(poly["operations"]) == {"import-key", "generate-authenticator", "verify-authenticator"}
@@ -308,6 +308,17 @@ def main() -> int:
     ber = next(row for row in first["capabilities"] if row["id"] == "format.ber.framing")
     assert (ber["owner"], ber["profile"], ber["disposition"]) == ("0.34.7", "ber-framing", "implemented")
     assert set(ber["operations"]) == {"read-public-frame"}
+    typed = next(row for row in first["capabilities"] if row["id"] == "format.ber.values")
+    assert (typed["owner"], typed["profile"], typed["disposition"]) == ("0.34.8", "ber-reading", "implemented")
+    assert set(typed["operations"]) == {"decode-public"}
+    def claim_typed_writer(policy, _surfaces):
+        profile = policy["profile"]["ber-reading"]
+        profile["forbidden"].remove("export")
+        profile["required"].append("export")
+    rejects(claim_typed_writer, "BER reader cannot grant")
+    def reassign_typed(policy, _surfaces):
+        next(a for a in policy["assignment"] if a["profile"] == "ber-reading")["profile"] = "public-format"
+    rejects(reassign_typed, "public BER reader assignment")
     def claim_ber_writer(policy, _surfaces):
         profile = policy["profile"]["ber-framing"]
         profile["forbidden"].remove("export")

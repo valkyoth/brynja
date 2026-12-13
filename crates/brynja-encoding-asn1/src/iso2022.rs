@@ -1,6 +1,7 @@
 //! ISO 2022 chart assignments and control operands. No wire codec is selected.
 //! The calling codec owns designation, invocation and fragment policy.
 
+pub mod controls;
 mod registered;
 pub use registered::{charts::*, ir73, ir77, ir107};
 

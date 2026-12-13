@@ -207,7 +207,8 @@ class ScopedRelease(unittest.TestCase):
         record = gate['RECORD'].read_text()
         source = gate['source_digest'](scoped.ROOT)
         def validate(record, source):
-            gate['validate'](record, source, '0.34.7')
+            gate['validate'](record, source, '0.34.8')
+        gate['validate'](record, '920eb6d55651d5826324cd3690748be9b9e9f1d99613ea88208ecc13f2d99c18', '0.34.7')
         gate['validate'](record, '364d1e7c249aae6f51efaad9041660be29b2bc7056a2b2cd8af3098bb0b96397', '0.34.6')
         # Preserve the tagged inputs as well as the reviewed DER-only helper change.
         gate['validate'](record, 'dc5ecf397574d87f0de587dfad7451833096908f2e44081c94a5f2b3203425af', '0.34.5')
@@ -421,7 +422,7 @@ class ScopedRelease(unittest.TestCase):
 
     def test_der_frozen_platform_record_keeps_each_execution_and_replay(self):
         for milestone in ('0.34.3', '0.34.4', '0.34.4-schema-update', '0.34.4-open-pair',
-                          '0.34.5', '0.34.6', '0.34.6-conformance', '0.34.7'):
+                          '0.34.5', '0.34.6', '0.34.6-conformance', '0.34.7', '0.34.8'):
             with self.subTest(milestone=milestone):
                 self.check_der_platform_record(milestone)
 
@@ -432,7 +433,7 @@ class ScopedRelease(unittest.TestCase):
         data = (root / f'assurance/der-foundation/v{milestone}-platforms.tsv').read_bytes()
         def verify(body):
             return progress.platform_report(body, milestone)
-        self.assertEqual(verify(data), 70 if milestone == '0.34.7' else 50)
+        self.assertEqual(verify(data), {'0.34.8': 140, '0.34.7': 70}.get(milestone, 50))
         if milestone == '0.34.7':
             for old, new in ((b'36', b'34'), (b'12', b'11'), (b'5', b'4')):
                 with self.assertRaisesRegex(ValueError, 'incomplete'):
@@ -535,14 +536,16 @@ class ScopedRelease(unittest.TestCase):
                 self.assertNotIn('DEFERRED', fixture(version, due=None, active=True))
 
     def test_fixed_limb_internal_milestone_is_scoped_and_does_not_publish(self):
-        plan = scoped.load('0.34.7')
+        plan = scoped.load('0.34.8')
         commands = {check['id']: check['command'] for check in plan['checks']}
-        self.assertEqual(len(commands), 56)
+        self.assertEqual(len(commands), 57)
         self.assertEqual(commands['ber-framing-contract'], ['python3', 'scripts/pki/test-ber-framing.py'])
         self.assertIn('ber-framing-contract', plan['ci_checks'])
         self.assertIn("codec-fuzz-controls", plan["ci_checks"])
-        self.assertNotIn('der-acceptance-evidence', commands)
-        self.assertEqual(plan['deferred_der_evidence'], '0.34.10')
+        self.assertEqual(commands['der-acceptance-evidence'], ['python3', 'scripts/pki/der_progress.py', '--require-evidence'])
+        self.assertNotIn('deferred_der_evidence', plan)
+        self.assertNotIn('der-acceptance-evidence', plan['ci_checks'])
+        self.assertIn('typed and schema-aware BER decoding', plan['scope'])
         self.assertEqual(commands['der-ownership'], ['python3', 'scripts/pki/check-der-consumer.py', '--require-complete'])
         self.assertIn('der-ownership', plan['ci_checks'])
         self.assertEqual(commands['der-cleanup'], ['python3', 'scripts/pki/check-der-cleanup.py'])
@@ -598,7 +601,7 @@ class ScopedRelease(unittest.TestCase):
         self.assertEqual(commands['facade-integration'],
             ['cargo', 'check', '--locked', '-p', 'brynja', '--no-default-features'])
         self.assertEqual(set(plan['ci_checks']), set(commands) -
-                         {'chacha20poly1305-packaged-endpoints', 'aes-leaf-identity', 'sbom', 'dependency-policy', 'advisories', 'gmac-public-consumer', 'aead-packaged-endpoints', 'ghash-package-controls', 'ghash-packaged-endpoints',
+                         {'der-acceptance-evidence', 'chacha20poly1305-packaged-endpoints', 'aes-leaf-identity', 'sbom', 'dependency-policy', 'advisories', 'gmac-public-consumer', 'aead-packaged-endpoints', 'ghash-package-controls', 'ghash-packaged-endpoints',
                           'ghash-packaged-runtime-x86', 'hkdf-package-runner-tests', 'hkdf-packaged-endpoints',
                           'aes-downstream-endpoints', 'aes-consumer-format',
                           'aes-consumer-lint-direct', 'aes-consumer-lint-facade'})
@@ -659,11 +662,11 @@ class ScopedRelease(unittest.TestCase):
                                  or 'check-aes-kani.py' in arg
                                  or 'check-aes-dataflow.py' in arg for arg in command))
         release = tomllib.loads((scoped.ROOT / 'release-crates.toml').read_text())
-        self.assertEqual(release['release']['version'], '0.34.7')
+        self.assertEqual(release['release']['version'], '0.34.8')
         self.assertEqual(release['release']['baseline'], '0.30.6')
-        self.assertEqual(release['crates']['brynja']['previous_version'], '0.34.6')
+        self.assertEqual(release['crates']['brynja']['previous_version'], '0.34.7')
         self.assertEqual(release['crates']['brynja']['change'], 'metadata')
-        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2', '0.31.3', '0.32.0', '0.32.1', '0.32.2', '0.33.0', '0.33.1', '0.33.2', '0.34.0', '0.34.1', '0.34.2', '0.34.3', '0.34.4', '0.34.5', '0.34.6', '0.34.7'])
+        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2', '0.31.3', '0.32.0', '0.32.1', '0.32.2', '0.33.0', '0.33.1', '0.33.2', '0.34.0', '0.34.1', '0.34.2', '0.34.3', '0.34.4', '0.34.5', '0.34.6', '0.34.7', '0.34.8'])
         for name in ('brynja-encoding-ber', 'brynja-encoding-der'):
             self.assertLess(publisher.PUBLISH_ORDER.index('brynja-encoding-asn1'), publisher.PUBLISH_ORDER.index(name))
         for name in ('brynja-encoding-asn1', 'brynja-encoding-ber', 'brynja-encoding-der'):
@@ -1051,7 +1054,7 @@ class ScopedRelease(unittest.TestCase):
             self.assertNotEqual(first, second)
             self.assertFalse(second.exists())
         self.assertTrue((stale / 'old-test-binary').is_file())
-        plan = scoped.load('0.34.7')
+        plan = scoped.load('0.34.8')
         for name in ('der-ownership-core', 'der-ownership-adapter', 'prime-field-foundation', 'fixed-limb-foundation', 'chacha20poly1305-vectors', 'poly1305-vectors'):
             self.assertTrue(next(c for c in plan['checks'] if c['id'] == name)['fresh_cargo_target'])
 

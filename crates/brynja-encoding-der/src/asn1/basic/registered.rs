@@ -3,14 +3,16 @@
 
 use super::{Asn1Error, BasicError, BasicType, VideotexReentry, VideotexStringProfile};
 use brynja_encoding_asn1::__codec::{
-    Adjacent, G0, GeneralStringProfile, Pending, RegisteredError, RegisteredKind, accented,
-    g0_designation, ir73, ir77, ir107,
+    Adjacent, G0, GeneralStringProfile, Pending, RegisteredError, RegisteredKind,
+    controls::{self, GraphicItem, Graphics},
+    g0_designation,
 };
-mod c0;
-mod c1;
-mod definition;
+mod c0 {
+    pub(super) use super::controls::Primary as Set;
+}
 mod g1;
 mod invocation;
+#[cfg(test)]
 mod ir108;
 
 const MALFORMED: RegisteredError = RegisteredError::InvalidCharacterString;
@@ -46,173 +48,115 @@ pub(super) fn validate(
         // No tighter caller limit; videotex applies the same ceiling to both APIs.
         return videotex(bytes, VideotexStringProfile::new(usize::MAX));
     }
-    walk(kind, bytes, profile, None)
+    controls::validate::<Registers>(kind, bytes, profile, None, Registers::initial)
 }
 
 pub(super) fn videotex(
     bytes: &[u8],
-    mut profile: VideotexStringProfile<'_>,
+    profile: VideotexStringProfile<'_>,
 ) -> Result<(), RegisteredError> {
-    if let Some(allowance) = profile.replay_allowance(bytes) {
-        profile.budget = allowance;
-        return with_session(bytes, profile);
-    }
-    walk(RegisteredKind::VideotexString, bytes, None, None)
-}
-
-// Reserve the fixed-size IR 108 dictionary only for strings that can use it.
-#[inline(never)]
-fn with_session<'a>(
-    bytes: &'a [u8],
-    profile: VideotexStringProfile<'a>,
-) -> Result<(), RegisteredError> {
-    let mut session = ir108::Session::new(profile);
-    walk(
+    let reentry = match profile.reentry {
+        VideotexReentry::RequireReset => controls::VideotexReentry::RequireReset,
+        VideotexReentry::Retain => controls::VideotexReentry::Retain,
+        VideotexReentry::Fresh => controls::VideotexReentry::Fresh,
+    };
+    let options = controls::VideotexStringProfile {
+        definitions: profile.definitions,
+        budget: profile.budget,
+        reentry,
+        presentation: profile.presentation,
+    };
+    controls::validate::<Registers>(
         RegisteredKind::VideotexString,
         bytes,
         None,
-        Some(&mut session),
-    )?;
-    session.finish()
+        Some(options),
+        Registers::initial,
+    )
 }
 
-fn walk<'a>(
-    kind: RegisteredKind,
-    mut bytes: &'a [u8],
-    profile: Option<GeneralStringProfile>,
-    mut session: Option<&mut ir108::Session<'a>>,
-) -> Result<(), RegisteredError> {
-    use RegisteredKind::{
-        GeneralString, GraphicString, ObjectDescriptor, TeletexString, VideotexString,
-    };
-    let (mut current, has_delete) = match kind {
-        GraphicString | ObjectDescriptor => (G0::IR_6, false),
-        GeneralString => (G0::IR_6, true),
-        TeletexString | VideotexString => (G0::IR_102, true),
-        _ => return Err(RegisteredError::UnsupportedRepertoire),
-    };
-    let mut pending = Pending::NONE;
-    let mut primary = c0::Set::initial(kind, profile);
-    use g1::State;
-    let mut g1 = State::Empty;
-    let mut supplementary = c1::Set::initial(kind);
-    let mut area = c1::Area::OUTSIDE;
-    let mut adjacent = Adjacent::OTHER;
-    while let Some((&octet, rest)) = bytes.split_first() {
-        let item = bytes;
-        bytes = rest;
-        let previous = adjacent;
-        let plain = pending == Pending::NONE;
-        adjacent = Adjacent::OTHER;
-        let graphics = c1::GraphicContext::Ordinary(current, g1);
-        if area.delimiter(
-            (supplementary, primary),
-            octet,
-            rest,
+#[derive(Clone, Copy)]
+struct Registers(G0, g1::State);
+
+impl Registers {
+    fn initial(chart: G0) -> Self {
+        Self(chart, g1::State::Empty)
+    }
+}
+impl Graphics for Registers {
+    const IMMEDIATE: bool = true;
+
+    fn active(self, chart: G0) -> bool {
+        self.1.left().is_none() && self.0 == chart
+    }
+    fn delete_is_graphic(self) -> bool {
+        self.1.left().is_some()
+    }
+    fn rpc(self, bytes: &[u8]) -> Option<&[u8]> {
+        controls::direct_character(bytes, |prefix, input| {
+            direct_unit((self.0, self.1), prefix, input)
+        })
+    }
+
+    fn step<'a>(
+        &mut self,
+        item: GraphicItem,
+        bytes: &'a [u8],
+    ) -> Result<(Pending, Adjacent, &'a [u8]), RegisteredError> {
+        let GraphicItem {
+            kind,
+            primary,
             pending,
-            graphics,
             previous,
-        )? {
-            continue;
+            ..
+        } = item;
+        let (&first, tail) = bytes.split_first().ok_or(MALFORMED)?;
+        if self.1.at(first).is_some() {
+            return self.1.read(pending, previous, bytes);
         }
-        if g1.at(octet).is_some() {
-            (pending, adjacent, bytes) = g1.read(pending, previous, item)?;
-            continue;
-        }
-        match octet {
-            // SPACE is independent of G0: it can be underlined or turn a
-            // pending diacritic into its separate graphic (T.61 §4.1.3.1).
-            0x20 => {
-                adjacent = Adjacent::space(pending);
-                pending = pending.space()?;
-            }
-            b if primary.super_shift(b)
-                || (matches!(b, 0x0e | 0x0f) && primary.locking_shifts()) =>
-            {
-                (pending, adjacent, bytes) = invocation::change(
-                    kind,
-                    primary,
-                    (&mut current, &mut g1),
-                    pending,
-                    previous,
-                    item,
-                )?;
-            }
-            // ESC has its own parser below, even when no C0 set is designated.
-            0x1f if primary.is_ir135() && plain => {
-                let mut local = graphics;
-                bytes = definition::read(item, supplementary, &mut local, &mut primary)?;
-            }
-            0x00..=0x1a | 0x1c..=0x1f => {
-                bytes = primary.consume(octet, rest, pending, previous, graphics)?;
-                if primary.is_backspace(octet) {
-                    adjacent = c0::backspace(previous, primary, bytes)?;
-                }
-            }
-            0x80..=0x9f if supplementary.definition_start(octet) && plain => {
-                let mut local = graphics;
-                bytes = definition::read(item, supplementary, &mut local, &mut primary)?;
-                if let c1::GraphicContext::Ordinary(next, state) = local {
-                    (current, g1) = (next, state);
-                }
-            }
-            0x80..=0x9f => {
-                bytes = supplementary.consume(octet, rest, pending, graphics, previous, primary)?
-            }
-            0x7f if has_delete && pending == Pending::NONE => (),
-            0x1b => {
-                let (&intermediate, rest) = rest.split_first().ok_or(MALFORMED)?;
-                if intermediate == b'!' {
-                    if kind != GeneralString || pending != Pending::NONE {
-                        return Err(RegisteredError::UnsupportedRepertoire);
-                    }
-                    (primary, bytes) = primary.replace(rest, previous, graphics)?;
-                    adjacent = previous;
-                    continue;
-                }
-                if intermediate == b'%' {
-                    if kind != VideotexString || pending != Pending::NONE {
-                        return Err(RegisteredError::UnsupportedRepertoire);
-                    }
-                    // This is a whole coding system, not a G0 replacement.
-                    // On standard return the outer G0, G1 and C1 stay intact.
-                    bytes = session
-                        .as_deref_mut()
-                        .ok_or(RegisteredError::UnsupportedRepertoire)?
-                        .segment(rest)?;
-                    continue;
-                }
-                if let Some((next, tail)) = c1::Set::designation(intermediate, rest)? {
-                    (supplementary, bytes) = supplementary.replace(next, tail, kind, pending)?;
-                    // This designation selects the filing marker, not a new text operand.
-                    if bytes.first().is_some_and(|&b| next.filing_operand(b)) {
-                        adjacent = previous;
-                    }
-                    continue;
-                }
-                (pending, adjacent, bytes) = invocation::change(
-                    kind,
-                    primary,
-                    (&mut current, &mut g1),
-                    pending,
-                    previous,
-                    item,
-                )?;
-            }
+        match first {
+            b' ' => Ok((pending.space()?, Adjacent::space(pending), tail)),
             0x21..=0x7e => {
-                let prefix = pending;
-                (pending, bytes) = pending.consume(current, octet, rest)?;
-                adjacent = previous.graphic(current, octet, prefix)?;
+                let (next, rest) = pending.consume(self.0, first, tail)?;
+                Ok((next, previous.graphic(self.0, first, pending)?, rest))
             }
-            0x7f => return Err(MALFORMED),
-            0xa0..=0xff => return Err(RegisteredError::UnsupportedRepertoire),
+            0xa0..=0xff => Err(RegisteredError::UnsupportedRepertoire),
+            _ => invocation::change(
+                kind,
+                primary,
+                (&mut self.0, &mut self.1),
+                pending,
+                previous,
+                bytes,
+            ),
         }
     }
-    if pending == Pending::NONE && area.may_finish(adjacent) {
-        Ok(())
-    } else {
-        Err(MALFORMED)
-    }
+}
+
+fn direct_unit(
+    (g0, g1): (G0, g1::State),
+    prefix: Pending,
+    bytes: &[u8],
+) -> Option<(Pending, &[u8])> {
+    let (&byte, rest) = bytes.split_first()?;
+    let next = match (g1.at(byte), byte) {
+        (Some(set), _) if set.accepts_prefix(prefix, byte | 0x80) => {
+            set.graphic(byte | 0x80).ok()?
+        }
+        (Some(_), _) => return None,
+        (_, 0x20) if prefix != Pending::NONE => prefix.space().ok()?,
+        (_, 0x21..=0x7e) => {
+            let (next, tail) = prefix.consume(g0, byte, rest).ok()?;
+            // A multibyte cell is one character. Do not treat multi-mark
+            // clusters consumed in a single parser step as one operand.
+            if g0.is_multibyte() || tail.len() == rest.len() {
+                return Some((next, tail));
+            }
+            return None;
+        }
+        _ => return None,
+    };
+    Some((next, rest))
 }
 
 #[cfg(test)]

@@ -1,7 +1,7 @@
 //! Calendar, ordinal and ISO week dates in extended notation (X.680 Table 7).
 
+use super::days_in_month;
 use super::pair;
-use crate::asn1::time::days_in_month;
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(super) enum Form {
@@ -22,10 +22,12 @@ enum Year {
     Large(usize),
 }
 
-pub(super) struct Date {
+/// Valid extended date and the month boundary needed for leap-second checks.
+pub struct Date {
     pub(super) form: Form,
     year: Year,
-    pub(super) edge: Edge,
+    /// Position relative to a calendar month.
+    pub edge: Edge,
 }
 
 impl Date {
@@ -35,9 +37,13 @@ impl Date {
 }
 
 #[derive(Clone, Copy, Eq, PartialEq)]
-pub(super) enum Edge {
+/// Month boundary in the calendar corresponding to any date notation.
+pub enum Edge {
+    /// First day.
     First,
+    /// Last day.
     Last,
+    /// Neither boundary or no single day.
     Other,
 }
 
@@ -127,7 +133,9 @@ fn ordinal_edge(r: u16, mut day: u16) -> Option<Edge> {
     Some(month_edge(day, 31))
 }
 
-pub(super) fn parse(bytes: &[u8]) -> Option<Date> {
+/// Check a complete extended date from X.680 Table 7.
+#[must_use]
+pub fn parse(bytes: &[u8]) -> Option<Date> {
     let (sign, body) = match bytes.split_first()? {
         (&s @ (b'-' | b'+'), rest) => (Some(s), rest),
         _ => (None, bytes),

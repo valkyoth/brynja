@@ -251,16 +251,4 @@ fn decimal_four(input: &[u8], start: usize) -> Result<u16, Asn1Error> {
     Ok(value)
 }
 
-pub(super) const fn days_in_month(year: u16, month: u8) -> u8 {
-    match month {
-        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
-        4 | 6 | 9 | 11 => 30,
-        2 if is_leap_year(year) => 29,
-        2 => 28,
-        _ => 0,
-    }
-}
-
-const fn is_leap_year(year: u16) -> bool {
-    (year.is_multiple_of(4) && !year.is_multiple_of(100)) || year.is_multiple_of(400)
-}
+pub(super) use brynja_encoding_asn1::__codec::time::days_in_month;

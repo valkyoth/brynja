@@ -64,3 +64,42 @@ fn framing_does_not_infer_a_type_or_an_agreement() -> Result<(), &'static str> {
     );
     Ok(())
 }
+
+
+const TYPED: ber::DecodeLimits = ber::DecodeLimits {
+    framing: LIMITS,
+    value_bytes: 4096,
+    work: 8192,
+};
+
+#[test]
+fn boolean_value_and_der_membership_are_independent() -> Result<(), &'static str> {
+    let limits = strict().map_err(|_| "limits")?;
+    for b in 0..=u8::MAX {
+        let wire = [1, 1, b];
+        assert_eq!(super::ber_flag(&wire, TYPED), Ok(Some(b != 0)));
+        assert_eq!(BasicType::Boolean.decode_exact::<8>(&wire, limits).is_ok(), matches!(b, 0 | 255));
+    }
+    Ok(())
+}
+
+#[test]
+fn ber_scalar_alternatives_do_not_relax_der() -> Result<(), &'static str> {
+    use ber::BasicType as B;
+    let limits = strict().map_err(|_| "limits")?;
+    for (basic, strict, wire) in [
+        (B::BitString, BasicType::BitString, &[3, 2, 1, 1][..]),
+        (B::OctetString, BasicType::OctetString, &[0x24, 2, 4, 0]),
+        (B::Real, BasicType::Real, &[9, 3, 0x90, 1, 3]),
+        (B::UtcTime, BasicType::UtcTime, b"\x17\x0b8201021200Z"),
+        (B::GeneralizedTime, BasicType::GeneralizedTime, b"\x18\x0a1985110621"),
+        (B::Duration, BasicType::Duration, b"\x1f\x22\x040Y1D"),
+        (B::GeneralString, BasicType::GeneralString, b"\x1b\x04\x1b(BX"),
+    ] {
+        let mut scratch = [0; 24];
+        let value = basic.decode_exact::<8>(wire, TYPED, &mut scratch).map_err(|_| "BER")?;
+        assert_eq!(value.encoded(), wire);
+        assert!(strict.decode_exact::<8>(wire, limits).is_err());
+    }
+    Ok(())
+}

@@ -523,6 +523,18 @@
     },
     {
       "decision": {
+        "code_target": "crates/brynja-encoding-ber/src/schema/read.rs#Decoder",
+        "disposition": "implemented",
+        "domain": "pkix",
+        "owner": "0.34.8",
+        "rationale": "Explicit public BER schemas check typed contents, alternatives, membership and fragments within cumulative limits. Only successful completion releases nodes with exact received ranges. No BER writer or PKI fallback.",
+        "sources": ["itu:ITU-T.X.680-202102.pdf", "itu:ITU-T.X.690-202102.pdf", "itu:ITU-T.X.690-202109-Err1.pdf"],
+        "test_target": "crates/brynja-encoding-ber/tests/stream.rs#every_split_and_bytewise_preserve_exact_ranges"
+      },
+      "id": "format.ber.values"
+    },
+    {
+      "decision": {
         "code_target": "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue",
         "disposition": "implemented",
         "domain": "pkix",
@@ -1712,5 +1724,5 @@
     }
   ],
   "schema": 1,
-  "source_ledger_sha256": "2e027f99bc9aa7ca9355c57c44c5fc14de6dcd4a5d0f366f05c88dd4ca454cba"
+  "source_ledger_sha256": "6a6182a75fa6524f5c58edabce2afe9960a29cc9346af042e3eee1be015e7380"
 }

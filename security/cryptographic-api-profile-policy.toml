@@ -52,7 +52,7 @@ sha256 = "c12e1861c0763573ba9c198d74622eda4615abe4777420e6103b14665ea8c856"
 
 [[reviewed-source]]
 path = "scripts/pki/check-der-consumer.py"
-sha256 = "748eb199972625f44aaf7336bbd386efbb7876b3b4f9bcb971a102e81439da5b"
+sha256 = "87f26180dbd8eae2930f8fb3ae9c0425af3999e91d0c26c54956f70053e9fbfa"
 
 [[reviewed-source]]
 path = "crates/brynja-cipher-aes/src/aes.rs"
@@ -431,7 +431,7 @@ partial_failure_policy = "clear-complete-secret-destination"
 [schema]
 version = 1
 milestone = "0.24.15"
-surface_register_sha256 = "821ed35a8eee5abdbfb5dfca90cbbf25a715884b00409896925795e356e7552c"
+surface_register_sha256 = "b00354ca8f2a873317414f685df9376d0f0125efe05c3c6ef2be78b02bebdb48"
 
 [api]
 dimensions = [
@@ -866,6 +866,23 @@ output_classification = "public-non-secret"
 partial_failure_policy = "not-applicable"
 verification = "not-applicable"
 
+# v0.34.8: only a complete public document is released. Scratch is caller-owned.
+[profile.ber-reading]
+kind = "format"
+secret_template = "none"
+required = ["operation-direction", "byte-input", "one-shot", "incremental-state", "buffers", "no-std", "import"]
+forbidden = ["bit-input", "extendable-output", "generation", "reset", "clone", "snapshot", "export"]
+caller_owned = ["ownership"]
+not_applicable = ["fixed-output", "verification", "overlap", "provider", "backend", "cancellation"]
+optional_isolated = ["hosted-adapter"]
+internal_only = []
+consumers = ["consumer:protocol", "consumer:application"]
+
+[profile.ber-reading.operations.decode-public]
+output_classification = "public-non-secret"
+partial_failure_policy = "not-applicable"
+verification = "not-applicable"
+
 [profile.public-format]
 kind = "format"
 secret_template = "none"
@@ -1136,6 +1153,10 @@ ids = ["format.asn1.values", "format.delegated-credential", "format.ml-kem-pkix-
 [[assignment]]
 profile = "ber-framing"
 ids = ["format.ber.framing"]
+
+[[assignment]]
+profile = "ber-reading"
+ids = ["format.ber.values"]
 
 [[assignment]]
 profile = "der-format"
@@ -1627,11 +1648,11 @@ sha256 = "4b62ecc19b24367654a1b44a3d1a916e5942c28fd17865816a8981c06267fc64"
 
 [[reviewed-source]]
 path = "scripts/cryptography/api_profile_operations.py"
-sha256 = "191a1cfa95bf23983ef73edf7b80a65a9803bdfe00a5d6a0e4ea47d2c6f644f7"
+sha256 = "f9edc96642787c108281b9c2ea34148401bbb20944565e6d927bfe48b0d53f6a"
 
 [[reviewed-source]]
 path = "scripts/cryptography/api_profile_model.py"
-sha256 = "8ddb5236e0cc299a2586c435ff1ff56809296b14f68403331a1cb38576fcdf8e"
+sha256 = "b798adac59342f460def1d9f0c90286563b8a566317d5ab5ad2b58174eba1dc9"
 
 [[reviewed-source]]
 path = "scripts/cryptography/check-secret-owner-compiler.py"
@@ -1651,7 +1672,7 @@ sha256 = "107bfea74f0dacc422e930332485ac3279a70a087fc74a30d3628196c676779d"
 
 [[reviewed-source]]
 path = "scripts/cryptography/test-api-profiles.py"
-sha256 = "c1db33524ce37522a93f6956efff11ae2319bf9a19e2b82f45e716a0512b7585"
+sha256 = "7097203791c7b1927b2cb594852127b3739a19cd637ee69056336487b159a1fe"
 
 [[reviewed-source]]
 path = "crates/brynja-aead-chacha20poly1305/src/lib.rs"

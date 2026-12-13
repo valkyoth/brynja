@@ -1,7 +1,7 @@
 {
-  "policy_sha256": "4477a2274f2530c2b8cd9b9a8132f75420cdc944ed89ba34e2dd05c6f7c2bf0d",
+  "policy_sha256": "b6c8202e9dff34b034f10c5b82aeba7fbd1b4c9a4ec937d8cb8593a91d571944",
   "schema": 2,
-  "source_ledger_sha256": "2e027f99bc9aa7ca9355c57c44c5fc14de6dcd4a5d0f366f05c88dd4ca454cba",
+  "source_ledger_sha256": "6a6182a75fa6524f5c58edabce2afe9960a29cc9346af042e3eee1be015e7380",
   "surfaces": [
     {
       "code_target": "crates/brynja-crypto/src/aes.rs",
@@ -649,6 +649,21 @@
       "owner": "0.34.7",
       "rationale": "Explicit standalone BER framing admits definite lengths and constructed indefinite lengths within fixed limits. It selects no ASN.1 type, delivers no typed or secret output, and changes no DER or PKI acceptance rule.",
       "test_target": "crates/brynja-encoding-ber/tests/framing.rs#mixed_nesting_preserves_every_original_span"
+    },
+    {
+      "code_target": "crates/brynja-encoding-ber/src/schema/read.rs#Decoder",
+      "disposition": "implemented",
+      "domain": "pkix",
+      "id": "format.ber.values",
+      "kind": "semantic",
+      "normative_sources": [
+        "itu:ITU-T.X.680-202102.pdf",
+        "itu:ITU-T.X.690-202102.pdf",
+        "itu:ITU-T.X.690-202109-Err1.pdf"
+      ],
+      "owner": "0.34.8",
+      "rationale": "Explicit public BER schemas check typed contents, alternatives, membership and fragments within cumulative limits. Only successful completion releases nodes with exact received ranges. No BER writer or PKI fallback.",
+      "test_target": "crates/brynja-encoding-ber/tests/stream.rs#every_split_and_bytewise_preserve_exact_ranges"
     },
     {
       "code_target": "crates/brynja-tls/src/delegated_credentials.rs",

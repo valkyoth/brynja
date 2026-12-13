@@ -29,9 +29,10 @@
 > This standalone crate is unpublished. Choose it explicitly for BER. For strict DER, use
 > [brynja-encoding-der](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-der).
 
-Read one BER frame from a slice or a sequence of chunks, without allocation,
-recursion, `std`, or third-party dependencies. This version checks structure,
-not the ASN.1 type, its contents, a signature or a certificate.
+Decode public BER bytes without allocation, recursion, `std` or third-party
+dependencies. Choose **framing** to find boundaries, **BasicType** to check
+one known value, or **Schema** to validate a document. The application
+chooses the type. Nothing here verifies a signature or certificate.
 
 | Capability | Implemented | Independently verified |
 | --- | :---: | :---: |
@@ -39,10 +40,38 @@ not the ASN.1 type, its contents, a signature or a certificate.
 | Short and long lengths (1–126 digits, including leading zeroes) fitting `usize` | ✅ | ❌ |
 | Mixed definite and indefinite constructed values, exact terminator handling | ✅ | ❌ |
 | Fragmented input, exact original byte ranges, explicit per-document ceilings | ✅ | ❌ |
-| Typed or schema-aware decoding, including joining constructed strings | ❌ | ❌ |
+| BOOLEAN, INTEGER, ENUMERATED, REAL, NULL, OIDs and IRIs | ✅ | ❌ |
+| Primitive and nested constructed bit, octet and character strings | ✅ | ❌ |
+| Time types, dates, durations and intervals | ✅ | ❌ |
+| SEQUENCE, SET, OF, CHOICE, tagging, OPTIONAL and DEFAULT | ✅ | ❌ |
+| Bound open fields, EXTERNAL, INSTANCE OF, EMBEDDED PDV and CHARACTER STRING | ✅ | ❌ |
+| Six optional JAPAN/MARC IR 74 CEX commands | ✅ | ❌ |
+| Full Japanese JIS C 6225:1979 CEX command and operand table | ❌ | ❌ |
 | Encoding, streaming output and secret-output ownership | ❌ | ❌ |
 
-## Read a single document
+## Decode a value
+
+```rust
+use brynja_encoding_ber::{BasicType, BerLimits, DecodeLimits};
+
+let limits = DecodeLimits {
+    framing: BerLimits { input_bytes: 32, depth: 2, nodes: 4, work: 36 },
+    value_bytes: 8, work: 64,
+};
+// Indefinite OCTET STRING containing two fragments.
+let wire = b"\x24\x80\x04\x01A\x04\x01B\0\0";
+let mut joined = [0; 2];
+let value = BasicType::OctetString.decode_exact::<2>(wire, limits, &mut joined)?;
+assert_eq!(value.payload(), b"AB");
+assert_eq!(value.encoded(), wire);
+# Ok::<(), brynja_encoding_ber::DecodeError>(())
+```
+
+The same logical value can have multiple BER encodings. Keep the original
+bytes when a protocol requires them. Use the strict DER codec if the protocol
+requires canonical DER; never retry a DER failure as BER.
+
+## Read a single frame
 
 ```rust
 use brynja_encoding_ber::{BerLimits, Reader};
@@ -80,6 +109,28 @@ depth permits a primitive root. A declared payload must fit before descent.
 `Incomplete` means more bytes were needed at end of input. A limit error is
 not a judgment about syntax. Errors end this reader; bound retries separately.
 No BER operation enables a permissive mode in DER.
+
+## Decode a schema
+
+Build trusted descriptors once. For example, a `Schema::set` associates
+each field with its declared index, independent of wire order. A missing
+DEFAULT has no encoded node. Use the field's `default_encoding()` if needed.
+Choose CHOICE arms, historical repertoires and open-type bindings explicitly.
+Validation is not display sanitization. Never send raw contents to a terminal.
+
+| Storage or budget | How to size it |
+| --- | --- |
+| `Slot::EMPTY` array | One slot per semantic node, not per string fragment |
+| Scratch bytes | Sum of joined payloads, excluding BIT STRING count octets; allow another payload for GeneralString ESC Fe conversion |
+| Retained input | For `Schema::decoder`, room for the original document, including all headers and terminators |
+| `DecodeLimits::value_bytes` | Maximum individual payload after assembly |
+| `DecodeLimits::work` | Additional cumulative work for matching fields, joining fragments and checking values |
+
+Use `Schema::decode_exact` for slices. With a decoder, call `feed` for each
+chunk, then `finish` at the end of input. Only success returns a `Document`.
+Storage may have changed on error; it is for **public data only**. See the
+[schema example](https://github.com/valkyoth/brynja/blob/main/crates/brynja-encoding-ber/src/schema.rs)
+and [coverage and limitations](https://github.com/valkyoth/brynja/blob/main/assurance/ber-foundation/README.md).
 
 ## Hardware
 

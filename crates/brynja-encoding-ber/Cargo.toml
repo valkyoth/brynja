@@ -5,9 +5,9 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Bounded, incremental ASN.1 BER framing without allocation"
+description = "Bounded, incremental ASN.1 BER framing and schema-directed decoding without allocation"
 publish = ["crates-io"]
-include = ["Cargo.toml", "LICENSE-APACHE", "LICENSE-MIT", "README.md", "src/**/*.rs", "tests/framing.rs"]
+include = ["Cargo.toml", "LICENSE-APACHE", "LICENSE-MIT", "README.md", "src/**/*.rs", "tests/framing.rs", "tests/values.rs", "tests/strings.rs", "tests/schema.rs", "tests/associated.rs", "tests/stream.rs", "tests/temporal.rs", "tests/tags.rs"]
 
 [features]
 default = []

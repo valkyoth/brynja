@@ -1,0 +1,68 @@
+# v0.34.8 — Typed and schema-aware BER decoding
+
+**Internal candidate for review.** No publication, new façade feature, change
+to the PKI import path or BER option in DER. This milestone reads **public**
+bytes. It does not write BER, manage secret output, implement CER, authenticate
+a message or interpret an arbitrary ASN.1 module.
+
+## Choosing the API
+
+| Input contract | Reader | Result |
+| --- | --- | --- |
+| Find one frame | `Reader` or free `decode_exact` | Original ranges only; contents are opaque |
+| One known basic type | `BasicType::decode_exact` | Checked value, original encoding and logical payload |
+| Trusted schema and a complete slice | `Schema::decode_exact` | Document with semantic nodes and exact ranges |
+| Trusted schema across chunks | `Schema::decoder`, `feed`, `finish` | Document only on successful end-of-input; caller provides retained bytes |
+
+The [BER README](../crates/brynja-encoding-ber/README.md) shows the storage
+and work limits. Schema nodes reference the received document. Joining a
+fragmented value does not replace its encoding. A missing DEFAULT does not
+create a node. On error there is no document; caller buffers are not
+transactional or secret-clearing storage.
+
+The [clause map](../assurance/ber-foundation/README.md) connects each type
+family to the applicable rules and tests. The schema chooses the allowed
+alternatives, including legacy strings, tags and open types. BIT STRING can
+have ignored padding bits, TRUE need not be FF, and a SET does not have to
+arrive in DER order. A successful BER decode is not a DER check. Validate the
+exact bytes under the protocol's required transfer syntax.
+
+## Shared rules and limits
+
+- The dependency-free [ASN.1 foundation](../crates/brynja-encoding-asn1)
+  shares time grammar and registered control handling. The DER adapter retains
+  canonical spelling and state-selection rules. Both codecs remain `no_std`.
+- Tags fit `u64`; lengths and offsets fit `usize`. Checked conversions may
+  reject a value wider than the requested numeric representation. Time
+  precision and offsets are preserved; era selection and clock interpretation
+  belong to the application.
+- Character validation is not display sanitization. The agreed JAPAN/MARC
+  profile supports six IR 74 CEX commands. Other commands remain unavailable
+  pending the JIS C 6225:1979 tables. An identifier alone cannot opt in.
+
+## Reproduction and evidence
+
+- `python3 scripts/pki/test-ber-framing.py` checks the inventory and isolation.
+  The [61 packaged tests](../crates/brynja-encoding-ber/tests) include
+  alternate encodings, field membership, exact spans, every split of a
+  nested document, malformed fragments, explicit end-of-input and limits.
+- `python3 scripts/pki/check-der-consumer.py --require-complete` checks
+  offline packages on Rust 1.90.0 and 1.100.1, including Cortex-M compilation,
+  both strict entry points and the original 284 feature-inclusive DER library
+  tests. Added consumer tests distinguish valid BER from DER in the same graph.
+- The [platform record](../assurance/der-foundation/v0.34.8-platforms.tsv)
+  has 150 tests per compiler and execution target. Native Linux x86-64, ARM64
+  and RV64, Apple Silicon and Windows x86-64 MSVC (host CPU guest, VBS and
+  Memory Integrity running) account for 140 executables. The 56 Linux QEMU
+  replays use the same ARM64 and RV64 executable digests.
+- The 32-bit i686 musl build ran 377 ASN.1, BER, DER and PKI tests under
+  QEMU on Rust 1.90.0. s390x was compile-checked, not executed. The two
+  existing Kani harnesses for short DER numeric normalization also passed;
+  they do not prove the BER decoder. The crate README fixtures ran 90
+  examples on each compiler.
+
+These are first-party results. Independent review and the final release
+checks remain outstanding. The v0.34.7-only DER evidence exception has
+expired. The older DER campaign is **not** a run on this shared code.
+[v0.34.9 and v0.34.10](../docs/RELEASE_PLAN.md#v0349---ber-typed-encoding-and-streaming-output)
+own writing and joint DER/BER acceptance respectively.

@@ -30,28 +30,28 @@ ASSOCIATED = Path("crates/brynja-encoding-der/src/schema/associated.rs")
 DURATION = Path("crates/brynja-encoding-der/src/asn1/basic/duration.rs")
 GENERAL_TIME = Path("crates/brynja-encoding-der/src/asn1/basic/general_time.rs")
 PROFILE = Path("crates/brynja-encoding-der/src/asn1/basic/profile.rs")
-GENERAL_DATE = Path("crates/brynja-encoding-der/src/asn1/basic/general_time/date.rs")
+GENERAL_DATE = Path("crates/brynja-encoding-asn1/src/time/date.rs")
 INTERVAL = Path("crates/brynja-encoding-der/src/asn1/basic/general_time/interval.rs")
 REGISTERED = Path("crates/brynja-encoding-der/src/asn1/basic/registered.rs")
 GRAPHICS = Path("crates/brynja-encoding-asn1/src/iso2022/registered/graphics.rs")
 GREEK = Path("crates/brynja-encoding-asn1/src/iso2022/registered/greek.rs")
 BLISS = Path("crates/brynja-encoding-asn1/src/iso2022/registered/bliss.rs")
 STACKS = Path("crates/brynja-encoding-asn1/src/iso2022/registered/stacks.rs")
-C0 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/c0.rs")
-C1 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/c1.rs")
-C1_AREAS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/c1/areas.rs")
-DEFINITION = Path("crates/brynja-encoding-der/src/asn1/basic/registered/definition.rs")
+C0 = Path("crates/brynja-encoding-asn1/src/iso2022/controls/c0.rs")
+C1 = Path("crates/brynja-encoding-asn1/src/iso2022/controls/c1.rs")
+C1_AREAS = Path("crates/brynja-encoding-asn1/src/iso2022/controls/c1/areas.rs")
+DEFINITION = Path("crates/brynja-encoding-asn1/src/iso2022/controls/definition.rs")
 INVOCATION = Path("crates/brynja-encoding-der/src/asn1/basic/registered/invocation.rs")
 G1 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/g1.rs")
 IR73 = Path("crates/brynja-encoding-asn1/src/iso2022/registered/ir73.rs")
 IR77 = Path("crates/brynja-encoding-asn1/src/iso2022/registered/ir77.rs")
 IR107 = Path("crates/brynja-encoding-asn1/src/iso2022/registered/ir107.rs")
-IR108 = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108.rs")
-IR108_REGISTERS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108/registers.rs")
-IR108_TEXT = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108/registers/text.rs")
-IR108_MACROS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108/macros.rs")
-IR108_RESET = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108/reset.rs")
-IR108_WIRE = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108/wire.rs")
+IR108 = Path("crates/brynja-encoding-asn1/src/iso2022/controls/ir108.rs")
+IR108_REGISTERS = Path("crates/brynja-encoding-asn1/src/iso2022/controls/ir108/registers.rs")
+IR108_TEXT = Path("crates/brynja-encoding-asn1/src/iso2022/controls/ir108/registers/text.rs")
+IR108_MACROS = Path("crates/brynja-encoding-asn1/src/iso2022/controls/ir108/macros.rs")
+IR108_RESET = Path("crates/brynja-encoding-asn1/src/iso2022/controls/ir108/reset.rs")
+IR108_WIRE = Path("crates/brynja-encoding-asn1/src/iso2022/controls/ir108/wire.rs")
 MULTIBYTE = Path("crates/brynja-encoding-asn1/src/iso2022/registered/multibyte.rs")
 BASIC_PROOFS = Path("crates/brynja-encoding-der/src/asn1/basic/proofs.rs")
 REAL = Path("crates/brynja-encoding-der/src/asn1/basic/real.rs")
@@ -71,7 +71,17 @@ VALUE = Path("crates/brynja-encoding-der/src/asn1/value.rs")
 TEST = Path("crates/brynja-pki/tests/asn1.rs")
 MANIFEST = Path("crates/brynja-pki/Cargo.toml")
 PACKAGE_POLICY = Path("package-policy.toml")
+CONTROL_SYNTAX = Path("crates/brynja-encoding-asn1/src/iso2022/controls.rs")
+TIME_GRAMMAR = Path("crates/brynja-encoding-asn1/src/time.rs")
+DURATION_GRAMMAR = Path("crates/brynja-encoding-asn1/src/time/duration.rs")
+INTERVAL_GRAMMAR = Path("crates/brynja-encoding-asn1/src/time/interval.rs")
+IR108_TESTS = Path("crates/brynja-encoding-der/src/asn1/basic/registered/ir108.rs")
 SOURCES = (
+    CONTROL_SYNTAX,
+    TIME_GRAMMAR,
+    DURATION_GRAMMAR,
+    INTERVAL_GRAMMAR,
+    IR108_TESTS,
     FOUNDATION,
     NUMBER,
     ISO2022,
@@ -130,9 +140,14 @@ SOURCES = (
     VALUE,
 )
 EXPECTED_SHA256 = {
-    FOUNDATION: "a1247f70ceaae7dc5c7f876055697f623c2429bf2bc5cb2c5d50c80c8e6cb3ba",
+    CONTROL_SYNTAX: "abbb7e4a32cc6578057438db42ad0bf66afdbbdb0ad72d5152c0cf88442549c9",
+    TIME_GRAMMAR: "b89187e7be83a8b9967b2caf30e971f530d7afd0056998453881f9992eb3bca1",
+    DURATION_GRAMMAR: "cc5b9e0f6e98fcdcef1fd5b3db44c9a540bb59788112a4abe037157c0e14dea4",
+    INTERVAL_GRAMMAR: "a891bc773415f7fc358a48789d53dca7533a0f19995162e07344fac20bfea7e1",
+    IR108_TESTS: "534af0d0cfbe8910b67ee027e67398a12818a884399246a3fdcee858624c75c1",
+    FOUNDATION: "92341aa660e8ccd3406bee57bb18a2e780f73d1fb77cc95ba9c494fee854601f",
     NUMBER: "238f63eda4218027daeddbafd1813567e7fa86bd06086bd24ab3d787b3ae15bc",
-    ISO2022: "cff154b04868ec72cfaef5c15e86d5e90cbb87f8226f4bf559a435f89e1dbce8",
+    ISO2022: "80bab7f936613d6025607a8a39c158772b96ba8ee69c3b0ab5f264b33f07b2b0",
     REGISTER_RULES: "99fdca8c30da855692469737238785b7327c4519a20a600a54d45a989a0b173e",
     CHARTS: "6723f0da9208ac9a6ac64265a104f7f00a8e6dac62d81df5585c442535bd9748",
     G1_CHART: "5e133952116eadcd03c4f84986c20f8bf6328a83aebf208ff3ec174ddbef9a17",
@@ -145,19 +160,19 @@ EXPECTED_SHA256 = {
     SCHEMA_WRITE: "7db4462daa84eaed2e6aef41e86c899c5ed377eaadee559eca4deca9fc21bed5",
     SCHEMA_SECRET: "ca9062f5ed8177be2a24b2ddb94c665514ce174ec5882ed5a1f498f6e978d43b",
     ASSOCIATED: "8335a48485e2259a475e0bff57306ed3809c092bec637a8872b3086f5cae4b5a",
-    REGISTERED: "a81604b7a87ca358e03af05707799cb36ec67934ac24f8a9daf14e7d7ccfaddb",
+    REGISTERED: "a5e040b1fb9891d80af6256f2be5262eeec6744dd8b4c17ca8e660e02c0c8068",
     GRAPHICS: "07c65e552de0af235e33732ba240700f5989268cd4b0a98b5519d95dd179e789",
     GREEK: "d60fd96daaa6ebeaf82ccd9b3667be18c3d2d1cb0a6255b6b3534c608eaec1e7",
     BLISS: "12c0fccdf84f9f573ef17adb194efa59f215db4116cfdf68bcafd324237e78b9",
     STACKS: "4eb64228e1fde0142de29766ca142350a23392596b1c3eedf44422cd0ebd765b",
-    C1: "6f59deb86ed75dff76f9ad23c98288c3282ae61301cfefa2afb88ccf49e6d0c1",
-    C1_AREAS: "5bee36ef9b9f3e8f29736ed56f19034a11c7ef53481f1625e46639e6fc3d051a",
-    DEFINITION: "519b61eb76cbb36d1380bdf91b7a4704d48b9888fedc6805f32829ef4e8eaf85",
-    INVOCATION: "62affaaf589545018cb4f24ddf02333589c0622049274c3f640fd6e48fdea9e0",
+    C1: "d112c38809b5aae49672abf5265d4c002a92d6641ba15876e44fec0ab2c39904",
+    C1_AREAS: "734b0ca6ae3076bd63fcd7b9f205102fa57d1f6b56524ba2e50402dcc0f20603",
+    DEFINITION: "a271c91dc469bfdcd6391973ad916bc652d8bf4c80eebad9f01fb771596b0590",
+    INVOCATION: "8ee6a8fbfa60a0e8375d72117d88ed445208844c245fe0e6ca6f22204e1b613a",
     IR77: "9149a2e5eeefc161012143ecaae6ef670486e478b08e14d6b967e27d5ca8d8f6",
     IR107: "c855038c3fe50c8688fdb7786b7388bc43c4796082190b398c6ba1e4cf67e4be",
-    C0: "b49fbb00a71e19fe07287e0bfca87bd1d44dc698665a52b138b929381994bc4e",
-    IR108: "77ad0ec65562d3ba38b52a000f0f71d8bae99173b4fbf3d0717a6f3415590af6",
+    C0: "05e2c0fa031ac473ad359f7eee980044acbb71fbb81eccbf539aef110d260562",
+    IR108: "c443f16d1f89ccc1f00210cd730f7b819411420783260a85aeaad9ff439f5b30",
     IR108_REGISTERS: "89c8c1aa067a904595bd11be232def6c5c8daa14080c1688ae53c1166db1285e",
     IR108_TEXT: "3aedcde168dd56e923f5b139f76b339a58353bdf8e1e745beb1d2c4dde6a7741",
     IR108_MACROS: "3e3526340cfd3f54102ef5104907a9a8066061383bc059bf2c1388d29ee94489",
@@ -166,11 +181,11 @@ EXPECTED_SHA256 = {
     IR73: "e54b76eaf06829a131a2f1ea7fda8bd10b1fe94166703e365a21f21ed40ea2d4",
     MULTIBYTE: "601270cea77ef4cf19907c59c5f5c0129864d7c80956b8861e5a963a32a7c1cf",
     G1: "b980de19a71046eefb351380d0ea5fe40614a83d8d8536cc0c35b8c2bed23164",
-    GENERAL_TIME: "a85fd77b7f20a84a6e52144341fb04e3a49938d4f5a34e1eac91505d6db70124",
+    GENERAL_TIME: "dc87d805cb9feadf6d4d7a4c091b39db7521499195efeec7d1abd76418134a1a",
     PROFILE: "8da8d5d00b9eb3550a5dd888721f6ce52ef8fdb4c589b806560fecf8bd843904",
-    GENERAL_DATE: "7cfe18c07cc3a8976dfd68d8c4111aa5abe69d0636e6b1df162f13bc9d5d235f",
-    INTERVAL: "93248ce9ae5b2ef6134b0ccde9ca48254b9009bcdc239882878445c28397b76b",
-    DURATION: "89cabeb33326ee1a936e006410270a8a370a6f2090f4069417178f4ae85c5233",
+    GENERAL_DATE: "c6a4b7496cca75815a6187165e56adf075a8d7062e0d94aadcecd92b417fa8cc",
+    INTERVAL: "f12332c651cfa5a472e457c260ff30180557be7a403c39507090cb9c5ba35145",
+    DURATION: "81d3bdb94dbc4af3668b458cf78ec88475ce542fa3aec6f7039ad03afd394213",
     IRI: "64e07071e915b85b22b74076ad73a0c22e3b9dd19386e17935d9bd1fee6c17bb",
     IRI_TABLE: "a42559bacaa23921587d1802fb1be6d2a80c74882d2db2e22d2d93bd830ebe64",
     TEXT: "c74002024ed723b80d36540f6f8c853401873acda226900abb0dc860775b87b3",
@@ -183,8 +198,8 @@ EXPECTED_SHA256 = {
     INTEGER: "e1df4560f34172ff0ff5806fad5652715ce0e8c181598d9c0400dbc3fd1d354a",
     OID: "3fe0e18a63c61c90ca472a17bdbbef5a72458db063a7fd6b38cc47d8bd5edc95",
     STRING: "6a02cfae19fd8fea8b6081e491b16c3783f0f5a9374870db37f9464162d1062a",
-    TIME: "768a6498d0680e3b082bf807d6f0e158c0cc8731b1e6d0170c7f67806e08cdc8",
-    USEFUL_TIME: "4a16c7445f6fd7ec67054a78796831933d11bf277c721138adcfd22fc7ede0cf",
+    TIME: "94482836ce4462b90656f209892654b5163dd56b46b4496b9c8cbcea361a9f6b",
+    USEFUL_TIME: "47c78577ab078f49a4b278234b5e1793db542a2fdc5b14a11bfd0bcfc057d6d1",
     VALUE: "4f7ccf770eb0b9ca2b729174a9a1bba8a52c1eb6b7807a893a2d2efd7b22f69d",
 }
 
@@ -308,7 +323,7 @@ def validate_structure(sources: dict[Path, tuple[str, str]]) -> None:
     ):
         require(string, token, "character strings")
 
-    time = sources[TIME][1]
+    time = sources[TIME][1] + sources[TIME_GRAMMAR][1]
     for token in (
         "encoded.len() != 13",
         "encoded.last().copied() != Some(b'Z')",

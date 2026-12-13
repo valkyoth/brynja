@@ -124,7 +124,7 @@ cryptographic certification.
 | TLS and DTLS record-envelope parsing and encoding | ✅ Implemented | `brynja-protocol` | ❌ Not independently verified |
 | Bounded DER framing and admitted canonical ASN.1 values | ✅ Implemented | `brynja-pki` | ❌ Not independently verified |
 | Shared ASN.1 identifiers, primitive checks and character repertoires | ✅ Implemented | `brynja-encoding-asn1` | ❌ Not independently verified |
-| Incremental BER framing (no typed decoder or writer yet) | ✅ Implemented | `brynja-encoding-ber` | ❌ Not independently verified |
+| Incremental BER framing and schema-aware public decoding (no writer yet) | ✅ Implemented | `brynja-encoding-ber` | ❌ Not independently verified |
 
 ### Security Foundations
 
@@ -312,7 +312,7 @@ Callers must enforce their protocol's maximum candidate-tag length before KMAC v
 | `brynja-crypto` | Cryptographic policy, composition, modern HKDF, and compatibility imports |
 | `brynja-pki` | Implemented DER/ASN.1 foundations; X.509, path validation and revocation planned |
 | `brynja-encoding-asn1` | Shared identifier, number, OID and character repertoires (unpublished); no codec policy |
-| `brynja-encoding-ber` | Standalone bounded BER reader (unpublished); not a façade, DER or PKI feature |
+| `brynja-encoding-ber` | Standalone bounded BER framing and typed decoding (unpublished); not a façade, DER or PKI feature |
 | `brynja-encoding-der` | Standalone DER codecs (unpublished); `secret-output` is a direct opt-in. The façade keeps the existing `brynja::pki` reader path. |
 | `brynja-protocol` | Shared allocation-free TLS and DTLS record envelopes |
 | `brynja-tls12`, `brynja-tls13`, `brynja-dtls`, `brynja-quic-tls` | Planned modern protocol engines, not yet implemented |

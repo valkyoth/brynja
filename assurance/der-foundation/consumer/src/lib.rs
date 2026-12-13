@@ -38,6 +38,17 @@ pub fn ber_root(wire: &[u8], limits: brynja_encoding_ber::BerLimits)
     brynja_encoding_ber::decode_exact::<8>(wire, limits)
 }
 
+/// Compile the caller-storage typed decoder for no_std too.
+pub fn ber_flag(
+    wire: &[u8],
+    limits: brynja_encoding_ber::DecodeLimits,
+) -> Result<Option<bool>, brynja_encoding_ber::DecodeError> {
+    use brynja_encoding_ber::{BasicType, schema::{Schema,Slot}};
+    let mut slots=[Slot::EMPTY];
+    let value=Schema::basic(BasicType::Boolean).decode_exact::<8>(wire,limits,&mut slots,&mut [])?;
+    Ok(value.node(0).and_then(|n| n.value()?.boolean()))
+}
+
 #[cfg(test)]
 mod isolation;
 #[cfg(test)]

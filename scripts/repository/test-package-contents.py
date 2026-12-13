@@ -88,7 +88,9 @@ class ContentsTests(unittest.TestCase):
                 contents.validate(crate, self.members + wrong)
 
     def test_new_codecs_ship_only_the_reviewed_contract_and_notices(self):
-        for name, extras in (("asn1", ["LICENSE-UNICODE", "tests/contents.rs"]), ("ber", ["tests/framing.rs"])):
+        ber = ["tests/" + suite + ".rs" for suite in
+               ("framing", "values", "strings", "schema", "associated", "stream", "temporal", "tags")]
+        for name, extras in (("asn1", ["LICENSE-UNICODE", "tests/contents.rs"]), ("ber", ber)):
             crate = {"name": "brynja-encoding-" + name, "include": [*contents.SOURCE_INCLUDE, *extras]}
             members = self.members + extras
             contents.validate(crate, members)

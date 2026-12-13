@@ -1,11 +1,13 @@
 //! T.101 control definitions in GeneralString, including the continuation
 //! after an IR 135 reset. Only the defining C1 owns its boundaries.
-use super::{Adjacent, Pending, RegisteredError, RegisteredKind, c0, c1, invocation, ir108};
+use super::{
+    Adjacent, GraphicItem, Graphics, Pending, RegisteredError, RegisteredKind, c0, c1, ir108,
+};
 use RegisteredError::UnsupportedRepertoire;
 use c1::{Area, GraphicContext};
 
-struct Body {
-    graphics: GraphicContext,
+struct Body<G> {
+    graphics: GraphicContext<G>,
     format: ir108::Format,
     primary: c0::Set,
     supplementary: c1::Set,
@@ -13,22 +15,22 @@ struct Body {
     area: Area,
 }
 
-struct Stored {
-    graphics: GraphicContext,
+struct Stored<G> {
+    graphics: GraphicContext<G>,
     primary: c0::Set,
     format: ir108::Format,
     remaining_at_delimiter: usize,
 }
 
-struct Frame {
+struct Frame<G> {
     owner: c1::Set,
     glyph: bool,
-    stored: Option<Stored>,
+    stored: Option<Stored<G>>,
 }
 
-impl Frame {
+impl<G: Graphics> Frame<G> {
     fn open<'a>(
-        local: &Body,
+        local: &Body<G>,
         command: u8,
         rest: &'a [u8],
     ) -> Result<(Self, &'a [u8]), RegisteredError> {
@@ -74,7 +76,7 @@ impl Frame {
         ))
     }
 
-    fn close(self, local: &mut Body) {
+    fn close(self, local: &mut Body<G>) {
         if let Some(saved) = self.stored {
             local.graphics = saved.graphics;
             local.primary = saved.primary;
@@ -90,10 +92,10 @@ impl Frame {
     }
 }
 
-pub(super) fn read<'a>(
+pub(super) fn read<'a, G: Graphics>(
     mut bytes: &'a [u8],
     supplementary: c1::Set,
-    graphics: &mut GraphicContext,
+    graphics: &mut GraphicContext<G>,
     primary: &mut c0::Set,
 ) -> Result<&'a [u8], RegisteredError> {
     let mut local = Body {
@@ -107,8 +109,8 @@ pub(super) fn read<'a>(
     // A second introducer for the same C1 closes the first definition.
     // The only possible nesting is one body from each C1, never a stack
     // proportional to the input. Reject crossing boundaries in either order.
-    let mut active: Option<Frame> = None;
-    let mut suspended: Option<Frame> = None;
+    let mut active: Option<Frame<G>> = None;
+    let mut suspended: Option<Frame<G>> = None;
     while let Some((&code, tail)) = bytes.split_first() {
         let owner = local.supplementary;
         if active
@@ -192,7 +194,7 @@ pub(super) fn read<'a>(
     }
 }
 
-impl Body {
+impl<G: Graphics> Body<G> {
     fn item<'a>(
         &mut self,
         code: u8,
@@ -203,19 +205,30 @@ impl Body {
         if let [0x1b, b'!', rest @ ..] = bytes {
             // Validate immediate use in this loop, without handing an NSR
             // (and the rest of the caller's value) to the top-level decoder.
-            let (next, operand) = self.primary.replace_for_replay(rest)?;
+            let (next, operand) = if G::IMMEDIATE {
+                self.primary.replace_for_replay(rest)?
+            } else {
+                self.primary.select(rest, RegisteredKind::GeneralString)?
+            };
             self.primary = next;
             return Ok(operand);
         }
         if let [0x1b, intermediate, rest @ ..] = bytes
             && let Some((next, operand)) = c1::Set::designation(*intermediate, rest)?
         {
-            let (next, operand) = self.supplementary.replace(
-                next,
-                operand,
-                RegisteredKind::GeneralString,
-                Pending::NONE,
-            )?;
+            let (next, operand) = if !G::IMMEDIATE {
+                (
+                    next.select(RegisteredKind::GeneralString, Pending::NONE)?,
+                    operand,
+                )
+            } else {
+                self.supplementary.replace(
+                    next,
+                    operand,
+                    RegisteredKind::GeneralString,
+                    Pending::NONE,
+                )?
+            };
             self.supplementary = next;
             if !operand.first().is_some_and(|b| next.filing_operand(*b)) {
                 self.previous = Adjacent::OTHER;
@@ -245,6 +258,9 @@ impl Body {
             )?;
             self.previous = effect;
             return Ok(end);
+        }
+        if self.supplementary.c1_shift(code) && !G::IMMEDIATE {
+            return self.changed(bytes, previous);
         }
         match code {
             0x80..=0x9f => self.supplementary.consume(
@@ -280,11 +296,35 @@ impl Body {
         bytes: &'a [u8],
         previous: Adjacent,
     ) -> Result<&'a [u8], RegisteredError> {
-        let GraphicContext::Ordinary(current, active) = &mut self.graphics else {
+        let GraphicContext::Ordinary(state) = &mut self.graphics else {
             return Err(UnsupportedRepertoire);
         };
-        let (adjacent, rest) = invocation::text(self.primary, (current, active), previous, bytes)?;
-        self.previous = adjacent;
-        Ok(rest)
+        let mut input = bytes;
+        let mut pending = Pending::NONE;
+        let mut last = previous;
+        loop {
+            let item = GraphicItem {
+                kind: RegisteredKind::GeneralString,
+                primary: self.primary,
+                c1_shift: self
+                    .supplementary
+                    .c1_shift(input.first().copied().ok_or(UnsupportedRepertoire)?),
+                pending,
+                previous: last,
+            };
+            let before = input.len();
+            (pending, last, input) = state.step(item, input)?;
+            if input.len() >= before {
+                return Err(UnsupportedRepertoire);
+            }
+            if pending == Pending::NONE {
+                // In BER a designation or lock can stand on its own.
+                if G::IMMEDIATE && !last.is_graphic() {
+                    return Err(UnsupportedRepertoire);
+                }
+                self.previous = last;
+                return Ok(input);
+            }
+        }
     }
 }

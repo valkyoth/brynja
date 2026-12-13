@@ -1,6 +1,18 @@
 # Changelog
 
-## 0.34.7 Bounded BER framing and shared ASN.1 (in development)
+## 0.34.8 Typed and schema-aware BER decoding (in development)
+
+- Added `BasicType` and `Schema` for explicitly selected public values, with
+  both exact received bytes and assembled string payloads. A streamed
+  decoder retains the input in caller storage until `finish()`.
+- Added bounded field matching, open bindings, explicit and implicit tags,
+  optional and default fields, and unordered collections. BER writing and
+  secret output are separate work.
+- Shared date, time and registered control checks through the dependency-free
+  ASN.1 crate. DER retains its existing public API and canonical rules.
+  See [scope and evidence](release-notes/RELEASE_NOTES_0.34.8.md).
+
+## 0.34.7 Bounded BER framing and shared ASN.1 (internally tagged)
 
 - Added `brynja-encoding-ber` for one-shot or incremental framing of public
   bytes, including nested indefinite-length values. Typed decoding and

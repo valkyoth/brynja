@@ -311,14 +311,17 @@
       "affected_evidence": [],
       "affected_milestones": [
         "0.34.0",
-        "0.34.7"
+        "0.34.7",
+        "0.34.8"
       ],
       "affected_requirements": [
         "BRY-REQ-ENC-0002",
-        "BRY-REQ-ENC-0005"
+        "BRY-REQ-ENC-0005",
+        "BRY-REQ-ENC-0006"
       ],
       "affected_symbols": [
         "crates/brynja-encoding-ber/src/reader.rs#Reader",
+        "crates/brynja-encoding-ber/src/schema/read.rs#Decoder",
         "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue"
       ],
       "brynja_state": "current",
@@ -348,6 +351,7 @@
         "0.21.0",
         "0.34.0",
         "0.34.7",
+        "0.34.8",
         "0.89.0",
         "0.90.0",
         "0.91.0"
@@ -355,10 +359,12 @@
       "affected_requirements": [
         "BRY-REQ-ENC-0001",
         "BRY-REQ-ENC-0002",
-        "BRY-REQ-ENC-0005"
+        "BRY-REQ-ENC-0005",
+        "BRY-REQ-ENC-0006"
       ],
       "affected_symbols": [
         "crates/brynja-encoding-ber/src/reader.rs#Reader",
+        "crates/brynja-encoding-ber/src/schema/read.rs#Decoder",
         "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue",
         "crates/brynja-encoding-der/src/der.rs#Reader"
       ],
@@ -389,6 +395,7 @@
         "0.21.0",
         "0.34.0",
         "0.34.7",
+        "0.34.8",
         "0.89.0",
         "0.90.0",
         "0.91.0"
@@ -396,10 +403,12 @@
       "affected_requirements": [
         "BRY-REQ-ENC-0001",
         "BRY-REQ-ENC-0002",
-        "BRY-REQ-ENC-0005"
+        "BRY-REQ-ENC-0005",
+        "BRY-REQ-ENC-0006"
       ],
       "affected_symbols": [
         "crates/brynja-encoding-ber/src/reader.rs#Reader",
+        "crates/brynja-encoding-ber/src/schema/read.rs#Decoder",
         "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue",
         "crates/brynja-encoding-der/src/der.rs#Reader"
       ],
@@ -7685,5 +7694,5 @@
   "policy_sha256": "2fe31ee02727f6ffe5936e963c6e01d45dc71b0d19081c41130e1d78c0e457a7",
   "reviews_sha256": "049c38a26950c0ffe10ffd94c6617f5a41994543ab22da18a7e16f16c1bd4e41",
   "schema": 1,
-  "source_ledger_sha256": "2e027f99bc9aa7ca9355c57c44c5fc14de6dcd4a5d0f366f05c88dd4ca454cba"
+  "source_ledger_sha256": "6a6182a75fa6524f5c58edabce2afe9960a29cc9346af042e3eee1be015e7380"
 }

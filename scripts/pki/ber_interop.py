@@ -14,10 +14,59 @@ def require_version(installed):
         raise ValueError('BER comparison requires the pinned pyasn1 wheel in requirements-interop.txt')
 
 
-def compare(run, cargo, consumer, env, flags, version):
+def verified_version():
     require_version(metadata.version('pyasn1'))
     import pyasn1
     require_version(pyasn1.__version__)
+    return pyasn1.__version__
+
+
+def compare_answers(rows):
+    """Cross-check a subset of the public BER-WIRE transcript, never private buffers."""
+    version = verified_version()
+    from pyasn1.codec.ber import decoder, encoder
+    from pyasn1.type import char, univ, useful
+    from ber_answers import LEXICAL, TEXT
+
+    classes = {
+        7: useful.ObjectDescriptor, 12: char.UTF8String, 18: char.NumericString,
+        19: char.PrintableString, 20: char.TeletexString, 21: char.VideotexString,
+        22: char.IA5String, 25: char.GraphicString, 26: char.VisibleString,
+        27: char.GeneralString, 28: char.UniversalString, 30: char.BMPString,
+    }
+    bits, octets = univ.BitString(binValue='10000001101'), univ.OctetString(b'A\0B')
+    exact = [cls(TEXT[tag]) for tag, cls in classes.items()]
+    exact.extend([useful.UTCTime(LEXICAL[23]), useful.GeneralizedTime(LEXICAL[24]),
+                  univ.Integer(-129), univ.Enumerated(128), univ.Null(''), bits, octets,
+                  univ.RelativeOID((100, 16384)), univ.ObjectIdentifier((2, 100, 16384))])
+    for collection in (univ.SequenceOf, univ.SetOf):
+        items = collection(componentType=univ.Integer())
+        items.extend([-2, 3, -2])
+        exact.append(items)
+
+    def decode(wire, value):
+        decoded, rest = decoder.decode(wire, asn1Spec=value.clone())
+        if rest or decoded != value:
+            raise ValueError(f'BER value mismatch for {type(value).__name__}')
+
+    # These forms agree byte-for-byte, and are also the inputs checked by
+    # the packaged Rust reader. No canonical BER representation is assumed.
+    for value in exact:
+        encoded = encoder.encode(value)
+        if rows[encoded] != 1:
+            raise ValueError(f'BER wire mismatch for {type(value).__name__}')
+        decode(encoded, value)
+    # For TRUE, binary REAL and segmented strings the tools choose
+    # different legal forms. Decode the actual Rust bytes semantically.
+    alternative = {1: univ.Boolean(True), 9: univ.Real(-1.5), 0x23: bits, 0x24: octets}
+    for tag, value in alternative.items():
+        wire, = (row for row in rows.elements() if row[0] == tag)
+        decode(wire, value)
+    print(f'pyasn1 {version}: {len(exact)} exact BER pairs, {len(alternative)} alternative encodings')
+
+
+def compare(run, cargo, consumer, env, flags, version):
+    installed = verified_version()
     from pyasn1.codec.ber import decoder, encoder
     from pyasn1.type import namedtype, univ
 
@@ -49,4 +98,4 @@ def compare(run, cargo, consumer, env, flags, version):
                 or bytes(decoded['payload']) != data):
             raise ValueError(f'BER decoding mismatch {case}')
         count += 1
-    print(f'BER {version}: {count} staged and streamed records match pyasn1 {pyasn1.__version__} encode and decode')
+    print(f'BER {version}: {count} staged and streamed records match pyasn1 {installed} encode and decode')

@@ -94,6 +94,9 @@ def validate(record, source, release):
         ('0.34.8', 'e9f320e017a14ab491320b5446ca5913a97a322d81176126e84fb6289bd6d6b4'),
         # Cargo.lock only: facade version and BER's optional core edge.
         ('0.34.9', '6070c77486d4db8bdd34628eb2eccc68a1509de2b97ef292643ea5a57b3143e6'),
+        # New optional facade BER dependency in workspace manifest, lock and
+        # modern package helper only. Native kernels and replay graph unchanged.
+        ('0.34.10', '8143321a9d0910408583cdfbdd927c59ef31e0310877a8e9b433a6eb3d110698'),
     }
     if (release, source) in carry_forward:
         source = 'b23c9a46c3dfcdf8dee521f58fccd57a07539d1e5c868b1c2ed8d67fe15dc355'

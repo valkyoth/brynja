@@ -84,6 +84,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     Child::field(2, &body),
                 ];
                 let answer = staged(record, Input::Children(form, &children))?;
+                // The independent encoder must produce this exact input.
+                // Project the fields from a fresh read as well as a writer.
+                let mut slots = [Slot::EMPTY; 4];
+                let mut scratch = [0; 1024];
+                let doc = record.decode_exact::<2>(&answer, LIMITS, &mut slots, &mut scratch)?;
+                let field = |i| {
+                    doc.child(0, i)
+                        .and_then(|node| node.value())
+                        .ok_or("missing field")
+                };
+                assert_eq!(field(0)?.integer()?, i128::from(x));
+                let arcs = [2, u64::try_from(n)?, 840, 16384];
+                assert!(field(1)?.arcs().ok_or("missing arcs")?.eq(arcs.map(Ok)));
+                assert_eq!(field(2)?.payload(), data);
+                assert_eq!(doc.encoded(), answer);
 
                 let mut out = Vec::new();
                 let mut sink = |bytes: &[u8]| {

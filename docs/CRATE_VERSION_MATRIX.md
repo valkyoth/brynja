@@ -6,7 +6,7 @@ directory](../README.md#workspace) for exact registry links and unpublished
 workspace members. The [tagged selection](https://github.com/valkyoth/brynja/blob/v0.30.6/release-crates.toml)
 records the versions; publication does not include later checkout changes.
 
-The v0.34.9 checkout uses Rust **1.100.1** for full checks, with an MSRV of
+The v0.34.10 checkout uses Rust **1.100.1** for full checks, with an MSRV of
 **1.90.0**. Its unpublished adapter update selects `sanitization =2.2.1`;
 the published v0.30.6 packages have not been replaced. See the
 [current compiler table](../README.md#rust-version-support).
@@ -14,7 +14,9 @@ the published v0.30.6 packages have not been replaced. See the
 The internal ASN.1, DER and BER packages are each at `0.1.0`, unpublished.
 When selected for a public checkpoint, publish `brynja-encoding-asn1` before
 either codec and `brynja-encoding-der` before `brynja-pki`. The strict
-compatibility path does not pull in BER. This milestone selects no uploads.
+compatibility path does not pull in BER. Publish BER before any façade
+that offers `ber` and `ber-secret-output`, even though both are optional.
+This milestone selects no uploads.
 The [v0.30.6 PKI manifest](https://github.com/valkyoth/brynja/blob/v0.30.6/crates/brynja-pki/Cargo.toml)
 depends on `brynja-core`, not the later codecs. First publication requires
 an available name or a verified resume. Before uploads, the publisher also

@@ -1,7 +1,8 @@
 # BER rule inventory and verification
 
-v0.34.9 adds **typed encoding and streaming** to the existing framing and
-schema-directed reader. The [BER codec](../../crates/brynja-encoding-ber) and
+v0.34.10 checks [standalone BER acceptance](ACCEPTANCE.md) through
+the packaged leaf and the default-off façade. The
+[BER codec](../../crates/brynja-encoding-ber) and
 [strict DER codec](../../crates/brynja-encoding-der) both use
 [brynja-encoding-asn1](../../crates/brynja-encoding-asn1). Neither codec
 depends on the other. The compatibility path remains PKI → DER → ASN.1.
@@ -180,9 +181,10 @@ these contracts independently of the clause map:
 Run `python3 scripts/pki/test-ber-framing.py` for the inventory and
 dependency boundaries, then `python3 scripts/pki/check-der-consumer.py --require-complete`
 to execute the isolated packaged contracts. The latter runs both compilers,
-including the strict DER/PKI corpus with BER present. The
-[v0.34.9 release notes](../../release-notes/RELEASE_NOTES_0.34.9.md) distinguish
-the current platform results from historical matrices.
+including the strict DER/PKI corpus with BER present. Run
+`python3 scripts/pki/check-ber-consumer.py` for the two public and two
+guarded imports plus the no-BER baseline. The [v0.34.10 release notes](../../release-notes/RELEASE_NOTES_0.34.10.md)
+summarize the platform results.
 
 For `--ber-interop`, install the [pinned wheel](requirements-interop.txt)
 in a clean virtual environment from the repository root:
@@ -190,6 +192,7 @@ in a clean virtual environment from the repository root:
 ```sh
 python3 -m pip install --only-binary=:all: --require-hashes -r assurance/ber-foundation/requirements-interop.txt
 python3 scripts/pki/check-der-consumer.py --require-complete --ber-interop
+python3 scripts/pki/check-ber-consumer.py --ber-interop
 ```
 
 Pip verifies the wheel digest at installation. The comparison checks the

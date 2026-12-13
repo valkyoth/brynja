@@ -8292,11 +8292,11 @@ Exit criteria:
 
 ### v0.34.9 - BER Typed Encoding And Streaming Output
 
-Status: awaiting pentest
+Status: released
 
 See the [writer and platform results](../release-notes/RELEASE_NOTES_0.34.9.md)
-and [clause map](../assurance/ber-foundation/README.md). The guarded
-binary destination and public stream contracts require scoped review.
+and [clause map](../assurance/ber-foundation/README.md). The
+[scoped writer review](../security/pentest/v0.34.9.md) passed.
 The internal milestone selects no uploads. Standalone BER acceptance and
 the joint hour-long checks remain at v0.34.10 and v0.34.13 respectively.
 
@@ -8324,7 +8324,13 @@ Exit criteria:
 
 ### v0.34.10 - Complete Standalone BER Public Codec Acceptance
 
-Status: planned
+Status: awaiting pentest
+
+See the [standalone results](../release-notes/RELEASE_NOTES_0.34.10.md)
+and [external fixture map](../assurance/ber-foundation/ACCEPTANCE.md).
+The development façade exposes `brynja::ber` only by explicit selection.
+This internal milestone selects no uploads. The joint hour-long runs
+remain due at v0.34.13.
 
 Plan scope: Close full standalone BER encode/decode acceptance after v0.34.9, with independent interoperability, strict DER isolation, package-external no_std consumers and a hardened output profile; CMS later reuses this codec without implying CER support.
 

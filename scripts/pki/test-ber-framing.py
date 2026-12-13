@@ -4,7 +4,9 @@ import tomllib
 import unittest
 from unittest.mock import patch
 
+import ber_answers
 import ber_interop
+import ber_matrix
 import ber_progress as policy
 import der_hosted
 from ber_progress import ASN1, BER, DER, PKI, ROOT
@@ -49,6 +51,59 @@ class BerContract(unittest.TestCase):
         self.assertEqual(hosted, packaged)
         self.assertEqual(sum(hosted.values()), 106)
         self.assertEqual([k for k in packaged if policy.suite_flags(k)], ['ber_write_secret'])
+
+    def test_external_answers_cover_all_assigned_tags_and_both_schema_routes(self):
+        examples = [*ber_answers.primitives(), *ber_answers.structures()]
+        tags = {row[1] if row[0] == 31 else row[0] & 31 for row in examples if row[0] < 64}
+        self.assertEqual(tags, set(range(1, 37)) - {15})
+        self.assertEqual(len(examples), 61)
+        lines = ['BER-WIRE [' + row.hex(' ').replace(' ', ', ') + ']' for row in examples]
+        ber_answers.verify('\n'.join(reversed(lines)))
+        for altered in (lines[1:], lines + lines[:1], ['BER-WIRE [01, 01, 00]', *lines[1:]],
+                        [*lines, 'BER-WIRE [q]']):
+            with self.assertRaises(ValueError):
+                ber_answers.verify('\n'.join(altered))
+
+    def test_both_facade_routes_are_required_by_name(self):
+        for route, names in ber_matrix.ROUTES.items():
+            lines = [f'test {name} ... ok' for name in sorted(names)]
+            summary = f'test result: ok. {len(names)} passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;'
+            ber_matrix.passed(route, '\n'.join([*lines, summary]))
+            for bad in (lines[1:], [*lines, lines[0]], [*lines[:-1], lines[0]]):
+                with self.assertRaises(ValueError):
+                    ber_matrix.passed(route, '\n'.join([*bad, summary]))
+            with self.assertRaises(ValueError):
+                ber_matrix.passed(route, '\n'.join([*lines, summary.replace('0 ignored', '1 ignored')]))
+
+    def test_external_graph_is_local_and_tracks_the_selected_features(self):
+        def metadata(names, flags):
+            packages, nodes = [], []
+            for name in sorted(names | {'ber-acceptance'}):
+                folder = ROOT if name == 'ber-acceptance' else ROOT / 'vendor' / name
+                packages.append(dict(id=name, name=name, source=None, manifest_path=str(folder / 'Cargo.toml')))
+                nodes.append(dict(id=name, features=flags.get(name, [])))
+            return dict(packages=packages, resolve=dict(nodes=nodes))
+
+        facade = ber_matrix.FACADE
+        plain = {ASN1, BER}
+        secret = {BER: ['secret-output']}
+        ber_matrix.graph(metadata(plain, {}), ROOT, 'direct')
+        ber_matrix.graph(metadata(plain | {'brynja-core'}, secret), ROOT, 'direct-secret')
+        ber_matrix.graph(metadata(facade, {}), ROOT, 'baseline')
+        ber_matrix.graph(metadata(facade | {BER}, {'brynja': ['ber']}), ROOT, 'facade')
+        for route, names, flags in (
+                ('baseline', facade | {BER}, {}), ('direct', plain - {ASN1}, {}),
+                ('direct', plain | {'brynja-core'}, {}), ('direct', plain, secret),
+                ('direct-secret', plain | {'brynja-core'}, {}),
+                ('facade', facade | {BER}, {'brynja': ['ber'], DER: ['secret-output']}),
+                ('facade-secret', facade | {BER}, {'brynja': ['ber'], **secret})):
+            with self.subTest(route=route, flags=flags), self.assertRaises(ValueError):
+                ber_matrix.graph(metadata(names, flags), ROOT, route)
+        for change in (dict(source='registry'), dict(manifest_path=str(ROOT / 'Cargo.toml'))):
+            info = metadata(plain, {})
+            next(p for p in info['packages'] if p['name'] == BER).update(change)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                ber_matrix.graph(info, ROOT, 'direct')
 
     def test_optional_interop_requires_the_pinned_version_and_hash(self):
         ber_interop.require_version('0.6.5')
@@ -109,12 +164,13 @@ class BerContract(unittest.TestCase):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 policy.boundaries(edited, self.workspace)
 
-    def test_shared_package_cannot_be_substituted(self):
-        for change in ({'version': '*'}, {'path': 'elsewhere'}, {'features': ['permissive']}):
-            edited = copy.deepcopy(self.workspace)
-            edited['workspace']['dependencies'][ASN1].update(change)
-            with self.subTest(change=change), self.assertRaises(ValueError):
-                policy.boundaries(self.packages, edited)
+    def test_pinned_codec_packages_cannot_be_substituted(self):
+        for name in (ASN1, BER, DER):
+            for change in ({'version': '*'}, {'path': 'elsewhere'}, {'features': ['permissive']}):
+                edited = copy.deepcopy(self.workspace)
+                edited['workspace']['dependencies'][name].update(change)
+                with self.subTest(package=name, change=change), self.assertRaises(ValueError):
+                    policy.boundaries(self.packages, edited)
 
 
 if __name__ == '__main__':

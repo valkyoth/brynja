@@ -88,7 +88,7 @@ sha256 = "d25eef89a866f015fe8c7645e4ae3132b730b0d4eceacca7790896f75dc7eeb3"
 
 [[reviewed-source]]
 path = "scripts/pki/test-ber-framing.py"
-sha256 = "b9ba97381309f712ab2aca0faf8ddb91fe3f8f70f091f813e46d8ee904ccc288"
+sha256 = "48ae2c6dd7936e2df40df6a188706d49e897644bade1d3f19d3d5aacb631d460"
 
 [[reviewed-source]]
 path = "assurance/der-foundation/consumer/src/secret.rs"

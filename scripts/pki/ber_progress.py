@@ -261,7 +261,7 @@ def boundaries(packages, root):
                 or {'target', 'build-dependencies', 'dev-dependencies'} & manifest.keys()
                 or 'build' in manifest['package']):
             raise ValueError(f'codec boundary changed: {name}')
-        if name in (DER, ASN1):
+        if name in (DER, ASN1, BER):
             required = {'path': f'crates/{name}', 'version': '=' + manifest['package']['version']}
             if root['workspace']['dependencies'].get(name) != required:
                 raise ValueError(f'expected exact local codec owner: {name}')

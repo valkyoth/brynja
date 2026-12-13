@@ -13,6 +13,7 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts/repository'))
 import facade_cargo_environment as cargo_environment
+from package_contents import BER_CONTRACTS
 
 MATRIX = ('1.90.0', '1.91.0', '1.92.0', '1.93.0', '1.94.0', '1.95.0',
           '1.96.0', '1.96.1', '1.97.0', '1.97.1', '1.98.0', '1.98.1', '1.99.0', '1.99.1', '1.100.0', '1.100.1')
@@ -20,7 +21,7 @@ MODERN = ('brynja', 'brynja-cipher-aes', 'brynja-universal-hash-ghash', 'brynja-
           'brynja-crypto-cpu-std', 'brynja-dtls', 'brynja-hash-core',
           'brynja-hash-parallel', 'brynja-hash-sha2', 'brynja-hash-sha3',
           'brynja-hash-tuple', 'brynja-mac-hmac', 'brynja-mac-kmac', 'brynja-mac-poly1305', 'brynja-aead-chacha20poly1305', 'brynja-encoding-asn1', 'brynja-encoding-der', 'brynja-pki',
-          'brynja-platform', 'brynja-protocol', 'brynja-quic-tls', 'brynja-tls',
+          'brynja-encoding-ber', 'brynja-platform', 'brynja-protocol', 'brynja-quic-tls', 'brynja-tls',
           'brynja-tls12', 'brynja-tls13', 'brynja-tls13-handshake')
 LEGACY = ('brynja-core', 'brynja-hash-core', 'brynja-legacy-hkdf',
           'brynja-legacy-hmac', 'brynja-legacy-md5', 'brynja-legacy-sha1')
@@ -206,6 +207,10 @@ def package_files(crate):
         reviewed = [[*PACKAGE_INPUTS, 'LICENSE-UNICODE', 'tests/contents.rs']]
         if 'exclude' in package or not all((crate / path).is_file() for path in reviewed[0][-2:]):
             raise ValueError('ASN.1 foundation must include the Unicode license and contents tests')
+    if package.get('name') == 'brynja-encoding-ber':
+        reviewed = [[*PACKAGE_INPUTS, *BER_CONTRACTS]]
+        if 'exclude' in package or not all((crate / path).is_file() for path in BER_CONTRACTS):
+            raise ValueError('BER package must include the complete reader and writer contracts')
     if package.get('name') == 'brynja-encoding-der':
         contract = 'tests/reader_contract.rs'
         reviewed = [[*PACKAGE_INPUTS, 'LICENSE-UNICODE', contract]]

@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.34.9 BER encoding and streaming output (in development)
+## 0.34.10 Standalone BER acceptance (in development)
+
+- Added the default-off `ber` and `ber-secret-output` features to the
+  unpublished façade. Use `brynja::ber` or the standalone
+  `brynja-encoding-ber` crate. DER and PKI stay strict.
+- Exercised both imports from unpacked crates with an independent wire
+  model, typed and streaming reads, exact-buffer commits and guarded
+  binary output. See the [acceptance record](release-notes/RELEASE_NOTES_0.34.10.md).
+- No registry release, CER support or change to accepted BER/DER encodings.
+
+## 0.34.9 BER encoding and streaming output (internally tagged)
 
 - Added checked BER sizing, typed staged output and exact-buffer commits
   for the v0.34.8 schema inventory. SET order, present defaults and legal

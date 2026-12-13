@@ -50,6 +50,18 @@ selection does not expose that namespace.
 | `parallelhash-hardened-execution`, `parallelhash-runtime-execution` | `parallelhash::execution` | Hardened serial/caller-scheduled ParallelHash/ParallelHashXOF |
 | `parallelhash-hardened-batch` | `parallelhash::execution::batch` | Hardened grouped leaves; threading remains a hosted concern |
 
+The top-level `brynja` crate also has two **unpublished, default-off**
+encoding features. These are not `brynja-crypto` features:
+
+| Feature on `brynja` | Import | Standalone equivalent |
+| --- | --- | --- |
+| `ber` | `brynja::ber` | `brynja_encoding_ber` with no features |
+| `ber-secret-output` | `brynja::ber::schema::secret` and `brynja::core` | `brynja-encoding-ber/secret-output` and `brynja-core` |
+
+Use the [BER guide](../crates/brynja-encoding-ber/README.md) to choose
+between framing, typed staging and provisional public streams. Neither
+flag changes `brynja::pki` or its strict DER reader.
+
 Only the top-level `brynja` crate has the separate `dtls`, `quic` and
 `platform` flags, for `brynja::dtls`, `brynja::quic_tls` and
 `brynja::platform` respectively. These are package boundaries, not working

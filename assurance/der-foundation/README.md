@@ -14,6 +14,13 @@ two primitive milestones in the same table. This proves at least one exact
 wire example per tag, not every permitted value. See the
 [repertoire limits and next gates](../../release-notes/RELEASE_NOTES_0.34.3.md#coverage-and-remaining-work).
 
+## Checking v0.34.10 standalone BER and strict DER
+
+The [platform record](v0.34.10-platforms.tsv) includes both the original
+codec bundle and the [standalone BER package consumer](../ber-foundation/ACCEPTANCE.md).
+The BER façade routes also check that PKI rejects indefinite and nonminimal
+lengths even in the same executable. Neither route changes DER policy.
+
 ## Checking v0.34.9 BER output alongside strict DER
 
 The [writer inventory](../ber-foundation/README.md#typed-decoding-and-encoding)
@@ -216,25 +223,33 @@ the text or figures in Git or a crate.
 
 ## Replaying the packaged platform checks
 
-Run `python3 scripts/pki/check-der-consumer.py --export /path/to/new-consumer.tar`.
-This first checks all five archives, compiler endpoints and Cortex-M, then exports
-the unpacked archives, fixture, original test corpora and offline lockfile.
-The output must be a new file. Transfer that bundle over a trusted channel
-and extract it into a fresh private directory. No Rust checkout or registry
-access is needed on the test host; the toolchains must already be installed.
+Export both bundles from the repository root, using two **new** file names:
 
-From that directory run `python3 der_hosted.py` for the native target.
-The runner checks Cargo's resolved paths and all fourteen optimized test
-executables: 14 framing and 9 typed-value cases on each of the leaf and PKI
-paths, plus 6 external-consumer reader cases, 4 framing writer cases,
-1 standalone basic value case, 19 schema cases, 4 isolation cases and 4 typed
-secret-output cases. The remaining nine executables cover 5 shared ASN.1 and 61 BER cases.
-It reports the SHA-256 of
-each executable alongside its compiler, target, suite and passing count.
+```sh
+python3 scripts/pki/check-der-consumer.py --require-complete --export /path/to/codec.tar
+python3 scripts/pki/check-ber-consumer.py --export /path/to/ber.tar
+```
+
+Each command checks the unpacked packages on both compiler endpoints and
+on Cortex-M before exporting the offline inputs. Transfer both over a trusted
+channel and extract each into a separate fresh private directory. No source
+checkout or registry access is needed on the test host; install the toolchains first.
+
+For each native target, run these separately from the corresponding directory:
+
+- `python3 der_hosted.py` in the codec bundle: 19 suites per compiler.
+  The DER leaf and PKI each run 14 framing and 9 typed-value cases, plus
+  38 external consumer, 5 shared ASN.1 and 101 BER cases across the bundle.
+- `python3 der_hosted.py --ber-consumer` in the BER bundle: 4 suites per
+  compiler, 58 cases across the public and guarded leaf and façade routes.
+
+The runner checks Cargo's resolved paths and reports SHA-256, compiler,
+target, suite and passing count for each optimized executable.
 
 On the Linux builder, `--qemu aarch64-unknown-linux-musl` or
 `--qemu riscv64gc-unknown-linux-gnu` runs the same suites under user-mode
-emulation. Add `--keep-qemu-binaries NEW_DIR` to retain all 28 ELFs from the two compilers.
+emulation. Add `--keep-qemu-binaries NEW_DIR` to each command with separate
+destinations to retain 38 codec and 8 BER executables from the two compilers.
 For native replay, check each hash on the destination and run each ELF with
 `--test-threads=1`; require the expected pass count, zero failed, ignored
 or filtered tests, and exit status zero.

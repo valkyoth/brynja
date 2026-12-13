@@ -1,21 +1,21 @@
 [release]
-version = "0.34.9"
-milestone = "0.34.9"
+version = "0.34.10"
+milestone = "0.34.10"
 baseline = "0.30.6"
-cumulative_milestones = ["0.31.0", "0.31.1", "0.31.2", "0.31.3", "0.32.0", "0.32.1", "0.32.2", "0.33.0", "0.33.1", "0.33.2", "0.34.0", "0.34.1", "0.34.2", "0.34.3", "0.34.4", "0.34.5", "0.34.6", "0.34.7", "0.34.8", "0.34.9"]
+cumulative_milestones = ["0.31.0", "0.31.1", "0.31.2", "0.31.3", "0.32.0", "0.32.1", "0.32.2", "0.33.0", "0.33.1", "0.33.2", "0.34.0", "0.34.1", "0.34.2", "0.34.3", "0.34.4", "0.34.5", "0.34.6", "0.34.7", "0.34.8", "0.34.9", "0.34.10"]
 policy = "independent"
 stage = "internal"
 # Legacy explicit runner default only; routine gates use final-checks.toml, not this selector.
 verification = "affected"
 exceptional = true
-exception_reason = "BER encoding, incremental public output and optional guarded binary output require scoped review before the internal tag."
+exception_reason = "Standalone BER acceptance, facade integration and optional guarded binary output require scoped review before the internal tag."
 
 [crates."brynja"]
-previous_version = "0.34.8"
-version = "0.34.9"
-change = "metadata"
+previous_version = "0.34.9"
+version = "0.34.10"
+change = "code"
 publish = false
-reason = "Internal BER encoding and guarded output. No facade feature or PKI API changes."
+reason = "Default-off BER and guarded BER facade routes; DER and PKI stay strict."
 
 [crates."brynja-math-prime-field"]
 previous_version = "unpublished"

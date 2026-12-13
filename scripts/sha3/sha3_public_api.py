@@ -112,6 +112,7 @@ PACKAGES = (
 # public consumer never enables this std adapter. Keep its runtime lock separate.
 PACKAGING_PACKAGES = (*PACKAGES, ("brynja-crypto-cpu-std", "0.2.0", ("src/lib.rs",)),
                       ("brynja-encoding-asn1", "0.1.0", ("src/lib.rs",)),
+                      ("brynja-encoding-ber", "0.1.0", ("src/lib.rs",)),
                       ("brynja-encoding-der", "0.1.0", ("src/lib.rs",)),
                       ("brynja-cipher-aes", "0.1.0", ("src/lib.rs",)),
                       ("brynja-universal-hash-ghash", "0.1.0", ("src/lib.rs",)),

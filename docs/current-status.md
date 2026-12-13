@@ -6,15 +6,16 @@ owners and legacy HKDF. See the [official directory](../README.md#workspace) for
 registry links and the [feature guide](facade-features.md) for what to select.
 Publication is not independent verification or authorization to use an unfinished protocol.
 
-The [v0.34.9 candidate](../release-notes/RELEASE_NOTES_0.34.9.md) adds
-typed BER encoding, definite and indefinite public streams and opt-in
-guarded binary output to the internally tagged
+The [v0.34.10 candidate](../release-notes/RELEASE_NOTES_0.34.10.md)
+checks standalone BER through the leaf and the unpublished façade. Select
+`ber` for `brynja::ber` or `ber-secret-output` for guarded binary output
+as well. Both are off by default. PKI continues to use strict DER.
+The [v0.34.9 writer](../release-notes/RELEASE_NOTES_0.34.9.md),
 [v0.34.8 typed reader](../release-notes/RELEASE_NOTES_0.34.8.md) and
-[v0.34.7 framing reader](../release-notes/RELEASE_NOTES_0.34.7.md).
-BER and DER share dependency-free ASN.1 routines, not acceptance policy.
-Neither the façade nor PKI enables BER. Standalone BER acceptance is
-scheduled for v0.34.10. The joint hour-long DER/BER/CER checks are
-deferred to v0.34.13, not passed here.
+[v0.34.7 framing reader](../release-notes/RELEASE_NOTES_0.34.7.md) are
+internally tagged. BER and DER share dependency-free ASN.1 routines, not
+acceptance policy. The joint hour-long DER/BER/CER checks are deferred
+to v0.34.13, not passed here.
 
 The internally tagged [v0.34.6 DER profile](../release-notes/RELEASE_NOTES_0.34.6.md)
 includes the [v0.34.5 guarded output](../release-notes/RELEASE_NOTES_0.34.5.md),

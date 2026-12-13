@@ -448,7 +448,7 @@ def test_facade_feature_guide(document: dict) -> None:
     table = guide.split("| Feature(s) on either facade |", 1)[1].split("\n\n", 1)[0]
     shared = {name for line in table.splitlines() if line.startswith("| `")
               for name in re.findall(r"`([a-z0-9-]+)`", line.split("|")[1])}
-    for crate, extra in (("brynja-crypto", set()), ("brynja", {"dtls", "quic", "platform"})):
+    for crate, extra in (("brynja-crypto", set()), ("brynja", {"ber", "ber-secret-output", "dtls", "quic", "platform"})):
         declared = set(package(document, crate)["features"]) - {"default"}
         if declared != shared | extra:
             raise AssertionError(f"{crate}: manifest and feature guide disagree: {declared ^ (shared | extra)}")

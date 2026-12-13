@@ -34,6 +34,32 @@ dependencies. Choose **framing** to work with boundaries, **BasicType** to
 check one known value, or **Schema** to check a whole document. You choose
 the type. Nothing here verifies a signature or certificate.
 
+## Imports
+
+For the development checkout, choose **one** route. The published façade
+does not yet contain BER. Use a local path to this repository:
+
+```toml
+[dependencies]
+brynja = { path = "../brynja/crates/brynja", default-features = false, features = ["ber"] }
+```
+
+Use `use brynja::ber as brynja_encoding_ber;` with the examples below.
+For guarded output select `ber-secret-output` instead; it includes `ber`
+and the region owners are available through `brynja::core`.
+For the smallest graph, depend on the unpublished leaf directly:
+
+```toml
+[dependencies]
+brynja-encoding-ber = { path = "../brynja/crates/brynja-encoding-ber", default-features = false }
+```
+
+Use `secret-output` on the leaf and the matching `brynja-core` for direct
+guarded examples. Cargo features are additive. Keep input public even
+when another dependency opts into guarded output.
+
+## What's implemented
+
 | Capability | Implemented | Independently verified |
 | --- | :---: | :---: |
 | All four classes, low and high tags through `u64::MAX` | ✅ | ❌ |
@@ -86,6 +112,9 @@ entire message** after a failure, cancellation or unwind, even if the
 prefix looks complete. `StreamError::written` counts acknowledged bytes;
 the writer cannot withdraw bytes already delivered. Always close each
 open element explicitly and finish exactly once.
+The typed writer checks bytes as it goes. For example, a missing required
+field can cause `end()` to fail **after** the sink has received the sequence
+header. Even successful writes are provisional until `finish()` succeeds.
 
 For staged output, `Schema::encoded_len` sizes storage, not validity.
 Pass `Input::Primitive` transfer octets or use `Input::signed`, `unsigned`,
@@ -204,6 +233,10 @@ each field with its declared index, independent of wire order. A missing
 DEFAULT has no encoded node. Use the field's `default_encoding()` if needed.
 Choose CHOICE arms, historical repertoires and open-type bindings explicitly.
 Validation is not display sanitization. Never send raw contents to a terminal.
+For protocols, reject or explicitly handle `is_opaque()` before dispatch.
+An unknown CHOICE arm has no validated alternative. A discriminator table
+binds only fields in the **same SEQUENCE**. Enforce relationships between
+different records, versions or layers in the application.
 
 | Schema choice | What happens on input |
 | --- | --- |

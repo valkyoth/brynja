@@ -312,7 +312,7 @@ Callers must enforce their protocol's maximum candidate-tag length before KMAC v
 | `brynja-crypto` | Cryptographic policy, composition, modern HKDF, and compatibility imports |
 | `brynja-pki` | Implemented DER/ASN.1 foundations; X.509, path validation and revocation planned |
 | `brynja-encoding-asn1` | Shared identifier, number, OID and character repertoires (unpublished); no codec policy |
-| `brynja-encoding-ber` | Standalone bounded BER reader and writer (unpublished); not a façade, DER or PKI feature |
+| `brynja-encoding-ber` | [Standalone BER](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-ber) (unpublished); `ber` exposes `brynja::ber`. Select `ber-secret-output` for guarded binary output. Neither changes DER or PKI. |
 | `brynja-encoding-der` | Standalone DER codecs (unpublished); `secret-output` is a direct opt-in. The façade keeps the existing `brynja::pki` reader path. |
 | `brynja-protocol` | Shared allocation-free TLS and DTLS record envelopes |
 | `brynja-tls12`, `brynja-tls13`, `brynja-dtls`, `brynja-quic-tls` | Planned modern protocol engines, not yet implemented |

@@ -1,7 +1,7 @@
 # v0.34.9 — Typed BER encoding and streaming output
 
-**Internal candidate awaiting review.** No tag or crates.io publication is
-authorized by this record. The standalone, unpublished
+**Internally tagged** at `f8afff97` after the [scoped review](../security/pentest/v0.34.9.md).
+No crates.io publication. The standalone, unpublished
 [BER crate](../crates/brynja-encoding-ber/README.md) now writes the type
 and schema families it reads. It adds no BER option to DER, PKI or the
 façade. Neither an allocation nor a third-party dependency is required.

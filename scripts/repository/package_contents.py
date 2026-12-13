@@ -11,6 +11,12 @@ import tomllib
 REQUIRED = {"Cargo.toml", "LICENSE-APACHE", "LICENSE-MIT", "README.md", "src/lib.rs"}
 METADATA = (REQUIRED - {"src/lib.rs"}) | {"Cargo.lock", "Cargo.toml.orig", ".cargo_vcs_info.json"}
 SOURCE_INCLUDE = ["Cargo.toml", "LICENSE-APACHE", "LICENSE-MIT", "README.md", "src/**/*.rs"]
+BER_CONTRACTS = [
+    "tests/framing.rs", "tests/values.rs", "tests/strings.rs", "tests/schema.rs",
+    "tests/associated.rs", "tests/stream.rs", "tests/temporal.rs", "tests/tags.rs",
+    "tests/write_framing.rs", "tests/write_values.rs", "tests/write_schema.rs",
+    "tests/write_stream.rs", "tests/write_secret.rs", "tests/encode/mod.rs",
+]
 AES_VECTOR_FILES = {
     f"tests/fixtures/aes{bits}/{filename}"
     for bits in (128, 192, 256)
@@ -45,12 +51,7 @@ def validate(package, members, sources=()):
             tests -= {"tests/derivation.rs"}
         elif package["name"] in ("brynja-encoding-asn1", "brynja-encoding-ber"):
             shared = package["name"] == "brynja-encoding-asn1"
-            contracts = ["tests/contents.rs"] if shared else [
-                "tests/framing.rs", "tests/values.rs", "tests/strings.rs", "tests/schema.rs",
-                "tests/associated.rs", "tests/stream.rs", "tests/temporal.rs", "tests/tags.rs",
-                "tests/write_framing.rs", "tests/write_values.rs", "tests/write_schema.rs",
-                "tests/write_stream.rs", "tests/write_secret.rs", "tests/encode/mod.rs",
-            ]
+            contracts = ["tests/contents.rs"] if shared else BER_CONTRACTS
             extras = ["LICENSE-UNICODE", *contracts] if shared else contracts
             require(package.get("include") == [*SOURCE_INCLUDE, *extras] and "exclude" not in package,
                     "codec manifest must list its exact contents")

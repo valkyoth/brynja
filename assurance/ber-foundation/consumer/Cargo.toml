@@ -1,0 +1,20 @@
+[workspace]
+
+[package]
+name = "ber-acceptance"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+
+[features]
+direct = ["dep:brynja-encoding-ber"]
+direct-secret = ["direct", "brynja-encoding-ber/secret-output", "dep:brynja-core"]
+facade = ["dep:brynja", "brynja/ber"]
+facade-secret = ["dep:brynja", "brynja/ber-secret-output"]
+baseline = ["dep:brynja"]
+
+[dependencies]
+brynja = { version = "=0.34.10", default-features = false, optional = true }
+brynja-core = { version = "=0.11.0", default-features = false, optional = true }
+brynja-encoding-ber = { version = "=0.1.0", default-features = false, optional = true }

@@ -103,6 +103,7 @@ def platform_report(data, milestone='0.34.3'):
         '0.34.7': ('36', '2c6b167f161944a21bed1c443b5ea88e68852acaee8d0d3deae430194d93edde'),
         '0.34.8': ('38', '996c5d04fd3117504bcfca5f9cf006c2157ba5f2108d5b4557b6e25618ae7e93'),
         '0.34.9': ('38', '579000e68162ba9ebb900889b1a3bf9051a155f78c9d3f2a33a9743086a9fa01'),
+        '0.34.10': ('38', 'e1fdb18aecc395ddd43c39e086ccf08b7d0bd2e2e4d4ee87e30852b6a68702e2'),
     }[milestone]
     targets = {
         'aarch64-apple-darwin': ('native',),
@@ -113,14 +114,17 @@ def platform_report(data, milestone='0.34.3'):
     }
     suites = {'der_foundation_consumer': consumer, 'asn1': '9', 'direct_asn1': '9',
               'der_reader': '14', 'direct_der_reader': '14'}
-    if milestone in ('0.34.7', '0.34.8', '0.34.9'):
+    if milestone in ('0.34.7', '0.34.8', '0.34.9', '0.34.10'):
         suites.update(asn1_contents='5', ber_framing='12')
-    if milestone in ('0.34.8', '0.34.9'):
+    if milestone in ('0.34.8', '0.34.9', '0.34.10'):
         suites.update(ber_values='11', ber_temporal='9', ber_strings='10', ber_schema='7',
                       ber_associated='4', ber_stream='6', ber_tags='2')
-    if milestone == '0.34.9':
+    if milestone in ('0.34.9', '0.34.10'):
         suites.update(ber_schema='11', ber_write_framing='4', ber_write_values='11',
                       ber_write_schema='7', ber_write_stream='6', ber_write_secret='5')
+    if milestone == '0.34.10':
+        suites.update(ber_write_secret='8', accept_direct='13', accept_direct_secret='15',
+                      accept_facade='14', accept_facade_secret='16')
     expected = {(target, mode, version, name)
                 for target, modes in targets.items() for mode in modes
                 for version in ('1.90.0', '1.100.1') for name in suites}
@@ -196,6 +200,9 @@ def load(root, *, strict=False, full=False, verbose=False):
     if version >= (0, 34, 9):
         count = platform_report((folder / 'v0.34.9-platforms.tsv').read_bytes(), '0.34.9')
         print(f'  Frozen v0.34.9 BER writer matrix: {count} executables, not a new execution.')
+    if version >= (0, 34, 10):
+        count = platform_report((folder / 'v0.34.10-platforms.tsv').read_bytes(), '0.34.10')
+        print(f'  Frozen v0.34.10 BER acceptance matrix: {count} executables, not a new execution.')
     print(f"  B1b profile only; deferred: {CEX['blocker']}. Reopen: {CEX['reopen_when']}.")
     if verbose:
         for key, item in todo.items():

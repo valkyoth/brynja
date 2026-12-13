@@ -1,4 +1,4 @@
-"""Run from an extracted check-der-consumer.py --export bundle in a fresh directory."""
+"""Run from an extracted DER or BER --export bundle in a fresh directory."""
 import argparse
 import hashlib
 import json
@@ -19,8 +19,30 @@ RV = 'riscv64gc-unknown-linux-gnu'
 WIN = 'x86_64-pc-windows-msvc'
 
 
+def acceptance(cargo, run, root, target):
+    """Only the separate BER bundle contains the four consumer routes."""
+    import ber_matrix
+    for route in ber_matrix.ROUTES:
+        flags = ['--locked', '--offline', '--features', route]
+        graph = json.loads(run(cargo + ['metadata', *flags, '--format-version', '1']))
+        ber_matrix.graph(graph, root, route)
+        out = run(cargo + ['test', *flags, '--release', '--lib', '--no-run',
+                           '--target', target, '--message-format=json'])
+        exe, = executables(out)
+        if exe[0] != 'ber_acceptance':
+            raise ValueError(f'{route}: not the exported BER consumer')
+        yield 'accept_' + route.replace('-', '_'), exe[1], route
+
+
+def executables(output):
+    for obj in map(json.loads, output.splitlines()):
+        if obj.get('reason') == 'compiler-artifact' and obj.get('executable') and obj['profile']['test']:
+            yield obj['target']['name'], Path(obj['executable']), None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--ber-consumer', action='store_true', help='use the separate BER acceptance export')
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--qemu', choices=(ARM, RV))
     group.add_argument('--stage-windows', type=Path, help='cross-link only; never records an execution')
@@ -31,6 +53,10 @@ def main():
     if args.keep_qemu_binaries:
         args.keep_qemu_binaries.mkdir()
     root = Path(__file__).resolve().parent
+    suites = SUITES
+    if args.ber_consumer:
+        import ber_matrix
+        suites = ber_matrix.SUITES
     names = ('brynja-pki', 'brynja-encoding-der', 'brynja-core', 'brynja-encoding-asn1', 'brynja-encoding-ber')
     expected = {name: root / 'vendor' / name / 'Cargo.toml' for name in names}
     expected['der-foundation-consumer'] = root / 'Cargo.toml'
@@ -68,36 +94,38 @@ def main():
         host, = (line[6:] for line in run(['rustc', '+' + version, '-vV']).splitlines() if line.startswith('host: '))
         target = args.qemu or (WIN if args.stage_windows else host)
         cargo = ['cargo', '+' + version]
-        flags = ['--locked', '--offline', '--features', 'secret-output']
-        graph = json.loads(run(cargo + ['metadata', *flags, '--format-version', '1']))
-        if (len(graph['packages']) != len(expected) or any(
-                p['source'] is not None or Path(p['manifest_path']).resolve() != expected.get(p['name'])
-                for p in graph['packages'])):
-            raise ValueError('hosted dependencies are not the five exported archives')
-        out = run(cargo + ['test', *flags, '--release', '--tests', '--no-run', '--target', target,
-                           '--message-format=json'])
+        if args.ber_consumer:
+            binaries = acceptance(cargo, run, root, target)
+        else:
+            flags = ['--locked', '--offline', '--features', 'secret-output']
+            graph = json.loads(run(cargo + ['metadata', *flags, '--format-version', '1']))
+            if (len(graph['packages']) != len(expected) or any(
+                    p['source'] is not None or Path(p['manifest_path']).resolve() != expected.get(p['name'])
+                    for p in graph['packages'])):
+                raise ValueError('hosted dependencies are not the five exported archives')
+            out = run(cargo + ['test', *flags, '--release', '--tests', '--no-run', '--target', target,
+                               '--message-format=json'])
+            binaries = executables(out)
         seen = set()
-        for obj in map(json.loads, out.splitlines()):
-            if obj.get('reason') != 'compiler-artifact' or not obj.get('executable') or not obj['profile']['test']:
-                continue
-            suite = obj['target']['name']
-            if suite not in SUITES or suite in seen:
+        for suite, exe, route in binaries:
+            if suite not in suites or suite in seen:
                 raise ValueError('unexpected or duplicate test executable: ' + suite)
             seen.add(suite)
-            exe = Path(obj['executable'])
             digest = hashlib.sha256(exe.read_bytes()).hexdigest()
             if args.stage_windows:
                 shutil.copyfile(exe, args.stage_windows / f'{version}-{suite}.exe')
                 print(target, 'build-only', version, suite, '-', digest, sep='\t')
                 continue
             result = run([*runner, str(exe), '--test-threads=1'])
-            marker = f'test result: ok. {SUITES[suite]} passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;'
+            if route:
+                ber_matrix.passed(route, result)
+            marker = f'test result: ok. {suites[suite]} passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;'
             if not any(line.startswith(marker) for line in result.splitlines()):
                 raise ValueError('incomplete hosted suite: ' + suite)
             if args.keep_qemu_binaries:
                 shutil.copy(exe, args.keep_qemu_binaries / f'{version}-{suite}')
-            print(target, 'qemu-user' if runner else 'native', version, suite, SUITES[suite], digest, sep='\t')
-        if seen != SUITES.keys():
+            print(target, 'qemu-user' if runner else 'native', version, suite, suites[suite], digest, sep='\t')
+        if seen != suites.keys():
             raise ValueError('incomplete hosted executable set')
 
 

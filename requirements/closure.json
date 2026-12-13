@@ -2073,13 +2073,46 @@
     {
       "boundary": {
         "class": "planned-authority-admission",
+        "rationale": "Review X.690 clauses 8, 9 and 11, applicable errata and X.680 tag ordering for each CER operation. Existing DER and BER evidence does not establish canonical CER decoding or emission."
+      },
+      "requirement_ids": [],
+      "scope": "After v0.34.10, implement strict X.690 CER decoding in brynja-encoding-cer with bounded schema-aware input, exact received spans, canonical length forms, 1000-octet segmentation and SET ordering for untagged CHOICE. Preserve BER and DER acceptance independently.",
+      "source_ids": [],
+      "title": "CER Ownership And Canonical Decoding",
+      "version": "0.34.11"
+    },
+    {
+      "boundary": {
+        "class": "planned-authority-admission",
+        "rationale": "Review X.690 clauses 8, 9 and 11, applicable errata and X.680 tag ordering for each CER operation. Existing DER and BER evidence does not establish canonical CER decoding or emission."
+      },
+      "requirement_ids": [],
+      "scope": "Implement paired CER encoding for every admitted type and schema form in brynja-encoding-cer, including canonical fragmentation, deterministic SET and SET OF ordering, bounded streaming and hardened secret-output ownership.",
+      "source_ids": [],
+      "title": "CER Canonical Encoding And Streaming Output",
+      "version": "0.34.12"
+    },
+    {
+      "boundary": {
+        "class": "internal-security-design",
+        "rationale": "Verify standalone CER packaging, interoperability and joint DER/BER/CER isolation against the preceding normative operations. This acceptance step does not authorize a CMS profile."
+      },
+      "requirement_ids": [],
+      "scope": "Close standalone CER encode/decode acceptance with independent interoperability, package-external no_std consumers and joint DER/BER/CER regression checks on the same candidate. Keep protocol-specific CMS policy separate.",
+      "source_ids": [],
+      "title": "Complete Standalone CER And Joint X.690 Acceptance",
+      "version": "0.34.13"
+    },
+    {
+      "boundary": {
+        "class": "planned-authority-admission",
         "rationale": "Bind RFC 5869 Extract/Expand and the FIPS 202 fixed-output identities to the existing HMAC-SHA3 owner and independent derivation vectors. Algorithm identifiers alone do not admit the construction or change a protocol suite."
       },
       "requirement_ids": [],
-      "scope": "After v0.34.10, add HKDF-SHA3-224, HKDF-SHA3-256, HKDF-SHA3-384 and HKDF-SHA3-512 to RFC 5869 Extract/Expand. Preserve SHA-2 byte compatibility, lead new-design examples with explicit SHA3-256, and add no implicit hash or protocol-suite changes.",
+      "scope": "After v0.34.13, add HKDF-SHA3-224, HKDF-SHA3-256, HKDF-SHA3-384 and HKDF-SHA3-512 to RFC 5869 Extract/Expand. Preserve SHA-2 byte compatibility, lead new-design examples with explicit SHA3-256, and add no implicit hash or protocol-suite changes.",
       "source_ids": [],
       "title": "HKDF With Explicit SHA-3 Selection",
-      "version": "0.34.11"
+      "version": "0.34.14"
     },
     {
       "boundary": null,
@@ -23472,7 +23505,7 @@
         "rationale": "The CMS signed and authenticated containers expansion is planned, not admitted or implemented. Its exact authority, errata, rights, every parameter/operation and dependency must be mapped from docs/ROADMAP_EXPANSION_REGISTER.json into normative requirements before implementation; nearby algorithms or existing protocol authority do not confer coverage."
       },
       "requirement_ids": [],
-      "scope": "Implement bounded BER/CER framing where CMS requires it, reusing DER canonical subobjects and preserving exact authenticated encodings in `brynja-cms` with usable no_std public APIs, checked caller-workspace bounds and mandatory secret-owned cleanup from first implementation. Use the accepted v0.34.10 brynja-encoding-ber leaf for BER; enforce CMS-specific CER and strict DER subobject rules separately.",
+      "scope": "Implement bounded BER/CER framing where CMS requires it, reusing DER canonical subobjects and preserving exact authenticated encodings in `brynja-cms` with usable no_std public APIs, checked caller-workspace bounds and mandatory secret-owned cleanup from first implementation. Use the accepted v0.34.10 brynja-encoding-ber and v0.34.13 brynja-encoding-cer leaves only where the profile permits each syntax; enforce CMS-specific restrictions and strict DER subobject rules separately.",
       "source_ids": [],
       "title": "CMS signed and authenticated containers - Bounded BER/CER framing where CMS requires it, reusing DER canonical subobjects and preserving exact authenticated encodings",
       "version": "0.463.1"

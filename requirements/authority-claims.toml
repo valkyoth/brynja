@@ -160,7 +160,17 @@ rationale = "BER package acceptance verifies the preceding normative BER operati
 
 [[plan_boundary]]
 class = "planned-authority-admission"
-versions = ["0.34.11"]
+versions = ["0.34.11", "0.34.12"]
+rationale = "Review X.690 clauses 8, 9 and 11, applicable errata and X.680 tag ordering for each CER operation. Existing DER and BER evidence does not establish canonical CER decoding or emission."
+
+[[plan_boundary]]
+class = "internal-security-design"
+versions = ["0.34.13"]
+rationale = "Verify standalone CER packaging, interoperability and joint DER/BER/CER isolation against the preceding normative operations. This acceptance step does not authorize a CMS profile."
+
+[[plan_boundary]]
+class = "planned-authority-admission"
+versions = ["0.34.14"]
 rationale = "Bind RFC 5869 Extract/Expand and the FIPS 202 fixed-output identities to the existing HMAC-SHA3 owner and independent derivation vectors. Algorithm identifiers alone do not admit the construction or change a protocol suite."
 
 [[plan_boundary]]

@@ -21,6 +21,12 @@ typed and streaming output, and v0.34.10 the complete public codec gate.
 The standalone `brynja-encoding-ber` is usable without CMS; the later CMS
 milestones consume it, retaining their own DER-subobject and CER restrictions.
 
+Standalone CER follows BER in `brynja-encoding-cer`: v0.34.11 for canonical
+decoding, v0.34.12 for encoding and streaming, and v0.34.13 for independent
+and joint X.690 acceptance. The three leaves share only identical rules via
+`brynja-encoding-asn1`. CMS must still choose the allowed syntax per field.
+HKDF-SHA3 moves to v0.34.14 before the v0.35.0 publication checkpoint.
+
 The initial operation-direction review expanded 528 stops to 556. Catalogue
 consolidation added 630 stops, producing 1186. The subsequent
 [ordering review](ROADMAP_ORDERING_AUDIT.md) adds 16 focused stops, producing

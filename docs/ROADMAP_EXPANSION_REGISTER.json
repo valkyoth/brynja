@@ -5587,6 +5587,7 @@
       "requires": [
         "0.34.6",
         "0.34.10",
+        "0.34.13",
         "0.90.7",
         "0.103.4"
       ],
@@ -5603,7 +5604,7 @@
           "version": "0.463.1",
           "title": "CMS signed and authenticated containers - Bounded BER/CER framing where CMS requires it, reusing DER canonical subobjects and preserving exact authenticated encodings",
           "stage": "implementation",
-          "scope_sha256": "36a41b9cb4e6dd91416adcd6895d93783904fe1104a3a1467c90d08424b3094f"
+          "scope_sha256": "59123e37d1551f0c75c0d487746b4382aa7381a7f7f83161eee015d9d9d685b3"
         },
         {
           "version": "0.463.2",

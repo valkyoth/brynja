@@ -1205,14 +1205,41 @@
       "scope_sha256": "42863649389095760f2191e6f09c70a794405eecf5b5a7ce5de271578edd8d38"
     },
     {
-      "id": "hkdf:0.34.11",
+      "id": "cer:0.34.11",
       "version": "0.34.11",
+      "title": "CER Ownership And Canonical Decoding",
+      "requires": [
+        "0.34.10"
+      ],
+      "scope_sha256": "bc763894123ded27bdc7041183a32300ed0826f38f450c499e39d1560011fa8e"
+    },
+    {
+      "id": "cer:0.34.12",
+      "version": "0.34.12",
+      "title": "CER Canonical Encoding And Streaming Output",
+      "requires": [
+        "0.34.11"
+      ],
+      "scope_sha256": "0dfeaaaf5f321c8b55f70b8d9b056d026820c9fa3162363db819ce785fb3c6ef"
+    },
+    {
+      "id": "cer:0.34.13",
+      "version": "0.34.13",
+      "title": "Complete Standalone CER And Joint X.690 Acceptance",
+      "requires": [
+        "0.34.12"
+      ],
+      "scope_sha256": "a60d25a6a8cf86f7fdbed47e86e2fa6073fbb5a6c123bc0bdf55f6e1a3e36c7b"
+    },
+    {
+      "id": "hkdf:0.34.11",
+      "version": "0.34.14",
       "title": "HKDF With Explicit SHA-3 Selection",
       "requires": [
         "0.26.1",
-        "0.34.10"
+        "0.34.13"
       ],
-      "scope_sha256": "6cc637e9b59d2c1e2a4b8ddcf68db7dc338b1497b6c46b33780ba42f34a62049"
+      "scope_sha256": "08f2b45c3377c511604a208e697c0dd9778caa59c686600185e93158675aeb49"
     },
     {
       "id": "0.34.0",
@@ -1220,7 +1247,7 @@
       "title": "X25519 Field And Ladder",
       "requires": [
         "0.33.2",
-        "0.34.11"
+        "0.34.14"
       ],
       "scope_sha256": "da6bda4888726037ca3c804771725ff419edbfe69183c8c0495f151ca195fa1f"
     },
@@ -17836,6 +17863,7 @@
       "requires": [
         "0.34.6",
         "0.34.10",
+        "0.34.13",
         "0.90.7",
         "0.103.4"
       ],
@@ -17848,7 +17876,7 @@
       "requires": [
         "0.463.0"
       ],
-      "scope_sha256": "36a41b9cb4e6dd91416adcd6895d93783904fe1104a3a1467c90d08424b3094f"
+      "scope_sha256": "59123e37d1551f0c75c0d487746b4382aa7381a7f7f83161eee015d9d9d685b3"
     },
     {
       "id": "expansion:0.449.2",
@@ -20003,5 +20031,5 @@
       "disposition": "Import/merge is the present operation; the family cannot claim bidirectional closure before explicit export acceptance."
     }
   ],
-  "audited_graph_sha256": "f9fd2b770242fd3ec55446df58260e50869ca073e35a066b7a2dfbbde028c1b7"
+  "audited_graph_sha256": "c783d5912929e0b9f40a9bd742f5c6c6d5f1ad374fd2035b3fdd8a9ea6c01c89"
 }

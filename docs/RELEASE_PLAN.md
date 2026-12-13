@@ -8260,7 +8260,7 @@ Exit criteria:
 
 ### v0.34.8 - Complete Typed And Schema-Aware BER Decoding
 
-Status: awaiting green CI
+Status: released
 
 See the [reader and platform results](../release-notes/RELEASE_NOTES_0.34.8.md)
 and [clause map](../assurance/ber-foundation/README.md). The scoped review
@@ -8350,11 +8350,86 @@ Exit criteria:
   stale, incomplete or failing result blocks v0.34.10.
 - `v0.34.10 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
 
-### v0.34.11 - HKDF With Explicit SHA-3 Selection
+### v0.34.11 - CER Ownership And Canonical Decoding
 
 Status: planned
 
-Plan scope: After v0.34.10, add HKDF-SHA3-224, HKDF-SHA3-256, HKDF-SHA3-384 and HKDF-SHA3-512 to RFC 5869 Extract/Expand. Preserve SHA-2 byte compatibility, lead new-design examples with explicit SHA3-256, and add no implicit hash or protocol-suite changes.
+Plan scope: After v0.34.10, implement strict X.690 CER decoding in brynja-encoding-cer with bounded schema-aware input, exact received spans, canonical length forms, 1000-octet segmentation and SET ordering for untagged CHOICE. Preserve BER and DER acceptance independently.
+
+Goal: Give callers a separate no_std CER reader. Success must mean that the received bytes satisfy the selected schema and canonical rules, not merely that the same value could be re-encoded as CER.
+
+Deliverables:
+
+- Map X.690 clauses 8, 9 and 11, applicable errata and X.680 tag ordering to the complete type and schema inventory. Reuse identical primitives in `brynja-encoding-asn1`, including character repertoires and numeric and OID rules. Keep syntax-specific decisions in each leaf; no BER fallback or permissive DER switch.
+- Provide exact and incremental decoding with caller-owned input, bounded workspace, byte, depth, node and work limits. Require minimal primitive lengths and indefinite constructed forms. Validate fragment boundaries before joining strings and preserve the original spans.
+- Enforce canonical primitive contents, omitted DEFAULT values and collection order. For an untagged CHOICE in SET, use the smallest possible tag across nested alternatives, not the selected arm. Require explicit bindings for open types; opaque framing alone cannot establish canonical contents.
+
+Verification:
+
+- Check BIT STRING, OCTET STRING and restricted character strings at 999, 1000, 1001 and 2000 contents octets. Count the BIT STRING unused-bit octet in each fragment. Reject nested fragments, empty final fragments, short non-final fragments and invalid padding.
+- Distinguish legitimately shared encodings from BER-only, DER-only and CER-only inputs. Cover nested CHOICE ordering, SET OF ordering, explicit defaults, implicit tags, unsupported open values and explicitly selected historical repertoires.
+- Replay split input, truncation, end markers, trailing bytes and exact or exhausted limits. Keep the existing DER and BER acceptance suites unchanged.
+
+Exit criteria:
+
+- The standalone reader and schema checks pass without changing either existing codec. Document repertoire limits, including the unresolved JIS C 6225 tables; do not claim writing or CMS support.
+- `v0.34.11 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
+
+### v0.34.12 - CER Canonical Encoding And Streaming Output
+
+Status: planned
+
+Plan scope: Implement paired CER encoding for every admitted type and schema form in brynja-encoding-cer, including canonical fragmentation, deterministic SET and SET OF ordering, bounded streaming and hardened secret-output ownership.
+
+Goal: Produce the same canonical bytes for a given value and schema regardless of buffer layout, input chunking or permitted construction order.
+
+Deliverables:
+
+- Pair every v0.34.11 reader with checked sizing and transactional caller-buffer output. Emit minimal primitive lengths, indefinite constructed values with exact terminators, canonical value forms and no components equal to their DEFAULT.
+- Support bounded public streaming. Decide primitive versus constructed form from known length or bounded lookahead, and split strings at the required contents lengths independently of caller chunks. Never expose a caller-selected BER alternative as CER.
+- Plan SET order from schema tags. Sort SET OF by complete CER encodings using X.690 comparison padding only for ordering. Require bounded staging where ordering prevents direct streaming. Keep secret output in typed destinations with cleanup on every exit and document observable sizes and sorting costs.
+
+Verification:
+
+- Compare output with independent exact-byte fixtures for all admitted types, nested tagging, defaults and collections. Vary chunk boundaries around the primitive threshold, including final fragments and BIT STRING padding.
+- Test exact and short storage, overflow, exhausted sorting workspace, interrupted sinks and repeated completion. Transactional failure must not publish a prefix; public stream errors must report partial emission and retire the writer.
+- Verify private output cannot reach an ordinary sink and test cleanup on success, error and unwind. Check that the BER and DER writers retain their existing bytes.
+
+Exit criteria:
+
+- The reader accepts every expected encoding and the writer matches independent answers. Round trips alone are insufficient.
+- `v0.34.12 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
+
+### v0.34.13 - Complete Standalone CER And Joint X.690 Acceptance
+
+Status: planned
+
+Plan scope: Close standalone CER encode/decode acceptance with independent interoperability, package-external no_std consumers and joint DER/BER/CER regression checks on the same candidate. Keep protocol-specific CMS policy separate.
+
+Goal: Make all three X.690 transfer syntaxes independently selectable without changing existing defaults, signatures or acceptance rules.
+
+Deliverables:
+
+- Reconcile the CER clause map with named read and write operations, documented limitations and independent vectors. Keep the shared Japanese repertoire limitation visible until the missing standard is reviewed; do not treat unsupported commands as validated.
+- Verify the unpacked `brynja-encoding-cer` package and an explicit, default-off `brynja` façade route. Document direct and façade examples, caller storage and cleanup responsibilities, and the difference between framing and typed validation.
+- Publish a syntax selection matrix for common, BER-only, DER-only and CER-only encodings. Require the caller to choose the transfer syntax and schema; never retry a failed canonical decode with a more permissive codec. CMS continues to own its profile and authenticated-byte rules.
+
+Verification:
+
+- Compare canonical output byte-for-byte and cross-decode with independent implementations or authoritative fixtures. Cover all three codecs together and separately, including deterministic streaming, negative controls and secret-output cleanup.
+- Run the packaged no_std, compiler endpoint and supported platform matrix. Distinguish native execution, emulation and compile-only evidence. Preserve the v0.34.10 joint DER/BER requirement; this later check cannot postpone or replace it.
+- Run the complete DER, BER and CER suites on the same candidate, including the shared ASN.1 dependency. Require fresh source-matched campaign evidence for each codec, at least one hour per target, with separate results and no credit for stale or incomplete runs.
+
+Exit criteria:
+
+- Close the three-way interoperability and isolation matrix before including CER in the next publication plan. No automatic protocol admission, general ASN.1 compiler or unrestricted character repertoire is implied.
+- `v0.34.13 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
+
+### v0.34.14 - HKDF With Explicit SHA-3 Selection
+
+Status: planned
+
+Plan scope: After v0.34.13, add HKDF-SHA3-224, HKDF-SHA3-256, HKDF-SHA3-384 and HKDF-SHA3-512 to RFC 5869 Extract/Expand. Preserve SHA-2 byte compatibility, lead new-design examples with explicit SHA3-256, and add no implicit hash or protocol-suite changes.
 
 Goal: Let a caller choose any fixed-output SHA-3 width for generic HKDF through the existing API, without changing any existing caller's derived keys.
 
@@ -8373,7 +8448,7 @@ Verification:
 Exit criteria:
 
 - Both hash families are explicitly selectable, and existing SHA-2 calls, derived bytes and protocol behavior are unchanged.
-- `v0.34.11 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
+- `v0.34.14 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
 
 ### v0.35.0 - X25519 Field And Ladder
 
@@ -8386,7 +8461,7 @@ claiming adjacent capability.
 
 Deliverables:
 
-- Include the reviewed v0.34.11 generic HKDF addition in the changed-package publication plan for `brynja-crypto` and the `brynja` façade. This is a packaging prerequisite, not a dependency of the X25519 ladder.
+- Include the accepted v0.34.13 CER leaf, its shared dependencies and the v0.34.14 generic HKDF addition in the changed-package publication plan. Verify the `brynja` façade features and publish only new or changed packages in dependency order. These are packaging prerequisites, not dependencies of the X25519 ladder.
 - implement the Plan scope exactly and preserve its input, state, resource,
   secret, effect, storage, failure, dependency, and package boundaries;
 - record arithmetic, group, buffer, key, nonce, randomness, use-limit, import-only RSA, ephemeral-lifecycle, constant-time, exclusion, and provider-token invariants;
@@ -59244,7 +59319,7 @@ Exit criteria:
 
 Status: planned
 
-Plan scope: Implement bounded BER/CER framing where CMS requires it, reusing DER canonical subobjects and preserving exact authenticated encodings in `brynja-cms` with usable no_std public APIs, checked caller-workspace bounds and mandatory secret-owned cleanup from first implementation. Use the accepted v0.34.10 brynja-encoding-ber leaf for BER; enforce CMS-specific CER and strict DER subobject rules separately.
+Plan scope: Implement bounded BER/CER framing where CMS requires it, reusing DER canonical subobjects and preserving exact authenticated encodings in `brynja-cms` with usable no_std public APIs, checked caller-workspace bounds and mandatory secret-owned cleanup from first implementation. Use the accepted v0.34.10 brynja-encoding-ber and v0.34.13 brynja-encoding-cer leaves only where the profile permits each syntax; enforce CMS-specific restrictions and strict DER subobject rules separately.
 
 Goal: deliver this bounded CMS signed and authenticated containers step over accepted prerequisites v0.463.0, without claiming unfinished neighboring operations.
 

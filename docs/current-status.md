@@ -166,12 +166,14 @@ explicit DER, format, key-role and prerequisite closure without changing any
 current implementation claim. The [BER rule inventory](../assurance/ber-foundation/README.md)
 distinguishes framing from the v0.34.8–v0.34.10 decoding, encoding and
 acceptance milestones before CMS integration. DER decoding stays strict.
+[Standalone CER](RELEASE_PLAN.md#v03411---cer-ownership-and-canonical-decoding)
+is planned for v0.34.11–v0.34.13, followed by HKDF-SHA3 at v0.34.14.
 The former standalone hash and legacy plans are now
 consolidated into the pre-1.0 roadmap, with final release gates through v0.495.0.
 The [reusable cryptography additions](CRYPTO_REUSE_PLAN.md) cover standalone
 Brynja APIs, hardware/SIMD and error-preserving usability, not work in `eth`.
-Current generated planning coverage is 2170 non-RC rows
-(2171 milestones including the release candidate), 132 authorities, 4,498
+Current generated planning coverage is 2173 non-RC rows
+(2174 milestones including the release candidate), 132 authorities, 4,498
 surfaces and 178 requirements; numerical summaries in the historical v0.3.x
 implementation narrative below describe those earlier passes.
 

@@ -155,8 +155,8 @@ rationale = "BER package acceptance verifies the preceding normative BER operati
 
 [[plan_boundary]]
 class = "planned-authority-admission"
-versions = ["0.35.0", "0.35.1"]
-rationale = "Review X.690 clauses 8, 9 and 11, applicable errata and X.680 tag ordering for each CER operation. Existing DER and BER evidence does not establish canonical CER decoding or emission."
+versions = ["0.35.1"]
+rationale = "Review X.690 clauses 8, 9 and 11, applicable errata and X.680 tag ordering for CER emission. Reader evidence does not establish canonical writing or secret-output ownership."
 
 [[plan_boundary]]
 class = "internal-security-design"

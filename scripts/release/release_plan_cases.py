@@ -8,9 +8,14 @@ import scoped_release as scoped
 
 class ReleasePlanCases:
     def test_fixed_limb_internal_milestone_is_scoped_and_does_not_publish(self):
-        plan = scoped.load('0.34.10')
+        plan = scoped.load('0.35.0')
         commands = {check['id']: check['command'] for check in plan['checks']}
-        self.assertEqual(len(commands), 58)
+        self.assertEqual(len(commands), 60)
+        self.assertIn('standalone canonical CER reader', plan['scope'])
+        for check, script in (('cer-reader-contract', 'test-cer-reader.py'),
+                              ('cer-reader-archive', 'check-cer-consumer.py')):
+            self.assertIn(check, plan['ci_checks'])
+            self.assertEqual(commands[check], ['python3', 'scripts/pki/' + script])
         self.assertEqual(commands['ber-acceptance'],
                          ['python3', 'scripts/pki/check-ber-consumer.py', '--ber-interop'])
         self.assertIn('ber-acceptance', plan['ci_checks'])
@@ -143,15 +148,15 @@ class ReleasePlanCases:
                                  or 'check-aes-kani.py' in arg
                                  or 'check-aes-dataflow.py' in arg for arg in command))
         release = tomllib.loads((scoped.ROOT / 'release-crates.toml').read_text())
-        self.assertEqual(release['release']['version'], '0.34.10')
+        self.assertEqual(release['release']['version'], '0.35.0')
         self.assertEqual(release['release']['baseline'], '0.30.6')
-        self.assertEqual(release['crates']['brynja']['previous_version'], '0.34.9')
-        self.assertEqual(release['crates']['brynja']['change'], 'code')
-        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2', '0.31.3', '0.32.0', '0.32.1', '0.32.2', '0.33.0', '0.33.1', '0.33.2', '0.34.0', '0.34.1', '0.34.2', '0.34.3', '0.34.4', '0.34.5', '0.34.6', '0.34.7', '0.34.8', '0.34.9', '0.34.10'])
-        for name in ('brynja-encoding-ber', 'brynja-encoding-der'):
+        self.assertEqual(release['crates']['brynja']['previous_version'], '0.34.10')
+        self.assertEqual(release['crates']['brynja']['change'], 'metadata')
+        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2', '0.31.3', '0.32.0', '0.32.1', '0.32.2', '0.33.0', '0.33.1', '0.33.2', '0.34.0', '0.34.1', '0.34.2', '0.34.3', '0.34.4', '0.34.5', '0.34.6', '0.34.7', '0.34.8', '0.34.9', '0.34.10', '0.35.0'])
+        for name in ('brynja-encoding-ber', 'brynja-encoding-cer', 'brynja-encoding-der'):
             self.assertLess(publisher.PUBLISH_ORDER.index('brynja-encoding-asn1'), publisher.PUBLISH_ORDER.index(name))
             self.assertLess(publisher.PUBLISH_ORDER.index(name), publisher.PUBLISH_ORDER.index('brynja'))
-        for name in ('brynja-encoding-asn1', 'brynja-encoding-ber', 'brynja-encoding-der'):
+        for name in ('brynja-encoding-asn1', 'brynja-encoding-ber', 'brynja-encoding-cer', 'brynja-encoding-der'):
             self.assertIn(name, packages)
             self.assertIn(name, commands['crypto-format'])
             self.assertEqual(release['crates'][name]['previous_version'], 'unpublished')
@@ -171,7 +176,7 @@ class ReleasePlanCases:
         self.assertFalse(any('--differential' in cmd for cmd in commands.values()))
         self.assertEqual(release['release']['stage'], 'internal')
         self.assertTrue(release['release']['exceptional'])
-        self.assertIn('optional guarded binary output', release['release']['exception_reason'])
+        self.assertIn('standalone CER reader', release['release']['exception_reason'])
         self.assertLess(publisher.PUBLISH_ORDER.index('brynja-encoding-der'),
                         publisher.PUBLISH_ORDER.index('brynja-pki'))
         self.assertEqual(release['crates']['brynja-crypto-cpu']['change'], 'code')

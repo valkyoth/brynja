@@ -1,6 +1,6 @@
 schema = 1
 milestone = "0.3.3"
-source_ledger_sha256 = "f266394a7a4a830c67a16d1ca6dfe96af09284ac57be599d38ff6d69e96146a0"
+source_ledger_sha256 = "16eb97319360622c0ace012bd754dbfcdb9ada445005e2ee0370cc3eae9dbd7a"
 
 [revisions]
 "BRY-REQ-CRYPTO-0003" = 3
@@ -13,7 +13,7 @@ source_ledger_sha256 = "f266394a7a4a830c67a16d1ca6dfe96af09284ac57be599d38ff6d69
 "BRY-REQ-CRYPTO-0011" = 8
 "BRY-REQ-CRYPTO-0012" = 6
 "BRY-REQ-CT-0001" = 4
-"BRY-REQ-ENC-0002" = 12
+"BRY-REQ-ENC-0002" = 13
 "BRY-REQ-ENC-0003" = 4
 "BRY-REQ-ENC-0004" = 6
 "BRY-REQ-OCSP-0001" = 4

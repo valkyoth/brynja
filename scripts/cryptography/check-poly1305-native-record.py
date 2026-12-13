@@ -97,6 +97,9 @@ def validate(record, source, release):
         # New optional facade BER dependency in workspace manifest, lock and
         # modern package helper only. Native kernels and replay graph unchanged.
         ('0.34.10', '8143321a9d0910408583cdfbdd927c59ef31e0310877a8e9b433a6eb3d110698'),
+        # Facade version and standalone CER in the lock, plus its separate
+        # archive include list. No change to Poly1305, its replay or dependencies.
+        ('0.35.0', '6554ac99713ac46c7b1552e72bf8e761e37d9c52acf18eb5582de7eec4469b16'),
     }
     if (release, source) in carry_forward:
         source = 'b23c9a46c3dfcdf8dee521f58fccd57a07539d1e5c868b1c2ed8d67fe15dc355'

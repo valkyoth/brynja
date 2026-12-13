@@ -91,7 +91,9 @@ class ContentsTests(unittest.TestCase):
         ber = ["tests/" + suite + ".rs" for suite in
                ("framing", "values", "strings", "schema", "associated", "stream", "temporal", "tags",
                 "write_framing", "write_values", "write_schema", "write_stream", "write_secret", "encode/mod")]
-        for name, extras in (("asn1", ["LICENSE-UNICODE", "tests/contents.rs"]), ("ber", ber)):
+        cer = ["tests/" + suite + ".rs" for suite in
+               ("framing", "values", "strings", "schema", "associated", "stream")]
+        for name, extras in (("asn1", ["LICENSE-UNICODE", "tests/contents.rs"]), ("ber", ber), ("cer", cer)):
             crate = {"name": "brynja-encoding-" + name, "include": [*contents.SOURCE_INCLUDE, *extras]}
             members = self.members + extras
             contents.validate(crate, members)

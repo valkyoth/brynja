@@ -1,0 +1,126 @@
+# CER reader acceptance · v0.35.0
+
+This is a first-party record for the standalone
+[public reader](../../crates/brynja-encoding-cer/README.md), **not** a new
+claim for BER, DER, PKI, signing or CMS. A successful framing check is
+not proof that contents are canonical. Choose the schema before decoding.
+
+## Received-byte contract
+
+The numbers refer to [X.690 (2021) and Erratum 1](https://www.itu.int/rec/T-REC-X.690/en).
+Use [X.680 (2021)](https://www.itu.int/rec/T-REC-X.680/en) §8.6 for
+class/number order. The erratum corrects the high-tag illustration, not
+the length rules. Tags are universal numbers before implicit tagging;
+0 is the terminator and 15 is reserved. The witness is a named test, not
+an exhaustive proof of a clause. See also `BRY-REQ-ENC-0008`.
+
+| Clause | Tags | Reader obligation | Example witness |
+| --- | --- | --- | --- |
+| 8.1.1 | all | One element across chunks, exact end | `every_split_preserves_spans_and_terminators` |
+| 8.1.2 | all | Class, form and minimal low/high tag; Erratum 1 | `high_tags_and_lengths_at_representation_boundaries` |
+| 8.1.3 | all | Canonical length limits | `rejects_ber_and_der_length_alternatives_and_latches_error` |
+| 8.1.4 | all | Primitive data skipped by length, not scanned | `every_typed_split_and_truncated_prefix` |
+| 8.1.5 | all | Terminator at its own nesting level only | `every_split_preserves_spans_and_terminators` |
+| 8.2 | 1 | BOOLEAN | `boolean_and_null_exact_forms` |
+| 8.3 | 2 | Minimal arbitrary-width INTEGER | `signed_integer_and_enumerated_keep_full_width` |
+| 8.4 | 10 | ENUMERATED syntax and schema membership | `enum_and_oid_discriminators_check_syntax_and_membership` |
+| 8.5 | 9 | Exact binary, decimal and special REAL | `canonical_real_never_rounds` |
+| 8.6 | 3 | BIT STRING count, padding and segments | `bit_string_includes_unused_octet_at_each_boundary` |
+| 8.7 | 4 | OCTET STRING, exact payload and wire | `short_and_long_octets` |
+| 8.8 | 5 | Empty NULL contents | `boolean_and_null_exact_forms` |
+| 8.9 | 16 | SEQUENCE declaration order and membership | `every_typed_split_and_truncated_prefix` |
+| 8.10 | 16 | SEQUENCE OF minimum and maximum | `set_of_uses_full_tlvs_and_preserves_duplicates` |
+| 8.11 | 17 | SET, tag order independent of form bit | `set_order_compares_tag_class_then_number_not_pc_bit` |
+| 8.12 | 17 | SET OF, ordered complete encodings | `set_of_uses_full_tlvs_and_preserves_duplicates` |
+| 8.13 | schema | CHOICE, disjoint tags through nested alternatives | `construction_rejects_overlaps_through_nested_choices` |
+| 8.14 | schema | Implicit and explicit prefixes | `x690_nested_untagged_choice_orders_by_lowest_possible_tag` |
+| 8.15 | schema | Open values require a binding | `open_pairs_require_a_unique_matching_wire_selector` |
+| 8.16 | 8 | INSTANCE OF with bound transfer | `external_and_instance_of_require_the_bound_transfer` |
+| 8.17 | 11 | EMBEDDED PDV, identification alternatives | `pdv_and_character_string_bind_all_six_identifications` |
+| 8.18 | 8 | EXTERNAL and transfer syntax | `external_and_instance_of_require_the_bound_transfer` |
+| 8.19 | 6 | OBJECT IDENTIFIER, minimal groups | `oid_groups_wide_arcs_and_iris` |
+| 8.20 | 13 | RELATIVE-OID without packed prefix | `oid_groups_wide_arcs_and_iris` |
+| 8.21 | 35 | OID-IRI spelling | `oid_groups_wide_arcs_and_iris` |
+| 8.22 | 36 | RELATIVE-OID-IRI spelling | `oid_groups_wide_arcs_and_iris` |
+| 8.23 | 12,18,19,20,21,22,25,26,27,28,30 | Restricted strings as tagged octets | `string_thresholds_and_universal_octet_segments` |
+| 8.24 | 29 | CHARACTER STRING, bound identification | `pdv_and_character_string_bind_all_six_identifications` |
+| 8.25 | 7,23,24 | ObjectDescriptor, UTC and GeneralizedTime | `utc_and_generalized_time_are_canonical_not_local` |
+| 8.26 | 14,31,32,33,34 | TIME, DATE, TIME-OF-DAY, DATE-TIME, DURATION | `time_intervals_and_useful_types_enforce_canonical_notation` |
+| 9.1 | all | Indefinite constructed; shortest primitive | `rejects_ber_and_der_length_alternatives_and_latches_error` |
+| 9.2 | schema | No nested, short nonfinal or empty fragments | `malformed_segments_do_not_start_assembly` |
+| 9.3 | 17 | SET uses lowest possible untagged CHOICE tag | `x690_nested_untagged_choice_orders_by_lowest_possible_tag` |
+| 11.1 | 1 | TRUE requires FF | `every_boolean` |
+| 11.2 | 3 | Zero unused bits and named-bit shortening | `all_final_padding_and_named_bit_shortening` |
+| 11.3 | 9 | Canonical REAL with no host rounding | `canonical_real_never_rounds` |
+| 11.4 | 27 | GeneralString designations and explicit profiles | `japanese_agreement_is_explicit_across_fragment_boundaries` |
+| 11.5 | 16,17 | Omit DEFAULT after full validation | `default_comparison_follows_entire_chosen_value` |
+| 11.6 | 17 | SET OF: zero-pad for comparison only | `set_of_uses_full_tlvs_and_preserves_duplicates` |
+| 11.7 | 24 | GeneralizedTime, fractional seconds without trailing zeroes | `long_generalized_time_fragments_but_numeric_types_do_not` |
+| 11.8 | 23 | UTCTime with seconds and Z | `utc_and_generalized_time_are_canonical_not_local` |
+| 11.9 | 14,31,32,33,34 | Time syntax and canonical interval and duration constraints | `time_intervals_and_useful_types_enforce_canonical_notation` |
+
+## Scope and limits
+
+- `Reader` reports frames and absolute offsets, not types. `BasicType`
+  validates an explicitly selected basic value. `Schema` checks the
+  complete tree; the incremental `Decoder` releases a `Document` only
+  at successful `finish`. A node always points at the received encoding.
+  No sorting, synthetic defaults, conversion or BER retry on input.
+- Use `u64` identifiers and `usize` positions within the caller's framing
+  and typed budgets. Slots and retained bytes are caller-owned, and joined
+  strings need separate scratch. See `Schema::traversal_storage`; provision
+  additional call stack for the selected character profiles. This is a
+  public-data API with no clearing guarantee.
+- String segments have primitive universal tag 3 or 4, including implicitly
+  tagged wrappers. The BIT STRING count octet is included in each segment's
+  content length. Full segments carry 999 payload bytes for bits or 1,000
+  for octets. No empty tail. Character validation is on the assembled
+  contents, so an individual multibyte character can cross a segment boundary.
+- An untagged CHOICE uses the smallest possible class/number for SET sorting
+  through up to 16 nested untagged choices. An explicit tag ends that search.
+  SET OF compares full sibling encodings. Open values require an explicit
+  binding, not merely a well-framed unknown extension. Transferred octets do
+  not establish that the embedded protocol or negotiated syntax is valid.
+- Use the shared [ASN.1 foundation](../../crates/brynja-encoding-asn1/README.md)
+  for repertoire boundaries. No arbitrary ISO 2022 rendering. IR 74 is limited
+  to six explicitly agreed JAPAN/MARC CEX commands, `1C 4E–53`. The missing
+  **JIS C 6225:1979 / X 0207:1979** command and operand tables remain deferred
+  until available for review. No substitution from unofficial sources.
+
+## Reproduction
+
+From the repository root:
+
+```sh
+cargo test --locked -p brynja-encoding-cer
+python3 scripts/pki/test-cer-reader.py
+python3 scripts/pki/check-cer-consumer.py --export /tmp/brynja-cer.tar
+```
+
+The export path must be new. The offline check packages the codec leaves
+with the shared foundation, verifies exact dependencies and compiles a
+`no_std` consumer for Cortex-M. It runs the six shipped suites and the
+[separate consumer](consumer/src/lib.rs) in debug and release on Rust
+1.90.0 and 1.100.1. The five contrast tests use fixed wire answers,
+not a majority vote among related implementations.
+
+Extract the tar in a fresh directory per build and run
+`python3 der_hosted.py --cer-consumer` there. Linux ARM64 and RV64 use
+`--qemu aarch64-unknown-linux-musl` and `--qemu riscv64gc-unknown-linux-gnu`
+respectively, with `--keep-qemu-binaries NEW_DIRECTORY`. Copy the same
+verified binaries to matching hardware for native replay. Cross-link MSVC
+with `--stage-windows NEW_DIRECTORY`; neither cross-linking nor emulation
+counts as native. Check the digest, execute each suite with
+`--test-threads=1`, match every named pass and exact summary, then check
+the digest again.
+
+[Recorded results](v0.35.0-platforms.tsv): seven suites, 40 cases per
+compiler and execution environment. Linux x86-64, Linux ARM64, Linux
+RV64 and Apple Silicon used native CPUs; Windows x86-64 used the dedicated
+Windows 11 host-CPU KVM guest with VBS and Memory Integrity active.
+The two additional QEMU-user runs are separate. Total: 98 recorded rows,
+70 distinct target/compiler/suite combinations and 560 passing cases.
+These are retained first-party results, not a fresh run on every CI build
+or independent verification. CI checks the record and reruns the offline
+consumer. CER encoding belongs to v0.35.1. The separate bounded BER work
+and joint hour-long DER/BER/CER checks remain deferred to v0.35.2, not passed.

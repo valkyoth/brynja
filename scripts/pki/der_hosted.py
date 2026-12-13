@@ -1,4 +1,4 @@
-"""Run from an extracted DER or BER --export bundle in a fresh directory."""
+"""Run from an extracted DER, BER or CER --export bundle in a fresh directory."""
 import argparse
 import hashlib
 import json
@@ -42,7 +42,9 @@ def executables(output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--ber-consumer', action='store_true', help='use the separate BER acceptance export')
+    bundle = parser.add_mutually_exclusive_group()
+    bundle.add_argument('--ber-consumer', action='store_true', help='use the separate BER acceptance export')
+    bundle.add_argument('--cer-consumer', action='store_true', help='use the separate CER reader export')
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--qemu', choices=(ARM, RV))
     group.add_argument('--stage-windows', type=Path, help='cross-link only; never records an execution')
@@ -57,6 +59,9 @@ def main():
     if args.ber_consumer:
         import ber_matrix
         suites = ber_matrix.SUITES
+    elif args.cer_consumer:
+        import cer_matrix
+        suites = cer_matrix.SUITES
     names = ('brynja-pki', 'brynja-encoding-der', 'brynja-core', 'brynja-encoding-asn1', 'brynja-encoding-ber')
     expected = {name: root / 'vendor' / name / 'Cargo.toml' for name in names}
     expected['der-foundation-consumer'] = root / 'Cargo.toml'
@@ -97,9 +102,13 @@ def main():
         if args.ber_consumer:
             binaries = acceptance(cargo, run, root, target)
         else:
-            flags = ['--locked', '--offline', '--features', 'secret-output']
+            flags = ['--locked', '--offline']
+            if not args.cer_consumer:
+                flags.extend(['--features', 'secret-output'])
             graph = json.loads(run(cargo + ['metadata', *flags, '--format-version', '1']))
-            if (len(graph['packages']) != len(expected) or any(
+            if args.cer_consumer:
+                cer_matrix.graph(graph, root)
+            elif (len(graph['packages']) != len(expected) or any(
                     p['source'] is not None or Path(p['manifest_path']).resolve() != expected.get(p['name'])
                     for p in graph['packages'])):
                 raise ValueError('hosted dependencies are not the five exported archives')
@@ -119,6 +128,8 @@ def main():
             result = run([*runner, str(exe), '--test-threads=1'])
             if route:
                 ber_matrix.passed(route, result)
+            if args.cer_consumer:
+                cer_matrix.passed([suite], result)
             marker = f'test result: ok. {suites[suite]} passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;'
             if not any(line.startswith(marker) for line in result.splitlines()):
                 raise ValueError('incomplete hosted suite: ' + suite)

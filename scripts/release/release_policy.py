@@ -61,6 +61,7 @@ PUBLISH_ORDER = (
     "brynja-strict",
     "brynja-encoding-asn1",
     "brynja-encoding-ber",
+    "brynja-encoding-cer",
     "brynja-encoding-der",
     "brynja-pki",
     "brynja-protocol",

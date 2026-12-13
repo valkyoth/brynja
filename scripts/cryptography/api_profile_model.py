@@ -241,20 +241,21 @@ def validate_policy(policy: dict, surfaces: dict, root: Path = ROOT) -> dict[str
         fail("explicit unsafe or nonstandard rejections are incomplete")
     validate_cleanup(policy, root)
     semantic = {row["id"]: row for row in surfaces["surfaces"] if row["kind"] == "semantic"}
-    if len(semantic) != 140:
+    if len(semantic) != 141:
         fail("semantic capability count drifted")
     for name, profile in policy["profile"].items():
         validate_profile(name, profile, set(dimensions), policy)
     assignments = assignment_map(policy, set(semantic))
     for name, surface, label in (
-        ('ber-reading', 'format.ber.values', 'reader'),
-        ('ber-framing', 'format.ber.framing', 'framing'),
+        ('ber-reading', 'format.ber.values', 'BER reader'),
+        ('ber-framing', 'format.ber.framing', 'BER framing'),
+        ('cer-reading', 'format.cer.reading', 'CER reader'),
     ):
         if {k for k, v in assignments.items() if v == name} != {surface}:
-            fail(f'public BER {label} assignment drifted')
+            fail(f'public {label} assignment drifted')
         profile = policy['profile'][name]
         if profile['secret_template'] != 'none' or 'export' not in profile['forbidden']:
-            fail(f'BER {label} cannot grant secret ownership or a writer')
+            fail(f'{label} cannot grant secret ownership or a writer')
     try:
         contracts.der_owner_contract.validate_profile(policy, assignments)
         contracts.ber_owner_contract.validate_profile(policy, assignments)

@@ -3,7 +3,7 @@ domain = "encoding"
 
 [[requirement]]
 id = "BRY-REQ-ENC-0001"
-revision = 9
+revision = 10
 owner = "0.20.0"
 lifecycle = "implemented"
 decision_ids = ["format.der.framing"]
@@ -71,7 +71,7 @@ mapping_rationale = "The private-key-container semantic surface directly cites R
 
 [[requirement]]
 id = "BRY-REQ-ENC-0005"
-revision = 4
+revision = 5
 owner = "0.34.7"
 lifecycle = "implemented"
 decision_ids = ["format.ber.framing"]
@@ -88,7 +88,7 @@ mapping_rationale = "X.680 defines the common class and type context. X.690 clau
 
 [[requirement]]
 id = "BRY-REQ-ENC-0006"
-revision = 3
+revision = 4
 owner = "0.34.8"
 lifecycle = "implemented"
 decision_ids = ["format.ber.values"]
@@ -105,7 +105,7 @@ mapping_rationale = "X.680 supplies the types and associated schemas. X.690 clau
 
 [[requirement]]
 id = "BRY-REQ-ENC-0007"
-revision = 2
+revision = 3
 owner = "0.34.9"
 lifecycle = "implemented"
 decision_ids = ["format.ber.writing"]
@@ -119,3 +119,20 @@ work_bound = "Checked sums and descriptor counts bound staging. Reuse cumulative
 evidence_gap = "Named fixed answers, archive tests and independent comparisons cover selected representations. Standalone BER acceptance belongs to v0.34.10 and joint hour-long verification to v0.35.2."
 residual = "No public sink rollback, confidential metadata, general private decoder, canonicalization, certificate acceptance, automatic syntax choice or complete JIS CEX table. Private output is limited to selected binary leaves. No CER or CMS."
 mapping_rationale = "X.680 supplies the declared types, tags and associated structures. X.690 clause 8 with Erratum 1 defines BER writer forms, length alternatives, components and ends. Stream completion, caller limits and cleanup are additional local API obligations."
+
+[[requirement]]
+id = "BRY-REQ-ENC-0008"
+revision = 1
+owner = "0.35.0"
+lifecycle = "implemented"
+decision_ids = ["format.cer.reading"]
+sources = [{ id = "itu:ITU-T.X.680-202102.pdf", authority_role = "current" }, { id = "itu:ITU-T.X.690-202102.pdf", authority_role = "current" }, { id = "itu:ITU-T.X.690-202109-Err1.pdf", authority_role = "current" }]
+statement = "Check public CER input against an explicit schema. Preserve original spans and enforce canonical lengths, contents, 1000-octet segmentation, omission of defaults, lowest possible untagged CHOICE priority in SET and full encoding order in SET OF."
+invariants = ["canonical-encoding", "resource-bound", "validation", "work-bound"]
+target = "crates/brynja-encoding-cer/src/schema/read.rs#Decoder"
+positive_test = "crates/brynja-encoding-cer/tests/schema.rs#x690_nested_untagged_choice_orders_by_lowest_possible_tag"
+negative_test = "crates/brynja-encoding-cer/tests/strings.rs#malformed_segments_do_not_start_assembly"
+work_bound = "Charge framing bytes and nodes, schema probes, comparisons, copies, validation and character replay cumulatively. Bound nesting, per-value bytes, retained input, logical slots and scratch by caller limits. No partial typed result."
+evidence_gap = "Named conformance tests and the two-compiler platform replay are first-party evidence. Writer verification and joint DER/BER/CER acceptance are separate obligations."
+residual = "No private decoding, rendering, syntax negotiation, certificate acceptance, CMS or CER writing. Only six explicit JAPAN/MARC CEX commands are admitted pending the missing JIS tables."
+mapping_rationale = "X.690 clause 8 with Erratum 1 supplies the base syntax. Clauses 9 and 11 constrain received bytes; X.680 section 8.6 orders tags. Caller storage limits and retained spans are additional local API obligations."

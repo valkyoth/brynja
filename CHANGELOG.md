@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.35.0 Standalone CER reader (internal candidate)
+
+- Added `brynja-encoding-cer` for exact and incremental public input.
+  Choose framing, a basic type or a complete schema. Typed results
+  retain the received bytes, including string segments and end markers.
+- Enforced canonical length forms, string segmentation, primitive contents,
+  omitted defaults, SET and SET OF order and bound open types.
+- Added offline package, cross-codec and platform checks. See the
+  [reader scope](release-notes/RELEASE_NOTES_0.35.0.md) for limits.
+  No change to DER, BER or PKI. No CER writer, façade feature or upload.
+
 ## 0.34.10 Standalone BER acceptance (internally tagged)
 
 - Added `Temporal::utc_date` to recheck a two-digit UTCTime date with a

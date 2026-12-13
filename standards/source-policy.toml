@@ -126,6 +126,12 @@ rfcs = []
 local = ["ITU-T.X.680-202102.pdf", "ITU-T.X.690-202102.pdf", "ITU-T.X.690-202109-Err1.pdf"]
 
 [[domain]]
+id = "cer-foundation"
+milestones = ["0.35.0"]
+rfcs = []
+local = ["ITU-T.X.680-202102.pdf", "ITU-T.X.690-202102.pdf", "ITU-T.X.690-202109-Err1.pdf"]
+
+[[domain]]
 id = "der-foundation"
 milestones = ["0.34.0"]
 rfcs = []

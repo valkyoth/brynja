@@ -2,7 +2,7 @@
 
 Generated from the reviewed policy and semantic standards surfaces. Do not edit by hand.
 
-- Capabilities: **140**
+- Capabilities: **141**
 - API dimensions per capability: **22**
 - Current secret owners: **8**
 - Registered capability owners: **12**
@@ -19,6 +19,7 @@ Generated from the reviewed policy and semantic standards surfaces. Do not edit 
 | `ber-framing` | 1 |
 | `ber-reading` | 1 |
 | `ber-writing` | 1 |
+| `cer-reading` | 1 |
 | `der-format` | 1 |
 | `fixed-hash` | 3 |
 | `general-sha512-t` | 1 |
@@ -40,7 +41,7 @@ Generated from the reviewed policy and semantic standards surfaces. Do not edit 
 | Disposition | Capabilities |
 | --- | ---: |
 | `future-work` | 112 |
-| `implemented` | 23 |
+| `implemented` | 24 |
 | `intentionally-rejected` | 1 |
 | `legacy-only` | 3 |
 | `safely-ignored` | 1 |

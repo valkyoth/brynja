@@ -1,7 +1,7 @@
 {
-  "closure_policy_sha256": "b3ba6044d67eb0aaa78cb615ddfeb406fb535d9a2e3337f7f3314700b60547bd",
-  "domain_policy_sha256": "6511cfcd021ab5a04f6b41c53b8b90996758cb04f5f9959df099834a70adea35",
-  "policy_sha256": "57b2af20611b0ce7ac618bde7852589ebbc7f1ac5a8cc12b7b54733e50c4d877",
+  "closure_policy_sha256": "3d4046a7313a404a49c6fdd5c974e5202c0b41a92d872150b987b9eb6a92d27f",
+  "domain_policy_sha256": "776cc371ec3aeb0c6f0c80e6d6501df145b9a687510dc8549f6f5c1b3a5772a0",
+  "policy_sha256": "5281001d0236f5719170ac1030a99664453c3224af1639cac7fa9916bf2287cb",
   "requirements": [
     {
       "applicability": "delegate",
@@ -9544,13 +9544,14 @@
       "owner": "0.20.0",
       "profile": "crypto-encoding-pkix",
       "residual": "The ITU publications remain local-only provenance inputs, and the implementation must retain the original signed bytes where PKIX requires them.",
-      "revision": 9,
+      "revision": 10,
       "scope": "protocol",
       "sources": [
         {
           "authority_role": "current",
           "domains": [
             "ber-foundation",
+            "cer-foundation",
             "der-foundation",
             "key-containers"
           ],
@@ -9563,6 +9564,7 @@
             "0.34.7",
             "0.34.8",
             "0.34.9",
+            "0.35.0",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -9574,6 +9576,7 @@
           "authority_role": "current",
           "domains": [
             "ber-foundation",
+            "cer-foundation",
             "der-foundation",
             "key-containers"
           ],
@@ -9586,6 +9589,7 @@
             "0.34.7",
             "0.34.8",
             "0.34.9",
+            "0.35.0",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -9639,13 +9643,14 @@
       "owner": "0.21.0",
       "profile": "crypto-encoding-pkix",
       "residual": "RFC 5912 is downstream schema context only: its modules, open types, AlgorithmIdentifier rules, and certificate structures remain unimplemented; unsupported ASN.1 types cannot enter through generic open-type handling.",
-      "revision": 12,
+      "revision": 13,
       "scope": "protocol",
       "sources": [
         {
           "authority_role": "current",
           "domains": [
             "ber-foundation",
+            "cer-foundation",
             "der-foundation"
           ],
           "id": "itu:ITU-T.X.680-202102.pdf",
@@ -9654,7 +9659,8 @@
             "0.34.0",
             "0.34.7",
             "0.34.8",
-            "0.34.9"
+            "0.34.9",
+            "0.35.0"
           ],
           "role": "asn1-notation",
           "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
@@ -9663,6 +9669,7 @@
           "authority_role": "current",
           "domains": [
             "ber-foundation",
+            "cer-foundation",
             "der-foundation",
             "key-containers"
           ],
@@ -9675,6 +9682,7 @@
             "0.34.7",
             "0.34.8",
             "0.34.9",
+            "0.35.0",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -9686,6 +9694,7 @@
           "authority_role": "current",
           "domains": [
             "ber-foundation",
+            "cer-foundation",
             "der-foundation",
             "key-containers"
           ],
@@ -9698,6 +9707,7 @@
             "0.34.7",
             "0.34.8",
             "0.34.9",
+            "0.35.0",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -10189,13 +10199,14 @@
       "owner": "0.34.7",
       "profile": "crypto-encoding-pkix",
       "residual": "The identifier representation is u64 and offsets use usize. Framing does not select a schema, validate primitive contents, accept CER or authorize certificate or signature processing.",
-      "revision": 4,
+      "revision": 5,
       "scope": "protocol",
       "sources": [
         {
           "authority_role": "current",
           "domains": [
             "ber-foundation",
+            "cer-foundation",
             "der-foundation"
           ],
           "id": "itu:ITU-T.X.680-202102.pdf",
@@ -10204,7 +10215,8 @@
             "0.34.0",
             "0.34.7",
             "0.34.8",
-            "0.34.9"
+            "0.34.9",
+            "0.35.0"
           ],
           "role": "asn1-notation",
           "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
@@ -10213,6 +10225,7 @@
           "authority_role": "current",
           "domains": [
             "ber-foundation",
+            "cer-foundation",
             "der-foundation",
             "key-containers"
           ],
@@ -10225,6 +10238,7 @@
             "0.34.7",
             "0.34.8",
             "0.34.9",
+            "0.35.0",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -10236,6 +10250,7 @@
           "authority_role": "current",
           "domains": [
             "ber-foundation",
+            "cer-foundation",
             "der-foundation",
             "key-containers"
           ],
@@ -10248,6 +10263,7 @@
             "0.34.7",
             "0.34.8",
             "0.34.9",
+            "0.35.0",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -10300,13 +10316,14 @@
       "owner": "0.34.8",
       "profile": "crypto-encoding-pkix",
       "residual": "No secret output, rendering, syntax negotiation, certificate acceptance, DER normalization or CER. Agreed registered profiles are explicit; only six JAPAN/MARC CEX controls are supported until the missing JIS tables are available.",
-      "revision": 3,
+      "revision": 4,
       "scope": "protocol",
       "sources": [
         {
           "authority_role": "current",
           "domains": [
             "ber-foundation",
+            "cer-foundation",
             "der-foundation"
           ],
           "id": "itu:ITU-T.X.680-202102.pdf",
@@ -10315,7 +10332,8 @@
             "0.34.0",
             "0.34.7",
             "0.34.8",
-            "0.34.9"
+            "0.34.9",
+            "0.35.0"
           ],
           "role": "asn1-notation",
           "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
@@ -10324,6 +10342,7 @@
           "authority_role": "current",
           "domains": [
             "ber-foundation",
+            "cer-foundation",
             "der-foundation",
             "key-containers"
           ],
@@ -10336,6 +10355,7 @@
             "0.34.7",
             "0.34.8",
             "0.34.9",
+            "0.35.0",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -10347,6 +10367,7 @@
           "authority_role": "current",
           "domains": [
             "ber-foundation",
+            "cer-foundation",
             "der-foundation",
             "key-containers"
           ],
@@ -10359,6 +10380,7 @@
             "0.34.7",
             "0.34.8",
             "0.34.9",
+            "0.35.0",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -10411,13 +10433,14 @@
       "owner": "0.34.9",
       "profile": "crypto-encoding-pkix",
       "residual": "No public sink rollback, confidential metadata, general private decoder, canonicalization, certificate acceptance, automatic syntax choice or complete JIS CEX table. Private output is limited to selected binary leaves. No CER or CMS.",
-      "revision": 2,
+      "revision": 3,
       "scope": "protocol",
       "sources": [
         {
           "authority_role": "current",
           "domains": [
             "ber-foundation",
+            "cer-foundation",
             "der-foundation"
           ],
           "id": "itu:ITU-T.X.680-202102.pdf",
@@ -10426,7 +10449,8 @@
             "0.34.0",
             "0.34.7",
             "0.34.8",
-            "0.34.9"
+            "0.34.9",
+            "0.35.0"
           ],
           "role": "asn1-notation",
           "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
@@ -10435,6 +10459,7 @@
           "authority_role": "current",
           "domains": [
             "ber-foundation",
+            "cer-foundation",
             "der-foundation",
             "key-containers"
           ],
@@ -10447,6 +10472,7 @@
             "0.34.7",
             "0.34.8",
             "0.34.9",
+            "0.35.0",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -10458,6 +10484,7 @@
           "authority_role": "current",
           "domains": [
             "ber-foundation",
+            "cer-foundation",
             "der-foundation",
             "key-containers"
           ],
@@ -10470,6 +10497,7 @@
             "0.34.7",
             "0.34.8",
             "0.34.9",
+            "0.35.0",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -10499,6 +10527,124 @@
         }
       ],
       "work_bound": "Checked sums and descriptor counts bound staging. Reuse cumulative framing and schema limits, caller buffers and fixed stacks. Retry positive short writes only. A partial failure retires the public stream. Failure or drop clears guarded output and private join scratch."
+    },
+    {
+      "applicability": "apply",
+      "decision": "enforce",
+      "decision_ids": [
+        "format.cer.reading"
+      ],
+      "deviation_rationale": null,
+      "domain": "encoding",
+      "evidence": [],
+      "evidence_gap": "Named conformance tests and the two-compiler platform replay are first-party evidence. Writer verification and joint DER/BER/CER acceptance are separate obligations.",
+      "id": "BRY-REQ-ENC-0008",
+      "invariants": [
+        "canonical-encoding",
+        "resource-bound",
+        "validation",
+        "work-bound"
+      ],
+      "lifecycle": "implemented",
+      "mapping_rationale": "X.690 clause 8 with Erratum 1 supplies the base syntax. Clauses 9 and 11 constrain received bytes; X.680 section 8.6 orders tags. Caller storage limits and retained spans are additional local API obligations.",
+      "mapping_scope": "reviewed-domain",
+      "owner": "0.35.0",
+      "profile": "crypto-encoding-pkix",
+      "residual": "No private decoding, rendering, syntax negotiation, certificate acceptance, CMS or CER writing. Only six explicit JAPAN/MARC CEX commands are admitted pending the missing JIS tables.",
+      "revision": 1,
+      "scope": "protocol",
+      "sources": [
+        {
+          "authority_role": "current",
+          "domains": [
+            "ber-foundation",
+            "cer-foundation",
+            "der-foundation"
+          ],
+          "id": "itu:ITU-T.X.680-202102.pdf",
+          "kind": "local",
+          "milestones": [
+            "0.34.0",
+            "0.34.7",
+            "0.34.8",
+            "0.34.9",
+            "0.35.0"
+          ],
+          "role": "asn1-notation",
+          "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
+        },
+        {
+          "authority_role": "current",
+          "domains": [
+            "ber-foundation",
+            "cer-foundation",
+            "der-foundation",
+            "key-containers"
+          ],
+          "id": "itu:ITU-T.X.690-202102.pdf",
+          "kind": "local",
+          "milestones": [
+            "0.20.0",
+            "0.21.0",
+            "0.34.0",
+            "0.34.7",
+            "0.34.8",
+            "0.34.9",
+            "0.35.0",
+            "0.99.0",
+            "0.100.0",
+            "0.101.0"
+          ],
+          "role": "der",
+          "sha256": "6ac799a2d1ebed36abe39c9eac3586185bfb7db679f801e737189d6fdb1bbd6c"
+        },
+        {
+          "authority_role": "current",
+          "domains": [
+            "ber-foundation",
+            "cer-foundation",
+            "der-foundation",
+            "key-containers"
+          ],
+          "id": "itu:ITU-T.X.690-202109-Err1.pdf",
+          "kind": "local",
+          "milestones": [
+            "0.20.0",
+            "0.21.0",
+            "0.34.0",
+            "0.34.7",
+            "0.34.8",
+            "0.34.9",
+            "0.35.0",
+            "0.99.0",
+            "0.100.0",
+            "0.101.0"
+          ],
+          "role": "der-erratum",
+          "sha256": "bb1acaa66a0897f9e53569d3449ce8fbf0892243ddd0cc430c912ed3178d6835"
+        }
+      ],
+      "statement": "Check public CER input against an explicit schema. Preserve original spans and enforce canonical lengths, contents, 1000-octet segmentation, omission of defaults, lowest possible untagged CHOICE priority in SET and full encoding order in SET OF.",
+      "strength": "INVARIANT",
+      "targets": [
+        {
+          "kind": "actual-symbol",
+          "target": "crates/brynja-encoding-cer/src/schema/read.rs#Decoder"
+        }
+      ],
+      "tests": [
+        {
+          "polarity": "positive",
+          "status": "planned",
+          "target": "crates/brynja-encoding-cer/tests/schema.rs#x690_nested_untagged_choice_orders_by_lowest_possible_tag"
+        },
+        {
+          "polarity": "negative",
+          "status": "planned",
+          "target": "crates/brynja-encoding-cer/tests/strings.rs#malformed_segments_do_not_start_assembly"
+        }
+      ],
+      "work_bound": "Charge framing bytes and nodes, schema probes, comparisons, copies, validation and character replay cumulatively. Bound nesting, per-value bytes, retained input, logical slots and scratch by caller limits. No partial typed result."
     },
     {
       "applicability": "apply",
@@ -31927,9 +32073,9 @@
       "work_bound": "Binder, certificate, signature, Finished, PSK lookup and provisional state use existing bounded handshake and pending-operation ceilings."
     }
   ],
-  "residual_policy_sha256": "1abaf724d01bed28b16a1be73d3b187598bd27aa908eb7649856270f53402c70",
+  "residual_policy_sha256": "f77c25032ac520bc55aeb42a031ada3a160981fc32f39c055e96e70c6579f884",
   "schema": 5,
-  "source_ledger_sha256": "f266394a7a4a830c67a16d1ca6dfe96af09284ac57be599d38ff6d69e96146a0",
-  "surface_register_sha256": "f401175dc5b202cb8d903d4cd7d5ed385a8d21cdcbaf8b85a29933a0b479a3ed",
-  "transport_policy_sha256": "4d379723ee78eef5c51002c132ac3d037617fe727e68f84bce387113b735907d"
+  "source_ledger_sha256": "16eb97319360622c0ace012bd754dbfcdb9ada445005e2ee0370cc3eae9dbd7a",
+  "surface_register_sha256": "d42bb0bdfd718ce31b00a2887c075ae1dcb4c0f11ec4943c6b69b47edf70e17c",
+  "transport_policy_sha256": "923d50a81cd9fe2765f4960154aa1e0694e9365b0b42dbbc3e7773673d7a0483"
 }

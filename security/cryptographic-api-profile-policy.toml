@@ -548,7 +548,7 @@ partial_failure_policy = "clear-complete-secret-destination"
 [schema]
 version = 1
 milestone = "0.24.15"
-surface_register_sha256 = "f401175dc5b202cb8d903d4cd7d5ed385a8d21cdcbaf8b85a29933a0b479a3ed"
+surface_register_sha256 = "d42bb0bdfd718ce31b00a2887c075ae1dcb4c0f11ec4943c6b69b47edf70e17c"
 
 [api]
 dimensions = [
@@ -1001,6 +1001,22 @@ output_classification = "public-non-secret"
 partial_failure_policy = "not-applicable"
 verification = "not-applicable"
 
+[profile.cer-reading]
+kind = "format"
+secret_template = "none"
+required = ["operation-direction", "byte-input", "one-shot", "incremental-state", "buffers", "no-std", "import"]
+forbidden = ["bit-input", "extendable-output", "generation", "reset", "clone", "snapshot", "export"]
+caller_owned = ["ownership"]
+not_applicable = ["fixed-output", "verification", "overlap", "provider", "backend", "cancellation"]
+optional_isolated = ["hosted-adapter"]
+internal_only = []
+consumers = ["consumer:protocol", "consumer:application"]
+
+[profile.cer-reading.operations.decode-public]
+output_classification = "public-non-secret"
+partial_failure_policy = "not-applicable"
+verification = "not-applicable"
+
 [profile.public-format]
 kind = "format"
 secret_template = "none"
@@ -1306,6 +1322,10 @@ ids = ["format.ber.values"]
 [[assignment]]
 profile = "ber-writing"
 ids = ["format.ber.writing"]
+
+[[assignment]]
+profile = "cer-reading"
+ids = ["format.cer.reading"]
 
 [[assignment]]
 profile = "der-format"
@@ -1797,11 +1817,11 @@ sha256 = "5c66ae3d0d732bca81f03edb9f8b6a50f95e30a72a68a5f8cd80839af94f1ac1"
 
 [[reviewed-source]]
 path = "scripts/cryptography/api_profile_operations.py"
-sha256 = "3cb210dcde1021bd8ecbd1ca3da69ba1e646a1001abad3f59b275cf08d27b0f2"
+sha256 = "0983d6665ad5d415f0d0ac2a906f5c7e581d04bc2b850793fa1169d2d7b487db"
 
 [[reviewed-source]]
 path = "scripts/cryptography/api_profile_model.py"
-sha256 = "cb1663625dbf631e9ca142cebff4eaead8f2f0b09471e8a1c15cf8d9ddee6d65"
+sha256 = "4ec407f4f6215414e542ac66b8471cc8fca1c4de77b7520cc5669177d42741d5"
 
 [[reviewed-source]]
 path = "scripts/cryptography/api_profile_schema.py"
@@ -1825,7 +1845,7 @@ sha256 = "107bfea74f0dacc422e930332485ac3279a70a087fc74a30d3628196c676779d"
 
 [[reviewed-source]]
 path = "scripts/cryptography/test-api-profiles.py"
-sha256 = "2625faba2c72a87be0fbd880f8d637adae7df5757e9cc64c46c72670ac845d4f"
+sha256 = "a96059dfdae9cf67e52de219f8064ccc68d3165fde419698e4bf86e685c1f4a9"
 
 [[reviewed-source]]
 path = "crates/brynja-aead-chacha20poly1305/src/lib.rs"

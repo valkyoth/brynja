@@ -8377,7 +8377,13 @@ Exit criteria:
 
 ### v0.35.0 - CER Ownership And Canonical Decoding
 
-Status: planned
+Status: awaiting pentest
+
+The [standalone reader](../crates/brynja-encoding-cer/README.md) and
+[clause and platform record](../assurance/cer-foundation/README.md)
+are ready for review. The [candidate](../release-notes/RELEASE_NOTES_0.35.0.md)
+does not select any registry upload. Bounded BER work and the joint hour-long
+checks remain deferred to v0.35.2, not passed here.
 
 Plan scope: After v0.34.10, implement strict X.690 CER decoding in brynja-encoding-cer with bounded schema-aware input, exact received spans, canonical length forms, 1000-octet segmentation and SET ordering for untagged CHOICE. Preserve BER and DER acceptance independently.
 

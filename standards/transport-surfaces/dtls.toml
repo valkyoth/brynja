@@ -1,6 +1,6 @@
 schema = 1
 milestone = "0.3.4"
-source_ledger_sha256 = "f266394a7a4a830c67a16d1ca6dfe96af09284ac57be599d38ff6d69e96146a0"
+source_ledger_sha256 = "16eb97319360622c0ace012bd754dbfcdb9ada445005e2ee0370cc3eae9dbd7a"
 
 [[surface]]
 id = "boundary.dtls.path-identity"

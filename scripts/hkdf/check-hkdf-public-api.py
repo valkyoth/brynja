@@ -13,7 +13,7 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts/repository'))
 import facade_cargo_environment as cargo_environment
-from package_contents import BER_CONTRACTS
+from package_contents import BER_CONTRACTS, CER_CONTRACTS
 
 MATRIX = ('1.90.0', '1.91.0', '1.92.0', '1.93.0', '1.94.0', '1.95.0',
           '1.96.0', '1.96.1', '1.97.0', '1.97.1', '1.98.0', '1.98.1', '1.99.0', '1.99.1', '1.100.0', '1.100.1')
@@ -211,6 +211,10 @@ def package_files(crate):
         reviewed = [[*PACKAGE_INPUTS, *BER_CONTRACTS]]
         if 'exclude' in package or not all((crate / path).is_file() for path in BER_CONTRACTS):
             raise ValueError('BER package must include the complete reader and writer contracts')
+    if package.get('name') == 'brynja-encoding-cer':
+        reviewed = [[*PACKAGE_INPUTS, *CER_CONTRACTS]]
+        if 'exclude' in package or not all((crate / path).is_file() for path in CER_CONTRACTS):
+            raise ValueError('CER package must include the complete reader contracts')
     if package.get('name') == 'brynja-encoding-der':
         contract = 'tests/reader_contract.rs'
         reviewed = [[*PACKAGE_INPUTS, 'LICENSE-UNICODE', contract]]

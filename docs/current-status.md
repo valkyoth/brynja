@@ -6,6 +6,11 @@ owners and legacy HKDF. See the [official directory](../README.md#workspace) for
 registry links and the [feature guide](facade-features.md) for what to select.
 Publication is not independent verification or authorization to use an unfinished protocol.
 
+The [v0.35.0 candidate](../release-notes/RELEASE_NOTES_0.35.0.md) adds
+a [standalone CER reader](../crates/brynja-encoding-cer/README.md) for
+public inputs. It checks canonical received bytes against caller-selected
+types and schemas. There is no CER writer or façade switch in this version.
+
 The [internally tagged v0.34.10](../release-notes/RELEASE_NOTES_0.34.10.md)
 checks standalone BER through the leaf and the unpublished façade. Select
 `ber` for `brynja::ber` or `ber-secret-output` for guarded binary output
@@ -172,7 +177,8 @@ current implementation claim. The [BER rule inventory](../assurance/ber-foundati
 distinguishes framing from the v0.34.8–v0.34.10 decoding, encoding and
 acceptance milestones before CMS integration. DER decoding stays strict.
 [Standalone CER](RELEASE_PLAN.md#v0350---cer-ownership-and-canonical-decoding)
-is planned for v0.35.0–v0.35.2, followed by HKDF-SHA3 and the next
+has a v0.35.0 reader candidate. Writing and joint acceptance are planned for
+v0.35.1 and v0.35.2, followed by HKDF-SHA3 and the next
 crates.io checkpoint at v0.35.3. See the [ASN.1 release trains](VERSION_PLAN.md#asn1-release-trains)
 for the remaining codecs, full compiler, ECN and XSD mapping before
 X25519 resumes at v0.45.0.
@@ -181,8 +187,8 @@ consolidated into the pre-1.0 roadmap, with final release gates through v0.505.0
 The [reusable cryptography additions](CRYPTO_REUSE_PLAN.md) cover standalone
 Brynja APIs, hardware/SIMD and error-preserving usability, not work in `eth`.
 Current generated planning coverage is 2229 non-RC rows
-(2230 milestones including the release candidate), 132 authorities, 4,500
-surfaces and 180 requirements; numerical summaries in the historical v0.3.x
+(2230 milestones including the release candidate), 132 authorities, 4,501
+surfaces and 181 requirements; numerical summaries in the historical v0.3.x
 implementation narrative below describe those earlier passes.
 
 Status: v0.20.0 published; milestones through v0.24.53 tagged. The v0.24.48

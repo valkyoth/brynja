@@ -71,7 +71,7 @@ def profile_paths():
 def definitions():
     return {
         ('python3', 'scripts/cryptography/check-api-profiles.py'): dict(kind='profile', markers=[
-            'cryptographic API register covers 140 capabilities, 8 current and 12 registered capability owners, and 73 planned secret owners']),
+            'cryptographic API register covers 141 capabilities, 8 current and 12 registered capability owners, and 73 planned secret owners']),
         ('python3', 'scripts/cryptography/test-api-profiles.py'): dict(kind='profile', markers=[
             'Split operation contracts retain public exports and reject helper review drift',
             'DER public operations and delegated secret-output owner reject seven contract changes',

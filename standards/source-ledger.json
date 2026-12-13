@@ -144,6 +144,7 @@
     {
       "domains": [
         "ber-foundation",
+        "cer-foundation",
         "der-foundation"
       ],
       "filename": "ITU-T.X.680-202102.pdf",
@@ -151,7 +152,8 @@
         "0.34.0",
         "0.34.7",
         "0.34.8",
-        "0.34.9"
+        "0.34.9",
+        "0.35.0"
       ],
       "role": "asn1-notation",
       "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14",
@@ -160,6 +162,7 @@
     {
       "domains": [
         "ber-foundation",
+        "cer-foundation",
         "der-foundation",
         "key-containers"
       ],
@@ -171,6 +174,7 @@
         "0.34.7",
         "0.34.8",
         "0.34.9",
+        "0.35.0",
         "0.99.0",
         "0.100.0",
         "0.101.0"
@@ -182,6 +186,7 @@
     {
       "domains": [
         "ber-foundation",
+        "cer-foundation",
         "der-foundation",
         "key-containers"
       ],
@@ -193,6 +198,7 @@
         "0.34.7",
         "0.34.8",
         "0.34.9",
+        "0.35.0",
         "0.99.0",
         "0.100.0",
         "0.101.0"

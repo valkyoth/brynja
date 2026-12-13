@@ -1,0 +1,52 @@
+//! Allocation-free ASN.1 Canonical Encoding Rules (CER) input.
+//!
+//! [Reader] and [decode_exact] report **framing only**. A complete frame
+//! alone does not establish canonical contents or a valid application value.
+//! Offsets refer to the original input, not a normalized copy.
+//! Use [BasicType::decode_exact] for a known basic type, or
+//! [schema::Schema::decode_exact] and [schema::Schema::decoder] for a trusted
+//! schema. Only a successful typed decode checks the selected value rules.
+//! This release reads public data; it does not yet write CER.
+//!
+//! ```
+//! use brynja_encoding_cer::{CerLimits, Reader};
+//! let limits = CerLimits { input_bytes: 8, nodes: 2, depth: 1, work: 10 };
+//! let mut reader = Reader::<1>::new(limits)?;
+//! reader.feed(&[0x30, 0x80, 4, 2, 0, 0, 0])?;
+//! reader.feed(&[0])?;
+//! let frame = reader.finish()?;
+//! assert_eq!(frame.contents(), 2..6);
+//! assert_eq!(frame.encoded(), 0..8);
+//! # Ok::<(), brynja_encoding_cer::CerError>(())
+//! ```
+#![no_std]
+#![forbid(unsafe_code)]
+
+pub use brynja_encoding_asn1::{TagClass, text::CharacterStringKind};
+mod basic;
+pub mod schema;
+pub use basic::{
+    BasicType, BasicValue, Bits, Clock, Date, GeneralStringProfile, OidArcs, Real, Temporal,
+    VideotexReentry, VideotexStringProfile,
+};
+mod frame;
+mod limits;
+mod reader;
+
+pub use frame::{CerEvent, CerFrame, CerHeader, Tag};
+pub use limits::{CerError, CerLimit, CerLimits, DecodeError, DecodeLimits};
+pub use reader::Reader;
+
+/// Check the framing of exactly one object. No type is selected by the tag.
+/// This cannot check segmentation, contents, field presence or ordering.
+pub fn decode_exact<const STACK: usize>(
+    input: &[u8],
+    limits: CerLimits,
+) -> Result<CerFrame, CerError> {
+    if input.len() > limits.input_bytes {
+        return Err(CerError::Limit(CerLimit::InputBytes));
+    }
+    let mut reader = Reader::<STACK>::new(limits)?;
+    reader.feed(input)?;
+    reader.finish()
+}

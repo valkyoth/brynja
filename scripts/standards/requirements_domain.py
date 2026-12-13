@@ -18,6 +18,7 @@ POLICY_FILES = (
 )
 SOURCE_DOMAINS = {
     "ber-foundation",
+    "cer-foundation",
     "der-foundation",
     "ct",
     "key-containers",

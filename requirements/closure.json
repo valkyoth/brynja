@@ -2074,20 +2074,23 @@
       "version": "0.34.10"
     },
     {
-      "boundary": {
-        "class": "planned-authority-admission",
-        "rationale": "Review X.690 clauses 8, 9 and 11, applicable errata and X.680 tag ordering for each CER operation. Existing DER and BER evidence does not establish canonical CER decoding or emission."
-      },
-      "requirement_ids": [],
+      "boundary": null,
+      "requirement_ids": [
+        "BRY-REQ-ENC-0008"
+      ],
       "scope": "After v0.34.10, implement strict X.690 CER decoding in brynja-encoding-cer with bounded schema-aware input, exact received spans, canonical length forms, 1000-octet segmentation and SET ordering for untagged CHOICE. Preserve BER and DER acceptance independently.",
-      "source_ids": [],
+      "source_ids": [
+        "itu:ITU-T.X.680-202102.pdf",
+        "itu:ITU-T.X.690-202102.pdf",
+        "itu:ITU-T.X.690-202109-Err1.pdf"
+      ],
       "title": "CER Ownership And Canonical Decoding",
       "version": "0.35.0"
     },
     {
       "boundary": {
         "class": "planned-authority-admission",
-        "rationale": "Review X.690 clauses 8, 9 and 11, applicable errata and X.680 tag ordering for each CER operation. Existing DER and BER evidence does not establish canonical CER decoding or emission."
+        "rationale": "Review X.690 clauses 8, 9 and 11, applicable errata and X.680 tag ordering for CER emission. Reader evidence does not establish canonical writing or secret-output ownership."
       },
       "requirement_ids": [],
       "scope": "Implement paired CER encoding for every admitted type and schema form in brynja-encoding-cer, including canonical fragmentation, deterministic SET and SET OF ordering, bounded streaming and hardened secret-output ownership.",
@@ -27683,6 +27686,19 @@
     },
     {
       "decision_ids": [
+        "format.cer.reading"
+      ],
+      "id": "BRY-REQ-ENC-0008",
+      "lifecycle": "implemented",
+      "owner": "0.35.0",
+      "source_ids": [
+        "itu:ITU-T.X.680-202102.pdf",
+        "itu:ITU-T.X.690-202102.pdf",
+        "itu:ITU-T.X.690-202109-Err1.pdf"
+      ]
+    },
+    {
+      "decision_ids": [
         "facility.entropy.secure-random-contract"
       ],
       "id": "BRY-REQ-ENTROPY-0014",
@@ -29352,13 +29368,15 @@
         "0.34.0",
         "0.34.7",
         "0.34.8",
-        "0.34.9"
+        "0.34.9",
+        "0.35.0"
       ],
       "requirement_ids": [
         "BRY-REQ-ENC-0002",
         "BRY-REQ-ENC-0005",
         "BRY-REQ-ENC-0006",
-        "BRY-REQ-ENC-0007"
+        "BRY-REQ-ENC-0007",
+        "BRY-REQ-ENC-0008"
       ],
       "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
     },
@@ -29371,6 +29389,7 @@
         "0.34.7",
         "0.34.8",
         "0.34.9",
+        "0.35.0",
         "0.99.0",
         "0.100.0",
         "0.101.0"
@@ -29380,7 +29399,8 @@
         "BRY-REQ-ENC-0002",
         "BRY-REQ-ENC-0005",
         "BRY-REQ-ENC-0006",
-        "BRY-REQ-ENC-0007"
+        "BRY-REQ-ENC-0007",
+        "BRY-REQ-ENC-0008"
       ],
       "sha256": "6ac799a2d1ebed36abe39c9eac3586185bfb7db679f801e737189d6fdb1bbd6c"
     },
@@ -29393,6 +29413,7 @@
         "0.34.7",
         "0.34.8",
         "0.34.9",
+        "0.35.0",
         "0.99.0",
         "0.100.0",
         "0.101.0"
@@ -29402,7 +29423,8 @@
         "BRY-REQ-ENC-0002",
         "BRY-REQ-ENC-0005",
         "BRY-REQ-ENC-0006",
-        "BRY-REQ-ENC-0007"
+        "BRY-REQ-ENC-0007",
+        "BRY-REQ-ENC-0008"
       ],
       "sha256": "bb1acaa66a0897f9e53569d3449ce8fbf0892243ddd0cc430c912ed3178d6835"
     },
@@ -32447,6 +32469,12 @@
       "id": "format.ber.writing",
       "requirement_ids": [
         "BRY-REQ-ENC-0007"
+      ]
+    },
+    {
+      "id": "format.cer.reading",
+      "requirement_ids": [
+        "BRY-REQ-ENC-0008"
       ]
     },
     {

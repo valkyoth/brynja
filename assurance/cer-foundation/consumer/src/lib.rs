@@ -1,0 +1,213 @@
+//! Public APIs only. Build from the three unpacked codecs, never a path
+//! dependency on their working trees. These are fixed wire contrasts, not
+//! one codec deciding what another codec ought to accept.
+#![no_std]
+#![forbid(unsafe_code)]
+
+use brynja_encoding_ber as ber;
+use brynja_encoding_cer as cer;
+use brynja_encoding_der as der;
+
+const CER: cer::DecodeLimits = cer::DecodeLimits {
+    framing: cer::CerLimits {
+        input_bytes: 4096,
+        depth: 4,
+        nodes: 32,
+        work: 8192,
+    },
+    value_bytes: 2048,
+    work: 16384,
+};
+const BER: ber::DecodeLimits = ber::DecodeLimits {
+    framing: ber::BerLimits {
+        input_bytes: 4096,
+        depth: 4,
+        nodes: 32,
+        work: 8192,
+    },
+    value_bytes: 2048,
+    work: 16384,
+};
+
+fn limits() -> Result<der::DerLimits, der::DerLimitBuildError> {
+    der::DerLimits::builder()
+        .input_bytes(4096)?
+        .depth(4)?
+        .nodes(32)?
+        .children(16)?
+        .identifier_octets(4)?
+        .length_octets(4)?
+        .value_bytes(2048)?
+        .work(16384)?
+        .build()
+}
+
+/// Keep each reader in the bare-metal build too.
+pub fn integer(wire: &[u8]) -> Result<[bool; 3], der::DerLimitBuildError> {
+    Ok([
+        ber::BasicType::Integer
+            .decode_exact::<4>(wire, BER, &mut [])
+            .is_ok(),
+        cer::BasicType::Integer
+            .decode_exact::<4>(wire, CER, &mut [])
+            .is_ok(),
+        der::BasicType::Integer
+            .decode_exact::<4>(wire, limits()?)
+            .is_ok(),
+    ])
+}
+
+#[test]
+fn lengths_and_minimal_integer() -> Result<(), der::DerLimitBuildError> {
+    assert_eq!(integer(&[2, 1, 42])?, [true; 3]);
+    assert_eq!(integer(&[2, 0x82, 0, 1, 42])?, [true, false, false]);
+    assert_eq!(integer(&[2, 2, 0, 42])?, [false; 3]);
+    assert_eq!(integer(&[2, 1, 42, 0, 0])?, [false; 3]);
+    Ok(())
+}
+
+#[test]
+fn every_boolean() -> Result<(), der::DerLimitBuildError> {
+    for octet in 0..=255 {
+        let wire = [1, 1, octet];
+        let b = ber::BasicType::Boolean.decode_exact::<4>(&wire, BER, &mut []);
+        assert_eq!(b.ok().and_then(|v| v.boolean()), Some(octet != 0));
+        let admitted = matches!(octet, 0 | 255);
+        assert_eq!(
+            cer::BasicType::Boolean
+                .decode_exact::<4>(&wire, CER, &mut [])
+                .is_ok(),
+            admitted
+        );
+        assert_eq!(
+            der::BasicType::Boolean
+                .decode_exact::<4>(&wire, limits()?)
+                .is_ok(),
+            admitted
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn short_and_long_octets() -> Result<(), der::DerLimitBuildError> {
+    let mut flat = [0x61; 1005];
+    flat[..4].copy_from_slice(&[4, 0x82, 3, 0xe9]);
+    let mut split = [0x61; 1011];
+    split[..6].copy_from_slice(&[0x24, 0x80, 4, 0x82, 3, 0xe8]);
+    split[1006..].copy_from_slice(&[4, 1, 0x61, 0, 0]);
+    for (wire, accept_cer, accept_der, len) in [
+        (&[4, 1, 0x61][..], true, true, 1),
+        (&[0x24, 0x80, 4, 1, 0x61, 0, 0], false, false, 1),
+        (&flat, false, true, 1001),
+        (&split, true, false, 1001),
+    ] {
+        let mut scratch = [0; 1001];
+        let b = ber::BasicType::OctetString.decode_exact::<4>(wire, BER, &mut scratch);
+        assert_eq!(b.ok().map(|v| v.payload().len()), Some(len));
+        let c = cer::BasicType::OctetString.decode_exact::<4>(wire, CER, &mut scratch);
+        assert_eq!(c.is_ok(), accept_cer);
+        if let Ok(value) = c {
+            assert_eq!(value.payload().len(), len);
+            assert!(value.payload().iter().all(|&b| b == 0x61));
+            assert_eq!(value.encoded(), wire);
+        }
+        let d = der::BasicType::OctetString.decode_exact::<4>(wire, limits()?);
+        assert_eq!(d.is_ok(), accept_der);
+    }
+    Ok(())
+}
+
+#[test]
+fn choice_orders_are_not_interchangeable() -> Result<(), &'static str> {
+    // SET { x CHOICE {[0] INTEGER, [5] INTEGER}, y [3] INTEGER }, x selects [5].
+    // BER accepts either order. DER sorts [3] before the active [5]. CER
+    // places x first because [0] is the smallest tag x could have had.
+    let c = cer::schema::Schema::basic(cer::BasicType::Integer);
+    let ctx = cer::TagClass::ContextSpecific;
+    let ctag = |n| c.implicit(ctx, n).map_err(|_| "CER tag");
+    let ca = [ctag(0)?, ctag(5)?];
+    let cf = [
+        cer::schema::Field::required(cer::schema::Schema::choice(&ca).map_err(|_| "CER choice")?),
+        cer::schema::Field::required(ctag(3)?),
+    ];
+    let cs = cer::schema::Schema::set(&cf).map_err(|_| "CER set")?;
+
+    let d = der::schema::Schema::primitive(der::BasicType::Integer);
+    let dtag = |n| {
+        d.implicit(der::TagClass::ContextSpecific, n)
+            .map_err(|_| "DER tag")
+    };
+    let da = [dtag(0)?, dtag(5)?];
+    let df = [
+        der::schema::Field::required(der::schema::Schema::choice(&da).map_err(|_| "DER choice")?),
+        der::schema::Field::required(dtag(3)?),
+    ];
+    let ds = der::schema::Schema::set(&df).map_err(|_| "DER set")?;
+    let dl = der::schema::Limits {
+        der: limits().map_err(|_| "DER limits")?,
+        work: 16384,
+    };
+
+    let b = ber::schema::Schema::basic(ber::BasicType::Integer);
+    let btag = |n| {
+        b.implicit(ber::TagClass::ContextSpecific, n)
+            .map_err(|_| "BER tag")
+    };
+    let ba = [btag(0)?, btag(5)?];
+    let bf = [
+        ber::schema::Field::required(ber::schema::Schema::choice(&ba).map_err(|_| "BER choice")?),
+        ber::schema::Field::required(btag(3)?),
+    ];
+    let bs = ber::schema::Schema::set(&bf).map_err(|_| "BER set")?;
+    for (wire, accept_cer, accept_der) in [
+        (&[0x31, 0x80, 0x85, 1, 1, 0x83, 1, 2, 0, 0][..], true, false),
+        (&[0x31, 0x80, 0x83, 1, 2, 0x85, 1, 1, 0, 0], false, false),
+        (&[0x31, 6, 0x83, 1, 2, 0x85, 1, 1], false, true),
+        (&[0x31, 6, 0x85, 1, 1, 0x83, 1, 2], false, false),
+    ] {
+        assert!(
+            bs.decode_exact::<4>(wire, BER, &mut [ber::schema::Slot::EMPTY; 3], &mut [])
+                .is_ok()
+        );
+        assert_eq!(
+            ds.decode_exact::<4>(wire, dl, &mut [der::schema::Slot::EMPTY; 3])
+                .is_ok(),
+            accept_der
+        );
+        assert_eq!(
+            cs.decode_exact::<4>(wire, CER, &mut [cer::schema::Slot::EMPTY; 3], &mut [])
+                .is_ok(),
+            accept_cer
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn utc_offsets_and_fractional_seconds() -> Result<(), der::DerLimitBuildError> {
+    for (wire, canonical) in [
+        (&b"\x18\x1120240229235959.1Z"[..], true),
+        (b"\x18\x1220240229235959.10Z", false),
+        (b"\x18\x1320240229235959+0100", false),
+    ] {
+        assert!(
+            ber::BasicType::GeneralizedTime
+                .decode_exact::<4>(wire, BER, &mut [])
+                .is_ok()
+        );
+        assert_eq!(
+            cer::BasicType::GeneralizedTime
+                .decode_exact::<4>(wire, CER, &mut [])
+                .is_ok(),
+            canonical
+        );
+        assert_eq!(
+            der::BasicType::GeneralizedTime
+                .decode_exact::<4>(wire, limits()?)
+                .is_ok(),
+            canonical
+        );
+    }
+    Ok(())
+}

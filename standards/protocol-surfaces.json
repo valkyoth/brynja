@@ -1,7 +1,7 @@
 {
-  "policy_sha256": "ba85b16ca922833f75504dbd170a29b67b44e41a4d5f8fed23c643c4d0ae4b31",
+  "policy_sha256": "089395eefcab100538f1dfca5dffb7d2e604c01ef70df9e90c85884f5c9ebcf2",
   "schema": 2,
-  "source_ledger_sha256": "f266394a7a4a830c67a16d1ca6dfe96af09284ac57be599d38ff6d69e96146a0",
+  "source_ledger_sha256": "16eb97319360622c0ace012bd754dbfcdb9ada445005e2ee0370cc3eae9dbd7a",
   "surfaces": [
     {
       "code_target": "crates/brynja-crypto/src/aes.rs",
@@ -679,6 +679,21 @@
       "owner": "0.34.9",
       "rationale": "Explicit BER output preserves the selected representation and supplied component order. Typed public staging validates before exact copy; public stream failures retire the writer without rollback. Optional guarded binary destinations never use a public sink.",
       "test_target": "crates/brynja-encoding-ber/tests/write_stream.rs#sink_cuts_report_exact_acknowledgement_and_retire"
+    },
+    {
+      "code_target": "crates/brynja-encoding-cer/src/schema/read.rs#Decoder",
+      "disposition": "implemented",
+      "domain": "pkix",
+      "id": "format.cer.reading",
+      "kind": "semantic",
+      "normative_sources": [
+        "itu:ITU-T.X.680-202102.pdf",
+        "itu:ITU-T.X.690-202102.pdf",
+        "itu:ITU-T.X.690-202109-Err1.pdf"
+      ],
+      "owner": "0.35.0",
+      "rationale": "The standalone public CER reader validates exact and incremental input against trusted schemas, including canonical fragments and ordering. Framing alone cannot establish canonical contents. No writer, PKI fallback or CMS interpretation.",
+      "test_target": "crates/brynja-encoding-cer/tests/schema.rs#x690_nested_untagged_choice_orders_by_lowest_possible_tag"
     },
     {
       "code_target": "crates/brynja-tls/src/delegated_credentials.rs",

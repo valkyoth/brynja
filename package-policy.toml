@@ -194,6 +194,12 @@ publish = "crates-io"
 required = ["brynja-encoding-asn1"]
 optional = { secret-output = "brynja-core" }
 
+[packages.brynja-encoding-cer]
+class = "modern-shared"
+publish = "crates-io"
+required = ["brynja-encoding-asn1"]
+optional = {}
+
 [packages.brynja-encoding-der]
 class = "modern-shared"
 publish = "crates-io"

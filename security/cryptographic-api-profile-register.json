@@ -7071,6 +7071,139 @@
         },
         "buffers": {
           "disposition": "required",
+          "owner": "0.35.0"
+        },
+        "byte-input": {
+          "disposition": "required",
+          "owner": "0.35.0"
+        },
+        "cancellation": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        },
+        "clone": {
+          "disposition": "forbidden",
+          "owner": "0.24.15"
+        },
+        "export": {
+          "disposition": "forbidden",
+          "owner": "0.24.15"
+        },
+        "extendable-output": {
+          "disposition": "forbidden",
+          "owner": "0.24.15"
+        },
+        "fixed-output": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        },
+        "generation": {
+          "disposition": "forbidden",
+          "owner": "0.24.15"
+        },
+        "hosted-adapter": {
+          "disposition": "optional-isolated",
+          "owner": "0.24.15"
+        },
+        "import": {
+          "disposition": "required",
+          "owner": "0.35.0"
+        },
+        "incremental-state": {
+          "disposition": "required",
+          "owner": "0.35.0"
+        },
+        "no-std": {
+          "disposition": "required",
+          "owner": "0.35.0"
+        },
+        "one-shot": {
+          "disposition": "required",
+          "owner": "0.35.0"
+        },
+        "operation-direction": {
+          "disposition": "required",
+          "owner": "0.35.0"
+        },
+        "overlap": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        },
+        "ownership": {
+          "disposition": "caller-owned",
+          "owner": "0.24.15"
+        },
+        "provider": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        },
+        "reset": {
+          "disposition": "forbidden",
+          "owner": "0.24.15"
+        },
+        "snapshot": {
+          "disposition": "forbidden",
+          "owner": "0.24.15"
+        },
+        "verification": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        }
+      },
+      "code_target": "crates/brynja-encoding-cer/src/schema/read.rs#Decoder",
+      "consumer_links": [
+        "consumer:protocol",
+        "consumer:application"
+      ],
+      "disposition": "implemented",
+      "domain": "pkix",
+      "explicit_rejections": [
+        "copy-secret-state",
+        "clone-secret-state",
+        "format-secret-state",
+        "serialize-secret-state",
+        "raw-secret-state-access",
+        "snapshot-secret-state",
+        "reset-secret-into-ordinary-state",
+        "downstream-hardened-marker-implementation",
+        "downstream-hardened-marker-forgery",
+        "optional-only-core-cleanup",
+        "partial-secret-output-without-clearing",
+        "unreviewed-secret-accelerated-backend",
+        "implicit-secret-output-declassification",
+        "unsafe-convenience-api",
+        "nonstandard-convenience-api"
+      ],
+      "id": "format.cer.reading",
+      "normative_sources": [
+        "itu:ITU-T.X.680-202102.pdf",
+        "itu:ITU-T.X.690-202102.pdf",
+        "itu:ITU-T.X.690-202109-Err1.pdf"
+      ],
+      "operations": {
+        "decode-public": {
+          "output_classification": "public-non-secret",
+          "partial_failure_policy": "not-applicable",
+          "verification": "not-applicable"
+        }
+      },
+      "ordinary_hardened_separation": "not-applicable",
+      "owner": "0.35.0",
+      "profile": "cer-reading",
+      "test_target": "crates/brynja-encoding-cer/tests/schema.rs#x690_nested_untagged_choice_orders_by_lowest_possible_tag"
+    },
+    {
+      "api": {
+        "backend": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        },
+        "bit-input": {
+          "disposition": "forbidden",
+          "owner": "0.24.15"
+        },
+        "buffers": {
+          "disposition": "required",
           "owner": "0.202.0"
         },
         "byte-input": {
@@ -25364,7 +25497,7 @@
       ]
     }
   ],
-  "policy_sha256": "a91bc89772e79b69065aa4cbec15d5913be916ab4099eb98b51ff063dcd368c4",
+  "policy_sha256": "ec1f411caa39b7696fc6b9c2335da34df3162855c81472bebbaa64829ea9a2b4",
   "registered_secret_owners": [
     {
       "capability": "algorithm.hkdf",
@@ -26344,5 +26477,5 @@
     "physical-memory-remanence"
   ],
   "schema": 1,
-  "surface_register_sha256": "f401175dc5b202cb8d903d4cd7d5ed385a8d21cdcbaf8b85a29933a0b479a3ed"
+  "surface_register_sha256": "d42bb0bdfd718ce31b00a2887c075ae1dcb4c0f11ec4943c6b69b47edf70e17c"
 }

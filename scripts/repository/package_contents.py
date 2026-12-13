@@ -17,6 +17,15 @@ BER_CONTRACTS = [
     "tests/write_framing.rs", "tests/write_values.rs", "tests/write_schema.rs",
     "tests/write_stream.rs", "tests/write_secret.rs", "tests/encode/mod.rs",
 ]
+CER_CONTRACTS = [
+    "tests/framing.rs", "tests/values.rs", "tests/strings.rs", "tests/schema.rs",
+    "tests/associated.rs", "tests/stream.rs",
+]
+CODEC_CONTRACTS = {
+    "brynja-encoding-asn1": ["tests/contents.rs"],
+    "brynja-encoding-ber": BER_CONTRACTS,
+    "brynja-encoding-cer": CER_CONTRACTS,
+}
 AES_VECTOR_FILES = {
     f"tests/fixtures/aes{bits}/{filename}"
     for bits in (128, 192, 256)
@@ -49,9 +58,9 @@ def validate(package, members, sources=()):
         tests = {name for name in members if name.startswith("tests/")}
         if package["name"] == "brynja-legacy-hkdf":
             tests -= {"tests/derivation.rs"}
-        elif package["name"] in ("brynja-encoding-asn1", "brynja-encoding-ber"):
+        elif package["name"] in CODEC_CONTRACTS:
             shared = package["name"] == "brynja-encoding-asn1"
-            contracts = ["tests/contents.rs"] if shared else BER_CONTRACTS
+            contracts = CODEC_CONTRACTS[package["name"]]
             extras = ["LICENSE-UNICODE", *contracts] if shared else contracts
             require(package.get("include") == [*SOURCE_INCLUDE, *extras] and "exclude" not in package,
                     "codec manifest must list its exact contents")

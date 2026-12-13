@@ -268,7 +268,7 @@ def main() -> int:
     first = model.build_register(policy, surfaces)
     second = model.build_register(policy, surfaces)
     assert model.json_bytes(first) == model.json_bytes(second)
-    assert len(first["capabilities"]) == 140
+    assert len(first["capabilities"]) == 141
     poly = next(row for row in first["capabilities"] if row["id"] == "algorithm.poly1305")
     assert (poly["owner"], poly["profile"], poly["disposition"]) == ("0.31.0", "poly1305", "implemented")
     assert set(poly["operations"]) == {"import-key", "generate-authenticator", "verify-authenticator"}
@@ -319,6 +319,17 @@ def main() -> int:
     def reassign_typed(policy, _surfaces):
         next(a for a in policy["assignment"] if a["profile"] == "ber-reading")["profile"] = "public-format"
     rejects(reassign_typed, "public BER reader assignment")
+    cer = next(row for row in first["capabilities"] if row["id"] == "format.cer.reading")
+    assert (cer["owner"], cer["profile"], cer["disposition"]) == ("0.35.0", "cer-reading", "implemented")
+    assert set(cer["operations"]) == {"decode-public"}
+    def claim_cer_writer(policy, _surfaces):
+        profile = policy["profile"]["cer-reading"]
+        profile["forbidden"].remove("export")
+        profile["required"].append("export")
+    rejects(claim_cer_writer, "CER reader cannot grant")
+    def reassign_cer(policy, _surfaces):
+        next(a for a in policy["assignment"] if a["profile"] == "cer-reading")["profile"] = "public-format"
+    rejects(reassign_cer, "public CER reader assignment")
     def claim_ber_writer(policy, _surfaces):
         profile = policy["profile"]["ber-framing"]
         profile["forbidden"].remove("export")

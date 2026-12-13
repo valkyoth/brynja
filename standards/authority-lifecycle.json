@@ -313,18 +313,21 @@
         "0.34.0",
         "0.34.7",
         "0.34.8",
-        "0.34.9"
+        "0.34.9",
+        "0.35.0"
       ],
       "affected_requirements": [
         "BRY-REQ-ENC-0002",
         "BRY-REQ-ENC-0005",
         "BRY-REQ-ENC-0006",
-        "BRY-REQ-ENC-0007"
+        "BRY-REQ-ENC-0007",
+        "BRY-REQ-ENC-0008"
       ],
       "affected_symbols": [
         "crates/brynja-encoding-ber/src/reader.rs#Reader",
         "crates/brynja-encoding-ber/src/schema/read.rs#Decoder",
         "crates/brynja-encoding-ber/src/schema/write.rs#Input",
+        "crates/brynja-encoding-cer/src/schema/read.rs#Decoder",
         "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue"
       ],
       "brynja_state": "current",
@@ -358,6 +361,7 @@
         "0.34.7",
         "0.34.8",
         "0.34.9",
+        "0.35.0",
         "0.99.0"
       ],
       "affected_requirements": [
@@ -365,12 +369,14 @@
         "BRY-REQ-ENC-0002",
         "BRY-REQ-ENC-0005",
         "BRY-REQ-ENC-0006",
-        "BRY-REQ-ENC-0007"
+        "BRY-REQ-ENC-0007",
+        "BRY-REQ-ENC-0008"
       ],
       "affected_symbols": [
         "crates/brynja-encoding-ber/src/reader.rs#Reader",
         "crates/brynja-encoding-ber/src/schema/read.rs#Decoder",
         "crates/brynja-encoding-ber/src/schema/write.rs#Input",
+        "crates/brynja-encoding-cer/src/schema/read.rs#Decoder",
         "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue",
         "crates/brynja-encoding-der/src/der.rs#Reader"
       ],
@@ -405,6 +411,7 @@
         "0.34.7",
         "0.34.8",
         "0.34.9",
+        "0.35.0",
         "0.99.0"
       ],
       "affected_requirements": [
@@ -412,12 +419,14 @@
         "BRY-REQ-ENC-0002",
         "BRY-REQ-ENC-0005",
         "BRY-REQ-ENC-0006",
-        "BRY-REQ-ENC-0007"
+        "BRY-REQ-ENC-0007",
+        "BRY-REQ-ENC-0008"
       ],
       "affected_symbols": [
         "crates/brynja-encoding-ber/src/reader.rs#Reader",
         "crates/brynja-encoding-ber/src/schema/read.rs#Decoder",
         "crates/brynja-encoding-ber/src/schema/write.rs#Input",
+        "crates/brynja-encoding-cer/src/schema/read.rs#Decoder",
         "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue",
         "crates/brynja-encoding-der/src/der.rs#Reader"
       ],
@@ -7703,5 +7712,5 @@
   "policy_sha256": "2fe31ee02727f6ffe5936e963c6e01d45dc71b0d19081c41130e1d78c0e457a7",
   "reviews_sha256": "049c38a26950c0ffe10ffd94c6617f5a41994543ab22da18a7e16f16c1bd4e41",
   "schema": 1,
-  "source_ledger_sha256": "f266394a7a4a830c67a16d1ca6dfe96af09284ac57be599d38ff6d69e96146a0"
+  "source_ledger_sha256": "16eb97319360622c0ace012bd754dbfcdb9ada445005e2ee0370cc3eae9dbd7a"
 }

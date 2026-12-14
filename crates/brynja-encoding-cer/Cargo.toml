@@ -5,19 +5,23 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Bounded, schema-directed ASN.1 Canonical Encoding Rules (CER) decoding without allocation"
+description = "Bounded ASN.1 Canonical Encoding Rules (CER) decoding, encoding and streaming output without allocation"
 publish = ["crates-io"]
 include = [
     "Cargo.toml", "LICENSE-APACHE", "LICENSE-MIT", "README.md", "src/**/*.rs",
     "tests/framing.rs", "tests/values.rs", "tests/strings.rs", "tests/schema.rs",
     "tests/associated.rs", "tests/stream.rs",
+    "tests/write_values.rs", "tests/write_schema.rs", "tests/write_stream.rs", "tests/write_secret.rs",
+    "tests/write_sequence.rs",
 ]
 
 [features]
 default = []
+secret-output = ["dep:brynja-core"]
 
 [dependencies]
 brynja-encoding-asn1.workspace = true
+brynja-core = { workspace = true, optional = true }
 
 [lints]
 workspace = true

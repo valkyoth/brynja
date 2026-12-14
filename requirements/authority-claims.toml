@@ -154,11 +154,6 @@ versions = ["0.34.10"]
 rationale = "BER package acceptance verifies the preceding normative BER operations, strict DER isolation, resource limits and secret ownership without adding a transfer syntax or granting CER or CMS approval."
 
 [[plan_boundary]]
-class = "planned-authority-admission"
-versions = ["0.35.1"]
-rationale = "Review X.690 clauses 8, 9 and 11, applicable errata and X.680 tag ordering for CER emission. Reader evidence does not establish canonical writing or secret-output ownership."
-
-[[plan_boundary]]
 class = "internal-security-design"
 versions = ["0.35.2"]
 rationale = "Verify standalone CER packaging, interoperability and joint DER/BER/CER isolation against the preceding normative operations. This acceptance step does not authorize a CMS profile."

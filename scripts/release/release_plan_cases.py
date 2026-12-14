@@ -7,11 +7,15 @@ import scoped_release as scoped
 
 
 class ReleasePlanCases:
-    def test_fixed_limb_internal_milestone_is_scoped_and_does_not_publish(self):
-        plan = scoped.load('0.35.0')
+    def test_cer_writer_internal_milestone_is_scoped_and_does_not_publish(self):
+        plan = scoped.load('0.35.1')
         commands = {check['id']: check['command'] for check in plan['checks']}
-        self.assertEqual(len(commands), 60)
+        self.assertEqual(len(commands), 61)
         self.assertIn('standalone canonical CER reader', plan['scope'])
+        self.assertIn('canonical CER writing', plan['scope'])
+        self.assertIn('cer-writer', plan['ci_checks'])
+        self.assertEqual(commands['cer-writer'],
+                         ['cargo', 'test', '--locked', '-p', 'brynja-encoding-cer', '--all-features'])
         for check, script in (('cer-reader-contract', 'test-cer-reader.py'),
                               ('cer-reader-archive', 'check-cer-consumer.py')):
             self.assertIn(check, plan['ci_checks'])
@@ -76,7 +80,7 @@ class ReleasePlanCases:
              'brynja-legacy-hkdf', '--no-default-features', '--features', 'brynja-crypto/chacha20poly1305-x86,brynja-crypto/chacha20poly1305-neon,brynja-mac-poly1305/poly1305-rvv,brynja-crypto/hazmat-chacha20,brynja-crypto/gmac-execution,brynja-crypto/aes-gcm-execution,brynja-crypto/hazmat-aes-block,brynja-crypto/external-key-provider,brynja-crypto/ghash-runtime-execution'])
         lint = commands['crypto-lint']
         self.assertIn('brynja-cipher-chacha', lint)
-        self.assertEqual(lint[lint.index('--features') + 1], 'brynja-encoding-der/secret-output,brynja-math-fixed/secret-exponent,' + commands['crypto-tests'][-1]
+        self.assertEqual(lint[lint.index('--features') + 1], 'brynja-encoding-cer/secret-output,brynja-encoding-der/secret-output,brynja-math-fixed/secret-exponent,' + commands['crypto-tests'][-1]
                          + ',brynja-cipher-chacha/chacha20-sse2,brynja-cipher-chacha/chacha20-neon')
         self.assertEqual(commands['aes-provider-api'],
                          ['python3', 'scripts/aes/check-aes-provider-api.py'])
@@ -148,11 +152,11 @@ class ReleasePlanCases:
                                  or 'check-aes-kani.py' in arg
                                  or 'check-aes-dataflow.py' in arg for arg in command))
         release = tomllib.loads((scoped.ROOT / 'release-crates.toml').read_text())
-        self.assertEqual(release['release']['version'], '0.35.0')
+        self.assertEqual(release['release']['version'], '0.35.1')
         self.assertEqual(release['release']['baseline'], '0.30.6')
-        self.assertEqual(release['crates']['brynja']['previous_version'], '0.34.10')
+        self.assertEqual(release['crates']['brynja']['previous_version'], '0.35.0')
         self.assertEqual(release['crates']['brynja']['change'], 'metadata')
-        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2', '0.31.3', '0.32.0', '0.32.1', '0.32.2', '0.33.0', '0.33.1', '0.33.2', '0.34.0', '0.34.1', '0.34.2', '0.34.3', '0.34.4', '0.34.5', '0.34.6', '0.34.7', '0.34.8', '0.34.9', '0.34.10', '0.35.0'])
+        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2', '0.31.3', '0.32.0', '0.32.1', '0.32.2', '0.33.0', '0.33.1', '0.33.2', '0.34.0', '0.34.1', '0.34.2', '0.34.3', '0.34.4', '0.34.5', '0.34.6', '0.34.7', '0.34.8', '0.34.9', '0.34.10', '0.35.0', '0.35.1'])
         for name in ('brynja-encoding-ber', 'brynja-encoding-cer', 'brynja-encoding-der'):
             self.assertLess(publisher.PUBLISH_ORDER.index('brynja-encoding-asn1'), publisher.PUBLISH_ORDER.index(name))
             self.assertLess(publisher.PUBLISH_ORDER.index(name), publisher.PUBLISH_ORDER.index('brynja'))
@@ -176,7 +180,8 @@ class ReleasePlanCases:
         self.assertFalse(any('--differential' in cmd for cmd in commands.values()))
         self.assertEqual(release['release']['stage'], 'internal')
         self.assertTrue(release['release']['exceptional'])
-        self.assertIn('standalone CER reader', release['release']['exception_reason'])
+        self.assertIn('CER output, public streaming and guarded binary ownership',
+                      release['release']['exception_reason'])
         self.assertLess(publisher.PUBLISH_ORDER.index('brynja-encoding-der'),
                         publisher.PUBLISH_ORDER.index('brynja-pki'))
         self.assertEqual(release['crates']['brynja-crypto-cpu']['change'], 'code')

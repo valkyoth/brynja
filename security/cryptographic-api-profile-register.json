@@ -7204,6 +7204,149 @@
         },
         "buffers": {
           "disposition": "required",
+          "owner": "0.35.1"
+        },
+        "byte-input": {
+          "disposition": "required",
+          "owner": "0.35.1"
+        },
+        "cancellation": {
+          "disposition": "required",
+          "owner": "0.35.1"
+        },
+        "clone": {
+          "disposition": "forbidden",
+          "owner": "0.24.15"
+        },
+        "export": {
+          "disposition": "required",
+          "owner": "0.35.1"
+        },
+        "extendable-output": {
+          "disposition": "forbidden",
+          "owner": "0.24.15"
+        },
+        "fixed-output": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        },
+        "generation": {
+          "disposition": "forbidden",
+          "owner": "0.24.15"
+        },
+        "hosted-adapter": {
+          "disposition": "optional-isolated",
+          "owner": "0.24.15"
+        },
+        "import": {
+          "disposition": "required",
+          "owner": "0.35.1"
+        },
+        "incremental-state": {
+          "disposition": "required",
+          "owner": "0.35.1"
+        },
+        "no-std": {
+          "disposition": "required",
+          "owner": "0.35.1"
+        },
+        "one-shot": {
+          "disposition": "required",
+          "owner": "0.35.1"
+        },
+        "operation-direction": {
+          "disposition": "required",
+          "owner": "0.35.1"
+        },
+        "overlap": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        },
+        "ownership": {
+          "disposition": "required",
+          "owner": "0.35.1"
+        },
+        "provider": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        },
+        "reset": {
+          "disposition": "forbidden",
+          "owner": "0.24.15"
+        },
+        "snapshot": {
+          "disposition": "forbidden",
+          "owner": "0.24.15"
+        },
+        "verification": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        }
+      },
+      "code_target": "crates/brynja-encoding-cer/src/schema/write.rs#Input",
+      "consumer_links": [
+        "consumer:protocol",
+        "consumer:application"
+      ],
+      "disposition": "implemented",
+      "domain": "pkix",
+      "explicit_rejections": [
+        "copy-secret-state",
+        "clone-secret-state",
+        "format-secret-state",
+        "serialize-secret-state",
+        "raw-secret-state-access",
+        "snapshot-secret-state",
+        "reset-secret-into-ordinary-state",
+        "downstream-hardened-marker-implementation",
+        "downstream-hardened-marker-forgery",
+        "optional-only-core-cleanup",
+        "partial-secret-output-without-clearing",
+        "unreviewed-secret-accelerated-backend",
+        "implicit-secret-output-declassification",
+        "unsafe-convenience-api",
+        "nonstandard-convenience-api"
+      ],
+      "id": "format.cer.writing",
+      "normative_sources": [
+        "itu:ITU-T.X.680-202102.pdf",
+        "itu:ITU-T.X.690-202102.pdf",
+        "itu:ITU-T.X.690-202109-Err1.pdf"
+      ],
+      "operations": {
+        "encode-public": {
+          "output_classification": "public-non-secret",
+          "partial_failure_policy": "unchanged-destination",
+          "verification": "not-applicable"
+        },
+        "encode-secret": {
+          "output_classification": "typed-secret-owned",
+          "partial_failure_policy": "clear-complete-secret-destination",
+          "verification": "not-applicable"
+        },
+        "stream-public": {
+          "output_classification": "public-non-secret",
+          "partial_failure_policy": "retire-and-discard-prefix",
+          "verification": "not-applicable"
+        }
+      },
+      "ordinary_hardened_separation": "required",
+      "owner": "0.35.1",
+      "profile": "cer-writing",
+      "test_target": "crates/brynja-encoding-cer/tests/write_schema.rs#nested_choice_set_and_explicit_tag_use_schema_order"
+    },
+    {
+      "api": {
+        "backend": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        },
+        "bit-input": {
+          "disposition": "forbidden",
+          "owner": "0.24.15"
+        },
+        "buffers": {
+          "disposition": "required",
           "owner": "0.202.0"
         },
         "byte-input": {
@@ -25497,7 +25640,7 @@
       ]
     }
   ],
-  "policy_sha256": "ec1f411caa39b7696fc6b9c2335da34df3162855c81472bebbaa64829ea9a2b4",
+  "policy_sha256": "1a035a57cc5859994ce7c3c887c827c532e4e555f1397c588cabfd513209ddcd",
   "registered_secret_owners": [
     {
       "capability": "algorithm.hkdf",
@@ -26380,6 +26523,103 @@
       "transfer_binding": "crates/brynja-encoding-ber/src/schema/secret.rs#brynja_encoding_ber::schema::secret::Encoded::into_region"
     },
     {
+      "capability": "format.cer.writing",
+      "cleanup_bindings": [
+        "crates/brynja-encoding-cer/src/schema/secret.rs#Guard::drop",
+        "crates/brynja-encoding-cer/src/schema/secret.rs#Guard::clear",
+        "crates/brynja-encoding-cer/src/schema/secret.rs#Difference::drop",
+        "crates/brynja-core/src/secret_memory.rs#clear_owned_region"
+      ],
+      "cleanup_callers": [
+        "crates/brynja-core/src/secret_memory.rs#SecretRegionInitialization::drop",
+        "crates/brynja-core/src/secret_memory.rs#OwnedSecretRegion::drop",
+        "crates/brynja-core/src/secret_memory.rs#OwnedSecretRegion::clear"
+      ],
+      "creation_bindings": [
+        "crates/brynja-encoding-cer/src/schema/secret.rs#brynja_encoding_cer::schema::secret::Input::signed_into",
+        "crates/brynja-encoding-cer/src/schema/secret.rs#brynja_encoding_cer::schema::secret::Input::unsigned_into",
+        "crates/brynja-encoding-cer/src/schema/secret.rs#brynja_encoding_cer::schema::secret::Destination::new",
+        "crates/brynja-core/src/secret_memory.rs#SecretRegionInitialization::begin",
+        "crates/brynja-encoding-cer/src/schema/secret.rs#brynja_encoding_cer::schema::secret::Destination::encode",
+        "crates/brynja-core/src/secret_memory.rs#SecretRegionInitialization::finish"
+      ],
+      "delegated_owners": [
+        "core.secret-region-initialization",
+        "core.owned-secret-region"
+      ],
+      "destination_symbol": "crates/brynja-encoding-cer/src/schema/secret.rs#brynja_encoding_cer::schema::secret::Destination",
+      "evidence": [
+        "crates/brynja-encoding-cer/tests/write_secret.rs",
+        "scripts/pki/check-cer-consumer.py",
+        "scripts/pki/cer_matrix.py",
+        "scripts/pki/test-cer-reader.py"
+      ],
+      "feature": "secret-output",
+      "fields": [
+        "Destination.init:secret-region-initialization",
+        "Destination.capacity:public",
+        "Encoded.0:owned-secret-region",
+        "Guard.0:borrowed-workspace",
+        "Difference.0:secret-comparison-byte"
+      ],
+      "id": "registered.format.cer.writing",
+      "lifecycle_edges": [
+        "creation",
+        "success",
+        "error",
+        "cancellation",
+        "replacement",
+        "rekey",
+        "failed-construction",
+        "recoverable-unwind",
+        "drop"
+      ],
+      "milestone": "0.35.1",
+      "output_classification": "typed-secret-owned",
+      "partial_failure_policy": "clear-complete-secret-destination",
+      "public_metadata": [
+        "lengths",
+        "shape",
+        "tags",
+        "component-order",
+        "comparison-prefix-length",
+        "fragment-boundaries",
+        "unused-bit-counts",
+        "constraint-and-discriminator-comparisons",
+        "validation-result",
+        "timing"
+      ],
+      "residual_risks": [
+        "mem-forget",
+        "process-abort",
+        "forced-termination",
+        "power-loss",
+        "register-copies",
+        "cpu-caches",
+        "compiler-created-copies",
+        "crash-dumps",
+        "suspend-images",
+        "os-swap-and-paging",
+        "dma-visible-copies",
+        "physical-memory-remanence"
+      ],
+      "sanitization_symbol": "crates/brynja-core/src/secret_memory_volatile.rs#zeroize_region_volatile",
+      "state": "registered",
+      "storage": "caller-owned-exact",
+      "symbol": "crates/brynja-encoding-cer/src/schema/secret.rs#brynja_encoding_cer::schema::secret::Encoded",
+      "temporaries": [
+        "sources:caller-owned-borrows",
+        "header:public-tag-and-length",
+        "children:references-and-public-metadata",
+        "slots:references-and-public-metadata",
+        "output:guarded-in-place",
+        "integer-contents:guarded-prefix",
+        "scratch:guarded-joined-payload",
+        "order:public-child-indices"
+      ],
+      "transfer_binding": "crates/brynja-encoding-cer/src/schema/secret.rs#brynja_encoding_cer::schema::secret::Encoded::into_region"
+    },
+    {
       "capability": "format.der.framing",
       "cleanup_callers": [
         "crates/brynja-core/src/secret_memory.rs#SecretRegionInitialization::drop",
@@ -26477,5 +26717,5 @@
     "physical-memory-remanence"
   ],
   "schema": 1,
-  "surface_register_sha256": "d42bb0bdfd718ce31b00a2887c075ae1dcb4c0f11ec4943c6b69b47edf70e17c"
+  "surface_register_sha256": "4feba2c3d7a8a453a37b0318f1cf2b884d6ff5e5aa5f5d8b1addb0735ae5df78"
 }

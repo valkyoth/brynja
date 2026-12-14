@@ -331,7 +331,11 @@ the selected editions, paired readers and writers wherever defined, and
 interoperability beyond self-round-trips. Record actual resource limits
 and unresolved standards questions. The Japanese CEX table remains a
 shared, documented limitation pending the original standard, not evidence
-of full repertoire coverage.
+of full repertoire coverage. The maintainer has ordered the printed
+JIS C 6225:1979 (JIS X 0207:1979) standard from JSA. On receipt, review
+the command and operand tables against IR 74 in the shared ASN.1 crate,
+then verify the agreed repertoire through DER, BER and CER. Until then,
+keep the six-command opt-in profile and the full-repertoire exclusion.
 
 Milestone classification is mechanical and fail-closed:
 
@@ -8377,12 +8381,11 @@ Exit criteria:
 
 ### v0.35.0 - CER Ownership And Canonical Decoding
 
-Status: awaiting pentest
+Status: released
 
-The [standalone reader](../crates/brynja-encoding-cer/README.md) and
-[clause and platform record](../assurance/cer-foundation/README.md)
-are ready for review. The [candidate](../release-notes/RELEASE_NOTES_0.35.0.md)
-does not select any registry upload. Bounded BER work and the joint hour-long
+The [standalone reader](../release-notes/RELEASE_NOTES_0.35.0.md) was
+internally tagged with its [platform record](../assurance/cer-foundation/v0.35.0-platforms.tsv).
+No registry upload was selected. Bounded BER work and the joint hour-long
 checks remain deferred to v0.35.2, not passed here.
 
 Plan scope: After v0.34.10, implement strict X.690 CER decoding in brynja-encoding-cer with bounded schema-aware input, exact received spans, canonical length forms, 1000-octet segmentation and SET ordering for untagged CHOICE. Preserve BER and DER acceptance independently.
@@ -8409,7 +8412,13 @@ Exit criteria:
 
 ### v0.35.1 - CER Canonical Encoding And Streaming Output
 
-Status: planned
+Status: awaiting pentest
+
+The [standalone writer](../release-notes/RELEASE_NOTES_0.35.1.md) adds
+canonical staging, provisional public streams and opt-in guarded binary
+output. See the [clause map and platform results](../assurance/cer-foundation/README.md).
+No façade switch or registry upload here. Bounded BER and joint hour-long
+checks are due at v0.35.2; this milestone does not claim them.
 
 Plan scope: Implement paired CER encoding for every admitted type and schema form in brynja-encoding-cer, including canonical fragmentation, deterministic SET and SET OF ordering, bounded streaming and hardened secret-output ownership.
 

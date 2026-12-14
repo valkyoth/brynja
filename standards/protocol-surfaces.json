@@ -1,7 +1,7 @@
 {
-  "policy_sha256": "089395eefcab100538f1dfca5dffb7d2e604c01ef70df9e90c85884f5c9ebcf2",
+  "policy_sha256": "7add471189705a13dc08a80131e972092f2830cd8b9eb829816d5cf2c75d595d",
   "schema": 2,
-  "source_ledger_sha256": "16eb97319360622c0ace012bd754dbfcdb9ada445005e2ee0370cc3eae9dbd7a",
+  "source_ledger_sha256": "fc5a6151016370bc76f692855baa5c603483f7e0a888e014aa7bcde609116084",
   "surfaces": [
     {
       "code_target": "crates/brynja-crypto/src/aes.rs",
@@ -694,6 +694,21 @@
       "owner": "0.35.0",
       "rationale": "The standalone public CER reader validates exact and incremental input against trusted schemas, including canonical fragments and ordering. Framing alone cannot establish canonical contents. No writer, PKI fallback or CMS interpretation.",
       "test_target": "crates/brynja-encoding-cer/tests/schema.rs#x690_nested_untagged_choice_orders_by_lowest_possible_tag"
+    },
+    {
+      "code_target": "crates/brynja-encoding-cer/src/schema/write.rs#Input",
+      "disposition": "implemented",
+      "domain": "pkix",
+      "id": "format.cer.writing",
+      "kind": "semantic",
+      "normative_sources": [
+        "itu:ITU-T.X.680-202102.pdf",
+        "itu:ITU-T.X.690-202102.pdf",
+        "itu:ITU-T.X.690-202109-Err1.pdf"
+      ],
+      "owner": "0.35.1",
+      "rationale": "CER output uses canonical fragmentation, schema-directed SET ordering, complete-encoding SET OF sorting and DEFAULT omission. Public staging validates before exact copy; provisional sinks require successful completion. Optional guarded binary destinations use no public sink.",
+      "test_target": "crates/brynja-encoding-cer/tests/write_schema.rs#nested_choice_set_and_explicit_tag_use_schema_order"
     },
     {
       "code_target": "crates/brynja-tls/src/delegated_credentials.rs",

@@ -3,7 +3,7 @@ domain = "encoding"
 
 [[requirement]]
 id = "BRY-REQ-ENC-0001"
-revision = 10
+revision = 11
 owner = "0.20.0"
 lifecycle = "implemented"
 decision_ids = ["format.der.framing"]
@@ -71,7 +71,7 @@ mapping_rationale = "The private-key-container semantic surface directly cites R
 
 [[requirement]]
 id = "BRY-REQ-ENC-0005"
-revision = 5
+revision = 6
 owner = "0.34.7"
 lifecycle = "implemented"
 decision_ids = ["format.ber.framing"]
@@ -88,7 +88,7 @@ mapping_rationale = "X.680 defines the common class and type context. X.690 clau
 
 [[requirement]]
 id = "BRY-REQ-ENC-0006"
-revision = 4
+revision = 5
 owner = "0.34.8"
 lifecycle = "implemented"
 decision_ids = ["format.ber.values"]
@@ -105,7 +105,7 @@ mapping_rationale = "X.680 supplies the types and associated schemas. X.690 clau
 
 [[requirement]]
 id = "BRY-REQ-ENC-0007"
-revision = 3
+revision = 4
 owner = "0.34.9"
 lifecycle = "implemented"
 decision_ids = ["format.ber.writing"]
@@ -122,7 +122,7 @@ mapping_rationale = "X.680 supplies the declared types, tags and associated stru
 
 [[requirement]]
 id = "BRY-REQ-ENC-0008"
-revision = 1
+revision = 2
 owner = "0.35.0"
 lifecycle = "implemented"
 decision_ids = ["format.cer.reading"]
@@ -134,5 +134,22 @@ positive_test = "crates/brynja-encoding-cer/tests/schema.rs#x690_nested_untagged
 negative_test = "crates/brynja-encoding-cer/tests/strings.rs#malformed_segments_do_not_start_assembly"
 work_bound = "Charge framing bytes and nodes, schema probes, comparisons, copies, validation and character replay cumulatively. Bound nesting, per-value bytes, retained input, logical slots and scratch by caller limits. No partial typed result."
 evidence_gap = "Named conformance tests and the two-compiler platform replay are first-party evidence. Writer verification and joint DER/BER/CER acceptance are separate obligations."
-residual = "No private decoding, rendering, syntax negotiation, certificate acceptance, CMS or CER writing. Only six explicit JAPAN/MARC CEX commands are admitted pending the missing JIS tables."
+residual = "The reader does not provide private decoding, rendering, syntax negotiation, certificate acceptance or CMS. Writing is a separate capability. Only six explicit JAPAN/MARC CEX commands are admitted pending the missing JIS tables."
 mapping_rationale = "X.690 clause 8 with Erratum 1 supplies the base syntax. Clauses 9 and 11 constrain received bytes; X.680 section 8.6 orders tags. Caller storage limits and retained spans are additional local API obligations."
+
+[[requirement]]
+id = "BRY-REQ-ENC-0009"
+revision = 1
+owner = "0.35.1"
+lifecycle = "implemented"
+decision_ids = ["format.cer.writing"]
+sources = [{ id = "itu:ITU-T.X.680-202102.pdf", authority_role = "current" }, { id = "itu:ITU-T.X.690-202102.pdf", authority_role = "current" }, { id = "itu:ITU-T.X.690-202109-Err1.pdf", authority_role = "current" }]
+statement = "Emit canonical CER with minimal primitive lengths, indefinite constructed values, exact string segmentation, omission of equal defaults and schema-directed SET or full-encoding SET OF order. Separate typed public staging, provisional streaming and guarded binary destinations."
+invariants = ["canonical-encoding", "resource-bound", "validation", "work-bound"]
+target = "crates/brynja-encoding-cer/src/schema/write.rs#Input"
+positive_test = "crates/brynja-encoding-cer/tests/write_schema.rs#nested_choice_set_and_explicit_tag_use_schema_order"
+negative_test = "crates/brynja-encoding-cer/tests/write_secret.rs#guarded_fragments_clear_on_success_and_late_errors"
+work_bound = "Checked sums and per-document limits bound output and traversal. Sort using bounded caller indices and charged comparisons. Only positive short writes are retried; a failed stream is retired. Guarded output clears the exact destination on failure."
+evidence_gap = "Named output fixtures and packaged two-compiler checks are first-party evidence. Joint DER/BER/CER acceptance is separate."
+residual = "No public sink rollback, private decoder, constant-time ordering, signature semantics or PKI integration. The JIS C 6225:1979 CEX profile remains limited to six explicit commands pending primary-source review."
+mapping_rationale = "X.690 clause 8 and Erratum 1 define transfer syntax. Clauses 9 and 11 constrain segmentation, ordering and values. X.680 section 8.6 orders tags. Staging, resource budgets and guarded ownership are local API obligations."

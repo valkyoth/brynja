@@ -3,7 +3,7 @@
 use super::{BasicType, DecodeLimits, Error};
 use crate::{CerFrame, TagClass};
 
-const FULL: usize = 1000;
+use crate::writer::scalar::{FULL, padding};
 // A nonfinal segment uses 03 or 04 followed by 82 03 e8.
 const FULL_TLV: usize = 1004;
 
@@ -16,14 +16,7 @@ pub(super) fn split(kind: BasicType, contents: &[u8]) -> Result<(u8, &[u8]), Err
         return Ok((0, contents));
     }
     let (&count, data) = contents.split_first().ok_or(Error::Contents)?;
-    if count > 7
-        || (count != 0
-            && data
-                .last()
-                .is_none_or(|b| b.trailing_zeros() < u32::from(count)))
-    {
-        return Err(Error::Contents);
-    }
+    padding(count, data.last().copied())?;
     Ok((count, data))
 }
 

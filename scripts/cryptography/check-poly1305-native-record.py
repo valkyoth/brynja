@@ -100,6 +100,9 @@ def validate(record, source, release):
         # Facade version and standalone CER in the lock, plus its separate
         # archive include list. No change to Poly1305, its replay or dependencies.
         ('0.35.0', '6554ac99713ac46c7b1552e72bf8e761e37d9c52acf18eb5582de7eec4469b16'),
+        # Only the facade version and CER's optional core edge moved in
+        # Cargo.lock. No Poly1305 code, fixtures or build inputs changed.
+        ('0.35.1', '25ffb73dc775e4eb5f3b98af9fe53e0969bae5c62ae900221742ec48401532dc'),
     }
     if (release, source) in carry_forward:
         source = 'b23c9a46c3dfcdf8dee521f58fccd57a07539d1e5c868b1c2ed8d67fe15dc355'

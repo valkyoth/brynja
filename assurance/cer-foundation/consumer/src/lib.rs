@@ -248,3 +248,116 @@ fn utc_offsets_and_fractional_seconds() -> Result<(), der::DerLimitBuildError> {
     }
     Ok(())
 }
+
+/// Keep both CER writer entry points in the bare-metal check.
+pub fn write_octets(
+    data: &[u8],
+    stage: &mut [u8],
+    scratch: &mut [u8],
+    output: &mut [u8],
+) -> Result<(), cer::EncodeError> {
+    cer::BasicType::OctetString
+        .prepare::<4>(cer::schema::Input::Primitive(data), CER, stage, scratch)?
+        .write_exact(output)
+}
+
+/// A public segmented encoding can also be emitted without retaining the value.
+pub fn stream_octets(
+    data: &[u8],
+    sink: &mut dyn cer::stream::Sink,
+) -> Result<usize, cer::stream::StreamError> {
+    let mut writer = cer::schema::Schema::basic(cer::BasicType::OctetString).encoder(
+        sink,
+        data.len(),
+        0,
+        CER,
+        &mut [],
+    )?;
+    for chunk in data.chunks(37) {
+        writer.feed(chunk)?;
+    }
+    writer.finish()
+}
+
+/// Also type-check a guarded handoff on Cortex-M, with no public result.
+#[cfg(feature = "secret-output")]
+pub fn write_private_integer<'a>(
+    value: &brynja_core::OwnedSecretRegion<'_>,
+    output: &'a mut [u8],
+) -> Result<brynja_core::OwnedSecretRegion<'a>, cer::EncodeError> {
+    use cer::schema::{
+        Schema, Slot, Workspace,
+        secret::{Destination, Input},
+    };
+    Ok(Destination::new(output)?
+        .encode::<4>(
+            Schema::basic(cer::BasicType::Integer),
+            Input::Primitive(value),
+            CER,
+            Workspace::from_slots(&mut [Slot::EMPTY]),
+        )?
+        .into_region())
+}
+
+#[test]
+fn three_writers_preserve_their_own_string_rules() -> Result<(), &'static str> {
+    let data = [0x61; 1001];
+    let mut flat = [0x61; 1005];
+    flat[..4].copy_from_slice(&[4, 0x82, 3, 0xe9]);
+    let mut split = [0x61; 1011];
+    split[..6].copy_from_slice(&[0x24, 0x80, 4, 0x82, 3, 0xe8]);
+    split[1006..].copy_from_slice(&[4, 1, 0x61, 0, 0]);
+
+    let mut dest = [0; 1005];
+    der::BasicType::OctetString
+        .from_contents(&data, 1001)
+        .map_err(|_| "DER contents")?
+        .plan::<4>(limits().map_err(|_| "DER limits")?)
+        .map_err(|_| "DER plan")?
+        .write_exact(&mut dest)
+        .map_err(|_| "DER write")?;
+    assert_eq!(dest, flat);
+    dest.fill(0);
+    ber::schema::Schema::basic(ber::BasicType::OctetString)
+        .prepare::<4>(
+            ber::schema::Input::Primitive(&data),
+            BER,
+            &mut [0; 1005],
+            &mut [ber::schema::Slot::EMPTY],
+            &mut [],
+        )
+        .map_err(|_| "BER prepare")?
+        .write_exact(&mut dest)
+        .map_err(|_| "BER write")?;
+    assert_eq!(dest, flat);
+    let mut dest = [0; 1011];
+    write_octets(&data, &mut [0; 1011], &mut [0; 1001], &mut dest).map_err(|_| "CER write")?;
+    assert_eq!(dest, split);
+    dest.fill(0);
+    let mut pos = 0;
+    let n = stream_octets(&data, &mut |bytes: &[u8]| {
+        let n = bytes.len().min(7);
+        dest[pos..pos + n].copy_from_slice(&bytes[..n]);
+        pos += n;
+        n
+    })
+    .map_err(|_| "CER stream")?;
+    assert_eq!((n, pos), (1011, 1011));
+    assert_eq!(dest, split);
+    Ok(())
+}
+
+#[test]
+fn staged_output_is_exact_even_for_short_values() -> Result<(), cer::EncodeError> {
+    let mut dest = [0x55; 4];
+    for data in [&[][..], &[42], &[42, 43, 44]] {
+        assert_eq!(
+            write_octets(data, &mut [0; 5], &mut [], &mut dest),
+            Err(cer::EncodeError::DestinationLength)
+        );
+        assert_eq!(dest, [0x55; 4]);
+    }
+    write_octets(&[42, 43], &mut [0; 4], &mut [], &mut dest)?;
+    assert_eq!(dest, [4, 2, 42, 43]);
+    Ok(())
+}

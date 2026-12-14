@@ -49,12 +49,12 @@ def validation_fixture() -> tuple[dict, dict, set[str], dict, dict, set[str]]:
 def test_current_repository() -> None:
     ledger, register, versions = inputs()
     requirements, coverage, _digest = domain.build(ledger, register, versions)
-    assert len(requirements) == 47
+    assert len(requirements) == 48
     assert coverage["authority_count"] == 59
     assert coverage["mapped_normative_section_count"] == 352
     assert coverage["excluded_normative_section_count"] == 12
     assert coverage["normative_section_count"] == 364
-    assert coverage["surface_count"] == 3356
+    assert coverage["surface_count"] == 3357
     ber = next(s for s in coverage["surfaces"] if s["id"] == "format.ber.framing")
     assert (ber["requirement_id"], ber["disposition"]) == ("BRY-REQ-ENC-0005", "implemented")
     values = next(s for s in coverage["surfaces"] if s["id"] == "format.ber.values")
@@ -63,6 +63,8 @@ def test_current_repository() -> None:
     assert (writer["requirement_id"], writer["disposition"]) == ("BRY-REQ-ENC-0007", "implemented")
     reader = next(s for s in coverage["surfaces"] if s["id"] == "format.cer.reading")
     assert (reader["requirement_id"], reader["disposition"]) == ("BRY-REQ-ENC-0008", "implemented")
+    writer = next(s for s in coverage["surfaces"] if s["id"] == "format.cer.writing")
+    assert (writer["requirement_id"], writer["disposition"]) == ("BRY-REQ-ENC-0009", "implemented")
     poly = next(s for s in coverage["surfaces"] if s["id"] == "algorithm.poly1305")
     aead = next(s for s in coverage["surfaces"] if s["id"] == "algorithm.chacha20-poly1305")
     assert (poly["requirement_id"], poly["disposition"]) == ("BRY-REQ-CRYPTO-0022", "implemented")

@@ -25,12 +25,24 @@ fn cases(tag: u8, kind: BasicType, yes: &[&[u8]], no: &[&[u8]]) -> Result<(), E>
             wire.push(n);
             wire.extend(body);
             let result = kind.decode_exact::<8>(&wire, LIMITS, &mut []);
+            let mut stage = vec![0x55; wire.len()];
+            let prepared = kind.prepare::<8>(
+                brynja_encoding_cer::schema::Input::Primitive(body),
+                LIMITS,
+                &mut stage,
+                &mut [],
+            );
             if admit {
+                assert_eq!(prepared.map(|v| v.encoded()), Ok(wire.as_slice()));
                 let v = result?;
                 assert_eq!(v.encoded(), wire);
                 assert_eq!(v.payload(), body);
                 assert_eq!(v.kind(), kind);
             } else {
+                assert_eq!(
+                    prepared.err(),
+                    Some(brynja_encoding_cer::EncodeError::Validation(E::Contents))
+                );
                 assert_eq!(result.err(), Some(E::Contents), "{kind:?} {body:?}");
             }
         }

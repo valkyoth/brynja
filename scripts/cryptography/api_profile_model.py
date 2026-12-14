@@ -241,7 +241,7 @@ def validate_policy(policy: dict, surfaces: dict, root: Path = ROOT) -> dict[str
         fail("explicit unsafe or nonstandard rejections are incomplete")
     validate_cleanup(policy, root)
     semantic = {row["id"]: row for row in surfaces["surfaces"] if row["kind"] == "semantic"}
-    if len(semantic) != 141:
+    if len(semantic) != 142:
         fail("semantic capability count drifted")
     for name, profile in policy["profile"].items():
         validate_profile(name, profile, set(dimensions), policy)
@@ -259,6 +259,7 @@ def validate_policy(policy: dict, surfaces: dict, root: Path = ROOT) -> dict[str
     try:
         contracts.der_owner_contract.validate_profile(policy, assignments)
         contracts.ber_owner_contract.validate_profile(policy, assignments)
+        contracts.cer_owner_contract.validate_profile(policy, assignments)
     except ValueError as error:
         fail(str(error))
     detached = "aead-detached-borrowed"
@@ -328,6 +329,8 @@ def validate_secret_policy(
                     contracts.der_owner_contract.validate_delegation(policy["current-secret-owner"])
                 elif owner["id"] == contracts.ber_owner_contract.ID:
                     contracts.ber_owner_contract.validate_delegation(policy["current-secret-owner"])
+                elif owner["id"] == contracts.cer_owner_contract.ID:
+                    contracts.cer_owner_contract.validate_delegation(policy["current-secret-owner"])
                 elif owner["id"] == contracts.hkdf_owner_contract.ID:
                     contracts.hkdf_owner_contract.validate(root, owner, registered, policy["current-secret-owner"])
                 else:
@@ -357,7 +360,8 @@ def validate_secret_policy(
             fail(f"registered owner lacks compiler contract: {owner['id']}")
         if owner != {"id": owner["id"], **contract["record"]}:
             fail(f"registered owner differs from compiler contract: {owner['id']}")
-        if owner["id"] in (contracts.der_owner_contract.ID, contracts.ber_owner_contract.ID):
+        if owner["id"] in (contracts.der_owner_contract.ID, contracts.ber_owner_contract.ID,
+                            contracts.cer_owner_contract.ID):
             for target in (owner["symbol"], owner["destination_symbol"], owner["transfer_binding"],
                            owner["sanitization_symbol"], *owner["creation_bindings"], *owner["cleanup_callers"]):
                 validate_target(root, target, "ASN.1 secret-output binding")

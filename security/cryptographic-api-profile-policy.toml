@@ -1,4 +1,132 @@
 [[reviewed-source]]
+path = "crates/brynja-encoding-cer/Cargo.toml"
+sha256 = "18b41b91f24ecfbb620999fad65a901e30a80c9ad3a696b5e0d810a51458d255"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/basic.rs"
+sha256 = "6e65cf8a856481ab967465bc1edee929563036781a590540818c8a7387e25040"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/basic/numbers.rs"
+sha256 = "213f0bed21cd739859b9da16fe648a5b8688f27edcd33f5e3a0ee97096d9c00c"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/basic/real.rs"
+sha256 = "f99707c006f4088d5f673898e1e26788bc8a5ae0ba5c4380a5865e89d91ba002"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/basic/registered.rs"
+sha256 = "6a1eceb1e48ac03677f26383d52f316f4f5a9775d52dbc0a5cc75dae18cee568"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/basic/time.rs"
+sha256 = "e0ae13b61ee464f6095d063b4638ce029786ae63e2826c06ef14a47664e2dd87"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/frame.rs"
+sha256 = "12780b1af87eb9d0e1b8a2fecae6ff6cc65601ef0798338f332c6ee7342dd2c0"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/lib.rs"
+sha256 = "a71f2acad52f68a6a036e77c344100be2d8fc30cabcb15af965c58f25e815b02"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/limits.rs"
+sha256 = "0267369a20f0f5583861635dd197c8805674961b4b5c72dee5ccd2e4082b472e"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/reader.rs"
+sha256 = "3e9a9a83e88614b5100841fe8c724f0d3cb6c7e31da839c7ed2f7b6ffebe0f31"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/schema.rs"
+sha256 = "ef2b156626bf4acb0ee47339f8116c20368dfda3f788f37d8fbf4b3632792fef"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/schema/associated.rs"
+sha256 = "154d05c588885232163f666b26dc4799c060bda18caf28b25f7d8ad425096264"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/schema/binding.rs"
+sha256 = "92df0a6d54cc207dad7ca3d2190cc4e93287511703b9b4f6610661ecb5e8e736"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/schema/choice.rs"
+sha256 = "65b501c6110a93c9e978812f72eec080cf3d29a38e16448906cc1cb8e9cb21ee"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/schema/read.rs"
+sha256 = "8895d7e940901315a3b8260aa7fe3cc13a69f715bc028984bd8d83856dcba430"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/schema/read/document.rs"
+sha256 = "9a0823ee45e2a746a8b3a7a3d974c266a0f55b70fa3e912e5ed29050e8154f0c"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/schema/read/level.rs"
+sha256 = "d255adf0a7990ea6bc68a0a2a777ae08aa1fa82e99020617e3a41158c3cf496c"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/schema/read/string.rs"
+sha256 = "9c66e784daae9570330df82c91c01c4a82a0daddd14ac75d07c8cdc9eb838497"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/schema/secret.rs"
+sha256 = "05e1b6ac859e50c0043bbe967dbc43241479b8c2c9ee48700be5c93ca8b40630"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/schema/stream.rs"
+sha256 = "c6e52eba1c46c9309ab518229bb1f0bc4fc5611ca82153d7330baa21b9d27895"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/schema/stream/sequence.rs"
+sha256 = "f6a0d02b814548487e19efed4dfa8e7a6dfdb12baa76783a1c23b2ef21dc11dd"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/schema/write.rs"
+sha256 = "0e169bebbf6a8c810d7c479b091caa98f16a0877d7952634ad3533d0dc5b0864"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/schema/write/contents.rs"
+sha256 = "fc61ac4805d009eb0ba76fa715965ee0ba96450c869778902ba74c4597136f9b"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/schema/write/order.rs"
+sha256 = "b5bde58ccf193573a252ba6c5a4c6607e17c01d267d3ebb5e130578242a2e2eb"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/schema/write/plan.rs"
+sha256 = "cb947ff3c77f58ca1f95c8436a74bd88733b37bd716f562a141453da28c7e3e5"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/writer.rs"
+sha256 = "b9fce3b134de31176b9db2f0e825f82d26255843a5a86802e9fcad49530095ce"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/src/writer/scalar.rs"
+sha256 = "919bcb9accffab8518d6b3b46572d774d07df60839d23573f041f48f331caff6"
+
+[[reviewed-source]]
+path = "crates/brynja-encoding-cer/tests/write_secret.rs"
+sha256 = "da0263f865d28e7c2e8c1a3ce88554a575750de39d4664ff137ccd5a45114ee9"
+
+[[reviewed-source]]
+path = "scripts/cryptography/cer_owner_contract.py"
+sha256 = "4bb0d8e45dbe969a8f9302a99367632f3bb42fdb73cd5245bbbf78973b75da19"
+
+[[reviewed-source]]
+path = "scripts/pki/cer_matrix.py"
+sha256 = "2cc5d51ecae70e58357e62300a3f4db52b17e1cebe3ee7a3e4d6414bd3e25995"
+
+[[reviewed-source]]
+path = "scripts/pki/check-cer-consumer.py"
+sha256 = "9e3d35ea3088ae971fdbdc80f41dfeb50c74655e8bf4ac23da3f7f8823c2b1c2"
+
+[[reviewed-source]]
+path = "scripts/pki/test-cer-reader.py"
+sha256 = "2fc23d4ef9dacd7925920027ebb6f8637c43fac8169ccab23eafd5b9ef745e69"
+
+[[reviewed-source]]
 path = "crates/brynja-encoding-ber/src/schema/write/contents.rs"
 sha256 = "96b6371b1a424580649ede820cd65ebf71c3d48c1938a3aae7297a46fc259e85"
 
@@ -545,10 +673,31 @@ storage = "caller-owned-exact"
 output_classification = "typed-secret-owned"
 partial_failure_policy = "clear-complete-secret-destination"
 
+[[registered-secret-owner]]
+id = "registered.format.cer.writing"
+capability = "format.cer.writing"
+milestone = "0.35.1"
+feature = "secret-output"
+symbol = "crates/brynja-encoding-cer/src/schema/secret.rs#brynja_encoding_cer::schema::secret::Encoded"
+destination_symbol = "crates/brynja-encoding-cer/src/schema/secret.rs#brynja_encoding_cer::schema::secret::Destination"
+fields = ["Destination.init:secret-region-initialization","Destination.capacity:public","Encoded.0:owned-secret-region","Guard.0:borrowed-workspace","Difference.0:secret-comparison-byte"]
+temporaries = ["sources:caller-owned-borrows","header:public-tag-and-length","children:references-and-public-metadata","slots:references-and-public-metadata","output:guarded-in-place","integer-contents:guarded-prefix","scratch:guarded-joined-payload","order:public-child-indices"]
+public_metadata = ["lengths","shape","tags","component-order","comparison-prefix-length","fragment-boundaries","unused-bit-counts","constraint-and-discriminator-comparisons","validation-result","timing"]
+creation_bindings = ["crates/brynja-encoding-cer/src/schema/secret.rs#brynja_encoding_cer::schema::secret::Input::signed_into","crates/brynja-encoding-cer/src/schema/secret.rs#brynja_encoding_cer::schema::secret::Input::unsigned_into","crates/brynja-encoding-cer/src/schema/secret.rs#brynja_encoding_cer::schema::secret::Destination::new","crates/brynja-core/src/secret_memory.rs#SecretRegionInitialization::begin","crates/brynja-encoding-cer/src/schema/secret.rs#brynja_encoding_cer::schema::secret::Destination::encode","crates/brynja-core/src/secret_memory.rs#SecretRegionInitialization::finish"]
+transfer_binding = "crates/brynja-encoding-cer/src/schema/secret.rs#brynja_encoding_cer::schema::secret::Encoded::into_region"
+delegated_owners = ["core.secret-region-initialization","core.owned-secret-region"]
+sanitization_symbol = "crates/brynja-core/src/secret_memory_volatile.rs#zeroize_region_volatile"
+cleanup_callers = ["crates/brynja-core/src/secret_memory.rs#SecretRegionInitialization::drop","crates/brynja-core/src/secret_memory.rs#OwnedSecretRegion::drop","crates/brynja-core/src/secret_memory.rs#OwnedSecretRegion::clear"]
+cleanup_bindings = ["crates/brynja-encoding-cer/src/schema/secret.rs#Guard::drop","crates/brynja-encoding-cer/src/schema/secret.rs#Guard::clear","crates/brynja-encoding-cer/src/schema/secret.rs#Difference::drop","crates/brynja-core/src/secret_memory.rs#clear_owned_region"]
+evidence = ["crates/brynja-encoding-cer/tests/write_secret.rs","scripts/pki/check-cer-consumer.py","scripts/pki/cer_matrix.py","scripts/pki/test-cer-reader.py"]
+storage = "caller-owned-exact"
+output_classification = "typed-secret-owned"
+partial_failure_policy = "clear-complete-secret-destination"
+
 [schema]
 version = 1
 milestone = "0.24.15"
-surface_register_sha256 = "d42bb0bdfd718ce31b00a2887c075ae1dcb4c0f11ec4943c6b69b47edf70e17c"
+surface_register_sha256 = "4feba2c3d7a8a453a37b0318f1cf2b884d6ff5e5aa5f5d8b1addb0735ae5df78"
 
 [api]
 dimensions = [
@@ -1065,6 +1214,32 @@ output_classification = "typed-secret-owned"
 partial_failure_policy = "clear-complete-secret-destination"
 verification = "not-applicable"
 
+[profile.cer-writing]
+kind = "format"
+secret_template = "encoded-secret"
+required = ["operation-direction", "byte-input", "one-shot", "incremental-state", "buffers", "no-std", "import", "export", "ownership", "cancellation"]
+forbidden = ["bit-input", "extendable-output", "generation", "reset", "clone", "snapshot"]
+caller_owned = []
+not_applicable = ["fixed-output", "verification", "overlap", "provider", "backend"]
+optional_isolated = ["hosted-adapter"]
+internal_only = []
+consumers = ["consumer:protocol", "consumer:application"]
+
+[profile.cer-writing.operations.encode-public]
+output_classification = "public-non-secret"
+partial_failure_policy = "unchanged-destination"
+verification = "not-applicable"
+
+[profile.cer-writing.operations.stream-public]
+output_classification = "public-non-secret"
+partial_failure_policy = "retire-and-discard-prefix"
+verification = "not-applicable"
+
+[profile.cer-writing.operations.encode-secret]
+output_classification = "typed-secret-owned"
+partial_failure_policy = "clear-complete-secret-destination"
+verification = "not-applicable"
+
 [profile.der-format]
 kind = "format"
 secret_template = "encoded-secret"
@@ -1326,6 +1501,10 @@ ids = ["format.ber.writing"]
 [[assignment]]
 profile = "cer-reading"
 ids = ["format.cer.reading"]
+
+[[assignment]]
+profile = "cer-writing"
+ids = ["format.cer.writing"]
 
 [[assignment]]
 profile = "der-format"
@@ -1813,15 +1992,15 @@ sha256 = "cce50eed655542f9e842ee9e0ec7e3255c779c94bedca591b22084f1c7c6b818"
 
 [[reviewed-source]]
 path = "scripts/cryptography/api_profile_contracts.py"
-sha256 = "5c66ae3d0d732bca81f03edb9f8b6a50f95e30a72a68a5f8cd80839af94f1ac1"
+sha256 = "89e273c24214750ca8fbaf6660ad95322117de02ac3587d00ca3169c1c61657b"
 
 [[reviewed-source]]
 path = "scripts/cryptography/api_profile_operations.py"
-sha256 = "0983d6665ad5d415f0d0ac2a906f5c7e581d04bc2b850793fa1169d2d7b487db"
+sha256 = "a8ff4f0e43bf7a553d9ec432b003d8688114a243a9c15b63121b0171a716cc03"
 
 [[reviewed-source]]
 path = "scripts/cryptography/api_profile_model.py"
-sha256 = "4ec407f4f6215414e542ac66b8471cc8fca1c4de77b7520cc5669177d42741d5"
+sha256 = "8bb642fa40c89a2b85e2448c0b44c1c62a3e5112e836aa733338eff82a5ecafe"
 
 [[reviewed-source]]
 path = "scripts/cryptography/api_profile_schema.py"
@@ -1845,7 +2024,7 @@ sha256 = "107bfea74f0dacc422e930332485ac3279a70a087fc74a30d3628196c676779d"
 
 [[reviewed-source]]
 path = "scripts/cryptography/test-api-profiles.py"
-sha256 = "a96059dfdae9cf67e52de219f8064ccc68d3165fde419698e4bf86e685c1f4a9"
+sha256 = "cdb1ff20f8f09145aabab2d848ba974549c4888ffe4a0768cbf89bdff17379f7"
 
 [[reviewed-source]]
 path = "crates/brynja-aead-chacha20poly1305/src/lib.rs"

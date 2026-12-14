@@ -4,6 +4,7 @@
 import legacy_md5_owner_contract, legacy_sha1_owner_contract
 import hmac_owner_contract
 import ber_owner_contract
+import cer_owner_contract
 import der_owner_contract
 import hkdf_owner_contract
 import aes_owner_contract
@@ -15,6 +16,7 @@ COMPOSED_OWNER_CONTRACTS = {hmac_owner_contract.ID: {"record": hmac_owner_contra
 COMPOSED_OWNER_CONTRACTS[hkdf_owner_contract.ID] = {"record": hkdf_owner_contract.RECORD}
 COMPOSED_OWNER_CONTRACTS[der_owner_contract.ID] = {"record": der_owner_contract.RECORD}
 COMPOSED_OWNER_CONTRACTS[ber_owner_contract.ID] = {"record": ber_owner_contract.RECORD}
+COMPOSED_OWNER_CONTRACTS[cer_owner_contract.ID] = {"record": cer_owner_contract.RECORD}
 
 CURRENT_OWNER_SYMBOLS = {
     "adapter.sanitized-secret": "crates/brynja-sanitization/src/lib.rs#SanitizedSecret",
@@ -491,3 +493,4 @@ import aes_wide_owner_contract
 REVIEWED_SOURCE_PATHS.update(aes_wide_owner_contract.REVIEWED_PATHS)
 REVIEWED_SOURCE_PATHS.update(der_owner_contract.REVIEWED_PATHS)
 REVIEWED_SOURCE_PATHS.update(ber_owner_contract.REVIEWED_PATHS)
+REVIEWED_SOURCE_PATHS.update(cer_owner_contract.REVIEWED_PATHS)

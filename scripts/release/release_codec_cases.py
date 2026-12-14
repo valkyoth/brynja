@@ -21,7 +21,8 @@ class ReleaseCodecCases:
         record = gate['RECORD'].read_text()
         source = gate['source_digest'](scoped.ROOT)
         def validate(record, source):
-            gate['validate'](record, source, '0.35.0')
+            gate['validate'](record, source, '0.35.1')
+        gate['validate'](record, '6554ac99713ac46c7b1552e72bf8e761e37d9c52acf18eb5582de7eec4469b16', '0.35.0')
         gate['validate'](record, '8143321a9d0910408583cdfbdd927c59ef31e0310877a8e9b433a6eb3d110698', '0.34.10')
         gate['validate'](record, '6070c77486d4db8bdd34628eb2eccc68a1509de2b97ef292643ea5a57b3143e6', '0.34.9')
         gate['validate'](record, 'e9f320e017a14ab491320b5446ca5913a97a322d81176126e84fb6289bd6d6b4', '0.34.8')

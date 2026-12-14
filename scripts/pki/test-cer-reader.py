@@ -1,4 +1,4 @@
-"""Lock the CER clause map, public-only dependency boundary and retained replay."""
+"""Lock the CER clause map, public and guarded graphs and retained replay."""
 import copy
 import hashlib
 from pathlib import Path
@@ -11,8 +11,10 @@ import cer_matrix as matrix
 ROOT = Path(__file__).resolve().parents[2]
 FOLDER = ROOT / 'assurance/cer-foundation'
 CER = ROOT / 'crates/brynja-encoding-cer'
-REPORT = FOLDER / 'v0.35.0-platforms.tsv'
-REPORT_SHA = '03ec3539868919ff2d90732ec997beaf43de2967a203dd8bd0d8d5baa25a4d11'
+REPORT = FOLDER / 'v0.35.1-platforms.tsv'
+PREVIOUS = FOLDER / 'v0.35.0-platforms.tsv'
+REPORT_SHA = '53ce7f4bb260c3910dec5d99e655f912a34a04a3ca456b9d5cd764b6e06b036a'
+PREVIOUS_SHA = '03ec3539868919ff2d90732ec997beaf43de2967a203dd8bd0d8d5baa25a4d11'
 PLATFORMS = {
     'aarch64-apple-darwin': ('native',),
     'aarch64-unknown-linux-musl': ('native', 'qemu-user'),
@@ -52,8 +54,8 @@ def clauses(document):
     for line in document.splitlines():
         if not re.match(r'^\| \d', line):
             continue
-        clause, numbers, claim, witness = line.strip('| ').split(' | ')
-        if clause not in required or not claim or witness not in tests:
+        clause, numbers, claim, reader, writer = line.strip('| ').split(' | ')
+        if clause not in required or not claim or reader not in tests or writer not in tests:
             raise ValueError('duplicate or invalid clause reference')
         required.remove(clause)
         if numbers not in ('schema', 'all'):
@@ -62,20 +64,22 @@ def clauses(document):
         raise ValueError('missing clause or tag')
 
 
-class ReaderContract(unittest.TestCase):
+class CodecContract(unittest.TestCase):
     def test_inventory(self):
         for suite, expected in matrix.TESTS.items():
             source = (FOLDER / 'consumer/src/lib.rs' if suite == 'cer_consumer' else
                       CER / 'tests' / (suite.removeprefix('cer_') + '.rs'))
             names = re.findall(r'^#\[test\]\nfn (\w+)\(', source.read_text(), re.MULTILINE)
             self.assertCountEqual(expected, names)
-        self.assertEqual(sum(matrix.SUITES.values()), 45)
+        self.assertEqual(sum(matrix.SUITES[k] for k in matrix.PUBLIC), 68)
+        self.assertEqual(sum(matrix.SUITES.values()), 74)
 
     def test_clauses_and_registered_limit(self):
         doc = (FOLDER / 'README.md').read_text()
         clauses(doc)
         row, = [line for line in doc.splitlines() if line.startswith('| 9.3 |')]
-        for bad in ('', row + '\n' + row, row.replace('x690_nested', 'x690_missing')):
+        for bad in ('', row + '\n' + row, row.replace('x690_nested', 'x690_missing'),
+                    row.replace('nested_choice_set', 'missing_writer')):
             with self.assertRaises(ValueError):
                 clauses(doc.replace(row, bad))
         self.assertIn('JIS C 6225:1979', doc)
@@ -85,8 +89,10 @@ class ReaderContract(unittest.TestCase):
 
     def test_codec_boundary(self):
         manifest = tomllib.loads((CER / 'Cargo.toml').read_text())
-        self.assertEqual(manifest['features'], {'default': []})
-        self.assertEqual(manifest['dependencies'], {matrix.SHARED: {'workspace': True}})
+        self.assertEqual(manifest['features'], {'default': [], 'secret-output': ['dep:brynja-core']})
+        self.assertEqual(manifest['dependencies'], {
+            matrix.SHARED: {'workspace': True}, matrix.CORE: {'workspace': True, 'optional': True},
+        })
         self.assertFalse(manifest.keys() & {'target', 'build-dependencies', 'dev-dependencies'})
         for other in (matrix.SHARED, 'brynja-encoding-ber', 'brynja-encoding-der', 'brynja-pki', 'brynja'):
             self.assertNotIn('brynja-encoding-cer', (ROOT / 'crates' / other / 'Cargo.toml').read_text())
@@ -96,8 +102,9 @@ class ReaderContract(unittest.TestCase):
         self.assertFalse((CER / 'build.rs').exists())
 
     def test_platform_rows(self):
+        self.assertEqual(hashlib.sha256(PREVIOUS.read_bytes()).hexdigest(), PREVIOUS_SHA)
         data = REPORT.read_bytes()
-        self.assertEqual(platform_report(data), 70)
+        self.assertEqual(platform_report(data), 120)
         rows = data.splitlines(keepends=True)
         for bad in (b''.join(rows[1:]), data + rows[-1], data[:-len(rows[-1])],
                     data.replace(b'\tnative\t', b'\tbuild-only\t', 1),
@@ -131,6 +138,30 @@ class ReaderContract(unittest.TestCase):
             bad['packages'][2].update(change)
             with self.assertRaises(ValueError):
                 matrix.graph(bad, ROOT)
+
+        packages.append(dict(id=matrix.CORE, name=matrix.CORE, source=None,
+                             manifest_path=str(ROOT / 'vendor' / matrix.CORE / 'Cargo.toml')))
+        nodes.append(dict(id=matrix.CORE, dependencies=[], features=[]))
+        for node in nodes:
+            if node['id'] in ('cer-consumer', 'brynja-encoding-cer'):
+                node['features'].append('secret-output')
+                node['dependencies'].append(matrix.CORE)
+        matrix.graph(info, ROOT, guarded=True)
+        with self.assertRaises(ValueError):
+            matrix.graph(info, ROOT)
+        for i in range(len(nodes)):
+            bad = copy.deepcopy(info)
+            deps = bad['resolve']['nodes'][i]['dependencies']
+            if matrix.CORE in deps:
+                deps.remove(matrix.CORE)
+            else:
+                deps.append(matrix.CORE)
+            with self.assertRaises(ValueError):
+                matrix.graph(bad, ROOT, guarded=True)
+            bad = copy.deepcopy(info)
+            bad['resolve']['nodes'][i]['features'].append('extra')
+            with self.assertRaises(ValueError):
+                matrix.graph(bad, ROOT, guarded=True)
 
     def test_named_results_cannot_drop_or_duplicate_cases(self):
         for suite, cases in matrix.TESTS.items():

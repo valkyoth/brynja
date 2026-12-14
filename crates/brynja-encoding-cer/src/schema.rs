@@ -43,12 +43,36 @@ mod associated;
 mod binding;
 mod choice;
 mod read;
+pub mod stream;
+mod write;
+pub use write::{Child, Input, Workspace};
+#[cfg(feature = "secret-output")]
+pub mod secret;
 pub use associated::{External, ExternalEncoding, Identification};
 pub use binding::{Bound, OpenPair};
 pub use choice::MAX_CHOICE_DEPTH;
 pub use read::{Decoder, Document, Node, Slot};
 
 type Key = (u8, u64);
+
+fn same_bytes(a: &[u8], b: &[u8]) -> bool {
+    #[cfg(feature = "secret-output")]
+    {
+        secret::equal(a, b).expose_public()
+    }
+    #[cfg(not(feature = "secret-output"))]
+    {
+        a == b
+    }
+}
+
+fn padded_cmp(a: &[u8], b: &[u8]) -> core::cmp::Ordering {
+    fn padded(bytes: &[u8], n: usize) -> impl Iterator<Item = u8> + '_ {
+        bytes.iter().copied().chain(core::iter::repeat(0)).take(n)
+    }
+    let n = a.len().max(b.len());
+    padded(a, n).cmp(padded(b, n))
+}
 
 #[derive(Clone, Copy)]
 enum Body<'s> {

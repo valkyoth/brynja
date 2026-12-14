@@ -1,4 +1,4 @@
-"""Build the CER reader and cross-codec fixtures solely from offline archives."""
+"""Build public and guarded CER consumers solely from offline archives."""
 import argparse
 import json
 from pathlib import Path
@@ -13,9 +13,7 @@ FIXTURE = ROOT / 'assurance/cer-foundation/consumer'
 
 
 def prepare(root, helpers, env):
-    # The optional core package is needed to package the earlier leaves
-    # offline, but must NOT be linked into this public-only consumer.
-    names = ('brynja-core', matrix.SHARED, *matrix.LEAVES)
+    names = (matrix.CORE, matrix.SHARED, *matrix.LEAVES)
     versions = helpers['package_archives'](root, names, matrix.ENDPOINTS[-1], env)
     consumer = root / 'cer-consumer'
     shutil.copytree(FIXTURE / 'src', consumer / 'src')
@@ -23,7 +21,7 @@ def prepare(root, helpers, env):
     (consumer / 'vendor').mkdir()
     with (consumer / 'Cargo.toml').open('a') as manifest:
         manifest.write('\n[patch.crates-io]\n')
-        for name in (matrix.SHARED, *matrix.LEAVES):
+        for name in names:
             (root / 'unpacked' / f'{name}-{versions[name]}').rename(consumer / 'vendor' / name)
             manifest.write(f'{name} = {{ path = "vendor/{name}" }}\n')
     (consumer / 'tests').mkdir()
@@ -58,17 +56,22 @@ def endpoints(consumer, helpers, base_env):
         target = Path(base_env['CARGO_TARGET_DIR']) / version
         env = dict(base_env, CARGO_TARGET_DIR=str(target))
         cargo = ['cargo', '+' + version]
-        info = run([*cargo, 'metadata', '--format-version=1', *flags], consumer, env)
-        matrix.graph(json.loads(info.stdout), consumer)
-        run([*cargo, 'check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
-        for profile in ([], ['--release']):
-            result = run([*cargo, 'test', *flags, *profile, '--tests'], consumer, env)
-            matrix.passed(matrix.TESTS, result.stdout)
+        for guarded in (False, True):
+            selected = [*flags, '--features', 'secret-output'] if guarded else flags
+            suites = matrix.TESTS if guarded else matrix.PUBLIC
+            info = run([*cargo, 'metadata', '--format-version=1', *selected], consumer, env)
+            matrix.graph(json.loads(info.stdout), consumer, guarded)
+            run([*cargo, 'check', *selected, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
+            for profile in ([], ['--release']):
+                result = run([*cargo, 'test', *selected, *profile, '--tests'], consumer, env)
+                matrix.passed(suites, result.stdout)
+            total = sum(matrix.SUITES[suite] for suite in suites)
+            print(f'CER {version}: guarded={guarded}, offline graph, Cortex-M, '
+                  f'{total} debug and optimized tests PASS', flush=True)
         doc = run([*cargo, 'test', *flags, '--doc'], readme, env)
-        if 'test result: ok. 1 passed; 0 failed; 0 ignored;' not in doc.stdout:
+        if 'test result: ok. 2 passed; 0 failed; 0 ignored;' not in doc.stdout:
             raise ValueError('missing or incomplete CER quick start')
-        print(f'CER {version}: offline graph, README, Cortex-M, {sum(matrix.SUITES.values())} '
-              'debug and optimized reader + cross-codec cases PASS', flush=True)
+        print(f'CER {version}: README examples PASS', flush=True)
 
 
 def main():

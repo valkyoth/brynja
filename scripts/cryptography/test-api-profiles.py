@@ -268,7 +268,7 @@ def main() -> int:
     first = model.build_register(policy, surfaces)
     second = model.build_register(policy, surfaces)
     assert model.json_bytes(first) == model.json_bytes(second)
-    assert len(first["capabilities"]) == 141
+    assert len(first["capabilities"]) == 142
     poly = next(row for row in first["capabilities"] if row["id"] == "algorithm.poly1305")
     assert (poly["owner"], poly["profile"], poly["disposition"]) == ("0.31.0", "poly1305", "implemented")
     assert set(poly["operations"]) == {"import-key", "generate-authenticator", "verify-authenticator"}
@@ -304,7 +304,7 @@ def main() -> int:
     assert gmac["operations"]["generate-authenticator"]["output_classification"] == "explicit-public-declassification"
     assert len(first["api_dimensions"]) == 22
     assert len(first["current_secret_owners"]) == 8
-    assert len(first["registered_secret_owners"]) == 12
+    assert len(first["registered_secret_owners"]) == 13
     ber = next(row for row in first["capabilities"] if row["id"] == "format.ber.framing")
     assert (ber["owner"], ber["profile"], ber["disposition"]) == ("0.34.7", "ber-framing", "implemented")
     assert set(ber["operations"]) == {"read-public-frame"}
@@ -338,26 +338,27 @@ def main() -> int:
     def reassign_ber(policy, _surfaces):
         next(a for a in policy["assignment"] if a["profile"] == "ber-framing")["profile"] = "public-format"
     rejects(reassign_ber, "public BER framing assignment")
-    writer = next(row for row in first["capabilities"] if row["id"] == "format.ber.writing")
-    assert (writer["owner"], writer["profile"], writer["disposition"]) == ("0.34.9", "ber-writing", "implemented")
-    assert writer["ordinary_hardened_separation"] == "required"
-    assert {k: v["partial_failure_policy"] for k, v in writer["operations"].items()} == {
-        "stream-public": "retire-and-discard-prefix", "encode-public": "unchanged-destination",
-        "encode-secret": "clear-complete-secret-destination",
-    }
+    for codec, milestone in (("ber", "0.34.9"), ("cer", "0.35.1")):
+        name = f"{codec}-writing"
+        writer = next(row for row in first["capabilities"] if row["id"] == f"format.{codec}.writing")
+        assert (writer["owner"], writer["profile"], writer["disposition"]) == (milestone, name, "implemented")
+        assert writer["ordinary_hardened_separation"] == "required"
+        assert {k: v["partial_failure_policy"] for k, v in writer["operations"].items()} == {
+            "stream-public": "retire-and-discard-prefix", "encode-public": "unchanged-destination",
+            "encode-secret": "clear-complete-secret-destination",
+        }
+        def claim_rollback(policy, _surfaces):
+            operation = policy["profile"][name]["operations"]["stream-public"]
+            operation["partial_failure_policy"] = "unchanged-destination"
 
-    def claim_rollback(policy, _surfaces):
-        operation = policy["profile"]["ber-writing"]["operations"]["stream-public"]
-        operation["partial_failure_policy"] = "unchanged-destination"
+        def remove_workspace(policy, _surfaces):
+            record = next(o for o in policy["registered-secret-owner"] if o["capability"] == writer["id"])
+            record["cleanup_bindings"].pop()
 
-    def remove_workspace(policy, _surfaces):
-        record = next(o for o in policy["registered-secret-owner"] if o["capability"] == writer["id"])
-        record["cleanup_bindings"].pop()
-
-    rejects(claim_rollback, "operation stream-public information flow drifted")
-    rejects(remove_workspace, "registered owner differs from compiler contract")
-    rejects(lambda policy, _: policy["profile"]["ber-writing"]["operations"].pop("encode-secret"),
-            "ber-writing operation inventory drifted")
+        rejects(claim_rollback, "operation stream-public information flow drifted")
+        rejects(remove_workspace, "registered owner differs from compiler contract")
+        rejects(lambda policy, _: policy["profile"][name]["operations"].pop("encode-secret"),
+                f"{name} operation inventory drifted")
     der = next(row for row in first["capabilities"] if row["id"] == "format.der.framing")
     assert set(der["operations"]) == {"encode-public", "decode-public", "encode-secret"}
     assert der["api"]["ownership"]["owner"] == "0.34.5"
@@ -436,6 +437,7 @@ def main() -> int:
         "registered.algorithm.sha512-t",
         "registered.algorithm.tuplehash",
         "registered.format.ber.writing",
+        "registered.format.cer.writing",
         "registered.format.der.framing",
     ]
     assert first["capabilities"][0]["operations"]
@@ -486,10 +488,10 @@ def main() -> int:
                     f"operation {operation} information flow drifted",
                 )
                 downgraded += 1
-    assert downgraded == 27
+    assert downgraded == 28
     print(
         "cryptographic API-profile policy rejects twenty-five structural "
-        "regressions and twenty-seven secret-output downgrades"
+        "regressions and twenty-eight secret-output downgrades"
     )
     return 0
 

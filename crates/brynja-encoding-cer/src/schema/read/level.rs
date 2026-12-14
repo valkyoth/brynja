@@ -159,10 +159,7 @@ impl<'s> Level<'s> {
             let b = wire.get(range).ok_or(Error::Workspace)?;
             let n = a.len().max(b.len());
             limits.charge(n)?;
-            fn padded(bytes: &[u8], n: usize) -> impl Iterator<Item = u8> + '_ {
-                bytes.iter().copied().chain(core::iter::repeat(0)).take(n)
-            }
-            if padded(a, n).cmp(padded(b, n)).is_gt() {
+            if crate::schema::padded_cmp(a, b).is_gt() {
                 return Err(Error::Order);
             }
         }

@@ -62,9 +62,11 @@ Use the [BER guide](../crates/brynja-encoding-ber/README.md) to choose
 between framing, typed staging and provisional public streams. Neither
 flag changes `brynja::pki` or its strict DER reader.
 
-The [CER reader](../crates/brynja-encoding-cer/README.md) is a separate
-unpublished crate in v0.35.0. There is no `cer` feature yet. Enabling
-`ber` does not select CER or enforce its canonical rules.
+The [CER reader and writer](../crates/brynja-encoding-cer/README.md)
+are available in a separate unpublished crate in v0.35.1. Select
+`secret-output` on that crate for guarded binary writing. There is no
+`cer` façade feature yet. Enabling `ber` does not select CER or enforce
+its canonical rules.
 
 Only the top-level `brynja` crate has the separate `dtls`, `quic` and
 `platform` flags, for `brynja::dtls`, `brynja::quic_tls` and

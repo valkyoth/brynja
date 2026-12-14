@@ -1,6 +1,20 @@
 # Changelog
 
-## 0.35.0 Standalone CER reader (internal candidate)
+## 0.35.1 Canonical CER writing and streaming output (internal candidate)
+
+- Added checked sizing, public staging and exact writes for basic values
+  and schemas. SET uses schema tags, SET OF sorts complete encodings and
+  components equal to their DEFAULT are omitted.
+- Added known-length public scalar streams and ordered child streams.
+  Short writes resume at the acknowledged offset. Discard the message if
+  the writer does not finish successfully.
+- Added optional `secret-output` for binary structures with caller-owned
+  guarded storage and explicit handoff. No private reader or secret sink.
+- Added offline package, cross-codec and platform checks. See the
+  [writer scope](release-notes/RELEASE_NOTES_0.35.1.md) for limits.
+  No façade or registry release. Joint X.690 acceptance remains v0.35.2.
+
+## 0.35.0 Standalone CER reader (internally tagged)
 
 - Added `brynja-encoding-cer` for exact and incremental public input.
   Choose framing, a basic type or a complete schema. Typed results

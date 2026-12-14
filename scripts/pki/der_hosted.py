@@ -44,7 +44,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     bundle = parser.add_mutually_exclusive_group()
     bundle.add_argument('--ber-consumer', action='store_true', help='use the separate BER acceptance export')
-    bundle.add_argument('--cer-consumer', action='store_true', help='use the separate CER reader export')
+    bundle.add_argument('--cer-consumer', action='store_true', help='use the separate CER reader and writer export')
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--qemu', choices=(ARM, RV))
     group.add_argument('--stage-windows', type=Path, help='cross-link only; never records an execution')
@@ -102,12 +102,10 @@ def main():
         if args.ber_consumer:
             binaries = acceptance(cargo, run, root, target)
         else:
-            flags = ['--locked', '--offline']
-            if not args.cer_consumer:
-                flags.extend(['--features', 'secret-output'])
+            flags = ['--locked', '--offline', '--features', 'secret-output']
             graph = json.loads(run(cargo + ['metadata', *flags, '--format-version', '1']))
             if args.cer_consumer:
-                cer_matrix.graph(graph, root)
+                cer_matrix.graph(graph, root, guarded=True)
             elif (len(graph['packages']) != len(expected) or any(
                     p['source'] is not None or Path(p['manifest_path']).resolve() != expected.get(p['name'])
                     for p in graph['packages'])):

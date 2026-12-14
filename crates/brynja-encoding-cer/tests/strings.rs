@@ -78,6 +78,11 @@ fn string_thresholds_and_universal_octet_segments() -> Result<(), E> {
                     assert_eq!(value.payload(), data);
                     assert_eq!(value.encoded(), wire);
                     assert!(!value.uses_agreement());
+                    let mut stage = vec![0x55; wire.len()];
+                    let input = brynja_encoding_cer::schema::Input::Primitive(&data);
+                    assert_eq!(kind.encoded_len::<8>(input, LIMITS), Ok(wire.len()));
+                    let written = kind.prepare::<8>(input, LIMITS, &mut stage, &mut scratch);
+                    assert_eq!(written.map(|v| v.encoded()), Ok(wire.as_slice()));
                 }
             }
         }
@@ -305,6 +310,21 @@ fn japanese_agreement_is_explicit_across_fragment_boundaries() -> Result<(), E> 
         let res = s.decode_exact::<8>(&wire, LIMITS, &mut slot, &mut buf);
         assert_eq!(res.is_ok(), (b'N'..=b'S').contains(&last));
         if let Ok(doc) = res {
+            let mut stage = vec![0; wire.len()];
+            let mut slots = [Slot::EMPTY];
+            let mut scratch = [0; 1024];
+            use brynja_encoding_cer::schema::{Input, Workspace};
+            let prepared = s.prepare::<8>(
+                Input::Primitive(&body),
+                LIMITS,
+                &mut stage,
+                Workspace {
+                    slots: &mut slots,
+                    scratch: &mut scratch,
+                    order: &mut [],
+                },
+            );
+            assert_eq!(prepared.map(|v| v.encoded()), Ok(wire.as_slice()));
             assert!(
                 doc.node(0)
                     .and_then(|n| n.value())

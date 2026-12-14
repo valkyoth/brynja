@@ -467,7 +467,7 @@ def main() -> int:
     test_dependency_contracts(all_features)
     test_feature_contracts(all_features)
     test_resolved_isolation(all_features, no_default)
-    for codec in ("brynja-encoding-ber", "brynja-encoding-der"):
+    for codec in ("brynja-encoding-ber", "brynja-encoding-cer", "brynja-encoding-der"):
         changed = copy.deepcopy(no_default)
         node(changed, codec)["deps"].append(graph_dependency(changed, codec, "brynja-core"))
         require_rejection(changed, "no-default-features", f"{codec} resolved no-default-features dependency graph drifted",
@@ -475,7 +475,7 @@ def main() -> int:
         changed = copy.deepcopy(all_features)
         dependency(changed, codec, "brynja-core")["optional"] = False
         require_rejection(changed, "all-features", "optionality drifted", f"mandatory {codec} core dependency")
-    print("BER and DER both reject default-on or mandatory guarded output dependencies")
+    print("BER, CER and DER reject default-on or mandatory guarded output dependencies")
     test_keylog_isolation(all_features)
     for modern in ("brynja", "brynja-crypto", "brynja-pki", "brynja-encoding-der"):
         for legacy in ("brynja-legacy-sha1", "brynja-legacy-md5", "brynja-legacy-hmac", "brynja-legacy-hkdf"):

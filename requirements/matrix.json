@@ -1,7 +1,7 @@
 {
-  "closure_policy_sha256": "3d4046a7313a404a49c6fdd5c974e5202c0b41a92d872150b987b9eb6a92d27f",
-  "domain_policy_sha256": "776cc371ec3aeb0c6f0c80e6d6501df145b9a687510dc8549f6f5c1b3a5772a0",
-  "policy_sha256": "5281001d0236f5719170ac1030a99664453c3224af1639cac7fa9916bf2287cb",
+  "closure_policy_sha256": "87d4a23961395cd8b8aecad115bc90075a5b92c160afd66b376f529b3d7360ad",
+  "domain_policy_sha256": "6c501e1155e4c9c331e2955d9ab1525f19bbb47a929e14c23ea43d23f1f9bc4f",
+  "policy_sha256": "a4a72468c0e425d4f74e43b1bdb213a451efddfe83125ae74169e80e28318cd5",
   "requirements": [
     {
       "applicability": "delegate",
@@ -9544,7 +9544,7 @@
       "owner": "0.20.0",
       "profile": "crypto-encoding-pkix",
       "residual": "The ITU publications remain local-only provenance inputs, and the implementation must retain the original signed bytes where PKIX requires them.",
-      "revision": 10,
+      "revision": 11,
       "scope": "protocol",
       "sources": [
         {
@@ -9565,6 +9565,7 @@
             "0.34.8",
             "0.34.9",
             "0.35.0",
+            "0.35.1",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -9590,6 +9591,7 @@
             "0.34.8",
             "0.34.9",
             "0.35.0",
+            "0.35.1",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -9643,7 +9645,7 @@
       "owner": "0.21.0",
       "profile": "crypto-encoding-pkix",
       "residual": "RFC 5912 is downstream schema context only: its modules, open types, AlgorithmIdentifier rules, and certificate structures remain unimplemented; unsupported ASN.1 types cannot enter through generic open-type handling.",
-      "revision": 13,
+      "revision": 14,
       "scope": "protocol",
       "sources": [
         {
@@ -9660,7 +9662,8 @@
             "0.34.7",
             "0.34.8",
             "0.34.9",
-            "0.35.0"
+            "0.35.0",
+            "0.35.1"
           ],
           "role": "asn1-notation",
           "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
@@ -9683,6 +9686,7 @@
             "0.34.8",
             "0.34.9",
             "0.35.0",
+            "0.35.1",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -9708,6 +9712,7 @@
             "0.34.8",
             "0.34.9",
             "0.35.0",
+            "0.35.1",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -10199,7 +10204,7 @@
       "owner": "0.34.7",
       "profile": "crypto-encoding-pkix",
       "residual": "The identifier representation is u64 and offsets use usize. Framing does not select a schema, validate primitive contents, accept CER or authorize certificate or signature processing.",
-      "revision": 5,
+      "revision": 6,
       "scope": "protocol",
       "sources": [
         {
@@ -10216,7 +10221,8 @@
             "0.34.7",
             "0.34.8",
             "0.34.9",
-            "0.35.0"
+            "0.35.0",
+            "0.35.1"
           ],
           "role": "asn1-notation",
           "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
@@ -10239,6 +10245,7 @@
             "0.34.8",
             "0.34.9",
             "0.35.0",
+            "0.35.1",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -10264,6 +10271,7 @@
             "0.34.8",
             "0.34.9",
             "0.35.0",
+            "0.35.1",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -10316,7 +10324,7 @@
       "owner": "0.34.8",
       "profile": "crypto-encoding-pkix",
       "residual": "No secret output, rendering, syntax negotiation, certificate acceptance, DER normalization or CER. Agreed registered profiles are explicit; only six JAPAN/MARC CEX controls are supported until the missing JIS tables are available.",
-      "revision": 4,
+      "revision": 5,
       "scope": "protocol",
       "sources": [
         {
@@ -10333,7 +10341,8 @@
             "0.34.7",
             "0.34.8",
             "0.34.9",
-            "0.35.0"
+            "0.35.0",
+            "0.35.1"
           ],
           "role": "asn1-notation",
           "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
@@ -10356,6 +10365,7 @@
             "0.34.8",
             "0.34.9",
             "0.35.0",
+            "0.35.1",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -10381,6 +10391,7 @@
             "0.34.8",
             "0.34.9",
             "0.35.0",
+            "0.35.1",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -10433,7 +10444,7 @@
       "owner": "0.34.9",
       "profile": "crypto-encoding-pkix",
       "residual": "No public sink rollback, confidential metadata, general private decoder, canonicalization, certificate acceptance, automatic syntax choice or complete JIS CEX table. Private output is limited to selected binary leaves. No CER or CMS.",
-      "revision": 3,
+      "revision": 4,
       "scope": "protocol",
       "sources": [
         {
@@ -10450,7 +10461,8 @@
             "0.34.7",
             "0.34.8",
             "0.34.9",
-            "0.35.0"
+            "0.35.0",
+            "0.35.1"
           ],
           "role": "asn1-notation",
           "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
@@ -10473,6 +10485,7 @@
             "0.34.8",
             "0.34.9",
             "0.35.0",
+            "0.35.1",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -10498,6 +10511,7 @@
             "0.34.8",
             "0.34.9",
             "0.35.0",
+            "0.35.1",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -10550,8 +10564,8 @@
       "mapping_scope": "reviewed-domain",
       "owner": "0.35.0",
       "profile": "crypto-encoding-pkix",
-      "residual": "No private decoding, rendering, syntax negotiation, certificate acceptance, CMS or CER writing. Only six explicit JAPAN/MARC CEX commands are admitted pending the missing JIS tables.",
-      "revision": 1,
+      "residual": "The reader does not provide private decoding, rendering, syntax negotiation, certificate acceptance or CMS. Writing is a separate capability. Only six explicit JAPAN/MARC CEX commands are admitted pending the missing JIS tables.",
+      "revision": 2,
       "scope": "protocol",
       "sources": [
         {
@@ -10568,7 +10582,8 @@
             "0.34.7",
             "0.34.8",
             "0.34.9",
-            "0.35.0"
+            "0.35.0",
+            "0.35.1"
           ],
           "role": "asn1-notation",
           "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
@@ -10591,6 +10606,7 @@
             "0.34.8",
             "0.34.9",
             "0.35.0",
+            "0.35.1",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -10616,6 +10632,7 @@
             "0.34.8",
             "0.34.9",
             "0.35.0",
+            "0.35.1",
             "0.99.0",
             "0.100.0",
             "0.101.0"
@@ -10645,6 +10662,127 @@
         }
       ],
       "work_bound": "Charge framing bytes and nodes, schema probes, comparisons, copies, validation and character replay cumulatively. Bound nesting, per-value bytes, retained input, logical slots and scratch by caller limits. No partial typed result."
+    },
+    {
+      "applicability": "apply",
+      "decision": "enforce",
+      "decision_ids": [
+        "format.cer.writing"
+      ],
+      "deviation_rationale": null,
+      "domain": "encoding",
+      "evidence": [],
+      "evidence_gap": "Named output fixtures and packaged two-compiler checks are first-party evidence. Joint DER/BER/CER acceptance is separate.",
+      "id": "BRY-REQ-ENC-0009",
+      "invariants": [
+        "canonical-encoding",
+        "resource-bound",
+        "validation",
+        "work-bound"
+      ],
+      "lifecycle": "implemented",
+      "mapping_rationale": "X.690 clause 8 and Erratum 1 define transfer syntax. Clauses 9 and 11 constrain segmentation, ordering and values. X.680 section 8.6 orders tags. Staging, resource budgets and guarded ownership are local API obligations.",
+      "mapping_scope": "reviewed-domain",
+      "owner": "0.35.1",
+      "profile": "crypto-encoding-pkix",
+      "residual": "No public sink rollback, private decoder, constant-time ordering, signature semantics or PKI integration. The JIS C 6225:1979 CEX profile remains limited to six explicit commands pending primary-source review.",
+      "revision": 1,
+      "scope": "protocol",
+      "sources": [
+        {
+          "authority_role": "current",
+          "domains": [
+            "ber-foundation",
+            "cer-foundation",
+            "der-foundation"
+          ],
+          "id": "itu:ITU-T.X.680-202102.pdf",
+          "kind": "local",
+          "milestones": [
+            "0.34.0",
+            "0.34.7",
+            "0.34.8",
+            "0.34.9",
+            "0.35.0",
+            "0.35.1"
+          ],
+          "role": "asn1-notation",
+          "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
+        },
+        {
+          "authority_role": "current",
+          "domains": [
+            "ber-foundation",
+            "cer-foundation",
+            "der-foundation",
+            "key-containers"
+          ],
+          "id": "itu:ITU-T.X.690-202102.pdf",
+          "kind": "local",
+          "milestones": [
+            "0.20.0",
+            "0.21.0",
+            "0.34.0",
+            "0.34.7",
+            "0.34.8",
+            "0.34.9",
+            "0.35.0",
+            "0.35.1",
+            "0.99.0",
+            "0.100.0",
+            "0.101.0"
+          ],
+          "role": "der",
+          "sha256": "6ac799a2d1ebed36abe39c9eac3586185bfb7db679f801e737189d6fdb1bbd6c"
+        },
+        {
+          "authority_role": "current",
+          "domains": [
+            "ber-foundation",
+            "cer-foundation",
+            "der-foundation",
+            "key-containers"
+          ],
+          "id": "itu:ITU-T.X.690-202109-Err1.pdf",
+          "kind": "local",
+          "milestones": [
+            "0.20.0",
+            "0.21.0",
+            "0.34.0",
+            "0.34.7",
+            "0.34.8",
+            "0.34.9",
+            "0.35.0",
+            "0.35.1",
+            "0.99.0",
+            "0.100.0",
+            "0.101.0"
+          ],
+          "role": "der-erratum",
+          "sha256": "bb1acaa66a0897f9e53569d3449ce8fbf0892243ddd0cc430c912ed3178d6835"
+        }
+      ],
+      "statement": "Emit canonical CER with minimal primitive lengths, indefinite constructed values, exact string segmentation, omission of equal defaults and schema-directed SET or full-encoding SET OF order. Separate typed public staging, provisional streaming and guarded binary destinations.",
+      "strength": "INVARIANT",
+      "targets": [
+        {
+          "kind": "actual-symbol",
+          "target": "crates/brynja-encoding-cer/src/schema/write.rs#Input"
+        }
+      ],
+      "tests": [
+        {
+          "polarity": "positive",
+          "status": "planned",
+          "target": "crates/brynja-encoding-cer/tests/write_schema.rs#nested_choice_set_and_explicit_tag_use_schema_order"
+        },
+        {
+          "polarity": "negative",
+          "status": "planned",
+          "target": "crates/brynja-encoding-cer/tests/write_secret.rs#guarded_fragments_clear_on_success_and_late_errors"
+        }
+      ],
+      "work_bound": "Checked sums and per-document limits bound output and traversal. Sort using bounded caller indices and charged comparisons. Only positive short writes are retried; a failed stream is retired. Guarded output clears the exact destination on failure."
     },
     {
       "applicability": "apply",
@@ -32073,9 +32211,9 @@
       "work_bound": "Binder, certificate, signature, Finished, PSK lookup and provisional state use existing bounded handshake and pending-operation ceilings."
     }
   ],
-  "residual_policy_sha256": "f77c25032ac520bc55aeb42a031ada3a160981fc32f39c055e96e70c6579f884",
+  "residual_policy_sha256": "4cde524d39e5670c5ec80e784d46315f846e7596cdafbebc064e4236ba1e7829",
   "schema": 5,
-  "source_ledger_sha256": "16eb97319360622c0ace012bd754dbfcdb9ada445005e2ee0370cc3eae9dbd7a",
-  "surface_register_sha256": "d42bb0bdfd718ce31b00a2887c075ae1dcb4c0f11ec4943c6b69b47edf70e17c",
-  "transport_policy_sha256": "923d50a81cd9fe2765f4960154aa1e0694e9365b0b42dbbc3e7773673d7a0483"
+  "source_ledger_sha256": "fc5a6151016370bc76f692855baa5c603483f7e0a888e014aa7bcde609116084",
+  "surface_register_sha256": "4feba2c3d7a8a453a37b0318f1cf2b884d6ff5e5aa5f5d8b1addb0735ae5df78",
+  "transport_policy_sha256": "d40a45047be9056c5e5903a90a7aa11ca40f0a0174be90714ef791ad453d0573"
 }

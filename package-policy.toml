@@ -198,7 +198,7 @@ optional = { secret-output = "brynja-core" }
 class = "modern-shared"
 publish = "crates-io"
 required = ["brynja-encoding-asn1"]
-optional = {}
+optional = { secret-output = "brynja-core" }
 
 [packages.brynja-encoding-der]
 class = "modern-shared"

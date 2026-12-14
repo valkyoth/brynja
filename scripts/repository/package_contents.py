@@ -20,6 +20,8 @@ BER_CONTRACTS = [
 CER_CONTRACTS = [
     "tests/framing.rs", "tests/values.rs", "tests/strings.rs", "tests/schema.rs",
     "tests/associated.rs", "tests/stream.rs",
+    "tests/write_values.rs", "tests/write_schema.rs", "tests/write_stream.rs", "tests/write_secret.rs",
+    "tests/write_sequence.rs",
 ]
 CODEC_CONTRACTS = {
     "brynja-encoding-asn1": ["tests/contents.rs"],

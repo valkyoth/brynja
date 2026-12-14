@@ -30,7 +30,7 @@
 > and available directly from this workspace only. A matching name prefix
 > does not establish project ownership.
 
-Read ASN.1 **Canonical Encoding Rules** (CER) in `no_std` Rust without
+Read and write ASN.1 **Canonical Encoding Rules** (CER) in `no_std` Rust without
 allocation. The reader checks the bytes actually received. It never retries
 them as BER or converts them to DER. Use the separate
 [BER](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-ber)
@@ -50,7 +50,9 @@ codec when a protocol calls for those rules.
 | Bound open fields, EXTERNAL, INSTANCE OF, EMBEDDED PDV and CHARACTER STRING | ✅ | ❌ |
 | Six optional JAPAN/MARC IR 74 CEX commands | ✅ | ❌ |
 | Complete Japanese JIS C 6225:1979 CEX command and operand tables | ❌ | ❌ |
-| CER writing and guarded output (planned for v0.35.1) | ❌ | ❌ |
+| Measured, staged writing, SET sorting and DEFAULT omission | ✅ | ❌ |
+| Public streaming for scalars and ordered children | ✅ | ❌ |
+| Guarded binary output with the optional `secret-output` feature | ✅ | ❌ |
 
 ## Read a known value
 
@@ -91,6 +93,46 @@ additional protocol constraints (integer ranges, string sizes or restricted
 alphabets) before using a value. Keep the original received bytes when
 the protocol authenticates them.
 
+## Write a value
+
+```rust
+use brynja_encoding_cer::{BasicType, CerLimits, DecodeLimits, schema::Input};
+
+let limits = DecodeLimits {
+    framing: CerLimits { input_bytes: 4, depth: 0, nodes: 1, work: 5 },
+    value_bytes: 2, work: 16,
+};
+let mut contents = [0; 2];
+let input = Input::unsigned(&[0x90], &mut contents)?;
+let mut stage = [0; 4];
+let value = BasicType::Integer.prepare::<0>(input, limits, &mut stage, &mut [])?;
+let mut output = [0; 4];
+value.write_exact(&mut output)?;
+assert_eq!(output, [2, 2, 0, 0x90]); // positive INTEGER, not -112
+# Ok::<(), brynja_encoding_cer::EncodeError>(())
+```
+
+- `CerFramePlan` only frames already encoded contents. Use `BasicType` or
+  `Schema` for typed output. `encoded_len` sizes storage; it does not
+  establish validity. `prepare` builds in caller staging space and checks
+  the result before `write_exact` copies it to a separate, exact destination.
+- Supply complete child encodings bottom up. For a SET or SET OF of two
+  or more children, provide an index per supplied child in `Workspace::order`.
+  SET orders by the lowest possible tag, including untagged CHOICE.
+  SET OF compares full encodings. Equal DEFAULTs are omitted.
+- For public chunks use `Schema::encoder` with a known payload length,
+  `feed` and `finish`. Plain octet and bit strings need no payload buffer.
+  `sequence_writer` takes ordered children one at a time. For collections
+  needing sorting, prepare first, then use `write_to`. Sink output is
+  provisional: **discard the message** on any error or interruption.
+- The optional `secret-output` feature adds `brynja-core`. Use
+  `schema::secret` for guarded binary structures, never the public writers
+  or a sink. The exact destination and joined payload scratch are cleared
+  on failure or unwind. On success the destination is cleared when its
+  owner is dropped. This does not cover forgotten owners, aborts, registers
+  or caller copies. Structure, lengths, ordering and timing must be public;
+  this is not constant-time encoding.
+
 ## Budget and ownership
 
 Set ceilings per document. Framing charges one unit per octet and per
@@ -119,6 +161,6 @@ uses the documented Unicode 4.0 assignment boundary. Validation does not
 sanitize text: never send untrusted bytes directly to a terminal or use
 rendered labels for identity checks.
 
-See the [reader contracts and verification scope](https://github.com/valkyoth/brynja/tree/main/assurance/cer-foundation).
+See the [codec contracts and verification scope](https://github.com/valkyoth/brynja/tree/main/assurance/cer-foundation).
 Joint DER/BER/CER acceptance is planned for v0.35.2. The next registry
-checkpoint is v0.35.3; this reader milestone selects no uploads.
+checkpoint is v0.35.3; this internal milestone selects no uploads.

@@ -1,4 +1,4 @@
-//! Allocation-free ASN.1 Canonical Encoding Rules (CER) input.
+//! Allocation-free ASN.1 Canonical Encoding Rules (CER) input and output.
 //!
 //! [Reader] and [decode_exact] report **framing only**. A complete frame
 //! alone does not establish canonical contents or a valid application value.
@@ -6,7 +6,11 @@
 //! Use [BasicType::decode_exact] for a known basic type, or
 //! [schema::Schema::decode_exact] and [schema::Schema::decoder] for a trusted
 //! schema. Only a successful typed decode checks the selected value rules.
-//! This release reads public data; it does not yet write CER.
+//! Use [schema::Schema::prepare] or [BasicType::prepare] to stage public
+//! output, then commit with [schema::Document::write_exact] or
+//! [BasicValue::write_exact]. For provisional sink output see [stream].
+//! The optional `secret-output` feature adds separate guarded binary
+//! destinations. Public reading, staging and streaming do not clear buffers.
 //!
 //! ```
 //! use brynja_encoding_cer::{CerLimits, Reader};
@@ -29,9 +33,12 @@ pub use basic::{
     BasicType, BasicValue, Bits, Clock, Date, GeneralStringProfile, OidArcs, Real, Temporal,
     VideotexReentry, VideotexStringProfile,
 };
+pub use schema::stream;
 mod frame;
 mod limits;
 mod reader;
+mod writer;
+pub use writer::{CerFramePlan, EncodeError};
 
 pub use frame::{CerEvent, CerFrame, CerHeader, Tag};
 pub use limits::{CerError, CerLimit, CerLimits, DecodeError, DecodeLimits};

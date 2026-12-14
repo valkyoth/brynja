@@ -240,7 +240,11 @@ class Runner(unittest.TestCase):
                     remote.unpack(archive, root / "unpacked", "fixture", ("der_frames",))
 
     def test_retained_record_requires_all_artifacts_unchanged(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(local, "STATE", Path(tmp)):
+        # The synthetic record must not depend on the checkout's Git remote or HEAD.
+        commit = "a" * 40
+        with (tempfile.TemporaryDirectory() as tmp,
+              patch.object(local, "STATE", Path(tmp)),
+              patch.object(local, "identity", return_value=commit) as identity):
             base = Path(tmp) / "fixture" / "der_frames"
             folder = base / ("a" * 32)
             (folder / "corpus").mkdir(parents=True)
@@ -248,7 +252,7 @@ class Runner(unittest.TestCase):
             (folder / "binary").write_bytes(b"fixture binary")
             (folder / "run.log").write_bytes(b"fixture log")
             (folder / "corpus/one").write_bytes(b"public seed")
-            record = dict(target="der_frames", source="fixture", commit=local.identity(),
+            record = dict(target="der_frames", source="fixture", commit=commit,
                           mode="release", status="PASS",
                           seconds=3600, elapsed=3601, executions=120,
                           binary_sha256=local.sha(folder / "binary"),
@@ -262,6 +266,10 @@ class Runner(unittest.TestCase):
             unpacked.mkdir()
             remote.unpack(exported, unpacked, "fixture", ("der_frames",))
             local.verify("der_frames", "fixture", unpacked)
+            identity.return_value = "b" * 40
+            with self.assertRaisesRegex(ValueError, "stale"):
+                local.verify("der_frames", "fixture", unpacked)
+            identity.return_value = commit
             for path in ("binary", "run.log", "corpus/one"):
                 file = folder / path
                 original = file.read_bytes()

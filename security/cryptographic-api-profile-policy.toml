@@ -697,7 +697,7 @@ partial_failure_policy = "clear-complete-secret-destination"
 [schema]
 version = 1
 milestone = "0.24.15"
-surface_register_sha256 = "10e5b307aa839873dbcda4ad851c94a6933ee559fc0581d044846d60fb05bb1e"
+surface_register_sha256 = "9bcdc8986f31091a2730d0bb1b7ce7df1bd54cf38e76cc86ca5fb7b7d464aedc"
 
 [api]
 dimensions = [

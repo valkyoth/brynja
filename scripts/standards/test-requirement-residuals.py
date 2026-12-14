@@ -147,7 +147,14 @@ def test_october_registry_refresh_does_not_admit_provisional_protocols() -> None
 
 def test_october_errata_statuses_keep_verified_held_and_rejected_distinct() -> None:
     rows = {row['id']: row for row in lib.read_json(standards.ERRATA)['records']}
-    assert len(rows) == 319
+    assert len(rows) == 322
+    for number, rfc, section in ((9406, 8701, "GLOBAL"), (9416, 9460, "2.1")):
+        row = rows[number]
+        assert (row["rfc"], row["section"], row["status"], row["disposition"]) == (
+            rfc, section, "Reported", "track-not-applied")
+    correction = rows[9407]
+    assert (correction["rfc"], correction["type"], correction["status"], correction["disposition"]) == (
+        9973, "Editorial", "Verified", "apply")
     assert (rows[9404]["rfc"], rows[9404]["section"], rows[9404]["status"], rows[9404]["disposition"]) == (
         9846, "4.2.2", "Reported", "track-not-applied")
     for identifier in (4395, 8753, 9040, 9169, 9264, 9270, 9272, 9273, 9274, 9281):

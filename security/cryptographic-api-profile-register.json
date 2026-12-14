@@ -25771,7 +25771,7 @@
       ]
     }
   ],
-  "policy_sha256": "08cb49bddbfbfd9e52ac3ad50f6cb8491157e44d9e29e994038b89243f72c212",
+  "policy_sha256": "c7a324ea26dd40ae79f32376f930cc63309a78baaa0e00876e09b7bbdcc34d51",
   "registered_secret_owners": [
     {
       "capability": "algorithm.hkdf",
@@ -26849,5 +26849,5 @@
     "physical-memory-remanence"
   ],
   "schema": 1,
-  "surface_register_sha256": "10e5b307aa839873dbcda4ad851c94a6933ee559fc0581d044846d60fb05bb1e"
+  "surface_register_sha256": "9bcdc8986f31091a2730d0bb1b7ce7df1bd54cf38e76cc86ca5fb7b7d464aedc"
 }

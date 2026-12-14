@@ -1,7 +1,7 @@
 {
-  "policy_sha256": "3555cf24b0ee90f775b8197a5c667cbe84392cb8032a76be881493336ed1971c",
+  "policy_sha256": "8db5e3cb67806e61320820a43a3dc78c49bd79e36ec4dfa5a53e6bb24546151c",
   "schema": 2,
-  "source_ledger_sha256": "932e2aae6d90f32ac274a7f5e527fe1af18d689e598fa4a319b2fa636436defd",
+  "source_ledger_sha256": "5ca22a2aa72190870da22787c9a7d0121667e31f276011373a2ed3530bd6490a",
   "surfaces": [
     {
       "code_target": "crates/brynja-crypto/src/aes.rs",

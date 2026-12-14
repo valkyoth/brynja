@@ -1,7 +1,7 @@
 {
   "closure_policy_sha256": "00fe4e0a397e8b957ac8739fc0a84f6409eb4a29051f6c69ea820f0810531667",
-  "domain_policy_sha256": "1c7b81e2a4a9787bbc3a0becb721c8df901ad77ced9c540c9e2d55509b4ead3e",
-  "policy_sha256": "9b19cc57c6318d3f08d3ff7ea71b33766433ac0337a37c052ec186268136dc4f",
+  "domain_policy_sha256": "8f8fe81e79cfbe4bbaf6904e7ee357380578728ba59157289cc1a99d1c2c0d7d",
+  "policy_sha256": "57de41e124b400ef08e0fc50bf8abcdd06c7917b985da8f9f173810dade434a8",
   "requirements": [
     {
       "applicability": "delegate",
@@ -4821,7 +4821,7 @@
       "owner": "0.198.0",
       "profile": "optional-legacy-residual",
       "residual": "No protocol implementation, interoperability, audit, source-rights, or production-readiness claim is made by this planning requirement.",
-      "revision": 14,
+      "revision": 15,
       "scope": "protocol",
       "sources": [
         {
@@ -4860,6 +4860,11 @@
               "disposition": "not-applicable",
               "id": 8787,
               "status": "Rejected"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9416,
+              "status": "Reported"
             }
           ],
           "id": "rfc:9460",
@@ -8203,7 +8208,7 @@
       "owner": "0.198.0",
       "profile": "optional-legacy-residual",
       "residual": "No protocol implementation, interoperability, audit, source-rights, or production-readiness claim is made by this planning requirement.",
-      "revision": 4,
+      "revision": 5,
       "scope": "protocol",
       "sources": [
         {
@@ -8226,6 +8231,11 @@
               "disposition": "not-applicable",
               "id": 8787,
               "status": "Rejected"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9416,
+              "status": "Reported"
             }
           ],
           "id": "rfc:9460",
@@ -9115,7 +9125,7 @@
       "owner": "0.198.1",
       "profile": "optional-legacy-residual",
       "residual": "No protocol implementation, interoperability, audit, source-rights, or production-readiness claim is made by this planning requirement.",
-      "revision": 4,
+      "revision": 5,
       "scope": "protocol",
       "sources": [
         {
@@ -9138,6 +9148,11 @@
               "disposition": "not-applicable",
               "id": 8787,
               "status": "Rejected"
+            },
+            {
+              "disposition": "track-not-applied",
+              "id": 9416,
+              "status": "Reported"
             }
           ],
           "id": "rfc:9460",
@@ -28703,7 +28718,7 @@
       "owner": "0.120.0",
       "profile": "tls-dtls-quic",
       "residual": "Implementation, executable verification, interoperability, and external review remain future work at the owning milestone.",
-      "revision": 11,
+      "revision": 12,
       "scope": "protocol",
       "sources": [
         {
@@ -28904,7 +28919,13 @@
           "domains": [
             "tls13"
           ],
-          "errata": [],
+          "errata": [
+            {
+              "disposition": "track-not-applied",
+              "id": 9406,
+              "status": "Reported"
+            }
+          ],
           "id": "rfc:8701",
           "kind": "rfc",
           "milestones": [
@@ -32231,7 +32252,7 @@
       "owner": "0.136.3",
       "profile": "tls-dtls-quic",
       "residual": "The combined mode remains explicit and cannot substitute for certificate-only or PSK-only authentication.",
-      "revision": 5,
+      "revision": 6,
       "scope": "protocol",
       "sources": [
         {
@@ -32239,7 +32260,13 @@
           "domains": [
             "tls13-session"
           ],
-          "errata": [],
+          "errata": [
+            {
+              "disposition": "apply",
+              "id": 9407,
+              "status": "Verified"
+            }
+          ],
           "id": "rfc:9973",
           "kind": "rfc",
           "milestones": [
@@ -32306,9 +32333,9 @@
       "work_bound": "Binder, certificate, signature, Finished, PSK lookup and provisional state use existing bounded handshake and pending-operation ceilings."
     }
   ],
-  "residual_policy_sha256": "b5a375eef78f33c20040f1f0925e799e05edf29ae390b1a1eeca04d9663bcef6",
+  "residual_policy_sha256": "07841fb7995ebb55d18091871451cdf5303b8933a14984b4e12bcd7bf1cb76fc",
   "schema": 5,
-  "source_ledger_sha256": "932e2aae6d90f32ac274a7f5e527fe1af18d689e598fa4a319b2fa636436defd",
-  "surface_register_sha256": "10e5b307aa839873dbcda4ad851c94a6933ee559fc0581d044846d60fb05bb1e",
-  "transport_policy_sha256": "fe28078c79f3174dd39d8991b80daa1eef0622737b4a80082063ad9ba4fcd287"
+  "source_ledger_sha256": "5ca22a2aa72190870da22787c9a7d0121667e31f276011373a2ed3530bd6490a",
+  "surface_register_sha256": "9bcdc8986f31091a2730d0bb1b7ce7df1bd54cf38e76cc86ca5fb7b7d464aedc",
+  "transport_policy_sha256": "37a6d305da0cff1e6db6965468a86a7282aefa903a9372710e92aabd859e092e"
 }

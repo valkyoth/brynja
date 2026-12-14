@@ -5455,7 +5455,13 @@
       "last_successful_observation": "2026-08-31",
       "metadata": {
         "current_status": "INFORMATIONAL",
-        "errata": [],
+        "errata": [
+          {
+            "disposition": "track-not-applied",
+            "id": 9406,
+            "status": "Reported"
+          }
+        ],
         "updated_by": []
       },
       "planning_notices": [],
@@ -6683,6 +6689,11 @@
             "disposition": "not-applicable",
             "id": 8787,
             "status": "Rejected"
+          },
+          {
+            "disposition": "track-not-applied",
+            "id": 9416,
+            "status": "Reported"
           }
         ],
         "updated_by": []
@@ -7678,7 +7689,13 @@
       "last_successful_observation": "2026-08-31",
       "metadata": {
         "current_status": "PROPOSED STANDARD",
-        "errata": [],
+        "errata": [
+          {
+            "disposition": "apply",
+            "id": 9407,
+            "status": "Verified"
+          }
+        ],
         "updated_by": []
       },
       "planning_notices": [],
@@ -7755,5 +7772,5 @@
   "policy_sha256": "1352c50eae3e57647b818ba0bb7b14870aa902e88e8889180c9842386328861d",
   "reviews_sha256": "049c38a26950c0ffe10ffd94c6617f5a41994543ab22da18a7e16f16c1bd4e41",
   "schema": 1,
-  "source_ledger_sha256": "932e2aae6d90f32ac274a7f5e527fe1af18d689e598fa4a319b2fa636436defd"
+  "source_ledger_sha256": "5ca22a2aa72190870da22787c9a7d0121667e31f276011373a2ed3530bd6490a"
 }

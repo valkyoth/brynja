@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-13",
+  "checked_at": "2026-12-14",
   "records": [
     {
       "date_reported": "2001-01-19",
@@ -3317,6 +3317,19 @@
       "url": "https://errata.rfc-editor.org/eid5720/"
     },
     {
+      "date_reported": "2026-12-11",
+      "disposition": "track-not-applied",
+      "id": 9406,
+      "implementation": "planned:v0.10.0",
+      "rationale": "Unverified or held erratum is tracked but cannot alter requirements.",
+      "rfc": 8701,
+      "section": "GLOBAL",
+      "security": "Do not let this unverified technical report alter normative behavior; track it against planned:v0.10.0 and recheck official status before dependent implementation and release.",
+      "status": "Reported",
+      "type": "Technical",
+      "url": "https://errata.rfc-editor.org/eid9406/"
+    },
+    {
       "date_reported": "2026-02-04",
       "disposition": "track-not-applied",
       "id": 8738,
@@ -3980,6 +3993,19 @@
       "url": "https://errata.rfc-editor.org/eid8787/"
     },
     {
+      "date_reported": "2026-12-14",
+      "disposition": "track-not-applied",
+      "id": 9416,
+      "implementation": "boundary:v0.198.0",
+      "rationale": "Unverified or held erratum is tracked but cannot alter requirements.",
+      "rfc": 9460,
+      "section": "2.1",
+      "security": "Do not let this unverified technical report alter normative behavior; track it against boundary:v0.198.0 and recheck official status before dependent implementation and release.",
+      "status": "Reported",
+      "type": "Technical",
+      "url": "https://errata.rfc-editor.org/eid9416/"
+    },
+    {
       "date_reported": "2024-11-11",
       "disposition": "track-not-applied",
       "id": 8173,
@@ -4147,6 +4173,19 @@
       "status": "Verified",
       "type": "Editorial",
       "url": "https://errata.rfc-editor.org/eid9136/"
+    },
+    {
+      "date_reported": "2026-12-12",
+      "disposition": "apply",
+      "id": 9407,
+      "implementation": "planned:v0.128.0",
+      "rationale": "Verified erratum is normative input for implementation.",
+      "rfc": 9973,
+      "section": "1, 4, 5 and 5.1",
+      "security": "Apply the verified editorial correction when extracting requirements for planned:v0.128.0; its owning milestone must bind the decision to code or boundary and positive/negative tests.",
+      "status": "Verified",
+      "type": "Editorial",
+      "url": "https://errata.rfc-editor.org/eid9407/"
     }
   ],
   "reviewed_rfcs": [

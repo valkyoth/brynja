@@ -1,6 +1,6 @@
 schema = 1
 milestone = "0.3.3"
-source_ledger_sha256 = "932e2aae6d90f32ac274a7f5e527fe1af18d689e598fa4a319b2fa636436defd"
+source_ledger_sha256 = "5ca22a2aa72190870da22787c9a7d0121667e31f276011373a2ed3530bd6490a"
 
 [revisions]
 "BRY-REQ-CRYPTO-0003" = 3

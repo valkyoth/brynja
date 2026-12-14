@@ -2,8 +2,9 @@
 //!
 //! Use [Schema::encoder] for a known payload length. Chunk boundaries do
 //! not affect the encoding. Plain OCTET STRING and BIT STRING need no
-//! retained payload; other types validate in caller storage. For compound
-//! values that need reordering, prepare once, then use [Document::write_to].
+//! retained payload; other types validate in caller storage before the
+//! first sink call. For compound values that need reordering, prepare
+//! once, then use [Document::write_to].
 //!
 //! Sink writes are provisional. An error, cancellation or panic cannot
 //! undo accepted bytes: discard the entire message. Partial counts reflect
@@ -139,11 +140,12 @@ pub struct Encoder<'s, 'a> {
 impl<'s> Schema<'s> {
     /// Start one public scalar (including implicit tags). Supply the logical
     /// payload length, excluding any BIT STRING count. Use zero unused bits
-    /// except for BIT STRING. This writes the header on success.
+    /// except for BIT STRING.
     ///
-    /// Plain OCTET STRING and BIT STRING need no scratch. Other types,
-    /// including named bits, retain the payload in `scratch` and check its
-    /// contents only at [Encoder::finish]. Caller storage is not cleared.
+    /// Plain OCTET STRING and BIT STRING write their header immediately
+    /// and need no scratch. Other types, including named bits, retain the
+    /// payload in `scratch`. [Encoder::finish] validates these values before
+    /// writing even the header. Caller storage is not cleared.
     /// No framing stack is required; the depth ceiling still applies.
     pub fn encoder<'a>(
         self,
@@ -169,9 +171,11 @@ impl<'s> Schema<'s> {
                     .ok_or_else(|| out.error(EncodeError::Workspace))?,
             ),
         };
-        layout
-            .begin(&mut |b| out.send(b))
-            .map_err(|e| out.error(e))?;
+        if retained.is_none() {
+            layout
+                .begin(&mut |b| out.send(b))
+                .map_err(|e| out.error(e))?;
+        }
         Ok(Encoder {
             out,
             layout: Some(layout),
@@ -208,10 +212,11 @@ impl Encoder<'_, '_> {
                 .get_mut(self.used..end)
                 .ok_or_else(|| self.out.error(EncodeError::ContentsLength))?
                 .copy_from_slice(data);
+        } else {
+            layout
+                .feed(data, &mut |s| self.out.send(s))
+                .map_err(|e| self.out.error(e))?;
         }
-        layout
-            .feed(data, &mut |s| self.out.send(s))
-            .map_err(|e| self.out.error(e))?;
         self.used = end;
         self.layout = Some(layout);
         Ok(())
@@ -220,7 +225,7 @@ impl Encoder<'_, '_> {
     /// Complete validation and write any terminator. Only success commits
     /// the provisional output. A second call always fails.
     pub fn finish(&mut self) -> Result<usize, StreamError> {
-        let layout = self
+        let mut layout = self
             .layout
             .take()
             .ok_or_else(|| self.out.error(EncodeError::State))?;
@@ -236,6 +241,12 @@ impl Encoder<'_, '_> {
                 .map_err(|e| self.out.error(e))?;
             self.schema
                 .check_constraints(data, self.unused, &mut self.limits)
+                .map_err(|e| self.out.error(e))?;
+            layout
+                .begin(&mut |s| self.out.send(s))
+                .map_err(|e| self.out.error(e))?;
+            layout
+                .feed(data, &mut |s| self.out.send(s))
                 .map_err(|e| self.out.error(e))?;
         }
         let total = layout.len();

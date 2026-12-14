@@ -10,7 +10,7 @@ BER, DER or PKI acceptance.
 
 | Need | Entry point | Failure contract |
 | --- | --- | --- |
-| Frame already encoded contents | `CerFramePlan::measure`, `write_exact` | Framing only; destination unchanged on error |
+| Frame a non-universal outer tag | `raw::FramePlan::measure`, `write_exact` | Framing only; destination unchanged on error |
 | Public basic value or structured document | `encoded_len`, `prepare`, `write_exact` | Staging and scratch may change. The final destination is exact and transactional. |
 | Public stream | `Schema::encoder`, `sequence_writer`, or a prepared value's `write_to` | Discard the message if incomplete. No rollback of an accepted prefix. |
 | Binary structures requiring cleanup | `schema::secret::Destination` with `secret-output` | Entire destination cleared on failure or cancellation. Successful output stays in an owner. |
@@ -23,7 +23,14 @@ lowest possible tag of each component and sorts SET OF by full CER
 encodings. Supply sorting indices, slots and joined-payload scratch.
 Keep complete child encodings available when constructing a parent.
 
-For a known-length payload, input chunk sizes never choose segment sizes.
+The former development-only `CerFramePlan` is now `raw::FramePlan`.
+Universal tags require typed output. Raw child framing does not validate
+the schema, contents, segmentation or ordering.
+
+Scalar streams require a known payload length. Plain OCTET STRING and
+BIT STRING start writing immediately. Other scalars are buffered in
+caller scratch and validated at `finish` before the first sink call.
+Input chunk sizes never choose segment sizes.
 BIT STRING counts its unused-bit octet in the 1,000-octet limit. Ordered
 children can be checked one at a time; sort-dependent parents need staging.
 Short sink writes are retried while making progress. Failed or finished
@@ -45,10 +52,15 @@ aborts, forgotten owners, registers, spills or caller copies.
 - Offline packages on Rust 1.90.0 and 1.100.1: 68 public cases and 74
   with guarded output in debug and release, both README examples and
   Cortex-M compile checks for each configuration.
-- [Platform results](../assurance/cer-foundation/v0.35.1-platforms.tsv):
+- [Initial platform results](../assurance/cer-foundation/v0.35.1-platforms.tsv)
+  precede the raw-framing and buffered-stream changes:
   74 optimized cases per compiler on Linux x86-64, ARM64 and RV64,
   Apple Silicon and Windows x86-64 MSVC in the Brynja VBS guest. Additional
   Linux ARM64 and RV64 QEMU-user runs used the same binaries as hardware.
+- After the framing and stream changes, all 74 packaged cases passed on
+  Linux x86-64 and under Linux ARM64 and RV64 QEMU-user on both compilers.
+  Windows MSVC binaries were cross-linked and Apple Silicon tests were
+  compile-checked. These checks do not replace fresh native results.
 - The six agreed JAPAN/MARC CEX commands remain the limit pending review
   of JIS C 6225:1979. No private-key format, signing, CMS or certificate
   semantics are implied.

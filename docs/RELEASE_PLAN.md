@@ -8427,7 +8427,7 @@ Goal: Produce the same canonical bytes for a given value and schema regardless o
 Deliverables:
 
 - Pair every v0.35.0 reader with checked sizing and transactional caller-buffer output. Emit minimal primitive lengths, indefinite constructed values with exact terminators, canonical value forms and no components equal to their DEFAULT.
-- Support bounded public streaming. Decide primitive versus constructed form from known length or bounded lookahead, and split strings at the required contents lengths independently of caller chunks. Never expose a caller-selected BER alternative as CER.
+- Support bounded public streaming. This milestone uses a known scalar payload length to decide primitive versus constructed form; unknown-length lookahead is not required. Split strings at the required contents lengths independently of caller chunks. Never expose a caller-selected BER alternative as CER.
 - Plan SET order from schema tags. Sort SET OF by complete CER encodings using X.690 comparison padding only for ordering. Require bounded staging where ordering prevents direct streaming. Keep secret output in typed destinations with cleanup on every exit and document observable sizes and sorting costs.
 
 Verification:

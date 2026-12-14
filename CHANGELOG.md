@@ -5,7 +5,11 @@
 - Added checked sizing, public staging and exact writes for basic values
   and schemas. SET uses schema tags, SET OF sorts complete encodings and
   components equal to their DEFAULT are omitted.
+- Replaced the unpublished `CerFramePlan` with `raw::FramePlan` for
+  non-universal outer tags. Use typed writers for all universal values.
 - Added known-length public scalar streams and ordered child streams.
+  Buffered scalars validate before the first sink call. Plain octet and
+  bit strings still stream immediately.
   Short writes resume at the acknowledged offset. Discard the message if
   the writer does not finish successfully.
 - Added optional `secret-output` for binary structures with caller-owned

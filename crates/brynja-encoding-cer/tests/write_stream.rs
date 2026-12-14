@@ -124,6 +124,7 @@ fn implicit_character_and_bit_segments_are_not_retagged() -> Result<(), Box<dyn 
         )?;
         for chunk in data.chunks(7) {
             stream.feed(chunk)?;
+            assert_eq!(stream.written(), 0);
         }
         assert_eq!(stream.finish()?, expected.len());
         assert_eq!(wire, expected);
@@ -198,6 +199,30 @@ fn interrupted_writes_report_only_acknowledged_bytes() -> Result<(), StreamError
             reason: E::Sink
         })
     );
+    // A buffered scalar can encounter its first sink failure only in finish.
+    for stop in 0..3 {
+        let mut out = Vec::new();
+        let mut sink = |b: &[u8]| {
+            if out.len() == stop {
+                return 0;
+            }
+            out.extend(b.first().copied());
+            1
+        };
+        let mut scratch = [0];
+        let mut stream = Schema::basic(Integer).encoder(&mut sink, 1, 0, LIMITS, &mut scratch)?;
+        stream.feed(&[42])?;
+        assert_eq!(stream.written(), 0);
+        assert_eq!(
+            stream.finish(),
+            Err(StreamError {
+                written: stop,
+                reason: E::Sink
+            })
+        );
+        assert_eq!(stream.finish().err().map(|e| e.reason), Some(E::State));
+        assert_eq!(out.as_slice(), [2, 1, 42].get(..stop).unwrap_or_default());
+    }
     Ok(())
 }
 
@@ -240,16 +265,69 @@ fn completed_invalid_and_short_streams_are_terminal() -> Result<(), StreamError>
             reason: E::Workspace
         })
     );
-    let mut buf = [0; 2];
-    let mut stream = text.encoder(&mut sink, 2, 0, LIMITS, &mut buf)?;
-    stream.feed(&[192, 128])?;
+    // Buffered values must pass both syntax and schema checks before even
+    // the header reaches the sink. Check calls, not just accepted bytes.
+    for (schema, size, payload, unused, reason) in [
+        (text, 2, &[192, 128][..], 0, E::Validation(D::Contents)),
+        (
+            Schema::basic(Integer),
+            2,
+            &[0, 1],
+            0,
+            E::Validation(D::Contents),
+        ),
+        (
+            Schema::named_bits(1),
+            1,
+            &[0x40],
+            6,
+            E::Validation(D::Constraint),
+        ),
+        (
+            Schema::named_bits(8),
+            1,
+            &[0x81],
+            7,
+            E::Validation(D::Contents),
+        ),
+        (text, 2, &[65], 0, E::ContentsLength),
+    ] {
+        let mut called = false;
+        let mut sink = |b: &[u8]| {
+            called = true;
+            b.len()
+        };
+        let mut buf = [0; 2];
+        let mut stream = schema.encoder(&mut sink, size, unused, LIMITS, &mut buf)?;
+        for byte in payload.chunks(1) {
+            stream.feed(byte)?;
+        }
+        assert_eq!(stream.finish(), Err(StreamError { written: 0, reason }));
+        assert_eq!(stream.finish().err().map(|e| e.reason), Some(E::State));
+        assert!(!called);
+    }
+    let mut called = false;
+    let mut sink = |b: &[u8]| {
+        called = true;
+        b.len()
+    };
+    let mut scratch = [0];
+    let mut stream = Schema::basic(Integer).encoder(
+        &mut sink,
+        1,
+        0,
+        DecodeLimits { work: 0, ..LIMITS },
+        &mut scratch,
+    )?;
+    stream.feed(&[42])?;
     assert_eq!(
         stream.finish(),
         Err(StreamError {
-            written: 4,
-            reason: E::Validation(D::Contents)
+            written: 0,
+            reason: E::Validation(D::Work)
         })
     );
+    assert!(!called);
     Ok(())
 }
 
@@ -279,6 +357,13 @@ fn sink_unwind_retires_without_retrying_the_prefix() -> Result<(), StreamError> 
             reason: E::State
         })
     );
+    let mut scratch = [0; 2];
+    let mut buffered = Schema::basic(Integer).encoder(&mut sink, 2, 0, LIMITS, &mut scratch)?;
+    buffered.feed(&[7, 9])?;
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| buffered.finish()));
+    assert!(result.is_err());
+    assert_eq!(buffered.written(), 2);
+    assert_eq!(buffered.finish().err().map(|e| e.reason), Some(E::State));
     Ok(())
 }
 

@@ -38,7 +38,14 @@ mod frame;
 mod limits;
 mod reader;
 mod writer;
-pub use writer::{CerFramePlan, EncodeError};
+pub use writer::EncodeError;
+
+/// Untyped framing for application, context-specific and private tags.
+/// This checks structure only. Use [crate::schema::Schema::prepare] for
+/// canonical values, including implicitly tagged ones.
+pub mod raw {
+    pub use crate::writer::FramePlan;
+}
 
 pub use frame::{CerEvent, CerFrame, CerHeader, Tag};
 pub use limits::{CerError, CerLimit, CerLimits, DecodeError, DecodeLimits};

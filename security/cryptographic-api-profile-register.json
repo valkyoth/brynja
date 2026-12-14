@@ -25640,7 +25640,7 @@
       ]
     }
   ],
-  "policy_sha256": "1a035a57cc5859994ce7c3c887c827c532e4e555f1397c588cabfd513209ddcd",
+  "policy_sha256": "614e401adaa1be69fa034e54322cd19c88e0c020a24a57e70735493785ebbf5e",
   "registered_secret_owners": [
     {
       "capability": "algorithm.hkdf",

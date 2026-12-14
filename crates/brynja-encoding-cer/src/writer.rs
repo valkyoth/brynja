@@ -113,12 +113,13 @@ impl Prefix {
     }
 }
 
-/// Checked sizing of one public CER frame. No allocation or type inference.
+/// Checked sizing of one raw, non-universal frame. No type inference.
 ///
 /// The payload of a primitive is opaque. Constructed contents must be a
 /// concatenation of complete frames, without the outer terminator. This
-/// is framing only; use [crate::schema::Schema::prepare] to check types and fragmentation.
-pub struct CerFramePlan<const STACK: usize> {
+/// checks child framing only, not types, fragmentation or ordering. Use
+/// [crate::BasicType::prepare] or [crate::schema::Schema::prepare] for CER values.
+pub struct FramePlan<const STACK: usize> {
     prefix: Prefix,
     contents: usize,
     suffix: &'static [u8],
@@ -126,10 +127,11 @@ pub struct CerFramePlan<const STACK: usize> {
     limits: CerLimits,
 }
 
-impl<const STACK: usize> CerFramePlan<STACK> {
+impl<const STACK: usize> FramePlan<STACK> {
     /// Use indefinite length for structures and shortest definite length otherwise.
     /// The byte ceiling includes the header and any end-of-contents.
-    /// Children are counted and validated at write time.
+    /// Universal tags require a typed writer. Child frames are counted
+    /// and checked for structural completeness at write time.
     pub fn measure(
         class: TagClass,
         number: u64,
@@ -137,6 +139,9 @@ impl<const STACK: usize> CerFramePlan<STACK> {
         contents_len: usize,
         limits: CerLimits,
     ) -> Result<Self, EncodeError> {
+        if class == TagClass::Universal {
+            return Err(DecodeError::Tag.into());
+        }
         let prefix = Prefix::new(class, number, constructed, contents_len)?;
         let suffix: &[u8] = if constructed { &[0, 0] } else { &[] };
         let total = prefix

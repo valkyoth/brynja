@@ -112,8 +112,10 @@ assert_eq!(output, [2, 2, 0, 0x90]); // positive INTEGER, not -112
 # Ok::<(), brynja_encoding_cer::EncodeError>(())
 ```
 
-- `CerFramePlan` only frames already encoded contents. Use `BasicType` or
-  `Schema` for typed output. `encoded_len` sizes storage; it does not
+- Use `BasicType` or `Schema` for canonical output, including implicit tags.
+  `raw::FramePlan` is only for non-universal outer framing. It does not
+  validate primitive contents or the types, segmentation or order of children.
+  `encoded_len` sizes storage; it does not
   establish validity. `prepare` builds in caller staging space and checks
   the result before `write_exact` copies it to a separate, exact destination.
 - Supply complete child encodings bottom up. For a SET or SET OF of two
@@ -121,7 +123,9 @@ assert_eq!(output, [2, 2, 0, 0x90]); // positive INTEGER, not -112
   SET orders by the lowest possible tag, including untagged CHOICE.
   SET OF compares full encodings. Equal DEFAULTs are omitted.
 - For public chunks use `Schema::encoder` with a known payload length,
-  `feed` and `finish`. Plain octet and bit strings need no payload buffer.
+  `feed` and `finish`. Plain octet and bit strings stream immediately
+  without a payload buffer. Other scalars use caller scratch and make no
+  sink calls until `finish` validates the complete value.
   `sequence_writer` takes ordered children one at a time. For collections
   needing sorting, prepare first, then use `write_to`. Sink output is
   provisional: **discard the message** on any error or interruption.
@@ -153,6 +157,10 @@ payload sizes, excluding BIT STRING count octets; an incremental decoder
 also retains the original input in caller storage. Storage can change on
 failure and is **not cleared** on success, error or drop. **Public data
 only.** Do not use these readers for private keys or other secrets.
+
+UTCTime carries only two year digits. Resolve the century according to
+your protocol with `Temporal::utc_date` and reject `None`. For example,
+February 29 of year 00 is valid with `utc_date(20)` but not `utc_date(19)`.
 
 Registered text requires an explicit type. Check `uses_agreement()` when
 using an agreed profile. Other Japanese CEX commands remain unsupported

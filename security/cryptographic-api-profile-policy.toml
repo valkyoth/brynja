@@ -28,7 +28,7 @@ sha256 = "12780b1af87eb9d0e1b8a2fecae6ff6cc65601ef0798338f332c6ee7342dd2c0"
 
 [[reviewed-source]]
 path = "crates/brynja-encoding-cer/src/lib.rs"
-sha256 = "a71f2acad52f68a6a036e77c344100be2d8fc30cabcb15af965c58f25e815b02"
+sha256 = "3cd9ccadf53eb73f1f0dd706a861c5dd0b8d450872775d520cd1fcee1a88f971"
 
 [[reviewed-source]]
 path = "crates/brynja-encoding-cer/src/limits.rs"
@@ -76,7 +76,7 @@ sha256 = "05e1b6ac859e50c0043bbe967dbc43241479b8c2c9ee48700be5c93ca8b40630"
 
 [[reviewed-source]]
 path = "crates/brynja-encoding-cer/src/schema/stream.rs"
-sha256 = "c6e52eba1c46c9309ab518229bb1f0bc4fc5611ca82153d7330baa21b9d27895"
+sha256 = "3d55f3311abf8d56661cb363f3635fc8b6d9472e247fad480e8d254079c2aa8e"
 
 [[reviewed-source]]
 path = "crates/brynja-encoding-cer/src/schema/stream/sequence.rs"
@@ -100,7 +100,7 @@ sha256 = "cb947ff3c77f58ca1f95c8436a74bd88733b37bd716f562a141453da28c7e3e5"
 
 [[reviewed-source]]
 path = "crates/brynja-encoding-cer/src/writer.rs"
-sha256 = "b9fce3b134de31176b9db2f0e825f82d26255843a5a86802e9fcad49530095ce"
+sha256 = "f9af4896213230105701c5854d6576f0397931b3a11d0684feeeab4368eb86b5"
 
 [[reviewed-source]]
 path = "crates/brynja-encoding-cer/src/writer/scalar.rs"

@@ -1,9 +1,9 @@
 //! Canonical output examples. All answer bytes are independent of the writer.
 use brynja_encoding_cer::{
     BasicType::{self, *},
-    CerError, CerFramePlan, CerLimit, CerLimits, DecodeError, DecodeLimits, EncodeError as E,
-    Real as Parts,
+    CerError, CerLimit, CerLimits, DecodeError, DecodeLimits, EncodeError as E, Real as Parts,
     TagClass::{self, ContextSpecific as C},
+    raw::FramePlan,
     schema::{Input, Schema, Slot, Workspace},
 };
 const LIMITS: DecodeLimits = DecodeLimits {
@@ -37,7 +37,29 @@ fn exact(kind: BasicType, input: Input<'_>, expected: &[u8]) -> Result<(), E> {
 
 #[test]
 fn minimal_headers_and_atomic_framing() -> Result<(), E> {
-    let plan = CerFramePlan::<8>::measure(TagClass::Private, u64::MAX, false, 128, LIMITS.framing)?;
+    // Universal types require a typed writer, even for short values.
+    for (number, constructed, size) in [
+        (2, true, 3),
+        (4, false, 2000),
+        (4, true, 6),
+        (2, false, 1),
+        (16, true, 0),
+        (31, false, 8),
+        (u64::MAX, false, 0),
+    ] {
+        assert_eq!(
+            FramePlan::<8>::measure(
+                TagClass::Universal,
+                number,
+                constructed,
+                size,
+                LIMITS.framing
+            )
+            .err(),
+            Some(E::Validation(DecodeError::Tag))
+        );
+    }
+    let plan = FramePlan::<8>::measure(TagClass::Private, u64::MAX, false, 128, LIMITS.framing)?;
     let mut out = [0x55; 141];
     assert_eq!(plan.encoded_len(), out.len());
     assert_eq!(
@@ -50,7 +72,7 @@ fn minimal_headers_and_atomic_framing() -> Result<(), E> {
         out.as_slice(),
         [&[0xdf, 0x81][..], &[0xff; 8], &[0x7f, 0x81, 128], &[7; 128]].concat()
     );
-    let p = CerFramePlan::<8>::measure(C, 31, true, 2, LIMITS.framing)?;
+    let p = FramePlan::<8>::measure(C, 31, true, 2, LIMITS.framing)?;
     let mut dst = [0x55; 7];
     for bad in [[0, 0], [4, 2], [0x30, 0]] {
         assert!(p.write_exact(&bad, &mut dst).is_err());
@@ -59,7 +81,7 @@ fn minimal_headers_and_atomic_framing() -> Result<(), E> {
     p.write_exact(&[5, 0], &mut dst)?;
     assert_eq!(dst, [0xbf, 31, 128, 5, 0, 0, 0]);
     assert_eq!(
-        CerFramePlan::<8>::measure(C, 0, true, usize::MAX, LIMITS.framing).err(),
+        FramePlan::<8>::measure(C, 0, true, usize::MAX, LIMITS.framing).err(),
         Some(E::Framing(CerError::Limit(CerLimit::Length)))
     );
     Ok(())

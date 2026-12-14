@@ -93,15 +93,19 @@ answers. See `BRY-REQ-ENC-0008` (reading) and `BRY-REQ-ENC-0009` (writing).
 
 ### Output contract
 
-- Framing plans bind identifier, form and contents length. Typed preparation
-  checks the complete staged encoding before an exact copy. Reuse child TLVs
-  bottom up: every surviving descriptor must map to exactly one direct child.
+- `raw::FramePlan` binds a non-universal identifier, form and contents length.
+  It validates child framing only. Universal tags require typed writers.
+  Typed preparation checks the complete staged encoding before an exact
+  copy. Reuse child TLVs bottom up: every surviving descriptor must map
+  to exactly one direct child.
 - Ordering uses a caller index per supplied SET or SET OF component (none
   needed below two). Heapsort uses bounded storage and O(n log n) comparisons,
   charging the larger length for SET OF. Only the comparison pads with zeros.
   The input list is not reordered. Equal defaults count towards planning.
-- A public scalar stream knows its total payload length. Ordered parents
-  can reuse slots and scratch across children. Sorted parents must be
+- A public scalar stream knows its total payload length. Only plain bit and
+  octet strings emit directly. Other scalars validate in caller scratch
+  before their first sink call, including named bits. Ordered parents can
+  reuse slots and scratch across children. Sorted parents must be
   staged. A sink cannot roll back: on any failure discard all output,
   including the acknowledged prefix. Only successful completion counts.
 - `secret-output` adds a guarded binary path. No sink, public value,
@@ -143,7 +147,8 @@ counts as native. Check the digest, execute each suite with
 the digest again.
 
 [Previous reader run](v0.35.0-platforms.tsv): 45 cases in seven suites.
-[Reader and writer run](v0.35.1-platforms.tsv): twelve suites, 74 cases per
+[Initial reader and writer run](v0.35.1-platforms.tsv) before the raw-framing
+and buffered-stream changes: twelve suites, 74 cases per
 compiler and execution environment. Linux x86-64, Linux ARM64, Linux
 RV64 and Apple Silicon used native CPUs; Windows x86-64 used the dedicated
 Windows 11 host-CPU KVM guest with VBS and Memory Integrity active.

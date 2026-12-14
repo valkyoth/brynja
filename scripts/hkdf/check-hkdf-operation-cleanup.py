@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 import tomllib
 
+import hkdf_cleanup
 import hkdf_operation_codegen as codegen
 import hmac_verifiers as verifier
 
@@ -36,11 +37,7 @@ def collect(directory, compiler, family, panic):
         command += ["-p", "brynja-legacy-hkdf", "--no-default-features"]
         stem = "brynja_legacy_hkdf"
     verifier.run([*command, "--", "--emit=mir,llvm-ir,asm"], env)
-    artifacts = {}
-    for extension in ("mir", "ll", "s"):
-        paths = list((directory / "target/x86_64-unknown-linux-gnu/release/deps").glob(stem + "-*." + extension))
-        codegen.require(len(paths) == 1, "ambiguous compiler artifacts")
-        artifacts[extension] = paths[0].read_text()
+    artifacts = hkdf_cleanup.artifacts(directory, stem)
     bodies = codegen.check(artifacts["ll"], family, panic)
     count = codegen.negative_controls(bodies, family)
     codegen.require("clear_owned_region" in artifacts["s"], "assembly clearing symbol absent")
@@ -49,6 +46,8 @@ def collect(directory, compiler, family, panic):
         # are checked in the LLVM body, not by searching these text markers.
         method = op if family == "legacy" else identity + "::" + op
         codegen.require(method in artifacts["mir"], "MIR operation identity absent")
+        if family == "modern":
+            hkdf_cleanup.require_marker(artifacts["mir"], method, identity)
     print(f"HKDF {family} operation scratch: PASS; Rust {compiler}; x86_64; panic={panic}; "
           f"{len(bodies)} consumers; {count} rejected mutations", flush=True)
 
@@ -58,11 +57,12 @@ def main():
     parser.add_argument("family", choices=("modern", "legacy"))
     args = parser.parse_args()
     policy()
-    for compiler in ("1.90.0", "1.99.1"):
+    compilers = hkdf_cleanup.compilers(args.family)
+    for compiler in compilers:
         for panic in ("abort", "unwind"):
             with verifier.cargo_environment.private_directory(ROOT) as directory:
                 collect(Path(directory), compiler, args.family, panic)
-    print(f"HKDF {args.family} operation scratch complete: 4 configurations; "
+    print(f"HKDF {args.family} operation scratch complete: {2 * len(compilers)} configurations; "
           "delegated core clearing; not whole-frame erasure or timing qualification")
 
 

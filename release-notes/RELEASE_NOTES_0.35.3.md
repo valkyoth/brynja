@@ -17,7 +17,10 @@ multipart Expand API. There is no implicit default or new dependency.
 - The two TLS label helpers remain SHA-2 only. Generic wrappers calling
   `expand_label` or `expand_tls13` must now bound their algorithm with
   `hkdf::TlsLabelAlgorithm` instead of just `hkdf::Algorithm`. No TLS or
-  HPKE suite is added. Concrete SHA-2 callers need no change.
+  HPKE suite is added. Concrete SHA-2 callers need no change. The sealed
+  trait permits framing, not suite selection: enforce the negotiated hash.
+- For SHA3-512, an imported PRK longer than 72 bytes is hashed again for
+  each output block. The 64-byte PRK from Extract avoids that extra work.
 
 ## What is in this checkpoint
 
@@ -47,6 +50,12 @@ on Rust 1.90.0 and 1.100.1, with Cortex-M compile checks. The
 has 20 binaries, five tests each, across Linux x86-64, ARM64 and RV64,
 Apple Silicon and Windows x64 MSVC. These are development package results,
 not timing qualification or certification.
+
+The [optimized cleanup checks](../docs/assurance/hkdf-public-api.md#compiled-cleanup-v0353)
+cover SHA-2 and SHA-3 owner and scratch clearing calls on Linux x86-64
+in six compiler/profile configurations. They do not prove whole-frame erasure.
+**Publication is on hold for HKDF-SHA3 timing evidence.** The existing
+modern HKDF timing results cover only SHA-2, not any of the four SHA-3 widths.
 
 All 16 host compiler versions in the support matrix passed the modern
 direct and façade checks and the separate legacy fixture. The registry

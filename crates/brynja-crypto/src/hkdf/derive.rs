@@ -189,8 +189,9 @@ impl<'a, A: Algorithm> Prk<'a, A> {
     /// The caller retains responsibility for clearing the imported input.
     /// Long imports are supported, not a resource-admission policy: expansion
     /// re-keys HMAC for each output block and re-hashes keys longer than its
-    /// block size each time (up to 255 times). Bound untrusted key/info lengths
-    /// and requested output at the application boundary.
+    /// block size each time (up to 255 times). For SHA3-512 this applies to
+    /// imports longer than 72 bytes, not to the 64-byte PRK produced by Extract.
+    /// Bound untrusted key/info lengths and requested output at the application boundary.
     pub fn import(input: &[u8], destination: &'a mut [u8]) -> Result<Self, Error> {
         if input.len() < A::TAG_BYTES {
             return Err(Error::PrkLength);

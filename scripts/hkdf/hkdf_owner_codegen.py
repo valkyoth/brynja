@@ -11,7 +11,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hmac"))
 from hmac_engine_codegen import blocks, definitions_and_aliases, resolve
 
-IDENTITIES = {"modern": ("sha224", "sha256", "sha384", "sha512", "sha512_224", "sha512_256"),
+IDENTITIES = {"modern": ("sha224", "sha256", "sha384", "sha512", "sha512_224", "sha512_256",
+                         "sha3_224", "sha3_256", "sha3_384", "sha3_512"),
               "legacy": ("sha1",)}
 SSA = r"%[-\w.]+"
 LABEL = r'("[^"]+"|[-\w.]+)'

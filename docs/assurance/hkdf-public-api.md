@@ -84,11 +84,41 @@ configuration isolation, not an OS sandbox for an untrusted repository.
   initial/client/server secrets, keys, IVs and header-protection keys are checked
   through both public label helpers, with clearing and canary checks.
 
+### SHA-3 coverage and limits
+
+**Timing remains open.** The modern HKDF timing results cover only the six
+SHA-2 identities. Neither functional tests nor compiler cleanup checks
+establish timing behavior for SHA3-224, SHA3-256, SHA3-384 or SHA3-512.
+
 The four SHA-3 widths have fixed PRK, expansion and final-block answers.
-The derivation tests include long and absent salt; the stored answers were
-computed with Python HMAC and cross-checked with OpenSSL HKDF. These tools
-are not crate dependencies. The packaged matrix passed all 16 compilers
-on both modern imports and the separate legacy import.
+The derivation tests include long and absent salt and two-block expansion
+from imports at and one byte above each HMAC block size (144, 136, 104
+and 72 bytes, respectively). In particular, SHA3-512 rehashes a 73-byte
+import for each output block, but not a 72-byte import. The stored answers
+were computed with Python HMAC and cross-checked with OpenSSL HKDF. These
+tools are not crate dependencies. The packaged matrix passed all 16
+compilers on both modern imports and the separate legacy import.
+
+### Compiled cleanup (v0.35.3)
+
+The optimized Linux x86-64 fixtures use the production API without test
+instrumentation. The [recorded checks](../VERIFICATION_RESULTS.md#hkdf)
+passed for Rust 1.90.0, 1.99.1 and 1.100.1, each with abort and unwind
+builds. Counts below are per build.
+
+| Registered check | Public instantiations | Verified in optimized LLVM IR |
+| --- | --- | --- |
+| `hkdf/owner-dispatch` | 20: `Prk` and `DerivedKey` for each of ten hashes | Exact pointer and extent dispatched to the core destructor for owned regions, no dispatch for absent output; 12 altered controls rejected |
+| `hkdf/operation-scratch` | 36: Extract, Expand and multipart Expand for all ten hashes, plus six SHA-2 label helpers | Named 64-byte block and previous-block storage and, for labels only, the 514-byte encoding buffer passed to clearing before lifetime end; 280 altered controls rejected |
+
+These are checks of calls into the clearing implementation, not a proof of
+whole-frame erasure. They rely on the core clearing and HMAC contracts.
+Recoverable unwinding is covered in unwind builds; aborting a process does
+not run destructors. There is no claim about register copies, other targets
+or final linked applications. The separate legacy checks retain their
+original compiler pair and do not supply SHA-3 evidence.
+
+### Output and admission checks
 
 The output bound is `255 * HashLen` bytes. Pre-admission errors preserve the
 destination unchanged; they do not return partial derived output. Accepted

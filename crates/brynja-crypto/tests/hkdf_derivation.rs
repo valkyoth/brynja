@@ -221,6 +221,68 @@ fn imported_prks_reuse_and_domain_separation() -> Result<(), Error> {
     Ok(())
 }
 
+fn import_answer<A: Algorithm>(length: u8, expected: &str) -> Result<(), Error> {
+    fn between_canaries(buffer: &mut [u8]) -> Result<&mut [u8], Error> {
+        match buffer {
+            [0xa5, region @ .., 0xa5] => Ok(region),
+            _ => Err(Error::SecretMemory),
+        }
+    }
+
+    let input: Vec<u8> = (0..length).collect();
+    let mut storage = vec![0xa5; input.len().saturating_add(2)];
+    let mut output = vec![0xa5; A::TAG_BYTES.saturating_add(3)];
+    let prk = Prk::<A>::import(&input, between_canaries(&mut storage)?)?;
+    assert_eq!(prk.expose(), input);
+    let key = prk.expand_parts(&[b"con", b"text"], between_canaries(&mut output)?)?;
+    assert_eq!(hex(key.expose()), expected);
+    assert!(key.clear().is_some());
+    let _cleared = prk.clear();
+    for buffer in [&mut storage, &mut output] {
+        assert!(between_canaries(buffer)?.iter().all(|byte| *byte == 0));
+    }
+    Ok(())
+}
+
+#[test]
+fn sha3_import_at_and_above_each_hmac_block_size() -> Result<(), Error> {
+    // PRK = 0..length, info = "context", output = HashLen + 1 (enters T(2)).
+    // Python HMAC recurrence cross-checked with OpenSSL HKDF EXPAND_ONLY.
+    import_answer::<Sha3_224>(
+        144,
+        "419edae0fe3e82fc09c2078820f756348d7450413fd5a30d81a41d338f",
+    )?;
+    import_answer::<Sha3_224>(
+        145,
+        "820f8b6e4dd6e1c2468839fbd125b4e378e75375e282b058ea789503a7",
+    )?;
+    import_answer::<Sha3_256>(
+        136,
+        "214dc45b66c39e69f5eb605605645da8aff36495f125e028ef2bd75b7e2c688bfb",
+    )?;
+    import_answer::<Sha3_256>(
+        137,
+        "cf1278e91d3436acf0813f0ebd1ba87cd6cf1ead231ab857c0ffb02a56dac4ddeb",
+    )?;
+    import_answer::<Sha3_384>(
+        104,
+        "48240aee11ae7e275b7efcd768aef1d548b8adae9287e59f801c5125fbcd876088e74f7e8ecaab32c417529d8701601b52",
+    )?;
+    import_answer::<Sha3_384>(
+        105,
+        "00f04cf2f78e1803803cf955efedcdfcbe4325513c7c21c9db8b51d0ee7cca05354002d2c8c65ab32da90823daf3fd4e9e",
+    )?;
+    import_answer::<Sha3_512>(
+        72,
+        "af4c7c10267cf5be047b37412367a8e23dcb34f3a494a2b6d2feb685305fd1dcec0d1ed485ed31db28208f2710ae62d8f033ff883167277151af9e4449c689fedf",
+    )?;
+    import_answer::<Sha3_512>(
+        73,
+        "89422e5586cd9c54b33a3367988e93fe3ec938343074eca4a44a851044c2f82bb314658bf58aed4b8123f4eb86502ad963099c028eb05da48d49d4b9a9f62fb669",
+    )?;
+    Ok(())
+}
+
 #[test]
 fn public_rejections_leave_buffers_unchanged() -> Result<(), Error> {
     let mut wrong = [0xa5; 31];

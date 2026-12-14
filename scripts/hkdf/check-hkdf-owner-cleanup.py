@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import tomllib
 
+import hkdf_cleanup
 import hkdf_owner_codegen as codegen
 import hmac_verifiers as verifier
 
@@ -65,12 +66,7 @@ def collect(directory, compiler, family, panic):
     verifier.run(["cargo", "+" + compiler, "rustc", "--manifest-path", str(FIXTURE / "Cargo.toml"),
                   "--locked", "--offline", "--release", "--no-default-features", "--features", family,
                   "--lib", "--target", "x86_64-unknown-linux-gnu", "--", "--emit=mir,llvm-ir,asm"], env)
-    artifacts = {}
-    for extension in ("mir", "ll", "s"):
-        paths = list((directory / "target/x86_64-unknown-linux-gnu/release/deps").glob(
-            "brynja_hkdf_owner_cleanup-*." + extension))
-        codegen.require(len(paths) == 1, "ambiguous emitted artifact")
-        artifacts[extension] = paths[0].read_text()
+    artifacts = hkdf_cleanup.artifacts(directory, "brynja_hkdf_owner_cleanup")
     for kind in ("prk", "key"):
         for identity in codegen.IDENTITIES[family]:
             name = kind + "_" + identity
@@ -78,6 +74,8 @@ def collect(directory, compiler, family, panic):
             codegen.require(re.search(r"^fn (?:\w+::)?" + name + r"\(_1: " + owner + r"<'_", artifacts["mir"], re.M),
                             "actual public owner MIR identity absent: " + name)
             codegen.require(name in artifacts["s"], "assembly probe absent: " + name)
+            if family == "modern":
+                hkdf_cleanup.require_marker(artifacts["mir"], name, identity)
     codegen.require("OwnedSecretRegion" in artifacts["s"], "assembly delegated destructor absent")
     count = codegen.check(artifacts["ll"], family, panic)
     negative = negative_controls(artifacts["ll"], family, panic)
@@ -90,11 +88,12 @@ def main():
     parser.add_argument("family", choices=codegen.IDENTITIES)
     args = parser.parse_args()
     policy()
-    for compiler in ("1.90.0", "1.99.1"):
+    compilers = hkdf_cleanup.compilers(args.family)
+    for compiler in compilers:
         for panic in ("abort", "unwind"):
             with verifier.cargo_environment.private_directory(ROOT) as path:
                 collect(Path(path), compiler, args.family, panic)
-    print(f"HKDF {args.family} owner dispatch complete: 4 configurations; "
+    print(f"HKDF {args.family} owner dispatch complete: {2 * len(compilers)} configurations; "
           "delegated core cleanup; no whole-frame erasure or timing claim")
 
 

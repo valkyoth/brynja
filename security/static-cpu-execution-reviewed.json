@@ -113,7 +113,7 @@
     "crates/brynja-crypto-cpu/src/x86_sha512/authority.rs": "f53a002e2f36ccd552e2b83a0f7a797e0354490041acf5cd5143615f8362305f",
     "crates/brynja-crypto-cpu/src/x86_sha512/secret.rs": "333d5588c1e3ff4f9a0ea5ab9584fa9f1342452ebb4b01ad17d9982df8c6c2a7",
     "crates/brynja-crypto-cpu/src/x86_sha512/words.rs": "f77a10d0138bb2c2855dbfb62b10195e0b0a302b452fc62b3f225adef4d8ee12",
-    "docs/security-controls.md": "d599a7a0ae0d09672f85a3eb4700f5debb98a9b4c7089ebcf44709a57d2ac88e",
+    "docs/security-controls.md": "49c8d30f647724b8626c5183c069cfeed6e331462f82e3433cc681c557933f42",
     "docs/static-cpu-execution.md": "3356632f7af4fabf253bf664e8c1cf6d599e8085e434009ebc2fec48274d9e55",
     "docs/threat-model.md": "1517c2f7729c7abb4d8f39e8ac8be9a303483371c85b92eac14656d5bb4c521d",
     "docs/unsafe-policy.md": "aa16df7cccaf3e6fb2e59396023fa863ed23155417179222adbb6835b3919330",
@@ -121,7 +121,7 @@
     "scripts/cpu/check-static-execution.py": "f82af0e50665f83e03c64123c7367e24510406888b0693323f9d64f08ee585db",
     "scripts/cpu/static_execution_docs.py": "e301c186d281b13b2e86e22cd7645ef9d58e19a63aebe8da3f35148766fd6c42",
     "scripts/repository/darwin_resident_abi.py": "b6ec7a57b01f4d01d2cd62e8b3dde75eaf6c152b087554d6ada0b41db5475af4",
-    "scripts/repository/unsafe_inventory.py": "29c2facfb378d141945f708dc5e7a132d79a0a2a8267eb1608ba6b9c9bc98459",
+    "scripts/repository/unsafe_inventory.py": "437628bfbedaf6dea426d49f6f212d1cd39d11402a7c0ff270db7f2a7163e651",
     "scripts/repository/unsafe_policy.py": "40144b69d381c9db1d566743c0dc005d8906037145cdb89d123249d27a3223cc",
     "scripts/zeroization/check-zeroization-miri.sh": "901cc7414edd800a0d107fb54bc04296fb8834cc8b7a6a3d457b161ad0ae69c6",
     "scripts/zeroization/check-zeroization-sanitizer.sh": "c4c007e150a53307366be333ba1c6f059b3c0a60cec51e322733230731daf801"

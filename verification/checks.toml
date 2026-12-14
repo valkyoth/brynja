@@ -5906,7 +5906,7 @@ component = "hkdf"
 id = "asan-derivation"
 category = "asan"
 name = "Modern HKDF asan derivation"
-establishes = "8 existing vector/bounds/lifecycle tests under ASan/LSan. No exhaustive dynamic analysis, native backend, whole-frame erasure or constant-time claim."
+establishes = "10 SHA-2/SHA-3 vector/bounds/lifecycle tests under ASan/LSan. No exhaustive dynamic analysis, native backend, whole-frame erasure or constant-time claim."
 command = ["cargo","+nightly-2026-09-11","test","--locked","--offline","--target","x86_64-unknown-linux-gnu","-p","brynja-crypto","--no-default-features","--test","hkdf_derivation"]
 cwd = "."
 inputs = ["asan-tools","hkdf-composition","hash-core","sha2-source","sha3-source","hmac-source","kmac-source","tuplehash-source","parallelhash-source","hkdf-derivation"]
@@ -5916,8 +5916,8 @@ platform = "linux-x86_64"
 timeout_seconds = 1800
 [checks.success]
 contains = ["test result: ok."]
-minimum_tests = 8
-exact_tests = 8
+minimum_tests = 10
+exact_tests = 10
 
 [[checks]]
 component = "hkdf"
@@ -6056,7 +6056,7 @@ component = "hkdf"
 id = "timing-screen"
 category = "timing"
 name = "Modern HKDF bounded host timing diagnostic"
-establishes = "Synthetic fixed-zero versus fixed-FF secrets at equal public lengths; 36 campaigns, 512 paired samples, four requests per measurement, balanced AB/BA order on one allowed logical CPU. Independent Python HMAC preflight checks both classes before measurement. Includes PRK admission and owner cleanup; raw samples and alarms retained. Paired-t threshold 10 is a diagnostic alarm, not constant-time, cache, cross-target, statistical security or release qualification. No automatic retry."
+establishes = "SHA-2 only; excludes SHA-3. Synthetic fixed-zero versus fixed-FF secrets at equal public lengths; 36 campaigns, 512 paired samples, four requests per measurement, balanced AB/BA order on one allowed logical CPU. Independent Python HMAC preflight checks both classes before measurement. Includes PRK admission and owner cleanup; raw samples and alarms retained. Paired-t threshold 10 is a diagnostic alarm, not constant-time, cache, cross-target, statistical security or release qualification. No automatic retry."
 command = ["python3", "scripts/hkdf/check-hkdf-timing.py", "modern"]
 cwd = "."
 inputs = ["compiler","hkdf-timing","hkdf-composition","hash-core","sha2-source","sha3-source","hmac-source","kmac-source","tuplehash-source","parallelhash-source"]
@@ -6088,7 +6088,7 @@ unique_lines = ["Independent HKDF timing preflight: PASS", "HKDF legacy timing s
 contains = ["HKDF legacy timing screen: 5 campaigns; 512 pairs; 4 repetitions; zero alarms"]
 
 [groups.hkdf-operation-codegen]
-paths = ["scripts/hkdf/check-hkdf-operation-cleanup.py", "scripts/hkdf/hkdf_operation_codegen.py", "scripts/hmac/hmac_engine_codegen.py", "scripts/hmac/hmac_engine_scratch.py", "scripts/hmac/hmac_verifiers.py", "scripts/repository/facade_cargo_environment.py", "assurance/hkdf-operation-cleanup/Cargo.toml"]
+paths = ["scripts/hkdf/hkdf_cleanup.py", "scripts/hkdf/check-hkdf-operation-cleanup.py", "scripts/hkdf/hkdf_operation_codegen.py", "scripts/hmac/hmac_engine_codegen.py", "scripts/hmac/hmac_engine_scratch.py", "scripts/hmac/hmac_verifiers.py", "scripts/repository/facade_cargo_environment.py", "assurance/hkdf-operation-cleanup/Cargo.toml"]
 [[groups.hkdf-operation-codegen.tools]]
 program = "python3"
 
@@ -6101,16 +6101,16 @@ component = "hkdf"
 id = "operation-scratch"
 category = "compiler"
 name = "Modern HKDF operation-local scratch cleanup"
-establishes = "24 production operation consumers on x86_64, Rust 1.90.0 and 1.99.1, abort and unwind profiles. Conservative LLVM lifetime analysis checks named scratch pointer/extent clearing dispatch on normal/error/recoverable-unwind exits; 180 rejected mutations per build. Delegates core clearing and HMAC internals. Not whole-frame erasure, arbitrary LLVM verification or timing qualification."
+establishes = "36 operations: Extract, Expand and multipart Expand for six SHA-2 and four SHA-3 identities, plus six SHA-2 labels on x86_64, Rust 1.90.0, 1.99.1 and 1.100.1, abort and unwind profiles. Conservative LLVM lifetime analysis checks named scratch pointer/extent clearing dispatch on normal/error/recoverable-unwind exits; 280 rejected mutations per build. Delegates core clearing and HMAC internals. Not whole-frame erasure, arbitrary LLVM verification or timing qualification."
 command = ["python3", "scripts/hkdf/check-hkdf-operation-cleanup.py", "modern"]
 cwd = "."
-inputs = ["compiler","hkdf-msrv","hkdf-operation-codegen","hkdf-operation-fixture","hkdf-composition","hash-core","sha2-source","sha3-source","hmac-source","kmac-source","tuplehash-source","parallelhash-source"]
+inputs = ["compiler", "current-public-api-compiler","hkdf-msrv","hkdf-operation-codegen","hkdf-operation-fixture","hkdf-composition","hash-core","sha2-source","sha3-source","hmac-source","kmac-source","tuplehash-source","parallelhash-source"]
 environment = { RUSTUP_AUTO_INSTALL = "0" }
 reject_environment = ["RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "RUSTC", "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER", "CARGO_BUILD_TARGET"]
 platform = "linux-x86_64"
 timeout_seconds = 1200
 [checks.success]
-contains = ["HKDF modern operation scratch: PASS; Rust 1.90.0; x86_64; panic=abort; 24 consumers; 180 rejected mutations","HKDF modern operation scratch: PASS; Rust 1.90.0; x86_64; panic=unwind; 24 consumers; 180 rejected mutations","HKDF modern operation scratch: PASS; Rust 1.99.1; x86_64; panic=abort; 24 consumers; 180 rejected mutations","HKDF modern operation scratch: PASS; Rust 1.99.1; x86_64; panic=unwind; 24 consumers; 180 rejected mutations","HKDF modern operation scratch complete: 4 configurations;"]
+contains = ["HKDF modern operation scratch: PASS; Rust 1.90.0; x86_64; panic=abort; 36 consumers; 280 rejected mutations","HKDF modern operation scratch: PASS; Rust 1.90.0; x86_64; panic=unwind; 36 consumers; 280 rejected mutations","HKDF modern operation scratch: PASS; Rust 1.99.1; x86_64; panic=abort; 36 consumers; 280 rejected mutations","HKDF modern operation scratch: PASS; Rust 1.99.1; x86_64; panic=unwind; 36 consumers; 280 rejected mutations","HKDF modern operation scratch: PASS; Rust 1.100.1; x86_64; panic=abort; 36 consumers; 280 rejected mutations","HKDF modern operation scratch: PASS; Rust 1.100.1; x86_64; panic=unwind; 36 consumers; 280 rejected mutations","HKDF modern operation scratch complete: 6 configurations;"]
 
 [[checks]]
 component = "legacy_hkdf"
@@ -6129,7 +6129,7 @@ timeout_seconds = 1200
 contains = ["HKDF legacy operation scratch: PASS; Rust 1.90.0; x86_64; panic=abort; 3 consumers; 25 rejected mutations","HKDF legacy operation scratch: PASS; Rust 1.90.0; x86_64; panic=unwind; 3 consumers; 25 rejected mutations","HKDF legacy operation scratch: PASS; Rust 1.99.1; x86_64; panic=abort; 3 consumers; 25 rejected mutations","HKDF legacy operation scratch: PASS; Rust 1.99.1; x86_64; panic=unwind; 3 consumers; 25 rejected mutations","HKDF legacy operation scratch complete: 4 configurations;"]
 
 [groups.hkdf-owner-codegen]
-paths = ["assurance/hkdf-owner-cleanup/Cargo.toml", "assurance/hkdf-owner-cleanup/Cargo.lock", "assurance/hkdf-owner-cleanup/src", "scripts/hkdf/check-hkdf-owner-cleanup.py", "scripts/hkdf/hkdf_owner_codegen.py", "scripts/hmac/hmac_engine_codegen.py", "scripts/hmac/hmac_verifiers.py", "scripts/repository/facade_cargo_environment.py"]
+paths = ["scripts/hkdf/hkdf_cleanup.py", "assurance/hkdf-owner-cleanup/Cargo.toml", "assurance/hkdf-owner-cleanup/Cargo.lock", "assurance/hkdf-owner-cleanup/src", "scripts/hkdf/check-hkdf-owner-cleanup.py", "scripts/hkdf/hkdf_owner_codegen.py", "scripts/hmac/hmac_engine_codegen.py", "scripts/hmac/hmac_verifiers.py", "scripts/repository/facade_cargo_environment.py"]
 optional_paths = ["assurance/hkdf-owner-cleanup/build.rs"]
 [[groups.hkdf-owner-codegen.tools]]
 program = "python3"
@@ -6139,16 +6139,16 @@ component = "hkdf"
 id = "owner-dispatch"
 category = "compiler"
 name = "Modern HKDF owned-region destructor dispatch"
-establishes = "12 real public PRK/output consumers on x86_64, Rust 1.90.0 and 1.99.1, abort and unwind profiles. Symbolic descriptor tracking checks normal/recoverable-unwind dispatch with exact owned pointer and length, including empty output. Each build rejects 12 broken LLVM controls. Delegates to the existing core destructor; not scratch, full derivation, whole-frame erasure or side-channel qualification."
+establishes = "20 public PRK/output consumers for six SHA-2 and four SHA-3 identities on x86_64, Rust 1.90.0, 1.99.1 and 1.100.1, abort and unwind profiles. Symbolic descriptor tracking checks normal/recoverable-unwind dispatch with exact owned pointer and length, including empty output. Each build rejects 12 broken LLVM controls. Delegates to the existing core destructor; not scratch, full derivation, whole-frame erasure or side-channel qualification."
 command = ["python3", "scripts/hkdf/check-hkdf-owner-cleanup.py", "modern"]
 cwd = "."
-inputs = ["compiler", "hkdf-msrv", "hkdf-owner-codegen", "hkdf-composition", "hash-core", "sha2-source", "sha3-source", "hmac-source", "kmac-source", "tuplehash-source", "parallelhash-source"]
+inputs = ["compiler", "current-public-api-compiler", "hkdf-msrv", "hkdf-owner-codegen", "hkdf-composition", "hash-core", "sha2-source", "sha3-source", "hmac-source", "kmac-source", "tuplehash-source", "parallelhash-source"]
 environment = { RUSTUP_AUTO_INSTALL = "0" }
 reject_environment = ["RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "RUSTC", "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER", "CARGO_BUILD_TARGET"]
 platform = "linux-x86_64"
 timeout_seconds = 1200
 [checks.success]
-contains = ["HKDF modern owner dispatch: PASS; Rust 1.90.0; x86_64; panic=abort; 12 probes; 12 rejected mutations", "HKDF modern owner dispatch: PASS; Rust 1.90.0; x86_64; panic=unwind; 12 probes; 12 rejected mutations", "HKDF modern owner dispatch: PASS; Rust 1.99.1; x86_64; panic=abort; 12 probes; 12 rejected mutations", "HKDF modern owner dispatch: PASS; Rust 1.99.1; x86_64; panic=unwind; 12 probes; 12 rejected mutations", "HKDF modern owner dispatch complete: 4 configurations;"]
+contains = ["HKDF modern owner dispatch: PASS; Rust 1.90.0; x86_64; panic=abort; 20 probes; 12 rejected mutations","HKDF modern owner dispatch: PASS; Rust 1.90.0; x86_64; panic=unwind; 20 probes; 12 rejected mutations","HKDF modern owner dispatch: PASS; Rust 1.99.1; x86_64; panic=abort; 20 probes; 12 rejected mutations","HKDF modern owner dispatch: PASS; Rust 1.99.1; x86_64; panic=unwind; 20 probes; 12 rejected mutations","HKDF modern owner dispatch: PASS; Rust 1.100.1; x86_64; panic=abort; 20 probes; 12 rejected mutations","HKDF modern owner dispatch: PASS; Rust 1.100.1; x86_64; panic=unwind; 20 probes; 12 rejected mutations","HKDF modern owner dispatch complete: 6 configurations;"]
 
 [[checks]]
 component = "legacy_hkdf"
@@ -6175,7 +6175,7 @@ component = "hkdf"
 id = "optimized-derivation"
 category = "optimized"
 name = "Modern HKDF optimized vectors and lifecycle"
-establishes = "8 existing vector, bounds and caller-buffer lifecycle tests under the workspace release optimization profile on Rust 1.99.1. Test harness uses recoverable unwind; this is not a panic-abort cleanup, emitted-code, timing or spill-erasure proof."
+establishes = "10 SHA-2/SHA-3 vector, bounds and caller-buffer lifecycle tests under the workspace release optimization profile on Rust 1.99.1. Test harness uses recoverable unwind; this is not a panic-abort cleanup, emitted-code, timing or spill-erasure proof."
 command = ["cargo", "+1.99.1", "test", "--locked", "--offline", "--release", "-p", "brynja-crypto", "--no-default-features", "--test", "hkdf_derivation"]
 cwd = "."
 inputs = ["compiler", "hkdf-optimized", "hkdf-composition", "hash-core", "sha2-source", "sha3-source", "hmac-source", "kmac-source", "tuplehash-source", "parallelhash-source", "hkdf-derivation"]
@@ -6183,9 +6183,9 @@ environment = { RUSTUP_AUTO_INSTALL = "0" }
 reject_environment = ["RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "RUSTDOCFLAGS", "CARGO_BUILD_TARGET", "RUSTC", "RUSTDOC", "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER", "CARGO_PROFILE_RELEASE_OPT_LEVEL", "CARGO_PROFILE_RELEASE_LTO", "CARGO_PROFILE_RELEASE_CODEGEN_UNITS", "CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS", "CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS", "CARGO_PROFILE_RELEASE_PANIC"]
 timeout_seconds = 600
 [checks.success]
-contains = ["test result: ok. 8 passed; 0 failed; 0 ignored;"]
-minimum_tests = 8
-exact_tests = 8
+contains = ["test result: ok. 10 passed; 0 failed; 0 ignored;"]
+minimum_tests = 10
+exact_tests = 10
 
 [[checks]]
 component = "hkdf"
@@ -6304,7 +6304,7 @@ component = "hkdf"
 id = "fault-cleanup"
 category = "fault"
 name = "HKDF injected errors, unwinds and live scratch cleanup"
-establishes = "Five unit tests inject errors/unwinds at every instrumented Extract/import/three-block Expand boundary, across six modern identities, including TLS label scratch. Observe scratch before storage dies and caller output after interruption. Not leaf-HMAC fault injection, abort/spill erasure or symbolic proof."
+establishes = "Five unit tests cover injected errors/unwinds for Extract and three-block Expand across ten SHA-2/SHA-3 identities, plus SHA-256 import and TLS label scratch. Observe scratch before storage dies and caller output after interruption. Not leaf-HMAC fault injection, abort/spill erasure or symbolic proof."
 command = ["cargo", "+1.99.1", "test", "--locked", "--offline", "-p", "brynja-crypto", "--no-default-features", "--lib", "hkdf_fault_"]
 cwd = "."
 inputs = ["compiler", "hkdf-composition", "hash-core", "sha2-source", "sha3-source", "hmac-source", "kmac-source", "tuplehash-source", "parallelhash-source"]
@@ -6424,47 +6424,47 @@ component = "hkdf"
 id = "msrv-derivation"
 category = "matrix"
 name = "Modern HKDF derivation on Rust 1.90.0"
-establishes = "The same eight modern HKDF vector/lifecycle tests on the declared minimum Rust version; host portable build only, not a full compiler/target matrix."
+establishes = "The same ten modern HKDF vector/lifecycle tests on the declared minimum Rust version; host portable build only, not a full compiler/target matrix."
 command = ["cargo", "+1.90.0", "test", "--locked", "--offline", "-p", "brynja-crypto", "--no-default-features", "--test", "hkdf_derivation"]
 cwd = "."
 inputs = ["hkdf-msrv", "hkdf-composition", "hkdf-derivation", "hash-core", "sha2-source", "sha3-source", "hmac-source", "kmac-source", "tuplehash-source", "parallelhash-source"]
 reject_environment = ["RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "RUSTDOCFLAGS", "CARGO_BUILD_TARGET", "RUSTC", "RUSTDOC", "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER"]
 timeout_seconds = 600
 [checks.success]
-contains = ["test result: ok. 8 passed; 0 failed; 0 ignored;"]
-minimum_tests = 8
-exact_tests = 8
+contains = ["test result: ok. 10 passed; 0 failed; 0 ignored;"]
+minimum_tests = 10
+exact_tests = 10
 
 [[checks]]
 component = "hkdf"
 id = "derivation"
 name = "Modern HKDF vectors, bounds and caller-buffer lifecycle"
-establishes = "RFC 5869 SHA-256 A.1-A.3, independent answers and counter-255 limits for all six standard SHA-2 identities, TLS label derivation, import/reuse, public failure atomicity and output/PRK Drop/unwind. Not fault-injection, compiler cleanup qualification, SHA-1 or a formal proof."
+establishes = "RFC 5869 SHA-256 A.1-A.3, independent answers and counter-255 limits for all six SHA-2 and four SHA-3 identities, SHA-2 TLS label derivation, import/reuse at SHA-3 block boundaries, public failure atomicity and output/PRK Drop/unwind. Not fault-injection, compiler cleanup qualification, SHA-1 or a formal proof."
 command = ["cargo", "+1.99.1", "test", "--locked", "--offline", "-p", "brynja-crypto", "--no-default-features", "--test", "hkdf_derivation"]
 cwd = "."
 inputs = ["compiler", "hkdf-composition", "hkdf-derivation", "hash-core", "sha2-source", "sha3-source", "hmac-source", "kmac-source", "tuplehash-source", "parallelhash-source"]
 reject_environment = ["RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "RUSTDOCFLAGS", "CARGO_BUILD_TARGET", "RUSTC", "RUSTDOC", "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER"]
 timeout_seconds = 600
 [checks.success]
-contains = ["test result: ok. 8 passed; 0 failed; 0 ignored;"]
-minimum_tests = 8
-exact_tests = 8
+contains = ["test result: ok. 10 passed; 0 failed; 0 ignored;"]
+minimum_tests = 10
+exact_tests = 10
 
 [[checks]]
 component = "hkdf"
 id = "ownership"
 category = "compile-fail"
 name = "HKDF ownership and admission API contracts"
-establishes = "One positive usage doctest and seven compile-fail examples for algorithm admission, affine/local ownership and disjoint borrowing. Not runtime fault injection or proof of physical secret erasure."
-command = ["cargo", "+1.99.1", "test", "--locked", "--offline", "-p", "brynja-crypto", "--no-default-features", "--doc", "hkdf::derive"]
+establishes = "One positive usage doctest and eight compile-fail examples for algorithm and TLS label admission, affine/local ownership and disjoint borrowing. Not runtime fault injection or proof of physical secret erasure."
+command = ["cargo", "+1.99.1", "test", "--locked", "--offline", "-p", "brynja-crypto", "--no-default-features", "--doc", "--", "hkdf::derive", "hkdf::TlsLabelAlgorithm"]
 cwd = "."
 inputs = ["compiler", "hkdf-rustdoc", "hkdf-composition", "hash-core", "sha2-source", "sha3-source", "hmac-source", "kmac-source", "tuplehash-source", "parallelhash-source"]
 reject_environment = ["RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "RUSTDOCFLAGS", "CARGO_BUILD_TARGET", "RUSTC", "RUSTDOC", "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER"]
 timeout_seconds = 600
 [checks.success]
 contains = ["test result: ok."]
-minimum_tests = 8
-exact_tests = 8
+minimum_tests = 9
+exact_tests = 9
 
 [groups.hkdf-rustdoc]
 [[groups.hkdf-rustdoc.tools]]

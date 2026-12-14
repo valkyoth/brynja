@@ -15,6 +15,9 @@
 //! process termination are outside Drop-based cleanup. This is not protected
 //! memory. Protocols remain responsible for input entropy and domain separation;
 //! HKDF is not password hashing. TLS labels do not implement a TLS key schedule.
+//!
+//! Optimized Linux x86-64 checks cover owner and scratch clearing calls for
+//! both families. The HKDF timing results cover only SHA-2, not SHA-3.
 
 #![forbid(unsafe_code)]
 
@@ -24,16 +27,28 @@ pub use brynja_mac_hmac::{
 };
 pub use derive::{Algorithm, DerivedKey, Error, Prk};
 
-/// Original six SHA-2 identities supported by both TLS label helpers.
-/// Generic wrappers that use these helpers must use this narrower bound.
-/// A protocol must still enforce the hash required by its negotiated suite.
-pub trait TlsLabelAlgorithm: Algorithm {}
-impl TlsLabelAlgorithm for Sha224 {}
-impl TlsLabelAlgorithm for Sha256 {}
-impl TlsLabelAlgorithm for Sha384 {}
-impl TlsLabelAlgorithm for Sha512 {}
-impl TlsLabelAlgorithm for Sha512_224 {}
-impl TlsLabelAlgorithm for Sha512_256 {}
+mod tls_sealed {
+    pub trait Label {}
+    impl Label for super::Sha224 {}
+    impl Label for super::Sha256 {}
+    impl Label for super::Sha384 {}
+    impl Label for super::Sha512 {}
+    impl Label for super::Sha512_224 {}
+    impl Label for super::Sha512_256 {}
+}
+
+/// Sealed set of six SHA-2 identities supported by both label helpers.
+/// This bound permits label framing, not cipher-suite selection. For example,
+/// [RFC 8446 suites](https://www.rfc-editor.org/rfc/rfc8446#appendix-B.4)
+/// specify SHA-256 or SHA-384; callers must enforce the negotiated hash.
+///
+/// ```compile_fail,E0277
+/// use brynja_crypto::hkdf::{Sha3_256, TlsLabelAlgorithm};
+/// fn require<A: TlsLabelAlgorithm>() {}
+/// require::<Sha3_256>();
+/// ```
+pub trait TlsLabelAlgorithm: Algorithm + tls_sealed::Label {}
+impl<A: Algorithm + tls_sealed::Label> TlsLabelAlgorithm for A {}
 
 mod parameters;
 pub use parameters::{ExpansionLength, ParameterError, Tls13Label};

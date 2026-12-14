@@ -209,15 +209,18 @@ class RegistryTests(AeadRegistryCases, AesRegistryCases, unittest.TestCase):
             for dependency in CLOSURES[package] | {package}:
                 self.assertIn(f'crates/{dependency}/src', paths)
             self.assertIn('assurance/hkdf-owner-cleanup/Cargo.lock', paths)
-            self.assertEqual(len(check['success']['contains']), 5)
-            for compiler in ('1.90.0', '1.99.1'):
+            compilers = ('1.90.0', '1.99.1', '1.100.1') if family == 'modern' else ('1.90.0', '1.99.1')
+            probes = 20 if family == 'modern' else 2
+            signals = check['success']['contains']
+            self.assertEqual(len(signals), 2 * len(compilers) + 1)
+            for compiler in compilers:
                 for panic in ('abort', 'unwind'):
-                    self.assertTrue(any(f'Rust {compiler}; x86_64; panic={panic};' in signal
-                                        for signal in check['success']['contains']))
+                    self.assertIn(f'HKDF {family} owner dispatch: PASS; Rust {compiler}; x86_64; '
+                                  f'panic={panic}; {probes} probes; 12 rejected mutations', signals)
 
     def test_hkdf_operation_compiler_checks_are_separate_and_scoped(self):
         for component, family, package, consumers, mutations in (
-                ('hkdf', 'modern', 'brynja-crypto', 24, 180),
+                ('hkdf', 'modern', 'brynja-crypto', 36, 280),
                 ('legacy_hkdf', 'legacy', 'brynja-legacy-hkdf', 3, 25)):
             check, = [c for c in self.registry['checks']
                       if c['component'] == component and c['id'] == 'operation-scratch']
@@ -235,8 +238,9 @@ class RegistryTests(AeadRegistryCases, AesRegistryCases, unittest.TestCase):
             else:
                 self.assertIn('hkdf-optimized', check['inputs'])
             signals = check['success']['contains']
-            self.assertEqual(len(signals), 5)
-            for compiler in ('1.90.0', '1.99.1'):
+            compilers = ('1.90.0', '1.99.1', '1.100.1') if family == 'modern' else ('1.90.0', '1.99.1')
+            self.assertEqual(len(signals), 2 * len(compilers) + 1)
+            for compiler in compilers:
                 for panic in ('abort', 'unwind'):
                     self.assertIn(f'HKDF {family} operation scratch: PASS; Rust {compiler}; x86_64; '
                                   f'panic={panic}; {consumers} consumers; {mutations} rejected mutations', signals)
@@ -264,6 +268,29 @@ class RegistryTests(AeadRegistryCases, AesRegistryCases, unittest.TestCase):
     def test_hkdf_dynamic_bindings_and_negative_controls(self):
         hkdf_dynamic.validate(self.registry, CLOSURES)
         hkdf_dynamic.negative_controls(self.registry, CLOSURES)
+
+    def test_hkdf_derivation_population_and_assurance_scope(self):
+        checks = {c['id']: c for c in self.registry['checks'] if c['component'] == 'hkdf'}
+        source = (ROOT / 'crates/brynja-crypto/tests/hkdf_derivation.rs').read_text()
+        tests = re.findall(r'(?m)^#\[test\]\s*fn (\w+)\(', source)
+        self.assertIn('sha3_import_at_and_above_each_hmac_block_size', tests)
+        for name in ('derivation', 'optimized-derivation', 'msrv-derivation', 'asan-derivation'):
+            check = checks[name]
+            self.assertEqual(check['command'][-2:], ['--test', 'hkdf_derivation'])
+            self.assertEqual(check['success']['minimum_tests'], len(tests))
+            self.assertEqual(check['success']['exact_tests'], len(tests))
+        self.assertEqual(checks['ownership']['command'][-4:],
+                         ['--doc', '--', 'hkdf::derive', 'hkdf::TlsLabelAlgorithm'])
+        self.assertEqual(checks['ownership']['success']['exact_tests'], 9)
+        self.assertIn('SHA-2 only; excludes SHA-3', checks['timing-screen']['establishes'])
+        for name in ('owner-dispatch', 'operation-scratch'):
+            self.assertIn('six SHA-2 and four SHA-3', checks[name]['establishes'])
+            self.assertIn('current-public-api-compiler', checks[name]['inputs'])
+            for component in ('hkdf', 'legacy_hkdf'):
+                check, = [c for c in self.registry['checks']
+                          if c['component'] == component and c['id'] == name]
+                paths = {p for group in check['inputs'] for p in self.registry['groups'][group].get('paths', [])}
+                self.assertIn('scripts/hkdf/hkdf_cleanup.py', paths)
 
     def test_hkdf_private_encoder_keeps_wire_and_public_boundary_coverage(self):
         checks = {c['id']: c for c in self.registry['checks'] if c['component'] == 'hkdf'}

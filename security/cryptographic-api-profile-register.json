@@ -25640,7 +25640,7 @@
       ]
     }
   ],
-  "policy_sha256": "1e5f356224a6d7d53b34ee14a8c8d55397dfab3b15198809d043db20ac41867a",
+  "policy_sha256": "0cef00350c092fad77beb8159e1b469a74d8d49d87463a0e1025edb226494687",
   "registered_secret_owners": [
     {
       "capability": "algorithm.hkdf",
@@ -25675,7 +25675,7 @@
         "python3 scripts/hkdf/check-hkdf-operation-cleanup.py modern",
         "python3 scripts/hkdf/check-hkdf-operation-cleanup.py legacy"
       ],
-      "compiler_scope": "public-owner-and-operation-scratch-dispatch-x86_64-rust-1.90.0-and-1.99.1-abort-and-unwind",
+      "compiler_scope": "public-owner-and-operation-scratch-dispatch-x86_64-abort-and-unwind-sha2-sha3-rust-1.90.0-1.99.1-1.100.1-legacy-1.90.0-1.99.1",
       "delegated_owners": [
         "core.owned-secret-region",
         "core.secret-region-initialization",
@@ -25685,6 +25685,7 @@
         "crates/brynja-crypto/tests/hkdf_derivation.rs",
         "crates/brynja-legacy-hkdf/tests/derivation.rs",
         "assurance/hkdf-owner-cleanup/src/lib.rs",
+        "scripts/hkdf/hkdf_cleanup.py",
         "scripts/hkdf/check-hkdf-owner-cleanup.py",
         "scripts/hkdf/hkdf_owner_codegen.py",
         "scripts/cryptography/test-hkdf-owner-contract.py",

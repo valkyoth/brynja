@@ -10,7 +10,10 @@ The [20 packaged HKDF executables](../assurance/hkdf-public-api/v0.35.3-platform
 passed five tests each on Linux x86-64, ARM64 and RV64, macOS ARM64 and
 Windows x64 MSVC. Each host ran both modern import paths for Rust 1.90.0
 and 1.100.1. These are portable functional checks, not timing measurements,
-enclave runs or independent validation. See [the test contract](assurance/hkdf-public-api.md).
+enclave runs or independent validation. Separate [optimized cleanup checks](assurance/hkdf-public-api.md#compiled-cleanup-v0353)
+cover all ten modern identities on Linux x86-64. The modern HKDF timing
+results cover SHA-2 only, not the four SHA-3 identities.
+See [the test contract](assurance/hkdf-public-api.md#sha-3-coverage-and-limits).
 
 The [signed v0.35.2 milestone](../release-notes/RELEASE_NOTES_0.35.2.md)
 closed joint acceptance of [DER, BER and CER](x690.md) after the scoped

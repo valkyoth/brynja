@@ -3,7 +3,7 @@
 #![forbid(unsafe_code)]
 
 macro_rules! operations {
-    ($module:ident, $algorithm:ident) => {
+    ($module:ident, $algorithm:ident $(, $label:ident)?) => {
         pub mod $module {
             use brynja_crypto::hkdf::{DerivedKey, Error, Prk, $algorithm};
 
@@ -34,8 +34,10 @@ macro_rules! operations {
                 prk.expand_parts(info, output)
             }
 
+            // Only the six SHA-2 identities support the TLS label helper.
+            $(
             #[inline(never)]
-            pub fn label<'a>(
+            pub fn $label<'a>(
                 prk: &Prk<'_, $algorithm>,
                 label: &[u8],
                 context: &[u8],
@@ -43,13 +45,18 @@ macro_rules! operations {
             ) -> Result<DerivedKey<'a, $algorithm>, Error> {
                 prk.expand_label(label, context, output)
             }
+            )?
         }
     };
 }
 
-operations!(sha224, Sha224);
-operations!(sha256, Sha256);
-operations!(sha384, Sha384);
-operations!(sha512, Sha512);
-operations!(sha512_224, Sha512_224);
-operations!(sha512_256, Sha512_256);
+operations!(sha224, Sha224, label);
+operations!(sha256, Sha256, label);
+operations!(sha384, Sha384, label);
+operations!(sha512, Sha512, label);
+operations!(sha512_224, Sha512_224, label);
+operations!(sha512_256, Sha512_256, label);
+operations!(sha3_224, Sha3_224);
+operations!(sha3_256, Sha3_256);
+operations!(sha3_384, Sha3_384);
+operations!(sha3_512, Sha3_512);

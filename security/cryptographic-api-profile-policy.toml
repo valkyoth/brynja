@@ -440,9 +440,9 @@ cleanup_model = "transitive-owned-fields-and-consuming-handoffs"
 delegated_owners = ["core.owned-secret-region","core.secret-region-initialization","registered.algorithm.hmac"]
 cleanup_bindings = ["crates/brynja-crypto/src/hkdf/derive.rs#DerivedKey","crates/brynja-crypto/src/hkdf/derive.rs#Scratch::drop","crates/brynja-legacy-hkdf/src/lib.rs#Sha1Prk","crates/brynja-legacy-hkdf/src/lib.rs#DerivedKey","crates/brynja-legacy-hkdf/src/lib.rs#Scratch::drop","crates/brynja-core/src/secret_memory.rs#OwnedSecretRegion"]
 compiler_checks = ["python3 scripts/hkdf/check-hkdf-owner-cleanup.py modern","python3 scripts/hkdf/check-hkdf-owner-cleanup.py legacy","python3 scripts/hkdf/check-hkdf-operation-cleanup.py modern","python3 scripts/hkdf/check-hkdf-operation-cleanup.py legacy"]
-compiler_scope = "public-owner-and-operation-scratch-dispatch-x86_64-rust-1.90.0-and-1.99.1-abort-and-unwind"
+compiler_scope = "public-owner-and-operation-scratch-dispatch-x86_64-abort-and-unwind-sha2-sha3-rust-1.90.0-1.99.1-1.100.1-legacy-1.90.0-1.99.1"
 qualification = "side-channel-qualification-and-independent-review-pending"
-evidence = ["crates/brynja-crypto/tests/hkdf_derivation.rs","crates/brynja-legacy-hkdf/tests/derivation.rs","assurance/hkdf-owner-cleanup/src/lib.rs","scripts/hkdf/check-hkdf-owner-cleanup.py","scripts/hkdf/hkdf_owner_codegen.py","scripts/cryptography/test-hkdf-owner-contract.py","assurance/hkdf-operation-cleanup/src/lib.rs","scripts/hkdf/check-hkdf-operation-cleanup.py","scripts/hkdf/hkdf_operation_codegen.py"]
+evidence = ["crates/brynja-crypto/tests/hkdf_derivation.rs","crates/brynja-legacy-hkdf/tests/derivation.rs","assurance/hkdf-owner-cleanup/src/lib.rs","scripts/hkdf/hkdf_cleanup.py","scripts/hkdf/check-hkdf-owner-cleanup.py","scripts/hkdf/hkdf_owner_codegen.py","scripts/cryptography/test-hkdf-owner-contract.py","assurance/hkdf-operation-cleanup/src/lib.rs","scripts/hkdf/check-hkdf-operation-cleanup.py","scripts/hkdf/hkdf_operation_codegen.py"]
 storage = "caller-backed-regions-with-fixed-operation-scratch"
 output_classification = "typed-secret-owned"
 partial_failure_policy = "clear-complete-secret-destination"
@@ -4192,15 +4192,15 @@ sha256 = "c83cd9d9f454a2f5856d2734e91f77fc38af389f9057523046d372037b2eeb61"
 
 [[reviewed-source]]
 path = "assurance/hkdf-owner-cleanup/src/lib.rs"
-sha256 = "032218b62332bfd42653aa23c673849e00cb8a27ef41de9239e598e3753dfe42"
+sha256 = "feade93160284dc3d928886e51d095e6eb52f4bd6b67ed4975bc72253c7a3225"
 
 [[reviewed-source]]
 path = "crates/brynja-crypto/src/hkdf.rs"
-sha256 = "4de49f2c578b5a0c4c817e1849c06e05da07353a5c21c5429c253965302cc337"
+sha256 = "49dd9da9a6d0b0b0f0ab25cfa5cb3cd6919544a6913e5c2071554ae2d730fc9f"
 
 [[reviewed-source]]
 path = "crates/brynja-crypto/src/hkdf/derive.rs"
-sha256 = "3d2f39190311fb3a15bd924ad86ab6fd2ed6b00973bf657228befcd77e63b32d"
+sha256 = "ecffc6168581ed265e59e96bea4e7acdc3aaef9e3f48e07d5fa98e563810cf1f"
 
 [[reviewed-source]]
 path = "crates/brynja-legacy-hkdf/src/lib.rs"
@@ -4208,19 +4208,23 @@ sha256 = "af6a20ba7e778f28557d0e4c3198e9f245b35ef88b9ba80ec5f9ff6947acd526"
 
 [[reviewed-source]]
 path = "scripts/cryptography/hkdf_owner_contract.py"
-sha256 = "2b164646a752debed3871c1b88367ea7882722c8055cd8b1cc1a97673a0b1e51"
+sha256 = "b74afd991e49d5e2562d37df1ba799ecec9d9a340a2c1f472efb8ddc8e5f9cb1"
 
 [[reviewed-source]]
 path = "scripts/cryptography/test-hkdf-owner-contract.py"
-sha256 = "c6e79082746777b931134fd3e372ea7ef5b12319277121012e6d8a82c0e46026"
+sha256 = "0c23b9babe537d41bf36bf9f7b4d09ecd9749bdce585a5cfb9a9ba08e72e2b4e"
 
 [[reviewed-source]]
 path = "scripts/hkdf/check-hkdf-owner-cleanup.py"
-sha256 = "38f99debcc6b8d847ff5fc875d1f34dd0a0638d2816c0e4c397333474b0c32da"
+sha256 = "788c4f012cd42e27293c2671ac6c2a1e11f50d98dce5d7fb966b25cee1abf935"
 
 [[reviewed-source]]
 path = "scripts/hkdf/hkdf_owner_codegen.py"
-sha256 = "ab151a32ba6bdb75280896ba66fea36956e019d2e890433195fa63dfb80eb2dc"
+sha256 = "28f89ec227498673f9d4f3a8efbf00f5bdc98d6a7ddfb2834f3e1684e3d76456"
+
+[[reviewed-source]]
+path = "scripts/hkdf/hkdf_cleanup.py"
+sha256 = "36547ee238d3c0c208e74e3027f698ee3c2170d26113aae454feef4bc1489d8c"
 
 [[reviewed-source]]
 path = "assurance/hkdf-operation-cleanup/Cargo.lock"
@@ -4232,15 +4236,15 @@ sha256 = "73bc037875e6d7495cf00a8fcf109918b529d3d0cf05c4f57ffe16514827a3c8"
 
 [[reviewed-source]]
 path = "assurance/hkdf-operation-cleanup/src/lib.rs"
-sha256 = "cad22c38faad9ed757981bbc29d4d3b007aa5895e5f8ff9cf93b5f6ee8d13a10"
+sha256 = "235b7e511fa0edeffd6c0ced26085ebb609759f40edda2715f24c05ae9d2f2e8"
 
 [[reviewed-source]]
 path = "scripts/hkdf/check-hkdf-operation-cleanup.py"
-sha256 = "b1b6e49977f8f16700460f3146bc593353b1f0687af895281c09c685affe295b"
+sha256 = "eb68a27038ec48cbbfa997b1209e4e660701f5e0e1907a56bcef7fc36d838aee"
 
 [[reviewed-source]]
 path = "scripts/hkdf/hkdf_operation_codegen.py"
-sha256 = "60b44151f2415745aeb89c154264c13615ebd5e3d076ee030a646a5e1a800be0"
+sha256 = "2d2590e33d6aa8265a5dcd513b7b4037b037da869c228a7d035df8da16ef2bdf"
 
 [[reviewed-source]]
 path = "crates/brynja-cipher-aes/src/aes/portable/wide.rs"

@@ -250,6 +250,12 @@ remain pending; see the [threat model](threat-model.md#aes-128-block-boundary-v0
 
 ## HKDF development contract (v0.26.0)
 
+The table below records the original v0.26.0 scope. In v0.35.3, generic
+Extract/Expand also accepts [four SHA-3 identities](assurance/hkdf-public-api.md#sha-3-coverage-and-limits).
+The [compiled cleanup checks](assurance/hkdf-public-api.md#compiled-cleanup-v0353)
+now cover both families. TLS label framing and existing timing measurements
+in the modern crate remain SHA-2 only.
+
 This section describes the implemented portable composition, not a release
 approval or independent verification. Modern code lives in
 [`brynja-crypto/src/hkdf`](../crates/brynja-crypto/src/hkdf.rs); historical SHA-1

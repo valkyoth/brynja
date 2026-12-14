@@ -7,7 +7,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hmac"))
 import hmac_engine_codegen as graph
 import hmac_engine_scratch as scratch
 
-IDENTITIES = ("sha224", "sha256", "sha384", "sha512", "sha512_224", "sha512_256")
+SHA2 = ("sha224", "sha256", "sha384", "sha512", "sha512_224", "sha512_256")
+SHA3 = ("sha3_224", "sha3_256", "sha3_384", "sha3_512")
 ROLES = {"extract": {"block": 64}, "expand": {"block": 64, "previous": 64},
          "expand_parts": {"block": 64, "previous": 64},
          "label": {"encoded": 514}}
@@ -46,11 +47,14 @@ def consumers(llvm, family):
                 body = operation_body(body, op, family, definitions, aliases)
             result["sha1", op] = body
         return result
-    for identity in IDENTITIES:
+    for identity in (*SHA2, *SHA3):
         for op in ROLES:
             suffix = "29brynja_hkdf_operation_cleanup" + str(len(identity)) + identity + str(len(op)) + op
             names = [name for name in (*definitions, *aliases)
                      if re.search(suffix + r"(?:17h[0-9a-f]+E)?$", name)]
+            if identity in SHA3 and op == "label":
+                require(not names, "unexpected SHA-3 label consumer")
+                continue
             require(len(names) == 1, "missing/ambiguous public consumer " + identity + "/" + op)
             body = graph.resolve(names[0], definitions, aliases)[1]
             result[identity, op] = operation_body(body, op, family, definitions, aliases)

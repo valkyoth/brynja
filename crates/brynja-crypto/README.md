@@ -97,16 +97,24 @@ assert_eq!(output, [0; 16]);
 
 Generic Extract and Expand use the `Algorithm` bound. Wrappers calling
 `expand_label` or `expand_tls13` must use `TlsLabelAlgorithm` instead.
-Those helpers still accept only the six named SHA-2 identities; they do
-not select a TLS or HPKE suite.
+Those helpers accept the six named SHA-2 identities for framing. They do
+not select a TLS or HPKE suite. Use the hash specified by the negotiated
+suite (SHA-256 or SHA-384 for the suites in RFC 8446).
 
 The portable `hkdf` module uses caller-backed `Prk`/`DerivedKey` clearing owners and no
 allocation or implicit backend selection. Import requires an already
 pseudorandom key; it does not replace Extract for raw input key material.
+Bound imported key lengths: SHA3-512 rehashes a key longer than 72 bytes
+for every output block. Extract produces a 64-byte SHA3-512 key.
 Public length/label rejections leave output unchanged; errors after secret
 output initialization clear the destination. Dropping a successful owner clears
 its buffer. Application copies, forgotten owners, compiler spills, aborts and
 host-memory protection remain outside those cleanup guarantees.
+
+For all ten identities, optimized Linux x86-64 builds were checked for
+calls to clear the owned regions and named HKDF scratch buffers. These
+checks do not cover compiler copies or prove that a whole stack frame
+is erased. The modern HKDF timing observations cover SHA-2 only, not SHA-3.
 See `hkdf::Prk` API examples and `brynja-verify hkdf` for scoped observations;
 these results are neither a full HKDF assessment nor a release gate.
 Historical HKDF-SHA-1 is available only through the separate compatibility crate

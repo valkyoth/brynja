@@ -35,6 +35,10 @@ and compiler endpoints. See [coverage and limits](VERIFICATION_STATUS.md#portabl
 
 ## HKDF development evidence (v0.26.0)
 
+For the [v0.35.3 SHA-3 extension](assurance/hkdf-public-api.md#sha-3-coverage-and-limits),
+see the [new compiled cleanup scope](assurance/hkdf-public-api.md#compiled-cleanup-v0353).
+The older SHA-2 timing results below do not apply to SHA-3.
+
 The live, scoped observations are in [verification results](VERIFICATION_RESULTS.md)
 and [`verification/results.json`](../verification/results.json), with stable
 definitions in [`verification/checks.toml`](../verification/checks.toml).
@@ -42,7 +46,7 @@ Inspect using `brynja-verify hkdf` or `brynja-verify legacy_hkdf`; these command
 run no tests. `show COMPONENT CHECK` gives provenance, scope and freshness.
 
 - Modern tests: [`hkdf_derivation.rs`](../crates/brynja-crypto/tests/hkdf_derivation.rs),
-  [`hkdf_parameters.rs`](../crates/brynja-crypto/tests/hkdf_parameters.rs),
+  [`parameter_tests.rs`](../crates/brynja-crypto/src/hkdf/parameter_tests.rs),
   production-module doctests and private fault/cleanup tests.
 - Legacy tests: [`derivation.rs`](../crates/brynja-legacy-hkdf/tests/derivation.rs),
   crate doctests and private fault/cleanup tests.

@@ -44531,6 +44531,41 @@
         "after": "ace0b148753dcc2bfb7ea9f525e0c878565e43cb58f717893267ad06baf2211c",
         "log": "verification/.runner/logs/2-1793715299003042201.log",
         "log_sha256": "b8b48a159cc0292fc2a98b3a85dd3b476d156469edabeac916469db15a04c63f"
+      },
+      {
+        "id": "2-1797270582481472936",
+        "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint e9a83bde47dbe29e94909df23183a397daed7e88fa2f2813db81755148a993fe",
+        "started": "2026-12-14T17:49:42.481470963Z",
+        "ended": "2026-12-14T17:49:43.594909002Z",
+        "outcome": "passed",
+        "explanation": "completed with registered success signals",
+        "command": [
+          "cargo",
+          "+nightly-2026-09-11",
+          "test",
+          "--locked",
+          "--offline",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "-p",
+          "brynja-crypto",
+          "--no-default-features",
+          "--test",
+          "hkdf_derivation"
+        ],
+        "cwd": ".",
+        "environment": {
+          "ASAN_OPTIONS": "detect_leaks=1:halt_on_error=1:exitcode=1",
+          "CARGO_ENCODED_RUSTFLAGS": "",
+          "CARGO_TARGET_DIR": "target/hkdf-asan",
+          "LSAN_OPTIONS": "exitcode=23",
+          "RUSTFLAGS": "-Zsanitizer=address",
+          "RUSTUP_AUTO_INSTALL": "0"
+        },
+        "before": "03cb258138e17bcb5084d37a87b3d76b7052c2ea0889d2ba3784e49e9933734a",
+        "after": "03cb258138e17bcb5084d37a87b3d76b7052c2ea0889d2ba3784e49e9933734a",
+        "log": "verification/.runner/logs/2-1797270582481472936.log",
+        "log_sha256": "e46ecc72899c6c2d6bf76d558acd45184252ee9a6f77d8e596ea94b9de30355c"
       }
     ],
     "hkdf/asan-fault-cleanup": [
@@ -45198,6 +45233,32 @@
         "after": "48fb26b980a84a1480d611078eed0f140291ee295be41a436277492ee31e3888",
         "log": "verification/.runner/logs/2-1793715420000813941.log",
         "log_sha256": "93481881195c711d8d4e63babcef6fdcad76c03157e8bc01038fda7b9bd273d2"
+      },
+      {
+        "id": "2-1797270562205531140",
+        "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint 63ed722f644b74f0f9e8d521e2ed020d5ea43f9142923af53d643cb884dd6f48",
+        "started": "2026-12-14T17:49:22.205529276Z",
+        "ended": "2026-12-14T17:49:23.34329255Z",
+        "outcome": "passed",
+        "explanation": "completed with registered success signals",
+        "command": [
+          "cargo",
+          "+1.99.1",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "brynja-crypto",
+          "--no-default-features",
+          "--test",
+          "hkdf_derivation"
+        ],
+        "cwd": ".",
+        "environment": {},
+        "before": "034b667b289335d224251402c940b48fb93019a9b810a603833852df5a7312e9",
+        "after": "034b667b289335d224251402c940b48fb93019a9b810a603833852df5a7312e9",
+        "log": "verification/.runner/logs/2-1797270562205531140.log",
+        "log_sha256": "3e6d7dafe0e8cb62068c540e936c8a4db5289d9a56dc647e980e3369df09d15c"
       }
     ],
     "hkdf/fault-cleanup": [
@@ -45356,6 +45417,32 @@
         "after": "1ce843ce810b9bfefb4f359f3fd930f6e1e0fa477585cef1fac428d12526b5ec",
         "log": "verification/.runner/logs/2-1793715418132752439.log",
         "log_sha256": "a3398d5c9dc14883fded85600fc9d6b5140436137fbab215a14c8bba0759cbee"
+      },
+      {
+        "id": "2-1797270579318070921",
+        "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint d9e1005eb163da5dd62c01a91ee71892db7cc9b60c04fd87f21771f839236f5c",
+        "started": "2026-12-14T17:49:39.318069328Z",
+        "ended": "2026-12-14T17:49:40.424899397Z",
+        "outcome": "passed",
+        "explanation": "completed with registered success signals",
+        "command": [
+          "cargo",
+          "+1.99.1",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "brynja-crypto",
+          "--no-default-features",
+          "--lib",
+          "hkdf_fault_"
+        ],
+        "cwd": ".",
+        "environment": {},
+        "before": "69a7c0c542349e296eef96d310c26ecbfb41e7cc411d03a22e03681dfc1ac6ce",
+        "after": "69a7c0c542349e296eef96d310c26ecbfb41e7cc411d03a22e03681dfc1ac6ce",
+        "log": "verification/.runner/logs/2-1797270579318070921.log",
+        "log_sha256": "3fd4f263e5fadbd2aa71dcd8dc07c5cf61bb13aeb77bed846c03bdc672dd1d30"
       }
     ],
     "hkdf/label-aliasing": [
@@ -46647,6 +46734,32 @@
         "after": "f4c81c653924054eb1a1abbaee7489f5835ba76dbdc63a38ad1effec4a369486",
         "log": "verification/.runner/logs/2-1793715418970043666.log",
         "log_sha256": "b7dd0353a1e44b2604f1763157183250571427a72de5bdae6bb47e4ddbbb20a4"
+      },
+      {
+        "id": "2-1797270565468720353",
+        "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint b89bc0adc6f202e213685d8f7f90bb2d2bb50c6f4925491f0f5e4b7282f15e21",
+        "started": "2026-12-14T17:49:25.46871872Z",
+        "ended": "2026-12-14T17:49:26.602718468Z",
+        "outcome": "passed",
+        "explanation": "completed with registered success signals",
+        "command": [
+          "cargo",
+          "+1.90.0",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "brynja-crypto",
+          "--no-default-features",
+          "--test",
+          "hkdf_derivation"
+        ],
+        "cwd": ".",
+        "environment": {},
+        "before": "eb0ac20c6d36a0d0c0713253d5d4a72758b6197879ee800731bf80c38de55225",
+        "after": "eb0ac20c6d36a0d0c0713253d5d4a72758b6197879ee800731bf80c38de55225",
+        "log": "verification/.runner/logs/2-1797270565468720353.log",
+        "log_sha256": "0c11046376cfef59cf04106eea338c43cc8a6583d607bdd38ef5faf06759991a"
       }
     ],
     "hkdf/no-std-thumb": [
@@ -46901,6 +47014,27 @@
         "after": "39f51f216d2869770e7eaf8c822e41375d18f186956c41ebda92db8aa8f41830",
         "log": "verification/.runner/logs/2-1793715398478973753.log",
         "log_sha256": "66e04363199ecdcfb754370d6f2d11d7b78632068f6a3fdbb3c1fc6aeb3505b3"
+      },
+      {
+        "id": "2-1797270550053490459",
+        "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint 943596ce7f952060521d754eda7ce68907e22ef4bbf29e5f6e6b60eac18bb885",
+        "started": "2026-12-14T17:49:10.053488104Z",
+        "ended": "2026-12-14T17:49:19.992826801Z",
+        "outcome": "passed",
+        "explanation": "completed with registered success signals",
+        "command": [
+          "python3",
+          "scripts/hkdf/check-hkdf-operation-cleanup.py",
+          "modern"
+        ],
+        "cwd": ".",
+        "environment": {
+          "RUSTUP_AUTO_INSTALL": "0"
+        },
+        "before": "7af1c4f774470793836ceeae9de5738bde0cb6bf5b5449a8b7ac2ee079f73f0f",
+        "after": "7af1c4f774470793836ceeae9de5738bde0cb6bf5b5449a8b7ac2ee079f73f0f",
+        "log": "verification/.runner/logs/2-1797270550053490459.log",
+        "log_sha256": "9891eded46482c9379a7d8866b15b8b58e1a92316e1b7231f831d72b9a9b6de2"
       }
     ],
     "hkdf/optimized-derivation": [
@@ -47048,6 +47182,35 @@
         "after": "99f946fa4726b2a800bb09774d7437520dbd265f7acb8ea1aefd2252b2b326a5",
         "log": "verification/.runner/logs/2-1793715407935851445.log",
         "log_sha256": "6bafad21371947049b27f3c35a2c85446490a96734ebb0e6642cf1bc343af468"
+      },
+      {
+        "id": "2-1797270568778923755",
+        "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint 4978d519c5c5f0f63ac1ee8e9ccc9926aa4eab58e4eedce40e498ceba2282ce4",
+        "started": "2026-12-14T17:49:28.778921831Z",
+        "ended": "2026-12-14T17:49:33.88335027Z",
+        "outcome": "passed",
+        "explanation": "completed with registered success signals",
+        "command": [
+          "cargo",
+          "+1.99.1",
+          "test",
+          "--locked",
+          "--offline",
+          "--release",
+          "-p",
+          "brynja-crypto",
+          "--no-default-features",
+          "--test",
+          "hkdf_derivation"
+        ],
+        "cwd": ".",
+        "environment": {
+          "RUSTUP_AUTO_INSTALL": "0"
+        },
+        "before": "2695824830455f228450f5b8d868100fc8ded77dc1a437959ab27592a1b8e8a8",
+        "after": "2695824830455f228450f5b8d868100fc8ded77dc1a437959ab27592a1b8e8a8",
+        "log": "verification/.runner/logs/2-1797270568778923755.log",
+        "log_sha256": "fcd436d91c7c92b3624776ed0aa762f8f4f768600b4d9ea8b91bca2ab5492370"
       }
     ],
     "hkdf/optimized-fault-cleanup": [
@@ -47302,6 +47465,27 @@
         "after": "abf7d3040588bcf951b01fecf1ded0ecc382ed0eaf2161b9e68bdb9d1a9b0f76",
         "log": "verification/.runner/logs/2-1793715403950304246.log",
         "log_sha256": "63dfe3e6d92c0c7640a91b7e96c37e6e024e220c53d3abce9d01eb63b2547fb4"
+      },
+      {
+        "id": "2-1797270494135003168",
+        "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint b17f3fc88d92315ef68a1f797a731447a1acc97f9e95eab89be2bb07adee35b2",
+        "started": "2026-12-14T17:48:14.134989372Z",
+        "ended": "2026-12-14T17:48:34.570616696Z",
+        "outcome": "passed",
+        "explanation": "completed with registered success signals",
+        "command": [
+          "python3",
+          "scripts/hkdf/check-hkdf-owner-cleanup.py",
+          "modern"
+        ],
+        "cwd": ".",
+        "environment": {
+          "RUSTUP_AUTO_INSTALL": "0"
+        },
+        "before": "9242859ad5cd2b3faefbd42ab26b96a8305d972d1205b316f4b5da77169f180f",
+        "after": "9242859ad5cd2b3faefbd42ab26b96a8305d972d1205b316f4b5da77169f180f",
+        "log": "verification/.runner/logs/2-1797270494135003168.log",
+        "log_sha256": "77721fec1b1c570603eed8f717ba58be7fd742242480a0c9570c08df69525af0"
       }
     ],
     "hkdf/ownership": [
@@ -47512,6 +47696,34 @@
         "after": "4acdc270924557076164a9516e418248924c00c78cc7cbdab1b381dddb3efbe3",
         "log": "verification/.runner/logs/2-1793715420888299547.log",
         "log_sha256": "4c7253ecb11a7fcf6a5d6c5333c9761a0db9aa604b57fb3502af1d01e84cf79e"
+      },
+      {
+        "id": "2-1797270576099565769",
+        "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint 3e76989c25becf2127fe689372730b9a71c3f6606a789abb9f09d6f7260968d1",
+        "started": "2026-12-14T17:49:36.099564206Z",
+        "ended": "2026-12-14T17:49:37.186763268Z",
+        "outcome": "passed",
+        "explanation": "completed with registered success signals",
+        "command": [
+          "cargo",
+          "+1.99.1",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "brynja-crypto",
+          "--no-default-features",
+          "--doc",
+          "--",
+          "hkdf::derive",
+          "hkdf::TlsLabelAlgorithm"
+        ],
+        "cwd": ".",
+        "environment": {},
+        "before": "234f88ee9a39a8eaf2426b292643e1000a035db11a909595d4c032275cda267b",
+        "after": "234f88ee9a39a8eaf2426b292643e1000a035db11a909595d4c032275cda267b",
+        "log": "verification/.runner/logs/2-1797270576099565769.log",
+        "log_sha256": "30b15b91e66863604a81f830c2298a5fcfc7d17ff16b6b519e605c12963e3a1f"
       }
     ],
     "hkdf/packaged-public-api": [
@@ -47712,6 +47924,28 @@
         "after": "e3e1b12d0ff42204707e21a3c2e83229c729e5fc04c1e50f15b23c6d192c022c",
         "log": "verification/.runner/logs/2-1793889149893821318.log",
         "log_sha256": "f58e62f236bc2623098e69a30ea22339d7919e28c653490ed0f0ce83b4dcf27b"
+      },
+      {
+        "id": "2-1797270756121525262",
+        "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint 2100e1fbfb0ecb92ff0e9853aee56d89d7724bce55355a5761b6eaf26234321f",
+        "started": "2026-12-14T17:52:36.121520964Z",
+        "ended": "2026-12-14T17:52:55.387843728Z",
+        "outcome": "passed",
+        "explanation": "completed with registered success signals",
+        "command": [
+          "python3",
+          "scripts/hkdf/check-hkdf-public-api.py",
+          "--family",
+          "modern"
+        ],
+        "cwd": ".",
+        "environment": {
+          "RUSTUP_AUTO_INSTALL": "0"
+        },
+        "before": "1ca1789da4381072ced5514121af0fe0478acb857efba9fc2d489af8a6c5d717",
+        "after": "1ca1789da4381072ced5514121af0fe0478acb857efba9fc2d489af8a6c5d717",
+        "log": "verification/.runner/logs/2-1797270756121525262.log",
+        "log_sha256": "d7c14eaa256d9ede3bcbc28ebbc8090de63e3fafaf80533757e4fe5b7235dde3"
       }
     ],
     "hkdf/parameters": [
@@ -48065,6 +48299,29 @@
         "after": "2a63d912c9af6f989526133d211233e2af83497db1aa0ffb7e533247a61e3fe3",
         "log": "verification/.runner/logs/2-1793718029799649478.log",
         "log_sha256": "798ccbf43636b397392649058095839736fa2946d89436625ddeeee6853c44d4"
+      },
+      {
+        "id": "2-1797270587033915776",
+        "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint 81fa7c3ff42736ad05cd2f8f83e17519e71e9434c4f85758fb480cc5193c46a9",
+        "started": "2026-12-14T17:49:47.033914133Z",
+        "ended": "2026-12-14T17:52:07.933797679Z",
+        "outcome": "passed",
+        "explanation": "completed with registered success signals",
+        "command": [
+          "python3",
+          "scripts/hkdf/check-hkdf-public-api.py",
+          "--family",
+          "modern",
+          "--matrix"
+        ],
+        "cwd": ".",
+        "environment": {
+          "RUSTUP_AUTO_INSTALL": "0"
+        },
+        "before": "cae684c5a59f02c8e4740e2a2c1ae2cf1568444bcecfd0e5a3d72ee9e416905b",
+        "after": "cae684c5a59f02c8e4740e2a2c1ae2cf1568444bcecfd0e5a3d72ee9e416905b",
+        "log": "verification/.runner/logs/2-1797270587033915776.log",
+        "log_sha256": "f5b7f5882a9e26ce01f6edc0719af41ff6402c47f37e604f9bc610749da40ec8"
       }
     ],
     "hkdf/timing-screen": [
@@ -49551,6 +49808,27 @@
         "after": "7d950d77d2b774a9c3545f4c135b37e8297cb38472059457cc7471af4bc3cda5",
         "log": "verification/.runner/logs/2-1793715661799229084.log",
         "log_sha256": "b71e48b7a7bf0f47c0f147d0cbffa2d0f418b05cf76a144aa0a7e6bb5b0c33d4"
+      },
+      {
+        "id": "2-1797270750569187214",
+        "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint 306a6344e9b8cb24c92ed72c5f99e9da69ee7f27795263e77fd8f5b4f36b27ba",
+        "started": "2026-12-14T17:52:30.56918509Z",
+        "ended": "2026-12-14T17:52:33.568230218Z",
+        "outcome": "passed",
+        "explanation": "completed with registered success signals",
+        "command": [
+          "python3",
+          "scripts/hkdf/check-hkdf-operation-cleanup.py",
+          "legacy"
+        ],
+        "cwd": ".",
+        "environment": {
+          "RUSTUP_AUTO_INSTALL": "0"
+        },
+        "before": "d07af1824fa2052e0753fee0231af2d613b8366344b645a5013fe40e1ac31f57",
+        "after": "d07af1824fa2052e0753fee0231af2d613b8366344b645a5013fe40e1ac31f57",
+        "log": "verification/.runner/logs/2-1797270750569187214.log",
+        "log_sha256": "b71e48b7a7bf0f47c0f147d0cbffa2d0f418b05cf76a144aa0a7e6bb5b0c33d4"
       }
     ],
     "legacy_hkdf/optimized-derivation": [
@@ -49793,6 +50071,27 @@
         "before": "b7b8f90f06e382d8c9456207d28bd7abf03883d3b6b19a33633d2e64293749f3",
         "after": "b7b8f90f06e382d8c9456207d28bd7abf03883d3b6b19a33633d2e64293749f3",
         "log": "verification/.runner/logs/2-1793715664419792983.log",
+        "log_sha256": "448661de902fa8df9b7cd250cf3c77f693691c22cbf66cb781adac75604f1f92"
+      },
+      {
+        "id": "2-1797270745285479867",
+        "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint e60e6f7250bf98e4a7fd71f26df30e9887786186f88eaef06a60aa7e722d70b9",
+        "started": "2026-12-14T17:52:25.285478054Z",
+        "ended": "2026-12-14T17:52:28.052298889Z",
+        "outcome": "passed",
+        "explanation": "completed with registered success signals",
+        "command": [
+          "python3",
+          "scripts/hkdf/check-hkdf-owner-cleanup.py",
+          "legacy"
+        ],
+        "cwd": ".",
+        "environment": {
+          "RUSTUP_AUTO_INSTALL": "0"
+        },
+        "before": "fcab1b3158c7194408c3c40f53270717c8f467d5ecd8c672b3ce905001e6d1fc",
+        "after": "fcab1b3158c7194408c3c40f53270717c8f467d5ecd8c672b3ce905001e6d1fc",
+        "log": "verification/.runner/logs/2-1797270745285479867.log",
         "log_sha256": "448661de902fa8df9b7cd250cf3c77f693691c22cbf66cb781adac75604f1f92"
       }
     ],
@@ -53064,199 +53363,199 @@
       "last_success": "2026-11-24T20:10:20.948745081Z"
     },
     "hkdf/asan-derivation": {
-      "checked_at": "2026-11-03T14:14:59.745631804Z",
-      "fingerprint": "41c62e62e0fd41e0024591d036fe7fcc9bd9556bb0c357cc3c1e18d678039008",
+      "checked_at": "2026-12-14T17:49:44.048250585Z",
+      "fingerprint": "e9a83bde47dbe29e94909df23183a397daed7e88fa2f2813db81755148a993fe",
       "result": "passed",
       "freshness": "Up to date",
-      "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint 41c62e62e0fd41e0024591d036fe7fcc9bd9556bb0c357cc3c1e18d678039008",
-      "performed_at": "2026-11-03T14:14:59.668107246Z",
-      "last_success": "2026-11-03T14:14:59.668107246Z"
+      "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint e9a83bde47dbe29e94909df23183a397daed7e88fa2f2813db81755148a993fe",
+      "performed_at": "2026-12-14T17:49:43.594909002Z",
+      "last_success": "2026-12-14T17:49:43.594909002Z"
     },
     "hkdf/asan-fault-cleanup": {
-      "checked_at": "2026-11-03T14:15:00.680822284Z",
-      "fingerprint": "ebf4c9ce38a48277ba6e9cb3b0ecc0ea62d50bc77369053f075f44965364fad9",
+      "checked_at": "2026-12-14T17:52:10.45055647Z",
+      "fingerprint": "e3cc9f5f4e496c826d8abb48f850a8bada88f0f8e5327532727d49449292b8c1",
       "result": "passed",
-      "freshness": "Up to date",
+      "freshness": "Outdated: hash-core: Cargo.toml [workspace.lints] changed; hash-core: crates/brynja-core/src/lib.rs changed; hkdf-composition: Cargo.lock package brynja-crypto changed",
       "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint ebf4c9ce38a48277ba6e9cb3b0ecc0ea62d50bc77369053f075f44965364fad9",
       "performed_at": "2026-11-03T14:15:00.604583095Z",
       "last_success": "2026-11-03T14:15:00.604583095Z"
     },
     "hkdf/asan-public-api": {
-      "checked_at": "2026-11-03T14:59:39.117844991Z",
-      "fingerprint": "9e08abaec9fad66969feb8a905a753d4cdffc0c4aa2d521dbda6d8a552e3ed0b",
+      "checked_at": "2026-12-14T17:52:09.925683731Z",
+      "fingerprint": "79aa58cae8e0a0594f9ce54ffe6333d13b28a38304fd3ae3bce0631cb2b8fad3",
       "result": "passed",
-      "freshness": "Up to date",
+      "freshness": "Outdated: hkdf-public-api-dynamic: Cargo.lock changed; hkdf-public-api-dynamic: Cargo.toml changed; hkdf-public-api-modern: assurance/hkdf-public-api/Cargo.lock changed",
       "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint 9e08abaec9fad66969feb8a905a753d4cdffc0c4aa2d521dbda6d8a552e3ed0b",
       "performed_at": "2026-11-03T14:59:39.034988282Z",
       "last_success": "2026-11-03T14:59:39.034988282Z"
     },
     "hkdf/bounds-proof": {
-      "checked_at": "2026-11-03T13:38:25.071935827Z",
-      "fingerprint": "2eeed6fdb34d92660ff78fa5b25eaf129227cb1f491ef9dc30343e2322f974c2",
+      "checked_at": "2026-12-14T17:52:10.968604922Z",
+      "fingerprint": "4d0e93d3dc081afbff2c9b4f4b496696bdfbe7eb3f2aa7f6392bd18ed5e4395a",
       "result": "passed",
-      "freshness": "Up to date",
+      "freshness": "Outdated: hkdf-policy-proof: assurance/policy.toml changed; kani-tools: tool python3 PATH changed",
       "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint 2eeed6fdb34d92660ff78fa5b25eaf129227cb1f491ef9dc30343e2322f974c2",
       "performed_at": "2026-11-03T13:38:24.738029762Z",
       "last_success": "2026-11-03T13:38:24.738029762Z"
     },
     "hkdf/derivation": {
-      "checked_at": "2026-11-03T14:17:00.646023109Z",
-      "fingerprint": "fdfcf70109a9ea8a847b40be98ee37821265d72beee62ea2775f8820426675c6",
+      "checked_at": "2026-12-14T17:49:23.833188479Z",
+      "fingerprint": "63ed722f644b74f0f9e8d521e2ed020d5ea43f9142923af53d643cb884dd6f48",
       "result": "passed",
       "freshness": "Up to date",
-      "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint fdfcf70109a9ea8a847b40be98ee37821265d72beee62ea2775f8820426675c6",
-      "performed_at": "2026-11-03T14:17:00.559046408Z",
-      "last_success": "2026-11-03T14:17:00.559046408Z"
+      "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint 63ed722f644b74f0f9e8d521e2ed020d5ea43f9142923af53d643cb884dd6f48",
+      "performed_at": "2026-12-14T17:49:23.34329255Z",
+      "last_success": "2026-12-14T17:49:23.34329255Z"
     },
     "hkdf/fault-cleanup": {
-      "checked_at": "2026-11-03T14:16:58.752959321Z",
-      "fingerprint": "f530afad922d8398384367a73f4cead097988f5e7f6165dd2e7e88e9d3e1db9c",
+      "checked_at": "2026-12-14T17:49:40.889350434Z",
+      "fingerprint": "d9e1005eb163da5dd62c01a91ee71892db7cc9b60c04fd87f21771f839236f5c",
       "result": "passed",
       "freshness": "Up to date",
-      "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint f530afad922d8398384367a73f4cead097988f5e7f6165dd2e7e88e9d3e1db9c",
-      "performed_at": "2026-11-03T14:16:58.675911069Z",
-      "last_success": "2026-11-03T14:16:58.675911069Z"
+      "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint d9e1005eb163da5dd62c01a91ee71892db7cc9b60c04fd87f21771f839236f5c",
+      "performed_at": "2026-12-14T17:49:40.424899397Z",
+      "last_success": "2026-12-14T17:49:40.424899397Z"
     },
     "hkdf/label-aliasing": {
-      "checked_at": "2026-11-03T14:17:03.380099469Z",
-      "fingerprint": "2568694fb985b9326010779226b0314805c8e5a0a69d6f2c6f6f641e4f9e64b8",
+      "checked_at": "2026-12-14T17:52:11.051054581Z",
+      "fingerprint": "7d9b47a77971936e2251cfd42458b9200df4ada08b1eb287aea9f75fde39cbe1",
       "result": "passed",
-      "freshness": "Up to date",
+      "freshness": "Outdated: compiler: tool cargo 1.100.0 added; compiler: tool rustc 1.100.0 added; hash-core: Cargo.toml [workspace.lints] changed",
       "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint 2568694fb985b9326010779226b0314805c8e5a0a69d6f2c6f6f641e4f9e64b8",
       "performed_at": "2026-11-03T14:17:03.291826989Z",
       "last_success": "2026-11-03T14:17:03.291826989Z"
     },
     "hkdf/miri-fault-cleanup": {
-      "checked_at": "2026-11-03T14:16:33.261469431Z",
-      "fingerprint": "445adf32a0a7a3cafe67ed6578fad9f5391b0dbe3069f4f9b78d82658413b2d8",
+      "checked_at": "2026-12-14T17:52:10.490430266Z",
+      "fingerprint": "1df58ec905c886ef77e5bce805e9ab2be339b0c6741127a2e0510b97e79c9288",
       "result": "passed",
-      "freshness": "Up to date",
+      "freshness": "Outdated: hash-core: Cargo.toml [workspace.lints] changed; hash-core: crates/brynja-core/src/lib.rs changed; hkdf-composition: Cargo.lock package brynja-crypto changed",
       "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint 445adf32a0a7a3cafe67ed6578fad9f5391b0dbe3069f4f9b78d82658413b2d8",
       "performed_at": "2026-11-03T14:16:33.180615455Z",
       "last_success": "2026-11-03T14:16:33.180615455Z"
     },
     "hkdf/miri-lifecycle": {
-      "checked_at": "2026-11-03T14:15:15.229768428Z",
-      "fingerprint": "48915e7e61fb7938551e0dc7f648d1d220780b2f52e2605e89e03c2ba0a3c602",
+      "checked_at": "2026-12-14T17:52:10.490181628Z",
+      "fingerprint": "d98e059b4c69611b229466b85b57b4207cd327cf4f32c0892466b369b73915af",
       "result": "passed",
-      "freshness": "Up to date",
+      "freshness": "Outdated: hash-core: Cargo.toml [workspace.lints] changed; hash-core: crates/brynja-core/src/lib.rs changed; hkdf-composition: Cargo.lock package brynja-crypto changed",
       "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint 48915e7e61fb7938551e0dc7f648d1d220780b2f52e2605e89e03c2ba0a3c602",
       "performed_at": "2026-11-03T14:15:15.141894558Z",
       "last_success": "2026-11-03T14:15:15.141894558Z"
     },
     "hkdf/miri-public-api-ownership": {
-      "checked_at": "2026-11-03T14:59:46.53352471Z",
-      "fingerprint": "241491b2d6db4b03430055ac9d772742a7421f05d3c12752827b7f2e46e4e100",
+      "checked_at": "2026-12-14T17:52:09.980263572Z",
+      "fingerprint": "1a851d445db0070f9f1084049e2db6e98bb2da023d1f5b6a3859b5ebeca8f30f",
       "result": "passed",
-      "freshness": "Up to date",
+      "freshness": "Outdated: hkdf-public-api-dynamic: Cargo.lock changed; hkdf-public-api-dynamic: Cargo.toml changed; hkdf-public-api-modern: assurance/hkdf-public-api/Cargo.lock changed",
       "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint 241491b2d6db4b03430055ac9d772742a7421f05d3c12752827b7f2e46e4e100",
       "performed_at": "2026-11-03T14:59:46.437627023Z",
       "last_success": "2026-11-03T14:59:46.437627023Z"
     },
     "hkdf/miri-public-api-tls": {
-      "checked_at": "2026-11-03T15:00:18.281945695Z",
-      "fingerprint": "a34a59ba8d851f0c87dc489b88580dc246c3e4300122f07aff0fdd8242dd88b8",
+      "checked_at": "2026-12-14T17:52:09.980764225Z",
+      "fingerprint": "ebfa6694255c2c85ba58d7a6942ee2cb3c6c7b605ac1bc0869fcc526429bdc62",
       "result": "passed",
-      "freshness": "Up to date",
+      "freshness": "Outdated: hkdf-public-api-dynamic: Cargo.lock changed; hkdf-public-api-dynamic: Cargo.toml changed; hkdf-public-api-modern: assurance/hkdf-public-api/Cargo.lock changed",
       "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint a34a59ba8d851f0c87dc489b88580dc246c3e4300122f07aff0fdd8242dd88b8",
       "performed_at": "2026-11-03T15:00:18.185747633Z",
       "last_success": "2026-11-03T15:00:18.185747633Z"
     },
     "hkdf/msrv-derivation": {
-      "checked_at": "2026-11-03T14:16:59.779594892Z",
-      "fingerprint": "d56962964f87c35aa8f14dc7e72f2bd5ce67ecf53827f3886d22c1d10cb7c516",
+      "checked_at": "2026-12-14T17:49:27.056469823Z",
+      "fingerprint": "b89bc0adc6f202e213685d8f7f90bb2d2bb50c6f4925491f0f5e4b7282f15e21",
       "result": "passed",
       "freshness": "Up to date",
-      "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint d56962964f87c35aa8f14dc7e72f2bd5ce67ecf53827f3886d22c1d10cb7c516",
-      "performed_at": "2026-11-03T14:16:59.692606249Z",
-      "last_success": "2026-11-03T14:16:59.692606249Z"
+      "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint b89bc0adc6f202e213685d8f7f90bb2d2bb50c6f4925491f0f5e4b7282f15e21",
+      "performed_at": "2026-12-14T17:49:26.602718468Z",
+      "last_success": "2026-12-14T17:49:26.602718468Z"
     },
     "hkdf/no-std-thumb": {
-      "checked_at": "2026-11-03T14:16:57.921126008Z",
-      "fingerprint": "b4f0ba048f8a25cb542a8dca20849db295dc5a9bda225c0ac1c051ab07a00de1",
+      "checked_at": "2026-12-14T17:52:10.539973185Z",
+      "fingerprint": "4fc8668bf183242d52414670d04aed25059512c9b3d3b4db56eee4bc23c82c18",
       "result": "passed",
-      "freshness": "Up to date",
+      "freshness": "Outdated: hash-core: Cargo.toml [workspace.lints] changed; hash-core: crates/brynja-core/src/lib.rs changed; hkdf-composition: Cargo.lock package brynja-crypto changed",
       "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint b4f0ba048f8a25cb542a8dca20849db295dc5a9bda225c0ac1c051ab07a00de1",
       "performed_at": "2026-11-03T14:16:57.842174043Z",
       "last_success": "2026-11-03T14:16:57.842174043Z"
     },
     "hkdf/operation-scratch": {
-      "checked_at": "2026-11-03T14:16:43.669006752Z",
-      "fingerprint": "379b2fd56eeb485e1cc6f0974fc7d0664705f9d53431038d8a7025254650b7f7",
+      "checked_at": "2026-12-14T17:49:20.50067106Z",
+      "fingerprint": "943596ce7f952060521d754eda7ce68907e22ef4bbf29e5f6e6b60eac18bb885",
       "result": "passed",
       "freshness": "Up to date",
-      "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint 379b2fd56eeb485e1cc6f0974fc7d0664705f9d53431038d8a7025254650b7f7",
-      "performed_at": "2026-11-03T14:16:43.567781248Z",
-      "last_success": "2026-11-03T14:16:43.567781248Z"
+      "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint 943596ce7f952060521d754eda7ce68907e22ef4bbf29e5f6e6b60eac18bb885",
+      "performed_at": "2026-12-14T17:49:19.992826801Z",
+      "last_success": "2026-12-14T17:49:19.992826801Z"
     },
     "hkdf/optimized-derivation": {
-      "checked_at": "2026-11-03T14:16:52.104628218Z",
-      "fingerprint": "e6bbbbee4fb9d37c39e82de0c331105ae0384e08a4f7dd1da3dd4f8d6153dcbc",
+      "checked_at": "2026-12-14T17:49:34.364798466Z",
+      "fingerprint": "4978d519c5c5f0f63ac1ee8e9ccc9926aa4eab58e4eedce40e498ceba2282ce4",
       "result": "passed",
       "freshness": "Up to date",
-      "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint e6bbbbee4fb9d37c39e82de0c331105ae0384e08a4f7dd1da3dd4f8d6153dcbc",
-      "performed_at": "2026-11-03T14:16:52.026002878Z",
-      "last_success": "2026-11-03T14:16:52.026002878Z"
+      "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint 4978d519c5c5f0f63ac1ee8e9ccc9926aa4eab58e4eedce40e498ceba2282ce4",
+      "performed_at": "2026-12-14T17:49:33.88335027Z",
+      "last_success": "2026-12-14T17:49:33.88335027Z"
     },
     "hkdf/optimized-fault-cleanup": {
-      "checked_at": "2026-11-03T14:16:57.07978622Z",
-      "fingerprint": "b07bcd57e22fc0753a26a13cc80fae2760eabee509530ec53c2a7a0989a045f4",
+      "checked_at": "2026-12-14T17:52:10.539760986Z",
+      "fingerprint": "bf59eb714d7945673f83189e573480e0323dd3dbd7460665065bd55b2f0ea8da",
       "result": "passed",
-      "freshness": "Up to date",
+      "freshness": "Outdated: compiler: tool cargo 1.100.0 added; compiler: tool rustc 1.100.0 added; hash-core: Cargo.toml [workspace.lints] changed",
       "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint b07bcd57e22fc0753a26a13cc80fae2760eabee509530ec53c2a7a0989a045f4",
       "performed_at": "2026-11-03T14:16:57.001901454Z",
       "last_success": "2026-11-03T14:16:57.001901454Z"
     },
     "hkdf/owner-dispatch": {
-      "checked_at": "2026-11-03T14:16:47.72908876Z",
-      "fingerprint": "480fa98a89ca5f27960cd7ce2c137e6a47e1b84bc65a801dc2d5feddb6a8d795",
+      "checked_at": "2026-12-14T17:48:44.94109584Z",
+      "fingerprint": "b17f3fc88d92315ef68a1f797a731447a1acc97f9e95eab89be2bb07adee35b2",
       "result": "passed",
       "freshness": "Up to date",
-      "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint 480fa98a89ca5f27960cd7ce2c137e6a47e1b84bc65a801dc2d5feddb6a8d795",
-      "performed_at": "2026-11-03T14:16:47.628735858Z",
-      "last_success": "2026-11-03T14:16:47.628735858Z"
+      "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint b17f3fc88d92315ef68a1f797a731447a1acc97f9e95eab89be2bb07adee35b2",
+      "performed_at": "2026-12-14T17:48:34.570616696Z",
+      "last_success": "2026-12-14T17:48:34.570616696Z"
     },
     "hkdf/ownership": {
-      "checked_at": "2026-11-03T14:17:01.605134138Z",
-      "fingerprint": "5ad188be33f6d6c639c8aaa58894148c5ba1303c1d19b6b68b4d2536d0c71ed2",
+      "checked_at": "2026-12-14T17:49:37.650530859Z",
+      "fingerprint": "3e76989c25becf2127fe689372730b9a71c3f6606a789abb9f09d6f7260968d1",
       "result": "passed",
       "freshness": "Up to date",
-      "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint 5ad188be33f6d6c639c8aaa58894148c5ba1303c1d19b6b68b4d2536d0c71ed2",
-      "performed_at": "2026-11-03T14:17:01.520121334Z",
-      "last_success": "2026-11-03T14:17:01.520121334Z"
+      "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint 3e76989c25becf2127fe689372730b9a71c3f6606a789abb9f09d6f7260968d1",
+      "performed_at": "2026-12-14T17:49:37.186763268Z",
+      "last_success": "2026-12-14T17:49:37.186763268Z"
     },
     "hkdf/packaged-public-api": {
-      "checked_at": "2026-11-05T14:32:48.747624173Z",
-      "fingerprint": "ca7a1460343215650e8024a5f036300937f83cb082b0dc1fe2bdf454cb5b384f",
+      "checked_at": "2026-12-14T17:52:55.861934439Z",
+      "fingerprint": "2100e1fbfb0ecb92ff0e9853aee56d89d7724bce55355a5761b6eaf26234321f",
       "result": "passed",
       "freshness": "Up to date",
-      "source": "working tree based on 9b2c8ee906749c4013b95841b3bef88db0400c4f; scoped fingerprint ca7a1460343215650e8024a5f036300937f83cb082b0dc1fe2bdf454cb5b384f",
-      "performed_at": "2026-11-05T14:32:45.443827236Z",
-      "last_success": "2026-11-05T14:32:45.443827236Z"
+      "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint 2100e1fbfb0ecb92ff0e9853aee56d89d7724bce55355a5761b6eaf26234321f",
+      "performed_at": "2026-12-14T17:52:55.387843728Z",
+      "last_success": "2026-12-14T17:52:55.387843728Z"
     },
     "hkdf/parameters": {
-      "checked_at": "2026-11-03T14:17:02.416930321Z",
-      "fingerprint": "f318d770dbe258d4b75fab3fca49607310db48a6a6355555596ec7a4cb84db57",
+      "checked_at": "2026-12-14T17:52:11.050844616Z",
+      "fingerprint": "371afde4d88499921896544fe47a8db8bd1c82b68a333790d89c5329994e71de",
       "result": "passed",
-      "freshness": "Up to date",
+      "freshness": "Outdated: compiler: tool cargo 1.100.0 added; compiler: tool rustc 1.100.0 added; hash-core: Cargo.toml [workspace.lints] changed",
       "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint f318d770dbe258d4b75fab3fca49607310db48a6a6355555596ec7a4cb84db57",
       "performed_at": "2026-11-03T14:17:02.334988548Z",
       "last_success": "2026-11-03T14:17:02.334988548Z"
     },
     "hkdf/public-api-matrix": {
-      "checked_at": "2026-11-03T15:01:25.166148036Z",
-      "fingerprint": "3a86f3067755ffce2f6fdf5788481169615a20048d58917dac42d80b47e6f2eb",
+      "checked_at": "2026-12-14T17:52:08.790089154Z",
+      "fingerprint": "81fa7c3ff42736ad05cd2f8f83e17519e71e9434c4f85758fb480cc5193c46a9",
       "result": "passed",
       "freshness": "Up to date",
-      "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint 3a86f3067755ffce2f6fdf5788481169615a20048d58917dac42d80b47e6f2eb",
-      "performed_at": "2026-11-03T15:01:24.730299888Z",
-      "last_success": "2026-11-03T15:01:24.730299888Z"
+      "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint 81fa7c3ff42736ad05cd2f8f83e17519e71e9434c4f85758fb480cc5193c46a9",
+      "performed_at": "2026-12-14T17:52:07.933797679Z",
+      "last_success": "2026-12-14T17:52:07.933797679Z"
     },
     "hkdf/timing-screen": {
-      "checked_at": "2026-11-03T14:16:38.200017115Z",
-      "fingerprint": "c2f39ea0cd0a5e4e484b9e70f9400b31fc05f595ce5adff2cae682a58a253e10",
+      "checked_at": "2026-12-14T17:52:10.538643903Z",
+      "fingerprint": "a8a81b234b9dd1622bbad5c1b63ad887d9e6e8a74b1d4286395c2e42cf1b06e2",
       "result": "passed",
-      "freshness": "Up to date",
+      "freshness": "Outdated: compiler: tool cargo 1.100.0 added; compiler: tool rustc 1.100.0 added; hash-core: Cargo.toml [workspace.lints] changed",
       "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint c2f39ea0cd0a5e4e484b9e70f9400b31fc05f595ce5adff2cae682a58a253e10",
       "performed_at": "2026-11-03T14:16:38.124423292Z",
       "last_success": "2026-11-03T14:16:38.124423292Z"
@@ -53397,13 +53696,13 @@
       "last_success": "2026-11-03T14:21:14.474667116Z"
     },
     "legacy_hkdf/operation-scratch": {
-      "checked_at": "2026-11-03T14:21:04.153837392Z",
-      "fingerprint": "9e1694f49335605f10307454ce3d8f27c73bc6b1414158f7da153a0725a4360e",
+      "checked_at": "2026-12-14T17:52:34.087520177Z",
+      "fingerprint": "306a6344e9b8cb24c92ed72c5f99e9da69ee7f27795263e77fd8f5b4f36b27ba",
       "result": "passed",
       "freshness": "Up to date",
-      "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint 9e1694f49335605f10307454ce3d8f27c73bc6b1414158f7da153a0725a4360e",
-      "performed_at": "2026-11-03T14:21:04.070731746Z",
-      "last_success": "2026-11-03T14:21:04.070731746Z"
+      "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint 306a6344e9b8cb24c92ed72c5f99e9da69ee7f27795263e77fd8f5b4f36b27ba",
+      "performed_at": "2026-12-14T17:52:33.568230218Z",
+      "last_success": "2026-12-14T17:52:33.568230218Z"
     },
     "legacy_hkdf/optimized-derivation": {
       "checked_at": "2026-11-03T14:21:10.163648296Z",
@@ -53424,13 +53723,13 @@
       "last_success": "2026-11-03T14:21:13.841517893Z"
     },
     "legacy_hkdf/owner-dispatch": {
-      "checked_at": "2026-11-03T14:21:06.376456892Z",
-      "fingerprint": "e0b0398e4038664e51a953895f43ba402ed4ff7c779bd04e53b43a0953cdd488",
+      "checked_at": "2026-12-14T17:52:28.609600789Z",
+      "fingerprint": "e60e6f7250bf98e4a7fd71f26df30e9887786186f88eaef06a60aa7e722d70b9",
       "result": "passed",
       "freshness": "Up to date",
-      "source": "working tree based on df290dad14b744845d43289ca06c7b8ec23ca44d; scoped fingerprint e0b0398e4038664e51a953895f43ba402ed4ff7c779bd04e53b43a0953cdd488",
-      "performed_at": "2026-11-03T14:21:06.290747434Z",
-      "last_success": "2026-11-03T14:21:06.290747434Z"
+      "source": "working tree based on 9829cb0839ce69a924d7616f506e38aba07df7f3; scoped fingerprint e60e6f7250bf98e4a7fd71f26df30e9887786186f88eaef06a60aa7e722d70b9",
+      "performed_at": "2026-12-14T17:52:28.052298889Z",
+      "last_success": "2026-12-14T17:52:28.052298889Z"
     },
     "legacy_hkdf/ownership": {
       "checked_at": "2026-11-03T14:21:16.445045401Z",

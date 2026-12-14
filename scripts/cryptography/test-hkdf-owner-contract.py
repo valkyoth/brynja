@@ -2,6 +2,7 @@
 """Positive and broken-source controls for the bounded HKDF owner inventory."""
 import copy
 from pathlib import Path
+import sys
 import tempfile
 import tomllib
 import unittest
@@ -9,6 +10,43 @@ import unittest
 import hkdf_owner_contract as contract
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'scripts/hkdf'))
+import hkdf_cleanup
+
+
+class CompilerInputTests(unittest.TestCase):
+    def test_exact_hash_on_both_owner_and_operation(self):
+        for name in ('prk_sha3_256', 'sha3_256::expand_parts'):
+            good = f"fn {name}(_1: Prk<'_, Sha3_256>) -> DerivedKey<'_, Sha3_256> {{"
+            hkdf_cleanup.require_marker(good, name, 'sha3_256')
+            for other in (good.replace('Sha3_256', 'Sha256'), good.replace('Sha3_256', 'Sha3_512', 1),
+                          good.replace(name, name + '_other'), good + '\n' + good):
+                with self.assertRaisesRegex(ValueError, 'algorithm mismatch'):
+                    hkdf_cleanup.require_marker(other, name, 'sha3_256')
+
+    def test_one_artifact_set_for_either_cargo_layout(self):
+        for layout in ('deps', 'build/brynja-example/123/out'):
+            with tempfile.TemporaryDirectory() as work:
+                root = Path(work)
+                out = root / 'target/x86_64-unknown-linux-gnu/release' / layout
+                out.mkdir(parents=True)
+                expected = {ext: ext for ext in ('mir', 'll', 's')}
+                for ext in expected:
+                    (out / f'brynja_example-123.{ext}').write_text(ext)
+                self.assertEqual(hkdf_cleanup.artifacts(root, 'brynja_example'), expected)
+                assembly = out / 'brynja_example-123.s'
+                assembly.rename(out / 'brynja_example-456.s')
+                with self.assertRaisesRegex(ValueError, 'mixed'):
+                    hkdf_cleanup.artifacts(root, 'brynja_example')
+                assembly.touch()
+                with self.assertRaisesRegex(ValueError, 'ambiguous'):
+                    hkdf_cleanup.artifacts(root, 'brynja_example')
+
+    def test_compiler_scope(self):
+        self.assertEqual(hkdf_cleanup.compilers('modern'), ('1.90.0', '1.99.1', '1.100.1'))
+        self.assertEqual(hkdf_cleanup.compilers('legacy'), ('1.90.0', '1.99.1'))
+        with self.assertRaises(ValueError):
+            hkdf_cleanup.compilers('unknown')
 
 
 class OwnerContractTests(unittest.TestCase):

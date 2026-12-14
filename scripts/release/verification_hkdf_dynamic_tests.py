@@ -9,7 +9,7 @@ def validate(registry, closures):
     assert len(selected) == 8
     for component, package, harness, lifecycle, fault, vectors, faults in (
         ('hkdf', 'brynja-crypto', 'hkdf_derivation', 'disjoint_allocation_and_unwind_cleanup',
-         'hkdf::derive::tests::hkdf_fault_tls_label_scratch_clears', 8, 5),
+         'hkdf::derive::tests::hkdf_fault_tls_label_scratch_clears', 10, 5),
         ('legacy_hkdf', 'brynja-legacy-hkdf', 'derivation', 'disjoint_storage_and_drop_during_unwind',
          'tests::hkdf_fault_expand_clears_output_and_retains_prk', 6, 4),
     ):

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 import runpy
+import shutil
 import tarfile
 
 import x690_interop
@@ -60,6 +61,24 @@ def guide(consumer, run, env, cargo):
             path.unlink()
 
 
+def supplement(consumer, run, env, cargo, version):
+    """Keep host-only pyasn1 comparisons separate from the exported platform suites."""
+    path = consumer / 'examples' / 'cer_interop.rs'
+    cases = list(x690_interop.cer_cases())
+    arguments = [f'{name}:{wire.hex()}' for name, wire, _ in cases]
+    shutil.copyfile(FIXTURE.parent / 'interop.rs', path)
+    try:
+        for route in ('direct', 'facade'):
+            flags = ['--offline', '--locked', '--features', route, '--example', 'cer_interop']
+            if version == matrix.ENDPOINTS[-1]:
+                run([*cargo, 'clippy', *flags, '--no-deps', '--', '-D', 'warnings'], consumer, env)
+            result = run([*cargo, 'run', *flags, '--release', '--', *arguments], consumer, env)
+            x690_interop.compare_cer(result.stdout, cases)
+            print(f'CER {version} {route}: {len(cases)} supplementary wire comparisons PASS', flush=True)
+    finally:
+        path.unlink()
+
+
 def endpoints(consumer, helpers, env):
     run = helpers['run']
     run(['cargo', '+' + matrix.ENDPOINTS[-1], 'fmt', '--check'], consumer, env)
@@ -69,6 +88,7 @@ def endpoints(consumer, helpers, env):
         cargo = ['cargo', '+' + version]
         disabled_imports(consumer, helpers, env, cargo)
         guide(consumer, run, env, cargo)
+        supplement(consumer, run, env, cargo, version)
         print(f'X.690 {version}: disabled imports rejected; direct and facade guide examples PASS', flush=True)
         for route, cases in matrix.ROUTES.items():
             flags = ['--offline', '--locked', '--features', route]

@@ -186,6 +186,34 @@ class CodecContract(unittest.TestCase):
 
 
 class X690Acceptance(unittest.TestCase):
+    def test_supplementary_cer_answers(self):
+        cases = list(x690_interop.cer_cases())
+        self.assertEqual([name for name, _, _ in cases], [
+            'bits-999', 'bits-1000', 'bits-1001', 'named', 'implicit', 'binary',
+            'nr3', 'default', 'changed', 'choice', 'external', 'pdv',
+        ])
+        wire = {name: data for name, data, _ in cases}
+        self.assertEqual(wire['bits-999'][:5], bytes.fromhex('03 82 03 e8 00'))
+        self.assertEqual(len(wire['bits-999']), 1004)
+        for n, tail in [(1000, '03 02 00 f6'), (1001, '03 03 00 f6 f7')]:
+            self.assertEqual(wire[f'bits-{n}'], b'\x23\x80' + wire['bits-999']
+                             + bytes.fromhex(tail) + b'\0\0')
+        # X.690 §9.3 orders by [0] even when the branch on the wire is [2].
+        self.assertEqual(wire['choice'], bytes.fromhex('31 80 82 01 07 81 01 08 00 00'))
+        self.assertEqual(wire['default'], bytes.fromhex('30 80 02 01 05 00 00'))
+        self.assertEqual(wire['changed'], bytes.fromhex('30 80 02 01 05 01 01 ff 00 00'))
+        self.assertEqual(wire['nr3'], b'\x09\x07\x0375.E-2')
+        self.assertEqual(wire['named'], bytes.fromhex('03 03 07 80 80'))
+        lines = [f'{name} {data.hex()}' for name, data, _ in cases]
+        x690_interop.compare_cer('\n'.join(lines), cases)
+        for bad in (lines[1:], [*lines, lines[-1]], [lines[1], *lines[1:]],
+                    [*lines[:-1], lines[-1] + '00']):
+            with self.assertRaises(ValueError):
+                x690_interop.compare_cer('\n'.join(bad), cases)
+        # A matching transcript alone is not enough if the abstract value disagrees.
+        with self.assertRaisesRegex(ValueError, 'independent CER decoding'):
+            x690_interop.compare_cer(lines[0], [('bits-999', wire['bits-999'], cases[1][2])])
+
     def test_exact_transcript(self):
         refs = x690_interop.answers(True)
         self.assertEqual(len(refs), 17)

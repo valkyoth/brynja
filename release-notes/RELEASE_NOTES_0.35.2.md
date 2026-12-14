@@ -26,6 +26,14 @@ public and guarded APIs, caller storage, canonical segment boundaries,
 collection order and strict PKI rejection. It compares selected public
 examples with the pinned pyasn1 implementation in both directions.
 
+The [host-only supplement](../assurance/cer-foundation/interop.rs) adds
+12 CER comparisons on each compiler and both import paths. They cover
+BIT STRING boundaries, named-bit trimming, implicit segmentation, both
+REAL forms, DEFAULT omission and retention, SET with an untagged CHOICE,
+EXTERNAL and EMBEDDED PDV. For two segmented BIT STRINGs and decimal
+REAL the reference bytes come from X.690, not the pyasn1 encoder.
+The supplement is separate from the platform counts below.
+
 The [platform record](../assurance/cer-foundation/v0.35.2-platforms.tsv)
 covers Linux x86-64, ARM64 and RV64, Apple Silicon and the dedicated
 Windows x86-64 MSVC guest. There are 119 passing cases per compiler
@@ -51,3 +59,8 @@ Any later change to covered inputs requires rechecking their evidence.
 The shared Japanese profile still admits only the six agreed JAPAN/MARC
 commands. The rest of JIS C 6225:1979 remains unsupported pending review
 of the ordered standard. The next planned crates.io checkpoint is v0.35.3.
+No crate names are reserved by this milestone. Before publication the
+[registry checks](../scripts/release/registry_sequence.py) compare existing
+owner sets to `brynja` and stop on first-upload name collisions. Use the
+typed API for canonical bytes; the façade retains the same framing-only
+`cer::raw` contract as the standalone crate.

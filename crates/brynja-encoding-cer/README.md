@@ -103,6 +103,11 @@ additional protocol constraints (integer ranges, string sizes or restricted
 alphabets) before using a value. Keep the original received bytes when
 the protocol authenticates them.
 
+`Schema::named_bits(width)` adds a protocol limit: a set bit must have
+an index below `width` (counting from zero). Naming bits in ASN.1 does
+not itself impose this limit. Choose a bound that also allows any unnamed
+positions your protocol accepts. The encoding omits trailing zero bits.
+
 ## Write a value
 
 ```rust
@@ -125,6 +130,7 @@ assert_eq!(output, [2, 2, 0, 0x90]); // positive INTEGER, not -112
 - Use `BasicType` or `Schema` for canonical output, including implicit tags.
   `raw::FramePlan` is only for non-universal outer framing. It does not
   validate primitive contents or the types, segmentation or order of children.
+  Do not treat raw frames as canonical input for hashing or signing.
   `encoded_len` sizes storage; it does not
   establish validity. `prepare` builds in caller staging space and checks
   the result before `write_exact` copies it to a separate, exact destination.
@@ -171,6 +177,9 @@ only.** Do not use these readers for private keys or other secrets.
 UTCTime carries only two year digits. Resolve the century according to
 your protocol with `Temporal::utc_date` and reject `None`. For example,
 February 29 of year 00 is valid with `utc_date(20)` but not `utc_date(19)`.
+UTCTime rejects second 60. GeneralizedTime permits it at 23:59 on the last
+day of a month. That is a syntax check, not confirmation of a leap second.
+Apply the protocol's time policy before comparing instants.
 
 Registered text requires an explicit type. Check `uses_agreement()` when
 using an agreed profile. Other Japanese CEX commands remain unsupported

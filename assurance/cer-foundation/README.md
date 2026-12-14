@@ -203,5 +203,23 @@ with no remainder. Joint routes also compare BER and DER output for the
 output is in this transcript. These comparisons do not assume that a
 third-party decoder rejects every noncanonical form.
 
+The [host-only supplement](interop.rs) checks 12 more public cases on
+both direct and façade imports at each compiler endpoint. Rust reads the
+independently supplied bytes, checks their meaning and writes the value
+from separate inputs. Python decodes the Rust result and compares the
+complete encoding. These are not additional rows in the platform record.
+
+| Case | Reference for the wire bytes |
+| --- | --- |
+| BIT STRING with 999, 1,000 or 1,001 data octets | pyasn1 for 999; X.690 §§8.6, 9.2 for both splits. The count octet leaves 999 data octets in a full fragment. |
+| Named bits with trailing zeros; implicit \[0\] OCTET STRING | pyasn1 encodes the shortened nine-bit value and the tagged 1,001-byte value. Rust starts with three bytes for the named bits. |
+| REAL in base 2 and decimal NR3 | pyasn1 for binary; X.690 §11.3.2 for decimal. The pinned encoder emits `75E-2` instead of `75.E-2`. |
+| DEFAULT equal and unequal; untagged CHOICE inside SET | pyasn1 encodes all three. Under §9.3 the selected \[2\] precedes \[1\] because \[0\] is possible. Python decodes the selected fields in wire order, not a generic SET with CHOICE. |
+| EXTERNAL and EMBEDDED PDV | pyasn1 models the selected associated structures (OID and octets), not arbitrary transfer syntaxes. |
+
+The three clause-derived cases use [X.690 (2021)](https://www.itu.int/rec/T-REC-X.690-202102-I/en)
+for their expected bytes and pyasn1 for decoding only. They are not claims
+that two independent encoders agree.
+
 This record does not satisfy the separate bounded BER or hour-long
 DER/BER/CER obligations. They remain pending and block the tag.

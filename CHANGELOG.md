@@ -7,6 +7,8 @@
   default imports, BER, strict DER or PKI.
 - Added a [syntax guide](docs/x690.md), two-compiler archive examples,
   independent public wire comparisons and a fresh platform replay.
+- Added 12 host-only CER interoperability cases across both import paths.
+  Clarified raw framing, named-bit limits, leap seconds and BER padding.
 - Expanded the fixed fuzz manager to nine source-bound DER, BER and CER
   campaigns. Codec groups can run with an explicit bounded `--jobs` scheduler
   locally or on registered builders; each target still runs for a full hour.

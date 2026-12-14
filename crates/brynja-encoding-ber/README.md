@@ -256,6 +256,12 @@ order. It scans the document once; repeated `child(parent, field)`
 lookups can cost quadratic time. Neither charges the decode work budget.
 For a complete traversal use `node(i)` over `0..node_count()` in preorder.
 
+For BIT STRING, `payload()` and `Bits::bytes()` preserve the final octet,
+including any nonzero padding. To compare logical values, use `bits()`,
+compare `len_bits()`, then compare `get(i)` for the meaningful positions.
+For example, with five unused bits, both `a0` and `bf` represent `101`.
+Keep the original encoding when a protocol authenticates wire bytes.
+
 UTCTime carries only two year digits. Decoding checks the day against
 2000–2099 without assigning a century. When your protocol supplies the
 first two digits, call `Temporal::utc_date` to recheck the calendar:

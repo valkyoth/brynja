@@ -124,7 +124,7 @@ sha256 = "9e3d35ea3088ae971fdbdc80f41dfeb50c74655e8bf4ac23da3f7f8823c2b1c2"
 
 [[reviewed-source]]
 path = "scripts/pki/test-cer-reader.py"
-sha256 = "eb087907973d5bc0a1f814c23e5e8f91a9a601727d146ac7fbfc0205a3f9f4a5"
+sha256 = "d2a2294c8579e74d8c799e044974a694c4d8e7cf03c87b81b78b28b6e687e6ce"
 
 [[reviewed-source]]
 path = "crates/brynja-encoding-ber/src/schema/write/contents.rs"

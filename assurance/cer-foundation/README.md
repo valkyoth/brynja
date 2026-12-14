@@ -218,8 +218,11 @@ complete encoding. These are not additional rows in the platform record.
 | EXTERNAL and EMBEDDED PDV | pyasn1 models the selected associated structures (OID and octets), not arbitrary transfer syntaxes. |
 
 The three clause-derived cases use [X.690 (2021)](https://www.itu.int/rec/T-REC-X.690-202102-I/en)
-for their expected bytes and pyasn1 for decoding only. They are not claims
-that two independent encoders agree.
+for their expected bytes and pyasn1 for decoding only. The supplement also
+requires the CER reader to reject the corresponding pyasn1 0.6.5 encodings:
+an oversized primitive BIT STRING and an oversized first fragment must
+return `Fragment`; decimal REAL without the point must return `Contents`.
+These three controls are separate from the 12 accepted cases.
 
 This record does not satisfy the separate bounded BER or hour-long
 DER/BER/CER obligations. They remain pending and block the tag.

@@ -5,7 +5,7 @@ use brynja::cer;
 #[cfg(feature = "direct")]
 use brynja_encoding_cer as cer;
 use cer::{
-    BasicType, CerLimits, DecodeLimits, Real,
+    BasicType, CerLimits, DecodeError, DecodeLimits, Real,
     TagClass::ContextSpecific as C,
     schema::{
         Child, Document, External, ExternalEncoding, Field, Identification, Input, Schema, Slot,
@@ -75,10 +75,39 @@ impl Cases {
     }
 }
 
+// Fixed pyasn1 0.6.5 outputs. Keep these controls even if its encoder changes.
+fn reject_noncanonical(data: &[u8]) {
+    // X.690 §9.2: 1000 data octets plus the unused-bit count exceed
+    // the contents limit, both standalone and as the first fragment.
+    let mut flat = vec![3, 0x82, 3, 0xe9, 0];
+    flat.extend_from_slice(&data[..1000]);
+    let mut split = vec![0x23, 0x80];
+    split.extend_from_slice(&flat);
+    split.extend_from_slice(&[3, 2, 0, data[1000], 0, 0]);
+    for (name, wire) in [("bits-1000", flat), ("bits-1001", split)] {
+        assert_eq!(
+            BasicType::BitString
+                .decode_exact::<6>(&wire, LIMITS, &mut [0; 1024])
+                .err(),
+            Some(DecodeError::Fragment),
+            "{name}"
+        );
+    }
+    // X.690 §11.3.2: 75E-2 lacks the decimal point in 75.E-2.
+    assert_eq!(
+        BasicType::Real
+            .decode_exact::<6>(b"\x09\x06\x0375E-2", LIMITS, &mut [])
+            .err(),
+        Some(DecodeError::Contents),
+        "nr3"
+    );
+}
+
 fn main() {
     let mut cases = Cases(std::env::args());
     cases.0.next();
     let data: Vec<u8> = (0..=250).cycle().take(1001).collect();
+    reject_noncanonical(&data);
     for n in [999, 1000, 1001] {
         cases.check(
             &format!("bits-{n}"),

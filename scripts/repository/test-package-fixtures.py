@@ -30,6 +30,15 @@ class FixtureTests(unittest.TestCase):
             Path(__file__).with_name('check-lean-package-builds.py'))
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
+        initial = set(module.host.PACKAGES) | package_contents.MIGRATED
+        graph = {name: [] for name in initial}
+        graph['brynja-pki'] = [dict(name='brynja-encoding-der', path='/der')]
+        graph['brynja-encoding-der'] = [dict(name='brynja-encoding-asn1', path='/asn1', optional=True)]
+        graph['brynja-encoding-asn1'] = []
+        graph['brynja-sanitization'] = [dict(name='sanitization', source='registry+example')]
+        graph['unrelated'] = []
+        self.assertEqual(set(module.package_closure([dict(name=n, dependencies=d) for n, d in graph.items()])),
+                         initial | {'brynja-encoding-asn1', 'brynja-encoding-der'})
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
             roots = {}

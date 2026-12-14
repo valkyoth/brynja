@@ -1,6 +1,6 @@
 # v0.35.2 — CER façade and joint X.690 checks
 
-Internal candidate. No registry upload or release authorization. The
+Signed internal milestone. No registry upload. The
 [previous writer](RELEASE_NOTES_0.35.1.md) and reader now have a matching
 optional import through `brynja`.
 
@@ -47,14 +47,13 @@ remote builders. Parallelism changes wall-clock time only: every accepted
 target still records a full one-hour run under the same source digest. Schema
 targets also exercise guarded binary destinations and verify clearing on drop.
 
-## Still required before tagging
+## Release status and limits
 
-The v0.35.1 deferral has expired. Ordinary CI and the platform record
-cannot substitute for the bounded BER check or the separate source-matched
-DER, BER and CER results. The fail-closed verifiers are integrated, but the
-final results remain pending. Complete independent review and confirm green CI
-on the reviewed candidate before collecting those results.
-Any later change to covered inputs requires rechecking their evidence.
+The [review record](../security/pentest/v0.35.2.md) and signed tag closed
+the internal milestone. The bounded BER check and all nine source-matched
+DER, BER and CER results passed separately from ordinary CI and the platform
+record. The [v0.35.3 checkpoint](RELEASE_NOTES_0.35.3.md) requires proof
+that the covered inputs still match before reusing those results.
 
 The shared Japanese profile still admits only the six agreed JAPAN/MARC
 commands. The rest of JIS C 6225:1979 remains unsupported pending review

@@ -12,7 +12,7 @@
   limited reuse of the signed v0.35.2 codec results to unchanged inputs at
   [this checkpoint](release-notes/RELEASE_NOTES_0.35.3.md).
 
-## 0.35.2 CER façade and joint X.690 checks (internal candidate)
+## 0.35.2 CER façade and joint X.690 checks (internally tagged)
 
 - Added `brynja::cer` behind the optional `cer` feature. Choose
   `cer-secret-output` for the guarded binary writer. Neither changes
@@ -24,9 +24,9 @@
 - Expanded the fixed fuzz manager to nine source-bound DER, BER and CER
   campaigns. Codec groups can run with an explicit bounded `--jobs` scheduler
   locally or on registered builders; each target still runs for a full hour.
-- The [release requirements](release-notes/RELEASE_NOTES_0.35.2.md)
-  include the separate bounded BER and joint codec results. These are
-  pending, not a condition of ordinary CI. No registry upload.
+- The [release checks](release-notes/RELEASE_NOTES_0.35.2.md) passed,
+  including the bounded BER check and joint codec results. These were
+  separate from ordinary CI. No registry upload.
 
 ## 0.35.1 Canonical CER writing and streaming output (internally tagged)
 

@@ -49,6 +49,19 @@ def manifest(consumer, roots, hosted, all_features=True):
         f'pub use {name.replace("-", "_")};\n' for name in sorted(selected)))
 
 
+def package_closure(packages):
+    """Include transitive workspace crates, even behind optional features."""
+    graph = {p['name']: {d['name'] for d in p['dependencies'] if d.get('path')}
+             for p in packages}
+    selected = set(host.PACKAGES) | contents.MIGRATED
+    pending = list(selected)
+    while pending:
+        for name in graph[pending.pop()] - selected:
+            selected.add(name)
+            pending.append(name)
+    return tuple(sorted(selected))
+
+
 def execute(root, toolchain, bare_target):
     env = {key: value for key, value in os.environ.items()
            if not key.startswith(('CARGO_', 'RUST', 'BRYNJA_'))}
@@ -56,10 +69,11 @@ def execute(root, toolchain, bare_target):
     # dependency. Reject executable ambient Cargo configs; never fetch here.
     env['CARGO_HOME'] = os.environ.get('CARGO_HOME', str(Path.home() / '.cargo'))
     env['CARGO_TARGET_DIR'] = str(root / 'target')
-    names = tuple(sorted(set(host.PACKAGES) | contents.MIGRATED))
+    cargo = ['cargo', '+' + toolchain]
+    metadata = run(cargo + ['metadata', '--offline', '--locked', '--no-deps', '--format-version=1'], ROOT, env)
+    names = package_closure(json.loads(metadata)['packages'])
     with patch.object(host, 'PACKAGES', names):
         workspace = host.isolated(root)
-    cargo = ['cargo', '+' + toolchain]
     run(cargo + ['package', '--workspace', '--offline', '--allow-dirty', '--no-verify'], workspace, env)
     roots = {}
     for name in names:
@@ -93,8 +107,8 @@ def execute(root, toolchain, bare_target):
         run(cargo + ['build', '--offline', *profile], consumer, env)
     manifest(consumer, roots, hosted=False, all_features=False)
     run(cargo + ['build', '--offline', '--target', bare_target], consumer, env)
-    # Generic bare x86 has a soft-float ABI; enabled hardware assembly is a
-    # type-check lane, not a claim that every accelerated kernel can codegen.
+    # A portable build and an all-feature interface check are distinct.
+    # Neither qualifies target-specific assembly for this bare-metal target.
     manifest(consumer, roots, hosted=False)
     run(cargo + ['check', '--offline', '--target', bare_target], consumer, env)
     contents.require(snapshot(roots) == original, 'build changed extracted dependency inputs')
@@ -105,8 +119,8 @@ def execute(root, toolchain, bare_target):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--toolchain', default='1.99.1')
-    parser.add_argument('--bare-target', default='x86_64-unknown-none')
+    parser.add_argument('--toolchain', default='1.100.1')
+    parser.add_argument('--bare-target', default='thumbv7em-none-eabi')
     args = parser.parse_args()
     with environment.private_directory(ROOT) as raw:
         execute(Path(raw), args.toolchain, args.bare_target)

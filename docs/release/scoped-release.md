@@ -172,8 +172,10 @@ Use the matching Git tag to rerun those suites. Do not disable test discovery
 in the workspace or suppress Cargo diagnostics to silence this notice.
 A missing library source, build input or required metadata is a different
 issue: the package-content checks must still pass.
-The `brynja-crypto` and `brynja-legacy-hkdf` archives deliberately retain
-their specified tests; that exception does not apply to other published crates.
+Some archives deliberately retain selected tests: `brynja-crypto`,
+`brynja-legacy-hkdf`, `brynja-mac-poly1305`, and the four encoding crates.
+Their [package rules](../../scripts/repository/package_contents.py) check
+the expected files separately.
 
 Old evidence options/validators remain available for explicitly inspecting
 historical records; they do not become .3 publication prerequisites. Missing or

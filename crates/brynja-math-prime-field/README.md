@@ -28,6 +28,8 @@
 > [Official Brynja crate directory](https://github.com/valkyoth/brynja#workspace) · [Modern façade on crates.io](https://crates.io/crates/brynja).
 > Internal development leaf. There is no façade feature or registry release for this arithmetic API.
 
+## Cryptography Verification Status
+
 | Capability | Implemented | Independently verified |
 | --- | --- | --- |
 | Canonical little-endian Fp25519 import/export, add, subtract, multiply, square, wide reduction, equality and selection | ✅ Implemented | ❌ Not independently verified |

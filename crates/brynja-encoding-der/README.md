@@ -30,8 +30,10 @@
 
 This `no_std` crate reads and writes DER without heap allocation. Public codecs
 share only the first-party `brynja-encoding-asn1` foundation by default.
-BER is a separate crate and cannot relax DER. Select `secret-output` to use `brynja-core`
+BER and CER are separate crates and cannot relax DER. Select `secret-output` to use `brynja-core`
 clearing owners. `brynja-pki` still re-exports the original reader types.
+
+## Cryptography Verification Status
 
 | Capability | Implemented | Independently verified |
 | --- | --- | --- |

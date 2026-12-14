@@ -97,6 +97,31 @@ def legacy_root_rows() -> None:
     print('HMAC root tables reject 18 omission/qualification/review regressions and two missing boundary warnings')
 
 
+def inventory_coverage() -> None:
+    root = SCRIPT.resolve().parents[2]
+    tests = [(path, MODULE.ROOT_ROWS, lambda p, t: MODULE.validate_document(p, t, MODULE.ROOT_ROWS))
+             for path in MODULE.ROOT_READMES]
+    tests.append((MODULE.COMPONENT_DOCUMENT, MODULE.COMPONENT_ROWS, MODULE.validate_component_document))
+    for path, rows, validate in tests:
+        text = (root / path).read_text()
+        validate(path, text)
+        for row in rows:
+            for change in ("", row + "\n" + row):
+                try:
+                    validate(path, text.replace(row, change))
+                except MODULE.VerificationStatusError:
+                    continue
+                raise AssertionError(f"removed or duplicate status accepted: {path} {row}")
+    with patch.object(MODULE, "COMPONENT_ROWS", tuple(
+            row for row in MODULE.COMPONENT_ROWS if "`brynja-encoding-cer`" not in row)):
+        try:
+            MODULE.check(root)
+        except MODULE.VerificationStatusError as error:
+            assert "each workspace crate once" in str(error)
+        else:
+            raise AssertionError("missing CER component inventory accepted")
+
+
 def crate_tables() -> None:
     root = SCRIPT.resolve().parents[2]
     mutations = 0
@@ -323,7 +348,7 @@ def completed_api_status_rows() -> None:
     cpu = (root / 'crates/brynja-crypto-cpu/README.md').read_text()
     assert '| RISC-V Zknh SHA-256/SHA-512 candidates | 🚧 QEMU/codegen only; unadmitted | ❌ No |' in cpu
     hmac = (root / 'crates/brynja-mac-hmac/README.md').read_text()
-    assert '| SIMD batching and Windows enclave HMAC | Not implemented by this HMAC API | ❌ No |' in hmac
+    assert '| SIMD batching and Windows enclave HMAC | ❌ Not implemented by this HMAC API | ❌ No |' in hmac
     assert checked == 12
     print('Completed API status rejects 12 stale/review promotions; unimplemented candidates retained')
 
@@ -346,6 +371,7 @@ def current_readme_milestones() -> None:
 
 def main() -> int:
     legacy_root_rows()
+    inventory_coverage()
     crate_tables()
     hmac_status_rows()
     scoped_status_rows()

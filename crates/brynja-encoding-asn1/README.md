@@ -29,12 +29,14 @@
 > Use this dependency-free `no_std` foundation for shared ASN.1 contents only.
 > For complete values choose [DER](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-der), [BER](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-ber) or [CER](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-cer).
 
-The two codecs share identifiers and reusable ASN.1 contents checks.
+DER, BER and CER share identifier parsing and reusable ASN.1 contents checks.
 This crate has no framing policy, type dispatch, allocation, or `unsafe` code.
 A successful lookup does **not** make a complete BER, CER or DER value.
 
-| Shared building block | Implemented | Independently verified |
-| --- | :---: | :---: |
+## Cryptography Verification Status
+
+| Capability | Implemented | Independently verified |
+| --- | --- | --- |
 | Identifier class, constructed bit and checked base-128 high tags | ✅ | ❌ |
 | Signed INTEGER minimality, binary OID groups and OID-IRI spelling | ✅ | ❌ |
 | Character alphabets, scalar checks and transfer repertoires | ✅ | ❌ |

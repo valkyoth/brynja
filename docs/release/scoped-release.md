@@ -6,6 +6,11 @@ default: implement, verify the finite agreed scope, record, close, move on.
 
 ## Publication sequence
 
+The [v0.35.3 checkpoint](../../release-notes/RELEASE_NOTES_0.35.3.md) is
+**public**. The baseline for the [25 included milestones](../../release-crates.toml)
+is v0.30.6, the last public tag. The separate v0.35.2 baseline below is
+only for verifying the original X.690 results.
+
 1. Implement the component and its necessary integrations, with their agreed
    checks. Resolve known blocking findings.
 2. Commit the candidate, obtain its scoped pentest/retest disposition, then
@@ -14,9 +19,11 @@ default: implement, verify the finite agreed scope, record, close, move on.
 4. Push the candidate and wait for its GitHub checks, including CodeQL, to pass.
 5. Create the signed release tag and publish that same clean candidate.
 
-The passing scoped pentest/retest requirement also applies to development
-releases, including 0.26.x. This does not change the separate crates.io
-checkpoint cadence or require a full cryptographic campaign for each tag.
+Only [public checkpoints](../../scripts/release/checkpoints.toml) and
+explicitly authorized exceptional releases select crates.io uploads.
+An internal milestone can have its own review record and signed tag without
+publishing any package. The scoped final gate requires the versioned approval
+record; ordinary push CI does not.
 
 The [v0.35.2](../RELEASE_PLAN.md#v0352---complete-standalone-cer-and-joint-x690-acceptance)
 internal tag closed the old X.690 deferral, including the bounded BER check.
@@ -90,27 +97,20 @@ final disposition in the release notes. There is no new automated receipt chain.
 An error selecting the current flow stops immediately; it never falls back to
 the historical gate or requests a larger verification campaign.
 
-For .3, the list covered the tracker, release regressions, package metadata/content
-and dependency policy/advisories. It does not repeat hash/MAC qualification.
-Future components need their own agreed functional/integration commands in this
-list; missing registration is not permission to omit necessary tests.
+### v0.35.3 checks
 
-### Current 0.26.0 candidate
+The [finite list](../../scripts/release/final-checks.toml) contains 70 checks.
+`python3 scripts/release/scoped_release.py --ci --list` shows the 48 selected
+for the main CI job. Other jobs cover consumer builds, dependency policy,
+release controls and CodeQL. Green CI alone does not run the full gate.
 
-The current list selects 21 finite checks for HKDF development: modern/legacy
-functional and API tests, scoped lint/format, facade compilation, helper and
-registry regressions, package/requirements/API metadata, SBOM and dependency
-policy/advisories. CI selects the first 18; its separate audit job retains SBOM,
-dependency/advisory checks, standalone-tool advisories and release controls.
-The proof-adapter and timing-parser entries test the tools with fixtures; they
-do not execute proofs or timing measurements. The list never invokes the
-verification runner, historical catalog or dynamic/compiler campaigns.
-
-Use `scripts/tag_gate.sh v0.26.0 --list` to inspect without execution. The actual
-gate still requires a clean committed candidate and its genuine scoped PASS
-pentest/retest. Candidate preparation cannot supply that approval. The release
-stage is internal, so no crates.io uploads are selected. See the
-[candidate notes](../../release-notes/RELEASE_NOTES_0.26.0.md).
+The full list also checks the original X.690 records, runs packaged HKDF
+consumers and README examples, and rehearses installation from the selected
+archives and pinned registry baseline. Prepare the local records and cache
+as described above. Rehearsal does not publish or grant approval.
+See the [version matrix](../CRATE_VERSION_MATRIX.md) for the upload order,
+retained dependencies and private packages. The [v0.26.0 notes](../../release-notes/RELEASE_NOTES_0.26.0.md)
+describe the earlier internal HKDF milestone, not this checkpoint.
 
 ## Publication does not run the gate again
 
@@ -178,7 +178,7 @@ Their [package rules](../../scripts/repository/package_contents.py) check
 the expected files separately.
 
 Old evidence options/validators remain available for explicitly inspecting
-historical records; they do not become .3 publication prerequisites. Missing or
+historical records; they are not current publication prerequisites. Missing or
 outdated optional tracker rows do not block unrelated releases. Evidence remains
 honest about source, platform, date and limitations; this is not certification
 or an authenticated runner-attestation system.
@@ -188,17 +188,14 @@ with a warning on the modern publication path. Even a missing old receipt file
 cannot start or block publication checks. Only explicit `--evidence-check`
 invokes the historical diagnostic; it is not a publication step.
 
-For 0.25.3, the owner accepts the existing tested data as-is. Preserve original
-results, dates and provenance, including unmapped historical status. This is a
-release decision, not a claim of new executions or universal current passes.
-The .3 pentest, finite release checks and exact-candidate GitHub/tag guards
-still apply; their actual disposition is recorded in the versioned report and
-release notes, not inferred from tracker status.
+## Historical transition at v0.25.3
 
-## Transition status
+At v0.25.3 the owner accepted the existing tested data as recorded, including
+unmapped historical status. This was not a claim of new executions or a
+standing waiver for later releases.
 
-The standalone runner, finite CI selection, gate/publication handoff and .3
-publication metadata are implemented. The 27 portable, 48 sanitizer, 4,933 Miri,
+The transition introduced the standalone runner, finite CI selection,
+gate/publication handoff and v0.25.3 publication metadata. The 27 portable, 48 sanitizer, 4,933 Miri,
 nine Kani, 350 compiler compatibility and 320 component fixture/script runnable
 registrations are separate from the complete browseable inventory. All assessment
 bindings are migrated; helpers and retired history are references, not unfinished
@@ -216,10 +213,6 @@ workflow is triggered just by a version bump or unrelated source change.
 `scripts/checks.sh --full-catalog` remains an explicitly requested historical
 catalog run, not the routine default.
 
-The .3 owner-supplied scoped pentest and finite final checks have passed; see
-the [review](../../security/pentest/v0.25.3.md) and
+The [v0.25.3 review](../../security/pentest/v0.25.3.md) and
 [final-gate record](../../release-notes/RELEASE_NOTES_0.25.3.md#final-gate--pass-2026-11-01)
-for exact ranges, execution commit and limitations. The exact-candidate green
-GitHub and signed-tag handoff are still required. Do not publish .2 or infer
-publication authorization from this document alone. Existing captures and the
-GitHub-only .2 tag are unchanged.
+document that release only. They do not authorize any later candidate.

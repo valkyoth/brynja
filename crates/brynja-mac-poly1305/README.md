@@ -28,7 +28,9 @@
 > [Official Brynja crate directory](https://github.com/valkyoth/brynja#workspace) · [Modern façade on crates.io](https://crates.io/crates/brynja).
 > Enable `poly1305` on `brynja` for `brynja::crypto::poly1305`, or use this standalone crate directly. Use a fresh one-time key for every message.
 
-| Capability | Implemented | Independent verification |
+## Cryptography Verification Status
+
+| Capability | Implemented | Independently verified |
 | --- | --- | --- |
 | Portable streaming Poly1305, full 16-byte tags | ✅ Implemented | ❌ Not independently verified |
 | Explicit Linux / Windows MSVC x86-64 AVX2 message owner | ✅ Implemented | ❌ Not independently verified |

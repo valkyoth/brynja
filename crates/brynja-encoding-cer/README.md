@@ -35,10 +35,10 @@ them as BER or converts them to DER. Use the separate
 or [DER](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-der)
 codec when a protocol calls for those rules.
 
-## What's implemented
+## Cryptography Verification Status
 
 | Capability | Implemented | Independently verified |
-| --- | :---: | :---: |
+| --- | --- | --- |
 | Exact and incremental framing, original offsets, explicit resource ceilings | ✅ | ❌ |
 | Minimal primitive lengths, indefinite constructed forms and exact terminators | ✅ | ❌ |
 | BOOLEAN, INTEGER, ENUMERATED, NULL, REAL, OIDs and IRIs | ✅ | ❌ |

@@ -1149,8 +1149,16 @@ has development SDE, cleanup, mutation and emulated sanitizer evidence; native
 instruction qualification is absent and exceptional pentest remains pending.
 Independent verification remains unchanged.
 
+### Workspace component inventory
+
+The table covers the [workspace directory](../README.md#workspace). A planned
+boundary reserves an API location, not an implemented protocol. Independent
+verification is separate from functional and packaging results.
+
 | Component | Cryptographic or protocol scope | Independent review or official validation status |
 | --- | --- | --- |
+| `brynja` | Modern façade with explicitly selected codec and cryptographic features; no working TLS client or server | ❌ Not independently verified |
+| `brynja-hash-core` | Shared fixed-output hash interfaces | ❌ Not independently verified |
 | `brynja-core` | Constant-time operations plus provider, CPU-backend, entropy, secure-random, clock, pending-operation, FIPS-aware state, and mandatory security-outcome contracts | ❌ Not verified |
 | `brynja-hash-sha2` | All six fully implemented FIPS 180-4 ordinary and hardened byte-oriented and canonical arbitrary-bit SHA-2 algorithms with forced optional ordinary CPU candidate APIs, compiler-resistant cleanup evidence, and combined package-external acceptance | ❌ Not verified |
 | `brynja-hash-sha3` | All six fully implemented FIPS 202 ordinary/hardened byte and arbitrary-bit functions plus complete SP 800-185 encodings and cSHAKE128/cSHAKE256 ordinary/hardened byte and arbitrary-bit APIs; hardened owners classify public versus typed-secret output | ❌ Not verified |
@@ -1158,30 +1166,52 @@ Independent verification remains unchanged.
 | `brynja-hash-tuple` | Complete TupleHash128/TupleHash256 and TupleHashXOF128/TupleHashXOF256 with structural whole or exact-length streamed items, arbitrary-bit inputs and outputs, and ordinary or hardened ownership | ❌ Not independently verified |
 | `brynja-hash-parallel` | Complete ParallelHash128/ParallelHash256 and ParallelHashXOF128/ParallelHashXOF256 with allocation-free sequential streaming, arbitrary-bit input/output, hardened ownership, and ordered caller-scheduled leaves | ❌ Not independently verified |
 | `brynja-hash-parallel-std` | Optional zero-dependency worker/leaf-budgeted native-thread executor with one fail-closed operation at a time per executor, reusable worker-sized storage, and fallible scoped launch over the portable leaf-job and ordered-collector API | ❌ Not independently verified; excluded from FIPS boundaries |
+| `brynja-mac-hmac` | Modern HMAC over SHA-2 and SHA-3 | ❌ Not independently verified |
+| `brynja-mac-poly1305` | One-time Poly1305 authenticator with explicit portable and accelerated owners | ❌ Not independently verified |
+| `brynja-cipher-chacha` | Raw IETF ChaCha20 stream cipher; no authentication | ❌ Not independently verified |
+| `brynja-aead-chacha20poly1305` | Detached RFC 8439 ChaCha20-Poly1305 sealing and opening | ❌ Not independently verified |
+| `brynja-cipher-aes` | Raw AES-128/192/256 blocks and external-key adapter contracts | ❌ Not independently verified |
+| `brynja-universal-hash-ghash` | GHASH on pre-framed blocks, not a standalone MAC | ❌ Not independently verified |
+| `brynja-aead-gcm` | AES-GCM detached sealing and opening, plus GMAC authentication | ❌ Not independently verified |
 | Future `brynja-mac-*` | Other reusable MACs | ❌ Not implemented or verified |
-| `brynja-crypto` | Provider contracts, cryptographic composition, AEADs, KDFs, RSA, and ECC | ❌ Not verified |
-| `brynja-crypto-cpu` | Historical candidates remain unadmitted; separate opt-in single-state and multibuffer execution APIs include ordinary and clearing owners. Dedicated x86 SHA-512 has emulated development evidence only; RISC-V Keccak remains scalar-only | ❌ Not independently verified; dedicated x86 SHA-512 native qualification absent |
-| `brynja-crypto-cpu-std` | Implemented opt-in SHA-2 host detection/reporting, opportunistic scalar fallback and fail-closed required modes; RISC-V auto-detection disabled | ❌ Not independently verified; accelerated candidates remain unadmitted |
-| `brynja-pki` | ASN.1, DER, X.509, path validation, and revocation | ❌ Not verified |
+| `brynja-crypto` | Composition and provider contracts, hash and MAC re-exports, cipher and AEAD routes, generic HKDF-SHA-2/SHA-3 and SHA-2-only TLS labels; no RSA or ECC | ❌ Not verified |
+| `brynja-crypto-cpu` | Explicit hash, AES, GHASH, ChaCha20 and Poly1305 kernels with target-specific admission. Dedicated x86 SHA-512 has emulated development evidence only; RISC-V Keccak remains scalar-only | ❌ Not independently verified; dedicated x86 SHA-512 native qualification absent |
+| `brynja-crypto-cpu-std` | Hosted CPU detection and explicit execution, protected and resident profiles. RISC-V auto-detection disabled; no blanket acceleration qualification | ❌ Not independently verified |
+| `brynja-encoding-asn1` | Shared identifiers, primitive checks, character repertoires and time syntax; not an ASN.1 compiler | ❌ Not independently verified |
+| `brynja-encoding-der` | Strict DER reader, typed and schema-aware writer and opt-in guarded output | ❌ Not independently verified |
+| `brynja-encoding-ber` | Bounded BER framing, typed codecs, schema support, public streams and opt-in guarded binary output | ❌ Not independently verified |
+| `brynja-encoding-cer` | Canonical CER reading and writing, public streams and opt-in guarded binary output | ❌ Not independently verified |
+| `brynja-math-fixed` | Unpublished fixed-width arithmetic and modular exponentiation, not an RSA implementation | ❌ Not independently verified |
+| `brynja-math-prime-field` | Unpublished arithmetic on public field elements and scalars, not a key exchange | ❌ Not independently verified |
+| `brynja-platform` | Planned platform adapters; boundary only | ❌ Not independently verified |
+| `brynja-pki` | Compatibility DER and primitive readers. X.509 validation, path building and revocation are not implemented | ❌ Not verified |
 | `brynja-protocol` | Shared TLS and DTLS record-envelope parsing and encoding | ❌ Not verified |
-| `brynja-tls` | Modern TLS version routing and policy | ❌ Not verified |
-| `brynja-tls12` | TLS 1.2 record and handshake engine | ❌ Not verified |
-| `brynja-tls13` / `brynja-tls13-handshake` | TLS 1.3 record and handshake engine | ❌ Not verified |
-| `brynja-quic-tls` | QUIC/TLS handshake integration | ❌ Not verified |
-| `brynja-dtls` | DTLS record and handshake engines | ❌ Not verified |
+| `brynja-tls` | Planned modern TLS routing; boundary only | ❌ Not verified |
+| `brynja-tls12` | Planned TLS 1.2 engine; boundary only | ❌ Not verified |
+| `brynja-tls13` / `brynja-tls13-handshake` | Planned TLS 1.3 record and handshake engines; boundaries only | ❌ Not verified |
+| `brynja-quic-tls` | Planned QUIC/TLS handshake integration; boundary only | ❌ Not verified |
+| `brynja-dtls` | Planned DTLS engines; boundary only | ❌ Not verified |
 | Future `brynja-openpgp-core` / `brynja-openpgp-armor` / `brynja-openpgp` | RFC 9580 packet, armor, certificate, key, signature, encryption, compression, and message processing | ❌ Not implemented or verified |
 | Future `brynja-openpgp-legacy` | Explicitly isolated deprecated OpenPGP read, decrypt, or verify compatibility | ❌ Not implemented or verified |
+| `brynja-legacy-hmac` | Explicit legacy HMAC over MD5 or SHA-1 | ❌ Not independently verified |
+| `brynja-legacy-hmac-std` | Opt-in hosted legacy HMAC owners | ❌ Not independently verified |
+| `brynja-legacy-hkdf` | Explicit historical HKDF-SHA-1 compatibility | ❌ Not independently verified |
 | `brynja-legacy-sha1` | Portable ordinary/hardened byte/bit SHA-1; collision-broken legacy compatibility | ❌ Not verified |
-| `brynja-legacy-md5-std` | Legacy host observation; separate default-off ordinary SIMD selection in progress, pending native qualification | ❌ Not independently verified |
-| `brynja-legacy-sha1-std` | Opt-in legacy CPU observation and portable fallback; no execution authority or admitted route | ❌ Not independently verified |
+| `brynja-legacy-md5-std` | Default-off ordinary and hardened hosted MD5 batch SIMD; separate protected compiled sessions | ❌ Not independently verified |
+| `brynja-legacy-sha1-std` | Opt-in hosted ordinary and hardened SHA-1, protected and Apple Silicon resident session profiles | ❌ Not independently verified |
 | `brynja-legacy-md5` | Portable ordinary/hardened byte/bit MD5; collision-broken legacy compatibility | ❌ Not verified |
 | `brynja-sanitization` | Fixed-size secret ownership and explicit Brynja-region copies | ❌ Not verified |
 | `brynja-strict` | Strict-only protected modern sessions; no ordinary, raw or legacy exports; fail-closed resource admission | ❌ Not independently verified; qualification pending |
-| `brynja-legacy` / `brynja-legacy-*` | TLS 1.1/1.0, SSL, WTLS, PCT, and SNP obsolete-protocol boundaries | ❌ Not verified |
-| `brynja-research-ssl1` | Unpublished SSL 1.0 provenance reconstruction | ❌ Not verified |
+| `brynja-legacy` / `brynja-legacy-tls10` / `brynja-legacy-tls11` | Unpublished legacy façade and TLS 1.0/1.1 boundaries, not protocol engines | ❌ Not independently verified |
+| `brynja-legacy-ssl2` / `brynja-legacy-ssl3` / `brynja-legacy-wtls` | Unpublished SSL and WTLS boundaries | ❌ Not independently verified |
+| `brynja-legacy-pct` / `brynja-legacy-snp` | Unpublished PCT and SNP boundaries | ❌ Not independently verified |
+| `brynja-interop` / `brynja-proofs` / `brynja-test-support` / `brynja-xtask` | Repository-only interoperability, proof, test and maintenance packages | ❌ Not independently verified |
+| `brynja-research-ssl1` | Unpublished SSL 1.0 research boundary, not a production protocol | ❌ Not verified |
 | Future `brynja-fips-module` / `brynja-fips` | FIPS 140-3 cryptographic module and policy boundary | ❌ Not FIPS validated |
 
-The implemented portion currently consists of all six portable FIPS 180-4
+### Historical portable hash acceptance
+
+The portable hash milestones covered all six portable FIPS 180-4
 SHA-2 byte-oriented and canonical arbitrary-bit algorithms with separately packaged downstream acceptance;
 all six portable FIPS 202 SHA-3 and SHAKE ordinary byte and arbitrary-bit functions over one
 private Keccak-f[1600] owner with separately packaged downstream acceptance;
@@ -1208,14 +1238,10 @@ canonical ASN.1 values; and the separately selected sanitization adapter.
 
 The SHA-2 and FIPS 202 ordinary and hardened byte/arbitrary-bit APIs are usable,
 and the combined v0.24.11 cross-family acceptance has passed. Both expanded
-families are therefore **Fully implemented**. Their accelerated candidates
-remain unadmitted, and neither family is independently reviewed or FIPS 140-3
-validated. No cryptographic primitive outside those six portable SHA-2
-algorithms, the six named portable FIPS 202 functions, both cSHAKE strengths,
-the four KMAC/KMACXOF identities, four TupleHash/TupleHashXOF identities, and
-four ParallelHash/ParallelHashXOF identities, schema-driven ASN.1
-processor, X.509 validator, handshake parser, or complete protocol engine in
-this inventory is currently implemented. Independent-review status cannot be
+families are therefore **Fully implemented**. These results do not qualify any
+accelerated route. Later milestones added the primitives and schema-driven
+codecs listed above; see the [current feature guide](facade-features.md).
+No X.509 validator or complete protocol engine is provided. Independent-review status cannot be
 inferred from implementation, testing, formal proof, pentest, or release
 status. The derived SP 800-185 family is **Fully implemented** after v0.24.17
 replayed the frozen portable contract, completed the required local release

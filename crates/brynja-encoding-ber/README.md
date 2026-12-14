@@ -34,10 +34,10 @@ dependencies. Choose **framing** to work with boundaries, **BasicType** to
 check one known value, or **Schema** to check a whole document. You choose
 the type. Nothing here verifies a signature or certificate.
 
-## What's implemented
+## Cryptography Verification Status
 
 | Capability | Implemented | Independently verified |
-| --- | :---: | :---: |
+| --- | --- | --- |
 | All four classes, low and high tags through `u64::MAX` | ✅ | ❌ |
 | Short and long lengths (1–126 digits, including leading zeroes) fitting `usize` | ✅ | ❌ |
 | Mixed definite and indefinite constructed values, exact terminator handling | ✅ | ❌ |

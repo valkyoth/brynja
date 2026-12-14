@@ -28,7 +28,9 @@
 > [Official Brynja crate directory](https://github.com/valkyoth/brynja#workspace) · [Modern façade on crates.io](https://crates.io/crates/brynja).
 > Enable `chacha20poly1305` on `brynja` for `brynja::crypto::chacha20poly1305`, or use this standalone crate directly. Use the authenticated API for both sealing and opening.
 
-| Capability | Implemented | Independent verification |
+## Cryptography Verification Status
+
+| Capability | Implemented | Independently verified |
 | --- | --- | --- |
 | RFC 8439 detached seal/open, 96-bit nonces and full tags | ✅ Implemented | ❌ Not independently verified |
 | Explicit Linux / Windows MSVC x86-64 SSE2 ChaCha20 + AVX2 Poly1305 | ✅ Implemented | ❌ Not independently verified |

@@ -2,6 +2,7 @@
 """Repository policy for capability-focused, executable crate READMEs."""
 from pathlib import Path
 import re
+import runpy
 import sys
 import tomllib
 
@@ -129,4 +130,6 @@ def validate(root=ROOT):
 
 
 if __name__ == '__main__':
+    # Layout alone cannot tell whether a claim matches its reviewed capability.
+    runpy.run_path(str(Path(__file__).with_name('check-verification-status.py')))['check'](ROOT)
     validate()

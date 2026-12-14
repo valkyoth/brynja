@@ -1,4 +1,4 @@
-"""Brynja-only DER campaigns. No arbitrary target, command, input URL or installer."""
+"""Brynja-only X.690 campaigns. No arbitrary target, command, URL or installer."""
 from __future__ import annotations
 
 import argparse
@@ -17,7 +17,17 @@ import uuid
 ROOT = Path(__file__).resolve().parents[2]
 FUZZ = ROOT / "assurance/der-fuzz"
 STATE = ROOT / "target/codec-fuzz"
-TARGETS = ("der_frames", "der_values", "der_schema")
+TARGETS = tuple(
+    f"{codec}_{area}"
+    for codec in ("der", "ber", "cer")
+    for area in ("frames", "values", "schema")
+)
+GROUPS = {
+    "der": TARGETS[0:3],
+    "ber": TARGETS[3:6],
+    "cer": TARGETS[6:9],
+    "all": TARGETS,
+}
 NIGHTLY = "nightly-2026-12-01"
 CARGO_FUZZ = "cargo-fuzz 0.13.2"
 SECONDS = 3600
@@ -37,7 +47,14 @@ def sha(path):
 def source():
     files = [ROOT / "Cargo.toml", ROOT / "Cargo.lock", Path(__file__).resolve(),
              Path(__file__).with_name("codec_fuzz_remote.py")]
-    for folder in ("crates/brynja-core", "crates/brynja-encoding-der", "assurance/der-fuzz"):
+    for folder in (
+        "crates/brynja-core",
+        "crates/brynja-encoding-asn1",
+        "crates/brynja-encoding-der",
+        "crates/brynja-encoding-ber",
+        "crates/brynja-encoding-cer",
+        "assurance/der-fuzz",
+    ):
         base = ROOT / folder
         files.append(base / "Cargo.toml")
         files.extend(p for p in (base / "src").rglob("*") if p.is_file())
@@ -95,10 +112,13 @@ def corpus_hash(folder):
     return digest.hexdigest()
 
 
-def validated(record, target, digest, *, floor=SECONDS):
+def validated(record, target, digest, *, floor=SECONDS, commit=None):
     if (record.get("target") != target or target not in TARGETS
             or record.get("source") != digest or record.get("mode") != "release"
             or record.get("status") != "PASS"
+            or not isinstance(record.get("commit"), str)
+            or not re.fullmatch(r"[a-f0-9]{40}", record["commit"])
+            or (commit is not None and record["commit"] != commit)
             or record.get("seconds") != SECONDS
             or not isinstance(record.get("elapsed"), (float, int))
             or not math.isfinite(record["elapsed"])
@@ -115,7 +135,7 @@ def verify(target, digest, state=None):
         raise ValueError("invalid attempt")
     folder = base / attempt
     record = json.loads((folder / "result.json").read_text())
-    validated(record, target, digest)
+    validated(record, target, digest, commit=identity())
     if (sha(folder / "run.log") != record["log_sha256"]
             or sha(folder / "binary") != record["binary_sha256"]
             or corpus_hash(folder / "corpus") != record["corpus_sha256"]
@@ -145,11 +165,64 @@ def bundle(target, digest):
 
 
 def selected(target):
-    if target == "all":
-        return TARGETS
+    if target in GROUPS:
+        return GROUPS[target]
     if target not in TARGETS:
         raise ValueError("not a Brynja codec target")
     return (target,)
+
+
+def schedule(targets, jobs, commit, worker_action="worker"):
+    """Run fixed single-target workers with an explicit concurrency ceiling."""
+    if not 1 <= jobs <= 16:
+        raise ValueError("jobs must be between 1 and 16")
+    if worker_action not in ("worker", "smoke"):
+        raise ValueError("invalid fixed worker action")
+    queue = list(targets)
+    active = {}
+    failed = []
+    try:
+        while queue or active:
+            while queue and len(active) < jobs and not failed:
+                target = queue.pop(0)
+                process = subprocess.Popen(
+                    [
+                        sys.executable,
+                        str(Path(__file__).resolve()),
+                        worker_action,
+                        "--target",
+                        target,
+                        "--expect-commit",
+                        commit,
+                    ],
+                    cwd=ROOT,
+                )
+                active[process.pid] = (target, process)
+                print(f"scheduled {target}: worker PID {process.pid}", flush=True)
+            if not active:
+                break
+            time.sleep(1)
+            for pid, (target, process) in list(active.items()):
+                code = process.poll()
+                if code is None:
+                    continue
+                del active[pid]
+                if code:
+                    failed.append((target, code))
+                else:
+                    print(f"completed {target}", flush=True)
+        if failed:
+            names = ", ".join(f"{name} (exit {code})" for name, code in failed)
+            raise ValueError(f"campaign workers failed: {names}")
+    finally:
+        for _, process in active.values():
+            process.terminate()
+        for _, process in active.values():
+            try:
+                process.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
 
 
 def progress(target, digest):
@@ -258,17 +331,27 @@ def run(target, mode, digest, commit):
         if not passed:
             raise ValueError(f"{target} failed; inspect local logs in {folder}")
         if mode == "release":
-            validated(record, target, digest)
+            validated(record, target, digest, commit=commit)
             write_json(base / "pass.json", {"attempt": attempt})
         print(f"{target}: {mode} PASS; executions={executions}; seconds={elapsed:.1f}", flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("smoke", "start", "worker", "status", "verify", "bundle"))
-    parser.add_argument("--target", choices=("all", *TARGETS), default="all")
+    parser.add_argument(
+        "action", choices=("smoke", "start", "scheduler", "worker", "status", "verify", "bundle")
+    )
+    parser.add_argument("--target", choices=(*GROUPS, *TARGETS), default="all")
+    parser.add_argument(
+        "--jobs", type=int, default=1,
+        help="maximum simultaneous fixed campaigns for start/scheduler/smoke (1-16)",
+    )
     parser.add_argument("--expect-commit")
     args = parser.parse_args()
+    if not 1 <= args.jobs <= 16:
+        parser.error("--jobs must be between 1 and 16")
+    if args.jobs != 1 and args.action not in ("start", "scheduler", "smoke"):
+        parser.error("--jobs applies only to start, scheduler or smoke")
     commit, digest = identity(args.expect_commit), source()
     targets = selected(args.target)
     if args.action == "bundle":
@@ -280,12 +363,22 @@ def main():
         STATE.mkdir(parents=True, exist_ok=True)
         log = STATE / ("launcher-" + uuid.uuid4().hex + ".log")
         with log.open("x") as output:
-            child = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "worker",
-                                      "--target", args.target, "--expect-commit", commit],
+            child = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "scheduler",
+                                      "--target", args.target, "--jobs", str(args.jobs),
+                                      "--expect-commit", commit],
                                      cwd=ROOT, stdout=output, stderr=output,
                                      stdin=subprocess.DEVNULL, start_new_session=True)
-        print(json.dumps({"pid": child.pid, "source": digest, "log": str(log)}))
+        print(json.dumps({"pid": child.pid, "jobs": args.jobs, "targets": list(targets),
+                          "source": digest, "log": str(log)}))
         return
+    if args.action == "scheduler":
+        schedule(targets, args.jobs, commit)
+        return
+    if args.action == "smoke" and args.jobs > 1:
+        schedule(targets, args.jobs, commit, "smoke")
+        return
+    if args.action == "worker" and len(targets) != 1:
+        raise ValueError("a worker must select exactly one campaign")
     for target in targets:
         if args.action in ("status", "verify"):
             try:

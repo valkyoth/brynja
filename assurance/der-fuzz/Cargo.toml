@@ -1,7 +1,7 @@
 [workspace]
 
 [package]
-name = "brynja-der-fuzz"
+name = "brynja-codec-fuzz"
 version = "0.0.0"
 edition = "2024"
 publish = false
@@ -10,7 +10,10 @@ publish = false
 cargo-fuzz = true
 
 [dependencies]
-brynja-encoding-der = { path = "../../crates/brynja-encoding-der" }
+brynja-core = { path = "../../crates/brynja-core" }
+brynja-encoding-ber = { path = "../../crates/brynja-encoding-ber", features = ["secret-output"] }
+brynja-encoding-cer = { path = "../../crates/brynja-encoding-cer", features = ["secret-output"] }
+brynja-encoding-der = { path = "../../crates/brynja-encoding-der", features = ["secret-output"] }
 libfuzzer-sys = "=0.4.13"
 
 [[bin]]
@@ -30,6 +33,48 @@ bench = false
 [[bin]]
 name = "der_schema"
 path = "fuzz_targets/der_schema.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ber_frames"
+path = "fuzz_targets/ber_frames.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ber_values"
+path = "fuzz_targets/ber_values.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ber_schema"
+path = "fuzz_targets/ber_schema.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "cer_frames"
+path = "fuzz_targets/cer_frames.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "cer_values"
+path = "fuzz_targets/cer_values.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "cer_schema"
+path = "fuzz_targets/cer_schema.rs"
 test = false
 doc = false
 bench = false

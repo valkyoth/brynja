@@ -192,11 +192,21 @@ class ReleaseCodecCases:
             calls.append((target, digest))
             if target == 'absent':
                 raise ValueError('missing')
-        runner = {'source': lambda: 'fixture', 'TARGETS': ('one', 'two'), 'verify': verify}
+        runner = {
+            'source': lambda: 'fixture',
+            'TARGETS': ('der_frames', 'der_values', 'der_schema'),
+            'verify': verify,
+        }
         with patch.object(progress.runpy, 'run_path', return_value=runner):
             progress.campaign_evidence(scoped.ROOT)
-            self.assertEqual(calls, [('one', 'fixture'), ('two', 'fixture')])
-            runner['TARGETS'] = ('absent',)
+            self.assertEqual(calls, [
+                ('der_frames', 'fixture'),
+                ('der_values', 'fixture'),
+                ('der_schema', 'fixture'),
+            ])
+            def missing(target, digest):
+                raise ValueError(f'missing {target} for {digest}')
+            runner['verify'] = missing
             with self.assertRaisesRegex(ValueError, 'missing or stale one-hour'):
                 progress.campaign_evidence(scoped.ROOT)
 

@@ -7,6 +7,9 @@
   default imports, BER, strict DER or PKI.
 - Added a [syntax guide](docs/x690.md), two-compiler archive examples,
   independent public wire comparisons and a fresh platform replay.
+- Expanded the fixed fuzz manager to nine source-bound DER, BER and CER
+  campaigns. Codec groups can run with an explicit bounded `--jobs` scheduler
+  locally or on registered builders; each target still runs for a full hour.
 - The [release requirements](release-notes/RELEASE_NOTES_0.35.2.md)
   include the separate bounded BER and joint codec results. These are
   pending, not a condition of ordinary CI. No registry upload.

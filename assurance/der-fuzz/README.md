@@ -1,137 +1,102 @@
-# Brynja DER fuzz campaigns
+# Brynja X.690 fuzz campaigns
 
-Test-only, unpublished workspace. No production dependency or feature changes.
-The design follows the local/remote campaign pattern in the sibling Base64
-project; this implementation is scoped to Brynja and is not a generic target runner.
+This unpublished workspace contains the fixed, bounded libFuzzer harnesses for
+Brynja's DER, BER and CER codecs. The historical directory name is retained so
+old records remain traceable. It is not a general fuzz launcher: target names,
+repository origin, commit, compiler, cargo-fuzz version, limits and evidence
+format are all fixed by the project scripts.
 
-| Target | Checks |
+## Required campaigns
+
+Each row is a separate one-hour result. Parallel execution reduces wall-clock
+time; it does not divide or shorten the hour assigned to any target.
+
+| Target | Coverage focus |
 | --- | --- |
-| `der_frames` | Independent OCTET STRING / SEQUENCE headers, full reader traversal versus transactional frame writing, unchanged failed output |
-| `der_values` | All 30 ordinary primitive types; canonical read/write and contents round trips; independent OCTET STRING encodings |
-| `der_schema` | Declared INTEGER / optional OCTET STRING SEQUENCE and SET; reconstruction from decoded components; generated valid records as well as arbitrary bytes |
+| `der_frames` | Strict definite framing, traversal and transactional frame output |
+| `der_values` | DER primitive and registered-value validation and canonical output |
+| `der_schema` | DER structures, typed reconstruction and guarded-output cleanup |
+| `ber_frames` | BER definite/indefinite framing and whole-versus-chunked equivalence |
+| `ber_values` | BER basic types, primitive and constructed strings, exact received bytes |
+| `ber_schema` | BER SEQUENCE/SET reading, typed writing and guarded-output cleanup |
+| `cer_frames` | CER canonical framing and whole-versus-chunked equivalence |
+| `cer_values` | CER basic types and independent 1,000-octet segmentation answers |
+| `cer_schema` | CER canonical structures, ordering, writing and guarded cleanup |
 
-These are complementary to the packaged deterministic tests, not exhaustive
-schema or historical repertoire coverage. The Japanese CEX deferral is unchanged.
-No cryptographic secrets, external documents, network protocols, certificate
-authentication, exploit synthesis or arbitrary executable selection are involved.
-The harnesses call only Brynja's in-memory codecs, with 4 KiB input and explicit
-depth, node and work bounds. Source can always be modified; these scope limits
-are not a sandbox or a claim that code cannot be repurposed.
+The harness uses only synthetic public bytes. It does not parse files, open
+sockets, accept arbitrary commands or fuzz private material. The BER and CER
+frame targets compare identical inputs across whole and split feeds. Their
+value and schema targets add independent short/long length and segmentation
+answers so a mutually wrong reader/writer round trip is not the only oracle.
 
-## Local use
+## Local checks
 
-Prerequisites: Python 3.12+, a C++ compiler, Rust `nightly-2026-12-01`,
-`cargo-fuzz 0.13.2`, and the separately locked dependencies cached locally.
-There is no automatic installer. The runner uses offline Cargo and native
-AddressSanitizer builds on Linux x86-64/ARM64 and Apple Silicon.
-Other platforms keep their ordinary package/replay tests; no new native
-fuzz qualification is claimed for Windows or RISC-V.
+Before a campaign, run the deterministic controls and a short smoke replay:
 
 ```sh
-cargo test --locked --manifest-path assurance/der-fuzz/Cargo.toml --lib
+cargo test --locked --offline --manifest-path assurance/der-fuzz/Cargo.toml --lib
 python3 scripts/assurance/test-codec-fuzz.py
-python3 scripts/assurance/codec_fuzz.py smoke
-python3 scripts/assurance/codec_fuzz.py start
-python3 scripts/assurance/codec_fuzz.py status
-python3 scripts/assurance/codec_fuzz.py verify
+python3 scripts/assurance/codec_fuzz.py smoke --target all --jobs 3
 ```
 
-`smoke` runs each fixed target for ten seconds. `start` requires a clean,
-committed Brynja checkout and starts a detached worker: three sequential
-one-hour campaigns, one process at a time. Use `--target der_values`, for
-example, to select one of the three named targets. No free-form fuzz flags
-or commands are accepted. Start again to resume: matching successful release
-results are verified and skipped; interrupted targets restart their full hour
-with their saved corpus. Recorded failures and artifacts require review.
-
-Evidence lives under `target/codec-fuzz/<source-sha>/<target>/<attempt>/`.
-The launcher prints its PID and log location. Interrupting a worker terminates
-its fuzz child; an incomplete attempt cannot qualify. Logs and artifacts remain
-local for diagnosis. Do not copy secret input into the corpora. A release PASS
-requires exit success, positive execution count, a complete hour, no artifacts
-and unchanged source. Verification also checks log, executable and corpus
-digests. This is self-run evidence, not independent review or attestation
-against someone who can modify the checkout, compiler or stored records.
-
-## Explicit remote builders
-
-For the complete local and remote operator workflow, including status,
-collection, troubleshooting and cleanup, see
-[DER fuzz campaign operations](../../docs/assurance/der-fuzz-operations.md).
-
-The manager can take a changing AWS address directly. Obtain the ED25519
-fingerprint independently from the EC2 system log; do not copy it from the
-network connection being authenticated. Registration compares that value to
-the live key and writes a private, project-managed known-hosts entry:
+A release campaign requires a clean committed checkout. On a 16-core machine,
+three simultaneous single-threaded workers are a conservative starting point:
 
 ```sh
-python3 scripts/assurance/codec_fuzz_remote.py register frames \
-  --host 203.0.113.10 --user ubuntu \
-  --key ~/.ssh/id_ed25519_aws_server_build_eldryoth \
-  --fingerprint 'SHA256:VALUE_FROM_EC2_SYSTEM_LOG'
+python3 scripts/assurance/codec_fuzz.py start --target der --jobs 3
+python3 scripts/assurance/codec_fuzz.py status --target der
+python3 scripts/assurance/codec_fuzz.py verify --target der
 ```
 
-The resulting `target/codec-fuzz-builders.json` and managed host keys are
-local, ignored and mode 0600. Re-register the same logical builder name when
-AWS assigns a new address. Private-key contents are neither copied nor logged.
+Groups are `der`, `ber`, `cer` and `all`. A single target remains selectable.
+`start --target all --jobs 3` schedules three waves and normally takes a little
+over three hours. `--jobs` is an explicit ceiling from 1 through 16; the
+manager never guesses from the host CPU count. Each worker may use up to the
+fixed 1 GiB RSS limit, and concurrent initial builds can briefly use more CPU
+and memory than the fuzz processes themselves.
 
-`launch` prepares only a dedicated path ending in `/brynja`: it clones the
-official repository if absent, fetches and detaches the exact local commit,
-installs the pinned Rust nightly, rust-src and cargo-fuzz, and fetches the
-locked fuzz dependencies. On a fresh machine, explicitly approve the fixed
-system prerequisites and official TLS rustup bootstrap with
-`--install-prerequisites --bootstrap-rustup`. System packages use root or
-passwordless sudo and a supported package manager. Use
-`--checkout /another/absolute/path/brynja` during registration when needed.
+## Fast distributed layout
 
-Start one fixed target on each registered machine:
+The shortest practical layout uses three workers on each of three machines:
 
 ```sh
-python3 scripts/assurance/codec_fuzz_remote.py launch frames --target der_frames \
-  --install-prerequisites --bootstrap-rustup
-python3 scripts/assurance/codec_fuzz_remote.py launch values --target der_values \
-  --install-prerequisites --bootstrap-rustup
-python3 scripts/assurance/codec_fuzz_remote.py launch schema --target der_schema \
-  --install-prerequisites --bootstrap-rustup
+# local host
+python3 scripts/assurance/codec_fuzz.py start --target der --jobs 3
+
+# two already registered remote builders
+python3 scripts/assurance/codec_fuzz_remote.py launch ber-builder --target ber --jobs 3
+python3 scripts/assurance/codec_fuzz_remote.py launch cer-builder --target cer --jobs 3
 ```
 
-`launch` returns after the remote background job starts. Poll from any later
-terminal; the remote runner reports whether its worker PID still exists or
-whether matching release evidence is complete:
+After preparation, all nine campaigns run concurrently and normally finish in
+about one hour. Using more workers on the same host is not automatically better:
+coverage can fall when CPU, memory bandwidth or storage is oversubscribed.
+Three workers on a 16-core host leaves headroom for compilation and the OS.
+
+Remote preparation, registration, status and collection are described in the
+[X.690 fuzz operations guide](../../docs/assurance/x690-fuzz-operations.md).
+
+## Evidence boundary
+
+Evidence lives below `target/codec-fuzz/<source-sha>/<target>/<attempt>/` and is
+ignored by Git. The source digest binds the manager, remote manager, all nine
+harnesses, their seeds and locks, the ASN.1 foundation, and all three codec
+source trees. A change to any bound input makes every old result stale. This is
+intentional for the joint X.690 release gate.
+
+An accepted result requires the exact one-hour mode, nonzero executions, an
+unchanged binary/log/corpus, no crash artifacts, the exact commit and a clean
+checkout. Remote collection verifies the same fields before importing evidence.
+It is first-party evidence, not independent attestation.
+
+The final checks are separate:
 
 ```sh
-python3 scripts/assurance/codec_fuzz_remote.py status frames --target der_frames
-python3 scripts/assurance/codec_fuzz_remote.py status values --target der_values
-python3 scripts/assurance/codec_fuzz_remote.py status schema --target der_schema
+python3 scripts/pki/der_progress.py --require-evidence
+python3 scripts/pki/codec_fuzz_progress.py --require ber
+python3 scripts/pki/codec_fuzz_progress.py --require cer
+python3 scripts/pki/codec_fuzz_progress.py --require ber-bounded
 ```
 
-After each reports PASS:
-
-```sh
-python3 scripts/assurance/codec_fuzz_remote.py collect frames --target der_frames
-python3 scripts/assurance/codec_fuzz_remote.py collect values --target der_values
-python3 scripts/assurance/codec_fuzz_remote.py collect schema --target der_schema
-python3 scripts/assurance/codec_fuzz.py verify
-```
-
-`list` shows registered public connection metadata. `prepare` performs only
-the fixed bootstrap, and `start` launches an already prepared checkout.
-SSH uses the project-managed known-hosts file, strict checking, the chosen
-identity, batch authentication and no forwarding.
-The remote starter checks the official Brynja origin, exact commit and clean
-worktree before launching the fixed runner. Collection accepts only regular,
-bounded evidence files, validates the campaign, and imports it under its source
-digest. It never executes a downloaded binary. Local release verification can
-then combine matching results from different builders. Those results establish
-only the recorded hosts and compiler, not universal cross-platform coverage.
-
-## Release boundary
-
-`python3 scripts/pki/der_progress.py --require-evidence` requires all three
-full campaigns. A smoke run, plain unit tests, a hand-written PASS statement
-or an old-source campaign cannot satisfy it. Push CI checks the runner's
-regressions; hour-long jobs remain explicit. The existing external review and
-tag approval remain separate.
-
-See the [Rust Fuzz Book](https://rust-fuzz.github.io/book/cargo-fuzz/guide.html)
-for the underlying cargo-fuzz/libFuzzer model.
+No fuzz result authorizes a tag by itself. Independent review, green CI and the
+rest of the release gate remain required.

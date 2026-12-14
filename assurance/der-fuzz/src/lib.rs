@@ -1,5 +1,8 @@
 //! Bounded, synthetic public bytes only. No sockets, file parsing or private data.
 #![forbid(unsafe_code)]
+pub mod ber;
+pub mod cer;
+use brynja_core::SecretRegionInitialization;
 use brynja_encoding_der::schema::{Child, Field, Input, Limits, Schema, Slot};
 use brynja_encoding_der::{
     BasicType, CharacterStringKind as Text, DerFramePlan, DerLimits, Reader, TagClass,
@@ -182,10 +185,54 @@ fn round_trip(schema: Schema<'_>, input: &[u8]) -> bool {
     }
 }
 
+fn guarded_octets(contents: &[u8]) {
+    use brynja_encoding_der::schema::secret::{Destination, Input as SecretInput};
+
+    let expected = wire(4, contents);
+    let mut output = vec![0xa5; expected.len()];
+    let bound = Limits {
+        der: limits(),
+        work: 131072,
+    };
+    if contents.is_empty() {
+        let encoded = Destination::new(&mut output)
+            .unwrap()
+            .encode::<8, 1>(
+                Schema::primitive(BasicType::OctetString),
+                SecretInput::Empty,
+                bound,
+            )
+            .unwrap();
+        let region = encoded.into_region();
+        assert_eq!(region.expose(), expected);
+        drop(region);
+    } else {
+        let mut source = contents.to_vec();
+        let mut initialization = SecretRegionInitialization::begin(&mut source).unwrap();
+        initialization.write(contents).unwrap();
+        let owner = initialization.finish().unwrap();
+        let encoded = Destination::new(&mut output)
+            .unwrap()
+            .encode::<8, 1>(
+                Schema::primitive(BasicType::OctetString),
+                SecretInput::Primitive(&owner),
+                bound,
+            )
+            .unwrap();
+        let region = encoded.into_region();
+        assert_eq!(region.expose(), expected);
+        drop(region);
+        drop(owner);
+        assert!(source.iter().all(|&b| b == 0));
+    }
+    assert!(output.iter().all(|&b| b == 0));
+}
+
 pub fn schema(data: &[u8]) {
     if data.len() > MAX / 2 {
         return;
     }
+    guarded_octets(data);
     let fields = [
         Field::required(Schema::primitive(BasicType::Integer)),
         Field::optional(Schema::primitive(BasicType::OctetString)),

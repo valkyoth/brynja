@@ -152,7 +152,12 @@ def campaign_evidence(root):
     runner = runpy.run_path(str(root / 'scripts/assurance/codec_fuzz.py'))
     source = runner['source']()
     print(f'DER campaign source SHA-256: {source}')
-    for target in runner['TARGETS']:
+    # Keep the evidence helper independently testable with its small historical
+    # runner fixture, while the live manager also exposes BER and CER groups.
+    targets = tuple(target for target in runner['TARGETS'] if target.startswith('der_'))
+    if targets != ('der_frames', 'der_values', 'der_schema'):
+        raise ValueError('DER campaign inventory changed')
+    for target in targets:
         try:
             runner['verify'](target, source)
         except (OSError, KeyError, ValueError) as error:

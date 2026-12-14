@@ -1,4 +1,4 @@
-"""Register AWS/native builders and manage Brynja's fixed DER campaigns."""
+"""Register native builders and manage Brynja's fixed X.690 campaigns."""
 from __future__ import annotations
 
 import argparse
@@ -149,8 +149,10 @@ def builder(config, name):
     return result
 
 
-def remote_command(checkout, action, target, commit):
-    if action not in REMOTE_ACTIONS or not re.fullmatch(r"[a-f0-9]{40}", commit):
+def remote_command(checkout, action, target, commit, jobs=1):
+    if (action not in REMOTE_ACTIONS or not re.fullmatch(r"[a-f0-9]{40}", commit)
+            or not isinstance(jobs, int) or isinstance(jobs, bool) or not 1 <= jobs <= 16
+            or (action != "start" and jobs != 1)):
         raise ValueError("invalid action or commit")
     campaign.selected(target)
     code = (
@@ -161,7 +163,7 @@ def remote_command(checkout, action, target, commit):
         "not subprocess.check_output(['git','status','--porcelain','--untracked-files=all'],text=True).strip() or sys.exit('dirty checkout'); "
         "os.environ['PATH']=os.path.expanduser('~/.cargo/bin')+os.pathsep+os.environ.get('PATH',''); "
         f"os.execvp('python3',['python3','scripts/assurance/codec_fuzz.py',{action!r},"
-        f"'--target',{target!r},'--expect-commit',{commit!r}])"
+        f"'--target',{target!r},'--jobs',{str(jobs)!r},'--expect-commit',{commit!r}])"
     )
     return "python3 -c " + shlex.quote(code)
 
@@ -318,9 +320,9 @@ def unpack(archive, destination, digest, targets):
         campaign.verify(name, digest, destination)
 
 
-def invoke(connection, action, target, commit, *, timeout=60):
+def invoke(connection, action, target, commit, *, jobs=1, timeout=60):
     subprocess.run(["ssh", "-T", *connection.ssh_options, connection.destination,
-                    remote_command(connection.checkout, action, target, commit)],
+                    remote_command(connection.checkout, action, target, commit, jobs)],
                    cwd=campaign.ROOT, check=True, timeout=timeout)
 
 
@@ -368,7 +370,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=ACTIONS)
     parser.add_argument("builder", nargs="?")
-    parser.add_argument("--target", choices=("all", *campaign.TARGETS), default="all")
+    parser.add_argument("--target", choices=(*campaign.GROUPS, *campaign.TARGETS), default="all")
+    parser.add_argument("--jobs", type=int, default=1,
+                        help="simultaneous campaigns on this builder for start/launch")
     parser.add_argument("--host")
     parser.add_argument("--user", default="ubuntu")
     parser.add_argument("--port", type=int, default=22)
@@ -407,10 +411,14 @@ def main():
             print(f"{args.builder}: prepared exact commit {commit}")
             return
     action = "start" if args.action == "launch" else args.action
+    if not 1 <= args.jobs <= 16:
+        parser.error("--jobs must be between 1 and 16")
+    if action != "start" and args.jobs != 1:
+        parser.error("--jobs applies only to start or launch")
     if action == "collect":
         collect(connection, args.target, commit)
     else:
-        invoke(connection, action, args.target, commit)
+        invoke(connection, action, args.target, commit, jobs=args.jobs)
 
 
 if __name__ == "__main__":

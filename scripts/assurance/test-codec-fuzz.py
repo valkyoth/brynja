@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import math
+import runpy
 import shlex
 import subprocess
 import tarfile
@@ -15,34 +16,102 @@ from unittest.mock import patch
 import codec_fuzz as local
 import codec_fuzz_remote as remote
 
+PROGRESS = runpy.run_path(str(Path(__file__).resolve().parents[1] / "pki/codec_fuzz_progress.py"))
+
 
 class Runner(unittest.TestCase):
+    def test_codec_progress_requires_exact_three_target_group(self):
+        calls = []
+        fixture = {
+            "selected": lambda kind: tuple(f"{kind}_{part}" for part in ("frames", "values", "schema")),
+            "source": lambda: "fixture",
+            "verify": lambda target, digest: calls.append((target, digest)),
+        }
+        with patch.object(PROGRESS["runpy"], "run_path", return_value=fixture), \
+                contextlib.redirect_stdout(io.StringIO()):
+            PROGRESS["require"]("ber", Path("/fixture"))
+            PROGRESS["require"]("cer", Path("/fixture"))
+            PROGRESS["require"]("ber-bounded", Path("/fixture"))
+        self.assertEqual(len(calls), 9)
+        self.assertTrue(all(digest == "fixture" for _, digest in calls))
+
+        changed = dict(fixture, selected=lambda _: ("ber_frames",))
+        with patch.object(PROGRESS["runpy"], "run_path", return_value=changed), \
+                self.assertRaisesRegex(ValueError, "inventory changed"):
+            PROGRESS["require"]("ber", Path("/fixture"))
+
     def test_unpublished_fixed_workspace_and_public_seeds(self):
         manifest = tomllib.loads((local.FUZZ / "Cargo.toml").read_text())
         self.assertIs(manifest["package"]["publish"], False)
         self.assertIn("workspace", manifest)
         self.assertEqual({row["name"] for row in manifest["bin"]}, set(local.TARGETS))
-        self.assertEqual(set(manifest["dependencies"]), {"brynja-encoding-der", "libfuzzer-sys"})
-        self.assertEqual(manifest["dependencies"]["brynja-encoding-der"]["path"],
-                         "../../crates/brynja-encoding-der")
+        self.assertEqual(
+            set(manifest["dependencies"]),
+            {
+                "brynja-encoding-der",
+                "brynja-encoding-ber",
+                "brynja-encoding-cer",
+                "brynja-core",
+                "libfuzzer-sys",
+            },
+        )
+        self.assertEqual(manifest["dependencies"]["brynja-core"]["path"],
+                         "../../crates/brynja-core")
+        for codec in ("der", "ber", "cer"):
+            dependency = manifest["dependencies"][f"brynja-encoding-{codec}"]
+            self.assertEqual(dependency["path"], f"../../crates/brynja-encoding-{codec}")
+            self.assertEqual(dependency["features"], ["secret-output"])
         for seed in (local.FUZZ / "seeds").glob("*.hex"):
             self.assertLessEqual(len(bytes.fromhex(seed.read_text())), 4096)
 
     def test_only_project_targets(self):
         self.assertEqual(local.selected("all"), local.TARGETS)
+        self.assertEqual(local.selected("der"), local.TARGETS[:3])
+        self.assertEqual(local.selected("ber"), local.TARGETS[3:6])
+        self.assertEqual(local.selected("cer"), local.TARGETS[6:9])
         for value in ("https://example.com", "../a", "decode", "sh", "der_frames;id"):
             with self.assertRaises(ValueError):
                 local.selected(value)
 
     def test_smoke_short_stale_and_failed_never_qualify(self):
-        good = dict(target="der_frames", source="fixture", mode="release", status="PASS",
+        good = dict(target="der_frames", source="fixture", commit="a" * 40,
+                    mode="release", status="PASS",
                     seconds=3600, elapsed=3601, executions=120)
         local.validated(good, "der_frames", "fixture")
         for key, value in (("mode", "smoke"), ("elapsed", 3599), ("elapsed", math.nan),
                            ("status", "FAIL"), ("source", "old"), ("executions", 0),
-                           ("seconds", 10), ("target", "other")):
+                           ("seconds", 10), ("target", "other"), ("commit", "main")):
             with self.subTest(key=key, value=value), self.assertRaises(ValueError):
                 local.validated(dict(good, **{key: value}), "der_frames", "fixture")
+
+    def test_scheduler_honors_explicit_concurrency_ceiling(self):
+        state = {"active": 0, "maximum": 0, "next": 100, "targets": []}
+
+        class Done:
+            def __init__(self, command, **_):
+                self.pid = state["next"]
+                state["next"] += 1
+                state["active"] += 1
+                state["maximum"] = max(state["maximum"], state["active"])
+                state["targets"].append(command[command.index("--target") + 1])
+                self.done = False
+
+            def poll(self):
+                if not self.done:
+                    self.done = True
+                    state["active"] -= 1
+                return 0
+
+        targets = local.TARGETS[:5]
+        with patch.object(local.subprocess, "Popen", Done), patch.object(
+            local.time, "sleep", return_value=None
+        ), contextlib.redirect_stdout(io.StringIO()):
+            local.schedule(targets, 2, "a" * 40)
+        self.assertEqual(state["maximum"], 2)
+        self.assertEqual(state["targets"], list(targets))
+        for jobs in (0, 17):
+            with self.assertRaises(ValueError):
+                local.schedule(targets, jobs, "a" * 40)
 
     def test_explicit_alias_and_project_checkout(self):
         good = {"ssh_alias": "macosbuilder", "checkout": "/work/brynja"}
@@ -108,6 +177,11 @@ class Runner(unittest.TestCase):
                                       ("start", "all", "main")):
             with self.assertRaises(ValueError):
                 remote.remote_command("/work/brynja", action, target, commit)
+        parallel = remote.remote_command("/work/brynja", "start", "cer", "a" * 40, 3)
+        self.assertIn("'--jobs','3'", shlex.split(parallel)[2])
+        for action, jobs in (("status", 2), ("start", 0), ("start", 17)):
+            with self.assertRaises(ValueError):
+                remote.remote_command("/work/brynja", action, "cer", "a" * 40, jobs)
         bootstrap = remote.prepare_command("/home/ubuntu/brynja", "a" * 40)
         compile(shlex.split(bootstrap)[2], "<bootstrap>", "exec")
         compile(shlex.split(result)[2], "<remote>", "exec")
@@ -174,7 +248,8 @@ class Runner(unittest.TestCase):
             (folder / "binary").write_bytes(b"fixture binary")
             (folder / "run.log").write_bytes(b"fixture log")
             (folder / "corpus/one").write_bytes(b"public seed")
-            record = dict(target="der_frames", source="fixture", mode="release", status="PASS",
+            record = dict(target="der_frames", source="fixture", commit=local.identity(),
+                          mode="release", status="PASS",
                           seconds=3600, elapsed=3601, executions=120,
                           binary_sha256=local.sha(folder / "binary"),
                           log_sha256=local.sha(folder / "run.log"),

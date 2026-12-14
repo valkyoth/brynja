@@ -32,13 +32,20 @@ Windows x86-64 MSVC guest. There are 119 passing cases per compiler
 and environment. ARM64 and RV64 emulation are recorded separately;
 Cortex-M was compiled only. These are first-party results.
 
+The fixed [X.690 campaign manager](../assurance/der-fuzz/README.md) now has
+separate frame, value and schema targets for each of DER, BER and CER. An
+explicit `--jobs` ceiling can run them concurrently on one host or registered
+remote builders. Parallelism changes wall-clock time only: every accepted
+target still records a full one-hour run under the same source digest. Schema
+targets also exercise guarded binary destinations and verify clearing on drop.
+
 ## Still required before tagging
 
 The v0.35.1 deferral has expired. Ordinary CI and the platform record
 cannot substitute for the bounded BER check or the separate source-matched
-DER, BER and CER results. Those final checks remain pending. Complete
-the outstanding evidence integration before independent review; confirm
-green CI on the reviewed candidate before collecting the final results.
+DER, BER and CER results. The fail-closed verifiers are integrated, but the
+final results remain pending. Complete independent review and confirm green CI
+on the reviewed candidate before collecting those results.
 Any later change to covered inputs requires rechecking their evidence.
 
 The shared Japanese profile still admits only the six agreed JAPAN/MARC

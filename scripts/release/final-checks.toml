@@ -9,8 +9,7 @@ id = "x690-acceptance"
 command = ["python3","scripts/pki/check-x690-consumer.py"]
 timeout_seconds = 300
 
-# These are final-only. A pending verifier is a hard stop, not an exemption.
-# Replace each pending entry with its reviewed evidence-only check before tagging.
+# These are final-only and require source-matched one-hour results.
 [[checks]]
 id = "der-acceptance-evidence"
 command = ["python3","scripts/pki/der_progress.py","--require-evidence"]
@@ -18,17 +17,17 @@ timeout_seconds = 30
 
 [[checks]]
 id = "ber-acceptance-evidence"
-command = ["pending-evidence","Source-matched BER results"]
+command = ["python3","scripts/pki/codec_fuzz_progress.py","--require","ber"]
 timeout_seconds = 30
 
 [[checks]]
 id = "cer-acceptance-evidence"
-command = ["pending-evidence","Source-matched CER results"]
+command = ["python3","scripts/pki/codec_fuzz_progress.py","--require","cer"]
 timeout_seconds = 30
 
 [[checks]]
 id = "ber-bounded-evidence"
-command = ["pending-evidence","Separate bounded BER comparison"]
+command = ["python3","scripts/pki/codec_fuzz_progress.py","--require","ber-bounded"]
 timeout_seconds = 30
 
 [[checks]]

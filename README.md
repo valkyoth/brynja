@@ -315,7 +315,7 @@ Each package name links to its source README with features, examples and limitat
 | [`brynja-pki`](crates/brynja-pki/README.md) | Borrowed ASN.1/DER building blocks | [crates.io](https://crates.io/crates/brynja-pki) |
 | [`brynja-encoding-asn1`](crates/brynja-encoding-asn1/README.md) | Dependency-free shared identifier, number, OID and repertoire routines | Unpublished |
 | [`brynja-encoding-ber`](crates/brynja-encoding-ber/README.md) | Standalone bounded BER; opt in with `ber` or `ber-secret-output` on `brynja`. DER and PKI stay strict. | Unpublished |
-| [`brynja-encoding-cer`](crates/brynja-encoding-cer/README.md) | Standalone CER reader and writer, optional `secret-output` on the leaf. No façade feature yet. | Unpublished |
+| [`brynja-encoding-cer`](crates/brynja-encoding-cer/README.md) | Standalone CER reader and writer. Opt in with `cer` or `cer-secret-output` on `brynja`. [Choosing a syntax](docs/x690.md). | Unpublished |
 | [`brynja-encoding-der`](crates/brynja-encoding-der/README.md) | DER framing, values and schemas; opt-in typed `secret-output` on the standalone crate | Unpublished |
 | [`brynja-sanitization`](crates/brynja-sanitization/README.md) | Optional secret-storage adapter | [crates.io](https://crates.io/crates/brynja-sanitization) |
 

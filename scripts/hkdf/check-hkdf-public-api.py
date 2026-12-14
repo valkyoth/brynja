@@ -21,7 +21,7 @@ MODERN = ('brynja', 'brynja-cipher-aes', 'brynja-universal-hash-ghash', 'brynja-
           'brynja-crypto-cpu-std', 'brynja-dtls', 'brynja-hash-core',
           'brynja-hash-parallel', 'brynja-hash-sha2', 'brynja-hash-sha3',
           'brynja-hash-tuple', 'brynja-mac-hmac', 'brynja-mac-kmac', 'brynja-mac-poly1305', 'brynja-aead-chacha20poly1305', 'brynja-encoding-asn1', 'brynja-encoding-der', 'brynja-pki',
-          'brynja-encoding-ber', 'brynja-platform', 'brynja-protocol', 'brynja-quic-tls', 'brynja-tls',
+          'brynja-encoding-ber', 'brynja-encoding-cer', 'brynja-platform', 'brynja-protocol', 'brynja-quic-tls', 'brynja-tls',
           'brynja-tls12', 'brynja-tls13', 'brynja-tls13-handshake')
 LEGACY = ('brynja-core', 'brynja-hash-core', 'brynja-legacy-hkdf',
           'brynja-legacy-hmac', 'brynja-legacy-md5', 'brynja-legacy-sha1')

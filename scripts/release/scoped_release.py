@@ -80,6 +80,8 @@ def load(version: str, root: Path = ROOT) -> dict:
         for codec in CODEC_EVIDENCE.get(milestone, ()):
             if f'{codec}-acceptance-evidence' not in seen:
                 raise ValueError(f'missing {codec.upper()} acceptance evidence check')
+        if milestone in (JOINT_ACCEPTANCE, X690_PUBLICATION) and 'ber-bounded-evidence' not in seen:
+            raise ValueError('missing bounded BER evidence check')
     return plan
 
 
@@ -150,6 +152,8 @@ def candidate(version: str, root: Path = ROOT) -> None:
 
 
 def execute(check: dict, root: Path = ROOT) -> None:
+    if check['command'][0] == 'pending-evidence':
+        raise RuntimeError(f"{check['id']}: evidence verifier pending; release blocked")
     print(f"RUN {check['id']}: {check['command']}", flush=True)
     started = time.monotonic()
     fresh = check['command'][0] == 'cargo' or check.get('fresh_cargo_target', False)

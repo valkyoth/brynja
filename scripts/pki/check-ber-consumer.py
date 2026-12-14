@@ -14,12 +14,13 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / 'assurance/ber-foundation/consumer'
 
 
-def prepare(root, helpers, env):
+def prepare(root, helpers, env, fixture=FIXTURE, package='ber-acceptance'):
+    """Create an isolated consumer of the modern facade and leaf archives."""
     run = helpers['run']
     versions = helpers['package_archives'](root, helpers['MODERN'], matrix.ENDPOINTS[-1], env)
-    consumer = root / 'ber-acceptance'
-    shutil.copytree(FIXTURE / 'src', consumer / 'src')
-    shutil.copyfile(FIXTURE / 'Cargo.toml', consumer / 'Cargo.toml')
+    consumer = root / package
+    shutil.copytree(fixture / 'src', consumer / 'src')
+    shutil.copyfile(fixture / 'Cargo.toml', consumer / 'Cargo.toml')
     (consumer / 'vendor').mkdir()
     with (consumer / 'Cargo.toml').open('a') as manifest:
         manifest.write('\n[patch.crates-io]\n')

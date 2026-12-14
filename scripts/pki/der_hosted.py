@@ -1,4 +1,4 @@
-"""Run from an extracted DER, BER or CER --export bundle in a fresh directory."""
+"""Run from an extracted codec or joint X.690 --export bundle in a fresh directory."""
 import argparse
 import hashlib
 import json
@@ -19,19 +19,18 @@ RV = 'riscv64gc-unknown-linux-gnu'
 WIN = 'x86_64-pc-windows-msvc'
 
 
-def acceptance(cargo, run, root, target):
-    """Only the separate BER bundle contains the four consumer routes."""
-    import ber_matrix
-    for route in ber_matrix.ROUTES:
+def acceptance(cargo, run, root, target, matrix, package, prefix):
+    """Rebuild each route with its own active dependency and feature graph."""
+    for route in matrix.ROUTES:
         flags = ['--locked', '--offline', '--features', route]
         graph = json.loads(run(cargo + ['metadata', *flags, '--format-version', '1']))
-        ber_matrix.graph(graph, root, route)
+        matrix.graph(graph, root, route)
         out = run(cargo + ['test', *flags, '--release', '--lib', '--no-run',
                            '--target', target, '--message-format=json'])
         exe, = executables(out)
-        if exe[0] != 'ber_acceptance':
-            raise ValueError(f'{route}: not the exported BER consumer')
-        yield 'accept_' + route.replace('-', '_'), exe[1], route
+        if exe[0] != package:
+            raise ValueError(f'{route}: not the exported {package} consumer')
+        yield prefix + route.replace('-', '_'), exe[1], route
 
 
 def executables(output):
@@ -45,6 +44,7 @@ def main():
     bundle = parser.add_mutually_exclusive_group()
     bundle.add_argument('--ber-consumer', action='store_true', help='use the separate BER acceptance export')
     bundle.add_argument('--cer-consumer', action='store_true', help='use the separate CER reader and writer export')
+    bundle.add_argument('--x690-consumer', action='store_true', help='use the joint X.690 acceptance export')
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--qemu', choices=(ARM, RV))
     group.add_argument('--stage-windows', type=Path, help='cross-link only; never records an execution')
@@ -56,9 +56,15 @@ def main():
         args.keep_qemu_binaries.mkdir()
     root = Path(__file__).resolve().parent
     suites = SUITES
+    routes = None
     if args.ber_consumer:
         import ber_matrix
+        routes = (ber_matrix, 'ber_acceptance', 'accept_')
         suites = ber_matrix.SUITES
+    elif args.x690_consumer:
+        import x690_matrix
+        routes = (x690_matrix, 'x690_acceptance', 'x690_')
+        suites = x690_matrix.SUITES
     elif args.cer_consumer:
         import cer_matrix
         suites = cer_matrix.SUITES
@@ -99,8 +105,8 @@ def main():
         host, = (line[6:] for line in run(['rustc', '+' + version, '-vV']).splitlines() if line.startswith('host: '))
         target = args.qemu or (WIN if args.stage_windows else host)
         cargo = ['cargo', '+' + version]
-        if args.ber_consumer:
-            binaries = acceptance(cargo, run, root, target)
+        if routes:
+            binaries = acceptance(cargo, run, root, target, *routes)
         else:
             flags = ['--locked', '--offline', '--features', 'secret-output']
             graph = json.loads(run(cargo + ['metadata', *flags, '--format-version', '1']))
@@ -125,7 +131,7 @@ def main():
                 continue
             result = run([*runner, str(exe), '--test-threads=1'])
             if route:
-                ber_matrix.passed(route, result)
+                routes[0].passed(route, result)
             if args.cer_consumer:
                 cer_matrix.passed([suite], result)
             marker = f'test result: ok. {suites[suite]} passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;'

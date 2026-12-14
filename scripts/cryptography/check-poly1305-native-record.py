@@ -103,6 +103,9 @@ def validate(record, source, release):
         # Only the facade version and CER's optional core edge moved in
         # Cargo.lock. No Poly1305 code, fixtures or build inputs changed.
         ('0.35.1', '25ffb73dc775e4eb5f3b98af9fe53e0969bae5c62ae900221742ec48401532dc'),
+        # Optional CER facade edge, facade version and its archive list only.
+        # No Poly1305 replay graph, source or native executable changed.
+        ('0.35.2', 'c97face4db56b04fbac4507e5a7d0575e90ad9c5e99970a21885cfcf730806b9'),
     }
     if (release, source) in carry_forward:
         source = 'b23c9a46c3dfcdf8dee521f58fccd57a07539d1e5c868b1c2ed8d67fe15dc355'

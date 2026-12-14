@@ -7,6 +7,8 @@ import tomllib
 import unittest
 
 import cer_matrix as matrix
+import x690_matrix as joint
+import x690_interop
 
 ROOT = Path(__file__).resolve().parents[2]
 FOLDER = ROOT / 'assurance/cer-foundation'
@@ -15,6 +17,8 @@ REPORT = FOLDER / 'v0.35.1-platforms.tsv'
 PREVIOUS = FOLDER / 'v0.35.0-platforms.tsv'
 REPORT_SHA = '53ce7f4bb260c3910dec5d99e655f912a34a04a3ca456b9d5cd764b6e06b036a'
 PREVIOUS_SHA = '03ec3539868919ff2d90732ec997beaf43de2967a203dd8bd0d8d5baa25a4d11'
+ACCEPTANCE = FOLDER / 'v0.35.2-platforms.tsv'
+ACCEPTANCE_SHA = '1fc25e971e046218924dba55f15beeb88bea6742099d0e55dcfb70d0eceda4ea'
 PLATFORMS = {
     'aarch64-apple-darwin': ('native',),
     'aarch64-unknown-linux-musl': ('native', 'qemu-user'),
@@ -24,9 +28,9 @@ PLATFORMS = {
 }
 
 
-def platform_report(data):
+def platform_report(data, suites=matrix.SUITES, expected_sha=REPORT_SHA):
     remaining = {(arch, mode, version, name) for arch, modes in PLATFORMS.items()
-                 for mode in modes for version in matrix.ENDPOINTS for name in matrix.SUITES}
+                 for mode in modes for version in matrix.ENDPOINTS for name in suites}
     lines = data.decode('ascii').splitlines()
     if not lines or lines[0] != 'target\texecution\trust\tsuite\tpassed\texecutable_sha256':
         raise ValueError('wrong CER platform header')
@@ -34,7 +38,7 @@ def platform_report(data):
     for line in lines[1:]:
         arch, mode, version, name, count, digest = line.split('\t')
         row = (arch, mode, version, name)
-        if (row not in remaining or count != str(matrix.SUITES[name])
+        if (row not in remaining or count != str(suites[name])
                 or not re.fullmatch('[a-f0-9]{64}', digest)):
             raise ValueError('unexpected, duplicate or incomplete CER platform result')
         remaining.remove(row)
@@ -42,7 +46,7 @@ def platform_report(data):
             raise ValueError('different native and emulated CER executables')
     if remaining:
         raise ValueError('missing CER platform result')
-    if hashlib.sha256(data).hexdigest() != REPORT_SHA:
+    if hashlib.sha256(data).hexdigest() != expected_sha:
         raise ValueError('frozen CER platform record changed')
     return len(binaries)
 
@@ -94,8 +98,13 @@ class CodecContract(unittest.TestCase):
             matrix.SHARED: {'workspace': True}, matrix.CORE: {'workspace': True, 'optional': True},
         })
         self.assertFalse(manifest.keys() & {'target', 'build-dependencies', 'dev-dependencies'})
-        for other in (matrix.SHARED, 'brynja-encoding-ber', 'brynja-encoding-der', 'brynja-pki', 'brynja'):
+        for other in (matrix.SHARED, 'brynja-encoding-ber', 'brynja-encoding-der', 'brynja-pki'):
             self.assertNotIn('brynja-encoding-cer', (ROOT / 'crates' / other / 'Cargo.toml').read_text())
+        facade = tomllib.loads((ROOT / 'crates/brynja/Cargo.toml').read_text())
+        self.assertEqual(facade['dependencies']['brynja-encoding-cer'], {'workspace': True, 'optional': True})
+        self.assertEqual(facade['features']['default'], [])
+        self.assertEqual(facade['features']['cer'], ['dep:brynja-encoding-cer'])
+        self.assertEqual(facade['features']['cer-secret-output'], ['cer', 'brynja-encoding-cer/secret-output'])
         source = (CER / 'src/lib.rs').read_text()
         self.assertIn('#![no_std]', source)
         self.assertIn('#![forbid(unsafe_code)]', source)
@@ -174,6 +183,66 @@ class CodecContract(unittest.TestCase):
                     matrix.passed([suite], '\n'.join([*lines, summary]))
             with self.assertRaises(ValueError):
                 matrix.passed([suite], '\n'.join([*tests, summary.replace('0 ignored', '1 ignored')]))
+
+
+class X690Acceptance(unittest.TestCase):
+    def test_exact_transcript(self):
+        refs = x690_interop.answers(True)
+        self.assertEqual(len(refs), 17)
+        self.assertEqual(len(x690_interop.answers(False)), 15)
+        line = 'X690-WIRE negative [02, 02, ff, 7f]'
+        sample = {'negative': refs['negative']}
+        self.assertEqual(x690_interop.compare(line, sample), 1)
+        for bad in ('', line + '\n' + line, line.replace('negative', 'enum'),
+                    line.replace('7f', '7e'), line.replace('7f', '7f, 00')):
+            with self.assertRaises(ValueError):
+                x690_interop.compare(bad, sample)
+
+    def test_both_bundles_present_on_every_platform(self):
+        suites = matrix.SUITES | joint.SUITES
+        self.assertEqual(len(suites), 20)
+        self.assertEqual(sum(suites.values()), 119)
+        self.assertEqual(matrix.ENDPOINTS, joint.ENDPOINTS)
+        data = ACCEPTANCE.read_bytes()
+        self.assertEqual(platform_report(data, suites, ACCEPTANCE_SHA), 200)
+        lines = data.splitlines(keepends=True)
+        for marker in (b'\tcer_write_secret\t', b'\tx690_joint_secret\t'):
+            line = next(r for r in lines if marker in r)
+            for bad in (data.replace(line, b''), data + line, data.replace(line, line.replace(marker, b'\tx\t'))):
+                with self.assertRaises(ValueError):
+                    platform_report(bad, suites, hashlib.sha256(bad).hexdigest())
+
+    def test_joint_route_rejects_mixed_graphs(self):
+        edges = {joint.SHARED: [], joint.BER: [joint.SHARED], joint.DER: [joint.SHARED],
+                 joint.CER: [joint.SHARED], 'x690-acceptance': [joint.BER, joint.DER, joint.CER]}
+        packages = []
+        for name in edges:
+            path = ROOT if name == 'x690-acceptance' else ROOT / 'vendor' / name
+            packages.append(dict(id=name, name=name, source=None, manifest_path=str(path / 'Cargo.toml')))
+        nodes = [dict(id=name, dependencies=deps, features=[]) for name, deps in edges.items()]
+        info = {'packages': packages, 'resolve': {'nodes': nodes}}
+        joint.graph(info, ROOT, 'joint')
+        for i in range(len(nodes)):
+            bad = copy.deepcopy(info)
+            bad['resolve']['nodes'][i]['dependencies'].append(joint.BER if i < 4 else joint.SHARED)
+            with self.assertRaises(ValueError):
+                joint.graph(bad, ROOT, 'joint')
+        for change in (dict(features=['secret-output']), dict(dependencies=[])):
+            bad = copy.deepcopy(info)
+            bad['resolve']['nodes'][3].update(change)
+            with self.assertRaises(ValueError):
+                joint.graph(bad, ROOT, 'joint')
+        with self.assertRaises(ValueError):
+            joint.graph(info, ROOT, 'joint-facade')
+
+    def test_route_requires_named_cases(self):
+        for route, cases in joint.ROUTES.items():
+            lines = [f'test {case} ... ok' for case in cases]
+            summary = f'test result: ok. {len(cases)} passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;'
+            joint.passed(route, '\n'.join([*lines, summary]))
+            for rows in (lines[:-1], lines + lines[:1], lines + [summary]):
+                with self.assertRaises(ValueError):
+                    joint.passed(route, '\n'.join([*rows, summary]))
 
 
 if __name__ == '__main__':

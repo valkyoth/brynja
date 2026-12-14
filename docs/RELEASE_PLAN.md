@@ -8412,7 +8412,7 @@ Exit criteria:
 
 ### v0.35.1 - CER Canonical Encoding And Streaming Output
 
-Status: awaiting pentest
+Status: released
 
 The [standalone writer](../release-notes/RELEASE_NOTES_0.35.1.md) adds
 canonical staging, provisional public streams and opt-in guarded binary
@@ -8444,7 +8444,15 @@ Exit criteria:
 
 ### v0.35.2 - Complete Standalone CER And Joint X.690 Acceptance
 
-Status: planned
+Status: awaiting pentest
+
+The [internal candidate](../release-notes/RELEASE_NOTES_0.35.2.md)
+adds the default-off CER façade, [syntax guide](x690.md), an offline
+eight-route package check and a [new platform matrix](../assurance/cer-foundation/v0.35.2-platforms.tsv).
+The prior deferral has expired. Finish the separate evidence integration
+before review. Complete review and green CI on the final candidate before
+the long runs. The bounded BER comparison and all three codec records are
+still required before a signed tag. This milestone selects no uploads.
 
 Plan scope: Close standalone CER encode/decode acceptance with independent interoperability, package-external no_std consumers and joint DER/BER/CER regression checks on the same candidate. Keep protocol-specific CMS policy separate.
 

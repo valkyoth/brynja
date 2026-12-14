@@ -1,6 +1,17 @@
 # Changelog
 
-## 0.35.1 Canonical CER writing and streaming output (internal candidate)
+## 0.35.2 CER façade and joint X.690 checks (internal candidate)
+
+- Added `brynja::cer` behind the optional `cer` feature. Choose
+  `cer-secret-output` for the guarded binary writer. Neither changes
+  default imports, BER, strict DER or PKI.
+- Added a [syntax guide](docs/x690.md), two-compiler archive examples,
+  independent public wire comparisons and a fresh platform replay.
+- The [release requirements](release-notes/RELEASE_NOTES_0.35.2.md)
+  include the separate bounded BER and joint codec results. These are
+  pending, not a condition of ordinary CI. No registry upload.
+
+## 0.35.1 Canonical CER writing and streaming output (internally tagged)
 
 - Added checked sizing, public staging and exact writes for basic values
   and schemas. SET uses schema tags, SET OF sorts complete encodings and

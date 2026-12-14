@@ -6,12 +6,13 @@ owners and legacy HKDF. See the [official directory](../README.md#workspace) for
 registry links and the [feature guide](facade-features.md) for what to select.
 Publication is not independent verification or authorization to use an unfinished protocol.
 
-The [v0.35.1 candidate](../release-notes/RELEASE_NOTES_0.35.1.md) adds
-canonical writing, public streaming and optional guarded binary output
-to the [standalone CER crate](../crates/brynja-encoding-cer/README.md).
-The [internally tagged v0.35.0 reader](../release-notes/RELEASE_NOTES_0.35.0.md)
-checks public input against caller-selected types and schemas. There is
-no CER façade switch or registry upload in this milestone.
+The [v0.35.2 candidate](../release-notes/RELEASE_NOTES_0.35.2.md) adds
+the default-off `cer` and `cer-secret-output` features to `brynja`.
+See [choosing BER, DER or CER](x690.md) for the individual packages,
+tested wire examples and caller storage. The standalone
+[v0.35.0 reader](../release-notes/RELEASE_NOTES_0.35.0.md) and
+[v0.35.1 writer](../release-notes/RELEASE_NOTES_0.35.1.md) are internally
+tagged. No change to PKI or registry uploads.
 
 The [internally tagged v0.34.10](../release-notes/RELEASE_NOTES_0.34.10.md)
 checks standalone BER through the leaf and the unpublished façade. Select
@@ -22,8 +23,8 @@ The [v0.34.9 writer](../release-notes/RELEASE_NOTES_0.34.9.md),
 [v0.34.7 framing reader](../release-notes/RELEASE_NOTES_0.34.7.md) are
 internally tagged. BER and DER share dependency-free ASN.1 routines, not
 acceptance policy. The bounded BER campaign and joint hour-long DER/BER/CER
-checks are deferred to v0.35.2, not passed here. Independent pyasn1
-comparisons are required for both archive checks now.
+checks are required before tagging v0.35.2 and remain pending.
+Independent pyasn1 examples do not replace them.
 
 The internally tagged [v0.34.6 DER profile](../release-notes/RELEASE_NOTES_0.34.6.md)
 includes the [v0.34.5 guarded output](../release-notes/RELEASE_NOTES_0.34.5.md),
@@ -179,8 +180,8 @@ current implementation claim. The [BER rule inventory](../assurance/ber-foundati
 distinguishes framing from the v0.34.8–v0.34.10 decoding, encoding and
 acceptance milestones before CMS integration. DER decoding stays strict.
 [Standalone CER](RELEASE_PLAN.md#v0350---cer-ownership-and-canonical-decoding)
-has a tagged reader and a v0.35.1 writer candidate. Joint acceptance is
-planned for v0.35.2, followed by HKDF-SHA3 and the next
+has a tagged reader and writer. Joint acceptance is in progress
+at v0.35.2, followed by HKDF-SHA3 and the next
 crates.io checkpoint at v0.35.3. See the [ASN.1 release trains](VERSION_PLAN.md#asn1-release-trains)
 for the remaining codecs, full compiler, ECN and XSD mapping before
 X25519 resumes at v0.45.0.

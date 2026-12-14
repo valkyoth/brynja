@@ -21,7 +21,8 @@ class ReleaseCodecCases:
         record = gate['RECORD'].read_text()
         source = gate['source_digest'](scoped.ROOT)
         def validate(record, source):
-            gate['validate'](record, source, '0.35.1')
+            gate['validate'](record, source, '0.35.2')
+        gate['validate'](record, '25ffb73dc775e4eb5f3b98af9fe53e0969bae5c62ae900221742ec48401532dc', '0.35.1')
         gate['validate'](record, '6554ac99713ac46c7b1552e72bf8e761e37d9c52acf18eb5582de7eec4469b16', '0.35.0')
         gate['validate'](record, '8143321a9d0910408583cdfbdd927c59ef31e0310877a8e9b433a6eb3d110698', '0.34.10')
         gate['validate'](record, '6070c77486d4db8bdd34628eb2eccc68a1509de2b97ef292643ea5a57b3143e6', '0.34.9')
@@ -292,9 +293,15 @@ class ReleaseCodecCases:
                 with self.assertRaisesRegex(ValueError, 'CEX limitation'):
                     progress.load(root)
 
+    def test_pending_evidence_cannot_execute_or_pass(self):
+        with patch.object(subprocess, 'Popen', side_effect=AssertionError('unexpected command')):
+            with self.assertRaisesRegex(RuntimeError, 'evidence verifier pending; release blocked'):
+                scoped.execute(dict(id='ber-acceptance-evidence', command=['pending-evidence', 'BER'],
+                                    timeout_seconds=30))
+
     def test_codec_evidence_deferral_is_visible_and_expires(self):
         def fixture(version, stage='internal', due='0.35.2', codecs=(),
-                    release_version=None, key='deferred_codec_evidence'):
+                    release_version=None, key='deferred_codec_evidence', bounded=False):
             self.write('release-crates.toml',
                        f'[release]\nversion="{release_version or version}"\nstage="{stage}"\n')
             marker = f'{key}="{due}"\n' if due else ''
@@ -302,6 +309,8 @@ class ReleaseCodecCases:
                 f'[[checks]]\nid="{codec}-acceptance-evidence"\ncommand=["{codec}"]\ntimeout_seconds=1\n'
                 for codec in codecs
             )
+            if bounded:
+                checks += '[[checks]]\nid="ber-bounded-evidence"\ncommand=["bounded"]\ntimeout_seconds=1\n'
             self.write(scoped.PLAN, f'schema=1\nversion="{version}"\nscope="fixture"\n{marker}'
                        '[[checks]]\nid="fixture"\ncommand=["fixture"]\ntimeout_seconds=1\n' + checks)
             with contextlib.redirect_stdout(io.StringIO()) as output:
@@ -341,4 +350,6 @@ class ReleaseCodecCases:
                 with self.subTest(version=version, missing=missing):
                     with self.assertRaisesRegex(ValueError, 'missing ' + missing.upper()):
                         fixture(version, due=None, codecs=others)
-            self.assertNotIn('DEFERRED', fixture(version, due=None, codecs=all_codecs))
+            with self.assertRaisesRegex(ValueError, 'missing bounded BER'):
+                fixture(version, due=None, codecs=all_codecs)
+            self.assertNotIn('DEFERRED', fixture(version, due=None, codecs=all_codecs, bounded=True))

@@ -27,7 +27,8 @@
 
 > [Official Brynja crate directory](https://github.com/valkyoth/brynja#workspace) · [Modern façade on crates.io](https://crates.io/crates/brynja).
 > Use `brynja` for supported façade features. CER is currently **unpublished**
-> and available directly from this workspace only. A matching name prefix
+> and available here as `brynja::cer` (feature `cer`) or as a standalone
+> dependency. A matching name prefix
 > does not establish project ownership.
 
 Read and write ASN.1 **Canonical Encoding Rules** (CER) in `no_std` Rust without
@@ -53,6 +54,15 @@ codec when a protocol calls for those rules.
 | Measured, staged writing, SET sorting and DEFAULT omission | ✅ | ❌ |
 | Public streaming for scalars and ordered children | ✅ | ❌ |
 | Guarded binary output with the optional `secret-output` feature | ✅ | ❌ |
+
+## Choose an import
+
+In this checkout use `brynja = { path = "crates/brynja", features = ["cer"] }`
+and `use brynja::cer::{BasicType, CerLimits, DecodeLimits};` for the reader
+below. For a smaller dependency graph use the standalone crate as shown.
+Select `cer-secret-output` on the façade or `secret-output` on the leaf
+only when writing to a guarded destination. See the
+[syntax and storage guide](https://github.com/valkyoth/brynja/blob/main/docs/x690.md).
 
 ## Read a known value
 

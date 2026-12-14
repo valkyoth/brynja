@@ -59,6 +59,7 @@ brynja-crypto-cpu = { path = "crates/brynja-crypto-cpu", version = "=0.3.0" }
 brynja-crypto-cpu-std = { path = "crates/brynja-crypto-cpu-std", version = "=0.3.0", default-features = false }
 brynja-encoding-asn1 = { path = "crates/brynja-encoding-asn1", version = "=0.1.0" }
 brynja-encoding-ber = { path = "crates/brynja-encoding-ber", version = "=0.1.0" }
+brynja-encoding-cer = { path = "crates/brynja-encoding-cer", version = "=0.1.0" }
 brynja-encoding-der = { path = "crates/brynja-encoding-der", version = "=0.1.0" }
 brynja-pki = { path = "crates/brynja-pki", version = "=0.3.1" }
 brynja-protocol = { path = "crates/brynja-protocol", version = "=0.1.2" }

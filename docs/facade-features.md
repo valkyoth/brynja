@@ -50,23 +50,24 @@ selection does not expose that namespace.
 | `parallelhash-hardened-execution`, `parallelhash-runtime-execution` | `parallelhash::execution` | Hardened serial/caller-scheduled ParallelHash/ParallelHashXOF |
 | `parallelhash-hardened-batch` | `parallelhash::execution::batch` | Hardened grouped leaves; threading remains a hosted concern |
 
-The top-level `brynja` crate also has two **unpublished, default-off**
+The top-level `brynja` crate also has four **unpublished, default-off**
 encoding features. These are not `brynja-crypto` features:
 
 | Feature on `brynja` | Import | Standalone equivalent |
 | --- | --- | --- |
 | `ber` | `brynja::ber` | `brynja_encoding_ber` with no features |
 | `ber-secret-output` | `brynja::ber::schema::secret` and `brynja::core` | `brynja-encoding-ber/secret-output` and `brynja-core` |
+| `cer` | `brynja::cer` | `brynja_encoding_cer` with no features |
+| `cer-secret-output` | `brynja::cer::schema::secret` and `brynja::core` | `brynja-encoding-cer/secret-output` and `brynja-core` |
 
 Use the [BER guide](../crates/brynja-encoding-ber/README.md) to choose
 between framing, typed staging and provisional public streams. Neither
 flag changes `brynja::pki` or its strict DER reader.
 
 The [CER reader and writer](../crates/brynja-encoding-cer/README.md)
-are available in a separate unpublished crate in v0.35.1. Select
-`secret-output` on that crate for guarded binary writing. There is no
-`cer` façade feature yet. Enabling `ber` does not select CER or enforce
-its canonical rules.
+use a separate feature. Enabling both codecs does not change either
+one's rules, enable private output, or affect PKI. [Select the syntax
+and schema](x690.md) before reading; do not retry failed DER or CER as BER.
 
 Only the top-level `brynja` crate has the separate `dtls`, `quic` and
 `platform` flags, for `brynja::dtls`, `brynja::quic_tls` and

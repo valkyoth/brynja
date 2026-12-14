@@ -58,10 +58,11 @@
 //! Raw GHASH requires the explicit `hazmat-ghash` feature. It returns a secret
 //! intermediate, not a public authentication tag.
 //!
-//! The optional `ber` feature exposes the standalone BER codec as
-//! `brynja::ber`. Select `ber-secret-output` for guarded binary output.
-//! Neither changes the strict DER reader in [`pki`]. Choose the transfer
-//! syntax before decoding; never retry a DER error as BER.
+//! Choose the transfer syntax and schema **before** decoding. The optional
+//! `ber` and `cer` features expose `brynja::ber` and `brynja::cer` independently.
+//! Select `ber-secret-output` or `cer-secret-output` for guarded binary output.
+//! Neither changes the strict DER reader in [`pki`]. Never retry a failed
+//! canonical decode as BER.
 
 #![no_std]
 
@@ -81,6 +82,8 @@ pub use brynja_tls as tls;
 pub use brynja_dtls as dtls;
 #[cfg(feature = "ber")]
 pub use brynja_encoding_ber as ber;
+#[cfg(feature = "cer")]
+pub use brynja_encoding_cer as cer;
 #[cfg(feature = "platform")]
 pub use brynja_platform as platform;
 #[cfg(feature = "quic")]

@@ -1,9 +1,11 @@
-# CER reading and writing · v0.35.1
+# CER reading, writing and X.690 package checks · v0.35.2
 
 This is a first-party record for the
 [standalone codec](../../crates/brynja-encoding-cer/README.md), **not** a new
 claim for BER, DER, PKI, signing or CMS. A successful framing check is
 not proof that contents are canonical. Choose the schema before decoding.
+See the [syntax guide](../../docs/x690.md) for standalone and façade
+imports, differences on the wire and the storage contract.
 
 ## Wire contracts
 
@@ -14,6 +16,13 @@ the length rules. Tags are universal numbers before implicit tagging;
 0 is the terminator and 15 is reserved. Each witness names a test, not an
 exhaustive proof. A shared witness exercises the two routes against fixed
 answers. See `BRY-REQ-ENC-0008` (reading) and `BRY-REQ-ENC-0009` (writing).
+
+| Clauses | Public read operation | Public write operation |
+| --- | --- | --- |
+| §8.1, §9.1 | `Reader`, `decode_exact` (framing) | `raw::FramePlan::measure`, `write_exact` (non-universal outer framing only) |
+| §§8.2–8.8, 8.19–8.26, 9.2, 11.1–11.4, 11.7–11.9 | `BasicType::decode_exact` with an explicit type and profile | `BasicType::prepare`, `write_exact`; `Schema::encoder`, `feed`, `finish` for known-length scalars |
+| §§8.9–8.18, 9.3, 11.5–11.6 | `Schema::decode_exact` or `decoder`, `feed`, `finish` | `Schema::prepare`, `write_exact`, `write_to`; `sequence_writer` for ordered children |
+| Local guarded binary profile | No private reader | `schema::secret::Destination::encode`, `into_region` with `secret-output` |
 
 | Clause | Tags | Rule or boundary | Reader witness | Writer witness |
 | --- | --- | --- | --- | --- |
@@ -156,5 +165,43 @@ The two additional QEMU-user runs are separate. Total: 168 recorded rows,
 120 distinct target/compiler/suite combinations and 1,036 passing cases.
 These are retained first-party results, not a fresh run on every CI build
 or independent verification. CI checks the record and reruns the offline
-consumer. The separate bounded BER work
-and joint hour-long DER/BER/CER checks remain deferred to v0.35.2, not passed.
+consumer.
+
+## Joint X.690 acceptance
+
+The [v0.35.2 platform replay](v0.35.2-platforms.tsv) includes the final
+raw framing and buffered-stream behavior. It supersedes the earlier runs
+for this candidate, without changing their history. The same five platforms,
+two emulated targets and two compiler endpoints each ran the 74 cases above
+and 45 more across eight [independent package graphs](acceptance/Cargo.toml).
+That is 20 executable suites per compiler/environment, 280 rows and 1,666
+passing cases, including repetitions. The ARM64 and RV64 native runs used
+the exact QEMU-tested binaries. The Windows guest used the host CPU and
+had VBS and Memory Integrity running. Cortex-M is compile-only.
+
+Install the [pinned pyasn1 wheel](../ber-foundation/requirements-interop.txt)
+as in the [BER checks](../ber-foundation/README.md#checks), then run:
+
+```sh
+python3 scripts/pki/check-x690-consumer.py --export /tmp/brynja-x690.tar
+```
+
+Use the same fresh-directory build procedure as above, replacing
+`--cer-consumer` with `--x690-consumer`. The new export contains the
+standalone CER routes, the untouched façade baseline, the optional CER
+façade routes and three joint selections. Only the local package check
+requires pyasn1. The archive builds and hosted binaries stay offline.
+
+The [canonical examples](acceptance/src/canonical.rs) compare independent
+fixed reader inputs and staged writer bytes, plus short sink writes at
+1,000, 1,001 and 2,000 octets. [Joint examples](acceptance/src/joint.rs)
+check the declared schema against each syntax separately. The
+[Python check](../../scripts/pki/x690_interop.py) constructs 15 ASN.1
+values, independently encodes them, and decodes each public wire answer
+with no remainder. Joint routes also compare BER and DER output for the
+1,001-octet value. SET OF comparisons keep duplicate counts. No private
+output is in this transcript. These comparisons do not assume that a
+third-party decoder rejects every noncanonical form.
+
+This record does not satisfy the separate bounded BER or hour-long
+DER/BER/CER obligations. They remain pending and block the tag.

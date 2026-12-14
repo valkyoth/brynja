@@ -1,21 +1,21 @@
 [release]
-version = "0.35.1"
-milestone = "0.35.1"
+version = "0.35.2"
+milestone = "0.35.2"
 baseline = "0.30.6"
-cumulative_milestones = ["0.31.0", "0.31.1", "0.31.2", "0.31.3", "0.32.0", "0.32.1", "0.32.2", "0.33.0", "0.33.1", "0.33.2", "0.34.0", "0.34.1", "0.34.2", "0.34.3", "0.34.4", "0.34.5", "0.34.6", "0.34.7", "0.34.8", "0.34.9", "0.34.10", "0.35.0", "0.35.1"]
+cumulative_milestones = ["0.31.0", "0.31.1", "0.31.2", "0.31.3", "0.32.0", "0.32.1", "0.32.2", "0.33.0", "0.33.1", "0.33.2", "0.34.0", "0.34.1", "0.34.2", "0.34.3", "0.34.4", "0.34.5", "0.34.6", "0.34.7", "0.34.8", "0.34.9", "0.34.10", "0.35.0", "0.35.1", "0.35.2"]
 policy = "independent"
 stage = "internal"
 # Legacy explicit runner default only; routine gates use final-checks.toml, not this selector.
 verification = "affected"
 exceptional = true
-exception_reason = "CER output, public streaming and guarded binary ownership require scoped review before the internal tag."
+exception_reason = "The opt-in CER facade and joint X.690 acceptance require scoped review before the internal tag."
 
 [crates."brynja"]
-previous_version = "0.35.0"
-version = "0.35.1"
-change = "metadata"
+previous_version = "0.35.1"
+version = "0.35.2"
+change = "code"
 publish = false
-reason = "Internal CER writer milestone; no facade feature or PKI API change."
+reason = "Add optional CER and guarded CER output without changing defaults or PKI."
 
 [crates."brynja-math-prime-field"]
 previous_version = "unpublished"
@@ -211,7 +211,7 @@ previous_version = "unpublished"
 version = "0.1.0"
 change = "code"
 publish = false
-reason = "Staged and streaming CER writing with optional guarded binary output. No façade route or registry upload selected."
+reason = "Standalone CER reader and writer with optional guarded output and a default-off facade route. No registry upload selected."
 
 [crates."brynja-encoding-der"]
 previous_version = "unpublished"

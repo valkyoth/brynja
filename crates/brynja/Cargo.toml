@@ -1,6 +1,6 @@
 [package]
 name = "brynja"
-version = "0.35.1"
+version = "0.35.2"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -13,6 +13,8 @@ include = ["Cargo.toml","LICENSE-APACHE","LICENSE-MIT","README.md","src/**/*.rs"
 default = []
 ber = ["dep:brynja-encoding-ber"]
 ber-secret-output = ["ber", "brynja-encoding-ber/secret-output"]
+cer = ["dep:brynja-encoding-cer"]
+cer-secret-output = ["cer", "brynja-encoding-cer/secret-output"]
 chacha20poly1305 = ["brynja-crypto/chacha20poly1305"]
 chacha20poly1305-x86 = ["brynja-crypto/chacha20poly1305-x86"]
 chacha20poly1305-neon = ["brynja-crypto/chacha20poly1305-neon"]
@@ -57,6 +59,7 @@ quic = ["dep:brynja-quic-tls"]
 
 [dependencies]
 brynja-encoding-ber = { workspace = true, optional = true }
+brynja-encoding-cer = { workspace = true, optional = true }
 brynja-core = { workspace = true }
 brynja-crypto = { workspace = true }
 brynja-pki = { workspace = true }

@@ -76,6 +76,7 @@ FEATURES = {
 FEATURES['brynja']['ghash-runtime-execution'] = ['hazmat-ghash',
                                                 'brynja-crypto/ghash-runtime-execution']
 FEATURES['brynja']['ber-secret-output'] = ['ber', 'brynja-encoding-ber/secret-output']
+FEATURES['brynja']['cer-secret-output'] = ['cer', 'brynja-encoding-cer/secret-output']
 
 
 def validate_isolation(modern, edges, names, packages, reachable):

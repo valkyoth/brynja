@@ -1,0 +1,25 @@
+[workspace]
+
+[package]
+name = "x690-acceptance"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+
+[features]
+baseline = ["dep:brynja"]
+direct = ["dep:brynja-encoding-cer"]
+direct-secret = ["direct", "brynja-encoding-cer/secret-output", "dep:brynja-core"]
+facade = ["dep:brynja", "brynja/cer"]
+facade-secret = ["dep:brynja", "brynja/cer-secret-output"]
+joint = ["direct", "dep:brynja-encoding-ber", "dep:brynja-encoding-der"]
+joint-facade = ["facade", "brynja/ber", "dep:brynja-encoding-der"]
+joint-secret = ["facade-secret", "brynja/ber", "dep:brynja-encoding-der"]
+
+[dependencies]
+brynja = { version = "=0.35.2", default-features = false, optional = true }
+brynja-core = { version = "=0.11.0", default-features = false, optional = true }
+brynja-encoding-ber = { version = "=0.1.0", default-features = false, optional = true }
+brynja-encoding-cer = { version = "=0.1.0", default-features = false, optional = true }
+brynja-encoding-der = { version = "=0.1.0", default-features = false, optional = true }

@@ -314,7 +314,7 @@ Callers must enforce their protocol's maximum candidate-tag length before KMAC v
 | `brynja-pki` | Implemented DER/ASN.1 foundations; X.509, path validation and revocation planned |
 | `brynja-encoding-asn1` | Shared identifier, number, OID and character repertoires (unpublished); no codec policy |
 | `brynja-encoding-ber` | [Standalone BER](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-ber) (unpublished); `ber` exposes `brynja::ber`. Select `ber-secret-output` for guarded binary output. Neither changes DER or PKI. |
-| `brynja-encoding-cer` | [Standalone CER reader and writer](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-cer) (unpublished); direct dependency only. Use `secret-output` on the leaf for guarded binary writing. No `cer` façade feature yet. |
+| `brynja-encoding-cer` | [Standalone CER reader and writer](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-cer) (unpublished); `cer` exposes `brynja::cer`. Use `cer-secret-output` for guarded binary writing. [Choosing a syntax](https://github.com/valkyoth/brynja/blob/main/docs/x690.md). |
 | `brynja-encoding-der` | Standalone DER codecs (unpublished); `secret-output` is a direct opt-in. The façade keeps the existing `brynja::pki` reader path. |
 | `brynja-protocol` | Shared allocation-free TLS and DTLS record envelopes |
 | `brynja-tls12`, `brynja-tls13`, `brynja-dtls`, `brynja-quic-tls` | Planned modern protocol engines, not yet implemented |

@@ -18,7 +18,7 @@ PREVIOUS = FOLDER / 'v0.35.0-platforms.tsv'
 REPORT_SHA = '53ce7f4bb260c3910dec5d99e655f912a34a04a3ca456b9d5cd764b6e06b036a'
 PREVIOUS_SHA = '03ec3539868919ff2d90732ec997beaf43de2967a203dd8bd0d8d5baa25a4d11'
 ACCEPTANCE = FOLDER / 'v0.35.2-platforms.tsv'
-ACCEPTANCE_SHA = '1fc25e971e046218924dba55f15beeb88bea6742099d0e55dcfb70d0eceda4ea'
+ACCEPTANCE_SHA = '502d08b610b0c2077a698b9a8cbd6c4c56253c5dd34de50c0793fdded2384b55'
 PLATFORMS = {
     'aarch64-apple-darwin': ('native',),
     'aarch64-unknown-linux-musl': ('native', 'qemu-user'),

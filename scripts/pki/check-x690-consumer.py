@@ -62,6 +62,7 @@ def guide(consumer, run, env, cargo):
 
 def endpoints(consumer, helpers, env):
     run = helpers['run']
+    run(['cargo', '+' + matrix.ENDPOINTS[-1], 'fmt', '--check'], consumer, env)
     public = x690_interop.answers(False)
     joint = x690_interop.answers(True)
     for version in matrix.ENDPOINTS:
@@ -73,6 +74,9 @@ def endpoints(consumer, helpers, env):
             flags = ['--offline', '--locked', '--features', route]
             info = run([*cargo, 'metadata', '--format-version=1', *flags], consumer, env)
             matrix.graph(json.loads(info.stdout), consumer, route)
+            if version == matrix.ENDPOINTS[-1]:
+                run([*cargo, 'clippy', *flags, '--all-targets', '--no-deps', '--', '-D', 'warnings'],
+                    consumer, env)
             run([*cargo, 'check', *flags, '--lib', '--target', 'thumbv7em-none-eabi'], consumer, env)
             result = run([*cargo, 'test', *flags, '--release', '--lib', '--', '--show-output'], consumer, env)
             matrix.passed(route, result.stdout)

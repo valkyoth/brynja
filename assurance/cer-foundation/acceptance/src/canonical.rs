@@ -133,7 +133,7 @@ pub fn collection_order() {
             assert!(
                 doc.children(0)
                     .map(|child| child.encoded())
-                    .eq(wire[2..11].chunks_exact(3))
+                    .eq(wire[2..11].as_chunks::<3>().0)
             );
         }
     }

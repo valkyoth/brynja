@@ -54,8 +54,11 @@ not timing qualification or certification.
 The [optimized cleanup checks](../docs/assurance/hkdf-public-api.md#compiled-cleanup-v0353)
 cover SHA-2 and SHA-3 owner and scratch clearing calls on Linux x86-64
 in six compiler/profile configurations. They do not prove whole-frame erasure.
-**Publication is on hold for HKDF-SHA3 timing evidence.** The existing
-modern HKDF timing results cover only SHA-2, not any of the four SHA-3 widths.
+HKDF-SHA3 timing qualification remains open and is tracked in
+[Discussion #10](https://github.com/valkyoth/brynja/discussions/10). The
+existing modern HKDF timing results cover only SHA-2, not any of the four
+SHA-3 widths. No HKDF-SHA3 timing-safety claim is made; this explicitly
+retained assurance limitation is not an additional publication gate.
 
 All 16 host compiler versions in the support matrix passed the modern
 direct and façade checks and the separate legacy fixture. The registry

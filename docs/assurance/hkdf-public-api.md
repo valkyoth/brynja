@@ -86,9 +86,14 @@ configuration isolation, not an OS sandbox for an untrusted repository.
 
 ### SHA-3 coverage and limits
 
-**Timing remains open.** The modern HKDF timing results cover only the six
-SHA-2 identities. Neither functional tests nor compiler cleanup checks
-establish timing behavior for SHA3-224, SHA3-256, SHA3-384 or SHA3-512.
+**Timing qualification remains open.** The modern HKDF timing results cover
+only the six SHA-2 identities. Neither functional tests nor compiler cleanup
+checks establish timing behavior for SHA3-224, SHA3-256, SHA3-384 or
+SHA3-512. [Discussion #10](https://github.com/valkyoth/brynja/discussions/10)
+requests independent methodology review and measurements for these composed
+Extract and Expand routes. This is a retained assurance limitation, not a
+finding of a timing defect, a constant-time claim or an additional publication
+gate.
 
 The four SHA-3 widths have fixed PRK, expansion and final-block answers.
 The derivation tests include long and absent salt and two-block expansion

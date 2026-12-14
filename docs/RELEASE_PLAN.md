@@ -8502,7 +8502,7 @@ Verification:
 - Compare both extracted PRK and expanded bytes with independently generated known answers for each SHA-3 width, including omitted salt, empty info and multi-block output. Keep existing SHA-2 known answers unchanged.
 - Test expansion at the 255-block limit and rejection one byte beyond it with unchanged destination; exercise secret cleanup on error, drop and unwind.
 - Exercise explicit selection from unpacked direct and façade packages on the minimum and pinned Rust toolchains and check no_std. Keep compile-fail coverage for unadmitted identities and protocol-specific restrictions.
-- Before publication, require the [compiled cleanup results](assurance/hkdf-public-api.md#compiled-cleanup-v0353) and separate timing evidence for all four HKDF-SHA3 widths. SHA-2 timing results do not carry over.
+- Before publication, require the [compiled cleanup results](assurance/hkdf-public-api.md#compiled-cleanup-v0353). Retain separate timing qualification for all four HKDF-SHA3 widths as an explicit open assurance item tracked in [Discussion #10](https://github.com/valkyoth/brynja/discussions/10); SHA-2 timing results do not carry over, no HKDF-SHA3 timing-safety claim is made, and this limitation is not an additional publication gate.
 
 Exit criteria:
 

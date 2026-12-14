@@ -28,11 +28,14 @@
 > [Official Brynja crate directory](https://github.com/valkyoth/brynja#workspace) · [Modern façade on crates.io](https://crates.io/crates/brynja).
 > Use `brynja::pki` through the façade, or this crate directly for bounded ASN.1/DER operations. Parsing a value does not validate a certificate.
 
-Borrowed, allocation-free `no_std` DER traversal and canonical ASN.1 value
-decoding. The implementation lives in
-`brynja-encoding-der`; existing `brynja_pki::Reader`, value types and
-errors are re-exports of the exact same types. This is a PKI foundation,
-not a certificate validator.
+`brynja-pki` lets you walk a DER document and decode individual ASN.1
+values, such as an object identifier or a time. It borrows the input and
+requires neither allocation nor `std`. Its reader, value types and errors
+are re-exports from `brynja-encoding-der`.
+
+It does not yet parse a complete X.509 certificate or decide whether to
+trust one. That is why `IMPLEMENTED` is `false` even though the reader and
+value decoders are available.
 
 ## Cryptography Verification Status
 
@@ -47,9 +50,24 @@ There is no named independent review or FIPS 140-3 validation.
 
 ## Use
 
-Use this bounded DER/ASN.1 foundation directly; it does not validate certificates.
+Choose the API that matches your protocol:
 
-To use the published crate:
+| Task | API |
+| --- | --- |
+| Read DER frames and selected ASN.1 values | `brynja::pki` (no feature required) or `brynja_pki` directly |
+| Write DER or decode it against a schema | [`brynja-encoding-der`](https://docs.rs/brynja-encoding-der) directly |
+| Read and write BER | `brynja::ber` (feature `ber`) or [`brynja-encoding-ber`](https://docs.rs/brynja-encoding-ber) |
+| Read and write CER | `brynja::cer` (feature `cer`) or [`brynja-encoding-cer`](https://docs.rs/brynja-encoding-cer) |
+
+The codecs share [ASN.1 building blocks](https://docs.rs/brynja-encoding-asn1).
+Enabling BER or CER does not change what the PKI reader accepts. Use the
+[encoding rules required by your protocol](https://github.com/valkyoth/brynja/blob/main/docs/x690.md);
+do not retry rejected DER as BER.
+
+### Read an object identifier
+
+If you already use `brynja`, import the example types from `brynja::pki`.
+For the standalone crate used below:
 
 ```sh
 cargo add brynja-pki --no-default-features
@@ -62,7 +80,8 @@ cargo add brynja-pki --path /path/to/brynja/crates/brynja-pki --no-default-featu
 ```
 
 ```rust
-use brynja_pki::{DerEvent, DerLimits, Reader};
+use brynja_pki::{DerEvent, DerLimits, ObjectIdentifier, Reader};
+
 let limits = DerLimits::builder()
     .input_bytes(4096).unwrap()
     .depth(8).unwrap()
@@ -73,14 +92,21 @@ let limits = DerLimits::builder()
     .value_bytes(2048).unwrap()
     .work(16384).unwrap()
     .build().unwrap();
-let input = [4, 3, 0xaa, 0xbb, 0xcc]; // OCTET STRING, three bytes.
+let input = [0x06, 0x03, 0x55, 0x04, 0x03]; // OBJECT IDENTIFIER 2.5.4.3
 let mut reader = Reader::<8>::new(&input, limits).unwrap();
 let Some(DerEvent::Primitive(value)) = reader.next_event().unwrap() else {
     panic!("expected primitive");
 };
-assert_eq!(value.contents(), &[0xaa, 0xbb, 0xcc]);
+let oid = ObjectIdentifier::decode(value).unwrap();
+assert!(oid.arcs().eq([2_u64, 5, 4, 3]));
 assert!(reader.next_event().unwrap().is_none());
 ```
+
+The reader checks the framing. `ObjectIdentifier::decode` checks the type
+and contents. The final `next_event` checks that nothing follows the OID.
+None of these steps establishes that the OID belongs in a particular field.
+
+## What the reader checks
 
 Named limits bound input, nesting, nodes, children, identifiers, lengths, values
 and total work. The const stack capacity bounds traversal memory. Truncation,
@@ -89,9 +115,11 @@ exhaustion fail without advancing the reader.
 
 Canonical value support covers BOOLEAN, INTEGER, BIT/OCTET STRING, OBJECT
 IDENTIFIER, selected character strings, UTCTime and GeneralizedTime.
-SEQUENCE/SET/SET OF wrappers enforce admitted ordering and nesting rules.
-Canonical containers are not schema validation: DEFAULT omission,
-AlgorithmIdentifier and certificate semantics require additional APIs.
+For constructed values, `CanonicalSequence` checks nested framing. SET and
+SET OF share a tag, so the schema must tell you which check to use:
+`CanonicalSet` checks component tag order, while `CanonicalSetOf` checks
+the order of encoded elements. These checks do not validate each child's
+type, required fields or omission of DEFAULT values.
 
 ## Hardware and SIMD
 

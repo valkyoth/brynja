@@ -65,6 +65,7 @@ dependencies = [
  "brynja-dtls",
  "brynja-encoding-asn1",
  "brynja-encoding-ber",
+ "brynja-encoding-cer",
  "brynja-encoding-der",
  "brynja-hash-core",
  "brynja-hash-parallel",
@@ -154,6 +155,13 @@ version = "0.1.0"
 
 [[package]]
 name = "brynja-encoding-ber"
+version = "0.1.0"
+dependencies = [
+ "brynja-encoding-asn1",
+]
+
+[[package]]
+name = "brynja-encoding-cer"
 version = "0.1.0"
 dependencies = [
  "brynja-encoding-asn1",

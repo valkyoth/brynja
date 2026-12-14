@@ -161,6 +161,11 @@ uses the documented Unicode 4.0 assignment boundary. Validation does not
 sanitize text: never send untrusted bytes directly to a terminal or use
 rendered labels for identity checks.
 
+## Hardware
+
+The reader and writer use portable Rust. Neither requires SIMD, runtime
+CPU detection or an operating system. The optional guarded writer uses
+the same CER encoding rules.
+
 See the [codec contracts and verification scope](https://github.com/valkyoth/brynja/tree/main/assurance/cer-foundation).
-Joint DER/BER/CER acceptance is planned for v0.35.2. The next registry
-checkpoint is v0.35.3; this internal milestone selects no uploads.
+Joint DER/BER/CER acceptance and registry publication remain separate steps.

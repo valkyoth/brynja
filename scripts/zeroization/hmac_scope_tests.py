@@ -9,6 +9,16 @@ import scope_hmac as hmac
 import scope_inputs as inputs
 
 
+HMAC_BASE = '8a93f40dcd33b1a4328d107233ead5b5d7933eef'
+HMAC_COMPLETED = '143fc953fbc31a8affb3507dd8273a132c7d9f54'  # v0.25.0
+
+
+def historical(path):
+    """Compare the original HMAC integration, not later changes to shared files."""
+    return (inputs.snapshot(scope.ROOT, HMAC_BASE, path)[0],
+            inputs.snapshot(scope.ROOT, HMAC_COMPLETED, path)[0])
+
+
 def lock(rows):
     return ('version=4\n' + ''.join('[[package]]\n' + ''.join(
         f'{key}={json.dumps(value)}\n' for key, value in row.items()) for row in rows)).encode()
@@ -171,11 +181,12 @@ def hosted_export_tests():
 
 def composition_tests():
     path, replacements = next(iter(hmac.COMPOSITION.items()))
-    current = (scope.ROOT / path).read_bytes()
+    before, current = historical(path)
     original = current
     for old, new in replacements:
         assert original.count(new) == 1
         original = original.replace(new, old)
+    assert original == before
     assert hmac.source_only(path, original, current)
     assert hmac.source_only(path, current, original)
     for mutant in (current + b'execute()\n', current.replace(b'OwnedSecretRegion', b'WrongOwner', 1),
@@ -187,6 +198,16 @@ def composition_tests():
     from review_metadata_tests import selected
     assert selected({path: (original, current)}) == (False, ('hmac',))
     assert 'core' in selected({path: (original, current.replace(b'::drop', b'::wipe', 1))})[1]
+
+    # Adding or removing the CER owner in today's shared registry must
+    # retain broader coverage, even when the HMAC registration is intact.
+    live = (scope.ROOT / path).read_bytes()
+    without_cer = b''.join(line for line in live.splitlines(keepends=True)
+                           if b'cer_owner_contract' not in line)
+    assert without_cer != live
+    for left, right in ((without_cer, live), (live, without_cer)):
+        assert not hmac.source_only(path, left, right)
+        assert 'core' in selected({path: (left, right)})[1]
 
 
 def fixture_tests():
@@ -250,7 +271,7 @@ def macos_packaging_tests():
     test_path = hmac.PACKAGING_TEST
     test_current = (scope.ROOT / test_path).read_bytes()
     test_original = inputs.git(scope.ROOT, 'show',
-        '8a93f40dcd33b1a4328d107233ead5b5d7933eef:' + test_path)
+        HMAC_BASE + ':' + test_path)
     assert test_current != test_original
     assert 'python3 ' + test_path in review.BASE_COMMANDS
     changes = {path: (original, current), test_path: (test_original, test_current)}
@@ -355,13 +376,6 @@ def test_hmac_scope():
 
 def shared_tooling_tests():
     from review_metadata_tests import selected
-    base = '8a93f40dcd33b1a4328d107233ead5b5d7933eef'
-    # This is the exact modern-HMAC addition, not every future edit to HEAD.
-    completed = '143fc953fbc31a8affb3507dd8273a132c7d9f54'  # v0.25.0
-
-    def historical(path):
-        return (inputs.snapshot(scope.ROOT, base, path)[0],
-                inputs.snapshot(scope.ROOT, completed, path)[0])
 
     public = ('scripts/sha2/sha256_public_api.py', 'scripts/sha2/sha2_public_api.py',
               'scripts/sha3/sha3_public_api.py')
@@ -408,7 +422,7 @@ def shared_tooling_tests():
     # The new shared resident-memory API is not the old HMAC-only addition.
     # Its current source must still select the broader CPU family.
     path = 'scripts/cpu/cpu_boundary_backends.py'
-    before, current = inputs.snapshot(scope.ROOT, base, path)
+    before, current = inputs.snapshot(scope.ROOT, HMAC_BASE, path)
     assert current != historical(path)[1]
     assert not hmac.source_only(path, before, current)
     assert 'static_cpu' in selected({path: (before, current)})[1]

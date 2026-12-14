@@ -34,6 +34,9 @@ pub struct BrynjaEncodingAsn1;
 #[doc = include_str!("../../../crates/brynja-encoding-ber/README.md")]
 pub struct BrynjaEncodingBer;
 
+#[doc = include_str!("../../../crates/brynja-encoding-cer/README.md")]
+pub struct BrynjaEncodingCer;
+
 #[doc = include_str!("../../../crates/brynja-encoding-der/README.md")]
 pub struct BrynjaEncodingDer;
 

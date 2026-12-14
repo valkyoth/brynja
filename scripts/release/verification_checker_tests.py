@@ -97,6 +97,8 @@ class CheckerBindingTests(unittest.TestCase):
         self.assertFalse(result.skipped)
 
     def test_protected_checker_has_no_native_or_compiler_execution(self):
+        spec = bindings.definitions()[('python3', 'scripts/hmac/test-hmac-protected.py')]
+        self.assertEqual(spec['toml'], {'crates/brynja-mac-hmac/Cargo.toml': ['package.name', 'package.version']})
         with patch.object(sys, 'path', [str(ROOT / 'scripts/hmac'), *sys.path]), \
                 patch('subprocess.Popen', side_effect=AssertionError('unexpected real command')):
             module = policy('binding_hmac_protected', 'scripts/hmac/test-hmac-protected.py')
@@ -143,7 +145,12 @@ class CheckerBindingTests(unittest.TestCase):
         spec = bindings.definitions()[('python3', 'scripts/hmac/test-hmac-package.py')]
         self.assertEqual(spec['source_paths'], [
             'crates/brynja-mac-hmac/tests/general.rs', 'crates/brynja-mac-hmac/README.md'])
-        self.assertNotIn('toml', spec)
+        self.assertEqual(spec['toml'], {
+            'Cargo.toml': ['workspace.dependencies.brynja-mac-hmac.version',
+                           'workspace.dependencies.brynja-hash-sha2.version'],
+            'crates/brynja-mac-hmac/Cargo.toml': ['package.name', 'package.version'],
+            'crates/brynja-hash-sha2/Cargo.toml': ['package.name', 'package.version'],
+        })
 
     def test_compiled_timing_import_remains_behind_explicit_option(self):
         script = 'scripts/legacy-hmac/test-legacy-hmac-timing.py'

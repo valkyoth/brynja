@@ -85,7 +85,7 @@ def definitions():
     add('scripts/hmac/test-hmac-protected.py',
         ['scripts/hmac/' + name + '.py' for name in (
             'check-hmac-protected', 'hmac_protected_compiled', 'hmac_owner_profile',
-            'hmac_verifiers', 'hmac_acceptance', 'hmac_faults')] +
+            'hmac_verifiers', 'hmac_acceptance', 'hmac_faults', 'hmac_package')] +
         ['scripts/cpu/check-hosted-execution.py', 'scripts/cpu/cpu_boundary_backends.py',
          'scripts/repository/facade_cargo_environment.py'], count=10)
     protected = result[('python3', 'scripts/hmac/test-hmac-protected.py')]
@@ -94,7 +94,7 @@ def definitions():
         'crates/brynja-crypto-cpu-std/src/macos_resident/hmac',
         'crates/brynja-crypto-cpu-std/tests/hmac.rs',
         'assurance/hmac-protected/acceptance.rs', 'assurance/hmac-protected/compiled.rs']
-    protected['toml'] = {'crates/brynja-mac-hmac/Cargo.toml': ['package.version']}
+    protected['toml'] = {'crates/brynja-mac-hmac/Cargo.toml': ['package.name', 'package.version']}
     hmac_helpers = ['scripts/hmac/' + name + '.py' for name in (
         'hmac_acceptance', 'hmac_faults', 'hmac_package')]
     add('scripts/hmac/test-hmac-package.py', [*hmac_helpers,
@@ -105,6 +105,13 @@ def definitions():
     package = result[('python3', 'scripts/hmac/test-hmac-package.py')]
     package['test_modules'] = ['scripts/hmac/hmac_combined_tests.py']
     package['source_paths'] = ['crates/brynja-mac-hmac/tests/general.rs', 'crates/brynja-mac-hmac/README.md']
+    # The consumer test independently compares both generated pins to the
+    # workspace requirements. Select the scalars so neither pin is normalized away.
+    pinned = ('brynja-mac-hmac', 'brynja-hash-sha2')
+    package['toml'] = {
+        'Cargo.toml': [f'workspace.dependencies.{name}.version' for name in pinned],
+        **{f'crates/{name}/Cargo.toml': ['package.name', 'package.version'] for name in pinned},
+    }
     add('scripts/hmac/test-hmac-facade.py', [*FACADE_HELPERS, *hmac_helpers,
         'scripts/hmac/check-hmac-facade.py', 'scripts/hmac/hmac_combined_acceptance.py'], count=5)
     add('scripts/hmac/test-hmac-strict.py', [*FACADE_HELPERS, *hmac_helpers,

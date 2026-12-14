@@ -47586,6 +47586,7 @@
         "scripts/hmac/hmac_verifiers.py",
         "scripts/hmac/hmac_acceptance.py",
         "scripts/hmac/hmac_faults.py",
+        "scripts/hmac/hmac_package.py",
         "scripts/cpu/check-hosted-execution.py",
         "scripts/cpu/cpu_boundary_backends.py",
         "scripts/repository/facade_cargo_environment.py",
@@ -47597,6 +47598,7 @@
       ],
       "toml": {
         "crates/brynja-mac-hmac/Cargo.toml": [
+          "package.name",
           "package.version"
         ]
       },
@@ -47694,7 +47696,22 @@
         "scripts/sha2/sha2_public_api.py",
         "crates/brynja-mac-hmac/tests/general.rs",
         "crates/brynja-mac-hmac/README.md"
-      ]
+      ],
+      "toml": {
+        "Cargo.toml": [
+          "workspace.dependencies.brynja-mac-hmac.version",
+          "workspace.dependencies.brynja-hash-sha2.version"
+        ],
+        "crates/brynja-mac-hmac/Cargo.toml": [
+          "package.name",
+          "package.version"
+        ],
+        "crates/brynja-hash-sha2/Cargo.toml": [
+          "package.name",
+          "package.version"
+        ]
+      },
+      "normalize_local_versions": true
     },
     "checker-repository-b62d09402ed9fa4d": {
       "paths": [
@@ -68259,6 +68276,7 @@
         "crates/brynja-crypto-cpu-std/src/strict_hmac/tests/native.rs",
         "crates/brynja-crypto-cpu-std/src/strict_hmac/types.rs",
         "crates/brynja-crypto-cpu-std/src/strict_hmac/worker.rs",
+        "crates/brynja-crypto/src/hkdf.rs",
         "crates/brynja-crypto/src/hkdf/derive.rs",
         "crates/brynja-crypto/tests/aes128.rs",
         "crates/brynja-crypto/tests/aes_wide.rs",
@@ -69046,6 +69064,7 @@
         "crates/brynja-crypto-cpu-std/src/strict_hmac/tests/native.rs",
         "crates/brynja-crypto-cpu-std/src/strict_hmac/types.rs",
         "crates/brynja-crypto-cpu-std/src/strict_hmac/worker.rs",
+        "crates/brynja-crypto/src/hkdf.rs",
         "crates/brynja-crypto/src/hkdf/derive.rs",
         "crates/brynja-crypto/tests/aes128.rs",
         "crates/brynja-crypto/tests/aes_wide.rs",
@@ -69830,6 +69849,7 @@
         "crates/brynja-crypto-cpu-std/src/strict_hmac/tests/native.rs",
         "crates/brynja-crypto-cpu-std/src/strict_hmac/types.rs",
         "crates/brynja-crypto-cpu-std/src/strict_hmac/worker.rs",
+        "crates/brynja-crypto/src/hkdf.rs",
         "crates/brynja-crypto/src/hkdf/derive.rs",
         "crates/brynja-crypto/tests/aes128.rs",
         "crates/brynja-crypto/tests/aes_wide.rs",
@@ -73959,6 +73979,7 @@
         "scripts/hmac/hmac_acceptance.py",
         "scripts/hmac/hmac_faults.py",
         "scripts/hmac/hmac_owner_profile.py",
+        "scripts/hmac/hmac_package.py",
         "scripts/hmac/hmac_protected_compiled.py",
         "scripts/hmac/hmac_verifiers.py",
         "scripts/repository/facade_cargo_environment.py"

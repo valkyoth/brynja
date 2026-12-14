@@ -18,7 +18,7 @@ joint-facade = ["facade", "brynja/ber", "dep:brynja-encoding-der"]
 joint-secret = ["facade-secret", "brynja/ber", "dep:brynja-encoding-der"]
 
 [dependencies]
-brynja = { version = "=0.35.3", default-features = false, optional = true }
+brynja = { version = "=0.36.0", default-features = false, optional = true }
 brynja-core = { version = "=0.11.0", default-features = false, optional = true }
 brynja-encoding-ber = { version = "=0.1.0", default-features = false, optional = true }
 brynja-encoding-cer = { version = "=0.1.0", default-features = false, optional = true }

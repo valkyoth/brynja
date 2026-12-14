@@ -2,7 +2,7 @@
 
 Generated from the reviewed policy and semantic standards surfaces. Do not edit by hand.
 
-- Capabilities: **142**
+- Capabilities: **143**
 - API dimensions per capability: **22**
 - Current secret owners: **8**
 - Registered capability owners: **13**
@@ -15,6 +15,7 @@ Generated from the reviewed policy and semantic standards surfaces. Do not edit 
 | --- | ---: |
 | `aead` | 1 |
 | `aead-detached-borrowed` | 1 |
+| `asn1-types` | 1 |
 | `asymmetric` | 6 |
 | `ber-framing` | 1 |
 | `ber-reading` | 1 |
@@ -42,7 +43,7 @@ Generated from the reviewed policy and semantic standards surfaces. Do not edit 
 | Disposition | Capabilities |
 | --- | ---: |
 | `future-work` | 112 |
-| `implemented` | 25 |
+| `implemented` | 26 |
 | `intentionally-rejected` | 1 |
 | `legacy-only` | 3 |
 | `safely-ignored` | 1 |

@@ -30,10 +30,13 @@ from ledger_snapshot_cases import (  # noqa: E402
 def test_current_repository() -> None:
     ledger = checker.build_ledger()
     assert len(ledger["rfcs"]) == 105
-    assert len(ledger["local_authorities"]) == 19
+    assert len(ledger["local_authorities"]) == 20
     notation = next(row for row in ledger["local_authorities"] if row["filename"] == "ITU-T.X.680-202102.pdf")
-    assert notation["domains"] == ["ber-foundation", "cer-foundation", "der-foundation"] and notation["milestones"] == ["0.34.0", "0.34.7", "0.34.8", "0.34.9", "0.35.0", "0.35.1"]
+    assert notation["domains"] == ["asn1-schema", "ber-foundation", "cer-foundation", "der-foundation"] and notation["milestones"] == ["0.34.0", "0.34.7", "0.34.8", "0.34.9", "0.35.0", "0.35.1", "0.36.0"]
     assert notation["role"] == "asn1-notation"
+    fields = next(row for row in ledger["local_authorities"] if row["filename"] == "ITU-T.X.681-202102.pdf")
+    assert fields["domains"] == ["asn1-schema"] and fields["milestones"] == ["0.36.0"]
+    assert fields["role"] == "asn1-field-types"
     assert len(ledger["registries"]) == 8
     assert any(item["number"] == 10024 for item in ledger["rfcs"])
     hybrid = next(

@@ -241,12 +241,13 @@ def validate_policy(policy: dict, surfaces: dict, root: Path = ROOT) -> dict[str
         fail("explicit unsafe or nonstandard rejections are incomplete")
     validate_cleanup(policy, root)
     semantic = {row["id"]: row for row in surfaces["surfaces"] if row["kind"] == "semantic"}
-    if len(semantic) != 142:
+    if len(semantic) != 143:
         fail("semantic capability count drifted")
     for name, profile in policy["profile"].items():
         validate_profile(name, profile, set(dimensions), policy)
     assignments = assignment_map(policy, set(semantic))
     for name, surface, label in (
+        ('asn1-types', 'format.asn1.types', 'ASN.1 type model'),
         ('ber-reading', 'format.ber.values', 'BER reader'),
         ('ber-framing', 'format.ber.framing', 'BER framing'),
         ('cer-reading', 'format.cer.reading', 'CER reader'),

@@ -1,10 +1,18 @@
 # Component Verification Status
 
 For package availability, see the [official crate directory](../README.md#workspace).
-The evidence below describes specific builds and milestones; publishing their
-crates at the v0.30.6 checkpoint did not expand any verification claim.
+The evidence below describes specific builds and milestones. Publication
+does not expand any verification claim.
 
-## HKDF and the X.690 public checkpoint (v0.35.3 candidate)
+## Shared ASN.1 type model (v0.36.0 candidate)
+
+The [packaged tests](../assurance/asn1-schema/README.md) passed 14 cases
+on each of five platforms with Rust 1.90.0 and 1.100.1. Both compilers
+also checked the library for Cortex-M. These checks cover public
+declarations and structural recursion, not a compiler or encoded data.
+The model is internal, without a façade route or registry publication.
+
+## HKDF and the X.690 public checkpoint (v0.35.3)
 
 The [20 packaged HKDF executables](../assurance/hkdf-public-api/v0.35.3-platforms.tsv)
 passed five tests each on Linux x86-64, ARM64 and RV64, macOS ARM64 and
@@ -1181,6 +1189,7 @@ verification is separate from functional and packaging results.
 | `brynja-crypto-cpu` | Explicit hash, AES, GHASH, ChaCha20 and Poly1305 kernels with target-specific admission. Dedicated x86 SHA-512 has emulated development evidence only; RISC-V Keccak remains scalar-only | ❌ Not independently verified; dedicated x86 SHA-512 native qualification absent |
 | `brynja-crypto-cpu-std` | Hosted CPU detection and explicit execution, protected and resident profiles. RISC-V auto-detection disabled; no blanket acceleration qualification | ❌ Not independently verified |
 | `brynja-encoding-asn1` | Shared identifiers, primitive checks, character repertoires and time syntax; not an ASN.1 compiler | ❌ Not independently verified |
+| `brynja-encoding-asn1-schema` | Standalone type model and bounded linker; no codec dispatch or source compiler | ❌ Not independently verified |
 | `brynja-encoding-der` | Strict DER reader, typed and schema-aware writer and opt-in guarded output | ❌ Not independently verified |
 | `brynja-encoding-ber` | Bounded BER framing, typed codecs, schema support, public streams and opt-in guarded binary output | ❌ Not independently verified |
 | `brynja-encoding-cer` | Canonical CER reading and writing, public streams and opt-in guarded binary output | ❌ Not independently verified |

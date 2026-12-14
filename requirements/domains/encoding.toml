@@ -71,7 +71,7 @@ mapping_rationale = "The private-key-container semantic surface directly cites R
 
 [[requirement]]
 id = "BRY-REQ-ENC-0005"
-revision = 6
+revision = 7
 owner = "0.34.7"
 lifecycle = "implemented"
 decision_ids = ["format.ber.framing"]
@@ -88,7 +88,7 @@ mapping_rationale = "X.680 defines the common class and type context. X.690 clau
 
 [[requirement]]
 id = "BRY-REQ-ENC-0006"
-revision = 5
+revision = 6
 owner = "0.34.8"
 lifecycle = "implemented"
 decision_ids = ["format.ber.values"]
@@ -105,7 +105,7 @@ mapping_rationale = "X.680 supplies the types and associated schemas. X.690 clau
 
 [[requirement]]
 id = "BRY-REQ-ENC-0007"
-revision = 4
+revision = 5
 owner = "0.34.9"
 lifecycle = "implemented"
 decision_ids = ["format.ber.writing"]
@@ -122,7 +122,7 @@ mapping_rationale = "X.680 supplies the declared types, tags and associated stru
 
 [[requirement]]
 id = "BRY-REQ-ENC-0008"
-revision = 2
+revision = 3
 owner = "0.35.0"
 lifecycle = "implemented"
 decision_ids = ["format.cer.reading"]
@@ -139,7 +139,7 @@ mapping_rationale = "X.690 clause 8 with Erratum 1 supplies the base syntax. Cla
 
 [[requirement]]
 id = "BRY-REQ-ENC-0009"
-revision = 1
+revision = 2
 owner = "0.35.1"
 lifecycle = "implemented"
 decision_ids = ["format.cer.writing"]
@@ -153,3 +153,20 @@ work_bound = "Checked sums and per-document limits bound output and traversal. S
 evidence_gap = "Named output fixtures and packaged two-compiler checks are first-party evidence. Joint DER/BER/CER acceptance is separate."
 residual = "No public sink rollback, private decoder, constant-time ordering, signature semantics or PKI integration. The JIS C 6225:1979 CEX profile remains limited to six explicit commands pending primary-source review."
 mapping_rationale = "X.690 clause 8 and Erratum 1 define transfer syntax. Clauses 9 and 11 constrain segmentation, ordering and values. X.680 section 8.6 orders tags. Staging, resource budgets and guarded ownership are local API obligations."
+
+[[requirement]]
+id = "BRY-REQ-ENC-0010"
+revision = 1
+owner = "0.36.0"
+lifecycle = "implemented"
+decision_ids = ["format.asn1.types"]
+sources = [{ id = "itu:ITU-T.X.680-202102.pdf", authority_role = "current" }, { id = "itu:ITU-T.X.681-202102.pdf", authority_role = "current" }]
+statement = "Link normalized ASN.1 type declarations by stable identity. Resolve references, selections and effective tags in the defining module. Reject missing or inaccessible definitions, non-finite structural recursion and ambiguous tag sets before returning a schema."
+invariants = ["resource-bound", "validation", "work-bound"]
+target = "crates/brynja-encoding-asn1-schema/src/lib.rs#Schema"
+positive_test = "crates/brynja-encoding-asn1-schema/tests/cases/recursion.rs#all_729_three_node_grammars_agree_with_finite_derivations"
+negative_test = "crates/brynja-encoding-asn1-schema/tests/cases/links.rs#exact_cost_and_one_short_failures_allow_immediate_reuse"
+work_bound = "Caller tables, one slot per definition, explicit count and text limits, charged fixed-point passes and iterative tag cursors bound the check. Each indexed lookup uses binary search. Failure returns no handle and permits immediate reuse."
+evidence_gap = "Independent finite-derivation fixtures and fixed answers cover the normalized type model, not source compilation or external certification."
+residual = "No value, constraint, object set, parameter, encoding instruction or transfer syntax evaluation. Public normalized metadata only; sorted unique keys, expanded lists and finite tag numbers are required."
+mapping_rationale = "X.680 clauses 3, 8, 11-14, 17-46 define finite recursion, identifiers, modules, type shapes and tags. X.681 clause 14 and Annex C specify fixed/open field shapes and INSTANCE OF identity only. Resource policy and numeric bounds are local."

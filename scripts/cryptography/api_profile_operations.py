@@ -62,6 +62,9 @@ OPERATION_CONTRACTS = {
     "public-component": {
         "public-component-output": ("public-non-secret", "unchanged-destination", "not-applicable"),
     },
+    "asn1-types": {
+        "link-public-types": ("public-non-secret", "not-applicable", "not-applicable"),
+    },
     "ber-reading": {
         "decode-public": ("public-non-secret", "not-applicable", "not-applicable"),
     },

@@ -126,6 +126,7 @@ cryptographic certification.
 | Strict DER reading, typed writing, explicit schemas and opt-in guarded output | ✅ Implemented | `brynja-encoding-der` | ❌ Not independently verified |
 | DER compatibility reader and admitted canonical ASN.1 values | ✅ Implemented | `brynja-pki` | ❌ Not independently verified |
 | Shared ASN.1 identifiers, primitive checks and character repertoires | ✅ Implemented | `brynja-encoding-asn1` | ❌ Not independently verified |
+| Linked ASN.1 type descriptors, tag defaults and recursive references | ✅ Implemented | `brynja-encoding-asn1-schema` (unpublished) | ❌ Not independently verified |
 | BER framing, typed codecs, public streams and opt-in guarded binary output | ✅ Implemented | `brynja-encoding-ber` | ❌ Not independently verified |
 | CER reading, canonical writing, public streams and opt-in guarded binary output | ✅ Implemented | `brynja-encoding-cer` | ❌ Not independently verified |
 
@@ -352,6 +353,7 @@ Callers must enforce their protocol's maximum candidate-tag length before KMAC v
 | `brynja-crypto` | Cryptographic policy, composition, modern HKDF, and compatibility imports |
 | `brynja-pki` | Implemented DER/ASN.1 foundations; X.509, path validation and revocation planned |
 | `brynja-encoding-asn1` | Shared identifier, number, OID and character repertoires; no codec policy |
+| `brynja-encoding-asn1-schema` | Internal type descriptors and linked modules. No façade feature or wire decoder. |
 | `brynja-encoding-ber` | [Standalone BER](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-ber); `ber` exposes `brynja::ber`. Select `ber-secret-output` for guarded binary output. Neither changes DER or PKI. |
 | `brynja-encoding-cer` | [Standalone CER reader and writer](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-cer); `cer` exposes `brynja::cer`. Use `cer-secret-output` for guarded binary writing. [Choosing a syntax](https://github.com/valkyoth/brynja/blob/main/docs/x690.md). |
 | `brynja-encoding-der` | Standalone DER codecs; `secret-output` is a direct opt-in. The façade keeps the existing `brynja::pki` reader path. |

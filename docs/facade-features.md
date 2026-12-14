@@ -6,8 +6,9 @@ standalone leaf or adapter. A similar name on crates.io does not establish affil
 `brynja` and `brynja-crypto` forward the same algorithm features. The examples
 below use `brynja::crypto`; users of `brynja-crypto` replace that prefix with
 `brynja_crypto`. Existing flat portable functions and types are unchanged.
-This guide covers the v0.35.3 checkpoint. Use the matching checkout until
-the selected packages are published. Version 0.30.6 of the façade predates
+This guide covers the published v0.35.3 features. The internal v0.36.0
+[schema model](../crates/brynja-encoding-asn1-schema/README.md) has no
+façade feature. Version 0.30.6 of the façade predates
 raw ChaCha20 forwarding, Poly1305, ChaCha20-Poly1305, BER and CER.
 
 Generic HKDF needs no feature. Select `brynja::crypto::hkdf::Sha3_256`

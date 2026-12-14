@@ -1,11 +1,17 @@
 # Current Status
 
-The [v0.35.3 checkpoint candidate](../release-notes/RELEASE_NOTES_0.35.3.md)
-adds explicit HKDF-SHA3-224/256/384/512 through both modern imports. SHA-2
+The [v0.36.0 internal candidate](../release-notes/RELEASE_NOTES_0.36.0.md)
+introduces a [shared type model](../crates/brynja-encoding-asn1-schema/README.md)
+for normalized ASN.1 declarations. It checks linked types, recursion and
+effective tags. It has no wire reader, writer or façade switch. The existing
+DER, BER, CER and PKI APIs are unchanged.
+
+The [v0.35.3 public checkpoint](../release-notes/RELEASE_NOTES_0.35.3.md)
+added explicit HKDF-SHA3-224/256/384/512 through both modern imports. SHA-2
 remains available, and only the existing SHA-2 identities have TLS label
-helpers. The [publication plan](CRATE_VERSION_MATRIX.md) selects 34 packages,
-including the first standalone Poly1305, ChaCha20-Poly1305, ASN.1, DER, BER
-and CER packages. The candidate is not a registry receipt.
+helpers. The maintainer confirmed 34 uploads, including the first standalone
+Poly1305, ChaCha20-Poly1305, ASN.1, DER, BER and CER packages. The current
+[version matrix](CRATE_VERSION_MATRIX.md) selects no new uploads.
 
 The signed [v0.30.6 public checkpoint](../release-notes/RELEASE_NOTES_0.30.6.md)
 published 35 crates, including the standalone AES, ChaCha20, GHASH and AES-GCM/GMAC
@@ -32,8 +38,8 @@ internally tagged. BER and DER share dependency-free ASN.1 routines, not
 acceptance policy. The fixed nine-target manager can schedule independent
 DER/BER/CER campaigns concurrently on local and registered remote builders.
 All nine hour-long runs, including the bounded BER check, passed for
-v0.35.2. The public checkpoint rechecks those historical records and the
-unchanged inputs against the signed tag. This is not a fresh execution.
+v0.35.2. The v0.35.3 checkpoint rechecked those historical records and the
+unchanged inputs against the signed tag. It was not a fresh execution.
 
 The internally tagged [v0.34.6 DER profile](../release-notes/RELEASE_NOTES_0.34.6.md)
 includes the [v0.34.5 guarded output](../release-notes/RELEASE_NOTES_0.34.5.md),
@@ -189,9 +195,8 @@ current implementation claim. The [BER rule inventory](../assurance/ber-foundati
 distinguishes framing from the v0.34.8–v0.34.10 decoding, encoding and
 acceptance milestones before CMS integration. DER decoding stays strict.
 [Standalone CER](RELEASE_PLAN.md#v0350---cer-ownership-and-canonical-decoding)
-has a tagged reader and writer. Joint acceptance is in progress
-at v0.35.2, followed by HKDF-SHA3 and the next
-crates.io checkpoint at v0.35.3. See the [ASN.1 release trains](VERSION_PLAN.md#asn1-release-trains)
+has a tagged reader and writer. Joint acceptance closed at v0.35.2,
+followed by HKDF-SHA3 and publication at v0.35.3. See the [ASN.1 release trains](VERSION_PLAN.md#asn1-release-trains)
 for the remaining codecs, full compiler, ECN and XSD mapping before
 X25519 resumes at v0.45.0.
 The former standalone hash and legacy plans are now

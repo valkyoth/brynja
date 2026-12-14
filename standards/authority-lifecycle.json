@@ -315,7 +315,8 @@
         "0.34.8",
         "0.34.9",
         "0.35.0",
-        "0.35.1"
+        "0.35.1",
+        "0.36.0"
       ],
       "affected_requirements": [
         "BRY-REQ-ENC-0002",
@@ -323,9 +324,11 @@
         "BRY-REQ-ENC-0006",
         "BRY-REQ-ENC-0007",
         "BRY-REQ-ENC-0008",
-        "BRY-REQ-ENC-0009"
+        "BRY-REQ-ENC-0009",
+        "BRY-REQ-ENC-0010"
       ],
       "affected_symbols": [
+        "crates/brynja-encoding-asn1-schema/src/lib.rs#Schema",
         "crates/brynja-encoding-ber/src/reader.rs#Reader",
         "crates/brynja-encoding-ber/src/schema/read.rs#Decoder",
         "crates/brynja-encoding-ber/src/schema/write.rs#Input",
@@ -345,6 +348,37 @@
         "landing_projection": "visible-text-v1",
         "landing_sha256": "3bd5d7d03ca86f6e074a59388da11b3b12a95472c9991f40c9c4fdbd1ac77268",
         "landing_size": 4998
+      },
+      "planning_notices": [],
+      "publisher": "ITU-T",
+      "replacements": [],
+      "reviewed_disposition": "baseline",
+      "reviewed_impact": "Initial final-publication baseline; observed metadata or byte drift requires human impact review and cannot authorize implementation.",
+      "upstream_state": "final"
+    },
+    {
+      "affected_evidence": [],
+      "affected_milestones": [
+        "0.36.0"
+      ],
+      "affected_requirements": [
+        "BRY-REQ-ENC-0010"
+      ],
+      "affected_symbols": [
+        "crates/brynja-encoding-asn1-schema/src/lib.rs#Schema"
+      ],
+      "brynja_state": "current",
+      "content_sha256": "fec21841db1bb8bfc109c21590a531bfefabeb029df5218e6cd6264b0148e32e",
+      "content_url": "https://www.itu.int/rec/dologin_pub.asp?id=T-REC-X.681-202102-I%21%21PDF-E&lang=e&type=items",
+      "edition": "X.681 (02/2021)",
+      "id": "itu:ITU-T.X.681-202102.pdf",
+      "landing_channel": "bounded-page-sha256",
+      "landing_url": "https://www.itu.int/rec/T-REC-X.681",
+      "last_successful_observation": "2026-12-14",
+      "metadata": {
+        "landing_projection": "visible-text-v1",
+        "landing_sha256": "4ceff21b54a898a435e2c708607f619e5b40ec99da9cb4139ccf35d8e9552044",
+        "landing_size": 3462
       },
       "planning_notices": [],
       "publisher": "ITU-T",
@@ -7718,8 +7752,8 @@
     }
   ],
   "baseline_observed_at": "2026-08-31",
-  "policy_sha256": "2fe31ee02727f6ffe5936e963c6e01d45dc71b0d19081c41130e1d78c0e457a7",
+  "policy_sha256": "1352c50eae3e57647b818ba0bb7b14870aa902e88e8889180c9842386328861d",
   "reviews_sha256": "049c38a26950c0ffe10ffd94c6617f5a41994543ab22da18a7e16f16c1bd4e41",
   "schema": 1,
-  "source_ledger_sha256": "fc5a6151016370bc76f692855baa5c603483f7e0a888e014aa7bcde609116084"
+  "source_ledger_sha256": "932e2aae6d90f32ac274a7f5e527fe1af18d689e598fa4a319b2fa636436defd"
 }

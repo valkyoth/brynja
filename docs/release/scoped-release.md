@@ -6,10 +6,11 @@ default: implement, verify the finite agreed scope, record, close, move on.
 
 ## Publication sequence
 
-The [v0.35.3 checkpoint](../../release-notes/RELEASE_NOTES_0.35.3.md) is
-**public**. The baseline for the [25 included milestones](../../release-crates.toml)
-is v0.30.6, the last public tag. The separate v0.35.2 baseline below is
-only for verifying the original X.690 results.
+The [v0.36.0 type model](../../release-notes/RELEASE_NOTES_0.36.0.md)
+is **internal**. The [release selection](../../release-crates.toml) starts
+from the public [v0.35.3 checkpoint](../../release-notes/RELEASE_NOTES_0.35.3.md).
+No registry upload or new façade feature belongs to this milestone.
+The separate v0.35.2 baseline below applied only at v0.35.3.
 
 1. Implement the component and its necessary integrations, with their agreed
    checks. Resolve known blocking findings.
@@ -84,9 +85,9 @@ do not grow it after completion merely to add confidence. It is a list of existi
 commands and their limits, not another evidence framework.
 
 ```sh
-scripts/tag_gate.sh v0.35.3 --list
-scripts/tag_gate.sh v0.35.3
-scripts/tag_gate.sh v0.35.3 --check release-regressions
+scripts/tag_gate.sh v0.36.0 --list
+scripts/tag_gate.sh v0.36.0
+scripts/tag_gate.sh v0.36.0 --check release-regressions
 ```
 
 `--list` executes nothing. The full finite list requires a clean committed
@@ -97,22 +98,21 @@ final disposition in the release notes. There is no new automated receipt chain.
 An error selecting the current flow stops immediately; it never falls back to
 the historical gate or requests a larger verification campaign.
 
-### v0.35.3 checks
+### v0.36.0 checks
 
-The [finite list](../../scripts/release/final-checks.toml) contains 70 checks.
-`python3 scripts/release/scoped_release.py --ci --list` shows the 48 selected
-for the main CI job. Other jobs cover consumer builds, dependency policy,
-release controls and CodeQL. Green CI alone does not run the full gate.
-
-The full list also checks the original X.690 records, runs packaged HKDF
-consumers and README examples, and rehearses installation from the selected
-archives and pinned registry baseline. Prepare the local records and cache
-as described above. Rehearsal does not publish or grant approval.
-See the [version matrix](../CRATE_VERSION_MATRIX.md) for the upload order,
-retained dependencies and private packages. The [v0.26.0 notes](../../release-notes/RELEASE_NOTES_0.26.0.md)
-describe the earlier internal HKDF milestone, not this checkpoint.
+The [finite list](../../scripts/release/final-checks.toml) contains 66 checks.
+`python3 scripts/release/scoped_release.py --ci --list` shows the 49 selected
+for the main CI job. The [schema archive check](../../assurance/asn1-schema/README.md)
+builds the direct package at both Rust endpoints. Existing codec checks
+remain in place; the v0.35.3-only historical evidence check and registry
+rehearsal are not part of this internal milestone. Other jobs cover consumer
+builds, dependency policy, release controls and CodeQL. Green CI alone does
+not run the full gate.
 
 ## Publication does not run the gate again
+
+The following example is for the prior **public** checkpoint only. Do not
+run a publication command for v0.36.0.
 
 ```sh
 python3 scripts/release/release_crates.py --version 0.35.3

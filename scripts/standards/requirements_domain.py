@@ -17,6 +17,7 @@ POLICY_FILES = (
     POLICY_DIRECTORY / "ct.toml",
 )
 SOURCE_DOMAINS = {
+    "asn1-schema",
     "ber-foundation",
     "cer-foundation",
     "der-foundation",

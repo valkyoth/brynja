@@ -1,21 +1,20 @@
 [release]
-version = "0.35.3"
-milestone = "0.35.3"
-baseline = "0.30.6"
-cumulative_milestones = ["0.31.0", "0.31.1", "0.31.2", "0.31.3", "0.32.0", "0.32.1", "0.32.2", "0.33.0", "0.33.1", "0.33.2", "0.34.0", "0.34.1", "0.34.2", "0.34.3", "0.34.4", "0.34.5", "0.34.6", "0.34.7", "0.34.8", "0.34.9", "0.34.10", "0.35.0", "0.35.1", "0.35.2", "0.35.3"]
+version = "0.36.0"
+milestone = "0.36.0"
+baseline = "0.35.3"
+cumulative_milestones = ["0.36.0"]
 policy = "independent"
-stage = "public"
-# Legacy explicit runner default only; routine gates use final-checks.toml, not this selector.
+stage = "internal"
 verification = "affected"
 exceptional = false
 exception_reason = ""
 
 [crates."brynja"]
-previous_version = "0.35.2"
-version = "0.35.3"
-change = "code"
-publish = true
-reason = "Expose the completed codec and RFC 8439 routes plus HKDF-SHA3. Publish the facade last."
+previous_version = "0.35.3"
+version = "0.36.0"
+change = "metadata"
+publish = false
+reason = "Advance the internal milestone version and document the separate schema leaf."
 
 [crates."brynja-math-prime-field"]
 previous_version = "unpublished"
@@ -32,263 +31,270 @@ publish = false
 reason = "Internal fixed-width arithmetic leaf, not a public RSA or secret-key API."
 
 [crates."brynja-aead-chacha20poly1305"]
-previous_version = "unpublished"
+previous_version = "0.1.0"
 version = "0.1.0"
-change = "initial"
-publish = true
-reason = "First release of detached RFC 8439 authenticated encryption and the x86 and AArch64 pairs."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-mac-poly1305"]
-previous_version = "unpublished"
+previous_version = "0.1.0"
 version = "0.1.0"
-change = "initial"
-publish = true
-reason = "First release of the RFC 8439 one-time authenticator and AVX2, NEON and RVV owners."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-cipher-chacha"]
-previous_version = "0.1.0"
+previous_version = "0.1.1"
 version = "0.1.1"
-change = "dependency"
-publish = true
-reason = "Update exact pins to brynja-crypto-cpu."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-cipher-aes"]
-previous_version = "0.1.0"
+previous_version = "0.1.1"
 version = "0.1.1"
-change = "dependency"
-publish = true
-reason = "Update exact pins to brynja-crypto-cpu."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-aead-gcm"]
-previous_version = "0.1.0"
+previous_version = "0.1.1"
 version = "0.1.1"
-change = "dependency"
-publish = true
-reason = "Update exact pins to brynja-cipher-aes, brynja-crypto-cpu, brynja-universal-hash-ghash."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-universal-hash-ghash"]
-previous_version = "0.1.0"
+previous_version = "0.1.1"
 version = "0.1.1"
-change = "dependency"
-publish = true
-reason = "Update exact pins to brynja-crypto-cpu."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-legacy-hmac"]
 previous_version = "0.1.1"
 version = "0.1.1"
 change = "unchanged"
 publish = false
-reason = "Retain the v0.30.6 checkpoint version; no new upload selected."
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-legacy-hmac-std"]
-previous_version = "0.1.1"
+previous_version = "0.1.2"
 version = "0.1.2"
-change = "dependency"
-publish = true
-reason = "Update exact pins to brynja-crypto-cpu-std."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-mac-hmac"]
-previous_version = "0.1.1"
+previous_version = "0.1.2"
 version = "0.1.2"
-change = "dependency"
-publish = true
-reason = "Update exact pins to brynja-crypto-cpu, brynja-hash-sha2, brynja-hash-sha3."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-legacy-md5"]
 previous_version = "0.1.1"
 version = "0.1.1"
 change = "unchanged"
 publish = false
-reason = "Retain the v0.30.6 checkpoint version; no new upload selected."
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-legacy-sha1"]
 previous_version = "0.1.1"
 version = "0.1.1"
 change = "unchanged"
 publish = false
-reason = "Retain the v0.30.6 checkpoint version; no new upload selected."
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-core"]
 previous_version = "0.11.0"
 version = "0.11.0"
 change = "unchanged"
 publish = false
-reason = "Retain the v0.30.6 checkpoint version; no new upload selected."
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-crypto"]
-previous_version = "0.3.0"
+previous_version = "0.4.0"
 version = "0.4.0"
-change = "code"
-publish = true
-reason = "Add fixed-output HKDF-SHA3 and re-export the RFC 8439 authenticator and AEAD with optional native pairs."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-hash-core"]
 previous_version = "0.1.1"
 version = "0.1.1"
 change = "unchanged"
 publish = false
-reason = "Retain the v0.30.6 checkpoint version; no new upload selected."
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-hash-sha2"]
-previous_version = "0.1.1"
+previous_version = "0.1.2"
 version = "0.1.2"
-change = "dependency"
-publish = true
-reason = "Update exact pins to brynja-crypto-cpu."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-hash-sha3"]
-previous_version = "0.1.1"
+previous_version = "0.1.2"
 version = "0.1.2"
-change = "dependency"
-publish = true
-reason = "Update exact pins to brynja-crypto-cpu."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-mac-kmac"]
-previous_version = "0.1.1"
+previous_version = "0.1.2"
 version = "0.1.2"
-change = "dependency"
-publish = true
-reason = "Update exact pins to brynja-hash-sha3."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-hash-tuple"]
-previous_version = "0.1.1"
+previous_version = "0.1.2"
 version = "0.1.2"
-change = "dependency"
-publish = true
-reason = "Update exact pins to brynja-hash-sha3."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-hash-parallel"]
-previous_version = "0.1.1"
+previous_version = "0.1.2"
 version = "0.1.2"
-change = "dependency"
-publish = true
-reason = "Update exact pins to brynja-hash-sha3, brynja-crypto-cpu, brynja-crypto-cpu-std."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-hash-parallel-std"]
-previous_version = "0.1.1"
+previous_version = "0.1.2"
 version = "0.1.2"
-change = "dependency"
-publish = true
-reason = "Update exact pins to brynja-crypto-cpu, brynja-crypto-cpu-std, brynja-hash-parallel."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-crypto-cpu"]
-previous_version = "0.3.0"
+previous_version = "0.4.0"
 version = "0.4.0"
-change = "code"
-publish = true
-reason = "Add default-off AVX2, NEON and RVV Poly1305 kernels."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-crypto-cpu-std"]
-previous_version = "0.3.0"
+previous_version = "0.3.1"
 version = "0.3.1"
-change = "dependency"
-publish = true
-reason = "Update exact pins to brynja-crypto-cpu, brynja-hash-sha2, brynja-hash-sha3, brynja-hash-tuple, brynja-mac-hmac, brynja-mac-kmac."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-strict"]
-previous_version = "0.1.1"
+previous_version = "0.1.2"
 version = "0.1.2"
-change = "dependency"
-publish = true
-reason = "Update exact pins to brynja-crypto-cpu-std, brynja-hash-parallel-std."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-encoding-asn1"]
+previous_version = "0.1.0"
+version = "0.1.0"
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
+
+[crates."brynja-encoding-asn1-schema"]
 previous_version = "unpublished"
 version = "0.1.0"
-change = "initial"
-publish = true
-reason = "Dependency-free shared ASN.1 identifiers, primitive checks, time grammar and character repertoires."
+change = "unpublished"
+publish = false
+reason = "Standalone internal ASN.1 type model; no codec or facade edge."
 
 [crates."brynja-encoding-ber"]
-previous_version = "unpublished"
+previous_version = "0.1.0"
 version = "0.1.0"
-change = "initial"
-publish = true
-reason = "Standalone BER reader, writer, schema, public streams and opt-in guarded output."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-encoding-cer"]
-previous_version = "unpublished"
+previous_version = "0.1.0"
 version = "0.1.0"
-change = "initial"
-publish = true
-reason = "Standalone CER reader, writer, schema, known-length streams and opt-in guarded output."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-encoding-der"]
-previous_version = "unpublished"
+previous_version = "0.1.0"
 version = "0.1.0"
-change = "initial"
-publish = true
-reason = "Standalone strict DER, including schema-directed reading and writing and opt-in guarded output."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-pki"]
-previous_version = "0.3.1"
+previous_version = "0.4.0"
 version = "0.4.0"
-change = "code"
-publish = true
-reason = "Re-export the bounded reader and primitive types from strict DER; no BER or CER fallback."
+change = "metadata"
+publish = false
+reason = "Clarify reader and codec boundaries in the package README."
 
 [crates."brynja-protocol"]
 previous_version = "0.1.2"
 version = "0.1.2"
 change = "unchanged"
 publish = false
-reason = "Retain the v0.30.6 checkpoint version; no new upload selected."
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-tls"]
-previous_version = "0.1.10"
+previous_version = "0.1.11"
 version = "0.1.11"
-change = "dependency"
-publish = true
-reason = "Remove unused placeholder dependencies and align remaining exact pins; no protocol engine added."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-tls12"]
-previous_version = "0.1.10"
+previous_version = "0.1.11"
 version = "0.1.11"
-change = "dependency"
-publish = true
-reason = "Remove unused placeholder dependencies and align remaining exact pins; no protocol engine added."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-tls13"]
-previous_version = "0.1.10"
+previous_version = "0.1.11"
 version = "0.1.11"
-change = "dependency"
-publish = true
-reason = "Remove unused placeholder dependencies and align remaining exact pins; no protocol engine added."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-tls13-handshake"]
-previous_version = "0.1.10"
+previous_version = "0.1.11"
 version = "0.1.11"
-change = "dependency"
-publish = true
-reason = "Remove unused placeholder dependencies and align remaining exact pins; no protocol engine added."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-quic-tls"]
-previous_version = "0.1.10"
+previous_version = "0.1.11"
 version = "0.1.11"
-change = "dependency"
-publish = true
-reason = "Remove unused placeholder dependencies and align remaining exact pins; no protocol engine added."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-sanitization"]
-previous_version = "0.1.3"
+previous_version = "0.1.4"
 version = "0.1.4"
-change = "dependency"
-publish = true
-reason = "Pin the adapter-only sanitization dependency to the reviewed 2.2.1 patch."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-dtls"]
-previous_version = "0.1.10"
+previous_version = "0.1.11"
 version = "0.1.11"
-change = "dependency"
-publish = true
-reason = "Remove unused placeholder dependencies and align remaining exact pins; no protocol engine added."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-platform"]
-previous_version = "0.1.10"
+previous_version = "0.1.11"
 version = "0.1.11"
-change = "dependency"
-publish = true
-reason = "Remove unused placeholder dependencies and align remaining exact pins; no protocol engine added."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-legacy"]
 previous_version = "unpublished"
@@ -382,22 +388,22 @@ publish = false
 reason = "Repository-only proof harnesses; they are never a crates.io product."
 
 [crates."brynja-legacy-sha1-std"]
-previous_version = "0.1.1"
+previous_version = "0.1.2"
 version = "0.1.2"
-change = "dependency"
-publish = true
-reason = "Update exact pins to brynja-crypto-cpu-std."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-legacy-md5-std"]
-previous_version = "0.1.1"
+previous_version = "0.1.2"
 version = "0.1.2"
-change = "dependency"
-publish = true
-reason = "Update exact pins to brynja-crypto-cpu-std."
+change = "unchanged"
+publish = false
+reason = "Retain the v0.35.3 public checkpoint version."
 
 [crates."brynja-legacy-hkdf"]
 previous_version = "0.1.0"
 version = "0.1.0"
 change = "unchanged"
 publish = false
-reason = "Retain the v0.30.6 checkpoint version; no new upload selected."
+reason = "Retain the v0.35.3 public checkpoint version."

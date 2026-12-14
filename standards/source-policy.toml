@@ -2,6 +2,7 @@
 version = 1
 
 [review]
+v0360_asn1_pin_provenance = "2026-12-14: two HTTPS downloads of the official X.681 (02/2021) English PDF and both landing projections matched, the second via a separately resolved address. See assurance/asn1-schema/README.md. Only section 14 field shapes and Annex C INSTANCE OF identity; no object binding, PDF redistribution or wire rules."
 v0340_iana_pin_provenance = "Owner-authorized metadata-only refresh; see standards/review-2026-12-02.md for independent retrieval and dispositions. DNS TXT _abiz and RADIUS/1.0 ALPN semantics remain caller-owned."
 v0340_asn1_pin_provenance = "2026-12-02: two TLS downloads of the official X.680 (02/2021) English PDF matched; the second used an independently resolved address. See assurance/der-foundation/README.md. Tables 1 and 8 identify ASN.1 types; wire rules still require X.690 and its erratum. No PDF redistribution or expanded reader claim."
 v0251_smi_pin_provenance = "Owner-authorized author review on 2026-10-27 of the complete official IANA SMI Numbers XML diff. The 2026-10-23 update changes only the registry date, adds Interface Types (ifType) value 309 waysideOsc (Wayside Communication over Optical Supervisory Channel), and adds its contact entry. Every prior record is unchanged. The new interface identifier remains caller-owned under the existing unselected-SMI namespace policy; no PKIX semantics, HMAC behavior, cryptographic implementation, authority admission or release-gate rule changes. SHA-256 c9b73b94dfb6449bb4c514d5aa6951907e588210f4245e7ebf3ccf82ca225bb0 was reproduced from the official HTTPS XML. This is author source review, not independent cryptographic qualification."
@@ -118,6 +119,12 @@ id = "public-key"
 milestones = ["0.32.0", "0.33.0", "0.45.0", "0.46.0", "0.47.0", "0.48.0", "0.49.0", "0.50.0", "0.51.0", "0.52.0", "0.54.0", "0.55.0", "0.56.0", "0.57.0"]
 rfcs = [3279, 4055, 5480, 5756, 5758, 6979, 7748, 8017, 8032, 8410, 8813, 9295]
 local = ["NIST.FIPS.186-5.pdf", "NIST.SP.800-186.pdf", "NIST.SP.800-56Ar3.pdf"]
+
+[[domain]]
+id = "asn1-schema"
+milestones = ["0.36.0"]
+rfcs = []
+local = ["ITU-T.X.680-202102.pdf", "ITU-T.X.681-202102.pdf"]
 
 [[domain]]
 id = "ber-foundation"

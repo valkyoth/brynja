@@ -571,6 +571,18 @@
     },
     {
       "decision": {
+        "code_target": "crates/brynja-encoding-asn1-schema/src/lib.rs#Schema",
+        "disposition": "implemented",
+        "domain": "pkix",
+        "owner": "0.36.0",
+        "rationale": "Link normalized ASN.1 type tables and resolve structural recursion and tag defaults without parsing module text or changing a codec. Fixed and open field shapes and INSTANCE OF identity do not bind object values.",
+        "sources": ["itu:ITU-T.X.680-202102.pdf", "itu:ITU-T.X.681-202102.pdf"],
+        "test_target": "crates/brynja-encoding-asn1-schema/tests/cases/recursion.rs#all_729_three_node_grammars_agree_with_finite_derivations"
+      },
+      "id": "format.asn1.types"
+    },
+    {
+      "decision": {
         "code_target": "crates/brynja-encoding-der/src/asn1.rs#CanonicalValue",
         "disposition": "implemented",
         "domain": "pkix",
@@ -1760,5 +1772,5 @@
     }
   ],
   "schema": 1,
-  "source_ledger_sha256": "fc5a6151016370bc76f692855baa5c603483f7e0a888e014aa7bcde609116084"
+  "source_ledger_sha256": "932e2aae6d90f32ac274a7f5e527fe1af18d689e598fa4a319b2fa636436defd"
 }

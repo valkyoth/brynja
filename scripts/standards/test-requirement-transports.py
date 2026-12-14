@@ -173,9 +173,17 @@ def main() -> int:
 
 def test_unbound_requirement_revision_is_preserved() -> None:
     ledger, register, versions = inputs()
-    requirements, _coverage, _digest = transport.build(ledger, register, versions)
-    item = next(r for r in requirements if r["id"] == "BRY-REQ-TLS12-0832")
-    assert item["revision"] == 2
+    key = "BRY-REQ-TLS12-0832"
+    policy = transport.sections.read_policy(transport.CONFIG.section_policy)
+    revision = policy["revisions"][key]
+    # The explicit override applies even without mapped sections. Prove a
+    # later revision is carried through, not hardcoded by the generator.
+    for expected in (revision, revision + 1):
+        policy["revisions"][key] = expected
+        with patch.object(transport.sections, "read_policy", return_value=policy):
+            requirements, _coverage, _digest = transport.build(ledger, register, versions)
+        item = next(r for r in requirements if r["id"] == key)
+        assert item["revision"] == expected
 
 
 def test_section_revision_rejects_unknown_requirement() -> None:

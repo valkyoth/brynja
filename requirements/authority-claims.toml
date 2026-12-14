@@ -165,7 +165,7 @@ rationale = "Bind RFC 5869 Extract/Expand and the FIPS 202 fixed-output identiti
 
 [[plan_boundary]]
 class = "planned-authority-admission"
-versions = ["0.36.0", "0.36.1", "0.36.2", "0.36.3", "0.36.4"]
+versions = ["0.36.1", "0.36.2", "0.36.3", "0.36.4"]
 rationale = "Review X.680–X.683 editions, applicable instructions and errata for brynja-encoding-asn1-schema before each operation is implemented. No earlier ASN.1 codec, package or compiler check grants conformance to this family."
 
 [[plan_boundary]]
@@ -251,6 +251,11 @@ rationale = "These newly explicit DER universal/schema codecs, public key and PE
 authority = "itu:ITU-T.X.680-202102.pdf"
 distribution = "local-only"
 review = "The official English PDF is available for consultation. Track its metadata and digest only; do not redistribute its text, tables or figures in Git or packages."
+
+[[local_right]]
+authority = "itu:ITU-T.X.681-202102.pdf"
+distribution = "local-only"
+review = "The English ITU edition is available for consultation only. Pin its metadata and digest without redistributing the PDF, text, tables or figures in Git or packages."
 
 [[local_right]]
 authority = "itu:ITU-T.X.690-202102.pdf"

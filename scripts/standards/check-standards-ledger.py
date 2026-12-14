@@ -80,6 +80,10 @@ def validate_policy(policy: dict, rfcs: dict, local: dict) -> None:
             "https://www.itu.int/rec/dologin_pub.asp?"
             "id=T-REC-X.680-202102-I%21%21PDF-E&lang=e&type=items"
         ),
+        "ITU-T.X.681-202102.pdf": (
+            "https://www.itu.int/rec/dologin_pub.asp?"
+            "id=T-REC-X.681-202102-I%21%21PDF-E&lang=e&type=items"
+        ),
         "ITU-T.X.690-202102.pdf": (
             "https://www.itu.int/rec/dologin_pub.asp?"
             "id=T-REC-X.690-202102-I%21%21PDF-E&lang=e&type=items"

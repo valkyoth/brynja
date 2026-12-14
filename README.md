@@ -173,6 +173,7 @@ authorization to publish.
 | Strict DER reading, typed writing, explicit schemas and opt-in guarded output | ✅ Implemented | `brynja-encoding-der` | ❌ Not independently verified |
 | DER compatibility reader and admitted canonical ASN.1 values | ✅ Implemented | `brynja-pki` | ❌ Not independently verified |
 | Shared ASN.1 identifiers, primitive checks and character repertoires | ✅ Implemented | `brynja-encoding-asn1` | ❌ Not independently verified |
+| Linked ASN.1 type descriptors, tag defaults and recursive references | ✅ Implemented | `brynja-encoding-asn1-schema` (unpublished) | ❌ Not independently verified |
 | BER framing, typed codecs, public streams and opt-in guarded binary output | ✅ Implemented | `brynja-encoding-ber` | ❌ Not independently verified |
 | CER reading, canonical writing, public streams and opt-in guarded binary output | ✅ Implemented | `brynja-encoding-cer` | ❌ Not independently verified |
 
@@ -296,10 +297,10 @@ component verification or launch a repository-wide campaign.
 
 Checkpoint pentests look backwards over the complete delta since the previous
 public checkpoint, including every intermediate patch and remediation.
-The [v0.35.3 candidate](release-notes/RELEASE_NOTES_0.35.3.md) covers the
-changes since the last public checkpoint, v0.30.6. Its
-[version matrix](docs/CRATE_VERSION_MATRIX.md) distinguishes new packages,
-updates and retained versions. Exceptional pentests remain mandatory
+The [v0.35.3 public checkpoint](release-notes/RELEASE_NOTES_0.35.3.md) covered
+the changes since v0.30.6. The [v0.36.0 type model](release-notes/RELEASE_NOTES_0.36.0.md)
+starts the next internal series. Its [version matrix](docs/CRATE_VERSION_MATRIX.md)
+selects no new uploads. Exceptional pentests remain mandatory
 for material security-boundary changes and serious findings.
 
 Findings, fixes, retests and residual limitations are recorded in
@@ -312,7 +313,7 @@ Detailed release-by-release history belongs in those reports and
 
 This is the **official Brynja crate directory**. The `brynja-` prefix alone does not establish project affiliation. Start at the [`brynja` façade on crates.io](https://crates.io/crates/brynja) for modern APIs. If you need a standalone primitive, hosted adapter or legacy implementation, follow its exact registry link below rather than guessing the name.
 
-Each package name links to its source README with features, examples and limitations. Registry links identify the intended package pages, **not** proof of availability or verification. The ASN.1, DER, BER, CER, Poly1305 and ChaCha20-Poly1305 leaves are first included in the v0.35.3 publication plan. Until the matching release is on crates.io, use the reviewed checkout. Confirm the linked repository and owners before installing any new name. GitHub describes the development branch; use the matching tag or versioned docs.rs page for an installed release. The [feature guide](docs/facade-features.md) lists the façade flags; the [crate version matrix](docs/CRATE_VERSION_MATRIX.md) explains how versions are assigned.
+Each package name links to its source README with features, examples and limitations. Registry links identify the intended package pages, **not** proof of availability or verification. The v0.35.3 release published the ASN.1, DER, BER, CER, Poly1305 and ChaCha20-Poly1305 leaves. The separate ASN.1 schema crate is internal. Confirm the linked repository and owners before installing any new name. GitHub describes the development branch; use the matching tag or versioned docs.rs page for an installed release. The [feature guide](docs/facade-features.md) lists the façade flags; the [crate version matrix](docs/CRATE_VERSION_MATRIX.md) explains how versions are assigned.
 
 ### Start here and shared foundations
 
@@ -325,6 +326,7 @@ Each package name links to its source README with features, examples and limitat
 | [`brynja-protocol`](crates/brynja-protocol/README.md) | TLS/DTLS record-envelope framing | [crates.io](https://crates.io/crates/brynja-protocol) |
 | [`brynja-pki`](crates/brynja-pki/README.md) | Borrowed ASN.1/DER building blocks | [crates.io](https://crates.io/crates/brynja-pki) |
 | [`brynja-encoding-asn1`](crates/brynja-encoding-asn1/README.md) | Dependency-free shared identifier, number, OID and repertoire routines | [crates.io](https://crates.io/crates/brynja-encoding-asn1) |
+| [`brynja-encoding-asn1-schema`](crates/brynja-encoding-asn1-schema/README.md) | Standalone ASN.1 type model and module linker; no wire format | Unpublished |
 | [`brynja-encoding-ber`](crates/brynja-encoding-ber/README.md) | Standalone bounded BER; opt in with `ber` or `ber-secret-output` on `brynja`. DER and PKI stay strict. | [crates.io](https://crates.io/crates/brynja-encoding-ber) |
 | [`brynja-encoding-cer`](crates/brynja-encoding-cer/README.md) | Standalone CER reader and writer. Opt in with `cer` or `cer-secret-output` on `brynja`. [Choosing a syntax](docs/x690.md). | [crates.io](https://crates.io/crates/brynja-encoding-cer) |
 | [`brynja-encoding-der`](crates/brynja-encoding-der/README.md) | DER framing, values and schemas; opt-in typed `secret-output` on the standalone crate | [crates.io](https://crates.io/crates/brynja-encoding-der) |

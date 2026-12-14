@@ -49,12 +49,14 @@ def validation_fixture() -> tuple[dict, dict, set[str], dict, dict, set[str]]:
 def test_current_repository() -> None:
     ledger, register, versions = inputs()
     requirements, coverage, _digest = domain.build(ledger, register, versions)
-    assert len(requirements) == 48
-    assert coverage["authority_count"] == 59
+    assert len(requirements) == 49
+    assert coverage["authority_count"] == 60
     assert coverage["mapped_normative_section_count"] == 352
     assert coverage["excluded_normative_section_count"] == 12
     assert coverage["normative_section_count"] == 364
-    assert coverage["surface_count"] == 3357
+    assert coverage["surface_count"] == 3358
+    types = next(s for s in coverage["surfaces"] if s["id"] == "format.asn1.types")
+    assert (types["requirement_id"], types["disposition"]) == ("BRY-REQ-ENC-0010", "implemented")
     ber = next(s for s in coverage["surfaces"] if s["id"] == "format.ber.framing")
     assert (ber["requirement_id"], ber["disposition"]) == ("BRY-REQ-ENC-0005", "implemented")
     values = next(s for s in coverage["surfaces"] if s["id"] == "format.ber.values")

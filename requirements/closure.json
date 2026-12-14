@@ -42,6 +42,11 @@
       "review": "The official English PDF is available for consultation. Track its metadata and digest only; do not redistribute its text, tables or figures in Git or packages."
     },
     {
+      "authority": "itu:ITU-T.X.681-202102.pdf",
+      "distribution": "local-only",
+      "review": "The English ITU edition is available for consultation only. Pin its metadata and digest without redistributing the PDF, text, tables or figures in Git or packages."
+    },
+    {
       "authority": "itu:ITU-T.X.690-202102.pdf",
       "distribution": "local-only",
       "review": "Official ITU material is checksum pinned but excluded from Git, crates.io packages, and project-license coverage pending explicit redistribution review."
@@ -2124,13 +2129,15 @@
       "version": "0.35.3"
     },
     {
-      "boundary": {
-        "class": "planned-authority-admission",
-        "rationale": "Review X.680\u2013X.683 editions, applicable instructions and errata for brynja-encoding-asn1-schema before each operation is implemented. No earlier ASN.1 codec, package or compiler check grants conformance to this family."
-      },
-      "requirement_ids": [],
+      "boundary": null,
+      "requirement_ids": [
+        "BRY-REQ-ENC-0010"
+      ],
       "scope": "brynja-encoding-asn1-schema (X.680\u2013X.683): Define a dependency-free no_std schema representation for all ASN.1 built-in and constructed types, names, tag defaults and stable references, independent of wire layout.",
-      "source_ids": [],
+      "source_ids": [
+        "itu:ITU-T.X.680-202102.pdf",
+        "itu:ITU-T.X.681-202102.pdf"
+      ],
       "title": "Shared ASN.1 type model",
       "version": "0.36.0"
     },
@@ -27715,6 +27722,18 @@
     },
     {
       "decision_ids": [
+        "format.asn1.types"
+      ],
+      "id": "BRY-REQ-ENC-0010",
+      "lifecycle": "implemented",
+      "owner": "0.36.0",
+      "source_ids": [
+        "itu:ITU-T.X.680-202102.pdf",
+        "itu:ITU-T.X.681-202102.pdf"
+      ]
+    },
+    {
+      "decision_ids": [
         "facility.entropy.secure-random-contract"
       ],
       "id": "BRY-REQ-ENTROPY-0014",
@@ -29386,7 +29405,8 @@
         "0.34.8",
         "0.34.9",
         "0.35.0",
-        "0.35.1"
+        "0.35.1",
+        "0.36.0"
       ],
       "requirement_ids": [
         "BRY-REQ-ENC-0002",
@@ -29394,9 +29414,20 @@
         "BRY-REQ-ENC-0006",
         "BRY-REQ-ENC-0007",
         "BRY-REQ-ENC-0008",
-        "BRY-REQ-ENC-0009"
+        "BRY-REQ-ENC-0009",
+        "BRY-REQ-ENC-0010"
       ],
       "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
+    },
+    {
+      "id": "itu:ITU-T.X.681-202102.pdf",
+      "milestones": [
+        "0.36.0"
+      ],
+      "requirement_ids": [
+        "BRY-REQ-ENC-0010"
+      ],
+      "sha256": "fec21841db1bb8bfc109c21590a531bfefabeb029df5218e6cd6264b0148e32e"
     },
     {
       "id": "itu:ITU-T.X.690-202102.pdf",
@@ -32467,6 +32498,12 @@
       "id": "facility.unknown-ignorable-extension",
       "requirement_ids": [
         "BRY-REQ-TLS13-0061"
+      ]
+    },
+    {
+      "id": "format.asn1.types",
+      "requirement_ids": [
+        "BRY-REQ-ENC-0010"
       ]
     },
     {

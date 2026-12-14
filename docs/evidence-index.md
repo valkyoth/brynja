@@ -1,5 +1,11 @@
 # Permanent Evidence Index
 
+## Shared ASN.1 type model (v0.36.0)
+
+[Clause mapping and offline package replay](../assurance/asn1-schema/README.md)
+and [five-platform results](../assurance/asn1-schema/v0.36.0-platforms.tsv)
+for normalized declarations. Codec and compiler evidence are separate.
+
 ## Fp25519 arithmetic (v0.33.0, in development)
 
 The [proof scope and archive replay](../release-notes/RELEASE_NOTES_0.33.0.md#what-the-arithmetic-proofs-cover)

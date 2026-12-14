@@ -28,6 +28,7 @@ brynja-crypto-cpu = { path = "../../crates/brynja-crypto-cpu", default-features 
 brynja-crypto = { path = "../../crates/brynja-crypto", default-features = false, features = ["hazmat-aes-block"] }
 brynja-dtls = { path = "../../crates/brynja-dtls", default-features = false }
 brynja-encoding-asn1 = { path = "../../crates/brynja-encoding-asn1", default-features = false }
+brynja-encoding-asn1-schema = { path = "../../crates/brynja-encoding-asn1-schema", default-features = false }
 brynja-encoding-ber = { path = "../../crates/brynja-encoding-ber", default-features = false }
 brynja-encoding-cer = { path = "../../crates/brynja-encoding-cer", default-features = false }
 brynja-encoding-der = { path = "../../crates/brynja-encoding-der", default-features = false }

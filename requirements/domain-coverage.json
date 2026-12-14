@@ -3,6 +3,7 @@
     {
       "authority_role": "current",
       "domains": [
+        "asn1-schema",
         "ber-foundation",
         "cer-foundation",
         "der-foundation"
@@ -14,7 +15,8 @@
         "0.34.8",
         "0.34.9",
         "0.35.0",
-        "0.35.1"
+        "0.35.1",
+        "0.36.0"
       ],
       "requirement_ids": [
         "BRY-REQ-ENC-0002",
@@ -22,10 +24,26 @@
         "BRY-REQ-ENC-0006",
         "BRY-REQ-ENC-0007",
         "BRY-REQ-ENC-0008",
-        "BRY-REQ-ENC-0009"
+        "BRY-REQ-ENC-0009",
+        "BRY-REQ-ENC-0010"
       ],
       "role": "asn1-notation",
       "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
+    },
+    {
+      "authority_role": "current",
+      "domains": [
+        "asn1-schema"
+      ],
+      "id": "itu:ITU-T.X.681-202102.pdf",
+      "milestones": [
+        "0.36.0"
+      ],
+      "requirement_ids": [
+        "BRY-REQ-ENC-0010"
+      ],
+      "role": "asn1-field-types",
+      "sha256": "fec21841db1bb8bfc109c21590a531bfefabeb029df5218e6cd6264b0148e32e"
     },
     {
       "authority_role": "current",
@@ -5711,14 +5729,14 @@
       "sha256": "442a3ac8b63ad1ce34f9563d4ea85ee6d1115d129e0b458890937a1175a72973"
     }
   ],
-  "authority_count": 59,
+  "authority_count": 60,
   "excluded_normative_section_count": 12,
   "mapped_normative_section_count": 352,
   "normative_section_count": 364,
-  "policy_sha256": "6c501e1155e4c9c331e2955d9ab1525f19bbb47a929e14c23ea43d23f1f9bc4f",
-  "requirement_count": 48,
+  "policy_sha256": "1c7b81e2a4a9787bbc3a0becb721c8df901ad77ced9c540c9e2d55509b4ead3e",
+  "requirement_count": 49,
   "schema": 1,
-  "surface_count": 3357,
+  "surface_count": 3358,
   "surfaces": [
     {
       "coverage": "requirement",
@@ -5896,6 +5914,14 @@
       "id": "algorithm.tuplehash",
       "owner": "0.24.14",
       "requirement_id": "BRY-REQ-CRYPTO-0016"
+    },
+    {
+      "coverage": "requirement",
+      "disposition": "implemented",
+      "domain": "pkix",
+      "id": "format.asn1.types",
+      "owner": "0.36.0",
+      "requirement_id": "BRY-REQ-ENC-0010"
     },
     {
       "coverage": "requirement",

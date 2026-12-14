@@ -188,6 +188,12 @@ publish = "crates-io"
 required = []
 optional = {}
 
+[packages.brynja-encoding-asn1-schema]
+class = "modern-shared"
+publish = "blocked"
+required = []
+optional = {}
+
 [packages.brynja-encoding-ber]
 class = "modern-shared"
 publish = "crates-io"

@@ -27,7 +27,7 @@ from surface_registry_cases import (  # noqa: E402
 def test_current_repository() -> None:
     register = checker.build_register()
     assert register["schema"] == 2
-    assert len(register["surfaces"]) == 4502
+    assert len(register["surfaces"]) == 4503
     dns = {s["id"]: s for s in register["surfaces"] if s["id"].startswith("iana.dns-parameters.")}
     for suffix, value in (("dns-parameters-4.ai-discovery-association.1", "265"),
                           ("dns-parameters-4.ai-index.1", "266"),
@@ -52,7 +52,7 @@ def test_current_repository() -> None:
         for surface in register["surfaces"]
         if surface["disposition"] == "implemented"
     }
-    assert len(implemented) == 87 and {"format.ber.framing", "format.ber.values", "format.ber.writing", "format.cer.reading", "format.cer.writing", "algorithm.aes-gcm", "algorithm.gmac", "algorithm.chacha20", "algorithm.poly1305", "algorithm.chacha20-poly1305"} <= implemented
+    assert len(implemented) == 88 and {"format.asn1.types", "format.ber.framing", "format.ber.values", "format.ber.writing", "format.cer.reading", "format.cer.writing", "algorithm.aes-gcm", "algorithm.gmac", "algorithm.chacha20", "algorithm.poly1305", "algorithm.chacha20-poly1305"} <= implemented
     assert "algorithm.aes" not in implemented
     assert all(
         surface_id.startswith("iana.tls-parameters.tls-parameters-5")
@@ -63,7 +63,7 @@ def test_current_repository() -> None:
             "algorithm.hkdf", "algorithm.hmac", "algorithm.kmac", "algorithm.md5", "algorithm.parallelhash", "algorithm.sha1", "algorithm.sha2", "algorithm.sha3-shake", "algorithm.sha512-t", "algorithm.tuplehash",
             "facility.sslkeylogfile.test-support",
             "facility.entropy.secure-random-contract",
-            "format.asn1.values", "format.ber.framing", "format.ber.values", "format.ber.writing", "format.cer.reading", "format.cer.writing", "format.der.framing", "state.tls.secret-lifetime",
+            "format.asn1.types", "format.asn1.values", "format.ber.framing", "format.ber.values", "format.ber.writing", "format.cer.reading", "format.cer.writing", "format.der.framing", "state.tls.secret-lifetime",
         }
         for surface_id in implemented
     )

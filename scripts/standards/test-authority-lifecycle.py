@@ -154,10 +154,13 @@ def test() -> None:
     test_generated_mapping(register)
     model.validate_register(register, policy)
     reviews_policy.validate_reviews(model.load_json(model.REVIEWS))
-    assert len(register["authorities"]) == 132
+    assert len(register["authorities"]) == 133
     notation = next(row for row in register["authorities"] if row["id"] == "itu:ITU-T.X.680-202102.pdf")
     assert notation["last_successful_observation"] == "2026-12-02"
-    assert notation["affected_requirements"] == ["BRY-REQ-ENC-0002", "BRY-REQ-ENC-0005", "BRY-REQ-ENC-0006", "BRY-REQ-ENC-0007", "BRY-REQ-ENC-0008", "BRY-REQ-ENC-0009"]
+    assert notation["affected_requirements"] == ["BRY-REQ-ENC-0002", "BRY-REQ-ENC-0005", "BRY-REQ-ENC-0006", "BRY-REQ-ENC-0007", "BRY-REQ-ENC-0008", "BRY-REQ-ENC-0009", "BRY-REQ-ENC-0010"]
+    fields = next(row for row in register["authorities"] if row["id"] == "itu:ITU-T.X.681-202102.pdf")
+    assert fields["last_successful_observation"] == "2026-12-14"
+    assert fields["affected_requirements"] == ["BRY-REQ-ENC-0010"]
     assert {row["id"].split(":", 1)[0] for row in register["authorities"]} == {
         "iana", "itu", "nist", "rfc", "riscv"
     }
@@ -169,7 +172,7 @@ def test() -> None:
     rejects(lambda: model.validate_register(broken, policy), "unique ordered authority inventory")
     broken = copy.deepcopy(register)
     altered = next(row for row in broken["authorities"] if row["id"] == notation["id"])
-    altered["id"] = "itu:ITU-T.X.681-202102.pdf"
+    altered["id"] = "itu:ITU-T.X.682-202102.pdf"
     rejects(lambda: model.validate_register(broken, policy), "unique ordered authority inventory")
     altered["id"] = notation["id"]
     altered["last_successful_observation"] = policy["monitor"]["baseline_observed_at"]

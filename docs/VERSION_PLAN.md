@@ -19,8 +19,9 @@ MSVC. Record portable and accelerated coverage separately for each.
 
 The [signed v0.34.10](../security/pentest/v0.34.10.md) closes BER internally.
 CER and the joint X.690 checks closed at [v0.35.2](../release-notes/RELEASE_NOTES_0.35.2.md).
-The [v0.35.3 checkpoint](CRATE_VERSION_MATRIX.md) is a candidate; subsequent
-trains are planned. Checkpoints publish only eligible new or changed
+The [v0.35.3 checkpoint](../release-notes/RELEASE_NOTES_0.35.3.md) is public.
+The [v0.36.0 schema model](../release-notes/RELEASE_NOTES_0.36.0.md) starts
+the next train. Checkpoints publish only eligible new or changed
 packages, not every workspace crate. Intermediate tags stay internal.
 
 | Series | Deliverable | Next crates.io checkpoint |

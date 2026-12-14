@@ -202,7 +202,7 @@ class ScopedRelease(ReleaseCodecCases, ReleasePlanCases, ReleaseGateCases, unitt
             self.assertNotEqual(first, second)
             self.assertFalse(second.exists())
         self.assertTrue((stale / 'old-test-binary').is_file())
-        plan = scoped.load('0.35.3')
+        plan = scoped.load('0.36.0')
         for name in ('cer-writer', 'der-ownership-core', 'der-ownership-adapter', 'prime-field-foundation', 'fixed-limb-foundation', 'chacha20poly1305-vectors', 'poly1305-vectors'):
             self.assertTrue(next(c for c in plan['checks'] if c['id'] == name)['fresh_cargo_target'])
 

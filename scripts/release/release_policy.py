@@ -60,6 +60,7 @@ PUBLISH_ORDER = (
     "brynja-hash-parallel-std",
     "brynja-strict",
     "brynja-encoding-asn1",
+    "brynja-encoding-asn1-schema",
     "brynja-encoding-ber",
     "brynja-encoding-cer",
     "brynja-encoding-der",

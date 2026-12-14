@@ -6524,6 +6524,137 @@
         },
         "buffers": {
           "disposition": "required",
+          "owner": "0.36.0"
+        },
+        "byte-input": {
+          "disposition": "forbidden",
+          "owner": "0.24.15"
+        },
+        "cancellation": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        },
+        "clone": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        },
+        "export": {
+          "disposition": "forbidden",
+          "owner": "0.24.15"
+        },
+        "extendable-output": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        },
+        "fixed-output": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        },
+        "generation": {
+          "disposition": "forbidden",
+          "owner": "0.24.15"
+        },
+        "hosted-adapter": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        },
+        "import": {
+          "disposition": "forbidden",
+          "owner": "0.24.15"
+        },
+        "incremental-state": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        },
+        "no-std": {
+          "disposition": "required",
+          "owner": "0.36.0"
+        },
+        "one-shot": {
+          "disposition": "required",
+          "owner": "0.36.0"
+        },
+        "operation-direction": {
+          "disposition": "required",
+          "owner": "0.36.0"
+        },
+        "overlap": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        },
+        "ownership": {
+          "disposition": "caller-owned",
+          "owner": "0.24.15"
+        },
+        "provider": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        },
+        "reset": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        },
+        "snapshot": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        },
+        "verification": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        }
+      },
+      "code_target": "crates/brynja-encoding-asn1-schema/src/lib.rs#Schema",
+      "consumer_links": [
+        "consumer:application"
+      ],
+      "disposition": "implemented",
+      "domain": "pkix",
+      "explicit_rejections": [
+        "copy-secret-state",
+        "clone-secret-state",
+        "format-secret-state",
+        "serialize-secret-state",
+        "raw-secret-state-access",
+        "snapshot-secret-state",
+        "reset-secret-into-ordinary-state",
+        "downstream-hardened-marker-implementation",
+        "downstream-hardened-marker-forgery",
+        "optional-only-core-cleanup",
+        "partial-secret-output-without-clearing",
+        "unreviewed-secret-accelerated-backend",
+        "implicit-secret-output-declassification",
+        "unsafe-convenience-api",
+        "nonstandard-convenience-api"
+      ],
+      "id": "format.asn1.types",
+      "normative_sources": [
+        "itu:ITU-T.X.680-202102.pdf",
+        "itu:ITU-T.X.681-202102.pdf"
+      ],
+      "operations": {
+        "link-public-types": {
+          "output_classification": "public-non-secret",
+          "partial_failure_policy": "not-applicable",
+          "verification": "not-applicable"
+        }
+      },
+      "ordinary_hardened_separation": "not-applicable",
+      "owner": "0.36.0",
+      "profile": "asn1-types",
+      "test_target": "crates/brynja-encoding-asn1-schema/tests/cases/recursion.rs#all_729_three_node_grammars_agree_with_finite_derivations"
+    },
+    {
+      "api": {
+        "backend": {
+          "disposition": "not-applicable",
+          "owner": "0.24.15"
+        },
+        "bit-input": {
+          "disposition": "forbidden",
+          "owner": "0.24.15"
+        },
+        "buffers": {
+          "disposition": "required",
           "owner": "0.21.0"
         },
         "byte-input": {
@@ -25640,7 +25771,7 @@
       ]
     }
   ],
-  "policy_sha256": "0cef00350c092fad77beb8159e1b469a74d8d49d87463a0e1025edb226494687",
+  "policy_sha256": "08cb49bddbfbfd9e52ac3ad50f6cb8491157e44d9e29e994038b89243f72c212",
   "registered_secret_owners": [
     {
       "capability": "algorithm.hkdf",
@@ -26718,5 +26849,5 @@
     "physical-memory-remanence"
   ],
   "schema": 1,
-  "surface_register_sha256": "4feba2c3d7a8a453a37b0318f1cf2b884d6ff5e5aa5f5d8b1addb0735ae5df78"
+  "surface_register_sha256": "10e5b307aa839873dbcda4ad851c94a6933ee559fc0581d044846d60fb05bb1e"
 }

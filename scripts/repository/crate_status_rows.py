@@ -10,6 +10,12 @@ ROWS = {
         "| Explicit Linux / Windows MSVC x86-64 SSE2 ChaCha20 + AVX2 Poly1305 | ✅ Implemented | ❌ Not independently verified |",
         "| Explicit AArch64 Linux/macOS NEON pair | ✅ Implemented | ❌ Not independently verified |",
     ],
+    "crates/brynja-encoding-asn1-schema/README.md": [
+        "| Built-in and constructed type identities, names and linked modules | ✅ Implemented | ❌ Not independently verified |",
+        "| Tag defaults, component selection and bounded recursion checks | ✅ Implemented | ❌ Not independently verified |",
+        "| Values, constraints and information object binding | ❌ Not implemented | ❌ No |",
+        "| Source compiler and wire codec adapters | ❌ Not implemented | ❌ No |",
+    ],
     "crates/brynja-encoding-asn1/README.md": [
         "| Identifier class, constructed bit and checked base-128 high tags | ✅ | ❌ |",
         "| Signed INTEGER minimality, binary OID groups and OID-IRI spelling | ✅ | ❌ |",

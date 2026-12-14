@@ -110,6 +110,9 @@ def validate(record, source, release):
         # consumer probes. Same native kernels, fixture source and archive
         # helpers. These remain historical results, not new measurements.
         ('0.35.3', 'ad20ab7515c6d24a6ee277913b190dba92e78567ba013ca8d12190b784340e4c'),
+        # Only the facade version and a dependency-free schema leaf in
+        # Cargo.lock differ from v0.35.3. Neither enters this replay.
+        ('0.36.0', '165c603b499ff4990a7139ac972176d4b0a732e3e5f2b17275f93f460ed99375'),
     }
     if (release, source) in carry_forward:
         source = 'b23c9a46c3dfcdf8dee521f58fccd57a07539d1e5c868b1c2ed8d67fe15dc355'

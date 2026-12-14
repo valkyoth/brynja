@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "brynja"
-version = "0.35.3"
+version = "0.36.0"
 dependencies = [
  "brynja-core",
  "brynja-crypto",
@@ -103,6 +103,10 @@ version = "0.1.11"
 
 [[package]]
 name = "brynja-encoding-asn1"
+version = "0.1.0"
+
+[[package]]
+name = "brynja-encoding-asn1-schema"
 version = "0.1.0"
 
 [[package]]

@@ -1,13 +1,23 @@
 # Changelog
 
-## 0.35.3 Explicit HKDF-SHA3 and X.690 (publication candidate)
+## 0.36.0 Shared ASN.1 type model (internal candidate)
+
+- Added [brynja-encoding-asn1-schema](crates/brynja-encoding-asn1-schema/README.md)
+  to link caller-owned type tables, resolve imports and tag defaults, and
+  check recursive definitions within explicit storage and work limits.
+- Clarified the published PKI package's responsibilities. There is no
+  change to DER, BER, CER, PKI behavior or façade features. No upload.
+- See the [milestone notes](release-notes/RELEASE_NOTES_0.36.0.md) for
+  supported shapes, test coverage and the boundary with later work.
+
+## 0.35.3 Explicit HKDF-SHA3 and X.690 (published)
 
 - Added SHA3-224/256/384/512 to generic HKDF through both package paths.
   SHA-2 outputs are unchanged. Generic wrappers calling TLS label methods
   now require `hkdf::TlsLabelAlgorithm`; no protocol suite was added.
-- Prepared first registry versions of Poly1305, ChaCha20-Poly1305, shared
-  ASN.1, DER, BER and CER. The [package matrix](docs/CRATE_VERSION_MATRIX.md)
-  separates the 34 planned uploads from retained versions and private crates.
+- Published first registry versions of Poly1305, ChaCha20-Poly1305, shared
+  ASN.1, DER, BER and CER. The [package matrix](https://github.com/valkyoth/brynja/blob/v0.35.3/docs/CRATE_VERSION_MATRIX.md)
+  separates the 34 uploads from retained versions and private crates.
 - Updated package guides, added direct and façade archive checks, and
   limited reuse of the signed v0.35.2 codec results to unchanged inputs at
   [this checkpoint](release-notes/RELEASE_NOTES_0.35.3.md).

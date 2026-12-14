@@ -268,7 +268,7 @@ def main() -> int:
     first = model.build_register(policy, surfaces)
     second = model.build_register(policy, surfaces)
     assert model.json_bytes(first) == model.json_bytes(second)
-    assert len(first["capabilities"]) == 142
+    assert len(first["capabilities"]) == 143
     poly = next(row for row in first["capabilities"] if row["id"] == "algorithm.poly1305")
     assert (poly["owner"], poly["profile"], poly["disposition"]) == ("0.31.0", "poly1305", "implemented")
     assert set(poly["operations"]) == {"import-key", "generate-authenticator", "verify-authenticator"}
@@ -305,39 +305,27 @@ def main() -> int:
     assert len(first["api_dimensions"]) == 22
     assert len(first["current_secret_owners"]) == 8
     assert len(first["registered_secret_owners"]) == 13
-    ber = next(row for row in first["capabilities"] if row["id"] == "format.ber.framing")
-    assert (ber["owner"], ber["profile"], ber["disposition"]) == ("0.34.7", "ber-framing", "implemented")
-    assert set(ber["operations"]) == {"read-public-frame"}
-    typed = next(row for row in first["capabilities"] if row["id"] == "format.ber.values")
-    assert (typed["owner"], typed["profile"], typed["disposition"]) == ("0.34.8", "ber-reading", "implemented")
-    assert set(typed["operations"]) == {"decode-public"}
-    def claim_typed_writer(policy, _surfaces):
-        profile = policy["profile"]["ber-reading"]
-        profile["forbidden"].remove("export")
-        profile["required"].append("export")
-    rejects(claim_typed_writer, "BER reader cannot grant")
-    def reassign_typed(policy, _surfaces):
-        next(a for a in policy["assignment"] if a["profile"] == "ber-reading")["profile"] = "public-format"
-    rejects(reassign_typed, "public BER reader assignment")
-    cer = next(row for row in first["capabilities"] if row["id"] == "format.cer.reading")
-    assert (cer["owner"], cer["profile"], cer["disposition"]) == ("0.35.0", "cer-reading", "implemented")
-    assert set(cer["operations"]) == {"decode-public"}
-    def claim_cer_writer(policy, _surfaces):
-        profile = policy["profile"]["cer-reading"]
-        profile["forbidden"].remove("export")
-        profile["required"].append("export")
-    rejects(claim_cer_writer, "CER reader cannot grant")
-    def reassign_cer(policy, _surfaces):
-        next(a for a in policy["assignment"] if a["profile"] == "cer-reading")["profile"] = "public-format"
-    rejects(reassign_cer, "public CER reader assignment")
-    def claim_ber_writer(policy, _surfaces):
-        profile = policy["profile"]["ber-framing"]
-        profile["forbidden"].remove("export")
-        profile["required"].append("export")
-    rejects(claim_ber_writer, "BER framing cannot grant")
-    def reassign_ber(policy, _surfaces):
-        next(a for a in policy["assignment"] if a["profile"] == "ber-framing")["profile"] = "public-format"
-    rejects(reassign_ber, "public BER framing assignment")
+    for capability, milestone, profile, label, operation in (
+        ("asn1.types", "0.36.0", "asn1-types", "ASN.1 type model", "link-public-types"),
+        ("ber.framing", "0.34.7", "ber-framing", "BER framing", "read-public-frame"),
+        ("ber.values", "0.34.8", "ber-reading", "BER reader", "decode-public"),
+        ("cer.reading", "0.35.0", "cer-reading", "CER reader", "decode-public"),
+    ):
+        public = next(row for row in first["capabilities"] if row["id"] == "format." + capability)
+        assert (public["owner"], public["profile"], public["disposition"]) == (milestone, profile, "implemented")
+        assert set(public["operations"]) == {operation}
+        assert public["operations"][operation]["output_classification"] == "public-non-secret"
+
+        def claim_writer(policy, _surfaces):
+            row = policy["profile"][profile]
+            row["forbidden"].remove("export")
+            row["required"].append("export")
+
+        def assign_format(policy, _surfaces):
+            next(a for a in policy["assignment"] if a["profile"] == profile)["profile"] = "public-format"
+
+        rejects(claim_writer, f"{label} cannot grant")
+        rejects(assign_format, f"public {label} assignment")
     for codec, milestone in (("ber", "0.34.9"), ("cer", "0.35.1")):
         name = f"{codec}-writing"
         writer = next(row for row in first["capabilities"] if row["id"] == f"format.{codec}.writing")

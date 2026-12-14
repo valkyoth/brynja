@@ -1,7 +1,7 @@
 {
-  "closure_policy_sha256": "87d4a23961395cd8b8aecad115bc90075a5b92c160afd66b376f529b3d7360ad",
-  "domain_policy_sha256": "6c501e1155e4c9c331e2955d9ab1525f19bbb47a929e14c23ea43d23f1f9bc4f",
-  "policy_sha256": "a4a72468c0e425d4f74e43b1bdb213a451efddfe83125ae74169e80e28318cd5",
+  "closure_policy_sha256": "00fe4e0a397e8b957ac8739fc0a84f6409eb4a29051f6c69ea820f0810531667",
+  "domain_policy_sha256": "1c7b81e2a4a9787bbc3a0becb721c8df901ad77ced9c540c9e2d55509b4ead3e",
+  "policy_sha256": "9b19cc57c6318d3f08d3ff7ea71b33766433ac0337a37c052ec186268136dc4f",
   "requirements": [
     {
       "applicability": "delegate",
@@ -9645,12 +9645,13 @@
       "owner": "0.21.0",
       "profile": "crypto-encoding-pkix",
       "residual": "RFC 5912 is downstream schema context only: its modules, open types, AlgorithmIdentifier rules, and certificate structures remain unimplemented; unsupported ASN.1 types cannot enter through generic open-type handling.",
-      "revision": 14,
+      "revision": 15,
       "scope": "protocol",
       "sources": [
         {
           "authority_role": "current",
           "domains": [
+            "asn1-schema",
             "ber-foundation",
             "cer-foundation",
             "der-foundation"
@@ -9663,7 +9664,8 @@
             "0.34.8",
             "0.34.9",
             "0.35.0",
-            "0.35.1"
+            "0.35.1",
+            "0.36.0"
           ],
           "role": "asn1-notation",
           "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
@@ -10204,12 +10206,13 @@
       "owner": "0.34.7",
       "profile": "crypto-encoding-pkix",
       "residual": "The identifier representation is u64 and offsets use usize. Framing does not select a schema, validate primitive contents, accept CER or authorize certificate or signature processing.",
-      "revision": 6,
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
           "authority_role": "current",
           "domains": [
+            "asn1-schema",
             "ber-foundation",
             "cer-foundation",
             "der-foundation"
@@ -10222,7 +10225,8 @@
             "0.34.8",
             "0.34.9",
             "0.35.0",
-            "0.35.1"
+            "0.35.1",
+            "0.36.0"
           ],
           "role": "asn1-notation",
           "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
@@ -10324,12 +10328,13 @@
       "owner": "0.34.8",
       "profile": "crypto-encoding-pkix",
       "residual": "No secret output, rendering, syntax negotiation, certificate acceptance, DER normalization or CER. Agreed registered profiles are explicit; only six JAPAN/MARC CEX controls are supported until the missing JIS tables are available.",
-      "revision": 5,
+      "revision": 6,
       "scope": "protocol",
       "sources": [
         {
           "authority_role": "current",
           "domains": [
+            "asn1-schema",
             "ber-foundation",
             "cer-foundation",
             "der-foundation"
@@ -10342,7 +10347,8 @@
             "0.34.8",
             "0.34.9",
             "0.35.0",
-            "0.35.1"
+            "0.35.1",
+            "0.36.0"
           ],
           "role": "asn1-notation",
           "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
@@ -10444,12 +10450,13 @@
       "owner": "0.34.9",
       "profile": "crypto-encoding-pkix",
       "residual": "No public sink rollback, confidential metadata, general private decoder, canonicalization, certificate acceptance, automatic syntax choice or complete JIS CEX table. Private output is limited to selected binary leaves. No CER or CMS.",
-      "revision": 4,
+      "revision": 5,
       "scope": "protocol",
       "sources": [
         {
           "authority_role": "current",
           "domains": [
+            "asn1-schema",
             "ber-foundation",
             "cer-foundation",
             "der-foundation"
@@ -10462,7 +10469,8 @@
             "0.34.8",
             "0.34.9",
             "0.35.0",
-            "0.35.1"
+            "0.35.1",
+            "0.36.0"
           ],
           "role": "asn1-notation",
           "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
@@ -10565,12 +10573,13 @@
       "owner": "0.35.0",
       "profile": "crypto-encoding-pkix",
       "residual": "The reader does not provide private decoding, rendering, syntax negotiation, certificate acceptance or CMS. Writing is a separate capability. Only six explicit JAPAN/MARC CEX commands are admitted pending the missing JIS tables.",
-      "revision": 2,
+      "revision": 3,
       "scope": "protocol",
       "sources": [
         {
           "authority_role": "current",
           "domains": [
+            "asn1-schema",
             "ber-foundation",
             "cer-foundation",
             "der-foundation"
@@ -10583,7 +10592,8 @@
             "0.34.8",
             "0.34.9",
             "0.35.0",
-            "0.35.1"
+            "0.35.1",
+            "0.36.0"
           ],
           "role": "asn1-notation",
           "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
@@ -10686,12 +10696,13 @@
       "owner": "0.35.1",
       "profile": "crypto-encoding-pkix",
       "residual": "No public sink rollback, private decoder, constant-time ordering, signature semantics or PKI integration. The JIS C 6225:1979 CEX profile remains limited to six explicit commands pending primary-source review.",
-      "revision": 1,
+      "revision": 2,
       "scope": "protocol",
       "sources": [
         {
           "authority_role": "current",
           "domains": [
+            "asn1-schema",
             "ber-foundation",
             "cer-foundation",
             "der-foundation"
@@ -10704,7 +10715,8 @@
             "0.34.8",
             "0.34.9",
             "0.35.0",
-            "0.35.1"
+            "0.35.1",
+            "0.36.0"
           ],
           "role": "asn1-notation",
           "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
@@ -10783,6 +10795,89 @@
         }
       ],
       "work_bound": "Checked sums and per-document limits bound output and traversal. Sort using bounded caller indices and charged comparisons. Only positive short writes are retried; a failed stream is retired. Guarded output clears the exact destination on failure."
+    },
+    {
+      "applicability": "apply",
+      "decision": "enforce",
+      "decision_ids": [
+        "format.asn1.types"
+      ],
+      "deviation_rationale": null,
+      "domain": "encoding",
+      "evidence": [],
+      "evidence_gap": "Independent finite-derivation fixtures and fixed answers cover the normalized type model, not source compilation or external certification.",
+      "id": "BRY-REQ-ENC-0010",
+      "invariants": [
+        "resource-bound",
+        "validation",
+        "work-bound"
+      ],
+      "lifecycle": "implemented",
+      "mapping_rationale": "X.680 clauses 3, 8, 11-14, 17-46 define finite recursion, identifiers, modules, type shapes and tags. X.681 clause 14 and Annex C specify fixed/open field shapes and INSTANCE OF identity only. Resource policy and numeric bounds are local.",
+      "mapping_scope": "reviewed-domain",
+      "owner": "0.36.0",
+      "profile": "crypto-encoding-pkix",
+      "residual": "No value, constraint, object set, parameter, encoding instruction or transfer syntax evaluation. Public normalized metadata only; sorted unique keys, expanded lists and finite tag numbers are required.",
+      "revision": 1,
+      "scope": "protocol",
+      "sources": [
+        {
+          "authority_role": "current",
+          "domains": [
+            "asn1-schema",
+            "ber-foundation",
+            "cer-foundation",
+            "der-foundation"
+          ],
+          "id": "itu:ITU-T.X.680-202102.pdf",
+          "kind": "local",
+          "milestones": [
+            "0.34.0",
+            "0.34.7",
+            "0.34.8",
+            "0.34.9",
+            "0.35.0",
+            "0.35.1",
+            "0.36.0"
+          ],
+          "role": "asn1-notation",
+          "sha256": "b69dc4754f0709a7e344c886f277ed9e37a4336029593ba91bc6df6065f9ee14"
+        },
+        {
+          "authority_role": "current",
+          "domains": [
+            "asn1-schema"
+          ],
+          "id": "itu:ITU-T.X.681-202102.pdf",
+          "kind": "local",
+          "milestones": [
+            "0.36.0"
+          ],
+          "role": "asn1-field-types",
+          "sha256": "fec21841db1bb8bfc109c21590a531bfefabeb029df5218e6cd6264b0148e32e"
+        }
+      ],
+      "statement": "Link normalized ASN.1 type declarations by stable identity. Resolve references, selections and effective tags in the defining module. Reject missing or inaccessible definitions, non-finite structural recursion and ambiguous tag sets before returning a schema.",
+      "strength": "INVARIANT",
+      "targets": [
+        {
+          "kind": "actual-symbol",
+          "target": "crates/brynja-encoding-asn1-schema/src/lib.rs#Schema"
+        }
+      ],
+      "tests": [
+        {
+          "polarity": "positive",
+          "status": "planned",
+          "target": "crates/brynja-encoding-asn1-schema/tests/cases/recursion.rs#all_729_three_node_grammars_agree_with_finite_derivations"
+        },
+        {
+          "polarity": "negative",
+          "status": "planned",
+          "target": "crates/brynja-encoding-asn1-schema/tests/cases/links.rs#exact_cost_and_one_short_failures_allow_immediate_reuse"
+        }
+      ],
+      "work_bound": "Caller tables, one slot per definition, explicit count and text limits, charged fixed-point passes and iterative tag cursors bound the check. Each indexed lookup uses binary search. Failure returns no handle and permits immediate reuse."
     },
     {
       "applicability": "apply",
@@ -32211,9 +32306,9 @@
       "work_bound": "Binder, certificate, signature, Finished, PSK lookup and provisional state use existing bounded handshake and pending-operation ceilings."
     }
   ],
-  "residual_policy_sha256": "4cde524d39e5670c5ec80e784d46315f846e7596cdafbebc064e4236ba1e7829",
+  "residual_policy_sha256": "b5a375eef78f33c20040f1f0925e799e05edf29ae390b1a1eeca04d9663bcef6",
   "schema": 5,
-  "source_ledger_sha256": "fc5a6151016370bc76f692855baa5c603483f7e0a888e014aa7bcde609116084",
-  "surface_register_sha256": "4feba2c3d7a8a453a37b0318f1cf2b884d6ff5e5aa5f5d8b1addb0735ae5df78",
-  "transport_policy_sha256": "d40a45047be9056c5e5903a90a7aa11ca40f0a0174be90714ef791ad453d0573"
+  "source_ledger_sha256": "932e2aae6d90f32ac274a7f5e527fe1af18d689e598fa4a319b2fa636436defd",
+  "surface_register_sha256": "10e5b307aa839873dbcda4ad851c94a6933ee559fc0581d044846d60fb05bb1e",
+  "transport_policy_sha256": "fe28078c79f3174dd39d8991b80daa1eef0622737b4a80082063ad9ba4fcd287"
 }

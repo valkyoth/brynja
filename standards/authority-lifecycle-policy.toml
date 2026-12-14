@@ -138,6 +138,14 @@ landing_url = "https://www.itu.int/rec/T-REC-X.680"
 baseline_observed_at = "2026-12-02"
 
 [[local]]
+id = "itu:ITU-T.X.681-202102.pdf"
+publisher = "ITU-T"
+edition = "X.681 (02/2021)"
+upstream_state = "final"
+landing_url = "https://www.itu.int/rec/T-REC-X.681"
+baseline_observed_at = "2026-12-14"
+
+[[local]]
 id = "itu:ITU-T.X.690-202102.pdf"
 publisher = "ITU-T"
 edition = "X.690 (02/2021)"

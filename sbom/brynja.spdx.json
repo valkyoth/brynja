@@ -1,20 +1,20 @@
 {
   "SPDXID": "SPDXRef-DOCUMENT",
   "creationInfo": {
-    "created": "2026-12-14T10:57:40Z",
+    "created": "2026-12-14T17:00:33Z",
     "creators": [
       "Tool: cargo-sbom-v0.10.0"
     ]
   },
   "dataLicense": "CC0-1.0",
-  "documentNamespace": "https://spdx.org/spdxdocs/brynja-9f89ef9c767e6a5549982506143abbd3ec0c19646f101d83af4edbc9ac687918",
+  "documentNamespace": "https://spdx.org/spdxdocs/brynja-44249097d496d6bc18b9361d325f03f3db394fe46b18cad22096713bf4fc1848",
   "files": [
     {
       "SPDXID": "SPDXRef-File-brynja",
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -28,7 +28,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -42,7 +42,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -56,7 +56,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -70,7 +70,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -84,7 +84,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -98,7 +98,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -112,7 +112,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -126,7 +126,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -140,7 +140,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -154,7 +154,21 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
+        }
+      ],
+      "fileName": "./Cargo.lock",
+      "fileTypes": [
+        "SOURCE",
+        "TEXT"
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-File-brynja_encoding_asn1_schema",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -168,7 +182,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -182,7 +196,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -196,7 +210,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -210,7 +224,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -224,7 +238,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -238,7 +252,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -252,7 +266,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -266,7 +280,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -280,7 +294,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -294,7 +308,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -308,7 +322,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -322,7 +336,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -336,7 +350,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -350,7 +364,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -364,7 +378,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -378,7 +392,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -392,7 +406,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -406,7 +420,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -420,7 +434,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -434,7 +448,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -448,7 +462,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -462,7 +476,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -476,7 +490,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -490,7 +504,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -504,7 +518,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -518,7 +532,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -532,7 +546,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -546,7 +560,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -560,7 +574,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -574,7 +588,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -588,7 +602,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -602,7 +616,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -616,7 +630,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -630,7 +644,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -644,7 +658,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -658,7 +672,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -672,7 +686,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -686,7 +700,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -700,7 +714,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -714,7 +728,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -728,7 +742,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -742,7 +756,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -756,7 +770,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -770,7 +784,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -784,7 +798,7 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "4276ea8df0a871e64b15e42bd6960755a121a651"
+          "checksumValue": "a3a06fd895499035a47f2eb29ccb2904b39debae"
         }
       ],
       "fileName": "./Cargo.lock",
@@ -797,13 +811,13 @@
   "name": "brynja",
   "packages": [
     {
-      "SPDXID": "SPDXRef-Package-brynja-0.35.3",
+      "SPDXID": "SPDXRef-Package-brynja-0.36.0",
       "description": "Security-first no_std cryptography and secure-protocol facade",
       "downloadLocation": "NONE",
       "licenseConcluded": "MIT OR Apache-2.0",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "brynja",
-      "versionInfo": "0.35.3"
+      "versionInfo": "0.36.0"
     },
     {
       "SPDXID": "SPDXRef-Package-brynja-aead-chacha20poly1305-0.1.0",
@@ -893,6 +907,15 @@
       "licenseConcluded": "MIT OR Apache-2.0",
       "licenseDeclared": "MIT OR Apache-2.0",
       "name": "brynja-encoding-asn1",
+      "versionInfo": "0.1.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-brynja-encoding-asn1-schema-0.1.0",
+      "description": "Bounded, wire-independent ASN.1 type descriptors and reference resolution",
+      "downloadLocation": "NONE",
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "name": "brynja-encoding-asn1-schema",
       "versionInfo": "0.1.0"
     },
     {
@@ -1374,6 +1397,11 @@
       "spdxElementId": "SPDXRef-DOCUMENT"
     },
     {
+      "relatedSpdxElement": "SPDXRef-File-brynja_encoding_asn1_schema",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-DOCUMENT"
+    },
+    {
       "relatedSpdxElement": "SPDXRef-File-brynja_encoding_ber",
       "relationshipType": "DESCRIBES",
       "spdxElementId": "SPDXRef-DOCUMENT"
@@ -1599,7 +1627,7 @@
       "spdxElementId": "SPDXRef-DOCUMENT"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-brynja-0.35.3",
+      "relatedSpdxElement": "SPDXRef-Package-brynja-0.36.0",
       "relationshipType": "GENERATED_FROM",
       "spdxElementId": "SPDXRef-File-brynja"
     },
@@ -1652,6 +1680,11 @@
       "relatedSpdxElement": "SPDXRef-Package-brynja-encoding-asn1-0.1.0",
       "relationshipType": "GENERATED_FROM",
       "spdxElementId": "SPDXRef-File-brynja_encoding_asn1"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Package-brynja-encoding-asn1-schema-0.1.0",
+      "relationshipType": "GENERATED_FROM",
+      "spdxElementId": "SPDXRef-File-brynja_encoding_asn1_schema"
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-brynja-encoding-ber-0.1.0",
@@ -1881,52 +1914,52 @@
     {
       "relatedSpdxElement": "SPDXRef-Package-brynja-core-0.11.0",
       "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-brynja-0.35.3"
+      "spdxElementId": "SPDXRef-Package-brynja-0.36.0"
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-brynja-crypto-0.4.0",
       "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-brynja-0.35.3"
+      "spdxElementId": "SPDXRef-Package-brynja-0.36.0"
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-brynja-dtls-0.1.11",
       "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-brynja-0.35.3"
+      "spdxElementId": "SPDXRef-Package-brynja-0.36.0"
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-brynja-encoding-ber-0.1.0",
       "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-brynja-0.35.3"
+      "spdxElementId": "SPDXRef-Package-brynja-0.36.0"
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-brynja-encoding-cer-0.1.0",
       "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-brynja-0.35.3"
+      "spdxElementId": "SPDXRef-Package-brynja-0.36.0"
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-brynja-pki-0.4.0",
       "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-brynja-0.35.3"
+      "spdxElementId": "SPDXRef-Package-brynja-0.36.0"
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-brynja-platform-0.1.11",
       "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-brynja-0.35.3"
+      "spdxElementId": "SPDXRef-Package-brynja-0.36.0"
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-brynja-protocol-0.1.2",
       "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-brynja-0.35.3"
+      "spdxElementId": "SPDXRef-Package-brynja-0.36.0"
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-brynja-quic-tls-0.1.11",
       "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-brynja-0.35.3"
+      "spdxElementId": "SPDXRef-Package-brynja-0.36.0"
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-brynja-tls-0.1.11",
       "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-brynja-0.35.3"
+      "spdxElementId": "SPDXRef-Package-brynja-0.36.0"
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-brynja-cipher-chacha-0.1.1",

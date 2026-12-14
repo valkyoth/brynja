@@ -697,7 +697,7 @@ partial_failure_policy = "clear-complete-secret-destination"
 [schema]
 version = 1
 milestone = "0.24.15"
-surface_register_sha256 = "4feba2c3d7a8a453a37b0318f1cf2b884d6ff5e5aa5f5d8b1addb0735ae5df78"
+surface_register_sha256 = "10e5b307aa839873dbcda4ad851c94a6933ee559fc0581d044846d60fb05bb1e"
 
 [api]
 dimensions = [
@@ -1117,6 +1117,22 @@ partial_failure_policy = "clear-complete-secret-destination"
 verification = "before-output-release"
 
 # v0.34.7 returns public framing metadata, not typed contents or a writer.
+[profile.asn1-types]
+kind = "schema"
+secret_template = "none"
+required = ["operation-direction", "one-shot", "buffers", "no-std"]
+forbidden = ["byte-input", "bit-input", "import", "export", "generation"]
+caller_owned = ["ownership"]
+not_applicable = ["incremental-state", "fixed-output", "extendable-output", "reset", "clone", "snapshot", "verification", "overlap", "provider", "backend", "hosted-adapter", "cancellation"]
+optional_isolated = []
+internal_only = []
+consumers = ["consumer:application"]
+
+[profile.asn1-types.operations.link-public-types]
+output_classification = "public-non-secret"
+partial_failure_policy = "not-applicable"
+verification = "not-applicable"
+
 [profile.ber-framing]
 kind = "format"
 secret_template = "none"
@@ -1485,6 +1501,10 @@ ids = ["algorithm.ecdhe-ml-kem", "algorithm.ed25519", "algorithm.elliptic-curve"
 [[assignment]]
 profile = "public-format"
 ids = ["format.asn1.values", "format.delegated-credential", "format.ml-kem-pkix-credentials", "format.pem", "format.raw-public-key", "format.x509.signed", "format.x509.unsigned"]
+
+[[assignment]]
+profile = "asn1-types"
+ids = ["format.asn1.types"]
 
 [[assignment]]
 profile = "ber-framing"
@@ -1996,11 +2016,11 @@ sha256 = "89e273c24214750ca8fbaf6660ad95322117de02ac3587d00ca3169c1c61657b"
 
 [[reviewed-source]]
 path = "scripts/cryptography/api_profile_operations.py"
-sha256 = "a8ff4f0e43bf7a553d9ec432b003d8688114a243a9c15b63121b0171a716cc03"
+sha256 = "919d40985a779a10d3a91540cb6ae8f16de4ebc5f5fa2d4a164abeddf53a9812"
 
 [[reviewed-source]]
 path = "scripts/cryptography/api_profile_model.py"
-sha256 = "8bb642fa40c89a2b85e2448c0b44c1c62a3e5112e836aa733338eff82a5ecafe"
+sha256 = "8f9eb792cf0280b45c94c6d9caa8b3da3790ed697cbc77585bcca29e1749ab90"
 
 [[reviewed-source]]
 path = "scripts/cryptography/api_profile_schema.py"
@@ -2024,7 +2044,7 @@ sha256 = "107bfea74f0dacc422e930332485ac3279a70a087fc74a30d3628196c676779d"
 
 [[reviewed-source]]
 path = "scripts/cryptography/test-api-profiles.py"
-sha256 = "cdb1ff20f8f09145aabab2d848ba974549c4888ffe4a0768cbf89bdff17379f7"
+sha256 = "fec9eea715889bed201372fb6036e5155b9c8cdcde824fac6447d626557df599"
 
 [[reviewed-source]]
 path = "crates/brynja-aead-chacha20poly1305/src/lib.rs"

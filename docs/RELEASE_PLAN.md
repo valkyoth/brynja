@@ -319,9 +319,9 @@ capability.
 
 ## Five-Minor Release Trains
 
-The [ASN.1 release trains](VERSION_PLAN.md#asn1-release-trains) keep the
-next publication at v0.35.3, the conventional codec checkpoint at v0.40.7
-and the compiler, ECN and XSD packages in the v0.45.0 publication. Host
+The [ASN.1 release trains](VERSION_PLAN.md#asn1-release-trains) follow the
+v0.35.3 public checkpoint with conventional codecs at v0.40.7
+and the compiler, ECN and XSD packages at v0.45.0. Host
 tooling must not become a dependency of any target runtime. Use optional
 façade selections for each codec, named profiles, and direct leaf packages;
 never select a different transfer syntax after a decode failure.
@@ -8477,14 +8477,14 @@ Exit criteria:
 
 ### v0.35.3 - HKDF With Explicit SHA-3 Selection
 
-Status: awaiting pentest
+Status: released
 
-The [checkpoint candidate](../release-notes/RELEASE_NOTES_0.35.3.md)
+The [public checkpoint](../release-notes/RELEASE_NOTES_0.35.3.md)
 adds the four explicit HKDF-SHA3 identities and retains SHA-2-only label
 helpers. See the [five-platform package results](../assurance/hkdf-public-api/v0.35.3-platforms.tsv)
-and [publication selection](CRATE_VERSION_MATRIX.md). For this checkpoint
-only, verify the original v0.35.2 codec evidence against the signed tag and
-reject any change to the covered source, build, dependency or test inputs.
+and [publication selection](https://github.com/valkyoth/brynja/blob/v0.35.3/docs/CRATE_VERSION_MATRIX.md).
+Only this checkpoint reused the original v0.35.2 codec evidence after
+checking the source, build, dependency and test inputs against the signed tag.
 
 Plan scope: After v0.35.2, add HKDF-SHA3-224, HKDF-SHA3-256, HKDF-SHA3-384 and HKDF-SHA3-512 to RFC 5869 Extract/Expand. Preserve SHA-2 byte compatibility, lead new-design examples with explicit SHA3-256, and add no implicit hash or protocol-suite changes.
 
@@ -8511,7 +8511,13 @@ Exit criteria:
 
 ### v0.36.0 - Shared ASN.1 type model
 
-Status: planned
+Status: awaiting pentest
+
+The [standalone schema crate](../crates/brynja-encoding-asn1-schema/README.md)
+checks normalized declarations, imported references, finite recursion and
+effective tags. See the [clause map and packaged results](../assurance/asn1-schema/README.md)
+and [release scope](../release-notes/RELEASE_NOTES_0.36.0.md). No source
+compiler, value binding, codec dependency or façade feature is introduced.
 
 Plan scope: brynja-encoding-asn1-schema (X.680–X.683): Define a dependency-free no_std schema representation for all ASN.1 built-in and constructed types, names, tag defaults and stable references, independent of wire layout.
 

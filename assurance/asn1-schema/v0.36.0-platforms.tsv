@@ -1,0 +1,11 @@
+target	rust	execution	route	tests	result	executable_sha256
+x86_64-unknown-linux-gnu	1.90.0	native	direct	14	PASS	bc944193b9bbbbd984bfe5032e70b889d1bdb940471e33ce0a5bffd0596c0cfb
+x86_64-unknown-linux-gnu	1.100.1	native	direct	14	PASS	b15ea3412dab5e8849fe193d4853366f3189be51a7b9381830d92ec12bc19187
+aarch64-unknown-linux-musl	1.90.0	native	direct	14	PASS	0dc3efcc9e5ad4c7f511a46f030458b6c3486faefa3173cc8d01a8600058cabe
+aarch64-unknown-linux-musl	1.100.1	native	direct	14	PASS	f8b858dbe084fa2ffb63577ec2267eb840f5db5ead863a7c2f4ce2f3024ddede
+aarch64-apple-darwin	1.90.0	native	direct	14	PASS	0b1d118f3979a43e55ecc6eb78ad2ef388f9906173a3cab660e524a8b2de972f
+aarch64-apple-darwin	1.100.1	native	direct	14	PASS	91468dc8c4c1000cbc028e468bee6fe72f8ff16a54c65ccacc32ea02a5daef0a
+riscv64gc-unknown-linux-gnu	1.90.0	native	direct	14	PASS	7ee406ea4e84696d349c2eb44b9f34497f5b02790e7bf4e65eb546b4dc1deccc
+riscv64gc-unknown-linux-gnu	1.100.1	native	direct	14	PASS	750cd3b9be7a1ec395777efcfbe34dce591818b2c74bbc100428051a63046648
+x86_64-pc-windows-msvc	1.90.0	host-cpu-kvm	direct	14	PASS	fd4a31179d07d1fc01bc6658d006d57fc4bc6cc0deec0dfba6168f2d5e3ab6b2
+x86_64-pc-windows-msvc	1.100.1	host-cpu-kvm	direct	14	PASS	2ae67dbfe8ebfd1b571f6bbd6eb65595e417620df83024773e8f49da05b778ee

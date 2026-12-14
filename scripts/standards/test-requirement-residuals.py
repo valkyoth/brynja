@@ -170,13 +170,16 @@ def test_october_errata_statuses_keep_verified_held_and_rejected_distinct() -> N
 
 def test_current_bidirectional_closure() -> None:
     artifact = closure_build()
-    assert len(artifact["sources"]) == 132
+    assert len(artifact["sources"]) == 133
     assert len(artifact["plans"]) == 2229
     plans = {plan["version"]: plan for plan in artifact["plans"]}
     assert plans["0.34.9"]["boundary"] is None
     assert plans["0.34.10"]["boundary"]["class"] == "internal-security-design"
     assert plans["0.35.0"]["boundary"] is None
     assert plans["0.35.1"]["boundary"] is None
+    assert plans["0.36.0"]["boundary"] is None
+    assert plans["0.36.0"]["requirement_ids"] == ["BRY-REQ-ENC-0010"]
+    assert plans["0.36.0"]["source_ids"] == ["itu:ITU-T.X.680-202102.pdf", "itu:ITU-T.X.681-202102.pdf"]
     assert plans["0.35.2"]["boundary"]["class"] == "internal-security-design"
     assert plans["0.35.3"]["boundary"]["class"] == "planned-authority-admission"
     assert plans["0.35.3"]["title"] == "HKDF With Explicit SHA-3 Selection"
@@ -197,18 +200,19 @@ def test_current_bidirectional_closure() -> None:
     # The reusable-cryptography expansion must retain an authority boundary
     # at every implementation and acceptance stop, not just add version rows.
     for minor, last in enumerate((4, 4, 6, 5, 7, 5, 6, 5, 5), start=36):
-        for patch in range(last + 1):
+        # v0.36.0 has an exact type-model requirement, asserted above.
+        for patch in range(1 if minor == 36 else 0, last + 1):
             assert plans[f"0.{minor}.{patch}"]["boundary"]["class"] == "planned-authority-admission"
     last_patches = {388: 8, 389: 8, 390: 7, 391: 8, 398: 8, 480: 8}
     for minor in (*range(388, 402), 480):
         for patch in range(last_patches.get(minor, 7) + 1):
             assert plans[f"0.{minor}.{patch}"]["boundary"]["class"] == "planned-authority-admission"
-    assert len(artifact["surfaces"]) == 4502
-    assert len(artifact["requirements"]) == 182
+    assert len(artifact["surfaces"]) == 4503
+    assert len(artifact["requirements"]) == 183
     assert plans["0.31.0"]["requirement_ids"] == ["BRY-REQ-CRYPTO-0022"]
     assert plans["0.31.1"]["requirement_ids"] == ["BRY-REQ-CRYPTO-0009"]
     assert plans["0.29.1"]["requirement_ids"] == ["BRY-REQ-CRYPTO-0021"]
-    assert len(artifact["local_rights"]) == 19
+    assert len(artifact["local_rights"]) == 20
     assert plans["0.34.7"]["requirement_ids"] == ["BRY-REQ-ENC-0005"]
     assert plans["0.34.7"]["source_ids"] == plans["0.34.0"]["source_ids"]
     assert plans["0.34.8"]["requirement_ids"] == ["BRY-REQ-ENC-0006"]

@@ -98,14 +98,13 @@ def execute(root, toolchain, bare_target):
             api.manifest(consumer, roots, package, [feature])
             api.source(consumer, package, POSITIVE + STATIC +
                        (RUNTIME if feature == "hmac-runtime-execution" else ""))
-            # Existing CPU inline-assembly boundaries require a supported
-            # target ABI/bundle for code generation. Generic bare x86 uses a
-            # soft-float ABI: this lane is explicitly type-check only.
+            # Check no_std interfaces on Cortex-M. CPU execution is built
+            # separately for the host, never on a soft-float x86 target.
             api.run(cargo + ["check", "--offline", "--target", bare_target], consumer, env)
             api.run(cargo + ["build", "--offline"], consumer, env)
             check_graph(cargo, consumer, env, roots, [feature])
         # Activating the leaf elsewhere must not publish this facade's execution namespace.
-        extra = ('leaf={package="brynja-mac-hmac", version="=0.1.1", '
+        extra = (f'leaf={{package="brynja-mac-hmac", version="={api.archives.version("brynja-mac-hmac")}", '
                  'default-features=false, features=["runtime-execution"]}\n')
         api.manifest(consumer, roots, package, [], extra=extra)
         api.source(consumer, package, "pub use leaf::execution;\n")
@@ -124,8 +123,8 @@ def execute(root, toolchain, bare_target):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--toolchain", default="1.99.1")
-    parser.add_argument("--bare-target", default="x86_64-unknown-none")
+    parser.add_argument("--toolchain", default="1.100.1")
+    parser.add_argument("--bare-target", default="thumbv7em-none-eabi")
     args = parser.parse_args()
     with api.cargo_environment.private_directory(ROOT) as raw:
         execute(Path(raw), args.toolchain, args.bare_target)

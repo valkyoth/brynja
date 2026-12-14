@@ -1,4 +1,5 @@
 """ParallelHash facade/explicit threaded-adapter archive acceptance, not qualification."""
+import facade_archive_catalog as archives
 import importlib.util
 import json
 from pathlib import Path
@@ -13,10 +14,10 @@ from facade_keccak_cases import require_runtime_rejection
 
 ROOT = Path(__file__).resolve().parents[2]
 FEATURES = ['parallelhash-hardened-batch']
-ARCHIVE = ('brynja-hash-parallel-std', '0.1.1', ('src/lib.rs', 'src/execution/batch.rs'))
-HOST = ('host = { package="brynja-crypto-cpu-std", version="=0.2.0", '
+ARCHIVE = ('brynja-hash-parallel-std', archives.version('brynja-hash-parallel-std'), ('src/lib.rs', 'src/execution/batch.rs'))
+HOST = (f'host = {{ package="brynja-crypto-cpu-std", version="={archives.version("brynja-crypto-cpu-std")}", '
         'default-features=false, features=["keccak-hardened-batch"] }\n'
-        'threads = { package="brynja-hash-parallel-std", version="=0.1.1", '
+        f'threads = {{ package="brynja-hash-parallel-std", version="={archives.version("brynja-hash-parallel-std")}", '
         'default-features=false, features=["runtime-batch-execution"] }\n')
 INVALID = (
     ('parallel128 0 - 0 - 0 8', 'field bound'),

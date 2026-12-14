@@ -5,8 +5,8 @@
 #[path = "../../hkdf-public-api-common.rs"]
 mod common;
 use brynja::crypto::hkdf::{
-    Algorithm, Error, ParameterError, Prk, Sha224, Sha256, Sha384, Sha512, Sha512_224, Sha512_256,
-    Tls13Label,
+    Algorithm, Error, ParameterError, Prk, Sha3_224, Sha3_256, Sha3_384, Sha3_512, Sha224, Sha256,
+    Sha384, Sha512, Sha512_224, Sha512_256, Tls13Label, TlsLabelAlgorithm,
 };
 pub use common::Failure;
 use common::{matches_hex, require};
@@ -96,8 +96,54 @@ fn bounds<A: Algorithm>(last: &str) -> Result<(), Failure> {
     require(storage[..width].iter().all(|b| *b == 0))
 }
 
-/// All six explicit identities, with independent frozen T(255) answers.
+// RFC 5869 recurrence with an omitted salt, empty info and HashLen + 9 output.
+// Fixed with Python hmac.digest and independently checked with OpenSSL KDF.
+fn sha3<A: Algorithm>(prk_hex: &str, okm_hex: &str) -> Result<(), Failure> {
+    let mut storage = [0xa5; 64];
+    let mut output = [0xa5; 73];
+    let n = A::TAG_BYTES + 9;
+    {
+        let prk = Prk::<A>::extract(None, &[0x0b; 22], &mut storage[..A::TAG_BYTES])
+            .map_err(|_| Failure::Api)?;
+        require(matches_hex(prk.expose(), prk_hex))?;
+        let key = prk
+            .expand(&[], &mut output[..n])
+            .map_err(|_| Failure::Api)?;
+        require(matches_hex(key.expose(), okm_hex))?;
+    }
+    for (buffer, len) in [(&storage[..], A::TAG_BYTES), (&output[..], n)] {
+        require(buffer[..len].iter().all(|b| *b == 0))?;
+        require(buffer[len..].iter().all(|b| *b == 0xa5))?;
+    }
+    Ok(())
+}
+
+/// All ten explicit identities, with independent frozen T(255) answers.
 pub fn all_algorithms_and_bounds() -> Result<(), Failure> {
+    sha3::<Sha3_224>(
+        "8a0fecdd370347d42bd4361026a737b5092be4e71b504cae330ab155",
+        "6b761c8491972d1a7f85178a5a833ceb90bf501e3ff0d9c94ac8848847271571475f53b85d",
+    )?;
+    bounds::<Sha3_224>("f0afdf581a60a7b74e79fe3b46e49fcfe12625dc7a8841aadf0d0ad0")?;
+    sha3::<Sha3_256>(
+        "b899e6e4b88a35f9f5d618f48b424c313f9704012763eb6295414d673365928a",
+        "bc1342cdd75c05e8b0c3ae609ce4410684d197232875073499b30cdfe2de2853c1c1bed63d725e885e",
+    )?;
+    bounds::<Sha3_256>("0ad039bfb78380d278a1974d12b7398908f42dc1fb9df8ee5989306452de8c9b")?;
+    sha3::<Sha3_384>(
+        "973d6a2e551b6531e6e65be94e1999da8c89f2561e57ef52b16c69eb961aa67411cfb559dad173f072cbd465032b1732",
+        "9d1cb657955fb4f2ddf1a416ba946427495d1fa052d279d02628faf40854707916e255415c91ebdc4a1b621fe69abf291cd8ce5f7c7fdefe36",
+    )?;
+    bounds::<Sha3_384>(
+        "16a30a75ba536c60f69f001796ae901e68f820fb32ebbe902b135a1e30f335844ad1f7aa93f378a932e694cfc5a1eb88",
+    )?;
+    sha3::<Sha3_512>(
+        "37a48c72dce8c34bf1a08356c929133ea60a20c6c2eb3ce26d2c3ce6b0e2385572e82fc77418ace2f6df0419eacafc847fdf283b0324163d7d88265a8e7e4992",
+        "38bd71e45b397b775b563365a33258a6fd83abc1e86acf042f0723c2b68ebf073a75c34c69328835ee4c2036241b2db555b45cde51d722a865dec3bfb298412ce993569eed6560f501",
+    )?;
+    bounds::<Sha3_512>(
+        "ecabaa88d495ea564f2a12a4553705387126289170d28f0bc1f35df2fc01a34e245b1ad5b20a18a284f2ec8a9f87eb7a47a9cdc9aaa7e5c7d029e47d5c71a4ff",
+    )?;
     bounds::<Sha224>("703c6f5cd5a43f37a0aff47ed354ddfab7a531289e07b9eef4d4911b")?;
     bounds::<Sha256>("464703cef02f47b5832d1a9b7ac290bc986819abb427e68d48055d6cb7e34680")?;
     bounds::<Sha384>(
@@ -112,6 +158,10 @@ pub fn all_algorithms_and_bounds() -> Result<(), Failure> {
 
 /// Every split, empty parts and ordering for all admitted identities.
 pub fn multipart_info() -> Result<(), Failure> {
+    multipart::<Sha3_224>()?;
+    multipart::<Sha3_256>()?;
+    multipart::<Sha3_384>()?;
+    multipart::<Sha3_512>()?;
     multipart::<Sha224>()?;
     multipart::<Sha256>()?;
     multipart::<Sha384>()?;
@@ -180,7 +230,7 @@ pub fn ownership_and_errors() -> Result<(), Failure> {
     require(long[0] == 0xa5 && long[81] == 0xa5 && long[1..81].iter().all(|b| *b == 0))
 }
 
-fn labels<A: Algorithm>() -> Result<(), Failure> {
+fn labels<A: TlsLabelAlgorithm>() -> Result<(), Failure> {
     let mut storage = [0; 64];
     let prk = Prk::<A>::extract(
         Some(b"salt"),

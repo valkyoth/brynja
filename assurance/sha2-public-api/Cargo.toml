@@ -8,8 +8,8 @@ rust-version = "1.90"
 publish = false
 
 [dependencies]
-brynja = { path = "../../crates/brynja", version = "=0.35.2", default-features = false }
-brynja-hash-sha2 = { path = "../../crates/brynja-hash-sha2", version = "=0.1.1", default-features = false, features = ["cpu"] }
+brynja = { path = "../../crates/brynja", version = "=0.35.3", default-features = false }
+brynja-hash-sha2 = { path = "../../crates/brynja-hash-sha2", version = "=0.1.2", default-features = false, features = ["cpu"] }
 
 [lints.rust]
 unsafe_code = "forbid"

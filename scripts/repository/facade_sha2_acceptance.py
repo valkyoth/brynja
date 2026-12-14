@@ -3,6 +3,7 @@
 No cryptographic implementation or corpus is duplicated. Fixture imports alone
 are redirected; hosted selection remains a separate, explicitly opted-in crate.
 """
+import facade_archive_catalog as archives
 import importlib.util
 import json
 from pathlib import Path
@@ -20,7 +21,7 @@ FAMILIES = {
 }
 FEATURES = ['general-sha512-t', 'sha2-static-execution', 'sha256-batch',
             'sha512-batch', 'sha256-hardened-batch', 'sha512-hardened-batch']
-HOST = ('host = { package="brynja-crypto-cpu-std", version="=0.2.0", '
+HOST = (f'host = {{ package="brynja-crypto-cpu-std", version="={archives.version("brynja-crypto-cpu-std")}", '
         'default-features=false, features=["sha256-batch", "sha512-batch", '
         '"sha256-hardened-batch", "sha512-hardened-batch"] }\n')
 

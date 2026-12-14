@@ -1,4 +1,5 @@
 """Extracted ordinary and hardened single-state SHA-2 facade consumers."""
+import facade_archive_catalog as archives
 import json
 import re
 
@@ -8,7 +9,7 @@ import facade_sha2_execution_regressions as regressions
 
 ROOT = shared.ROOT
 FEATURES = ['sha2-runtime-execution', 'sha2-hardened-execution', 'general-sha512-t']
-HOST = ('host = { package="brynja-crypto-cpu-std", version="=0.2.0", '
+HOST = (f'host = {{ package="brynja-crypto-cpu-std", version="={archives.version("brynja-crypto-cpu-std")}", '
         'default-features=false, features=["runtime-execution"] }\n')
 VECTORS = ('nist-bit-selected.txt', 'general-sha512-t-digest.txt')
 MODES = (('portable', False), ('prefer', False), ('static', False), ('static', True),

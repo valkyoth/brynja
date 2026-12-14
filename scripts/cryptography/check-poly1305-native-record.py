@@ -106,6 +106,10 @@ def validate(record, source, release):
         # Optional CER facade edge, facade version and its archive list only.
         # No Poly1305 replay graph, source or native executable changed.
         ('0.35.2', 'c97face4db56b04fbac4507e5a7d0575e90ad9c5e99970a21885cfcf730806b9'),
+        # Public version pins (including CPU and ChaCha20), and HKDF-only
+        # consumer probes. Same native kernels, fixture source and archive
+        # helpers. These remain historical results, not new measurements.
+        ('0.35.3', 'ad20ab7515c6d24a6ee277913b190dba92e78567ba013ca8d12190b784340e4c'),
     }
     if (release, source) in carry_forward:
         source = 'b23c9a46c3dfcdf8dee521f58fccd57a07539d1e5c868b1c2ed8d67fe15dc355'

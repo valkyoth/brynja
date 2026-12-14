@@ -7,7 +7,7 @@
 //! affinity changes, process policy, allocation or external dependency is added
 //! by the default observational API.
 //! The separate default-off `runtime-execution` feature exposes operational
-//! public-data selection in [`execution`], with platform-qualified authority.
+//! public-data selection in `execution`, with platform-qualified authority.
 //! `strict-execution` separately enables qualification-pending protected scalar
 //! storage and worker stacks; it does not repair SHA-1's cryptographic weaknesses.
 

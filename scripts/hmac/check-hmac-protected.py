@@ -9,6 +9,7 @@ import sys
 import hmac_verifiers as verifier
 from hmac_acceptance import diagnostic_rejection
 import hmac_protected_compiled as compiled
+from hmac_package import dependency
 from hmac_owner_profile import PROTECTED, RESIDENT
 
 ROOT = verifier.ROOT
@@ -121,7 +122,7 @@ def main():
         manifest = consumer / "Cargo.toml"
         manifest.write_text(manifest.read_text().replace(
             'features = ["runtime-execution"]', f'features = ["{owner.feature}"]').replace(
-            '[dependencies]\n', '[dependencies]\nbrynja-mac-hmac = {version="=0.1.0", default-features=false}\n'))
+            '[dependencies]\n', f'[dependencies]\n{dependency("brynja-mac-hmac")}\n'))
         # Remove the old runtime fixture source, not any archive runtime source.
         (consumer / "src/lib.rs").write_text("")
         (consumer / "src/main.rs").write_text("fn main() {}")

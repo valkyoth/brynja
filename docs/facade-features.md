@@ -6,13 +6,17 @@ standalone leaf or adapter. A similar name on crates.io does not establish affil
 `brynja` and `brynja-crypto` forward the same algorithm features. The examples
 below use `brynja::crypto`; users of `brynja-crypto` replace that prefix with
 `brynja_crypto`. Existing flat portable functions and types are unchanged.
-This table describes the development checkout. In published `brynja 0.30.6`,
-select portable ChaCha20 on `brynja-crypto` or `brynja-cipher-chacha`
-directly; forwarding that feature on `brynja` is new since the tag.
-Standalone Poly1305 and ChaCha20-Poly1305 are also only in the development checkout.
+This guide covers the v0.35.3 checkpoint. Use the matching checkout until
+the selected packages are published. Version 0.30.6 of the façade predates
+raw ChaCha20 forwarding, Poly1305, ChaCha20-Poly1305, BER and CER.
+
+Generic HKDF needs no feature. Select `brynja::crypto::hkdf::Sha3_256`
+for a new design using SHA3-256. All four fixed SHA-3 and six named SHA-2
+identities support Extract/Expand; the TLS label helpers remain SHA-2 only.
+See the [executable example](../crates/brynja/README.md#derive-a-key-with-hkdf-sha3-256).
 
 ```sh
-cargo add brynja --path /path/to/brynja/crates/brynja --no-default-features --features sha2-hardened-execution
+cargo add brynja --no-default-features --features sha2-hardened-execution
 ```
 
 ## Feature selection
@@ -50,7 +54,7 @@ selection does not expose that namespace.
 | `parallelhash-hardened-execution`, `parallelhash-runtime-execution` | `parallelhash::execution` | Hardened serial/caller-scheduled ParallelHash/ParallelHashXOF |
 | `parallelhash-hardened-batch` | `parallelhash::execution::batch` | Hardened grouped leaves; threading remains a hosted concern |
 
-The top-level `brynja` crate also has four **unpublished, default-off**
+The top-level `brynja` crate also has four **default-off**
 encoding features. These are not `brynja-crypto` features:
 
 | Feature on `brynja` | Import | Standalone equivalent |
@@ -230,16 +234,14 @@ The consumer and packaging phases run in private directories under the checkout'
 Separate extracted TLS/DTLS/QUIC consumers check their actual dependency closures
 without removing CPU edges, including six real feature-activation mutants.
 
-## Unpublished checkout identities
+## Identifying a package
 
-Internal tags retain support-crate development versions until the planned
-publication checkpoint. They are not claims that modified checkout contents
-match an already published crates.io archive of the same name/version. The
-examples require explicit checkout paths; acceptance uses extracted local
-archives and explicit patches. The repository SBOM describes that local graph,
-not a checksum attestation for registry archives. Use the reviewed commit and
-local archive provenance, not only name/version, to identify this candidate.
-No publication is selected by this internal milestone.
+Internal tags can retain a development version until the publication
+checkpoint. Use the [version matrix](CRATE_VERSION_MATRIX.md) and the tag
+matching the version you installed. The offline archive checks use patches
+to unpacked sources. The public checkpoint separately rehearses installation
+from a staged registry with checksummed, previously released dependencies.
+Neither the rehearsal nor the workspace SBOM is proof that uploads completed.
 
 ## Batch consumer acceptance
 

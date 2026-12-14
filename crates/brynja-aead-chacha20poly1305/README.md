@@ -4,9 +4,9 @@
 </p>
 
 <div align="center">
-  <a href="https://github.com/valkyoth/brynja/tree/main/crates/brynja-aead-chacha20poly1305">Source (unpublished)</a>
+  <a href="https://crates.io/crates/brynja-aead-chacha20poly1305">Crates.io</a>
   |
-  <a href="https://github.com/valkyoth/brynja/blob/main/crates/brynja-aead-chacha20poly1305/src/lib.rs">API source</a>
+  <a href="https://docs.rs/brynja-aead-chacha20poly1305">Docs.rs</a>
   |
   <a href="https://github.com/valkyoth/brynja/blob/main/docs/RELEASE_PLAN.md">Release Plan</a>
   |
@@ -26,13 +26,13 @@
 # brynja-aead-chacha20poly1305
 
 > [Official Brynja crate directory](https://github.com/valkyoth/brynja#workspace) · [Modern façade on crates.io](https://crates.io/crates/brynja).
-> In the development checkout enable `chacha20poly1305` on `brynja` for `brynja::crypto::chacha20poly1305`, or use this leaf directly. Neither the leaf nor the façade feature is published yet.
+> Enable `chacha20poly1305` on `brynja` for `brynja::crypto::chacha20poly1305`, or use this standalone crate directly. Use the authenticated API for both sealing and opening.
 
 | Capability | Implemented | Independent verification |
 | --- | --- | --- |
 | RFC 8439 detached seal/open, 96-bit nonces and full tags | ✅ Implemented | ❌ Not independently verified |
-| Explicit Linux / Windows MSVC x86-64 SSE2 ChaCha20 + AVX2 Poly1305 | ✅ Implemented in checkout | ❌ Not independently verified |
-| Explicit AArch64 Linux/macOS NEON pair | ✅ Implemented in checkout | ❌ Not independently verified |
+| Explicit Linux / Windows MSVC x86-64 SSE2 ChaCha20 + AVX2 Poly1305 | ✅ Implemented | ❌ Not independently verified |
+| Explicit AArch64 Linux/macOS NEON pair | ✅ Implemented | ❌ Not independently verified |
 
 Borrow a 32-byte key with `Sealer::from_reserved_range` for sending or
 `Opener::new` for receiving. Allocate nonoverlapping ranges durably per key:
@@ -56,6 +56,14 @@ scratch before returning or on unwind, and changes the destination only on
 success. A sender burns a nonce before keyed work. Tags are always 16 bytes.
 Clearing does not cover aborts, registers, compiler copies or caller-owned keys.
 
+Use the façade or the smaller standalone package:
+
+```sh
+cargo add brynja --no-default-features --features chacha20poly1305
+# Or:
+cargo add brynja-aead-chacha20poly1305 --no-default-features
+```
+
 ```rust
 use brynja_aead_chacha20poly1305::{Error, Opener, Sealer};
 
@@ -74,7 +82,7 @@ fn round_trip(key: &[u8; 32], prefix: [u8; 4], counter: u64) -> Result<(), Error
 
 ## Hardware and SIMD
 
-Ordinary `seal` and `open` remain portable. In the checkout, enable
+Ordinary `seal` and `open` remain portable. Enable
 `chacha20poly1305-x86` on the leaf or either façade for the Linux or Windows MSVC x86-64
 pair. Call `execution::X86Pair::probe()` once and use
 `sender.with_pair(&mut pair)?` or `opener.with_pair(&mut pair)?` before

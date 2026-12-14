@@ -12,7 +12,7 @@ version = "0.1.1"
 
 [[package]]
 name = "brynja-hash-sha2"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "brynja-core",
  "brynja-hash-core",

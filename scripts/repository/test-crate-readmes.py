@@ -22,6 +22,10 @@ def main():
         original.replace('Security-first, first-party Rust', 'Incorrect shared header'),
         original.replace('Independently verified', 'Review omitted'),
         original.replace('Implemented |', 'Unknown |'),
+        original.replace('| ✅ Implemented |', '| Implemented |', 1),
+        original.replace('| ❌ No |', '| No |', 1),
+        original + '\nImplemented in the development checkout.\n',
+        original + '\nThis crate is not yet published.\n',
         original.replace(status, '') + '\n' + status,
         original.replace('Hardware and SIMD', 'Unclassified dispatch'),
         original + '\nv0.24.38 introduced this feature.\n',
@@ -48,7 +52,8 @@ def main():
         except ValueError:
             continue
         raise AssertionError('invalid directory accepted')
-    for changed in mutants:
+    for index, changed in enumerate(mutants):
+        assert changed != original
         def text(subject, *args, **kwargs):
             return changed if subject == path else method(subject, *args, **kwargs)
         with patch.object(Path, 'read_text', text):
@@ -56,7 +61,7 @@ def main():
                 readmes.validate()
             except ValueError:
                 continue
-        raise AssertionError('README regression escaped')
+        raise AssertionError(f'README regression {index} escaped')
     # Common corruption must not pass just because every header matches.
     for old, new in ((readmes.IMAGE, 'https://example.invalid/logo.webp'),
                      ('alt="Brynja security-first Rust cryptography and secure protocols overview"', 'alt=""')):

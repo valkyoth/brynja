@@ -26,7 +26,7 @@
 # brynja-cipher-chacha
 
 > [Official Brynja crate directory](https://github.com/valkyoth/brynja#workspace) · [Modern façade on crates.io](https://crates.io/crates/brynja).
-> On the development façade, enable `hazmat-chacha20` for `brynja::crypto::chacha20`. With published `brynja 0.30.6`, enable that feature on this leaf or `brynja-crypto` instead. SIMD owners are leaf-only; raw ChaCha20 is not authenticated encryption.
+> Enable `hazmat-chacha20` on `brynja` for `brynja::crypto::chacha20`, or use this leaf for the portable and explicit SIMD owners. For authenticated encryption choose `chacha20poly1305` instead.
 
 A standalone, portable `no_std` implementation of the RFC 8439 ChaCha20
 stream cipher. Enable `hazmat-chacha20` to import `brynja_cipher_chacha::ChaCha20`.

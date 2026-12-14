@@ -6,6 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import legacy_execution_package as legacy
+from facade_archive_catalog import version as archive_version
 from test_facade_keccak import rejected
 
 
@@ -19,7 +20,7 @@ def document(family, base):
     packages = []
     for name in features:
         root = consumer if name == 'facade-consumer' else roots[name]
-        version = '0.0.0' if name == 'facade-consumer' else '0.11.0' if name == 'brynja-core' else '0.1.1'
+        version = '0.0.0' if name == 'facade-consumer' else archive_version(name)
         packages.append(dict(id=name, name=name, version=version, source=None,
                              manifest_path=str(root / 'Cargo.toml'),
                              targets=[dict(kind=['lib'], src_path=str(root / 'src/lib.rs'))]))

@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import shutil
 import hmac_execution_faults
+from hmac_package import dependency
 from hmac_acceptance import ALGORITHMS, diagnostic_rejection
 from hmac_faults import result, accepted, rejected, replace_once
 
@@ -76,9 +77,8 @@ def check(consumer, environment, roots, *, runtime=False):
     manifest = consumer / "Cargo.toml"
     original_source, original_manifest = source.read_text(), manifest.read_text()
     feature = "runtime-execution" if runtime else "hardened-execution"
-    enabled = original_manifest.replace(
-        'brynja-mac-hmac={version="=0.1.0", default-features=false}',
-        'brynja-mac-hmac={version="=0.1.0", default-features=false, features=["' + feature + '"]}')
+    enabled = original_manifest.replace(dependency('brynja-mac-hmac'),
+                                        dependency('brynja-mac-hmac', feature))
     if enabled == original_manifest:
         raise ValueError("missing extracted HMAC dependency")
     prefix = '#![no_std]\nuse brynja_mac_hmac::{*, execution::{Hmac as CpuHmac, Authority}};\n'

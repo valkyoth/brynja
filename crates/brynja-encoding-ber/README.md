@@ -4,9 +4,9 @@
 </p>
 
 <div align="center">
-  <a href="https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-ber">Source (unpublished)</a>
+  <a href="https://crates.io/crates/brynja-encoding-ber">Crates.io</a>
   |
-  <a href="https://github.com/valkyoth/brynja/blob/main/crates/brynja-encoding-ber/src/lib.rs">API source</a>
+  <a href="https://docs.rs/brynja-encoding-ber">Docs.rs</a>
   |
   <a href="https://github.com/valkyoth/brynja/blob/main/docs/RELEASE_PLAN.md">Release Plan</a>
   |
@@ -26,7 +26,7 @@
 # brynja-encoding-ber
 
 > [Official Brynja crate directory](https://github.com/valkyoth/brynja#workspace) · [Modern façade on crates.io](https://crates.io/crates/brynja).
-> This standalone crate is unpublished. Choose it explicitly for BER. For strict DER, use
+> Enable `ber` on `brynja` for `brynja::ber`, or use this standalone crate. For strict DER, use
 > [brynja-encoding-der](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-der).
 
 Read and write BER without allocation, recursion, `std` or third-party
@@ -55,24 +55,17 @@ the type. Nothing here verifies a signature or certificate.
 
 ## Imports
 
-For the development checkout, choose **one** route. The published façade
-does not yet contain BER. Use a local path to this repository:
+Choose **one** route. The façade leaves BER off by default.
 
-```toml
-[dependencies]
-brynja = { path = "../brynja/crates/brynja", default-features = false, features = ["ber"] }
+```sh
+cargo add brynja --no-default-features --features ber
+# Or, for the smallest dependency graph:
+cargo add brynja-encoding-ber --no-default-features
 ```
 
-Use `use brynja::ber as brynja_encoding_ber;` with the examples below.
-For guarded output select `ber-secret-output` instead; it includes `ber`
-and the region owners are available through `brynja::core`.
-For the smallest graph, depend on the unpublished leaf directly:
-
-```toml
-[dependencies]
-brynja-encoding-ber = { path = "../brynja/crates/brynja-encoding-ber", default-features = false }
-```
-
+With the façade, use `use brynja::ber as brynja_encoding_ber;` for the
+examples below. For guarded output select `ber-secret-output` instead;
+it includes `ber` and exposes the region owners through `brynja::core`.
 Use `secret-output` on the leaf and the matching `brynja-core` for direct
 guarded examples. Cargo features are additive. Keep input public even
 when another dependency opts into guarded output.

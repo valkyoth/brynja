@@ -1,12 +1,12 @@
-//! RFC 5869 A.1-A.3, independent SHA-2 answers and caller-owned HKDF lifecycle.
+//! RFC 5869 A.1-A.3, independent SHA-2/SHA-3 answers and caller-owned HKDF lifecycle.
 //! RFC vectors: https://www.rfc-editor.org/rfc/rfc5869.html#appendix-A
 //! Non-RFC answers were calculated with Python's OpenSSL-backed hmac.digest,
 //! with literal salt/IKM/info below and T(i) = HMAC(PRK, T(i-1) || info || i).
 //! Only public test material is formatted or copied into ordinary test Vecs.
 
 use brynja_crypto::hkdf::{
-    Algorithm, Error, ParameterError, Prk, Sha224, Sha256, Sha384, Sha512, Sha512_224, Sha512_256,
-    Tls13Label,
+    Algorithm, Error, ParameterError, Prk, Sha3_224, Sha3_256, Sha3_384, Sha3_512, Sha224, Sha256,
+    Sha384, Sha512, Sha512_224, Sha512_256, Tls13Label, TlsLabelAlgorithm,
 };
 
 fn hex(bytes: &[u8]) -> String {
@@ -108,6 +108,70 @@ fn all_six_sha2_identities_match_independent_multiblock_answers() -> Result<(), 
         "b5713eba0a66d2ba1c1c13e5a0333d459d68d8dcb169e9dd2aa49a73456cd35c",
         "3cad6366cb324c1325a85673e32dc130754c89aa54d8398627380855e59ae2d152cd0722d75b549fe778b1c70a304c3afbebcc3dcaa568208650c3dc31b670fe264d624c11d251dc36",
     )
+}
+
+#[test]
+fn sha3_long_and_omitted_salt_match_independent_multiblock_answers() -> Result<(), Error> {
+    // Cross-checked with OpenSSL KDF HKDF (EXTRACT_ONLY and EXTRACT_AND_EXPAND).
+    // The 160-byte salt exceeds every SHA-3 HMAC rate.
+    let salt: Vec<u8> = (0..160).collect();
+    answer::<Sha3_224>(
+        Some(&salt),
+        b"input key material",
+        b"context",
+        "89a49b936d059c1aa6e28ccc21dbf1c61ecea9eb11bbe382258bdb10",
+        "030f65ef897318b2a613b29665625985bc3b05e014f4304b06b3ec76ba17ff8c05ddfcd984694596770268e3d83052a5d10fe3788a2a43cf13d21789f1519856d6ccd23cda092188e5",
+    )?;
+    answer::<Sha3_224>(
+        None,
+        &[0x0b; 22],
+        &[],
+        "8a0fecdd370347d42bd4361026a737b5092be4e71b504cae330ab155",
+        "6b761c8491972d1a7f85178a5a833ceb90bf501e3ff0d9c94ac8848847271571475f53b85d",
+    )?;
+    answer::<Sha3_256>(
+        Some(&salt),
+        b"input key material",
+        b"context",
+        "671cb5bd19b0c5319ae4a3e7626ed8c196b66cb70b8771ad4cfeb73e8a24f97a",
+        "3a820ac80b39d1518fd46b30fe7209dfcf792f7ec7fe17db9ce6d84c8d1125d964e449701c1cf200fba69df15349fd27f6024a4f80501d3a9347f928fbdb25a1979ac47c56e1ff178a",
+    )?;
+    answer::<Sha3_256>(
+        None,
+        &[0x0b; 22],
+        &[],
+        "b899e6e4b88a35f9f5d618f48b424c313f9704012763eb6295414d673365928a",
+        "bc1342cdd75c05e8b0c3ae609ce4410684d197232875073499b30cdfe2de2853c1c1bed63d725e885e",
+    )?;
+    answer::<Sha3_384>(
+        Some(&salt),
+        b"input key material",
+        b"context",
+        "16fcbebf06b600551aad517dbb814412f28acef0aea744ceaf24973ef8fe3f8d76c60ddb5dde8b2e090e79c4fd3a6a3e",
+        "d0ceadcae75ec3d2ccc878dbe37ae08938ab7929c557df84ac476dc6308ae09c335d8d5de55df0e756307123f0ffb7cc494b4131f6de1cdfc4be9da0e90f9ee2cb048f00fa97c8610f",
+    )?;
+    answer::<Sha3_384>(
+        None,
+        &[0x0b; 22],
+        &[],
+        "973d6a2e551b6531e6e65be94e1999da8c89f2561e57ef52b16c69eb961aa67411cfb559dad173f072cbd465032b1732",
+        "9d1cb657955fb4f2ddf1a416ba946427495d1fa052d279d02628faf40854707916e255415c91ebdc4a1b621fe69abf291cd8ce5f7c7fdefe36",
+    )?;
+    answer::<Sha3_512>(
+        Some(&salt),
+        b"input key material",
+        b"context",
+        "66ccbf9635c87ea959fd6bba89983e556fe69f5feca91cadd675c16baabde48c2563257c07dbe5d666115fa8404b88b157fb5982ffb07be13e52c4420ad7dde9",
+        "2419fe7bfe80eb9c40b071bc07012949fe870d33216e01ff4703b926e9aca8191ec1e8afafff0dfa671d4bc8120dced4250033827d0b6c6c77d134ed558fe9aa865dbcd835b849c56e",
+    )?;
+    answer::<Sha3_512>(
+        None,
+        &[0x0b; 22],
+        &[],
+        "37a48c72dce8c34bf1a08356c929133ea60a20c6c2eb3ce26d2c3ce6b0e2385572e82fc77418ace2f6df0419eacafc847fdf283b0324163d7d88265a8e7e4992",
+        "38bd71e45b397b775b563365a33258a6fd83abc1e86acf042f0723c2b68ebf073a75c34c69328835ee4c2036241b2db555b45cde51d722a865dec3bfb298412ce993569eed6560f501",
+    )?;
+    Ok(())
 }
 
 #[test]
@@ -277,7 +341,7 @@ fn disjoint_allocation_and_unwind_cleanup() -> Result<(), Error> {
     Ok(())
 }
 
-fn explicit_clear<A: Algorithm>() -> Result<(), Error> {
+fn explicit_clear<A: TlsLabelAlgorithm>() -> Result<(), Error> {
     // Canaries establish that clearing owns exactly the selected region. Long
     // imported keys exercise complete-region clearing, not just HashLen bytes.
     let mut storage = [0xa5; 82];
@@ -340,6 +404,14 @@ fn last_block<A: Algorithm>(expected: &str) -> Result<(), Error> {
 fn all_identities_reach_counter_255_without_wrapping() -> Result<(), Error> {
     // Independent Python hmac.digest recurrence, salt="salt", IKM="ikm",
     // info="context", counters range(1, 256); these are the complete T(255).
+    last_block::<Sha3_224>("f0afdf581a60a7b74e79fe3b46e49fcfe12625dc7a8841aadf0d0ad0")?;
+    last_block::<Sha3_256>("0ad039bfb78380d278a1974d12b7398908f42dc1fb9df8ee5989306452de8c9b")?;
+    last_block::<Sha3_384>(
+        "16a30a75ba536c60f69f001796ae901e68f820fb32ebbe902b135a1e30f335844ad1f7aa93f378a932e694cfc5a1eb88",
+    )?;
+    last_block::<Sha3_512>(
+        "ecabaa88d495ea564f2a12a4553705387126289170d28f0bc1f35df2fc01a34e245b1ad5b20a18a284f2ec8a9f87eb7a47a9cdc9aaa7e5c7d029e47d5c71a4ff",
+    )?;
     last_block::<Sha224>("703c6f5cd5a43f37a0aff47ed354ddfab7a531289e07b9eef4d4911b")?;
     last_block::<Sha256>("464703cef02f47b5832d1a9b7ac290bc986819abb427e68d48055d6cb7e34680")?;
     last_block::<Sha384>(

@@ -1,16 +1,15 @@
 //! First-party cryptographic composition for Brynja.
 //!
-//! All six complete portable FIPS 180-4 SHA-2 implementations and the complete
-//! six complete portable FIPS 202 SHA-3 and SHAKE implementations plus complete
-//! SP 800-185 encodings, cSHAKE128/cSHAKE256, all four KMAC/KMACXOF
-//! identities, all four TupleHash/TupleHashXOF identities, and all four
-//! ParallelHash/ParallelHashXOF identities are exposed from their small family
-//! crates. Portable AES-GCM is available with the default-off `aes-gcm`
+//! The hash and MAC crates supply SHA-3, SHAKE, all six named SHA-2 hashes,
+//! cSHAKE, KMAC/KMACXOF, TupleHash/TupleHashXOF, ParallelHash/ParallelHashXOF
+//! and modern [HMAC](hmac).
+//! Portable AES-GCM is available with the default-off `aes-gcm`
 //! feature. The separate `gmac` feature exposes AAD-only authentication.
 //! Enable `chacha20poly1305` for portable RFC 8439 authenticated encryption.
-//! Device adapters, other AEADs, other KDFs, public-key
-//! algorithms, and the complete planned composition layer remain unimplemented.
-//! Portable modern HKDF is under development; it is not release-qualified.
+//! `poly1305` exposes the standalone one-time MAC. The raw `hazmat-chacha20`
+//! and `hazmat-aes-block` features provide no authentication.
+//! [HKDF](hkdf) offers explicit Extract/Expand with all four fixed SHA-3 and
+//! six named SHA-2 identities. TLS label helpers remain SHA-2 only.
 //! Optional external-key lifecycle contracts and AES-128/192/256 adapter operations
 //! are available; no hardware driver or HSM qualification is bundled.
 //! Raw GHASH over pre-framed blocks requires the explicit `hazmat-ghash`

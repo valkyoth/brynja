@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "brynja"
-version = "0.35.2"
+version = "0.35.3"
 dependencies = [
  "brynja-core",
  "brynja-crypto",
@@ -29,7 +29,7 @@ dependencies = [
 
 [[package]]
 name = "brynja-aead-gcm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "brynja-cipher-aes",
  "brynja-core",
@@ -39,7 +39,7 @@ dependencies = [
 
 [[package]]
 name = "brynja-cipher-aes"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "brynja-core",
  "brynja-crypto-cpu",
@@ -47,7 +47,7 @@ dependencies = [
 
 [[package]]
 name = "brynja-cipher-chacha"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "brynja-core",
  "brynja-crypto-cpu",
@@ -59,7 +59,7 @@ version = "0.11.0"
 
 [[package]]
 name = "brynja-crypto"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "brynja-aead-chacha20poly1305",
  "brynja-aead-gcm",
@@ -79,14 +79,14 @@ dependencies = [
 
 [[package]]
 name = "brynja-crypto-cpu"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "brynja-core",
 ]
 
 [[package]]
 name = "brynja-crypto-cpu-std"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "brynja-core",
  "brynja-crypto-cpu",
@@ -99,7 +99,7 @@ dependencies = [
 
 [[package]]
 name = "brynja-dtls"
-version = "0.1.10"
+version = "0.1.11"
 
 [[package]]
 name = "brynja-encoding-asn1"
@@ -135,7 +135,7 @@ version = "0.1.1"
 
 [[package]]
 name = "brynja-hash-parallel"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "brynja-core",
  "brynja-crypto-cpu",
@@ -145,7 +145,7 @@ dependencies = [
 
 [[package]]
 name = "brynja-hash-parallel-std"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "brynja-core",
  "brynja-crypto-cpu",
@@ -155,7 +155,7 @@ dependencies = [
 
 [[package]]
 name = "brynja-hash-sha2"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "brynja-core",
  "brynja-crypto-cpu",
@@ -164,7 +164,7 @@ dependencies = [
 
 [[package]]
 name = "brynja-hash-sha3"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "brynja-core",
  "brynja-crypto-cpu",
@@ -173,7 +173,7 @@ dependencies = [
 
 [[package]]
 name = "brynja-hash-tuple"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "brynja-core",
  "brynja-hash-sha3",
@@ -215,7 +215,7 @@ dependencies = [
 
 [[package]]
 name = "brynja-legacy-hmac-std"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "brynja-core",
  "brynja-crypto-cpu-std",
@@ -232,7 +232,7 @@ dependencies = [
 
 [[package]]
 name = "brynja-legacy-md5-std"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "brynja-core",
  "brynja-crypto-cpu-std",
@@ -253,7 +253,7 @@ dependencies = [
 
 [[package]]
 name = "brynja-legacy-sha1-std"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "brynja-core",
  "brynja-crypto-cpu-std",
@@ -286,7 +286,7 @@ version = "0.1.0"
 
 [[package]]
 name = "brynja-mac-hmac"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "brynja-core",
  "brynja-crypto-cpu",
@@ -296,7 +296,7 @@ dependencies = [
 
 [[package]]
 name = "brynja-mac-kmac"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "brynja-core",
  "brynja-hash-sha3",
@@ -326,14 +326,14 @@ dependencies = [
 
 [[package]]
 name = "brynja-pki"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "brynja-encoding-der",
 ]
 
 [[package]]
 name = "brynja-platform"
-version = "0.1.10"
+version = "0.1.11"
 
 [[package]]
 name = "brynja-proofs"
@@ -348,7 +348,7 @@ dependencies = [
 
 [[package]]
 name = "brynja-quic-tls"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "brynja-tls13-handshake",
 ]
@@ -359,7 +359,7 @@ version = "0.1.0"
 
 [[package]]
 name = "brynja-sanitization"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "brynja-core",
  "sanitization",
@@ -367,7 +367,7 @@ dependencies = [
 
 [[package]]
 name = "brynja-strict"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "brynja-crypto-cpu-std",
  "brynja-hash-parallel-std",
@@ -382,7 +382,7 @@ dependencies = [
 
 [[package]]
 name = "brynja-tls"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "brynja-tls12",
  "brynja-tls13",
@@ -390,22 +390,22 @@ dependencies = [
 
 [[package]]
 name = "brynja-tls12"
-version = "0.1.10"
+version = "0.1.11"
 
 [[package]]
 name = "brynja-tls13"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "brynja-tls13-handshake",
 ]
 
 [[package]]
 name = "brynja-tls13-handshake"
-version = "0.1.10"
+version = "0.1.11"
 
 [[package]]
 name = "brynja-universal-hash-ghash"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "brynja-core",
  "brynja-crypto-cpu",

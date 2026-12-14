@@ -137,6 +137,25 @@ def ownership_probes(family):
     return cases
 
 
+def sha3_probes():
+    # Each call must be available to the same-width SHA-2 owner only.
+    for bits in (224, 256, 384, 512):
+        prefix = ('use brynja::crypto::hkdf::{Prk,Tls13Label,Sha3_' + str(bits) + '};\n'
+                  'fn main(){ let mut s=[0;' + str(bits // 8) + ']; let mut out=[0;32];'
+                  'let p=Prk::<Sha3_' + str(bits) + '>::extract(None,b"ikm",&mut s).unwrap();'
+                  'let label=Tls13Label::new(b"key",&[],32).unwrap();')
+        for call in ('expand_label(b"key",&[],&mut out)', 'expand_tls13(&label,&mut out)'):
+            negative = prefix + 'let _=p.' + call + '; }'
+            yield (f'sha3-{bits}-{call.split("(")[0]}', negative,
+                   negative.replace('Sha3_', 'Sha'), 'E0599')
+    # SHAKE has neither the HMAC nor the HKDF admission; general SHA-512/t
+    # satisfies HMAC but still fails the private HKDF bound.
+    for excluded, errors in (('hmac::Sha512T<256>', 'E0277'), ('Shake256', ('E0277', 'E0277'))):
+        negative = ('use brynja::crypto; fn require<A: crypto::hkdf::Algorithm>() {} '
+                    'fn main(){ require::<crypto::' + excluded + '>(); }')
+        yield (excluded, negative, negative.replace(excluded, 'hkdf::Sha3_256'), errors)
+
+
 def probes(family):
     if family == 'modern':
         prefix = 'use brynja::crypto::hkdf::{Prk, Sha256, Sha384, Tls13Label};\n'
@@ -145,6 +164,7 @@ def probes(family):
         private = prefix + 'fn main() { let label=Tls13Label::new(b"key",&[],32).unwrap(); let mut out=[0;514]; let _=label.encode(&mut out); }'
         # Each negative has a nearby valid control, compiled on the same graph.
         return ownership_probes(family) + [
+            *sha3_probes(),
             # Both private Modern admission and the HMAC supertrait reject X.
             ('sealed', 'struct X; impl brynja::crypto::hkdf::Algorithm for X {} fn main() {}',
              'fn require<T: brynja::crypto::hkdf::Algorithm>() {} fn main() { require::<brynja::crypto::hkdf::Sha256>(); }',
@@ -161,12 +181,14 @@ def probes(family):
             ('legacy-tls', tls, tls.replace('expand_label(b"key",&[],', 'expand(b"info",'), 'E0599')]
 
 
-def public_negatives(family, consumer, cargo, env):
+def public_negatives(family, consumer, cargo, env, *, direct=False):
     source = consumer / 'src/bin/probe.rs'
     source.parent.mkdir(exist_ok=True)
     command = cargo + ['check', '--locked', '--offline', '--bin', 'probe', '--message-format=json']
     try:
         for name, negative, positive, code in probes(family):
+            if direct:
+                negative, positive = direct_import(negative), direct_import(positive)
             source.write_text(positive)
             run(command, consumer, env)
             source.write_text(negative)
@@ -177,11 +199,25 @@ def public_negatives(family, consumer, cargo, env):
         source.unlink(missing_ok=True)
 
 
-def packaged_graph(metadata, unpacked, family):
+def direct_import(source):
+    return source.replace('brynja::crypto::', 'brynja_crypto::').replace(
+        'use brynja::crypto;', 'use brynja_crypto as crypto;')
+
+
+def packaged_graph(metadata, unpacked, family, *, direct=False):
     packages = metadata['packages']
-    required = {'hkdf-packaged-consumer', 'brynja-core',
-                'brynja' if family == 'modern' else 'brynja-legacy-hkdf'}
-    if not required <= {package['name'] for package in packages}:
+    required = {'hkdf-packaged-consumer', 'brynja-core'}
+    names = {package['name'] for package in packages}
+    if family == 'modern':
+        required.add('brynja-crypto')
+        if direct:
+            if 'brynja' in names:
+                raise ValueError('direct HKDF graph contains facade')
+        else:
+            required.add('brynja')
+    else:
+        required.add('brynja-legacy-hkdf')
+    if not required <= names:
         raise ValueError('consumer graph is incomplete')
     for package in packages:
         if package['name'] == 'hkdf-packaged-consumer':
@@ -309,38 +345,49 @@ def package_archives(root, packages, compiler, env):
     return versions
 
 
+def stage_consumer(root, fixture, family, versions, *, direct=False):
+    """Same no_std suite; only the import and sole dependency may differ."""
+    consumer = root / 'consumers' / (fixture + '-direct' if direct else fixture)
+    shutil.copytree(ROOT / 'assurance' / fixture / 'src', consumer / 'src')
+    shutil.copyfile(ROOT / 'assurance/hkdf-public-api-common.rs', root / 'consumers/hkdf-public-api-common.rs')
+    # Normalized registry dependency plus patches to archives, never checkout paths.
+    dependency = 'brynja' if family == 'modern' else 'brynja-legacy-hkdf'
+    if direct:
+        dependency = 'brynja-crypto'
+        source = consumer / 'src/lib.rs'
+        source.write_text(direct_import(source.read_text()))
+    manifest = ('[workspace]\n[package]\nname="hkdf-packaged-consumer"\nversion="0.0.0"\n'
+                'edition="2024"\nrust-version="1.90"\npublish=false\n[dependencies]\n'
+                f'{dependency}={{version="={versions[dependency]}",default-features=false}}\n[patch.crates-io]\n')
+    manifest += ''.join(f'{p}={{path="../../unpacked/{p}-{v}"}}\n' for p, v in versions.items())
+    (consumer / 'Cargo.toml').write_text(manifest)
+    return consumer
+
+
 def check_family(family, toolchains, target, *, matrix=False):
     fixture, packages, count = FAMILIES[family]
     with cargo_environment.private_directory(ROOT) as temporary:
         root = Path(temporary)
         env = isolated_env(root)
         versions = package_archives(root, packages, toolchains[-1], env)
-        consumer = root / 'consumers' / fixture
-        shutil.copytree(ROOT / 'assurance' / fixture / 'src', consumer / 'src')
-        shutil.copyfile(ROOT / 'assurance/hkdf-public-api-common.rs', root / 'consumers/hkdf-public-api-common.rs')
-        # Normalized registry dependency plus patches to archives, never checkout paths.
-        dependency = 'brynja' if family == 'modern' else 'brynja-legacy-hkdf'
-        manifest = ('[workspace]\n[package]\nname="hkdf-packaged-consumer"\nversion="0.0.0"\n'
-                    'edition="2024"\nrust-version="1.90"\npublish=false\n[dependencies]\n'
-                    f'{dependency}={{version="={versions[dependency]}",default-features=false}}\n[patch.crates-io]\n')
-        manifest += ''.join(f'{p}={{path="../../unpacked/{p}-{v}"}}\n' for p, v in versions.items())
-        (consumer / 'Cargo.toml').write_text(manifest)
-        run(['cargo', '+' + toolchains[0], 'generate-lockfile', '--offline'], consumer, env)
-        for toolchain in toolchains:
-            cargo = ['cargo', '+' + toolchain]
-            metadata = json.loads(run(cargo + ['metadata', '--locked', '--offline', '--format-version', '1'], consumer, env).stdout)
-            packaged_graph(metadata, root / 'unpacked', family)
-            for profile in ([], ['--release']):
-                result = run(cargo + ['test', '--locked', '--offline', '--lib', *profile], consumer, env)
-                if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
-                    raise ValueError('consumer suite population changed')
-            public_negatives(family, consumer, cargo, env)
-            # Full host matrix; bare-metal compile at the supported endpoints.
-            bare_metal = not matrix or toolchain in (MATRIX[0], MATRIX[-1])
-            if bare_metal:
-                run(cargo + ['check', '--locked', '--offline', '--lib', '--target', target], consumer, env)
-            scope = f' and no_std {target}' if bare_metal else ' (host only)'
-            print(f'HKDF packaged {family} {toolchain}: debug/release {count} tests, {len(probes(family))} diagnostic negatives{scope}: PASS', flush=True)
+        for direct in ([False, True] if family == 'modern' else [False]):
+            consumer = stage_consumer(root, fixture, family, versions, direct=direct)
+            run(['cargo', '+' + toolchains[0], 'generate-lockfile', '--offline'], consumer, env)
+            for toolchain in toolchains:
+                cargo = ['cargo', '+' + toolchain]
+                metadata = json.loads(run(cargo + ['metadata', '--locked', '--offline', '--format-version', '1'], consumer, env).stdout)
+                packaged_graph(metadata, root / 'unpacked', family, direct=direct)
+                for profile in ([], ['--release']):
+                    result = run(cargo + ['test', '--locked', '--offline', '--lib', *profile], consumer, env)
+                    if f'test result: ok. {count} passed; 0 failed; 0 ignored;' not in result.stdout:
+                        raise ValueError('consumer suite population changed')
+                public_negatives(family, consumer, cargo, env, direct=direct)
+                # Full host matrix; bare-metal compile at the supported endpoints.
+                bare_metal = not matrix or toolchain in (MATRIX[0], MATRIX[-1])
+                if bare_metal:
+                    run(cargo + ['check', '--locked', '--offline', '--lib', '--target', target], consumer, env)
+                scope = f' and no_std {target}' if bare_metal else ' (host only)'
+                print(f'HKDF packaged {family} {consumer.name} {toolchain}: debug/release {count} tests, {len(probes(family))} diagnostic negatives{scope}: PASS', flush=True)
     if matrix:
         print(f'HKDF packaged public API {family}: MATRIX PASS; {len(MATRIX)} host compilers', flush=True)
     print(f'HKDF packaged public API {family}: PASS; no upload', flush=True)

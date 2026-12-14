@@ -1,12 +1,19 @@
 # Current Status
 
+The [v0.35.3 checkpoint candidate](../release-notes/RELEASE_NOTES_0.35.3.md)
+adds explicit HKDF-SHA3-224/256/384/512 through both modern imports. SHA-2
+remains available, and only the existing SHA-2 identities have TLS label
+helpers. The [publication plan](CRATE_VERSION_MATRIX.md) selects 34 packages,
+including the first standalone Poly1305, ChaCha20-Poly1305, ASN.1, DER, BER
+and CER packages. The candidate is not a registry receipt.
+
 The signed [v0.30.6 public checkpoint](../release-notes/RELEASE_NOTES_0.30.6.md)
 published 35 crates, including the standalone AES, ChaCha20, GHASH and AES-GCM/GMAC
 owners and legacy HKDF. See the [official directory](../README.md#workspace) for
 registry links and the [feature guide](facade-features.md) for what to select.
 Publication is not independent verification or authorization to use an unfinished protocol.
 
-The [v0.35.2 candidate](../release-notes/RELEASE_NOTES_0.35.2.md) adds
+The [signed v0.35.2 milestone](../release-notes/RELEASE_NOTES_0.35.2.md) adds
 the default-off `cer` and `cer-secret-output` features to `brynja`.
 See [choosing BER, DER or CER](x690.md) for the individual packages,
 tested wire examples and caller storage. The standalone
@@ -15,7 +22,7 @@ tested wire examples and caller storage. The standalone
 tagged. No change to PKI or registry uploads.
 
 The [internally tagged v0.34.10](../release-notes/RELEASE_NOTES_0.34.10.md)
-checks standalone BER through the leaf and the unpublished façade. Select
+checked standalone BER through the leaf and the opt-in façade. Select
 `ber` for `brynja::ber` or `ber-secret-output` for guarded binary output
 as well. Both are off by default. PKI continues to use strict DER.
 The [v0.34.9 writer](../release-notes/RELEASE_NOTES_0.34.9.md),
@@ -24,9 +31,9 @@ The [v0.34.9 writer](../release-notes/RELEASE_NOTES_0.34.9.md),
 internally tagged. BER and DER share dependency-free ASN.1 routines, not
 acceptance policy. The fixed nine-target manager can schedule independent
 DER/BER/CER campaigns concurrently on local and registered remote builders.
-The bounded BER and joint hour-long results are required before tagging
-v0.35.2 and remain pending.
-Independent pyasn1 examples do not replace them.
+All nine hour-long runs, including the bounded BER check, passed for
+v0.35.2. The public checkpoint rechecks those historical records and the
+unchanged inputs against the signed tag. This is not a fresh execution.
 
 The internally tagged [v0.34.6 DER profile](../release-notes/RELEASE_NOTES_0.34.6.md)
 includes the [v0.34.5 guarded output](../release-notes/RELEASE_NOTES_0.34.5.md),
@@ -78,7 +85,7 @@ are also opt-in. On RV64 Linux the standalone crate offers `poly1305-rvv`;
 there is no RISC-V AEAD pair. None of these features is published yet.
 
 [v0.31.1: portable ChaCha20-Poly1305](../release-notes/RELEASE_NOTES_0.31.1.md) is internally tagged.
-The [unpublished leaf](../crates/brynja-aead-chacha20poly1305/README.md)
+The [standalone leaf](../crates/brynja-aead-chacha20poly1305/README.md)
 implements portable seal/open. Both development façades forward the
 default-off `chacha20poly1305` feature. The direct and façade routes pass
 offline archive-consumer checks. [Differential, interruption and bounded proof
@@ -87,7 +94,7 @@ available. The emitted-code observation covers only the two named Linux
 x86-64 builds; there is no independent or target-wide timing qualification.
 
 The [v0.31.0 standalone Poly1305 milestone](../release-notes/RELEASE_NOTES_0.31.0.md) is internally tagged.
-The unpublished workspace leaf now authenticates and verifies messages. Enable
+The standalone Poly1305 leaf authenticates and verifies messages. Enable
 `poly1305` on the development façade for `brynja::crypto::poly1305`. Neither
 the leaf nor the new feature is available in the published checkpoint.
 
@@ -256,7 +263,7 @@ profile. See [panic strategy](panic-strategy.md) and the
 [green retest report](../security/pentest/v0.24.20.md).
 
 The signed v0.24.19 milestone adds ordinary and hardened MD5 byte/arbitrary-bit
-APIs in unpublished `brynja-legacy-md5`. It remains isolated from modern
+APIs in `brynja-legacy-md5`. It remains isolated from modern
 defaults, collision-broken, unverified and not FIPS validated. Five mandatory
 private clearing regions and typed secret output accompany the portable API.
 MD5 stayed In progress through the acceptance/SIMD chain; v0.24.23 closes its public acceptance.

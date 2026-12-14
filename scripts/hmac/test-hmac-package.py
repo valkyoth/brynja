@@ -21,10 +21,11 @@ class PackageTests(unittest.TestCase):
     def test_fractional_oracle_has_only_an_extracted_test_dependency(self):
         roots = {name: Path("/private/extracted") / name for name in driver.NAMES}
         manifest = tomllib.loads(driver.consumer_manifest(roots))
+        workspace = tomllib.loads((driver.ROOT / 'Cargo.toml').read_text())['workspace']['dependencies']
         self.assertEqual(manifest["dependencies"], {
-            "brynja-mac-hmac": {"version": "=0.1.0", "default-features": False}})
+            "brynja-mac-hmac": {"version": workspace['brynja-mac-hmac']['version'], "default-features": False}})
         self.assertEqual(manifest["dev-dependencies"], {
-            "brynja-hash-sha2": {"version": "=0.1.0", "default-features": False}})
+            "brynja-hash-sha2": {"version": workspace['brynja-hash-sha2']['version'], "default-features": False}})
         self.assertEqual(manifest["patch"]["crates-io"],
                          {name: {"path": str(path)} for name, path in roots.items()})
 

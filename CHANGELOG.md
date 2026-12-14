@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.35.3 Explicit HKDF-SHA3 and X.690 (publication candidate)
+
+- Added SHA3-224/256/384/512 to generic HKDF through both package paths.
+  SHA-2 outputs are unchanged. Generic wrappers calling TLS label methods
+  now require `hkdf::TlsLabelAlgorithm`; no protocol suite was added.
+- Prepared first registry versions of Poly1305, ChaCha20-Poly1305, shared
+  ASN.1, DER, BER and CER. The [package matrix](docs/CRATE_VERSION_MATRIX.md)
+  separates the 34 planned uploads from retained versions and private crates.
+- Updated package guides, added direct and façade archive checks, and
+  limited reuse of the signed v0.35.2 codec results to unchanged inputs at
+  [this checkpoint](release-notes/RELEASE_NOTES_0.35.3.md).
+
 ## 0.35.2 CER façade and joint X.690 checks (internal candidate)
 
 - Added `brynja::cer` behind the optional `cer` feature. Choose

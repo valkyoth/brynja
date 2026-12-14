@@ -28,7 +28,7 @@
 > [Official Brynja crate directory](https://github.com/valkyoth/brynja#workspace) · [Modern façade on crates.io](https://crates.io/crates/brynja).
 > Use `brynja::crypto` through the façade. Depend directly on `brynja-crypto` if you need the modern algorithm namespaces without the rest of the façade.
 
-The development tree includes portable RFC 8439 ChaCha20 behind the
+This crate provides portable RFC 8439 ChaCha20 behind the
 default-off `hazmat-chacha20` feature. Its forward-only stream accepts
 a 32-byte key, 12-byte nonce and explicit starting block counter. Use it
 only in a reviewed construction: it does not authenticate ciphertext or
@@ -47,29 +47,60 @@ not independent cryptographic certification or coverage of every deployment.
 
 | Capability | Implemented | Independently verified |
 | --- | --- | --- |
-| All six named SHA-2 and all six SHA-3/SHAKE functions | ✅ Fully implemented, reexported | ❌ No |
-| cSHAKE, KMAC/KMACXOF, TupleHash and ParallelHash families | ✅ Fully implemented, reexported | ❌ No |
-| Modern HMAC over SHA-2/SHA-3 | ✅ Fully implemented portable API; explicit execution qualification separate | ❌ No |
-| Raw AES-128/192/256 blocks | ✅ Implemented; opt-in `hazmat-aes-block` | ❌ No |
-| IETF ChaCha20 stream | ✅ Implemented; opt-in `hazmat-chacha20`, not an AEAD | ❌ No |
-| Portable ChaCha20-Poly1305 | ✅ Implemented in the development checkout; opt-in `chacha20poly1305`, detached full tags | ❌ Not independently verified |
+| All six named SHA-2 and all six SHA-3/SHAKE functions | ✅ Fully implemented, reexported | ❌ Not independently verified |
+| cSHAKE, KMAC/KMACXOF, TupleHash and ParallelHash families | ✅ Fully implemented, reexported | ❌ Not independently verified |
+| Modern HMAC over SHA-2/SHA-3 | ✅ Fully implemented portable API; explicit execution qualification separate | ❌ Not independently verified |
+| Raw AES-128/192/256 blocks | ✅ Implemented; opt-in `hazmat-aes-block` | ❌ Not independently verified |
+| IETF ChaCha20 stream | ✅ Implemented; opt-in `hazmat-chacha20`, not an AEAD | ❌ Not independently verified |
+| Portable ChaCha20-Poly1305 | ✅ Implemented; opt-in `chacha20poly1305`, detached full tags | ❌ Not independently verified |
 | Explicit x86 ChaCha20-Poly1305 | ✅ Implemented for Linux x86-64 and Windows x64 MSVC; opt-in `chacha20poly1305-x86` selects the SSE2/AVX2 pair | ❌ Not independently verified |
-| Standalone Poly1305 | ✅ Implemented in the development checkout; opt-in `poly1305` | ❌ No |
-| External-key adapter lifecycle | ✅ Implemented; explicit opt-in, no device driver | ❌ No |
-| HKDF and TLS Expand-Label over six standard SHA-2 identities | ✅ Implemented; portable Extract, Expand and multipart info; qualification unfinished | ❌ No |
-| Raw portable GHASH | ✅ Implemented; requires `hazmat-ghash`. Secret output, not a MAC or GCM tag. | ❌ No |
-| Opt-in GHASH runtime selection | ✅ Implemented; `ghash-runtime-execution`: `Ghash::new_with_backend` supports Linux/Windows x86_64 PCLMUL, Linux RV64 scalar Zbc, and little-endian AArch64 PMULL on Linux/macOS. Arm timing remains unqualified; Zbkc alone is not admitted. Only an unavailable backend permits fallback in `Mode::Prefer`. | ❌ No |
-| Portable AES-128/192/256-GCM | ✅ Implemented; requires `aes-gcm`. Detached tags, in-place or disjoint buffers; applications reserve sender nonce ranges. | ❌ No |
-| Portable GMAC (all three AES widths) | ✅ Implemented; separate `gmac` feature. Authenticates data without encrypting; uses a dedicated key, reserved IVs and a typed detached tag. | ❌ No |
-| Paired native GCM / GMAC (all three AES widths) | ✅ Implemented; opt in with `aes-gcm-execution` or `gmac-execution`; import the paired owners under the corresponding `execution` module. Requires AES-NI/PCLMUL on Linux/Windows x86-64 or AES/PMULL on Linux/macOS ARM64, a compatible ISA-specialized build and a stable eligible CPU set. No automatic fallback or timing qualification. | ❌ No |
-| Other AEADs, other KDFs, RSA, ECC and executable provider effects | ❌ Not implemented | ❌ No |
+| Explicit Arm ChaCha20-Poly1305 | ✅ Implemented for little-endian Linux/macOS AArch64; opt-in `chacha20poly1305-neon` | ❌ Not independently verified |
+| Standalone Poly1305 | ✅ Implemented; opt-in `poly1305` | ❌ Not independently verified |
+| External-key adapter lifecycle | ✅ Implemented; explicit opt-in, no device driver | ❌ Not independently verified |
+| HKDF over SHA3-224/256/384/512 and the six named SHA-2 identities | ✅ Implemented; portable Extract, Expand and multipart info | ❌ Not independently verified |
+| TLS Expand-Label | ✅ Implemented; SHA-2 only | ❌ Not independently verified |
+| Raw portable GHASH | ✅ Implemented; requires `hazmat-ghash`. Secret output, not a MAC or GCM tag. | ❌ Not independently verified |
+| Opt-in GHASH runtime selection | ✅ Implemented; `ghash-runtime-execution`: `Ghash::new_with_backend` supports Linux/Windows x86_64 PCLMUL, Linux RV64 scalar Zbc, and little-endian AArch64 PMULL on Linux/macOS. Arm timing remains unqualified; Zbkc alone is not admitted. Only an unavailable backend permits fallback in `Mode::Prefer`. | ❌ Not independently verified |
+| Portable AES-128/192/256-GCM | ✅ Implemented; requires `aes-gcm`. Detached tags, in-place or disjoint buffers; applications reserve sender nonce ranges. | ❌ Not independently verified |
+| Portable GMAC (all three AES widths) | ✅ Implemented; separate `gmac` feature. Authenticates data without encrypting; uses a dedicated key, reserved IVs and a typed detached tag. | ❌ Not independently verified |
+| Paired native GCM / GMAC (all three AES widths) | ✅ Implemented; opt in with `aes-gcm-execution` or `gmac-execution`; import the paired owners under the corresponding `execution` module. Requires AES-NI/PCLMUL on Linux/Windows x86-64 or AES/PMULL on Linux/macOS ARM64, a compatible ISA-specialized build and a stable eligible CPU set. No automatic fallback or timing qualification. | ❌ Not independently verified |
+| Other AEADs, other KDFs, RSA, ECC and executable provider effects | ❌ Not implemented | ❌ Not independently verified |
 
 Named hashes and SP 800-185 constructions are usable; the broader planned
 cryptographic composition layer is not complete. No independent cryptographic
 review or FIPS 140-3 validation is claimed.
 
-The portable `hkdf` module uses explicit
-SHA-2 identities, caller-backed `Prk`/`DerivedKey` clearing owners and no
+## Derive a key with HKDF
+
+For a new design specifying SHA3-256, select the HKDF marker explicitly.
+Keep the hash required by an existing protocol or stored format. SHAKE
+and general SHA-512/t are not HKDF choices.
+
+```rust
+use brynja_crypto::hkdf::{Error, Prk, Sha3_256};
+
+// Fixed example input only. Use high-entropy input key material in an application.
+let mut storage = [0u8; 32];
+let mut output = [0u8; 16];
+{
+    let prk = Prk::<Sha3_256>::extract(None, &[0x0b; 22], &mut storage)?;
+    let derived = prk.expand(&[], &mut output)?;
+    assert_eq!(derived.expose(), &[
+        0xbc, 0x13, 0x42, 0xcd, 0xd7, 0x5c, 0x05, 0xe8,
+        0xb0, 0xc3, 0xae, 0x60, 0x9c, 0xe4, 0x41, 0x06,
+    ]);
+}
+assert_eq!(storage, [0; 32]);
+assert_eq!(output, [0; 16]);
+# Ok::<(), Error>(())
+```
+
+Generic Extract and Expand use the `Algorithm` bound. Wrappers calling
+`expand_label` or `expand_tls13` must use `TlsLabelAlgorithm` instead.
+Those helpers still accept only the six named SHA-2 identities; they do
+not select a TLS or HPKE suite.
+
+The portable `hkdf` module uses caller-backed `Prk`/`DerivedKey` clearing owners and no
 allocation or implicit backend selection. Import requires an already
 pseudorandom key; it does not replace Extract for raw input key material.
 Public length/label rejections leave output unchanged; errors after secret
@@ -78,7 +109,7 @@ its buffer. Application copies, forgotten owners, compiler spills, aborts and
 host-memory protection remain outside those cleanup guarantees.
 See `hkdf::Prk` API examples and `brynja-verify hkdf` for scoped observations;
 these results are neither a full HKDF assessment nor a release gate.
-Historical HKDF-SHA-1 is available only through the separate development crate
+Historical HKDF-SHA-1 is available only through the separate compatibility crate
 `brynja-legacy-hkdf` with explicit legacy acknowledgement. It is not a feature
 or dependency of this modern crate and is tracked under `legacy_hkdf`.
 
@@ -97,7 +128,7 @@ destruction requires an owning adapter. Adapter/device qualification is separate
 
 The crate exposes raw software AES-128/192/256 blocks under
 the **default-off** `hazmat-aes-block` feature. Enable that feature explicitly
-on either `brynja-crypto` or `brynja` when using the matching checkout. No HSM
+on either `brynja-crypto` or `brynja`. No HSM
 is required. This is not message encryption or an AEAD: no authentication,
 padding, nonce management or TLS integration is included. Physical fault
 detection, compiler-spill erasure and cross-target side-channel qualification

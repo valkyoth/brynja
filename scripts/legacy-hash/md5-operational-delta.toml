@@ -2,6 +2,7 @@ version = "0.24.44"
 native = "fresh operational evidence required separately"
 
 [files]
+# v0.35.3: std package version only. The original source capture stays historical.
 "assurance/md5-cpu-public-api/Cargo.lock" = "16f1b3bdff945e5b36a4dca176bd9e5c2fcb43407345dd8d67adbdeb1c35fbeb"
 "assurance/md5-cpu-public-api/Cargo.toml" = "9bea6babb8f9f50179bc579c6ed28537b93adb99d66de5c04bac1ecc06c26db5"
 # Legacy HMAC's v0.25.1 prefixed path is a current operational delta only.
@@ -59,7 +60,7 @@ native = "fresh operational evidence required separately"
 "crates/brynja-legacy-md5/src/cpu/transfer.rs" = "086352bda68dd5908f397079dcaf8b30f75501510a993d00143d473db4c8d481"
 "crates/brynja-legacy-md5/src/cpu/transfer/tests.rs" = "3ff301a6cf587726d0e944252afb1b87c44d5de776f0a7fff23efc07bb322186"
 "crates/brynja-legacy-md5/tests/hardened_execution.rs" = "783753e0ab8c8194e6b5675f56989095a61ac8e8d551aadacfec6a22825df18e"
-"crates/brynja-legacy-md5-std/Cargo.toml" = "40dd715c8fb190a2715de351d6db624e150cd8598a6d8dc5db4799e0345b6895"
+"crates/brynja-legacy-md5-std/Cargo.toml" = "70cfe6212f8d99ffda3c2230cf0f7c5cd4fa4cd01f8019c2eeabf5d95a32da47"
 "crates/brynja-legacy-md5-std/src/lib.rs" = "c8d3403e62af9419cb833eb07fbe54fe00af6013d00a6103c41bae9a233da1ce"
 "crates/brynja-legacy-md5-std/src/execution/mod.rs" = "ddc8d25b2fe5c5892ab931304e8d0280f92872826c1b15975e650e6866b7befe"
 "crates/brynja-legacy-md5-std/src/execution/platform.rs" = "351571ad239d08b806f9e966aac9633cdc785407526afe66433d08bb1e327b55"

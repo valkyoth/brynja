@@ -1,4 +1,5 @@
 """Ordinary SHA-3/SHAKE/cSHAKE acceptance through real facade archives."""
+import facade_archive_catalog as archives
 import json
 from pathlib import Path
 import re
@@ -10,7 +11,7 @@ import facade_sha3_negatives as negatives
 
 ROOT = shared.ROOT
 FEATURES = ['sha3-runtime-execution']
-HOST = ('host = { package="brynja-crypto-cpu-std", version="=0.2.0", '
+HOST = (f'host = {{ package="brynja-crypto-cpu-std", version="={archives.version("brynja-crypto-cpu-std")}", '
         'default-features=false, features=["sponge-execution"] }\n')
 CASES = {'execution_cases': 'nist-bit-selected.txt', 'cshake_execution_cases': 'cshake-execution.txt'}
 TESTS = {'execution': 4, 'cshake_execution': 2}

@@ -28,9 +28,13 @@ class PublicApiTests(ConsumerFixtureCases, unittest.TestCase):
     def test_packaged_graph_rejects_checkout_fallback_and_legacy(self):
         root = Path('/tmp/hkdf-public-api-test/unpacked')
         packages = [{'name': name, 'manifest_path': str(root / name / 'Cargo.toml')}
-                    for name in ('hkdf-packaged-consumer', 'brynja', 'brynja-core')]
+                    for name in ('hkdf-packaged-consumer', 'brynja', 'brynja-crypto', 'brynja-core')]
         api.packaged_graph({'packages': packages}, root, 'modern')
-        for changed in ([], packages[:-1],
+        direct = [p for p in packages if p['name'] != 'brynja']
+        api.packaged_graph({'packages': direct}, root, 'modern', direct=True)
+        with self.assertRaisesRegex(ValueError, 'direct HKDF graph contains facade'):
+            api.packaged_graph({'packages': packages}, root, 'modern', direct=True)
+        for changed in ([], direct, packages[:-1],
                         packages + [{'name': 'brynja-crypto', 'manifest_path': '/checkout/Cargo.toml'}],
                         packages + [{'name': 'brynja-legacy-hkdf',
                                      'manifest_path': str(root / 'legacy/Cargo.toml')}]):
@@ -88,7 +92,7 @@ class PublicApiTests(ConsumerFixtureCases, unittest.TestCase):
             api.diagnostic_matches(subprocess.CompletedProcess([], 1, 'not JSON', ''), 'E0308')
 
     def test_negative_controls_have_distinct_valid_controls(self):
-        for family, count in (('modern', 19), ('legacy', 16)):
+        for family, count in (('modern', 29), ('legacy', 16)):
             cases = api.probes(family)
             self.assertEqual(len(cases), count)
             self.assertEqual(len({c[0] for c in cases}), count)
@@ -116,9 +120,9 @@ class PublicApiTests(ConsumerFixtureCases, unittest.TestCase):
                 for _ in range(2):
                     api.public_negatives('modern', consumer, ['cargo'], {})
                     self.assertFalse((consumer / 'src/bin/probe.rs').exists())
-                self.assertEqual(valid.call_count, 38)
-                self.assertEqual(invalid.call_count, 38)
-                self.assertEqual(config.call_count, 38)
+                self.assertEqual(valid.call_count, 58)
+                self.assertEqual(invalid.call_count, 58)
+                self.assertEqual(config.call_count, 58)
 
     def test_environment_allowlist_discards_open_ended_overrides(self):
         poison = {name: 'untrusted' for name in (

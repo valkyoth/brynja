@@ -1,5 +1,6 @@
 """HMAC archive footprint policy; it does not authorize publication."""
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
+import tomllib
 
 REQUIRED = frozenset({
     "Cargo.toml", "Cargo.toml.orig", "LICENSE-APACHE", "LICENSE-MIT", "README.md",
@@ -8,6 +9,16 @@ REQUIRED = frozenset({
     "src/execution/backends.rs", "src/execution/retained.rs", "src/execution/tests.rs",
 })
 OPTIONAL = frozenset({"Cargo.lock", ".cargo_vcs_info.json"})
+
+
+def dependency(name, feature=None):
+    """Pin only the named package, using the same version as the archive producer."""
+    manifest = Path(__file__).resolve().parents[2] / "crates" / name / "Cargo.toml"
+    package = tomllib.loads(manifest.read_text())["package"]
+    if package["name"] != name:
+        raise ValueError("unexpected HMAC package identity")
+    extra = f', features=["{feature}"]' if feature else ''
+    return f'{name}={{version="={package["version"]}", default-features=false{extra}}}'
 
 
 def validate_members(members):

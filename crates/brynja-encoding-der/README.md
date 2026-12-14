@@ -4,9 +4,9 @@
 </p>
 
 <div align="center">
-  <a href="https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-der">Source (unpublished)</a>
+  <a href="https://crates.io/crates/brynja-encoding-der">Crates.io</a>
   |
-  <a href="https://github.com/valkyoth/brynja/blob/main/crates/brynja-encoding-der/src/lib.rs">API source</a>
+  <a href="https://docs.rs/brynja-encoding-der">Docs.rs</a>
   |
   <a href="https://github.com/valkyoth/brynja/blob/main/docs/RELEASE_PLAN.md">Release Plan</a>
   |
@@ -26,7 +26,7 @@
 # brynja-encoding-der
 
 > [Official Brynja crate directory](https://github.com/valkyoth/brynja#workspace) · [Modern façade on crates.io](https://crates.io/crates/brynja).
-> This standalone codec is unpublished. Existing applications can keep their `brynja_pki` imports.
+> Use `brynja::pki` for the compatibility reader. Choose this standalone crate for full schema access, typed writing or opt-in guarded output.
 
 This `no_std` crate reads and writes DER without heap allocation. Public codecs
 share only the first-party `brynja-encoding-asn1` foundation by default.
@@ -49,6 +49,34 @@ clearing owners. `brynja-pki` still re-exports the original reader types.
 | Schema-aware reading and writing of constructed values | ✅ | ❌ |
 | Opt-in typed DER output for secret-bearing structures | ✅ | ❌ |
 | BER and certificate verification | ❌ | ❌ |
+
+```sh
+cargo add brynja-encoding-der --no-default-features
+```
+
+## Encode and read an INTEGER
+
+The writer adds the sign octet needed for positive 128. The reader accepts
+the canonical representation only. Set explicit resource limits before use.
+
+```rust
+use brynja_encoding_der::{BasicType, BasicValue, DerLimits};
+# fn example() -> Result<(), &'static str> {
+let limits = DerLimits::builder().input_bytes(16).map_err(|_| "limit")?
+    .depth(1).map_err(|_| "limit")?.nodes(1).map_err(|_| "limit")?
+    .children(1).map_err(|_| "limit")?.identifier_octets(1).map_err(|_| "limit")?
+    .length_octets(1).map_err(|_| "limit")?.value_bytes(14).map_err(|_| "limit")?
+    .work(16).map_err(|_| "limit")?.build().map_err(|_| "limit")?;
+// Construction may explicitly normalize; decoding never does.
+let value = BasicValue::normalize_integer(&[0, 0, 0x80], 3).map_err(|_| "integer")?;
+let mut wire = [0; 4];
+value.plan::<1>(limits).map_err(|_| "plan")?.write_exact(&mut wire).map_err(|_| "write")?;
+assert_eq!(wire, [2, 2, 0, 0x80]);
+let read = BasicType::Integer.decode_exact::<1>(&wire, limits).map_err(|_| "decode")?;
+assert_eq!(read.contents(), &[0, 0x80]);
+# Ok(()) }
+# assert_eq!(example(), Ok(()));
+```
 
 ## Implementation details
 

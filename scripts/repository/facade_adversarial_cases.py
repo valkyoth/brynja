@@ -1,4 +1,5 @@
 """Real downstream conformance-unification and protocol-isolation regressions."""
+import facade_archive_catalog as archives
 import json
 import tomllib
 import facade_conformance_cases
@@ -58,7 +59,7 @@ def portable_conformance_negatives(api, consumer, package, cargo, env):
 
 
 def namespace_negatives(api, consumer, roots, package, cargo, env):
-    extra = ('leaf = { package="brynja-mac-kmac", version="=0.1.0", '
+    extra = (f'leaf = {{ package="brynja-mac-kmac", version="={archives.version("brynja-mac-kmac")}", '
              'default-features=false, features=["conformance-testing"] }\n')
     api.manifest(consumer, roots, package, list(api.cases.PROBES), extra=extra)
     api.source(consumer, package, '''

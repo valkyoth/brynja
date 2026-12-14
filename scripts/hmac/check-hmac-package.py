@@ -10,7 +10,7 @@ import sys
 import tomllib
 from unittest.mock import patch
 
-from hmac_package import validate_members
+from hmac_package import dependency, validate_members
 import hmac_faults
 import hmac_acceptance
 import hmac_execution_acceptance
@@ -41,9 +41,9 @@ def consumer_manifest(roots):
     # This is a test-only edge to the same extracted, already transitive archive.
     manifest = ('[workspace]\n[package]\nname="hmac-external"\nversion="0.0.0"\n'
                 'edition="2024"\n[dependencies]\n'
-                'brynja-mac-hmac={version="=0.1.0", default-features=false}\n'
+                f'{dependency("brynja-mac-hmac")}\n'
                 '[dev-dependencies]\n'
-                'brynja-hash-sha2={version="=0.1.0", default-features=false}\n'
+                f'{dependency("brynja-hash-sha2")}\n'
                 '[patch.crates-io]\n')
     return manifest + "".join(f'{name}={{path={json.dumps(str(path))}}}\n' for name, path in roots.items())
 
@@ -88,7 +88,7 @@ def main():
         leaf = roots["brynja-mac-hmac"]
         members = [str(path.relative_to(leaf)) for path in leaf.rglob("*") if path.is_file()]
         validate_members(members)
-        archive = directory / "target/package/brynja-mac-hmac-0.1.0.crate"
+        archive = directory / "target/package" / f"{leaf.name}.crate"
         print(f"HMAC source/metadata archive: {len(members)} files; {archive.stat().st_size} compressed bytes")
         consumer = directory / "consumer"
         (consumer / "src").mkdir(parents=True)

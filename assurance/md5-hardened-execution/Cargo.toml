@@ -7,7 +7,7 @@ publish = false
 
 [dependencies]
 brynja-legacy-md5 = { path = "../../crates/brynja-legacy-md5", version = "=0.1.1", default-features = false, features = ["hardened-execution"] }
-brynja-legacy-md5-std = { path = "../../crates/brynja-legacy-md5-std", version = "=0.1.1", default-features = false, features = ["runtime-hardened-execution"] }
+brynja-legacy-md5-std = { path = "../../crates/brynja-legacy-md5-std", version = "=0.1.2", default-features = false, features = ["runtime-hardened-execution"] }
 
 [workspace]
 

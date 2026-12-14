@@ -1,4 +1,5 @@
 """Extracted facade scheduled/streaming/scoped ParallelHash execution acceptance."""
+import facade_archive_catalog as archives
 import json
 from pathlib import Path
 import re
@@ -12,9 +13,9 @@ from facade_keccak_cases import require_runtime_rejection
 
 ROOT = batch.ROOT
 FEATURES = ['parallelhash-runtime-execution', 'sha3-hardened-execution']
-HOST = ('host = { package="brynja-crypto-cpu-std", version="=0.2.0", '
+HOST = (f'host = {{ package="brynja-crypto-cpu-std", version="={archives.version("brynja-crypto-cpu-std")}", '
         'default-features=false, features=["runtime-execution"] }\n'
-        'threads = { package="brynja-hash-parallel-std", version="=0.1.0", '
+        f'threads = {{ package="brynja-hash-parallel-std", version="={archives.version("brynja-hash-parallel-std")}", '
         'default-features=false, features=["runtime-execution"] }\n')
 SOURCES = ('execution.rs', 'scoped_execution.rs', 'scoped_accelerated.rs', 'scoped_scheduled_accelerated.rs')
 MODES = ('portable', 'scheduled', 'prefer', 'required', 'static', 'stream',

@@ -30,9 +30,9 @@
 
 `brynja` is the small modern facade for the Brynja cryptography and secure-protocol workspace. It is allocation-independent `no_std` Rust without a C cryptographic library. Select the separate [brynja-strict facade](https://github.com/valkyoth/brynja/blob/main/crates/brynja-strict/README.md) for protected-memory/worker-stack APIs: upgrading `brynja` does not enable them. Strict constructors reject unsupported platforms or unavailable resources; their platform and cleanup limits remain explicit.
 
-> **Development status:** Brynja is pre-1.0, incomplete, and must not yet secure application traffic. It provides all six SHA-2 and FIPS 202 functions,
+> **Development status:** Brynja is pre-1.0, incomplete, and must not yet secure application traffic. It provides all six named SHA-2 functions, four SHA-3 hashes, both SHAKE functions,
 > complete cSHAKE, KMAC/KMACXOF, TupleHash/TupleHashXOF, and ParallelHash/ParallelHashXOF families, modern HMAC and HKDF.
-> AES, GHASH, AES-GCM and GMAC are opt-in. These primitives and the bounded framing APIs
+> AES, ChaCha20, GHASH, Poly1305, the AEADs, GMAC, BER and CER are opt-in. These primitives and the bounded framing APIs
 > do not provide a TLS connection, certificate validator, or working protocol engine.
 
 ## Cryptography Verification Status
@@ -77,24 +77,25 @@ remain separate; there is no SIMD-batched or Windows enclave HMAC API.
 | Raw AES-128/192/256 single blocks | ✅ Implemented | `brynja-cipher-aes` | ❌ Not independently verified |
 | AES external-key adapter contracts (no device driver) | ✅ Implemented | `brynja-cipher-aes` | ❌ Not independently verified |
 | Raw IETF ChaCha20 (RFC 8439) | ✅ Implemented | `brynja-cipher-chacha` | ❌ Not independently verified |
-| Detached ChaCha20-Poly1305 (RFC 8439) | ✅ Implemented in the development checkout | `brynja-aead-chacha20poly1305` | ❌ Not independently verified |
-| One-time Poly1305 (RFC 8439) | ✅ Implemented in the development checkout | `brynja-mac-poly1305` | ❌ Not independently verified |
+| Detached ChaCha20-Poly1305 (RFC 8439) | ✅ Implemented | `brynja-aead-chacha20poly1305` | ❌ Not independently verified |
+| One-time Poly1305 (RFC 8439) | ✅ Implemented | `brynja-mac-poly1305` | ❌ Not independently verified |
 | GHASH over pre-framed blocks (not a MAC) | ✅ Implemented | `brynja-universal-hash-ghash` | ❌ Not independently verified |
 | Detached AES-GCM (AES-128/192/256) | ✅ Implemented | `brynja-aead-gcm` | ❌ Not independently verified |
 | GMAC authentication (AES-128/192/256) | ✅ Implemented | `brynja-aead-gcm` | ❌ Not independently verified |
-| HKDF over six SHA-2 identities, including TLS 1.3 label framing | ✅ Implemented | `brynja-crypto` | ❌ Not independently verified |
+| HKDF Extract/Expand (SHA3-224/256/384/512 and all six named SHA-2 identities) | ✅ Implemented | `brynja-crypto` | ❌ Not independently verified |
+| TLS 1.3 HKDF label framing (six named SHA-2 identities only) | ✅ Implemented | `brynja-crypto` | ❌ Not independently verified |
 
-For authenticated encryption in the checkout, enable `chacha20poly1305` and
+For authenticated encryption, enable `chacha20poly1305` and
 import `brynja::crypto::chacha20poly1305::{Sealer, Opener}`. No raw cipher or MAC feature is needed.
 On little-endian AArch64 Linux/macOS, enable `chacha20poly1305-neon` and bind
 `chacha20poly1305::execution::ArmPair::probe()` with `with_pair` for seal/open.
 For explicit x86-64 acceleration on Linux or Windows MSVC use `chacha20poly1305-x86`, probe
 `crypto::chacha20poly1305::execution::X86Pair`, and bind it with `with_pair`.
 
-The development feature `poly1305` exposes `brynja::crypto::poly1305::OneTimeKey`.
+The `poly1305` feature exposes `brynja::crypto::poly1305::OneTimeKey`.
 It authenticates one message per fresh key; it does not encrypt or derive keys.
 
-Choose `brynja::crypto::aes_gcm` (feature `aes-gcm`) for detached encryption or `brynja::crypto::gmac` (`gmac`) for authentication alone. Raw AES and GHASH require `hazmat-aes-block` and `hazmat-ghash`; modern `crypto::hkdf` needs no feature. On the development branch, `hazmat-chacha20` exposes the portable stream at `brynja::crypto::chacha20`. For published `brynja 0.30.6`, enable it on `brynja-cipher-chacha` or `brynja-crypto` directly instead. The SIMD ChaCha20 owners are leaf-only.
+Choose `brynja::crypto::aes_gcm` (feature `aes-gcm`) for detached encryption or `brynja::crypto::gmac` (`gmac`) for authentication alone. Raw AES and GHASH require `hazmat-aes-block` and `hazmat-ghash`; modern `crypto::hkdf` needs no feature. `hazmat-chacha20` exposes the portable stream at `brynja::crypto::chacha20`. Raw SIMD stream owners remain in `brynja-cipher-chacha`.
 
 ### Legacy Hash Functions
 
@@ -122,10 +123,17 @@ cryptographic certification.
 | Capability | Implementation status | Owning crate | Independent verification |
 | --- | --- | --- | --- |
 | TLS and DTLS record-envelope parsing and encoding | ✅ Implemented | `brynja-protocol` | ❌ Not independently verified |
-| Bounded DER framing and admitted canonical ASN.1 values | ✅ Implemented | `brynja-pki` | ❌ Not independently verified |
+| Strict DER reading, typed writing, explicit schemas and opt-in guarded output | ✅ Implemented | `brynja-encoding-der` | ❌ Not independently verified |
+| DER compatibility reader and admitted canonical ASN.1 values | ✅ Implemented | `brynja-pki` | ❌ Not independently verified |
 | Shared ASN.1 identifiers, primitive checks and character repertoires | ✅ Implemented | `brynja-encoding-asn1` | ❌ Not independently verified |
 | BER framing, typed codecs, public streams and opt-in guarded binary output | ✅ Implemented | `brynja-encoding-ber` | ❌ Not independently verified |
 | CER reading, canonical writing, public streams and opt-in guarded binary output | ✅ Implemented | `brynja-encoding-cer` | ❌ Not independently verified |
+
+The three codecs share the ASN.1 foundation, not a decoding policy. The
+Japanese JAPAN/MARC profile supports six agreed CEX commands; the remaining
+JIS C 6225:1979 command and operand table is not implemented. See the
+[codec guide](https://github.com/valkyoth/brynja/blob/main/docs/x690.md)
+for syntax, schema and storage choices.
 
 ### Security Foundations
 
@@ -182,6 +190,36 @@ or macOS ARM64. The ordinary constructors stay portable. Arm PMULL timing
 remains unqualified; see the [paired execution record](https://github.com/valkyoth/brynja/blob/main/docs/assurance/aead-accelerated-development.md).
 
 ## Examples
+
+### Derive a key with HKDF-SHA3-256
+
+For a new design specifying SHA3-256, select the HKDF marker explicitly.
+Keep the hash required by an existing protocol or stored format. SHAKE
+and general SHA-512/t are not HKDF choices.
+
+```rust
+use brynja::crypto::hkdf::{Error, Prk, Sha3_256};
+
+// Fixed example input only. Use high-entropy input key material in an application.
+let mut storage = [0u8; 32];
+let mut output = [0u8; 16];
+{
+    let prk = Prk::<Sha3_256>::extract(None, &[0x0b; 22], &mut storage)?;
+    let derived = prk.expand(&[], &mut output)?;
+    assert_eq!(derived.expose(), &[
+        0xbc, 0x13, 0x42, 0xcd, 0xd7, 0x5c, 0x05, 0xe8,
+        0xb0, 0xc3, 0xae, 0x60, 0x9c, 0xe4, 0x41, 0x06,
+    ]);
+}
+assert_eq!(storage, [0; 32]);
+assert_eq!(output, [0; 16]);
+# Ok::<(), Error>(())
+```
+
+Generic Extract and Expand use the `Algorithm` bound. Wrappers calling
+`expand_label` or `expand_tls13` must use `TlsLabelAlgorithm` instead.
+Those helpers still accept only the six named SHA-2 identities; they do
+not select a TLS or HPKE suite.
 
 ### Authenticate And Reject A Forged HMAC
 
@@ -309,13 +347,14 @@ Callers must enforce their protocol's maximum candidate-tag length before KMAC v
 | `brynja-mac-hmac` | Modern SHA-2/SHA-3 HMAC; typed tags and success-only verification |
 | `brynja-cipher-aes`, `brynja-cipher-chacha` | Raw AES blocks and ChaCha20 streams; neither provides authentication |
 | `brynja-universal-hash-ghash`, `brynja-aead-gcm` | Raw GHASH and the composed AES-GCM/GMAC APIs |
+| `brynja-mac-poly1305`, `brynja-aead-chacha20poly1305` | One-time authentication and detached authenticated encryption |
 | `brynja-legacy-hkdf` | Explicit HKDF-SHA-1 compatibility; never selected by the modern facade |
 | `brynja-crypto` | Cryptographic policy, composition, modern HKDF, and compatibility imports |
 | `brynja-pki` | Implemented DER/ASN.1 foundations; X.509, path validation and revocation planned |
-| `brynja-encoding-asn1` | Shared identifier, number, OID and character repertoires (unpublished); no codec policy |
-| `brynja-encoding-ber` | [Standalone BER](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-ber) (unpublished); `ber` exposes `brynja::ber`. Select `ber-secret-output` for guarded binary output. Neither changes DER or PKI. |
-| `brynja-encoding-cer` | [Standalone CER reader and writer](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-cer) (unpublished); `cer` exposes `brynja::cer`. Use `cer-secret-output` for guarded binary writing. [Choosing a syntax](https://github.com/valkyoth/brynja/blob/main/docs/x690.md). |
-| `brynja-encoding-der` | Standalone DER codecs (unpublished); `secret-output` is a direct opt-in. The façade keeps the existing `brynja::pki` reader path. |
+| `brynja-encoding-asn1` | Shared identifier, number, OID and character repertoires; no codec policy |
+| `brynja-encoding-ber` | [Standalone BER](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-ber); `ber` exposes `brynja::ber`. Select `ber-secret-output` for guarded binary output. Neither changes DER or PKI. |
+| `brynja-encoding-cer` | [Standalone CER reader and writer](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-cer); `cer` exposes `brynja::cer`. Use `cer-secret-output` for guarded binary writing. [Choosing a syntax](https://github.com/valkyoth/brynja/blob/main/docs/x690.md). |
+| `brynja-encoding-der` | Standalone DER codecs; `secret-output` is a direct opt-in. The façade keeps the existing `brynja::pki` reader path. |
 | `brynja-protocol` | Shared allocation-free TLS and DTLS record envelopes |
 | `brynja-tls12`, `brynja-tls13`, `brynja-dtls`, `brynja-quic-tls` | Planned modern protocol engines, not yet implemented |
 | `brynja-legacy-*` | Isolated obsolete protocol boundaries, SHA-1/MD5, legacy HMAC and explicit hosted companions |

@@ -90,6 +90,20 @@ provide a target-wide constant-time guarantee.
 cargo test --locked -p brynja-math-fixed
 ```
 
+## Round-trip a fixed-width value
+
+```rust
+use brynja_math_fixed::Uint2048;
+
+let mut encoded = [0; Uint2048::BYTES];
+encoded[Uint2048::BYTES - 1] = 42;
+let value = Uint2048::from_be_bytes(&encoded).expect("exact width");
+let mut output = [0; Uint2048::BYTES];
+value.write_be_bytes(&mut output).expect("exact width");
+assert_eq!(output, encoded);
+assert!(Uint2048::from_be_bytes(&[42]).is_err());
+```
+
 ## Hardware and SIMD
 
 Portable `no_std` Rust only, with no allocation or CPU dispatch. Fixed-width

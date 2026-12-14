@@ -1,10 +1,10 @@
 {
   "milestone": "0.30.2",
   "sha256": {
-    "assurance/static-cpu-execution/Cargo.lock": "8707160d21803a148cb52c5cc8b9cac533608d6692dcbd80dd46714d02baa407",
-    "assurance/static-cpu-execution/Cargo.toml": "b2d19732b276723a96fdc84a658806f03cc4cc731a9a7b96d87f1e831f839874",
+    "assurance/static-cpu-execution/Cargo.lock": "e9bb85fc3a6ea0f7f1f9fb1adf32486f37d4f157d7e789d929d976a2c8f6ecb7",
+    "assurance/static-cpu-execution/Cargo.toml": "0cecf254d09bca64e2ededc7487f0ca72c590b9e9ccab57d60b32c41c2480791",
     "assurance/static-cpu-execution/src/lib.rs": "0682f23b803098d0d458c22247ba37067f563c41b47567bd7ab9b3db1bc8515e",
-    "crates/brynja-crypto-cpu/Cargo.toml": "b376fd5c5e596118abbc248d2ff0d7cbcf1175a395046b422c7c64e5e3fd9cb8",
+    "crates/brynja-crypto-cpu/Cargo.toml": "30418aa77859c1a28ac7831b0312ebd8bdad1af3665265e7757af7c1df5c12e8",
     "crates/brynja-crypto-cpu/src/aarch64_sha2.rs": "e9869ccd9e6bb2795a1ee753be0d1b6833009e507d84d904494f591964c3dc2f",
     "crates/brynja-crypto-cpu/src/aarch64_sha2/secret256.rs": "2ee599b4176cd3c278335dddc2292a8b65eb5094ca5c80a7993d3d9c0c038c9f",
     "crates/brynja-crypto-cpu/src/aarch64_sha2/secret512.rs": "8febc7fc79bb5813590293d8b17bc5d9f1bcb56f17dba55c844f28dd89bcf96e",
@@ -121,7 +121,7 @@
     "scripts/cpu/check-static-execution.py": "f82af0e50665f83e03c64123c7367e24510406888b0693323f9d64f08ee585db",
     "scripts/cpu/static_execution_docs.py": "e301c186d281b13b2e86e22cd7645ef9d58e19a63aebe8da3f35148766fd6c42",
     "scripts/repository/darwin_resident_abi.py": "b6ec7a57b01f4d01d2cd62e8b3dde75eaf6c152b087554d6ada0b41db5475af4",
-    "scripts/repository/unsafe_inventory.py": "2b669634306a470e3a1667c7dd6b9cf1e98ad54837b965d92d00a6f949bb12ec",
+    "scripts/repository/unsafe_inventory.py": "29c2facfb378d141945f708dc5e7a132d79a0a2a8267eb1608ba6b9c9bc98459",
     "scripts/repository/unsafe_policy.py": "40144b69d381c9db1d566743c0dc005d8906037145cdb89d123249d27a3223cc",
     "scripts/zeroization/check-zeroization-miri.sh": "901cc7414edd800a0d107fb54bc04296fb8834cc8b7a6a3d457b161ad0ae69c6",
     "scripts/zeroization/check-zeroization-sanitizer.sh": "c4c007e150a53307366be333ba1c6f059b3c0a60cec51e322733230731daf801"

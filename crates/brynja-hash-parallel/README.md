@@ -59,7 +59,7 @@ Brynja is not FIPS 140-3 validated. Project tests and pentests are not named
 independent cryptographic review. See the
 [verification inventory](https://github.com/valkyoth/brynja/blob/main/docs/VERIFICATION_STATUS.md).
 
-## Use from a checkout
+## Installation
 
 Use the leaf directly for sequential or caller-scheduled ParallelHash.
 

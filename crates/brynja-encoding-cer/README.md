@@ -4,9 +4,9 @@
 </p>
 
 <div align="center">
-  <a href="https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-cer">Source (unpublished)</a>
+  <a href="https://crates.io/crates/brynja-encoding-cer">Crates.io</a>
   |
-  <a href="https://github.com/valkyoth/brynja/blob/main/crates/brynja-encoding-cer/src/lib.rs">API source</a>
+  <a href="https://docs.rs/brynja-encoding-cer">Docs.rs</a>
   |
   <a href="https://github.com/valkyoth/brynja/blob/main/docs/RELEASE_PLAN.md">Release Plan</a>
   |
@@ -26,10 +26,7 @@
 # brynja-encoding-cer
 
 > [Official Brynja crate directory](https://github.com/valkyoth/brynja#workspace) · [Modern façade on crates.io](https://crates.io/crates/brynja).
-> Use `brynja` for supported façade features. CER is currently **unpublished**
-> and available here as `brynja::cer` (feature `cer`) or as a standalone
-> dependency. A matching name prefix
-> does not establish project ownership.
+> Enable `cer` on `brynja` for `brynja::cer`, or use this standalone crate. Select CER explicitly; it is not a permissive mode of DER.
 
 Read and write ASN.1 **Canonical Encoding Rules** (CER) in `no_std` Rust without
 allocation. The reader checks the bytes actually received. It never retries
@@ -57,8 +54,15 @@ codec when a protocol calls for those rules.
 
 ## Choose an import
 
-In this checkout use `brynja = { path = "crates/brynja", features = ["cer"] }`
-and `use brynja::cer::{BasicType, CerLimits, DecodeLimits};` for the reader
+Choose the façade or the smaller standalone package:
+
+```sh
+cargo add brynja --no-default-features --features cer
+# Or:
+cargo add brynja-encoding-cer --no-default-features
+```
+
+With the façade use `use brynja::cer::{BasicType, CerLimits, DecodeLimits};` for the reader
 below. For a smaller dependency graph use the standalone crate as shown.
 Select `cer-secret-output` on the façade or `secret-output` on the leaf
 only when writing to a guarded destination. See the
@@ -195,4 +199,4 @@ CPU detection or an operating system. The optional guarded writer uses
 the same CER encoding rules.
 
 See the [codec contracts and verification scope](https://github.com/valkyoth/brynja/tree/main/assurance/cer-foundation).
-Joint DER/BER/CER acceptance and registry publication remain separate steps.
+Project-owned interoperability checks are not independent certification.

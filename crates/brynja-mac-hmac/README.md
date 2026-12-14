@@ -70,11 +70,11 @@ Qualification limits remain separate from implementation completion.
 | Protected scalar HMAC | ✅ Implemented; Opt-in `brynja-crypto-cpu-std/strict-hmac` on supported GNU/Linux; author tests | ❌ No |
 | Protected compiled HMAC | ✅ Implemented; Opt-in `brynja-crypto-cpu-std/strict-hmac-acceleration`; explicit SHA-2/Keccak kernel, authority constructed on protected worker | ❌ No |
 | Mac scalar/compiled resident sessions | ✅ Implemented; Opt-in hosted Apple Silicon profile; guarded/locked worker, no dump-exclusion claim | ❌ No |
-| SIMD batching and Windows enclave HMAC | Not implemented by this HMAC API | ❌ No |
+| SIMD batching and Windows enclave HMAC | ❌ Not implemented by this HMAC API | ❌ No |
 | Canonical final-bit messages for the ten named algorithms | ✅ Implemented; differential and lifecycle acceptance passed | ❌ No |
 | General SHA-512/t, t ≥ 128 and t < 512 except 384; exact full-bit tags | ✅ Implemented; 383-parameter acceptance passed | ❌ No |
 | General SHA-512/t below 128 bits | Rejected by HMAC's minimum-tag policy | Not applicable |
-| Fractional keys and arbitrary bit-level truncation | Not implemented by this HMAC API | ❌ No |
+| Fractional keys and arbitrary bit-level truncation | ❌ Not implemented by this HMAC API | ❌ No |
 
 No FIPS approval or certification is claimed. Ordinary hash state is never
 used for keys or intermediate digests. Existing hash evidence does not qualify

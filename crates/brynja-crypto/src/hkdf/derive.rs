@@ -5,7 +5,7 @@ use brynja_core::{
 };
 use brynja_mac_hmac::Hmac;
 
-use super::{ExpansionLength, ParameterError, Tls13Label};
+use super::{ExpansionLength, ParameterError, Tls13Label, TlsLabelAlgorithm};
 
 // Test instrumentation is absent from normal builds and is not a public hook.
 #[cfg(test)]
@@ -20,17 +20,19 @@ mod sealed {
     impl Modern for brynja_mac_hmac::Sha512 {}
     impl Modern for brynja_mac_hmac::Sha512_224 {}
     impl Modern for brynja_mac_hmac::Sha512_256 {}
+    impl Modern for brynja_mac_hmac::Sha3_224 {}
+    impl Modern for brynja_mac_hmac::Sha3_256 {}
+    impl Modern for brynja_mac_hmac::Sha3_384 {}
+    impl Modern for brynja_mac_hmac::Sha3_512 {}
 }
 
-/// Sealed admission of the six standard byte-aligned SHA-2 HMAC identities.
-///
-/// No general SHA-512/t, legacy hash, SHA-3 or downstream implementation is
-/// admitted. This is a portable construction, not CPU authority or certification.
+/// Sealed admission of named SHA-2 and SHA-3 HMACs for generic Extract/Expand.
+/// Even byte-aligned general SHA-512/t identities are not admitted.
 ///
 /// ```compile_fail
-/// use brynja_crypto::hkdf::Prk;
-/// let mut storage = [0; 32];
-/// let _ = Prk::<brynja_crypto::hmac::Sha3_256>::extract(None, b"ikm", &mut storage);
+/// use brynja_crypto::{hkdf::Algorithm, hmac::Sha512T};
+/// fn require<A: Algorithm>() {}
+/// require::<Sha512T<256>>();
 /// ```
 pub trait Algorithm: brynja_mac_hmac::Algorithm + sealed::Modern {}
 impl<A: brynja_mac_hmac::Algorithm + sealed::Modern> Algorithm for A {}
@@ -87,7 +89,7 @@ impl<const N: usize> Drop for Scratch<N> {
     }
 }
 
-/// Affine caller-backed pseudorandom key, bound to one admitted SHA-2 identity.
+/// Affine caller-backed pseudorandom key, bound to one admitted hash identity.
 ///
 /// Drop clears its complete region. No Clone, Copy, Debug, Send or Sync is
 /// exposed. Expansion borrows the owner, allowing deliberate domain-separated
@@ -95,9 +97,9 @@ impl<const N: usize> Drop for Scratch<N> {
 /// input/output overlap; disjoint slices of one allocation are supported.
 ///
 /// ```
-/// use brynja_crypto::hkdf::{Prk, Sha256, Error};
+/// use brynja_crypto::hkdf::{Prk, Sha3_256, Error};
 /// let mut prk_bytes = [0; 32];
-/// let prk = Prk::<Sha256>::extract(Some(b"salt"), b"input key material", &mut prk_bytes)?;
+/// let prk = Prk::<Sha3_256>::extract(Some(b"salt"), b"input key material", &mut prk_bytes)?;
 /// let mut output = [0; 42];
 /// let key = prk.expand(b"application context", &mut output)?;
 /// assert_eq!(key.expose().len(), 42);
@@ -229,8 +231,8 @@ impl<'a, A: Algorithm> Prk<'a, A> {
     /// clear the entire destination; partial output is never returned. Successful
     /// output clears on owner Drop. PRK remains reusable on success or failure.
     /// Protocols requiring nonempty keys must reject empty destinations before
-    /// calling. Raw `info` is opaque; use `expand_tls13` or `expand_label` to bind
-    /// a TLS-framed length to the actual output size.
+    /// calling. Raw `info` is opaque; the SHA-2-only `expand_tls13` and
+    /// `expand_label` methods bind a TLS-framed length to the actual output size.
     pub fn expand<'b>(
         &self,
         info: &[u8],
@@ -306,7 +308,9 @@ impl<'a, A: Algorithm> Prk<'a, A> {
             local: PhantomData,
         })
     }
+}
 
+impl<A: TlsLabelAlgorithm> Prk<'_, A> {
     /// Encodes the TLS 1.3 label then expands to the destination's exact length.
     ///
     /// Label excludes `tls13 `; context is used verbatim, not hashed. Wire/length
@@ -428,7 +432,11 @@ mod tests {
         extract_faults::<super::super::Sha384>()?;
         extract_faults::<super::super::Sha512>()?;
         extract_faults::<super::super::Sha512_224>()?;
-        extract_faults::<super::super::Sha512_256>()
+        extract_faults::<super::super::Sha512_256>()?;
+        extract_faults::<super::super::Sha3_224>()?;
+        extract_faults::<super::super::Sha3_256>()?;
+        extract_faults::<super::super::Sha3_384>()?;
+        extract_faults::<super::super::Sha3_512>()
     }
 
     #[test]
@@ -438,7 +446,11 @@ mod tests {
         expand_faults::<super::super::Sha384>()?;
         expand_faults::<super::super::Sha512>()?;
         expand_faults::<super::super::Sha512_224>()?;
-        expand_faults::<super::super::Sha512_256>()
+        expand_faults::<super::super::Sha512_256>()?;
+        expand_faults::<super::super::Sha3_224>()?;
+        expand_faults::<super::super::Sha3_256>()?;
+        expand_faults::<super::super::Sha3_384>()?;
+        expand_faults::<super::super::Sha3_512>()
     }
 
     #[test]

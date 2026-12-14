@@ -1,6 +1,7 @@
 """Archive-bound ordinary SHA-1/MD5 acceptance, isolated from modern facades."""
 import importlib.util
 import json
+import facade_archive_catalog as archives
 from pathlib import Path
 import re
 import sys
@@ -10,8 +11,9 @@ import legacy_execution_cases as cases
 from facade_tuplehash_probes import diagnostic
 
 ROOT = Path(__file__).resolve().parents[2]
-ARCHIVES = tuple((f'brynja-legacy-{family}{suffix}', '0.1.1', ('src/lib.rs',))
-                 for family in ('sha1', 'md5') for suffix in ('', '-std'))
+ARCHIVES = tuple((name, archives.version(name), ('src/lib.rs',))
+                 for name in ('brynja-legacy-sha1', 'brynja-legacy-sha1-std',
+                              'brynja-legacy-md5', 'brynja-legacy-md5-std'))
 SUPPORT = {'brynja-core', 'brynja-hash-core', 'brynja-crypto-cpu', 'brynja-crypto-cpu-std',
            'brynja-hash-sha2', 'brynja-hash-sha3', 'brynja-mac-kmac', 'brynja-hash-tuple',
            'brynja-mac-hmac'}
@@ -64,8 +66,8 @@ def install(consumer, roots, family):
     (consumer / 'tests/vectors').mkdir(parents=True)
     manifest = ('[workspace]\n[package]\nname="facade-consumer"\nversion="0.0.0"\nedition="2024"\n'
                 '[features]\nexecution=[]\nruntime-execution=[]\n[dependencies]\n'
-                f'{leaf}={{version="=0.1.1", default-features=false, features=["execution"]}}\n'
-                f'{leaf}-std={{version="=0.1.1", default-features=false, features=["runtime-execution"]}}\n'
+                f'{leaf}={{version="={archives.version(leaf)}", default-features=false, features=["execution"]}}\n'
+                f'{leaf}-std={{version="={archives.version(leaf + "-std")}", default-features=false, features=["runtime-execution"]}}\n'
                 '[patch.crates-io]\n')
     manifest += ''.join(f'{name}={{path={json.dumps(str(path))}}}\n' for name, path in roots.items())
     (consumer / 'Cargo.toml').write_text(manifest)
@@ -182,7 +184,7 @@ def execute(api, root, toolchain, native=False, profile='all'):
     root.mkdir(parents=True, exist_ok=True)
     env = api.clean_environment(root)
     api.cargo_environment.check(root / 'package-workspace', env)
-    packages = tuple(p for p in api.packaging.PACKAGING_PACKAGES if p[0] in SUPPORT) + ARCHIVES
+    packages = tuple(p for p in archives.specifications(api.packaging) if p[0] in SUPPORT) + ARCHIVES
     # This only changes the population of this isolated packaging invocation.
     # Existing native capture helpers and historical source bindings are untouched.
     with patch.dict(api.os.environ, env, clear=True), patch.object(api.packaging, 'PACKAGING_PACKAGES', packages):

@@ -51,7 +51,7 @@ For the published adapter:
 cargo add brynja-sanitization --no-default-features
 ```
 
-Use a local path for the current checkout's admitted dependency update.
+This adapter pins `sanitization` 2.2.1 with its default features disabled.
 
 ```rust
 use brynja_sanitization::SanitizedSecret;

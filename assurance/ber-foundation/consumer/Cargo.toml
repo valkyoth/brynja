@@ -15,6 +15,6 @@ facade-secret = ["dep:brynja", "brynja/ber-secret-output"]
 baseline = ["dep:brynja"]
 
 [dependencies]
-brynja = { version = "=0.35.2", default-features = false, optional = true }
+brynja = { version = "=0.35.3", default-features = false, optional = true }
 brynja-core = { version = "=0.11.0", default-features = false, optional = true }
 brynja-encoding-ber = { version = "=0.1.0", default-features = false, optional = true }

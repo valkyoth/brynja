@@ -1,55 +1,27 @@
 //! Security-first, first-party Rust `no_std` cryptography and protocol facade.
 //!
-//! This release exposes all six complete portable FIPS 180-4 SHA-2 algorithms
-//! and all six complete portable FIPS 202 SHA-3 and SHAKE functions through
-//! distinct one-shot, streaming, and incremental-output APIs: [`crypto::sha224`],
-//! [`crypto::sha256`], [`crypto::sha384`], [`crypto::sha512`],
-//! [`crypto::sha512_224`], [`crypto::sha512_256`], [`crypto::sha3_224`], and
-//! [`crypto::sha3_256`], [`crypto::sha3_384`], [`crypto::sha3_512`],
-//! [`crypto::shake128`], and [`crypto::shake256`] plus their matching state,
-//! digest, XOF-reader, canonical FIPS 202 arbitrary-bit input, and
-//! arbitrary-bit SHAKE output types. Complete SP 800-185 encodings and
-//! cSHAKE128/cSHAKE256, all four hardened KMAC/KMACXOF identities, and all four
-//! TupleHash/TupleHashXOF identities with structural tuple-item APIs and all
-//! four ParallelHash/ParallelHashXOF identities with allocation-free
-//! sequential and caller-scheduled leaf APIs are also exposed through
-//! [`crypto`]. Modern HMAC is exposed under [`crypto::hmac`]; portable HKDF
-//! Extract/Expand and TLS 1.3 label framing for six standard SHA-2 identities
-//! are exposed under [`crypto::hkdf`], using caller-backed clearing key owners.
-//! Legacy HKDF-SHA-1 remains in a separate explicitly acknowledged crate and
-//! is not re-exported here. HKDF qualification and scoped release review remain
-//! pending; label framing is not a complete TLS key schedule.
-//! It exposes checked
-//! numeric/resource domains, transactional borrowed cursors, caller-owned
-//! workspaces, secret-lifetime and owned-memory
-//! foundations, fixed-width constant-time operations, provider capability
-//! contracts with opaque exact-operation handles, and typed wall and monotonic
-//! clocks. Pending certificate, external-signature, and accelerator operations
-//! have an affine bounded lifecycle. An inert FIPS-aware architecture freezes
-//! service, environment, SSP, self-test, and permanent-failure contracts
-//! without implementing or claiming a validated module. Mandatory typed
-//! security outcomes now bind exact decision domains to authoritative state,
-//! including token-gated external-key destruction. Bounded observational
-//! events duplicate those outcomes without gaining authority. Shared TLS and
-//! DTLS record envelopes are now parsed and encoded independently of protocol
-//! selection. A bounded borrowed DER reader exposes canonical framing and
-//! values without schema-driven ASN.1 or X.509 semantics. This crate does not
-//! provide a TLS connection API, device driver, or any cryptographic
-//! algorithm outside the hash/MAC/KDF surfaces described above, portable
-//! AES-GCM under `crypto::aes_gcm` and GMAC under `crypto::gmac` with the
-//! respective default-off `aes-gcm` and `gmac` features, the explicit
-//! `general-sha512-t` extension, raw AES blocks under `crypto::aes`
-//! (`hazmat-aes-block`), and the raw IETF ChaCha20 stream under
-//! `crypto::chacha20` (`hazmat-chacha20`). Neither raw cipher authenticates data.
-//! Enable `poly1305` for the standalone one-time authenticator under
-//! `crypto::poly1305`. This does not enable ChaCha20-Poly1305.
-//! For authenticated encryption enable `chacha20poly1305` and use the sending
-//! and receiving owners in `crypto::chacha20poly1305`.
-//! A separate `external-key-provider` opt-in exposes reusable lifecycle contracts;
-//! enabling both features adds AES-128/192/256 external-key operations, not an HSM driver.
-//! AES-128 uses caller-backed clearing key/output owners;
-//! it is not a mode, authenticated encryption or TLS integration, and its
-//! compiler/side-channel qualification and independent review remain pending.
+//! The [crypto] namespace includes SHA-3, SHAKE, all six named SHA-2 hashes,
+//! cSHAKE, KMAC, TupleHash and ParallelHash, plus [HMAC](crypto::hmac) and
+//! [HKDF](crypto::hkdf). Select [SHA3-256](crypto::hkdf::Sha3_256) explicitly
+//! for HKDF in a design that specifies it. The TLS label helpers retain their
+//! six SHA-2 identities. Legacy algorithms require separate crates.
+//!
+//! Enable `aes-gcm` or `chacha20poly1305` for detached authenticated encryption,
+//! `gmac` for GMAC or `poly1305` for one-time authentication. Raw cipher and
+//! universal-hash APIs require explicit features and are not AEADs.
+//! [PKI](pki) re-exports a bounded DER reader. The `ber` and `cer` features
+//! expose distinct codecs; neither changes the DER rules. Use the standalone
+//! `brynja-encoding-der` crate for schema-directed DER writing.
+//!
+//! The [core] namespace supplies bounded cursors and workspaces, clearing
+//! region owners, provider contracts, clocks and security outcomes. It is
+//! not a validated FIPS module. [Protocol](protocol) handles TLS and DTLS
+//! record envelopes, not a TLS connection, handshake or certificate validation.
+//!
+//! The `hazmat-aes-block` and `hazmat-chacha20` features expose raw AES
+//! blocks and the IETF ChaCha20 stream. With `hazmat-aes-block`,
+//! `external-key-provider` adds AES-128/192/256 adapter operations, not
+//! a device driver. `general-sha512-t` adds nonstandard hash widths.
 //! Default-off family execution and batch features
 //! forward existing leaf APIs under [`crypto::sha2`], [`crypto::sha3`],
 //! [`crypto::kmac`], [`crypto::tuplehash`] and [`crypto::parallelhash`]. They do

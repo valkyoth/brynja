@@ -8,7 +8,7 @@ version = "0.11.0"
 
 [[package]]
 name = "brynja-crypto-cpu"
-version = "0.3.0"
+version = "0.4.0"
 
 [[package]]
 name = "brynja-general-sha512-t-consumer"
@@ -32,7 +32,7 @@ version = "0.1.1"
 
 [[package]]
 name = "brynja-hash-sha2"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "brynja-core",
  "brynja-crypto-cpu",

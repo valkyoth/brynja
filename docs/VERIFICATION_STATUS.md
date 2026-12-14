@@ -4,7 +4,22 @@ For package availability, see the [official crate directory](../README.md#worksp
 The evidence below describes specific builds and milestones; publishing their
 crates at the v0.30.6 checkpoint did not expand any verification claim.
 
-## DER extended values (v0.34.3, in development)
+## HKDF and the X.690 public checkpoint (v0.35.3 candidate)
+
+The [20 packaged HKDF executables](../assurance/hkdf-public-api/v0.35.3-platforms.tsv)
+passed five tests each on Linux x86-64, ARM64 and RV64, macOS ARM64 and
+Windows x64 MSVC. Each host ran both modern import paths for Rust 1.90.0
+and 1.100.1. These are portable functional checks, not timing measurements,
+enclave runs or independent validation. See [the test contract](assurance/hkdf-public-api.md).
+
+The [signed v0.35.2 milestone](../release-notes/RELEASE_NOTES_0.35.2.md)
+closed joint acceptance of [DER, BER and CER](x690.md) after the scoped
+DER schema and guarded writer, shared ASN.1 extraction, and BER and CER
+reader/writer releases. The v0.35.3 checkpoint verifies the original records
+and unchanged inputs; it does not claim nine new one-hour runs.
+The full Japanese CEX operand table is still outside the supported profile.
+
+## DER extended values (v0.34.3, internally tagged)
 
 The [packaged tests](../release-notes/RELEASE_NOTES_0.34.3.md) cover the nine
 existing string and time profiles and the exact binary, decimal and special

@@ -18,15 +18,27 @@ The passing scoped pentest/retest requirement also applies to development
 releases, including 0.26.x. This does not change the separate crates.io
 checkpoint cadence or require a full cryptographic campaign for each tag.
 
-For the remaining internal X.690 milestones through v0.35.1, set
-`deferred_codec_evidence = "0.35.2"` in the final check plan. The bounded
-BER check and the joint hour-long runs remain outstanding. Keep all other
-ordinary codec checks for each tag.
-At [v0.35.2](../RELEASE_PLAN.md#v0352---complete-standalone-cer-and-joint-x690-acceptance)
-remove the marker and require separate DER, BER and CER evidence checks
-on the same candidate. This is the v0.34.13 obligation under its new number.
-At the v0.35.3 publication checkpoint, require the same evidence checks
-again. Reuse matching results; do not carry them over changed codec inputs.
+The [v0.35.2](../RELEASE_PLAN.md#v0352---complete-standalone-cer-and-joint-x690-acceptance)
+internal tag closed the old X.690 deferral, including the bounded BER check.
+The [v0.35.3-only verifier](../../scripts/release/x690_checkpoint.py) checks
+the original records against that exact signed tag and requires matching
+crate sources, dependency closure, build settings and test inputs. It allows
+README edits outside compiled inputs and only the planned, unrelated version
+bumps in the workspace manifest and lock. A mismatch blocks reuse. These are
+the original results, not new runs, and the original local records are needed.
+
+For the v0.35.3 registry rehearsal, populate the pinned sparse cache once,
+then run the offline check from a clean checkout. Neither command uploads:
+
+```sh
+cargo +1.100.1 fetch --locked --manifest-path assurance/registry-checkpoint/Cargo.toml
+python3 scripts/release/check-registry-consumer.py
+```
+
+This stages [the selected archives](../CRATE_VERSION_MATRIX.md) and uses the
+exact published bytes for the seven retained packages and `sanitization`. It
+checks both Rust endpoints outside the workspace without path overrides.
+Registry availability, ownership, approval and signing are separate checks.
 
 If GitHub finds a problem, fix and test that problem, update any affected review
 disposition, push again and wait for green. Do not automatically repeat completed
@@ -65,9 +77,9 @@ do not grow it after completion merely to add confidence. It is a list of existi
 commands and their limits, not another evidence framework.
 
 ```sh
-scripts/tag_gate.sh v0.25.3 --list
-scripts/tag_gate.sh v0.25.3
-scripts/tag_gate.sh v0.25.3 --check release-regressions
+scripts/tag_gate.sh v0.35.3 --list
+scripts/tag_gate.sh v0.35.3
+scripts/tag_gate.sh v0.35.3 --check release-regressions
 ```
 
 `--list` executes nothing. The full finite list requires a clean committed
@@ -103,7 +115,7 @@ stage is internal, so no crates.io uploads are selected. See the
 ## Publication does not run the gate again
 
 ```sh
-python3 scripts/release/release_crates.py --version 0.25.3
+python3 scripts/release/release_crates.py --version 0.35.3
 ```
 
 Publishing is an owner-authorized operation after the sequence above. The owner

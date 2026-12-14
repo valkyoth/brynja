@@ -1,4 +1,5 @@
 """Extracted facade hosted/static Keccak batches; no new qualification claim."""
+import facade_archive_catalog as archives
 import json
 from pathlib import Path
 import re
@@ -12,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FEATURES = ['keccak-batch', 'keccak-hardened-batch']
 FAMILIES = {'keccak-batch': ('benchmark.rs', 'KECCAK_BATCH_ACCEPTANCE'),
             'hardened-keccak-batch': ('request.rs', 'HARDENED_KECCAK_BATCH')}
-HOST = ('host = { package="brynja-crypto-cpu-std", version="=0.2.0", '
+HOST = (f'host = {{ package="brynja-crypto-cpu-std", version="={archives.version("brynja-crypto-cpu-std")}", '
         'default-features=false, features=["keccak-batch", "keccak-hardened-batch"] }\n')
 
 

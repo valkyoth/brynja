@@ -13,7 +13,7 @@ dependencies = [
 
 [[package]]
 name = "brynja-cipher-chacha"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "brynja-core",
  "brynja-crypto-cpu",
@@ -25,7 +25,7 @@ version = "0.11.0"
 
 [[package]]
 name = "brynja-crypto-cpu"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "brynja-core",
 ]

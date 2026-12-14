@@ -47,7 +47,8 @@ def graph(document, roots, consumer, *, compiled=False, unified=False):
 
 
 def manifest(consumer, roots, *, compiled=False, unified=False):
-    extra = ('host={package="brynja-crypto-cpu-std", version="=0.3.0", default-features=false, '
+    extra = (f'host={{package="brynja-crypto-cpu-std", version="={api.archives.version("brynja-crypto-cpu-std")}", '
+             'default-features=false, '
              'features=["strict-hmac-acceleration"]}\n') if unified else ''
     api.manifest(consumer, roots, 'brynja-strict', ['acceleration'] if compiled else [], extra=extra)
 
@@ -196,7 +197,7 @@ def execute(directory, toolchain, native):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--toolchain', default='1.99.1')
+    parser.add_argument('--toolchain', default='1.100.1')
     parser.add_argument('--native-kernel', choices=('sha256', 'sha512', 'keccak'), action='append', default=[])
     args = parser.parse_args()
     api.require(len(args.native_kernel) == len(set(args.native_kernel)), 'duplicate native route')

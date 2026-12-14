@@ -4,9 +4,9 @@
 </p>
 
 <div align="center">
-  <a href="https://github.com/valkyoth/brynja/tree/main/crates/brynja-mac-poly1305">Source (unpublished)</a>
+  <a href="https://crates.io/crates/brynja-mac-poly1305">Crates.io</a>
   |
-  <a href="https://github.com/valkyoth/brynja/blob/main/crates/brynja-mac-poly1305/src/lib.rs">API source</a>
+  <a href="https://docs.rs/brynja-mac-poly1305">Docs.rs</a>
   |
   <a href="https://github.com/valkyoth/brynja/blob/main/docs/RELEASE_PLAN.md">Release Plan</a>
   |
@@ -26,14 +26,15 @@
 # brynja-mac-poly1305
 
 > [Official Brynja crate directory](https://github.com/valkyoth/brynja#workspace) · [Modern façade on crates.io](https://crates.io/crates/brynja).
-> In the development checkout, enable `poly1305` on the façade for `brynja::crypto::poly1305`, or depend on this leaf directly. Neither the leaf nor the façade feature is published yet.
+> Enable `poly1305` on `brynja` for `brynja::crypto::poly1305`, or use this standalone crate directly. Use a fresh one-time key for every message.
 
 | Capability | Implemented | Independent verification |
 | --- | --- | --- |
 | Portable streaming Poly1305, full 16-byte tags | ✅ Implemented | ❌ Not independently verified |
-| Explicit Linux / Windows MSVC x86-64 AVX2 message owner (development checkout) | ✅ Implemented | ❌ Not independently verified |
-| Explicit AArch64 Linux/macOS NEON message owner (development checkout) | ✅ Implemented | ❌ Not independently verified |
-| ChaCha20-Poly1305 or key derivation | Not provided | Not applicable |
+| Explicit Linux / Windows MSVC x86-64 AVX2 message owner | ✅ Implemented | ❌ Not independently verified |
+| Explicit AArch64 Linux/macOS NEON message owner | ✅ Implemented | ❌ Not independently verified |
+| Explicit RV64 Linux vector message owner (standalone only) | ✅ Implemented | ❌ Not independently verified |
+| ChaCha20-Poly1305 or key derivation | ❌ Not provided by this crate | Not applicable |
 
 Use a fresh, unpredictable 32-byte one-time key for **every** message. Never
 use a long-lived application key directly. `OneTimeKey::new` takes a mutable
@@ -52,6 +53,14 @@ protection, encryption or message framing. Clearing does not cover registers,
 spills, forgotten owners, aborts or caller-created copies. The two reviewed
 Linux x86-64 builds also copied the owner state when moving it into verification;
 do not assume earlier stack copies were erased.
+
+Use the façade or the smaller standalone package:
+
+```sh
+cargo add brynja --no-default-features --features poly1305
+# Or:
+cargo add brynja-mac-poly1305 --no-default-features
+```
 
 ```rust
 use brynja_mac_poly1305::{Error, OneTimeKey};

@@ -1,4 +1,5 @@
 """Independent TupleHash corpus and lifecycle tests through extracted facades."""
+import facade_archive_catalog as archives
 import importlib.util
 import json
 from pathlib import Path
@@ -10,7 +11,7 @@ from facade_keccak_cases import require_runtime_rejection
 
 ROOT = Path(__file__).resolve().parents[2]
 FEATURES = ['tuplehash-runtime-execution']
-HOST = ('host = { package="brynja-crypto-cpu-std", version="=0.2.0", '
+HOST = (f'host = {{ package="brynja-crypto-cpu-std", version="={archives.version("brynja-crypto-cpu-std")}", '
         'default-features=false, features=["runtime-execution"] }\n')
 SOURCES = {'main.rs', 'selection.rs', 'dispatch.rs', 'scoped_accelerated.rs'}
 TESTS = {'scoped_accelerated.rs', 'scoped_accelerated/xof.rs'}

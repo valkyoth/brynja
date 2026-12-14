@@ -23,7 +23,7 @@ SOURCE_IMPORTERS = {
     Path("crates/brynja-cipher-aes/src/aes.rs"): "f7f7a749d3f89803196691949ea8ad3c49ddecd6b4ba571b41528c39970d0b11",
     Path("crates/brynja-aead-gcm/src/aes_gcm/portable/tests.rs"): "66248684c33c2ae0b749cb8ca1e90ccadae216da8577df22fb9dc06493f801e5",
     Path("crates/brynja-universal-hash-ghash/src/ghash/runtime.rs"): "808c57058a7788cda8a80ba34650c71d7c0985aae949fb8b7d755a0806db13fa",
-    Path("crates/brynja-crypto/src/hkdf/derive.rs"): "fe56007ccb5c962208c135f6790c5ecf6881fbb9aaa8201e1ab4e7f3fcfb4d17",
+    Path("crates/brynja-crypto/src/hkdf/derive.rs"): "3d2f39190311fb3a15bd924ad86ab6fd2ed6b00973bf657228befcd77e63b32d",
     Path("crates/brynja-crypto/src/hkdf/parameters.rs"): "d9ece8ba8aaab548e38de6cdacc42c175cba648ebc41acc7d70e250792659b69",
     Path("crates/brynja-crypto/tests/aes128_provider.rs"): "7e2b411addf5c29c3c47b56594597377f3425dd829ac1adf44f4a00416d08269",
     Path("crates/brynja-crypto/tests/aes192_provider.rs"): "700de3467f5d59ea5d9a2e132e2aa2a5aee854e18a6f74fce034f7f76b16a74a",

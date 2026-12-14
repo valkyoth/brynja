@@ -59,7 +59,7 @@ Brynja is not FIPS 140-3 validated. Threading and project tests do not constitut
 independent verification. This `std` package is absent from the modern facade's
 defaults, bare-metal builds and FIPS module boundaries.
 
-## Use from a checkout
+## Installation
 
 On Apple Silicon macOS, the distinct default-off `macos-resident` feature adds
 `macos_resident::Session`. It uses preacquired guarded, wired, fork-excluded

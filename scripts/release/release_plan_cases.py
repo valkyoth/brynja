@@ -1,16 +1,74 @@
 """Candidate and publication plan coverage for scoped releases."""
 
+import csv
+import json
+import re
+import shutil
 import tomllib
+from unittest.mock import patch
+
+import x690_checkpoint as checkpoint
+import registry_baseline
 
 import release_crates as publisher
 import scoped_release as scoped
 
 
 class ReleasePlanCases:
-    def test_joint_x690_internal_milestone_is_scoped_and_does_not_publish(self):
-        plan = scoped.load('0.35.2')
+    def test_version_matrix_matches_upload_order_and_retained_versions(self):
+        release = tomllib.loads((scoped.ROOT / 'release-crates.toml').read_text())
+        matrix = (scoped.ROOT / 'docs/CRATE_VERSION_MATRIX.md').read_text()
+        selected, rest = matrix.split('## Retained versions', 1)
+        retained, rest = rest.split('## Not for publication', 1)
+        private = rest.split('\n\n')[1]
+        rows = release['crates']
+        self.assertEqual(re.findall(r'^\| `([\w-]+)` \| (\S+) \| (\S+) \|', selected, re.M),
+                         [(n, release['release']['baseline'] if n == 'brynja' else
+                           'New' if rows[n]['change'] == 'initial' else rows[n]['previous_version'],
+                           rows[n]['version']) for n in publisher.publish_plan(release)])
+        self.assertCountEqual(re.findall(r'^\| `([\w-]+)` \| (\S+) \|', retained, re.M),
+                              [(n, r['version']) for n, r in rows.items() if r['change'] == 'unchanged'])
+        self.assertCountEqual(re.findall(r'`([\w-]+)`', private),
+                              [n for n, r in rows.items() if r['change'] in ('unpublished', 'repository')])
+
+    def test_published_baseline_requires_unique_matching_non_yanked_entries(self):
+        row = dict(name='example', vers='1.0.0', cksum='a' * 64, yanked=False)
+        def verify(data):
+            return registry_baseline.archived_index(data, row['name'], row['vers'], row['cksum'])
+
+        def encode(**values):
+            return b'1.0.0\0' + json.dumps({**row, **values}).encode() + b'\0'
+
+        self.assertEqual(json.loads(verify(encode())), row)
+        for data in (b'', encode() * 2, encode(name='another'), encode(vers='1.0.1'),
+                     encode(cksum='b' * 64), encode(yanked=True)):
+            with self.assertRaises(ValueError):
+                verify(data)
+
+    def test_hkdf_checkpoint_covers_both_routes_on_each_platform(self):
+        targets = ('x86_64-unknown-linux-gnu', 'aarch64-unknown-linux-musl', 'aarch64-apple-darwin',
+                   'riscv64gc-unknown-linux-gnu', 'x86_64-pc-windows-msvc')
+        with (scoped.ROOT / 'assurance/hkdf-public-api/v0.35.3-platforms.tsv').open() as stream:
+            rows = list(csv.DictReader(stream, delimiter='\t'))
+        self.assertCountEqual([(r['target'], r['rust'], r['import']) for r in rows],
+                              [(t, v, p) for t in targets for v in ('1.90.0', '1.100.1')
+                               for p in ('direct', 'facade')])
+        for row in rows:
+            self.assertEqual((row['tests'], row['result']), ('5', 'PASS'))
+            self.assertRegex(row['executable_sha256'], r'^[0-9a-f]{64}$')
+
+    def test_hkdf_and_x690_public_checkpoint_rehearses_only_the_reviewed_plan(self):
+        plan = scoped.load('0.35.3')
         commands = {check['id']: check['command'] for check in plan['checks']}
-        self.assertEqual(len(commands), 66)
+        self.assertEqual(len(commands), 70)
+        self.assertIn('HKDF-SHA3', plan['scope'])
+        for kind in ('der', 'ber', 'cer', 'ber-bounded'):
+            check = 'ber-bounded-evidence' if kind == 'ber-bounded' else kind + '-acceptance-evidence'
+            self.assertEqual(commands[check], ['python3', 'scripts/release/x690_checkpoint.py', kind])
+        self.assertEqual(commands['registry-consumer'], ['python3', 'scripts/release/check-registry-consumer.py'])
+        self.assertIn('crate-readmes', plan['ci_checks'])
+        self.assertIn('crate-readme-controls', plan['ci_checks'])
+        self.assertIn('assurance/crate-readmes/Cargo.toml', commands['crate-readme-examples'])
         self.assertIn('standalone canonical CER reader', plan['scope'])
         self.assertIn('canonical CER writing', plan['scope'])
         self.assertIn('cer-writer', plan['ci_checks'])
@@ -96,7 +154,7 @@ class ReleasePlanCases:
         self.assertEqual(commands['facade-integration'],
             ['cargo', 'check', '--locked', '-p', 'brynja', '--no-default-features'])
         self.assertEqual(set(plan['ci_checks']), set(commands) -
-                         {'der-acceptance-evidence', 'ber-acceptance-evidence', 'cer-acceptance-evidence',
+                         {'registry-consumer', 'crate-readme-examples', 'der-acceptance-evidence', 'ber-acceptance-evidence', 'cer-acceptance-evidence',
                           'ber-bounded-evidence', 'chacha20poly1305-packaged-endpoints', 'aes-leaf-identity',
                           'sbom', 'dependency-policy', 'advisories', 'gmac-public-consumer',
                           'aead-packaged-endpoints', 'ghash-package-controls', 'ghash-packaged-endpoints',
@@ -160,11 +218,11 @@ class ReleasePlanCases:
                                  or 'check-aes-kani.py' in arg
                                  or 'check-aes-dataflow.py' in arg for arg in command))
         release = tomllib.loads((scoped.ROOT / 'release-crates.toml').read_text())
-        self.assertEqual(release['release']['version'], '0.35.2')
+        self.assertEqual(release['release']['version'], '0.35.3')
         self.assertEqual(release['release']['baseline'], '0.30.6')
-        self.assertEqual(release['crates']['brynja']['previous_version'], '0.35.1')
+        self.assertEqual(release['crates']['brynja']['previous_version'], '0.35.2')
         self.assertEqual(release['crates']['brynja']['change'], 'code')
-        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2', '0.31.3', '0.32.0', '0.32.1', '0.32.2', '0.33.0', '0.33.1', '0.33.2', '0.34.0', '0.34.1', '0.34.2', '0.34.3', '0.34.4', '0.34.5', '0.34.6', '0.34.7', '0.34.8', '0.34.9', '0.34.10', '0.35.0', '0.35.1', '0.35.2'])
+        self.assertEqual(release['release']['cumulative_milestones'], ['0.31.0', '0.31.1', '0.31.2', '0.31.3', '0.32.0', '0.32.1', '0.32.2', '0.33.0', '0.33.1', '0.33.2', '0.34.0', '0.34.1', '0.34.2', '0.34.3', '0.34.4', '0.34.5', '0.34.6', '0.34.7', '0.34.8', '0.34.9', '0.34.10', '0.35.0', '0.35.1', '0.35.2', '0.35.3'])
         for name in ('brynja-encoding-ber', 'brynja-encoding-cer', 'brynja-encoding-der'):
             self.assertLess(publisher.PUBLISH_ORDER.index('brynja-encoding-asn1'), publisher.PUBLISH_ORDER.index(name))
             self.assertLess(publisher.PUBLISH_ORDER.index(name), publisher.PUBLISH_ORDER.index('brynja'))
@@ -172,8 +230,8 @@ class ReleasePlanCases:
             self.assertIn(name, packages)
             self.assertIn(name, commands['crypto-format'])
             self.assertEqual(release['crates'][name]['previous_version'], 'unpublished')
-            self.assertEqual(release['crates'][name]['change'], 'code')
-            self.assertFalse(release['crates'][name]['publish'])
+            self.assertEqual(release['crates'][name]['change'], 'initial')
+            self.assertTrue(release['crates'][name]['publish'])
         self.assertIn('standalone portable Poly1305', plan['scope'])
         for name in ('brynja-cipher-aes', 'brynja-universal-hash-ghash'):
             self.assertLess(publisher.PUBLISH_ORDER.index(name), publisher.PUBLISH_ORDER.index('brynja-aead-gcm'))
@@ -186,10 +244,9 @@ class ReleasePlanCases:
         self.assertIn('Portable GHASH', plan['scope'])
         self.assertIn('Portable RFC 8439 ChaCha20', plan['scope'])
         self.assertFalse(any('--differential' in cmd for cmd in commands.values()))
-        self.assertEqual(release['release']['stage'], 'internal')
-        self.assertTrue(release['release']['exceptional'])
-        self.assertIn('opt-in CER facade and joint X.690 acceptance',
-                      release['release']['exception_reason'])
+        self.assertEqual(release['release']['stage'], 'public')
+        self.assertFalse(release['release']['exceptional'])
+        self.assertEqual(release['release']['exception_reason'], '')
         self.assertLess(publisher.PUBLISH_ORDER.index('brynja-encoding-der'),
                         publisher.PUBLISH_ORDER.index('brynja-pki'))
         self.assertEqual(release['crates']['brynja-crypto-cpu']['change'], 'code')
@@ -204,15 +261,73 @@ class ReleasePlanCases:
         self.assertIn('Linux/macOS ARM64 AES/PMULL', plan['scope'])
         self.assertFalse(any('check-paired-timing.py' in arg or 'check-paired-archives.py' in arg
                              for command in commands.values() for arg in command))
-        self.assertFalse(any(row['publish'] for row in release['crates'].values()))
-        for name in ('brynja-core', 'brynja-crypto'):
-            with self.subTest(name=name):
-                entry = release['crates'][name]
-                self.assertEqual(entry['change'], 'code' if name == 'brynja-crypto' else 'unchanged')
-                self.assertEqual(entry['version'], entry['previous_version'])
-        self.assertIn('brynja-legacy-hkdf', release['crates'])
+        selected = publisher.publish_plan(release)
+        self.assertEqual(len(selected), 34)
+        self.assertEqual(selected[-1], 'brynja')
+        self.assertEqual({name for name in selected if release['crates'][name]['change'] == 'initial'},
+            {'brynja-encoding-asn1', 'brynja-encoding-ber', 'brynja-encoding-cer', 'brynja-encoding-der',
+             'brynja-aead-chacha20poly1305', 'brynja-mac-poly1305'})
+        for name in ('brynja-core', 'brynja-hash-core', 'brynja-protocol', 'brynja-legacy-md5',
+                     'brynja-legacy-sha1', 'brynja-legacy-hmac', 'brynja-legacy-hkdf'):
+            entry = release['crates'][name]
+            self.assertNotIn(name, selected)
+            self.assertEqual(entry['version'], entry['previous_version'])
+        for name in ('brynja-crypto', 'brynja-crypto-cpu', 'brynja-pki'):
+            self.assertIn(name, selected)
+            self.assertEqual(release['crates'][name]['version'], '0.4.0')
         order = publisher.PUBLISH_ORDER
         self.assertLess(order.index('brynja-legacy-hmac'), order.index('brynja-legacy-hkdf'))
+
+    def test_codec_reuse_is_only_for_this_public_checkpoint(self):
+        for version, stage in (('0.35.2', 'public'), ('0.35.3', 'internal'), ('0.35.3-rc.1', 'public'),
+                               ('0.35.4', 'public'), ('0.36.0', 'public')):
+            with self.subTest(version=version, stage=stage), self.assertRaisesRegex(ValueError, 'only authorized'):
+                checkpoint.compare_inputs(self.root, self.root,
+                    {'release': dict(version=version, milestone='0.35.3', stage=stage)})
+        with patch.object(checkpoint, 'git', return_value='wrong tag'), self.assertRaisesRegex(ValueError, 'tag'):
+            checkpoint.signed_snapshot(self.root, self.root / 'tag')
+        with patch.object(checkpoint, 'git', side_effect=[
+                checkpoint.OBJECT + '\n' + checkpoint.COMMIT, ValueError('bad signature')]) as verify:
+            with self.assertRaisesRegex(ValueError, 'bad signature'):
+                checkpoint.signed_snapshot(self.root, self.root / 'tag')
+            verify.assert_called_with(self.root, 'verify-tag', checkpoint.OBJECT)
+
+    def test_codec_reuse_rejects_build_source_and_dependency_drift(self):
+        for folder in checkpoint.TREES:
+            (self.root / folder).mkdir(parents=True)
+        for file in checkpoint.FILES:
+            self.write(file, 'frozen')
+        self.write('Cargo.toml', '[workspace.dependencies]\nbrynja-crypto = { path = "crates/brynja-crypto", version = "=0.3.0" }\n')
+        self.write('Cargo.lock', '[[package]]\nname = "brynja-crypto"\nversion = "0.3.0"\n')
+        self.write('crates/brynja-core/src/lib.rs', 'core')
+        self.write('assurance/der-fuzz/Cargo.lock', 'pinned')
+        base = self.root / 'original'
+        for file in (*checkpoint.FILES, 'Cargo.toml', 'Cargo.lock'):
+            (base / file).parent.mkdir(exist_ok=True, parents=True)
+            shutil.copyfile(self.root / file, base / file)
+        for folder in checkpoint.TREES:
+            shutil.copytree(self.root / folder, base / folder)
+        plan = dict(release=dict(version='0.35.3', milestone='0.35.3', stage='public'),
+                    crates={'brynja-crypto': dict(publish=True, version='0.4.0')})
+        for path in ('Cargo.toml', 'Cargo.lock'):
+            self.write(path, (base / path).read_text().replace('0.3.0', '0.4.0'))
+        self.write('crates/brynja-encoding-ber/README.md', 'documentation only')
+        checkpoint.compare_inputs(self.root, base, plan)
+        for path in ('Cargo.toml', 'Cargo.lock', '.cargo/config.toml', 'rust-toolchain.toml',
+                     'crates/brynja-core/src/lib.rs', 'crates/brynja-encoding-der/build.rs',
+                     'crates/brynja-encoding-cer/Cargo.toml', 'crates/brynja-encoding-ber/src/new.rs',
+                     'crates/brynja-encoding-asn1/src/lib.rs', 'assurance/der-fuzz/Cargo.lock',
+                     'assurance/der-fuzz/seeds/input.hex', *checkpoint.FILES[:2]):
+            with self.subTest(path=path):
+                target = self.root / path
+                original = target.read_bytes() if target.exists() else None
+                self.write(path, 'changed')
+                with self.assertRaisesRegex(ValueError, 'input changed|workspace change'):
+                    checkpoint.compare_inputs(self.root, base, plan)
+                if original is not None:
+                    target.write_bytes(original)
+                else:
+                    target.unlink()
 
     def test_aes_ci_endpoints_fetch_before_offline_consumers(self):
         workflow = (scoped.ROOT / '.github/workflows/ci.yml').read_text()

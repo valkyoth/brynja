@@ -129,12 +129,13 @@ green implementation rows do not authorize publication.
 | Raw AES-128/192/256 single blocks | ✅ Implemented | `brynja-cipher-aes` | ❌ Not independently verified |
 | AES external-key adapter contracts (no device driver) | ✅ Implemented | `brynja-cipher-aes` | ❌ Not independently verified |
 | Raw IETF ChaCha20 (RFC 8439) | ✅ Implemented | `brynja-cipher-chacha` | ❌ Not independently verified |
-| One-time Poly1305 (RFC 8439) | ✅ Implemented in the development checkout | `brynja-mac-poly1305` | ❌ Not independently verified |
-| Detached ChaCha20-Poly1305 (RFC 8439) | ✅ Implemented in the development checkout | `brynja-aead-chacha20poly1305` | ❌ Not independently verified |
+| One-time Poly1305 (RFC 8439) | ✅ Implemented | `brynja-mac-poly1305` | ❌ Not independently verified |
+| Detached ChaCha20-Poly1305 (RFC 8439) | ✅ Implemented | `brynja-aead-chacha20poly1305` | ❌ Not independently verified |
 | GHASH over pre-framed blocks (not a MAC) | ✅ Implemented | `brynja-universal-hash-ghash` | ❌ Not independently verified |
 | Detached AES-GCM (AES-128/192/256) | ✅ Implemented | `brynja-aead-gcm` | ❌ Not independently verified |
 | GMAC authentication (AES-128/192/256) | ✅ Implemented | `brynja-aead-gcm` | ❌ Not independently verified |
-| HKDF over six SHA-2 identities, including TLS 1.3 label framing | ✅ Implemented | `brynja-crypto` | ❌ Not independently verified |
+| HKDF Extract/Expand (SHA3-224/256/384/512 and all six named SHA-2 identities) | ✅ Implemented | `brynja-crypto` | ❌ Not independently verified |
+| TLS 1.3 HKDF label framing (six named SHA-2 identities only) | ✅ Implemented | `brynja-crypto` | ❌ Not independently verified |
 
 Use AES-GCM for authenticated encryption, GMAC for authentication without encryption, and raw AES, ChaCha20 or GHASH only inside a construction that specifies them. ChaCha20 here is a stream cipher, not ChaCha20-Poly1305 or XChaCha20. HKDF label framing is not a TLS key schedule.
 
@@ -169,10 +170,17 @@ authorization to publish.
 | Capability | Implementation status | Owning crate | Independent verification |
 | --- | --- | --- | --- |
 | TLS and DTLS record-envelope parsing and encoding | ✅ Implemented | `brynja-protocol` | ❌ Not independently verified |
-| Bounded DER framing and admitted canonical ASN.1 values | ✅ Implemented | `brynja-pki` | ❌ Not independently verified |
+| Strict DER reading, typed writing, explicit schemas and opt-in guarded output | ✅ Implemented | `brynja-encoding-der` | ❌ Not independently verified |
+| DER compatibility reader and admitted canonical ASN.1 values | ✅ Implemented | `brynja-pki` | ❌ Not independently verified |
 | Shared ASN.1 identifiers, primitive checks and character repertoires | ✅ Implemented | `brynja-encoding-asn1` | ❌ Not independently verified |
 | BER framing, typed codecs, public streams and opt-in guarded binary output | ✅ Implemented | `brynja-encoding-ber` | ❌ Not independently verified |
 | CER reading, canonical writing, public streams and opt-in guarded binary output | ✅ Implemented | `brynja-encoding-cer` | ❌ Not independently verified |
+
+The three codecs share the ASN.1 foundation, not a decoding policy. The
+Japanese JAPAN/MARC profile supports six agreed CEX commands; the remaining
+JIS C 6225:1979 command and operand table is not implemented. See the
+[codec guide](https://github.com/valkyoth/brynja/blob/main/docs/x690.md)
+for syntax, schema and storage choices.
 
 ### Security Foundations
 
@@ -227,7 +235,9 @@ crate's README provide usage examples and exact feature requirements.
 - [KMAC](crates/brynja-mac-kmac/README.md), [TupleHash](crates/brynja-hash-tuple/README.md),
   [ParallelHash](crates/brynja-hash-parallel/README.md): SP 800-185 constructions.
 - [HMAC](crates/brynja-mac-hmac/README.md) authenticates messages. [Modern HKDF](docs/assurance/hkdf-public-api.md)
-  derives keys; [legacy HKDF-SHA-1](crates/brynja-legacy-hkdf/README.md) is a separate compatibility crate.
+  derives keys. Select `brynja::crypto::hkdf::Sha3_256` explicitly for a new design using SHA3-256; keep the exact hash specified by existing protocols. [Legacy HKDF-SHA-1](crates/brynja-legacy-hkdf/README.md) is a separate compatibility crate.
+- [ChaCha20-Poly1305](crates/brynja-aead-chacha20poly1305/README.md): authenticated encryption with detached tags. [Poly1305](crates/brynja-mac-poly1305/README.md) alone needs a fresh key per message.
+- [DER](crates/brynja-encoding-der/README.md), [BER](crates/brynja-encoding-ber/README.md) and [CER](crates/brynja-encoding-cer/README.md): read and write ASN.1 using an explicitly chosen syntax.
 - [AES](crates/brynja-cipher-aes/README.md) and [ChaCha20](crates/brynja-cipher-chacha/README.md):
   single-block and stream primitives, respectively. Neither authenticates messages.
 - [AES-GCM and GMAC](crates/brynja-aead-gcm/README.md): choose the `aes-gcm` or `gmac` feature.
@@ -286,9 +296,10 @@ component verification or launch a repository-wide campaign.
 
 Checkpoint pentests look backwards over the complete delta since the previous
 public checkpoint, including every intermediate patch and remediation.
-For example, the next checkpoint covers all changes after `0.20.0` through
-`0.25.3`; the following covers changes after that checkpoint through the
-registered end of the `0.30.x` series. Exceptional pentests remain mandatory
+The [v0.35.3 candidate](release-notes/RELEASE_NOTES_0.35.3.md) covers the
+changes since the last public checkpoint, v0.30.6. Its
+[version matrix](docs/CRATE_VERSION_MATRIX.md) distinguishes new packages,
+updates and retained versions. Exceptional pentests remain mandatory
 for material security-boundary changes and serious findings.
 
 Findings, fixes, retests and residual limitations are recorded in
@@ -301,7 +312,7 @@ Detailed release-by-release history belongs in those reports and
 
 This is the **official Brynja crate directory**. The `brynja-` prefix alone does not establish project affiliation. Start at the [`brynja` façade on crates.io](https://crates.io/crates/brynja) for modern APIs. If you need a standalone primitive, hosted adapter or legacy implementation, follow its exact registry link below rather than guessing the name.
 
-Each package name links to its source README with features, examples and limitations. A registry link means the package has been published, **not** that a planned engine works or that it is independently verified. GitHub describes the development branch; use the matching tag or versioned docs.rs page for an installed release. The [feature guide](docs/facade-features.md) lists the façade flags; the [crate version matrix](docs/CRATE_VERSION_MATRIX.md) explains how versions are assigned.
+Each package name links to its source README with features, examples and limitations. Registry links identify the intended package pages, **not** proof of availability or verification. The ASN.1, DER, BER, CER, Poly1305 and ChaCha20-Poly1305 leaves are first included in the v0.35.3 publication plan. Until the matching release is on crates.io, use the reviewed checkout. Confirm the linked repository and owners before installing any new name. GitHub describes the development branch; use the matching tag or versioned docs.rs page for an installed release. The [feature guide](docs/facade-features.md) lists the façade flags; the [crate version matrix](docs/CRATE_VERSION_MATRIX.md) explains how versions are assigned.
 
 ### Start here and shared foundations
 
@@ -313,10 +324,10 @@ Each package name links to its source README with features, examples and limitat
 | [`brynja-hash-core`](crates/brynja-hash-core/README.md) | Hash/XOF interfaces and canonical bit strings | [crates.io](https://crates.io/crates/brynja-hash-core) |
 | [`brynja-protocol`](crates/brynja-protocol/README.md) | TLS/DTLS record-envelope framing | [crates.io](https://crates.io/crates/brynja-protocol) |
 | [`brynja-pki`](crates/brynja-pki/README.md) | Borrowed ASN.1/DER building blocks | [crates.io](https://crates.io/crates/brynja-pki) |
-| [`brynja-encoding-asn1`](crates/brynja-encoding-asn1/README.md) | Dependency-free shared identifier, number, OID and repertoire routines | Unpublished |
-| [`brynja-encoding-ber`](crates/brynja-encoding-ber/README.md) | Standalone bounded BER; opt in with `ber` or `ber-secret-output` on `brynja`. DER and PKI stay strict. | Unpublished |
-| [`brynja-encoding-cer`](crates/brynja-encoding-cer/README.md) | Standalone CER reader and writer. Opt in with `cer` or `cer-secret-output` on `brynja`. [Choosing a syntax](docs/x690.md). | Unpublished |
-| [`brynja-encoding-der`](crates/brynja-encoding-der/README.md) | DER framing, values and schemas; opt-in typed `secret-output` on the standalone crate | Unpublished |
+| [`brynja-encoding-asn1`](crates/brynja-encoding-asn1/README.md) | Dependency-free shared identifier, number, OID and repertoire routines | [crates.io](https://crates.io/crates/brynja-encoding-asn1) |
+| [`brynja-encoding-ber`](crates/brynja-encoding-ber/README.md) | Standalone bounded BER; opt in with `ber` or `ber-secret-output` on `brynja`. DER and PKI stay strict. | [crates.io](https://crates.io/crates/brynja-encoding-ber) |
+| [`brynja-encoding-cer`](crates/brynja-encoding-cer/README.md) | Standalone CER reader and writer. Opt in with `cer` or `cer-secret-output` on `brynja`. [Choosing a syntax](docs/x690.md). | [crates.io](https://crates.io/crates/brynja-encoding-cer) |
+| [`brynja-encoding-der`](crates/brynja-encoding-der/README.md) | DER framing, values and schemas; opt-in typed `secret-output` on the standalone crate | [crates.io](https://crates.io/crates/brynja-encoding-der) |
 | [`brynja-sanitization`](crates/brynja-sanitization/README.md) | Optional secret-storage adapter | [crates.io](https://crates.io/crates/brynja-sanitization) |
 
 ### Modern cryptography
@@ -329,10 +340,10 @@ Each package name links to its source README with features, examples and limitat
 | [`brynja-hash-parallel`](crates/brynja-hash-parallel/README.md) | ParallelHash and ParallelHashXOF | [crates.io](https://crates.io/crates/brynja-hash-parallel) |
 | [`brynja-mac-hmac`](crates/brynja-mac-hmac/README.md) | Modern HMAC | [crates.io](https://crates.io/crates/brynja-mac-hmac) |
 | [`brynja-mac-kmac`](crates/brynja-mac-kmac/README.md) | KMAC and KMACXOF | [crates.io](https://crates.io/crates/brynja-mac-kmac) |
-| [`brynja-aead-chacha20poly1305`](crates/brynja-aead-chacha20poly1305/README.md) | RFC 8439 authenticated encryption; portable by default, opt-in Linux/Windows MSVC x86-64 and Linux/macOS AArch64 pairs | Unpublished |
+| [`brynja-aead-chacha20poly1305`](crates/brynja-aead-chacha20poly1305/README.md) | RFC 8439 authenticated encryption; portable by default, opt-in Linux/Windows MSVC x86-64 and Linux/macOS AArch64 pairs | [crates.io](https://crates.io/crates/brynja-aead-chacha20poly1305) |
 | [`brynja-math-fixed`](crates/brynja-math-fixed/README.md) | Internal portable fixed-width unsigned arithmetic; no RSA operations | Unpublished |
 | [`brynja-math-prime-field`](crates/brynja-math-prime-field/README.md) | Internal typed prime-field arithmetic; no curve or key operations | Unpublished |
-| [`brynja-mac-poly1305`](crates/brynja-mac-poly1305/README.md) | Standalone Poly1305 one-time authenticator; portable by default, with opt-in AVX2, NEON and Linux RV64 vector owners | Unpublished |
+| [`brynja-mac-poly1305`](crates/brynja-mac-poly1305/README.md) | Standalone Poly1305 one-time authenticator; portable by default, with opt-in AVX2, NEON and Linux RV64 vector owners | [crates.io](https://crates.io/crates/brynja-mac-poly1305) |
 | [`brynja-cipher-aes`](crates/brynja-cipher-aes/README.md) | Raw AES block operations | [crates.io](https://crates.io/crates/brynja-cipher-aes) |
 | [`brynja-cipher-chacha`](crates/brynja-cipher-chacha/README.md) | Raw IETF ChaCha20 | [crates.io](https://crates.io/crates/brynja-cipher-chacha) |
 | [`brynja-universal-hash-ghash`](crates/brynja-universal-hash-ghash/README.md) | GHASH universal hashing | [crates.io](https://crates.io/crates/brynja-universal-hash-ghash) |
@@ -398,8 +409,8 @@ The project targets Linux, Windows, BSD, macOS, Android, iOS and bare-metal
 native execution and ISA qualification are separate evidence levels.
 RISC-V instruction results based on QEMU are not native hardware qualification.
 
-The [AES usage guide](docs/aes-usage.md) explains the current development
-checkout's portable, static, hosted and external-key APIs, caller-owned storage, tested
+The [AES usage guide](docs/aes-usage.md) explains the portable, static,
+hosted and external-key APIs, caller-owned storage, tested
 examples and explicit qualification limits.
 
 The v0.28.0 [portable GHASH development interface](docs/security-controls.md#portable-ghash-development-contract-v0280)
@@ -414,33 +425,33 @@ exercise the portable interface from unpacked Cargo archives on Rust 1.90.0 and 
 For runtime selection and the native versus emulated results, see the
 [v0.28.3 public API acceptance fixture](assurance/ghash-runtime-consumer/README.md).
 
-The checkout provides [portable AES-GCM](docs/assurance/aes-gcm-development.md)
+Brynja provides [portable AES-GCM](docs/assurance/aes-gcm-development.md)
 and [portable GMAC](docs/assurance/gmac-development.md) at all three AES key
 sizes. Enable `aes-gcm` or `gmac` on `brynja` or `brynja-crypto`; neither
 public raw primitive feature is required. Use separate keys for GCM and
 GMAC, and reserve sending nonce ranges in the application.
 
-The [v0.29.3 internal milestone](release-notes/RELEASE_NOTES_0.29.3.md)
-adds `aes-gcm-execution` and `gmac-execution`. Only the new owners under
+The [paired backends](release-notes/RELEASE_NOTES_0.29.3.md) are available
+with `aes-gcm-execution` and `gmac-execution`. Only the owners under
 `execution` require a complete pair: AES-NI/PCLMUL on Linux or Windows x86-64,
 or AES/PMULL on Linux ARM64 or Apple Silicon. Enabling
-either feature leaves ordinary constructors portable. This is not a
-crates.io release or a general constant-time qualification.
+either feature leaves ordinary constructors portable. The paired backends
+are not a general constant-time qualification.
 
 The [v0.29.4 consumer fixture](assurance/aead-installed-consumer/README.md)
 shows how to check the portable and paired APIs against known answers from
 installed downstream binaries. These checks do not confer FIPS validation.
 
-For portable RFC 8439 authenticated encryption in the development checkout,
+For portable RFC 8439 authenticated encryption,
 enable `chacha20poly1305` on `brynja` and use
-`brynja::crypto::chacha20poly1305::{Sealer, Opener}`. The published façade
-does not yet offer this feature.
+`brynja::crypto::chacha20poly1305::{Sealer, Opener}`. For explicit CPU pairs choose
+`chacha20poly1305-x86` or `chacha20poly1305-neon`. The separate `poly1305`
+feature exposes the one-time authenticator without encryption.
 
 The [portable RFC 8439 stream](docs/assurance/chacha20-development.md) is
 available from `brynja-cipher-chacha` or through `brynja_crypto::chacha20`.
-Enable `hazmat-chacha20` on the chosen dependency. The development branch
-also forwards that flag on `brynja`, at `brynja::crypto::chacha20`;
-the published `brynja 0.30.6` façade does not. SIMD owners remain leaf-only.
+Enable `hazmat-chacha20` on the chosen dependency, or on `brynja` for
+`brynja::crypto::chacha20`. Raw SIMD stream owners remain leaf-only.
 It is not ChaCha20-Poly1305: raw ciphertext has no integrity protection.
 The [installed consumer](assurance/chacha20-consumer/README.md) shows how to
 test both portable imports and the explicit SSE2 and NEON owners.
@@ -449,7 +460,7 @@ For authenticated encryption, use `brynja_aead_gcm::aes_gcm` with the `aes-gcm` 
 
 For framed GHASH blocks, enable `hazmat-ghash` in the [standalone GHASH crate](crates/brynja-universal-hash-ghash/README.md), or keep the existing `brynja_crypto::ghash` and `brynja::crypto::ghash` imports. The result is secret; it is not a MAC or a GCM tag.
 
-For raw AES blocks the development tree provides `brynja-cipher-aes` with
+For raw AES blocks use `brynja-cipher-aes` with
 the default-off `hazmat-aes-block` feature. The [standalone crate](crates/brynja-cipher-aes/README.md)
 and the existing `brynja_crypto::aes` and `brynja::crypto::aes` imports
 share the same AES-128/192/256 owners. This is not a message encryption mode.

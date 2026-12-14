@@ -1,33 +1,54 @@
-# Internal milestone; publication rehearsal belongs to the public checkpoint.
+# Scheduled public checkpoint. Rehearsal is local only; nothing uploads from the gate.
 schema = 1
-version = "0.35.2"
-scope = "Verify offline direct and default-off facade CER imports, joint X.690 interoperability and the strict PKI boundary. Require separate current DER, BER, CER and bounded BER evidence before signing. Verify canonical CER writing, exact transactional copies, bounded streaming, schema-directed ordering, segmentation, guarded ownership, cleanup and stable cross-codec output. Verify the standalone canonical CER reader, wire spans, 1000-octet segmentation, schema-directed ordering and isolated offline consumer. Verify standalone BER acceptance, default-off facade routes, X.690 semantic fixtures and independent strict DER behavior. Check bounded typed BER encoding, definite and indefinite public streams, guarded binary destinations, cleanup and caller-selected representations. Check typed and schema-aware BER decoding, constructed strings, retained byte ranges and exact end-of-input under cumulative limits. Check incremental BER framing with bounded definite and indefinite constructed values, the shared dependency-free ASN.1 foundation, and isolation from strict DER. Replay bounded DER and typed ASN.1 corpora through both the default DER leaf and PKI compatibility archive; verify known-length transactional public DER frame writes and unchanged output on failure; check strict typed reading and transactional writing for eight basic and 22 extended DER types, including the scoped JAPAN/MARC profile, with the remaining CEX table explicitly deferred until the standard is available. Check bounded schema-directed constructed reads and staged writes with explicit per-field string selection. Exercise the opt-in secret-output DER profile with guarded core destinations, private nesting, bounded sorting, cancellation and cleanup. Check short-Weierstrass complete addition, exceptional pairs and projective normalization and the known-difference Montgomery step on exhaustive public toy curves from the packaged field fixture; no production curve API. Test public field inversion, conditional negation and square roots with nonsquare rejection in the unpublished fixed-width prime-field foundation separately from RSA. Test batch inversion, all-or-nothing zero rejection, workspace clearing and strict subgroup scalar import and 512-bit reduction against independent integer answers. Test the unpublished fixed-limb integer foundation, double-width multiplication, Montgomery arithmetic and public modular exponentiation. Exercise the default-off secret-exponent path and its clearing output guard; no private RSA operation or timing qualification. Verify the packaged public RFC 8439 chain; retain opt-in standalone Poly1305 AVX2 on Linux and Windows MSVC x86-64, NEON on little-endian Linux/macOS AArch64, and RVV on RV64 Linux. Test paired SSE2/AVX2 and NEON ChaCha20-Poly1305 where supported; retain standalone portable Poly1305 and portable AEAD defaults. Portable RFC 8439 ChaCha20: RV64 stays scalar; no RVV AEAD pair. Native benchmarks and platform controls remain separate evidence, not timing qualification. Portable GHASH, Portable AES-GCM and Portable GMAC remain available. AES-NI/PCLMUL on Linux/Windows x86-64 and Linux/macOS ARM64 AES/PMULL remain explicit. Arm GHASH timing remains unresolved. RISC-V AES remains evidence-only and unadmitted. No registry publication."
-ci_checks = ["x690-acceptance","cer-reader-contract","cer-reader-archive","cer-writer","workspace-source-size","ber-framing-contract","ber-acceptance","codec-fuzz-controls","der-ownership","der-cleanup","der-ownership-core","der-ownership-adapter","prime-field-foundation","fixed-limb-foundation","rfc8439-packaged-chain","poly1305-native-record","chacha20poly1305-vectors","poly1305-vectors","sha256-policy","static-cpu-source-policy","chacha20-installed-controls","chacha20-parallel-owner","unsafe-policy","unsafe-regressions","aes-gcm-package-controls","crypto-tests","crypto-lint","crypto-format","facade-integration","hkdf-owner-contract","aes-owner-contract","aes-wide-owner-contract","aes-wide-api","aes-dataflow-regressions","aes-provider-api","registry-tests","release-regressions","release-metadata","release-plan","workspace-metadata","api-profiles","api-profile-tests","requirements","requirement-domain-tests","protocol-surfaces","package-plan"]
+version = "0.35.3"
+scope = "Verify HKDF-SHA3 and SHA-2 across both import routes, the protocol-label boundary, all crate READMEs and registry-only installation. Verify offline direct and default-off facade CER imports, joint X.690 interoperability and the strict PKI boundary. Verify original DER, BER, CER and bounded BER evidence against signed v0.35.2 with unchanged inputs. Verify canonical CER writing, exact transactional copies, bounded streaming, schema-directed ordering, segmentation, guarded ownership, cleanup and stable cross-codec output. Verify the standalone canonical CER reader, wire spans, 1000-octet segmentation, schema-directed ordering and isolated offline consumer. Verify standalone BER acceptance, default-off facade routes, X.690 semantic fixtures and independent strict DER behavior. Check bounded typed BER encoding, definite and indefinite public streams, guarded binary destinations, cleanup and caller-selected representations. Check typed and schema-aware BER decoding, constructed strings, retained byte ranges and exact end-of-input under cumulative limits. Check incremental BER framing with bounded definite and indefinite constructed values, the shared dependency-free ASN.1 foundation, and isolation from strict DER. Replay bounded DER and typed ASN.1 corpora through both the default DER leaf and PKI compatibility archive; verify known-length transactional public DER frame writes and unchanged output on failure; check strict typed reading and transactional writing for eight basic and 22 extended DER types, including the scoped JAPAN/MARC profile, with the remaining CEX table explicitly deferred until the standard is available. Check bounded schema-directed constructed reads and staged writes with explicit per-field string selection. Exercise the opt-in secret-output DER profile with guarded core destinations, private nesting, bounded sorting, cancellation and cleanup. Check short-Weierstrass complete addition, exceptional pairs and projective normalization and the known-difference Montgomery step on exhaustive public toy curves from the packaged field fixture; no production curve API. Test public field inversion, conditional negation and square roots with nonsquare rejection in the unpublished fixed-width prime-field foundation separately from RSA. Test batch inversion, all-or-nothing zero rejection, workspace clearing and strict subgroup scalar import and 512-bit reduction against independent integer answers. Test the unpublished fixed-limb integer foundation, double-width multiplication, Montgomery arithmetic and public modular exponentiation. Exercise the default-off secret-exponent path and its clearing output guard; no private RSA operation or timing qualification. Verify the packaged public RFC 8439 chain; retain opt-in standalone Poly1305 AVX2 on Linux and Windows MSVC x86-64, NEON on little-endian Linux/macOS AArch64, and RVV on RV64 Linux. Test paired SSE2/AVX2 and NEON ChaCha20-Poly1305 where supported; retain standalone portable Poly1305 and portable AEAD defaults. Portable RFC 8439 ChaCha20: RV64 stays scalar; no RVV AEAD pair. Native benchmarks and platform controls remain separate evidence, not timing qualification. Portable GHASH, Portable AES-GCM and Portable GMAC remain available. AES-NI/PCLMUL on Linux/Windows x86-64 and Linux/macOS ARM64 AES/PMULL remain explicit. Arm GHASH timing remains unresolved. RISC-V AES remains evidence-only and unadmitted. Publish only the selected archives, facade last, after separate approval."
+ci_checks = ["crate-readmes","crate-readme-controls","x690-acceptance","cer-reader-contract","cer-reader-archive","cer-writer","workspace-source-size","ber-framing-contract","ber-acceptance","codec-fuzz-controls","der-ownership","der-cleanup","der-ownership-core","der-ownership-adapter","prime-field-foundation","fixed-limb-foundation","rfc8439-packaged-chain","poly1305-native-record","chacha20poly1305-vectors","poly1305-vectors","sha256-policy","static-cpu-source-policy","chacha20-installed-controls","chacha20-parallel-owner","unsafe-policy","unsafe-regressions","aes-gcm-package-controls","crypto-tests","crypto-lint","crypto-format","facade-integration","hkdf-owner-contract","aes-owner-contract","aes-wide-owner-contract","aes-wide-api","aes-dataflow-regressions","aes-provider-api","registry-tests","release-regressions","release-metadata","release-plan","workspace-metadata","api-profiles","api-profile-tests","requirements","requirement-domain-tests","protocol-surfaces","package-plan"]
 
 [[checks]]
 id = "x690-acceptance"
 command = ["python3","scripts/pki/check-x690-consumer.py"]
 timeout_seconds = 300
 
-# These are final-only and require source-matched one-hour results.
+[[checks]]
+id = "crate-readmes"
+command = ["python3","scripts/repository/check-crate-readmes.py"]
+timeout_seconds = 60
+
+[[checks]]
+id = "crate-readme-controls"
+command = ["python3","scripts/repository/test-crate-readmes.py"]
+timeout_seconds = 60
+
+[[checks]]
+id = "crate-readme-examples"
+command = ["cargo","test","--locked","--manifest-path","assurance/crate-readmes/Cargo.toml","--doc"]
+fresh_cargo_target = true
+timeout_seconds = 300
+
+[[checks]]
+id = "registry-consumer"
+command = ["python3","scripts/release/check-registry-consumer.py"]
+timeout_seconds = 900
+
+# v0.35.3 only. Read the original one-hour results against signed v0.35.2.
 [[checks]]
 id = "der-acceptance-evidence"
-command = ["python3","scripts/pki/der_progress.py","--require-evidence"]
+command = ["python3","scripts/release/x690_checkpoint.py","der"]
 timeout_seconds = 30
 
 [[checks]]
 id = "ber-acceptance-evidence"
-command = ["python3","scripts/pki/codec_fuzz_progress.py","--require","ber"]
+command = ["python3","scripts/release/x690_checkpoint.py","ber"]
 timeout_seconds = 30
 
 [[checks]]
 id = "cer-acceptance-evidence"
-command = ["python3","scripts/pki/codec_fuzz_progress.py","--require","cer"]
+command = ["python3","scripts/release/x690_checkpoint.py","cer"]
 timeout_seconds = 30
 
 [[checks]]
 id = "ber-bounded-evidence"
-command = ["python3","scripts/pki/codec_fuzz_progress.py","--require","ber-bounded"]
+command = ["python3","scripts/release/x690_checkpoint.py","ber-bounded"]
 timeout_seconds = 30
 
 [[checks]]

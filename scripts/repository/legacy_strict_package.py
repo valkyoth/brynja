@@ -1,5 +1,6 @@
 """Separate Linux strict and Apple resident public legacy consumer profiles."""
 import json
+import facade_archive_catalog as archives
 import platform
 import re
 import shlex
@@ -40,8 +41,8 @@ def install(consumer, roots, family, resident=False):
     feature = 'macos-resident-acceleration' if resident else 'strict-acceleration'
     manifest = ('[workspace]\n[package]\nname="facade-consumer"\nversion="0.0.0"\nedition="2024"\n'
                 '[features]\nnative=[]\n[dependencies]\n'
-                f'{leaf}={{version="=0.1.1",default-features=false}}\n'
-                f'{leaf}-std={{version="=0.1.1",default-features=false,features=["{feature}"]}}\n'
+                f'{leaf}={{version="={archives.version(leaf)}",default-features=false}}\n'
+                f'{leaf}-std={{version="={archives.version(leaf + "-std")}",default-features=false,features=["{feature}"]}}\n'
                 '[patch.crates-io]\n')
     manifest += ''.join(f'{name}={{path={json.dumps(str(path))}}}\n' for name, path in roots.items())
     (consumer / 'Cargo.toml').write_text(manifest)
@@ -147,7 +148,7 @@ def execute(api, root, toolchain, native=False, resident=False):
     require_host(resident)
     env = api.clean_environment(root)
     api.cargo_environment.check(root / 'package-workspace', env)
-    packages = tuple(p for p in api.packaging.PACKAGING_PACKAGES if p[0] in shared.SUPPORT) + shared.ARCHIVES
+    packages = tuple(p for p in archives.specifications(api.packaging) if p[0] in shared.SUPPORT) + shared.ARCHIVES
     with patch.dict(api.os.environ, env, clear=True), patch.object(api.packaging, 'PACKAGING_PACKAGES', packages):
         roots = api.packaging.package_roots(root)
     cargo = ['cargo', '+' + toolchain]

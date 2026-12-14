@@ -18,8 +18,10 @@ MSVC. Record portable and accelerated coverage separately for each.
 ## ASN.1 release trains
 
 The [signed v0.34.10](../security/pentest/v0.34.10.md) closes BER internally.
-The following work is **planned**. Checkpoints publish only eligible new or
-changed packages, not every workspace crate. Intermediate tags stay internal.
+CER and the joint X.690 checks closed at [v0.35.2](../release-notes/RELEASE_NOTES_0.35.2.md).
+The [v0.35.3 checkpoint](CRATE_VERSION_MATRIX.md) is a candidate; subsequent
+trains are planned. Checkpoints publish only eligible new or changed
+packages, not every workspace crate. Intermediate tags stay internal.
 
 | Series | Deliverable | Next crates.io checkpoint |
 | --- | --- | --- |

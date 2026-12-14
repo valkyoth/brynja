@@ -40,7 +40,7 @@ dependencies = [
 
 [[package]]
 name = "brynja-legacy-md5-std"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "brynja-legacy-md5",
 ]
@@ -55,7 +55,7 @@ dependencies = [
 
 [[package]]
 name = "brynja-legacy-sha1-std"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "brynja-legacy-sha1",
 ]

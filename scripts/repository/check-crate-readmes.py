@@ -45,12 +45,24 @@ def header(reference, name, published):
         f'<a href="https://github.com/valkyoth/brynja/blob/main/crates/{name}/src/lib.rs">API source</a>')
 
 
+def status_table(body, name):
+    table = re.search(r'^\|[^\n]*[Ii]mplement[^\n]*[Ii]ndependent[^\n]*\n(?:^\|.*\n)+', body, re.M)
+    if not table or len(table[0].splitlines()) < 3:
+        raise ValueError(f'{name}: missing implementation and verification rows')
+    for row in table[0].splitlines()[2:]:
+        fields = [cell.strip() for cell in row.strip('|').split('|')]
+        if (len(fields) < 3 or (fields[-1] != 'Not applicable'
+                and (not fields[1].startswith(('✅', '❌', '🚧')) or not fields[-1].startswith('❌')))):
+            raise ValueError(f'{name}: ambiguous implementation or verification status: {row}')
+
+
 def validate(root=ROOT):
     paths = sorted((root / 'crates').glob('*/README.md'))
     expected = {path.parent / 'README.md' for path in (root / 'crates').glob('*/Cargo.toml')}
     if set(paths) != expected:
         raise ValueError('every crate must have one README')
     project = (root / 'README.md').read_text()
+    status_table(project, 'repository')
     published = listed_packages(project, {p.parent.name for p in expected})
     reference = project.split('# brynja\n', 1)[0]
     if (reference.count(f'src="{IMAGE}"') != 1 or '<img width="840"' not in reference
@@ -70,12 +82,16 @@ def validate(root=ROOT):
         row = release_crates[path.parent.name]
         registry_links = published[path.parent.name]
         if ((registry_links and manifest['package'].get('publish') is False)
-                or (not registry_links and row['previous_version'] != 'unpublished')):
+                or (not registry_links and (row['publish'] or row['previous_version'] != 'unpublished'))):
             raise ValueError('directory disagrees with package publication history: ' + str(path))
         expected_header = header(reference, path.parent.name, registry_links)
         if text.count(title) != 1 or text.split(title, 1)[0] != expected_header:
             raise ValueError('crate README shared header/title changed: ' + str(path))
         body = text.split(title, 1)[1]
+        status_table(body, path.parent.name)
+        if registry_links and re.search(
+                r'implemented in the development checkout|not (?:yet published|published yet)', body, re.I):
+            raise ValueError('stale implementation or registry status: ' + str(path))
         if (not body.startswith('\n' + DIRECTORY + '\n> ') or body.count(DIRECTORY) != 1
                 or not body.splitlines()[2].removeprefix('> ').strip()):
             raise ValueError('missing official directory or package-specific usage note: ' + str(path))

@@ -224,7 +224,7 @@ sha256 = "7378641f7297b8efcbae076208287977c1384b693451564ca307eb75f0653d1b"
 
 [[reviewed-source]]
 path = "assurance/der-foundation/ownership/Cargo.lock"
-sha256 = "ce2f91db4bcfb50292c6749c23250c61f1587cef9c88bf7c038150c6053e6b89"
+sha256 = "40541916a11e2b5a04313e6b231c53f1fd1a4629e0b83d47d04fc6fc3d721698"
 
 [[reviewed-source]]
 path = "assurance/der-foundation/ownership/Cargo.toml"
@@ -336,7 +336,7 @@ sha256 = "d8cc9d813ee10f191bac86b17c3804e1c10ff37380a6aa5e2edb7d315a51f4ce"
 
 [[reviewed-source]]
 path = "assurance/aes-owner-cleanup/Cargo.lock"
-sha256 = "ae673bcf23a49a051013708bf63ae48bcebdae53397f5e631626a5bc36d0af1d"
+sha256 = "687f89f19d6570dc63597e0f43105eb4fbec55605f0aead1ef2c2378b14f7d4a"
 
 [[reviewed-source]]
 path = "assurance/aes-owner-cleanup/src/lib.rs"
@@ -2092,11 +2092,11 @@ sha256 = "cf2cc557c24e895058d1dbfd2a43d2170ce188f75df8246d1cf5315c862a0e81"
 
 [[reviewed-source]]
 path = "assurance/sha2-hardened-api/Cargo.lock"
-sha256 = "1e41f7723b061778267a34afc470da5423d5ab3334ce4a49fa00eee81c9de9b2"
+sha256 = "0ce26ea36a5dbdb12e43fdbf8681e9ff40af5a08f72b27d22af998a889d98e7d"
 
 [[reviewed-source]]
 path = "assurance/sha2-hardened-api/Cargo.toml"
-sha256 = "82cbc8a1a162fd228ba34eb5245da25272aa71086b1d4a0bff699c62fb84e037"
+sha256 = "ec10d0b1260ddcdad3f575cef3ebfb846fd351ecf484b983c5101cf7dc33207e"
 
 [[reviewed-source]]
 path = "assurance/sha2-hardened-api/src/lib.rs"
@@ -2104,11 +2104,11 @@ sha256 = "26e3e9d90295152b610684797e26d2f93fc029d30ead379b802c25222b5a532a"
 
 [[reviewed-source]]
 path = "assurance/sha3-hardened-api/Cargo.lock"
-sha256 = "5f660525e30ff600c12dbf8debc54ba7d075a82da9038f9ecd5257041b61cd6f"
+sha256 = "9ebe249c3f3ce9da29c370aecf6e844bececfc5e093cb95db877467bfbc17aee"
 
 [[reviewed-source]]
 path = "assurance/sha3-hardened-api/Cargo.toml"
-sha256 = "c12bba1e860dc3ccb2e47e1da2765fdc73c5d6a2d34ab4d34004fe52ee04d910"
+sha256 = "98c7e6870126ad0588383aef033fc2e8ac93834bf0248a2e444936caf4085651"
 
 [[reviewed-source]]
 path = "assurance/sha3-hardened-api/src/lib.rs"
@@ -2320,7 +2320,7 @@ sha256 = "2753458ba00729f09991515926061de544a4ab3b21c0f03bf3c9d0f412c18bc5"
 
 [[reviewed-source]]
 path = "assurance/hmac-cleanup/Cargo.lock"
-sha256 = "6b6e3b425cb92a303e0d04d391c72e1d8512ada9902d95ebd351b6e19bef31da"
+sha256 = "ae38ada694b9fd6f2b7180ab70bb9cf4a4c82a52db4f3e6746f55989c99f4739"
 
 [[reviewed-source]]
 path = "assurance/hmac-cleanup/Cargo.toml"
@@ -2332,7 +2332,7 @@ sha256 = "abf2fc321571098f5489ddf45c9c71ac887b16022001472da41e010a0f544648"
 
 [[reviewed-source]]
 path = "assurance/hmac-engine-cleanup/Cargo.lock"
-sha256 = "2721de499e8045621ac16d2df7e206051115e68fa463c016b0c027db08906afb"
+sha256 = "ccaebf2d8354600ed062b0777f0e2685185955584d3f4c79ff9487f10f0e45d0"
 
 [[reviewed-source]]
 path = "assurance/hmac-engine-cleanup/Cargo.toml"
@@ -2344,7 +2344,7 @@ sha256 = "4a81e2afa4369f21bcb98f3c51953ddabd3e53bdb07f7aec301d6fce260c3342"
 
 [[reviewed-source]]
 path = "assurance/hmac-execution-cleanup/Cargo.lock"
-sha256 = "255df0317a463e3db0de348afaead23dc30aee42386bbc1eb3e5bffab42c4e8f"
+sha256 = "2df65ee47c037bfef1e7d910d8b8f2d94971ecc1e29b628fd2282e3b18535f36"
 
 [[reviewed-source]]
 path = "assurance/hmac-execution-cleanup/Cargo.toml"
@@ -2356,7 +2356,7 @@ sha256 = "305893a6a95e23e3e70380ef2b1bfdcf8bc30b39f2db07a54510501b52ad673b"
 
 [[reviewed-source]]
 path = "assurance/hmac-hosted-cleanup/Cargo.lock"
-sha256 = "15fabe8fdfd2646ae0a287b949bd95924fa5fe3ffa31dac42d22b70a7a893a03"
+sha256 = "6c59ab1cc670d44a042e1475a86e0a77a8af561a6b01fe86691286779ba8da5f"
 
 [[reviewed-source]]
 path = "assurance/hmac-hosted-cleanup/Cargo.toml"
@@ -2444,7 +2444,7 @@ sha256 = "44d2023a51e0fe7b473ef5b3e6af424dfe759e03e0f4b576568c4771be26d9a2"
 
 [[reviewed-source]]
 path = "crates/brynja-mac-hmac/Cargo.toml"
-sha256 = "7d1d409e0c1c5999db9a74c7fd865767f4d7682ab2c92307e158cfaaa8144d0f"
+sha256 = "491f9af543b3006a2ec0550a1e14f13e8f77827d1f57064dacf2c186edea3c6f"
 
 [[reviewed-source]]
 path = "crates/brynja-mac-hmac/src/algorithms.rs"
@@ -2540,7 +2540,7 @@ sha256 = "96147048320d9968b6c810a15719be735df39a85a314060d22e5de6dd7d668e2"
 
 [[reviewed-source]]
 path = "scripts/hmac/check-hmac-facade.py"
-sha256 = "88ae7c5cc07b1f624198615353891caf4404ea7506393f87e0a0115df6eea74f"
+sha256 = "42cbb00a888b3d27076f2621824af1d7ec43d059a8cc985137fe52f6ea5e4990"
 
 [[reviewed-source]]
 path = "scripts/hmac/check-hmac-general-differential.py"
@@ -2564,11 +2564,11 @@ sha256 = "1093f1edc2757bb5963d4f1fd5ab1b12e99a666d7c1f676a069c65158df63ad1"
 
 [[reviewed-source]]
 path = "scripts/hmac/check-hmac-package.py"
-sha256 = "5de36cf7c7e7feaf4a60d88970be2e26722636e768093622392e89a8a2b0fb35"
+sha256 = "394d0199c995453de55e0a52c8f0baa2fa2a4851f0af5adfb6682945ef7f8329"
 
 [[reviewed-source]]
 path = "scripts/hmac/check-hmac-protected.py"
-sha256 = "2d4a6662c5dc8a3f43fa2bc3481f1792935a966fd540a147d1ae816bb5c13220"
+sha256 = "c4c1f405895b6a23c44a0b1cad663b232fc0082894dcdbf34fb9d66df01ddf88"
 
 [[reviewed-source]]
 path = "scripts/hmac/check-hmac-static-cleanup.py"
@@ -2576,7 +2576,7 @@ sha256 = "54a891ee4f71a1c7f33d59611b4c99aa7d982efe2556b64970284c5f93f0b918"
 
 [[reviewed-source]]
 path = "scripts/hmac/check-hmac-strict.py"
-sha256 = "2a48545ccabf143d58906fb065febc2dde287b8260287f4b31752cd99dccb384"
+sha256 = "eefe00119541ba19a7939e45e8e2191525e61afe86cb6671f96c4b345a11b487"
 
 [[reviewed-source]]
 path = "scripts/hmac/check-hmac-timing.py"
@@ -2632,7 +2632,7 @@ sha256 = "a0c7947f77eff713feecc424129d302cc1f04b5d25132c908418cd923b0dd82f"
 
 [[reviewed-source]]
 path = "scripts/hmac/hmac_execution_acceptance.py"
-sha256 = "cde7ed4cd52a1f6f40170e6c64adf5f0345783e7018acda5ac85824c8d524667"
+sha256 = "d48a6b7ba8d38cd460a5cdbbf584031639e4f6df1322673be21dbffc312e0462"
 
 [[reviewed-source]]
 path = "scripts/hmac/hmac_execution_admission.py"
@@ -2904,7 +2904,7 @@ sha256 = "598d72fcdd00eab70fda2dff0c79f07577e143a5cf379e0585ef7828c5baf499"
 
 [[reviewed-source]]
 path = "scripts/hmac/hmac_package.py"
-sha256 = "91d4e21c1f838fdbdea5e78f6262220437209dae46d04b1b2c859024f1c4c368"
+sha256 = "59db7aabe5aad32ec9b79fc994958b639e8c902119cbe786cc76fada48613d85"
 
 [[reviewed-source]]
 path = "scripts/hmac/hmac_protected_compiled.py"
@@ -2976,7 +2976,7 @@ sha256 = "8085bba7712eee2bc8c8a3ffea9204333b7bbf9a11db9670a53c00d94b170a70"
 
 [[reviewed-source]]
 path = "scripts/hmac/test-hmac-package.py"
-sha256 = "c34542e36289cd512f0a015085925afd998b2bff94344b2f1d5ecbd092b8b7ff"
+sha256 = "b97a25fc20ccab90b4ecf938baffa7f160c43e1da83eb7d9abcaa21019004459"
 
 [[reviewed-source]]
 path = "scripts/hmac/test-hmac-protected.py"
@@ -3060,7 +3060,7 @@ sha256 = "230cd6da455e622c4f3b77b1487e3aba5da23a906f644af37252a8cff9d0981f"
 
 [[reviewed-source]]
 path = "assurance/legacy-hmac-hosted-cleanup/Cargo.lock"
-sha256 = "6b8099eca10b2c6fe6a7c1979bfde99f25668ccc2700bdaf4da6b28d75698d90"
+sha256 = "8f2a7fab7c5ed64a0fd9de2abc5ccbbc4facd437722ae15ba3dfa1f8fc25a92e"
 
 [[reviewed-source]]
 path = "assurance/legacy-hmac-hosted-cleanup/Cargo.toml"
@@ -3124,7 +3124,7 @@ sha256 = "6d1681c069c832a607275d564413a3f4a5d096cc2d9735cd6fd00046424a4bc1"
 
 [[reviewed-source]]
 path = "assurance/legacy-hmac-timing/Cargo.lock"
-sha256 = "69b58682b044beb0f48e66158dac623a0faa2dd455ebbfabeea31a9b320b5faf"
+sha256 = "5e362ece70095d13ef77c53d3772cb853974c89e6c4d0d53627bc72012ebd92f"
 
 [[reviewed-source]]
 path = "assurance/legacy-hmac-timing/Cargo.toml"
@@ -3144,7 +3144,7 @@ sha256 = "254d1afb4f0ec0b7610395eb275af24db4e259826d40173f64fb8824b17eae3e"
 
 [[reviewed-source]]
 path = "crates/brynja-legacy-hmac-std/Cargo.toml"
-sha256 = "9df5bfafd39343a8898049de0c468974eb3e67d957419434e35be4b3b401eb4f"
+sha256 = "daaff2ea4ea2e9ec0089b01c19a3a0eeb798ad467f9dd76b339f16e6e2236455"
 
 [[reviewed-source]]
 path = "crates/brynja-legacy-hmac-std/src/lib.rs"
@@ -4184,7 +4184,7 @@ sha256 = "2be82e73a4ae5e7f58356f7bf04d448b2fe380039847f3392b5e18b50b49aff9"
 
 [[reviewed-source]]
 path = "assurance/hkdf-owner-cleanup/Cargo.lock"
-sha256 = "b04cce6993ec5b9c219047bfc089dedc65b62aa1aef6805f56981452dc9d4f46"
+sha256 = "c15fbc31a270ced5e829a7adb76d1fb994caf69da447cbf64153c1e0435fa9e6"
 
 [[reviewed-source]]
 path = "assurance/hkdf-owner-cleanup/Cargo.toml"
@@ -4195,8 +4195,12 @@ path = "assurance/hkdf-owner-cleanup/src/lib.rs"
 sha256 = "032218b62332bfd42653aa23c673849e00cb8a27ef41de9239e598e3753dfe42"
 
 [[reviewed-source]]
+path = "crates/brynja-crypto/src/hkdf.rs"
+sha256 = "4de49f2c578b5a0c4c817e1849c06e05da07353a5c21c5429c253965302cc337"
+
+[[reviewed-source]]
 path = "crates/brynja-crypto/src/hkdf/derive.rs"
-sha256 = "fe56007ccb5c962208c135f6790c5ecf6881fbb9aaa8201e1ab4e7f3fcfb4d17"
+sha256 = "3d2f39190311fb3a15bd924ad86ab6fd2ed6b00973bf657228befcd77e63b32d"
 
 [[reviewed-source]]
 path = "crates/brynja-legacy-hkdf/src/lib.rs"
@@ -4204,7 +4208,7 @@ sha256 = "af6a20ba7e778f28557d0e4c3198e9f245b35ef88b9ba80ec5f9ff6947acd526"
 
 [[reviewed-source]]
 path = "scripts/cryptography/hkdf_owner_contract.py"
-sha256 = "c61eaf00bef35e2199c621cb022c9880833e1198e1b7cd92b41b3f912186c1d3"
+sha256 = "2b164646a752debed3871c1b88367ea7882722c8055cd8b1cc1a97673a0b1e51"
 
 [[reviewed-source]]
 path = "scripts/cryptography/test-hkdf-owner-contract.py"
@@ -4220,7 +4224,7 @@ sha256 = "ab151a32ba6bdb75280896ba66fea36956e019d2e890433195fa63dfb80eb2dc"
 
 [[reviewed-source]]
 path = "assurance/hkdf-operation-cleanup/Cargo.lock"
-sha256 = "31222c7a0af3d7aea516cfb2fb0bb8c7e5ef6c2427943b81388a1b5bd6e5ea66"
+sha256 = "ebe58e0f9cf682304a1824e6122ffd17cd9caa8e26c47ddf0b564dad4bd079db"
 
 [[reviewed-source]]
 path = "assurance/hkdf-operation-cleanup/Cargo.toml"

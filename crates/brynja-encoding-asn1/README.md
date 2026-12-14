@@ -4,9 +4,9 @@
 </p>
 
 <div align="center">
-  <a href="https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-asn1">Source (unpublished)</a>
+  <a href="https://crates.io/crates/brynja-encoding-asn1">Crates.io</a>
   |
-  <a href="https://github.com/valkyoth/brynja/blob/main/crates/brynja-encoding-asn1/src/lib.rs">API source</a>
+  <a href="https://docs.rs/brynja-encoding-asn1">Docs.rs</a>
   |
   <a href="https://github.com/valkyoth/brynja/blob/main/docs/RELEASE_PLAN.md">Release Plan</a>
   |
@@ -26,13 +26,12 @@
 # brynja-encoding-asn1
 
 > [Official Brynja crate directory](https://github.com/valkyoth/brynja#workspace) · [Modern façade on crates.io](https://crates.io/crates/brynja).
-> This dependency-free `no_std` foundation is unpublished. Most applications
-> should select [strict DER](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-der)
-> or [BER decoding](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-ber) instead.
+> Use this dependency-free `no_std` foundation for shared ASN.1 contents only.
+> For complete values choose [DER](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-der), [BER](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-ber) or [CER](https://github.com/valkyoth/brynja/tree/main/crates/brynja-encoding-cer).
 
 The two codecs share identifiers and reusable ASN.1 contents checks.
 This crate has no framing policy, type dispatch, allocation, or `unsafe` code.
-A successful lookup does **not** make a complete BER or DER value.
+A successful lookup does **not** make a complete BER, CER or DER value.
 
 | Shared building block | Implemented | Independently verified |
 | --- | :---: | :---: |
@@ -46,6 +45,10 @@ A successful lookup does **not** make a complete BER or DER value.
 | Full JIS C 6225:1979 CEX command and operand table | ❌ | ❌ |
 
 ## Contents, not frames
+
+```sh
+cargo add brynja-encoding-asn1 --no-default-features
+```
 
 ```rust
 use brynja_encoding_asn1::number::{minimal_integer, validate_groups_u64, validate_groups_unbounded};

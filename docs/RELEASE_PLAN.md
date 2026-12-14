@@ -8444,16 +8444,13 @@ Exit criteria:
 
 ### v0.35.2 - Complete Standalone CER And Joint X.690 Acceptance
 
-Status: awaiting pentest
+Status: released
 
-The [internal candidate](../release-notes/RELEASE_NOTES_0.35.2.md)
+The [signed internal milestone](../release-notes/RELEASE_NOTES_0.35.2.md)
 adds the default-off CER façade, [syntax guide](x690.md), an offline
 eight-route package check and a [new platform matrix](../assurance/cer-foundation/v0.35.2-platforms.tsv).
-The prior deferral has expired. The nine-target campaign manager and
-fail-closed DER, BER, CER and bounded-BER verifiers are integrated. Complete
-review and green CI on the final candidate before the long runs. All nine
-source-matched results are still required before a signed tag. This milestone
-selects no uploads.
+The deferral expired. The gate verified all nine source-matched results,
+including the bounded BER check. No registry uploads were selected.
 
 Plan scope: Close standalone CER encode/decode acceptance with independent interoperability, package-external no_std consumers and joint DER/BER/CER regression checks on the same candidate. Keep protocol-specific CMS policy separate.
 
@@ -8480,7 +8477,14 @@ Exit criteria:
 
 ### v0.35.3 - HKDF With Explicit SHA-3 Selection
 
-Status: planned
+Status: awaiting pentest
+
+The [checkpoint candidate](../release-notes/RELEASE_NOTES_0.35.3.md)
+adds the four explicit HKDF-SHA3 identities and retains SHA-2-only label
+helpers. See the [five-platform package results](../assurance/hkdf-public-api/v0.35.3-platforms.tsv)
+and [publication selection](CRATE_VERSION_MATRIX.md). For this checkpoint
+only, verify the original v0.35.2 codec evidence against the signed tag and
+reject any change to the covered source, build, dependency or test inputs.
 
 Plan scope: After v0.35.2, add HKDF-SHA3-224, HKDF-SHA3-256, HKDF-SHA3-384 and HKDF-SHA3-512 to RFC 5869 Extract/Expand. Preserve SHA-2 byte compatibility, lead new-design examples with explicit SHA3-256, and add no implicit hash or protocol-suite changes.
 

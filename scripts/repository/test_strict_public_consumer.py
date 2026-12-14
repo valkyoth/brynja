@@ -6,6 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import strict_public_consumer as strict
+from facade_archive_catalog import version
 from test_facade_keccak import rejected
 
 
@@ -14,9 +15,8 @@ def document():
     base = Path('/strict-public-test')
     roots = {name: base / name for name in features if name != 'facade-consumer'}
     consumer = base / 'consumer'
-    versions = {'facade-consumer': '0.0.0', 'brynja-core': '0.11.0',
-                'brynja-crypto-cpu': '0.3.0', 'brynja-crypto-cpu-std': '0.3.0'}
-    packages = [dict(name=name, id=name, version=versions.get(name, '0.1.1'), source=None,
+    packages = [dict(name=name, id=name, version='0.0.0' if name == 'facade-consumer' else version(name),
+                     source=None,
                      manifest_path=str((consumer if name == 'facade-consumer' else roots[name]) / 'Cargo.toml'),
                      targets=[dict(kind=['lib'], src_path=str((consumer if name == 'facade-consumer' else roots[name]) / 'src/lib.rs'))])
                 for name in features]

@@ -5,12 +5,13 @@ Not accelerated, batch, platform-erasure or native-release qualification.
 import json
 from unittest.mock import patch
 
+import facade_archive_catalog as archives
 import legacy_execution_package as shared
 import legacy_strict_package
 import strict_consumer_sources as cases
 from facade_tuplehash_probes import diagnostic
 
-EXTRA = tuple((name, '0.1.1', ('src/lib.rs',)) for name in
+EXTRA = tuple((name, archives.version(name), ('src/lib.rs',)) for name in
               ('brynja-hash-parallel-std', 'brynja-strict'))
 MARKERS = ('STRICT_FAMILY_ORACLE: 662 passed', 'STRICT_KEYED_ORACLE: 512 passed; scalar',
            'STRICT_SHA2_BIT_ORACLE: 240 named; 4590 general-t; four input/output paths each')
@@ -54,7 +55,8 @@ def install(consumer, roots):
     (consumer / 'src').mkdir(parents=True)
     (consumer / 'tests').mkdir()
     manifest = ('[workspace]\n[package]\nname="facade-consumer"\nversion="0.0.0"\nedition="2024"\n'
-                '[dependencies]\nbrynja-strict={version="=0.1.1",default-features=false}\n[patch.crates-io]\n')
+                f'[dependencies]\nbrynja-strict={{version="={archives.version("brynja-strict")}",'
+                'default-features=false}\n[patch.crates-io]\n')
     manifest += ''.join(f'{name}={{path={json.dumps(str(path))}}}\n' for name, path in roots.items())
     (consumer / 'Cargo.toml').write_text(manifest)
     (consumer / 'src/lib.rs').write_text('#![forbid(unsafe_code)]\n')

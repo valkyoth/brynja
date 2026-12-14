@@ -22,7 +22,7 @@ trait Scheme {
 #[cfg(feature = "modern")]
 struct Modern<A>(std::marker::PhantomData<A>);
 #[cfg(feature = "modern")]
-impl<A: brynja_crypto::hkdf::Algorithm> Scheme for Modern<A> {
+impl<A: brynja_crypto::hkdf::TlsLabelAlgorithm> Scheme for Modern<A> {
     const WIDTH: usize = A::TAG_BYTES;
     fn extract(salt: &[u8], ikm: &[u8], mut observe: impl FnMut(&[u8])) -> Result<()> {
         let mut storage = [0; 64];

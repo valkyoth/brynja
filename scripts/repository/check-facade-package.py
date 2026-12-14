@@ -117,7 +117,8 @@ def graph(document, features, *, hosted=False, threaded=False):
             'host or legacy package reachable')
     require(not any('conformance-testing' in values for values in active.values()),
             'evidence-only conformance feature reachable')
-    cpu_free = {'general-sha512-t', 'hazmat-ghash', 'hazmat-aes-block', 'external-key-provider'}
+    cpu_free = {'general-sha512-t', 'hazmat-ghash', 'hazmat-aes-block', 'external-key-provider',
+                'aes-gcm', 'gmac'}
     expected_cpu = bool(set(features) - cpu_free)
     require(('brynja-crypto-cpu' in active) == expected_cpu, 'CPU opt-in/default isolation')
     for feature in features:
@@ -187,6 +188,7 @@ def ownership(consumer, package, cargo, env):
 def execute(root, toolchain, bare_target, native_simd=False):
     require(set(cases.PROBES) == set(policy.CRYPTO), 'incomplete feature probe inventory')
     env = clean_environment(root)
+    env.update(RUSTUP_TOOLCHAIN=toolchain, RUSTUP_AUTO_INSTALL='0', CARGO_NET_OFFLINE='true')
     cargo_environment.check(root / 'package-workspace', env)
     # The shared package helper copies the environment; sanitize packaging too,
     # not only the later extracted consumer compilation.
@@ -197,7 +199,7 @@ def execute(root, toolchain, bare_target, native_simd=False):
     (consumer / 'src').mkdir(parents=True)
     cargo = ['cargo', '+' + toolchain]
     keccak.install(consumer, keccak.corpus())
-    for package in policy.FEATURES:
+    for package in ('brynja-crypto', 'brynja'):
         for defaults in (False, True):
             manifest(consumer, roots, package, [], defaults)
             source(consumer, package, cases.PORTABLE)
@@ -238,7 +240,7 @@ def execute(root, toolchain, bare_target, native_simd=False):
         ownership(consumer, package, cargo, env)
         # An independent leaf opt-in unifies the leaf build, but must not
         # expose exports gated on the facade's own feature selection.
-        extra = ('leaf = { package="brynja-hash-sha2", version="=0.1.0", '
+        extra = (f'leaf = {{ package="brynja-hash-sha2", version="={archives.version("brynja-hash-sha2")}", '
                  'default-features=false, features=["general-sha512-t"] }\n')
         manifest(consumer, roots, package, [], extra=extra)
         source(consumer, package, 'pub use leaf::Sha512TBits;\n')
@@ -254,7 +256,7 @@ def execute(root, toolchain, bare_target, native_simd=False):
                       if p['name'] == package}
         require(all(not n['features'] for n in json.loads(metadata.stdout)['resolve']['nodes']
                     if n['id'] in identities), 'leaf unification enabled facade features')
-        extra = ('host = { package="brynja-crypto-cpu-std", version="=0.2.0", '
+        extra = (f'host = {{ package="brynja-crypto-cpu-std", version="={archives.version("brynja-crypto-cpu-std")}", '
                  'default-features=false, features=["runtime-execution"] }\n')
         hosted_features = ['sha2-runtime-execution', 'sha2-hardened-execution']
         manifest(consumer, roots, package, hosted_features, extra=extra)
@@ -282,8 +284,8 @@ def execute(root, toolchain, bare_target, native_simd=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--toolchain', default='1.99.1')
-    parser.add_argument('--bare-target', default='x86_64-unknown-none')
+    parser.add_argument('--toolchain', default='1.100.1')
+    parser.add_argument('--bare-target', default='thumbv7em-none-eabi')
     parser.add_argument('--native-simd', action='store_true',
                         help='also run local modern and isolated legacy accelerated checks; not native qualification')
     args = parser.parse_args()

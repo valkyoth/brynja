@@ -46,7 +46,7 @@ RECORD = {
                                 "routes": [{"id": "portable", "storage": "caller-backed-clearing-regions"}]}],
 }
 REVIEWED_PATHS = {
-    MODERN, LEGACY, "scripts/cryptography/hkdf_owner_contract.py",
+    MODERN, LEGACY, "crates/brynja-crypto/src/hkdf.rs", "scripts/cryptography/hkdf_owner_contract.py",
     "scripts/cryptography/test-hkdf-owner-contract.py",
     "assurance/hkdf-owner-cleanup/Cargo.toml", "assurance/hkdf-owner-cleanup/Cargo.lock",
     "assurance/hkdf-owner-cleanup/src/lib.rs", "scripts/hkdf/check-hkdf-owner-cleanup.py",

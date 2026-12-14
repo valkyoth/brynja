@@ -1,0 +1,18 @@
+# Fetch-only fixture for the exact published dependencies of the local rehearsal.
+[workspace]
+
+[package]
+name = "brynja-registry-baseline"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+brynja-core = { version = "=0.11.0", default-features = false }
+brynja-hash-core = { version = "=0.1.1", default-features = false }
+brynja-legacy-hkdf = { version = "=0.1.0", default-features = false }
+brynja-legacy-hmac = { version = "=0.1.1", default-features = false }
+brynja-legacy-md5 = { version = "=0.1.1", default-features = false }
+brynja-legacy-sha1 = { version = "=0.1.1", default-features = false }
+brynja-protocol = { version = "=0.1.2", default-features = false }
+sanitization = { version = "=2.2.1", default-features = false }

@@ -62,6 +62,9 @@ do not substitute for SHA512. See the
 | Static x86-64 SHA-256 and AVX2 Keccak execution | ✅ Opt-in | ❌ No |
 | Dedicated x86 SHA-512 ordinary and hardened execution | ✅ Implemented; SDE tested; dedicated silicon not tested | ❌ No |
 | Static AArch64 SHA-256, SHA-512 and SHA3 Keccak execution | ✅ Opt-in | ❌ No |
+| AES and GHASH kernels for supported x86-64 and AArch64 owners | ✅ Opt-in | ❌ No |
+| Four-block ChaCha20 (SSE2 or NEON) | ✅ Opt-in | ❌ No |
+| Poly1305 (AVX2, NEON or Linux RV64 V) | ✅ Opt-in, platform-limited | ❌ No |
 | Low-level hosted-authority boundary | ✅ Platform proof required | ❌ No |
 | Hardened SHA-2 and Keccak sessions with clearing scratch | ✅ Opt-in | ❌ No |
 | RISC-V Zknh SHA-256/SHA-512 candidates | 🚧 QEMU/codegen only; unadmitted | ❌ No |
@@ -143,7 +146,7 @@ the process can run on.
 
 ## Hardware and SIMD selection
 
-In the development checkout, `poly1305-avx2` adds a default-off
+`poly1305-avx2` adds a default-off
 x86-64 Linux or Windows MSVC capability. Probe once per handle; the startup tests
 must pass. Applications should use the one-time-key owner in
 `brynja-mac-poly1305`, not the low-level accumulator interface. This feature

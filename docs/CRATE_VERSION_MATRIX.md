@@ -1,43 +1,87 @@
 # Crate Version Matrix
 
-**Public checkpoint: v0.30.6.** All 35 selected versions were published,
-with exact dependency pins and the façade last. See the [official crate
-directory](../README.md#workspace) for exact registry links and unpublished
-workspace members. The [tagged selection](https://github.com/valkyoth/brynja/blob/v0.30.6/release-crates.toml)
-records the versions; publication does not include later checkout changes.
+**v0.35.3 public checkpoint candidate** · [Release selection](../release-crates.toml) ·
+[Official directory](../README.md#workspace) · [Feature guide](facade-features.md)
 
-The v0.35.2 checkout uses Rust **1.100.1** for full checks, with an MSRV of
-**1.90.0**. Its unpublished adapter update selects `sanitization =2.2.1`;
-the published v0.30.6 packages have not been replaced. See the
-[current compiler table](../README.md#rust-version-support).
+The [last published checkpoint](../release-notes/RELEASE_NOTES_0.30.6.md) shipped
+35 packages. This plan has **34 uploads** (six new names and 28 updates),
+**seven retained releases** and **15 private packages**. This is a plan, not an
+upload receipt. The previous column is the registry baseline, not the last
+internal tag. Rust **1.90.0** is the MSRV; full checks use **1.100.1**.
+See the [compiler table](../README.md#rust-version-support).
 
-The internal ASN.1, DER, BER and CER packages are each at `0.1.0`, unpublished.
-When selected for a public checkpoint, publish `brynja-encoding-asn1` before
-all three codecs and `brynja-encoding-der` before `brynja-pki`. The strict
-compatibility path does not pull in BER or CER. Both codecs must be
-published before the façade that offers their optional features.
-Use `ber` or `cer` for public reading and writing. The corresponding
-`ber-secret-output` and `cer-secret-output` features also enable the
-selected leaf's `secret-output` feature, which uses `brynja-core`.
-This milestone selects no uploads.
-The [v0.30.6 PKI manifest](https://github.com/valkyoth/brynja/blob/v0.30.6/crates/brynja-pki/Cargo.toml)
-depends on `brynja-core`, not the later codecs. First publication requires
-an available name or a verified resume. Before uploads, the publisher also
-checks the exact active version and project owner set of any workspace
-dependency reused from an earlier release, including optional and build
-dependencies. This checks registry state; it does not reserve names.
+## Publication order
 
-| Package group | Published version | Change |
-| --- | --- | --- |
-| `brynja-cipher-chacha`, `brynja-cipher-aes`, `brynja-universal-hash-ghash`, `brynja-aead-gcm`, `brynja-legacy-hkdf` | 0.1.0 | First publication |
-| `brynja-core` | 0.11.0 | Source delta from the previous public checkpoint |
-| `brynja-crypto`, `brynja-crypto-cpu`, `brynja-crypto-cpu-std` | 0.3.0 | New public functionality |
-| Other selected support crates | Individual patch versions; see selection | Updated exact dependency pins and/or packaging metadata |
-| `brynja` | 0.30.6 | Modern facade, published last |
+Exact internal pins require a new version of a dependent even when its own
+algorithm is unchanged. The protocol placeholders changed their dependency
+lists; their updates do not add working endpoints. A dependency-only update
+can include documentation corrections.
 
-See the [release notes](../release-notes/RELEASE_NOTES_0.30.6.md) for the
-registry-consumer rehearsal and release scope. The package split
-does not qualify Arm timing or admit the research-only RISC-V AES path.
+| Package | Previous | Candidate | Reason |
+| --- | --- | --- | --- |
+| `brynja-crypto-cpu` | 0.3.0 | 0.4.0 | Poly1305 kernels |
+| `brynja-cipher-chacha` | 0.1.0 | 0.1.1 | Update exact dependency pins |
+| `brynja-cipher-aes` | 0.1.0 | 0.1.1 | Update exact dependency pins |
+| `brynja-universal-hash-ghash` | 0.1.0 | 0.1.1 | Update exact dependency pins |
+| `brynja-aead-gcm` | 0.1.0 | 0.1.1 | Update exact dependency pins |
+| `brynja-hash-sha2` | 0.1.1 | 0.1.2 | Update exact dependency pins |
+| `brynja-hash-sha3` | 0.1.1 | 0.1.2 | Update exact dependency pins |
+| `brynja-mac-kmac` | 0.1.1 | 0.1.2 | Update exact dependency pins |
+| `brynja-mac-poly1305` | New | 0.1.0 | One-time authentication |
+| `brynja-aead-chacha20poly1305` | New | 0.1.0 | RFC 8439 detached AEAD |
+| `brynja-mac-hmac` | 0.1.1 | 0.1.2 | Update exact dependency pins |
+| `brynja-hash-tuple` | 0.1.1 | 0.1.2 | Update exact dependency pins |
+| `brynja-crypto-cpu-std` | 0.3.0 | 0.3.1 | Update exact dependency pins |
+| `brynja-legacy-sha1-std` | 0.1.1 | 0.1.2 | Update exact dependency pins |
+| `brynja-legacy-md5-std` | 0.1.1 | 0.1.2 | Update exact dependency pins |
+| `brynja-legacy-hmac-std` | 0.1.1 | 0.1.2 | Update exact dependency pins |
+| `brynja-hash-parallel` | 0.1.1 | 0.1.2 | Update exact dependency pins |
+| `brynja-crypto` | 0.3.0 | 0.4.0 | HKDF-SHA3 and RFC 8439 compatibility routes |
+| `brynja-hash-parallel-std` | 0.1.1 | 0.1.2 | Update exact dependency pins |
+| `brynja-strict` | 0.1.1 | 0.1.2 | Update exact dependency pins |
+| `brynja-encoding-asn1` | New | 0.1.0 | Shared ASN.1 contents and repertoires |
+| `brynja-encoding-ber` | New | 0.1.0 | Bounded BER reading and writing |
+| `brynja-encoding-cer` | New | 0.1.0 | Canonical CER reading and writing |
+| `brynja-encoding-der` | New | 0.1.0 | Strict DER reading and writing |
+| `brynja-pki` | 0.3.1 | 0.4.0 | DER compatibility re-exports |
+| `brynja-platform` | 0.1.10 | 0.1.11 | Trim placeholder dependencies |
+| `brynja-tls13-handshake` | 0.1.10 | 0.1.11 | Trim placeholder dependencies |
+| `brynja-tls12` | 0.1.10 | 0.1.11 | Trim placeholder dependencies |
+| `brynja-tls13` | 0.1.10 | 0.1.11 | Trim placeholder dependencies |
+| `brynja-tls` | 0.1.10 | 0.1.11 | Trim placeholder dependencies |
+| `brynja-dtls` | 0.1.10 | 0.1.11 | Trim placeholder dependencies |
+| `brynja-quic-tls` | 0.1.10 | 0.1.11 | Trim placeholder dependencies |
+| `brynja-sanitization` | 0.1.3 | 0.1.4 | Adapter pins sanitization 2.2.1 |
+| `brynja` | 0.30.6 | 0.35.3 | Modern façade; publish last |
+
+## Retained versions
+
+Publishers verify the active version and official owners for reused dependencies
+before uploading. The [registry rehearsal](../scripts/release/check-registry-consumer.py)
+uses archived, checksum-pinned releases for these seven packages and the external
+adapter dependency. No private arithmetic crate is required.
+
+| Package | Retained |
+| --- | --- |
+| `brynja-core` | 0.11.0 |
+| `brynja-hash-core` | 0.1.1 |
+| `brynja-legacy-hkdf` | 0.1.0 |
+| `brynja-legacy-hmac` | 0.1.1 |
+| `brynja-legacy-md5` | 0.1.1 |
+| `brynja-legacy-sha1` | 0.1.1 |
+| `brynja-protocol` | 0.1.2 |
+
+## Not for publication
+
+`brynja-interop`, `brynja-legacy`, `brynja-legacy-pct`, `brynja-legacy-snp`, `brynja-legacy-ssl2`, `brynja-legacy-ssl3`, `brynja-legacy-tls10`, `brynja-legacy-tls11`, `brynja-legacy-wtls`, `brynja-math-fixed`, `brynja-math-prime-field`, `brynja-proofs`, `brynja-research-ssl1`, `brynja-test-support`, `brynja-xtask`.
+
+The ASN.1 foundation precedes all three codecs. DER precedes PKI. BER and
+CER are optional, not part of the PKI graph. Choose `ber` or `cer` on
+`brynja` and use the corresponding `-secret-output` feature only for guarded
+binary output. Use `brynja-encoding-der` directly for its full schema API.
+See [choosing a syntax](x690.md). The [v0.30.6 PKI manifest](https://github.com/valkyoth/brynja/blob/v0.30.6/crates/brynja-pki/Cargo.toml)
+predates these standalone codecs. New package names are not reserved until
+the corresponding first upload succeeds.
 
 ## Historical matrix (v0.24.x planning snapshot)
 
@@ -415,9 +459,8 @@ Do not bump a support package merely to match a project tag. At v0.30.6 the
 baseline was the previous **public** tag, v0.25.3, not the last development
 tag: 5 initial, 5 code (including the façade), 16 dependency and 9 metadata
 entries. For example TLS 1.2 gained a package include list and its inherited
-exact pins moved; legacy MD5 needed new exact pins, not new MD5 code. To
-reduce recurring uploads, review unused dependency edges in placeholder
-crates before the next public plan. Removing an edge is a package change once;
+exact pins moved; legacy MD5 needed new exact pins, not new MD5 code.
+Removing an unused dependency is a package change once;
 it prevents later bumps caused solely by that edge. Do not simply omit a
 dependent whose published dependency requirement must change.
 
@@ -425,7 +468,8 @@ After v0.30.6 the TLS, DTLS, QUIC and platform placeholders dropped unused
 implementation dependencies. The TLS router still owns its TLS 1.2/1.3
 boundaries, and TLS 1.3 and QUIC still share the recordless handshake boundary.
 Once these manifest changes ship, a subsequent ChaCha-only bump reaches
-`brynja-cipher-chacha`, `brynja-crypto` and `brynja`, not these placeholders.
+`brynja-cipher-chacha`, `brynja-aead-chacha20poly1305`, `brynja-crypto` and
+`brynja`, not these placeholders.
 
 `brynja-interop`, `brynja-proofs`, `brynja-research-ssl1`,
 `brynja-test-support`, and `brynja-xtask` are mechanically prohibited from

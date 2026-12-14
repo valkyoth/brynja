@@ -1,4 +1,10 @@
-# HKDF public API usability acceptance (0.26.1)
+# HKDF public API acceptance (v0.35.3)
+
+The [platform record](../../assurance/hkdf-public-api/v0.35.3-platforms.tsv)
+covers both modern imports at both compiler endpoints. Twenty archived-consumer
+binaries passed five tests each on Linux x86-64, ARM64 and RV64, macOS ARM64
+and Windows x64 MSVC. These development builds are not upload attestations,
+constant-time qualification or enclave tests.
 
 From the repository root, run:
 
@@ -8,7 +14,7 @@ python3 scripts/hkdf/check-hkdf-public-api.py
 
 This checks both consumers against **unpacked `.crate` archives**, not checkout
 source paths. It does not upload anything, install tools, access the network or
-change release approval. Rust 1.90.0 and 1.99.1 and their
+change release approval. Rust 1.90.0 and 1.100.1 and their
 `thumbv7em-none-eabi` targets must already be installed. No Cargo registry cache
 is needed for this first-party packaged graph. Provision tools explicitly before running the offline
 command; missing prerequisites fail rather than skip checks.
@@ -48,9 +54,10 @@ configuration isolation, not an OS sandbox for an untrusted repository.
 
 ## Scope
 
-- `assurance/hkdf-public-api` depends only on the modern `brynja` facade with
-  default features disabled. SHA-224, SHA-256, SHA-384, SHA-512, SHA-512/224 and
-  SHA-512/256 are selected explicitly through public types.
+- `assurance/hkdf-public-api` uses the modern `brynja` façade. The runner also
+  compiles the same cases using `brynja-crypto` directly. Both disable defaults.
+  Select SHA3-224/256/384/512, SHA-224/256/384/512, SHA-512/224 or SHA-512/256
+  explicitly. Only SHA-2 identities implement `TlsLabelAlgorithm`.
 - `assurance/legacy-hkdf-public-api` depends separately on
   `brynja-legacy-hkdf` and supplies `LegacyUse::acknowledge()`. It cannot be used
   as a modern TLS derivation provider.
@@ -59,7 +66,7 @@ configuration isolation, not an OS sandbox for an untrusted repository.
   harness, and `std` only inside the test module for consumer-unwind and
   redacted-Debug checks.
 - All seven RFC 5869 cases compare both PRK and output. Additional checks cover
-  every admitted SHA-2 identity, frozen block-255 answers, empty output,
+  all ten modern identities, frozen block-255 answers, empty output,
   one-byte and partial-block output, maximum output and over-limit requests,
   absent/empty/zero salt, PRK import, irregular borrowed subslices, explicit
   clearing and Drop during normal completion and consumer unwind.
@@ -77,6 +84,12 @@ configuration isolation, not an OS sandbox for an untrusted repository.
   initial/client/server secrets, keys, IVs and header-protection keys are checked
   through both public label helpers, with clearing and canary checks.
 
+The four SHA-3 widths have fixed PRK, expansion and final-block answers.
+The derivation tests include long and absent salt; the stored answers were
+computed with Python HMAC and cross-checked with OpenSSL HKDF. These tools
+are not crate dependencies. The packaged matrix passed all 16 compilers
+on both modern imports and the separate legacy import.
+
 The output bound is `255 * HashLen` bytes. Pre-admission errors preserve the
 destination unchanged; they do not return partial derived output. Accepted
 output owners clear their borrowed region on Drop or explicit `clear()`.
@@ -93,7 +106,8 @@ implicit modern SHA-1 selection, missing legacy acknowledgement and a legacy
 TLS-label helper. They also reject downstream algorithm implementation,
 Send/Sync/Copy/Clone/Debug for both PRK and output owners, using either owner
 after clear, multipart info/output overlap, and output outliving its buffer.
-There are 19 modern and 16 legacy
+SHAKE, general SHA-512/t and both TLS methods on each SHA-3 identity are
+also rejected. There are 29 probes per modern import and 16 legacy
 probes per compiler. A dependency build failure or arbitrary compile failure is
 not accepted as proof. Fixture assertion failures expose only a generic API or
 contract error, not PRK/output bytes. All inputs are synthetic public test data.
@@ -101,8 +115,8 @@ contract error, not PRK/output bytes. All inputs are synthetic public test data.
 ## Matrix, targets and verification records
 
 The default command runs debug/release tests and compiler probes on both
-endpoint compilers, plus compile-only Cortex-M checks. For all 14 supported
-host compilers from Rust 1.90.0 through 1.99.1:
+endpoint compilers, plus compile-only Cortex-M checks. For all 16 supported
+host compilers from Rust 1.90.0 through 1.100.1:
 
 ```sh
 scripts/ci/check-rust-version-matrix.sh --hkdf-public-api

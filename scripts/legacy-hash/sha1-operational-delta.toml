@@ -2,6 +2,7 @@ version = "0.24.42"
 native = "fresh operational evidence required separately"
 
 [files]
+# v0.35.3: std package version and default-off rustdoc link only. The original source capture stays historical.
 "assurance/sha1-cpu-public-api/Cargo.lock" = "0e98bbdf7bbfd52cd61b144cabaafe873ab674eddf1c804cb63cea02c88b4f2c"
 "assurance/sha1-cpu-public-api/Cargo.toml" = "26abbaad5dd1bc6d72778865132b4af02a68bdc184cb33d8b01df8e5c76b69fd"
 # Current Apple resident additions: not covered by the immutable historical captures.
@@ -51,8 +52,8 @@ native = "fresh operational evidence required separately"
 "crates/brynja-legacy-sha1/src/hardened_execution/stream/tests.rs" = "d04e357a72725933846faa5ed7557157228cdf19784776227028a02cd9ee834a"
 "crates/brynja-legacy-sha1/src/hardened_execution/ownership.rs" = "2566b6958698c81d9a24e6943f14035e63e657f49ee186d5493ffafb2395d989"
 "crates/brynja-legacy-sha1/tests/hardened_execution.rs" = "e5be9fb6854c205ef8c3b91b7bf8cf221ab9c6fb23cd9e563326d49bb0f32416"
-"crates/brynja-legacy-sha1-std/Cargo.toml" = "98b73beecdade6d182ac57ba340f6c142ed164d8d97ba8ddb9b7a466a488084b"
-"crates/brynja-legacy-sha1-std/src/lib.rs" = "7a8b4abe2625379ff97754341ea328903da064f6b84afb95cf77ea2900399f05"
+"crates/brynja-legacy-sha1-std/Cargo.toml" = "bb09f5d690c57b7c053a94c95af6f67ec7696081128cbc6ad9a6c86ebe82fd7b"
+"crates/brynja-legacy-sha1-std/src/lib.rs" = "6ddcc66f8f05597fbfcf9a979a181fd71f3ccf92729a277b08da2a6f90552754"
 "crates/brynja-legacy-sha1-std/src/execution/mod.rs" = "2b11441a3672196ddb7e5c62da548f306435f431799328b91f503deceb2c2a9d"
 "crates/brynja-legacy-sha1-std/src/execution/platform.rs" = "229f0b76150b65dffcea7e51f4e98d085622ee8356f8cd79d54ca51e18c2eea3"
 "crates/brynja-legacy-sha1-std/tests/execution.rs" = "b838ba08e1cc7802ec0250973bc1ca048c95ec38887626c33255f422e180f657"

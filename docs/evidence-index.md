@@ -5,6 +5,8 @@
 [Clause mapping and offline package replay](../assurance/asn1-schema/README.md)
 and [five-platform results](../assurance/asn1-schema/v0.36.0-platforms.tsv)
 for normalized declarations. Codec and compiler evidence are separate.
+For JIS C 6225:1979, see the [primary source and wire rules](assurance/der-registered-string-worklist.md#b1b--japanese-control-extension)
+and [codec checks](VERIFICATION_STATUS.md#jis-c-62251979-control-extensions-v0360-candidate).
 
 ## Fp25519 arithmetic (v0.33.0, in development)
 

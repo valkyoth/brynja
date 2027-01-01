@@ -48,7 +48,7 @@ the type. Nothing here verifies a signature or certificate.
 | SEQUENCE, SET, OF, CHOICE, tagging, OPTIONAL and DEFAULT | ✅ | ❌ |
 | Bound open fields, EXTERNAL, INSTANCE OF, EMBEDDED PDV and CHARACTER STRING | ✅ | ❌ |
 | Six optional JAPAN/MARC IR 74 CEX commands | ✅ | ❌ |
-| Full Japanese JIS C 6225:1979 CEX command and operand table | ❌ | ❌ |
+| Full Japanese JIS C 6225:1979 CEX command and operand table | ✅ | ❌ |
 | Exact-buffer encoding, typed staging and mixed definite/indefinite output | ✅ | ❌ |
 | Public streaming with short writes and terminal failures | ✅ | ❌ |
 | Guarded binary output with the opt-in `secret-output` feature | ✅ | ❌ |
@@ -230,6 +230,12 @@ Build trusted descriptors once. For example, a `Schema::set` associates
 each field with its declared index, independent of wire order. A missing
 DEFAULT has no encoded node. Use the field's `default_encoding()` if needed.
 Choose CHOICE arms, historical repertoires and open-type bindings explicitly.
+For GeneralString, the default rejects IR 74 CEX. Pass an agreed
+`GeneralStringProfile` to `Schema::general_string`: `with_japan_marc_cex()`
+permits six commands with IR 168, while the development checkout adds
+[`with_jis_c6225_cex()`](https://github.com/valkyoth/brynja/blob/main/docs/x690.md#japanese-control-extensions)
+for all 52 assigned controls. The choice applies to the complete string,
+not to each BER fragment. It does not interpret display operations.
 Validation is not display sanitization. Never send raw contents to a terminal.
 For protocols, reject or explicitly handle `is_opaque()` before dispatch.
 An unknown CHOICE arm has no validated alternative. A discriminator table

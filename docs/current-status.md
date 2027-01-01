@@ -3,8 +3,10 @@
 The [v0.36.0 internal candidate](../release-notes/RELEASE_NOTES_0.36.0.md)
 introduces a [shared type model](../crates/brynja-encoding-asn1-schema/README.md)
 for normalized ASN.1 declarations. It checks linked types, recursion and
-effective tags. It has no wire reader, writer or façade switch. The existing
-DER, BER, CER and PKI APIs are unchanged.
+effective tags. It has no wire reader, writer or façade switch. A separate
+[opt-in IR 74 profile](x690.md#japanese-control-extensions) adds validation of
+all 52 assigned JIS C 6225:1979 CEX commands to DER, BER and CER. The
+default, JAPAN/MARC and PKI paths are unchanged.
 
 The [v0.35.3 public checkpoint](../release-notes/RELEASE_NOTES_0.35.3.md)
 added explicit HKDF-SHA3-224/256/384/512 through both modern imports. SHA-2
@@ -45,7 +47,6 @@ The internally tagged [v0.34.6 DER profile](../release-notes/RELEASE_NOTES_0.34.
 includes the [v0.34.5 guarded output](../release-notes/RELEASE_NOTES_0.34.5.md),
 [v0.34.4 schemas](../release-notes/RELEASE_NOTES_0.34.4.md) and
 [v0.34.3 extended values](../release-notes/RELEASE_NOTES_0.34.3.md).
-The full Japanese CEX operand table is still deferred pending the standard.
 The [v0.34.2 basic codecs](../release-notes/RELEASE_NOTES_0.34.2.md) are
 internally tagged. They check the requested universal
 type and its canonical contents before exposing a value or writing it.

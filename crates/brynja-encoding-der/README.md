@@ -91,7 +91,7 @@ assert_eq!(read.contents(), &[0, 0x80]);
 | Structured universal types | ✅ | EXTERNAL, INSTANCE OF, EMBEDDED PDV and CHARACTER STRING. Transfer bytes stay opaque unless a schema is supplied. |
 | Registered strings | ✅ | Each field opts into its own types and agreements. No automatic fallback. |
 | Japanese JAPAN/MARC controls | ✅ | By agreement only: six IR 74 CEX commands, `1C 4E` through `1C 53`, with JIS X 0208:1990 active. |
-| Full Japanese JIS C 6225:1979 CEX command and operand table | ❌ | Other CEX commands are rejected. The default profile rejects all CEX commands. |
+| Full Japanese JIS C 6225:1979 CEX command and operand table | ✅ | By agreement only: `with_jis_c6225_cex()` validates all 52 assigned commands. The default profile rejects all CEX commands. |
 | Secret output | ✅ | Exact-size guarded output for binary schemas. Tags, shape and lengths must be public. |
 | Private-key container formats | ❌ | No PKCS #8, SEC1 or PKCS #1 key import or export. |
 

@@ -2,6 +2,7 @@
 //! The calling codec owns designation, invocation and fragment policy.
 
 pub mod controls;
+mod jis;
 mod registered;
 pub use registered::{charts::*, ir73, ir77, ir107};
 
@@ -50,7 +51,7 @@ impl core::error::Error for RegisteredError {}
 pub struct GeneralStringProfile {
     display: Option<(u16, u16)>,
     private_iso6429: bool,
-    japan_marc_cex: bool,
+    cex: jis::Agreement,
 }
 
 impl GeneralStringProfile {
@@ -58,7 +59,7 @@ impl GeneralStringProfile {
     pub const STANDARD: Self = Self {
         display: None,
         private_iso6429: false,
-        japan_marc_cex: false,
+        cex: jis::Agreement::None,
     };
 
     /// Enable private ISO 6429 forms by agreement.
@@ -71,13 +72,40 @@ impl GeneralStringProfile {
     }
 
     /// Enable only the six two-byte IR 74 JAPAN/MARC controls with IR 168.
-    /// No other CEX commands are supported.
+    /// Replaces any previous CEX agreement.
     #[must_use]
     pub const fn with_japan_marc_cex(self) -> Self {
         Self {
-            japan_marc_cex: true,
+            cex: jis::Agreement::JapanMarc,
             ..self
         }
+    }
+
+    /// Select all 52 assigned JIS C 6225:1979 control extensions in IR 74.
+    ///
+    /// Replaces any previous CEX agreement. Unlike JAPAN/MARC, this does
+    /// not require IR 168 in GL. The input must designate IR 74, and must
+    /// provide SCP before a character pattern transfer unless an initial
+    /// dot grid was agreed using [`Self::with_jis_c6225_grid`]. No device
+    /// functions are executed. Do not send untrusted bytes to a terminal.
+    #[must_use]
+    pub const fn with_jis_c6225_cex(self) -> Self {
+        Self {
+            cex: jis::Agreement::Jis(None),
+            ..self
+        }
+    }
+
+    /// Select JIS C 6225 with an explicit initial device dot grid for CPT.
+    /// Both dimensions must be positive. RBS restores this grid.
+    pub const fn with_jis_c6225_grid(self, width: u16, height: u16) -> Option<Self> {
+        if width == 0 || height == 0 {
+            return None;
+        }
+        Some(Self {
+            cex: jis::Agreement::Jis(Some((width, height))),
+            ..self
+        })
     }
 
     /// Authorize an IR 134 display with dimensions between 1 and 4095.
@@ -97,12 +125,11 @@ impl GeneralStringProfile {
         self.private_iso6429
     }
 
-    /// Consume an IR 74 CEX operand. Require explicit agreement and IR 168 in GL.
+    /// Check only a CEX selector and its parameter list (JIS §5.4).
+    /// The codec checks the live C0, modes and following graphic data.
+    /// Only the JAPAN/MARC agreement requires IR 168 in GL.
     pub fn cex(self, ir168_in_gl: bool, bytes: &[u8]) -> Result<&[u8], RegisteredError> {
-        match bytes {
-            [0x4e..=0x53, tail @ ..] if self.japan_marc_cex && ir168_in_gl => Ok(tail),
-            _ => Err(RegisteredError::UnsupportedRepertoire),
-        }
+        self.cex.parse(ir168_in_gl, bytes).map(|(_, tail)| tail)
     }
 
     /// Consume an IR 134 address within the agreed dimensions.

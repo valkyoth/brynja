@@ -4,6 +4,68 @@ use brynja_encoding_asn1::{
 };
 
 #[test]
+fn jis_c6225_identifiers_and_parameter_boundaries() -> Result<(), &'static str> {
+    use iso2022::GeneralStringProfile as Profile;
+    let jis = Profile::STANDARD.with_jis_c6225_cex();
+    let catalog = jis.with_japan_marc_cex();
+    assert_eq!(catalog, Profile::STANDARD.with_japan_marc_cex());
+    assert_eq!(jis, catalog.with_jis_c6225_cex());
+    assert!(jis.cex(false, b"").is_err());
+    // Each of the 20 parameterized identifiers has a positive witness;
+    // bytes after a terminating digit (even more digits) are not operands.
+    let operands: [&[u8]; 20] = [
+        b"p", b"ar", b"abcq", b"q", b"r", b"q", b"bp", b"cy", b"abcp", b"g!w", b"v", b"hx", b"adq",
+        b"ct", b"br", b"ebaq", b"!q", b"q", b"ar", b"r",
+    ];
+    let mut accepted = 0;
+    for id in 0..=u8::MAX {
+        let params = id
+            .checked_sub(0x21)
+            .and_then(|i| operands.get(usize::from(i)));
+        let arg = params.copied().unwrap_or_default();
+        let data = [&[id][..], arg, b"p\x1c"].concat();
+        for plane in [false, true] {
+            let defined = params.is_some() || (0x40..=0x5f).contains(&id);
+            assert_eq!(
+                jis.cex(plane, &data).ok(),
+                defined.then_some(&b"p\x1c"[..]),
+                "{id:x}"
+            );
+            assert!(Profile::STANDARD.cex(plane, &data).is_err());
+            if defined && !plane {
+                accepted += 1;
+            }
+        }
+        for n in 0..arg.len() {
+            assert!(
+                jis.cex(false, &[&[id][..], arg.get(..n).ok_or("prefix")?].concat())
+                    .is_err()
+            );
+        }
+    }
+    assert_eq!(accepted, 52);
+    for b in 0..=u8::MAX {
+        // PS takes one parameter, STF takes a list. A separator is
+        // meaningful even if there is only one digit in that parameter.
+        let input = [b'!', b, b'p'];
+        let result = jis.cex(false, &input).ok();
+        assert_eq!(
+            result,
+            match b {
+                0x20..=0x29 => Some(&b""[..]),
+                0x70..=0x79 => Some(&b"p"[..]),
+                _ => None,
+            }
+        );
+        assert_eq!(
+            jis.cex(false, &[b'#', b, b'p']).is_ok(),
+            matches!(b, 0x20..=0x29 | 0x60..=0x69 | 0x70..=0x79)
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn identifier_digits_are_shared_but_eoc_is_not_interpreted() {
     assert_eq!(identifier_parts(0), (TagClass::Universal, false, 0));
     assert_eq!(

@@ -5,8 +5,12 @@
 - Added [brynja-encoding-asn1-schema](crates/brynja-encoding-asn1-schema/README.md)
   to link caller-owned type tables, resolve imports and tag defaults, and
   check recursive definitions within explicit storage and work limits.
+- Added an [explicit JIS C 6225:1979 profile](docs/x690.md#japanese-control-extensions)
+  for all 52 assigned IR 74 CEX commands and operands in GeneralString
+  across DER, BER and CER. The default still rejects CEX. The six-command
+  JAPAN/MARC agreement is unchanged.
 - Clarified the published PKI package's responsibilities. There is no
-  change to DER, BER, CER, PKI behavior or façade features. No upload.
+  change to PKI behavior or façade features. No upload.
 - See the [milestone notes](release-notes/RELEASE_NOTES_0.36.0.md) for
   supported shapes, test coverage and the boundary with later work.
 

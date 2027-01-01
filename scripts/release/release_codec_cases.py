@@ -259,7 +259,7 @@ class ReleaseCodecCases:
             with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, marker):
                 verify(changed)
 
-    def test_der_cex_deferral_is_only_for_the_documented_profile(self):
+    def test_der_cex_requires_both_profiles_and_the_original_authority(self):
         root = scoped.ROOT
         with patch.object(sys, 'path', [str(root / 'scripts/pki'), *sys.path]):
             import der_progress as progress
@@ -269,7 +269,12 @@ class ReleaseCodecCases:
         names = progress.validate(records, tags, strict=True)
         self.assertIn('asn1::basic::registered::tests::japanese::'
                       'japan_marc_cex_consumes_only_the_six_parameterless_controls', names)
-        for field, value in (('reopen_when', 'later'), ('disposition', 'implemented'),
+        self.assertEqual(progress.validate(records, tags, full=True), names)
+        self.assertIn('asn1::basic::registered::tests::jis::jis_c6225_all_assigned_selectors', names)
+        for test in progress.JIS_TESTS:
+            self.assertIn('asn1::' + test, names)
+        for field, value in (('reopen_when', 'later'), ('disposition', 'profile-only'),
+                             ('authority', 'unreviewed source'),
                              ('blocker', 'All of GeneralString'), ('test', 'tests::other')):
             altered = copy.deepcopy(records)
             altered['resolved']['B1b'][field] = value
@@ -277,10 +282,12 @@ class ReleaseCodecCases:
                 progress.validate(altered, tags, strict=True)
         moved = copy.deepcopy(records)
         moved['resolved']['B1a'] = moved['resolved']['B1b']
-        with self.assertRaisesRegex(ValueError, 'DER disposition'):
+        with self.assertRaisesRegex(ValueError, 'duplicate'):
             progress.validate(moved, tags, strict=True)
-        with self.assertRaisesRegex(ValueError, 'full repertoire unavailable: B1b'):
-            progress.validate(records, tags, full=True)
+        observations = ['test asn1::' + name + ' ... ok' for name in progress.JIS_TESTS]
+        for rows in (observations[1:], observations + observations[:1]):
+            with self.assertRaisesRegex(ValueError, 'JIS CEX regression'):
+                progress.check_der_baseline('\n'.join(rows))
         for version in ('0.34.3', '0.34.4', '0.34.5', '0.34.6-rc.1', '0.34.6', '0.35.3', '0.45.0'):
             original = Path.read_text
             def read(path):
@@ -291,18 +298,18 @@ class ReleaseCodecCases:
                 log = io.StringIO()
                 with contextlib.redirect_stdout(log):
                     self.assertEqual(progress.load(root), names)
-                self.assertIn('B1b profile only', log.getvalue())
-                with self.assertRaisesRegex(ValueError, 'full repertoire unavailable: B1b'):
-                    progress.load(root, full=True)
+                    self.assertEqual(progress.load(root, full=True), names)
+                self.assertIn('52 assigned commands', log.getvalue())
         readme = root / 'crates/brynja-encoding-der/README.md'
-        for before, after in (('❌', '✅'), ('By agreement only: six', 'By default: six'),
+        for before, after in (('✅', '❌'), ('By agreement only: six', 'By default: six'),
+                              ('52 assigned commands', '51 assigned commands'),
                               ('1C 53', '1C 54'),
                               ('rejects all CEX', 'accepts all CEX')):
             with self.subTest(before=before), patch.object(
                 Path, 'read_text', lambda path: original(path).replace(before, after)
                 if path == readme else original(path)
             ):
-                with self.assertRaisesRegex(ValueError, 'CEX limitation'):
+                with self.assertRaisesRegex(ValueError, 'CEX agreements'):
                     progress.load(root)
 
     def test_pending_evidence_cannot_execute_or_pass(self):

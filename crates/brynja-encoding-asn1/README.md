@@ -44,7 +44,7 @@ A successful lookup does **not** make a complete BER, CER or DER value.
 | Registered control syntax and bounded IR 108 macro processing | ✅ | ❌ |
 | Shared date, time, duration and interval syntax checks | ✅ | ❌ |
 | Six JAPAN/MARC IR 74 CEX operands by agreement with IR 168 in GL | ✅ | ❌ |
-| Full JIS C 6225:1979 CEX command and operand table | ❌ | ❌ |
+| Full JIS C 6225:1979 CEX command and operand table | ✅ | ❌ |
 
 ## Contents, not frames
 
@@ -71,8 +71,13 @@ Use `text::valid_transfer` for the supported transfer rules;
 `scalars_only_legacy` preserves the older reader's narrower checks.
 The restricted string transfer checks use the pinned ISO 10646:2003 assignments
 (Unicode 4.0); scalar validity alone is a different check. ISO 2022 lookups do
-not choose a register, authorize a shift or sanitize text for display. Other
-Japanese CEX commands remain unsupported until the missing standard is available.
+not choose a register, authorize a shift or sanitize text for display.
+
+This checkout adds the JIS C 6225:1979 (X 0207:1979) IR 74 command and
+operand checks shared by DER, BER and CER. Select the agreement through
+the [calling codec](https://github.com/valkyoth/brynja/blob/main/docs/x690.md#japanese-control-extensions).
+The default rejects CEX. The six-command JAPAN/MARC agreement is separate.
+Validation never executes commands, draws characters or expands repetitions.
 
 The calling codec owns length rules, end-of-contents, schema and string
 invocation policy. In particular, DER owns X.690 §11.4 restrictions and

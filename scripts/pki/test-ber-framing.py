@@ -23,7 +23,8 @@ class BerContract(unittest.TestCase):
 
     def test_registered_names_and_reader_symbols(self):
         self.assertEqual(len(self.tests['ber_framing']), 12)
-        self.assertEqual(len(self.tests['asn1_contents']), 5)
+        self.assertEqual(len(self.tests['asn1_contents']), 6)
+        self.assertIn('jis_c6225_identifiers_and_parameter_boundaries', self.tests['asn1_contents'])
         for reader in set(policy.FRAMING.values()):
             owner, function = reader.split('::')
             module = ROOT / 'crates' / BER / 'src' / (owner.lower() + '.rs')
@@ -49,7 +50,7 @@ class BerContract(unittest.TestCase):
         packaged = {target: count for target, (_, _, count) in policy.SUITES.items()}
         hosted = {t: n for t, n in der_hosted.SUITES.items() if t.startswith(('ber_', 'asn1_'))}
         self.assertEqual(hosted, packaged)
-        self.assertEqual(sum(hosted.values()), 106)
+        self.assertEqual(sum(hosted.values()), 107)
         self.assertEqual([k for k in packaged if policy.suite_flags(k)], ['ber_write_secret'])
 
     def test_external_answers_cover_all_assigned_tags_and_both_schema_routes(self):

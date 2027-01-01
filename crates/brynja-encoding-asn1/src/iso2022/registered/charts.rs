@@ -13,6 +13,10 @@ impl G0 {
     pub const IR_102: Self = Self(graphics::G0::Ir102);
     /// X3.110 supplementary set.
     pub const IR_128: Self = Self(graphics::G0::Ir128);
+    // Only CPT can address the unassigned cells of these Japanese charts.
+    pub(in super::super) const IR_13: Self = Self(graphics::G0::Ir13);
+    pub(in super::super) const IR_42: Self = Self(graphics::G0::Multibyte(multibyte::Set::Ir42));
+    pub(in super::super) const IR_87: Self = Self(graphics::G0::Multibyte(multibyte::Set::Ir87));
     /// JIS X 0208:1990, distinct from IR 87.
     pub const IR_168: Self = Self(graphics::G0::Multibyte(multibyte::Set::Ir168));
 

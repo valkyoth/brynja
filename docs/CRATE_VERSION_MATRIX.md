@@ -7,6 +7,11 @@ No registry uploads. The development façade advances to `0.36.0` without
 a new feature. The previously published `brynja-pki` stays at `0.4.0`;
 its README correction is recorded as metadata for a future release.
 The new schema leaf is private and does not change any codec dependency.
+The separate JIS CEX addition changes the shared ASN.1 implementation and
+DER API. BER and CER expose the new profile through their shared dependency.
+The internal pins below stay at 0.1.0. Those registry versions do not
+include the new profile: assign fresh versions and reconcile reverse pins
+before publishing the affected crates.
 
 The [v0.35.3 checkpoint](../release-notes/RELEASE_NOTES_0.35.3.md)
 published 34 packages (six new names and 28 updates).

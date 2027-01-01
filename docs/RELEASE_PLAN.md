@@ -329,13 +329,10 @@ never select a different transfer syntax after a decode failure.
 For every family, acceptance means a complete clause-to-operation map for
 the selected editions, paired readers and writers wherever defined, and
 interoperability beyond self-round-trips. Record actual resource limits
-and unresolved standards questions. The Japanese CEX table remains a
-shared, documented limitation pending the original standard, not evidence
-of full repertoire coverage. The maintainer has ordered the printed
-JIS C 6225:1979 (JIS X 0207:1979) standard from JSA. On receipt, review
-the command and operand tables against IR 74 in the shared ASN.1 crate,
-then verify the agreed repertoire through DER, BER and CER. Until then,
-keep the six-command opt-in profile and the full-repertoire exclusion.
+and unresolved standards questions. The [JIS C 6225:1979 CEX work](assurance/der-registered-string-worklist.md#b1b--japanese-control-extension)
+deferred at v0.34.6 is implemented in the shared foundation at v0.36.0
+using the printed standard. Retain the separate six-command JAPAN/MARC
+agreement, default rejection and joint DER/BER/CER regression checks.
 
 Milestone classification is mechanical and fail-closed:
 
@@ -8112,7 +8109,7 @@ are covered. IR 74 CEX admits the six JAPAN/MARC pairs only under
 explicit agreement with JIS X 0208:1990 invoked. Track this limit in the
 [v0.34.3 registered-string worklist](assurance/der-registered-string-worklist.md)
 and [executable inventory](../assurance/der-foundation/v0.34.3.toml).
-The remaining CEX table is deferred until the original standard is available.
+This milestone deferred the remaining CEX table; v0.36.0 adds it separately.
 
 Plan scope: Complete the remaining authenticated DER universal value codecs, including REAL, character-string families, object descriptors, time/date/duration and IRI forms where defined by the admitted ASN.1 edition, with matching strict decoders and canonical writers; close the full type inventory without substituting unchecked bytes or platform floating-point approximations.
 
@@ -8223,7 +8220,7 @@ Deliverables:
 - Expose one documented command for real structured-data and secret-container examples using only public leaf and brynja-pki compatibility APIs.
 - Reconcile every X.690 DER type/rule inventory entry with a usable paired codec, package path, authority and evidence; support required DER rules completely without claiming an ASN.1 compiler or BER/CER implementation.
 - Before claiming schema coverage, identify the SIZE and integer range checks, extension additions, opaque value preservation and recursive type support needed by the first named consumers. For each, record whether the leaf or a caller enforces it and test the boundary. Unknown fields still fail closed unless explicitly admitted; retaining bytes alone never validates their meaning.
-- Owner-approved limit B1b: admit only six JAPAN/MARC CEX controls by explicit agreement. Keep all other commands rejected and retain the README exclusion. Reopen when the original JIS C 6225:1979 / X 0207:1979 command and operand tables are available. The separate `--require-full-repertoire` diagnostic must still reject any claim of full support until then.
+- Owner-approved limit B1b at v0.34.6: admit only six JAPAN/MARC CEX controls by explicit agreement. The original JIS C 6225:1979 / X 0207:1979 tables were subsequently obtained; v0.36.0 closes this item with a separate opt-in profile and positive `--require-full-repertoire` check.
 - Record a scalar-only codec disposition, combine portable and final acceptance here, and update implementation tables only after all earlier DER stops and this gate pass.
 
 Verification:
@@ -8257,8 +8254,8 @@ Deliverables:
 - Reuse ASN.1 identifiers, schema concepts and bounds from the accepted DER work where appropriate. Neither the DER leaf nor its consumers may depend on BER or acquire a permissive mode by enabling it elsewhere.
 - Keep identical contents checks and character repertoires in dependency-free
   `brynja-encoding-asn1`. The two codecs own their distinct state machines.
-  Preserve the public DER types, features and admitted encodings. Future JIS
-  CEX table work belongs to the shared foundation once the authority is available.
+  Preserve the public DER types, features and admitted encodings. JIS
+  CEX table work belongs to the shared foundation (added in v0.36.0).
 - Handle all tag classes and high tags, definite short/long lengths, nested indefinite constructed lengths and end-of-contents at the correct nesting level. Distinguish incomplete input, malformed encoding and resource exhaustion.
 
 Verification:
@@ -8406,7 +8403,7 @@ Verification:
 
 Exit criteria:
 
-- The standalone reader and schema checks pass without changing either existing codec. Document repertoire limits, including the unresolved JIS C 6225 tables; do not claim writing or CMS support.
+- The standalone reader and schema checks pass without changing either existing codec. Document repertoire limits, including the then-unresolved JIS C 6225 tables; do not claim writing or CMS support.
 - Record the hour-long runs as deferred to v0.35.2. All reader and isolation checks remain required.
 - `v0.35.0 development milestone reached. Commit the verified scope, obtain green GitHub and CodeQL, then create the signed tag without a scheduled pentest or crates.io publication unless an exceptional trigger applies.`
 
@@ -8518,6 +8515,11 @@ checks normalized declarations, imported references, finite recursion and
 effective tags. See the [clause map and packaged results](../assurance/asn1-schema/README.md)
 and [release scope](../release-notes/RELEASE_NOTES_0.36.0.md). No source
 compiler, value binding, codec dependency or façade feature is introduced.
+
+Additional scope: implement the [JIS C 6225:1979 IR 74 agreement](x690.md#japanese-control-extensions)
+once in the shared ASN.1 foundation. Test all assigned selectors, operand
+boundaries, mode lifetime and segmented read/write paths. Keep both the
+default rejection and the six-command JAPAN/MARC agreement unchanged.
 
 Plan scope: brynja-encoding-asn1-schema (X.680–X.683): Define a dependency-free no_std schema representation for all ASN.1 built-in and constructed types, names, tag defaults and stable references, independent of wire layout.
 

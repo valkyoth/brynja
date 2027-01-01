@@ -1,6 +1,6 @@
 {
   "closure_policy_sha256": "00fe4e0a397e8b957ac8739fc0a84f6409eb4a29051f6c69ea820f0810531667",
-  "domain_policy_sha256": "8f8fe81e79cfbe4bbaf6904e7ee357380578728ba59157289cc1a99d1c2c0d7d",
+  "domain_policy_sha256": "6d315f15a4836375f9481086d16cfafc5aa000697ca19f3bb9bca591d83e7312",
   "policy_sha256": "57de41e124b400ef08e0fc50bf8abcdd06c7917b985da8f9f173810dade434a8",
   "requirements": [
     {
@@ -10342,8 +10342,8 @@
       "mapping_scope": "reviewed-domain",
       "owner": "0.34.8",
       "profile": "crypto-encoding-pkix",
-      "residual": "No secret output, rendering, syntax negotiation, certificate acceptance, DER normalization or CER. Agreed registered profiles are explicit; only six JAPAN/MARC CEX controls are supported until the missing JIS tables are available.",
-      "revision": 6,
+      "residual": "No secret output, rendering, syntax negotiation, certificate acceptance, DER normalization or CER. IR 74 CEX requires the six-command JAPAN/MARC or the separate JIS C 6225:1979 agreement; no private selectors.",
+      "revision": 7,
       "scope": "protocol",
       "sources": [
         {
@@ -10464,8 +10464,8 @@
       "mapping_scope": "reviewed-domain",
       "owner": "0.34.9",
       "profile": "crypto-encoding-pkix",
-      "residual": "No public sink rollback, confidential metadata, general private decoder, canonicalization, certificate acceptance, automatic syntax choice or complete JIS CEX table. Private output is limited to selected binary leaves. No CER or CMS.",
-      "revision": 5,
+      "residual": "No public sink rollback, confidential metadata, general private decoder, canonicalization, certificate acceptance or automatic syntax choice. JIS CEX requires explicit agreement; commands are never executed. Private output is limited to selected binary leaves. No CER or CMS.",
+      "revision": 6,
       "scope": "protocol",
       "sources": [
         {
@@ -10587,8 +10587,8 @@
       "mapping_scope": "reviewed-domain",
       "owner": "0.35.0",
       "profile": "crypto-encoding-pkix",
-      "residual": "The reader does not provide private decoding, rendering, syntax negotiation, certificate acceptance or CMS. Writing is a separate capability. Only six explicit JAPAN/MARC CEX commands are admitted pending the missing JIS tables.",
-      "revision": 3,
+      "residual": "The reader does not provide private decoding, rendering, syntax negotiation, certificate acceptance or CMS. Writing is a separate capability. IR 74 CEX requires a JAPAN/MARC or JIS C 6225:1979 agreement; a fragment boundary is not a reset.",
+      "revision": 4,
       "scope": "protocol",
       "sources": [
         {
@@ -10710,8 +10710,8 @@
       "mapping_scope": "reviewed-domain",
       "owner": "0.35.1",
       "profile": "crypto-encoding-pkix",
-      "residual": "No public sink rollback, private decoder, constant-time ordering, signature semantics or PKI integration. The JIS C 6225:1979 CEX profile remains limited to six explicit commands pending primary-source review.",
-      "revision": 2,
+      "residual": "No public sink rollback, private decoder, constant-time ordering, signature semantics or PKI integration. The optional JIS C 6225:1979 CEX profile checks the assigned command syntax, not display semantics or private selectors.",
+      "revision": 3,
       "scope": "protocol",
       "sources": [
         {

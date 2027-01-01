@@ -136,23 +136,30 @@ impl Set {
         }
     }
 
-    pub(super) fn consume(
+    pub(super) fn consume<'a>(
+        self,
+        octet: u8,
+        rest: &'a [u8],
+        pending: Pending,
+        previous: Adjacent,
+        graphics: super::c1::GraphicContext<impl super::Graphics>,
+        japanese: &mut super::jis::State,
+    ) -> Result<&'a [u8], RegisteredError> {
+        if self.chart == Chart::Ir74 && octet == 0x1c && pending == Pending::NONE {
+            let profile = self.profile.ok_or(RegisteredError::UnsupportedRepertoire)?;
+            return japanese.consume(profile.cex, graphics, rest);
+        }
+        self.simple(octet, rest, pending, previous)
+    }
+
+    fn simple(
         self,
         octet: u8,
         rest: &[u8],
         pending: Pending,
         previous: Adjacent,
-        graphics: super::c1::GraphicContext<impl super::Graphics>,
     ) -> Result<&[u8], RegisteredError> {
         match (self.chart, octet) {
-            // IR 74 p. 7 delegates CEX to JIS C 6225. Admit only
-            // the six parameterless pairs used with JIS X 0208:1990 in
-            // JAPAN/MARC. Never consume a free-form parameter suffix.
-            (Chart::Ir74, 0x1c) if pending == Pending::NONE => {
-                let profile = self.profile.ok_or(RegisteredError::UnsupportedRepertoire)?;
-                let japanese = graphics.invokes_registered_g0(super::G0::IR_168);
-                profile.cex(japanese, rest)
-            }
             (Chart::Ir134, 0x1f) if pending == Pending::NONE => {
                 self.profile.ok_or(RegisteredError::UnsupportedRepertoire)?.address(rest)
             }
@@ -272,7 +279,6 @@ impl Set {
         self,
         bytes: &[u8],
         previous: Adjacent,
-        graphics: super::c1::GraphicContext<impl super::Graphics>,
     ) -> Result<(Self, &[u8]), RegisteredError> {
         let (next, rest) = self.designation(bytes, true)?;
         // ECMA-35 §8.5.1: designation also invokes C0. X.690 §11.4:
@@ -282,6 +288,7 @@ impl Set {
         // Replay the complete graphic/C1 designation (including revision
         // prefixes) with the live registers. Do not admit unused C0 chains.
         if (next.is_ir135() && first == 0x1f) // replay once, including the reset suffix
+            || (next.chart == Chart::Ir74 && first == 0x1c) // consume once with live modes
             || next.starts_instruction(first)
             || next.super_shift(first)
             || (next.locking_shifts() && matches!(first, 0x0e | 0x0f))
@@ -289,7 +296,7 @@ impl Set {
         {
             return Ok((next, rest));
         }
-        next.consume(first, tail, Pending::NONE, previous, graphics)?;
+        next.simple(first, tail, Pending::NONE, previous)?;
         // The admitted first control still has to take effect. In particular,
         // BACKSPACE can change the meaning of an adjacent national graphic.
         Ok((next, rest))

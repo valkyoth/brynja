@@ -201,14 +201,44 @@ Before an IR 135 reset, the IR 36/140 and T.101
 G2/G3 single shifts have no canonical operand under the existing
 [lower-register analysis](../../assurance/der-foundation/consumer/src/registered-sets.md#why-ir-105-has-no-positive-generalstring-example);
 after that reset, SS2/SS3 can invoke their designated supplementary/mosaic cells.
+
 ### B1b — Japanese control extension
 
-**Owner decision for v0.34.6:** retain the six JAPAN/MARC spellings by
-explicit agreement, as in v0.34.3. Defer only the remaining JIS C 6225:1979
-(later JIS X 0207:1979) commands and operands until the original tables
-are available. This supersedes the earlier v0.34.6 deadline. The archive
-gate requires the documented limit; the full-repertoire diagnostic still
-fails. No other inventory item inherits this exception.
+**Closed in the v0.36.0 checkout.** The owner-approved v0.34.6 deferral
+ended with the printed JSA copy of JIS C 6225:1979 (JIS X 0207:1979).
+Pages 1–18 contain the normative text; the commentary begins on page 19.
+The [shared parser](../../crates/brynja-encoding-asn1/src/iso2022/jis.rs)
+and [following-data checks](../../crates/brynja-encoding-asn1/src/iso2022/controls/jis.rs)
+apply only to the explicitly selected GeneralString agreement. No scans
+are distributed.
+
+- §4, Table 2 (pp. 4–5) and §5.3, Tables 3 and 4 (p. 6): CEX is
+  `1C` in IR 74. There are 20 parameterized identifiers (`21–34` hex)
+  and 32 without decimal parameters (`40–5F`). Reject holes, private-use
+  identifiers and truncated lists. An identifier is not a graphic cell.
+- §5.4 (pp. 6–7) and Annex 2 (pp. 11–18): digits occupy the low nibble,
+  in columns 2 (continue), 6 (last digit before another parameter) and
+  7 (last digit of the final parameter). Respect leading zeroes, arity,
+  mandatory prefixes and enumerations. Quantities never drive allocation,
+  recursion, repetition or an unchecked offset.
+- §2(15,18,31–35), Annex 1 (6–7) and Annex 2 (64–65,69–72,83,85–87):
+  require complete directly invoked graphics, a nonempty delimited command,
+  and exact byte spans. Track SCCC external identifiers, SCP pattern sizes
+  and RBS per value. The device agreement starts with two-byte graphic
+  identifiers and no assumed grid. External number representations use
+  graphic positions `21–7E` (whole pairs for two-byte codes); the codec
+  does not resolve them. A CPT address may use a vacant JIS X 0201/0208
+  cell without admitting that cell as ordinary text. Count column-3 pattern
+  bytes per line or across the entire packed grid, in the chosen scan
+  direction. Never render, interpret a command or expand RCH.
+- The [shared sweep](../../crates/brynja-encoding-asn1/tests/contents.rs)
+  and [DER regressions](../../crates/brynja-encoding-der/src/asn1/basic/registered/tests/jis.rs)
+  check all 256 identifiers, decimal boundaries, mode lifetime, stored
+  definitions and malformed data. The [package consumer](../../assurance/cer-foundation/acceptance/src/joint.rs)
+  checks exact bytes in all three syntaxes, including a split SCP list.
+  This is wire validation, not terminal conformance or independent review.
+
+The narrower **JAPAN/MARC** agreement retains its original sources:
 
 - [ISO-IR 74, p. 7](https://itscj.ipsj.or.jp/ir/074.pdf#page=7) assigns
   1C hex to CEX and refers to JIS for syntax. The [control-picture proposal](https://www.columbia.edu/kermit//ftp/ucsterminal/control.txt)
@@ -235,8 +265,7 @@ unmodified short outputs and exact DER. Unlike a display filter, the
 codec preserves the controls. It does not interpret their effects.
 `GeneralStringProfile::STANDARD.with_japan_marc_cex()` requires C0 IR 74
 and IR 168 live in GL. Ordinary GeneralString still rejects CEX. IR 1
-retains its own separator. Reopen B1b against the original tables, not
-an assumption that entire identifier columns are assigned.
+retains its own separator. The full JIS agreement does not require IR 168.
 
 A1: the three T.101 C0 sets assign APB (cursor movement) at
 08 hex. Only a decoded BACKSPACE can start or finish a national overstrike.
@@ -253,7 +282,7 @@ packaged exact-byte read/write example plus negative boundary tests, (b) a
 source-backed reason the form is not applicable to canonical DER, or (c) an
 explicitly approved deferral with a named destination and an accurate public
 scope statement. A guarded rejection, a framing-only oracle or a green CI run
-does not close a repertoire gap. The B1b decision above is the only carry-forward.
+does not close a repertoire gap. B1b no longer requires a carry-forward.
 
 Once every row has a disposition, freeze one candidate. Run the package and
 platform matrix on both Rust endpoints, then the hostile-codec pentest and

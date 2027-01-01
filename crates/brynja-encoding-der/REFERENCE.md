@@ -257,8 +257,19 @@ Use `GeneralStringProfile::STANDARD.with_japan_marc_cex()` **only** by
 agreement. With JIS X 0208:1990 (IR 168) active on the left,
 `b"\x1b&@\x1b$B!!\x1b!F\x1cN!!\x1cO"` contains two complete IR 74
 controls. Each is `1C` followed by one of `4E` through `53` (hex).
-The default reader rejects CEX. The option does not implement other JIS
-C 6225 commands, check display semantics or read whole MARC records.
+The default reader rejects CEX. The catalogue option does not admit any
+other command or decode whole MARC records.
+
+For a separate JIS C 6225:1979 (JIS X 0207:1979) agreement, this checkout
+adds `GeneralStringProfile::STANDARD.with_jis_c6225_cex()`. The profile
+checks the 52 assigned selectors and their operands only with IR 74 active.
+For example, `b"\x1b!F\x1c\x22\x61\x72"` selects IR 74 and carries SAP(1,2).
+No graphics plane is selected automatically. An unassigned selector or
+private extension is an error. For CPT, provide the dot grid in an earlier
+SCP or agree on an initial grid with `with_jis_c6225_grid(width, height)`.
+The last CEX option selected replaces any earlier one. Check
+`uses_agreement()` and retain the actual profile at protocol boundaries.
+See the [shared rules and limits](https://github.com/valkyoth/brynja/blob/main/docs/x690.md#japanese-control-extensions).
 
 ## Display dimensions and resets
 

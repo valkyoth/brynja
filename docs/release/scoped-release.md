@@ -103,8 +103,9 @@ the historical gate or requests a larger verification campaign.
 The [finite list](../../scripts/release/final-checks.toml) contains 66 checks.
 `python3 scripts/release/scoped_release.py --ci --list` shows the 49 selected
 for the main CI job. The [schema archive check](../../assurance/asn1-schema/README.md)
-builds the direct package at both Rust endpoints. Existing codec checks
-remain in place; the v0.35.3-only historical evidence check and registry
+builds the direct package at both Rust endpoints. The existing codec checks
+also require the opt-in JIS CEX profile, including a segmented joint
+example. The v0.35.3-only historical evidence check and registry
 rehearsal are not part of this internal milestone. Other jobs cover consumer
 builds, dependency policy, release controls and CodeQL. Green CI alone does
 not run the full gate.

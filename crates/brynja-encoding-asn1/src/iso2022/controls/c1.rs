@@ -37,7 +37,7 @@ impl<G: Graphics> GraphicContext<G> {
         }
     }
 
-    fn rpc_operand(self, bytes: &[u8]) -> Option<&[u8]> {
+    pub(super) fn rpc_operand(self, bytes: &[u8]) -> Option<&[u8]> {
         match self {
             Self::Ordinary(state) => state.rpc(bytes),
             Self::AfterReset(registers) => registers.rpc_operand(bytes),

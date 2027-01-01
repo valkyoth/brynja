@@ -172,9 +172,10 @@ these contracts independently of the clause map:
   applies through X.690 §8.5.8. A zero NR3 exponent needs a plus sign;
   BER permits more than one zero digit, unlike DER §11.3.2.6.
 - The [shared foundation](../../crates/brynja-encoding-asn1/README.md)
-  preserves the six opt-in JAPAN/MARC controls. The rest of the withdrawn
-  JIS C 6225:1979 CEX table is deferred until the standard is available.
-  Neither BER framing nor a tag selects this profile.
+  preserves the six opt-in JAPAN/MARC controls. A separate opt-in
+  [JIS C 6225:1979 profile](../../docs/x690.md#japanese-control-extensions)
+  checks all 52 assigned CEX commands after fragment assembly. Neither
+  BER framing nor a tag selects either agreement.
 
 ## Checks
 

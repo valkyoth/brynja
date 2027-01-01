@@ -9,6 +9,7 @@ mod c0;
 mod c1;
 mod definition;
 mod ir108;
+mod jis;
 mod g1 {
     pub(super) use super::super::{G1, g1_chart as chart};
 }
@@ -137,6 +138,7 @@ fn walk<'a, G: Graphics>(
     let has_delete = !matches!(kind, GraphicString | ObjectDescriptor);
     let mut pending = Pending::NONE;
     let mut primary = c0::Set::initial(kind, profile);
+    let mut japanese = jis::State::BASIC;
     let mut supplementary = c1::Set::initial(kind);
     let mut area = c1::Area::OUTSIDE;
     let mut adjacent = Adjacent::OTHER;
@@ -168,11 +170,12 @@ fn walk<'a, G: Graphics>(
         match octet {
             0x1f if primary.is_ir135() && plain => {
                 let mut local = graphics;
-                bytes = definition::read(item, supplementary, &mut local, &mut primary)?;
+                bytes =
+                    definition::read(item, supplementary, &mut local, &mut primary, &mut japanese)?;
                 continue;
             }
             0x00..=0x1a | 0x1c..=0x1f if !shift => {
-                bytes = primary.consume(octet, rest, pending, previous, graphics)?;
+                bytes = primary.consume(octet, rest, pending, previous, graphics, &mut japanese)?;
                 if primary.is_backspace(octet) {
                     adjacent = c0::backspace(previous, primary, bytes)?;
                 }
@@ -180,7 +183,8 @@ fn walk<'a, G: Graphics>(
             }
             0x80..=0x9f if supplementary.definition_start(octet) && plain => {
                 let mut local = graphics;
-                bytes = definition::read(item, supplementary, &mut local, &mut primary)?;
+                bytes =
+                    definition::read(item, supplementary, &mut local, &mut primary, &mut japanese)?;
                 if let c1::GraphicContext::Ordinary(next) = local {
                     state = next;
                 }
@@ -203,7 +207,7 @@ fn walk<'a, G: Graphics>(
                         return Err(RegisteredError::UnsupportedRepertoire);
                     }
                     (primary, bytes) = if G::IMMEDIATE {
-                        primary.replace(rest, previous, graphics)?
+                        primary.replace(rest, previous)?
                     } else {
                         primary.select(rest, kind)?
                     };

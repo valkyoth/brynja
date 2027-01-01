@@ -89,6 +89,8 @@ def boundary_definitions():
           'iso2022/controls/ir108/registers/text.rs',
           'iso2022/controls/ir108/reset.rs',
           'iso2022/controls/ir108/wire.rs',
+          'iso2022/controls/jis.rs',
+          'iso2022/jis.rs',
           'iso2022/registered.rs',
           'iso2022/registered/bliss.rs',
           'iso2022/registered/charts.rs',

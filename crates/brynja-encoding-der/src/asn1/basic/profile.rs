@@ -4,7 +4,7 @@ use super::{BasicError, BasicType, BasicValue, DerLimits, registered};
 use brynja_encoding_asn1::__codec as iso2022;
 
 /// Explicit GeneralString context for display addresses, private controls
-/// and the six JAPAN/MARC control extensions.
+/// and Japanese control extensions.
 ///
 /// The context belongs to the calling protocol, not to the DER octets.
 /// Use the same agreement at both ends. Ordinary
@@ -76,6 +76,33 @@ impl GeneralStringProfile {
     #[must_use]
     pub const fn with_japan_marc_cex(self) -> Self {
         Self(self.0.with_japan_marc_cex())
+    }
+
+    /// Select all 52 assigned JIS C 6225:1979 CEX controls in IR 74,
+    /// replacing any previous CEX agreement. Unlike JAPAN/MARC this does
+    /// not require IR 168 in GL. Character pattern transfer requires a
+    /// preceding SCP or an agreed [initial grid](Self::with_jis_c6225_grid).
+    /// Validation preserves bytes; it never repeats text or runs commands.
+    ///
+    /// ```rust
+    /// use brynja_encoding_der::GeneralStringProfile;
+    /// let body = b"\x1b!F\x1c\x22\x61\x72"; // IR 74, SAP(1,2)
+    /// let jis = GeneralStringProfile::STANDARD.with_jis_c6225_cex();
+    /// assert!(jis.from_contents(body, body.len()).unwrap().uses_agreement());
+    /// assert!(GeneralStringProfile::STANDARD.from_contents(body, body.len()).is_err());
+    /// ```
+    #[must_use]
+    pub const fn with_jis_c6225_cex(self) -> Self {
+        Self(self.0.with_jis_c6225_cex())
+    }
+
+    /// Select JIS C 6225 with an explicit initial device dot grid for CPT.
+    /// Both dimensions must be positive. RBS restores this grid.
+    pub const fn with_jis_c6225_grid(self, width: u16, height: u16) -> Option<Self> {
+        match self.0.with_jis_c6225_grid(width, height) {
+            Some(profile) => Some(Self(profile)),
+            None => None,
+        }
     }
 
     /// Set the agreed IR 134 display dimensions (each 1–4095).

@@ -14,7 +14,7 @@ previous_version = "0.35.3"
 version = "0.36.0"
 change = "metadata"
 publish = false
-reason = "Advance the internal milestone version and document the separate schema leaf."
+reason = "Advance the internal milestone version and document the schema leaf and opt-in JIS CEX profile."
 
 [crates."brynja-math-prime-field"]
 previous_version = "unpublished"
@@ -194,9 +194,9 @@ reason = "Retain the v0.35.3 public checkpoint version."
 [crates."brynja-encoding-asn1"]
 previous_version = "0.1.0"
 version = "0.1.0"
-change = "unchanged"
+change = "code"
 publish = false
-reason = "Retain the v0.35.3 public checkpoint version."
+reason = "Validate the assigned JIS C 6225:1979 CEX controls and operands in an explicit profile. Retain the internal pin until the next publication."
 
 [crates."brynja-encoding-asn1-schema"]
 previous_version = "unpublished"
@@ -208,23 +208,23 @@ reason = "Standalone internal ASN.1 type model; no codec or facade edge."
 [crates."brynja-encoding-ber"]
 previous_version = "0.1.0"
 version = "0.1.0"
-change = "unchanged"
+change = "dependency"
 publish = false
-reason = "Retain the v0.35.3 public checkpoint version."
+reason = "Expose the opt-in JIS C 6225:1979 profile through the shared ASN.1 dependency. Retain the internal pin until the next publication."
 
 [crates."brynja-encoding-cer"]
 previous_version = "0.1.0"
 version = "0.1.0"
-change = "unchanged"
+change = "dependency"
 publish = false
-reason = "Retain the v0.35.3 public checkpoint version."
+reason = "Expose the opt-in JIS C 6225:1979 profile through the shared ASN.1 dependency. Retain the internal pin until the next publication."
 
 [crates."brynja-encoding-der"]
 previous_version = "0.1.0"
 version = "0.1.0"
-change = "unchanged"
+change = "code"
 publish = false
-reason = "Retain the v0.35.3 public checkpoint version."
+reason = "Expose the opt-in JIS C 6225:1979 profile and test its boundaries. Retain the internal pin until the next publication."
 
 [crates."brynja-pki"]
 previous_version = "0.4.0"

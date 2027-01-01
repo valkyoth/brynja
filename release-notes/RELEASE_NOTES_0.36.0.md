@@ -1,7 +1,7 @@
 # v0.36.0 · Shared ASN.1 type model
 
 **Internal candidate.** No registry uploads, new façade features or codec
-behavior changes. The public baseline is [v0.35.3](RELEASE_NOTES_0.35.3.md).
+default changes. The public baseline is [v0.35.3](RELEASE_NOTES_0.35.3.md).
 See the [version matrix](../docs/CRATE_VERSION_MATRIX.md) and
 [roadmap](../docs/RELEASE_PLAN.md#v0360---shared-asn1-type-model).
 
@@ -10,7 +10,7 @@ See the [version matrix](../docs/CRATE_VERSION_MATRIX.md) and
 The new [brynja-encoding-asn1-schema](../crates/brynja-encoding-asn1-schema/README.md)
 leaf represents public ASN.1 declarations independently of their encoding.
 It is an unpublished, dependency-free `no_std` library. The existing
-`brynja-encoding-asn1` value helpers remain separate and unchanged.
+`brynja-encoding-asn1` value helpers remain separate.
 
 - `Schema::check` links sorted tables using caller-assigned module and
   type keys. It checks normalized names, imports, visibility, missing
@@ -26,6 +26,20 @@ It is an unpublished, dependency-free `no_std` library. The existing
 - The [PKI guide](../crates/brynja-pki/README.md) clarifies where its
   strict reader ends and where to find standalone codecs. Existing
   DER, BER, CER, PKI and protocol implementations do not use the new model.
+
+## Additional codec change: JIS C 6225:1979
+
+The [shared control parser](../crates/brynja-encoding-asn1/src/iso2022/jis.rs)
+now checks all 52 assigned IR 74 CEX selectors and their operands under an
+[explicit GeneralString agreement](../docs/x690.md#japanese-control-extensions).
+The six-pair JAPAN/MARC option does not widen. Ordinary readers still reject
+CEX, including private and unassigned selectors. There is no terminal
+emulator, command execution or automatic activation from a received tag.
+
+The assignment sweep, negative boundaries and joint DER/BER/CER fixture
+are [separate from the schema platform record](../docs/VERIFICATION_STATUS.md#jis-c-62251979-control-extensions-v0360-candidate).
+The historical v0.35.2 codec campaigns do not cover the new parser.
+The registry versions at v0.35.3 do not contain this profile.
 
 ## Scope and evidence
 

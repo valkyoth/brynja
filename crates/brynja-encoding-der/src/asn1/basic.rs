@@ -62,8 +62,8 @@ pub enum BasicType {
     /// initially IR 6 and IR 1. Data controls do not operate devices, start
     /// transport protocols or truncate the value. Shifts require a designated
     /// target and a complete operand. See [`GeneralStringProfile`] for
-    /// dimensions, private ISO 6429 controls and the six JAPAN/MARC CEX
-    /// controls. No terminal layout is performed.
+    /// dimensions, private ISO 6429 controls and the separate JAPAN/MARC
+    /// and JIS C 6225 agreements. No terminal layout is performed.
     GeneralString,
     /// Exact binary, decimal, zero or special REAL; never converted to a host float.
     Real,

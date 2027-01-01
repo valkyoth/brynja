@@ -178,8 +178,8 @@ authorization to publish.
 | CER reading, canonical writing, public streams and opt-in guarded binary output | ✅ Implemented | `brynja-encoding-cer` | ❌ Not independently verified |
 
 The three codecs share the ASN.1 foundation, not a decoding policy. The
-Japanese JAPAN/MARC profile supports six agreed CEX commands; the remaining
-JIS C 6225:1979 command and operand table is not implemented. See the
+default rejects IR 74 CEX. In this checkout, callers can explicitly select
+all 52 assigned JIS C 6225:1979 commands or just the six JAPAN/MARC pairs. See the
 [codec guide](https://github.com/valkyoth/brynja/blob/main/docs/x690.md)
 for syntax, schema and storage choices.
 

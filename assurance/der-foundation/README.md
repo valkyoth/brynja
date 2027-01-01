@@ -64,9 +64,9 @@ at `b3678da0`, before the ASN.1 API refinements. Earlier matrices are unchanged.
 
 Run `python3 scripts/pki/check-der-consumer.py --require-complete` from the
 repository root. This checks the documented DER profile against unpacked
-crates, not an unrestricted historical character repertoire. Six JAPAN/MARC
-CEX commands require explicit agreement. All other CEX commands stay out of
-scope until the original JIS tables are available.
+crates, not an unrestricted historical character repertoire. The two
+[IR 74 profiles](../../docs/x690.md#japanese-control-extensions) require
+explicit agreement. Neither can be selected by the input.
 
 The [acceptance examples](consumer/src/schema/acceptance.rs) add six public
 cases and one guarded-output case. The [conformance examples](consumer/src/schema/conformance.rs)
@@ -144,15 +144,13 @@ names against passing unpacked tests on **both** Rust endpoints. The option
 `--require-complete` additionally rejects open rules; this is automatic
 when the release version reaches 0.34.3.
 
-B1b is the only approved `profile-only` disposition. The archive gate
-requires the JAPAN/MARC CEX tests and prints the outstanding command
-table even when there is no remaining v0.34.3 work. Run
-`python3 scripts/pki/der_progress.py --require-full-repertoire` to see
-the outstanding table. This diagnostic intentionally fails separately
-from profile acceptance. Starting at v0.34.6, the gate requires the README
-exclusion until the original JIS tables are available for review.
-Removing, widening or renaming this exception
-requires changing the gate and its regression tests. No terminal behavior,
+The v0.36.0 checkout closes the previous B1b exception against the
+[printed standard](../../docs/assurance/der-registered-string-worklist.md#b1b--japanese-control-extension).
+Run `python3 scripts/pki/der_progress.py --require-full-repertoire` to
+check the inventory. The archive gate still requires the 284 original
+feature-inclusive DER test names, including JAPAN/MARC, and separately
+requires the seven new JIS tests. It checks all 52 assigned commands and
+rejects reserved and private selectors. No terminal behavior,
 future schema milestone or external review is inferred from this queue.
 
 The [pre-review platform file](v0.34.3-platforms.tsv) records the package

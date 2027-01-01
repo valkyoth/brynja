@@ -1,7 +1,7 @@
 //! T.101 control definitions in GeneralString, including the continuation
 //! after an IR 135 reset. Only the defining C1 owns its boundaries.
 use super::{
-    Adjacent, GraphicItem, Graphics, Pending, RegisteredError, RegisteredKind, c0, c1, ir108,
+    Adjacent, GraphicItem, Graphics, Pending, RegisteredError, RegisteredKind, c0, c1, ir108, jis,
 };
 use RegisteredError::UnsupportedRepertoire;
 use c1::{Area, GraphicContext};
@@ -10,6 +10,7 @@ struct Body<G> {
     graphics: GraphicContext<G>,
     format: ir108::Format,
     primary: c0::Set,
+    japanese: jis::State,
     supplementary: c1::Set,
     previous: Adjacent,
     area: Area,
@@ -18,6 +19,7 @@ struct Body<G> {
 struct Stored<G> {
     graphics: GraphicContext<G>,
     primary: c0::Set,
+    japanese: jis::State,
     format: ir108::Format,
     remaining_at_delimiter: usize,
 }
@@ -60,6 +62,7 @@ impl<G: Graphics> Frame<G> {
             Some(Stored {
                 graphics: local.graphics,
                 primary: local.primary,
+                japanese: local.japanese,
                 format: local.format,
                 remaining_at_delimiter: bytes.split_at(pos).1.len(),
             })
@@ -80,6 +83,7 @@ impl<G: Graphics> Frame<G> {
         if let Some(saved) = self.stored {
             local.graphics = saved.graphics;
             local.primary = saved.primary;
+            local.japanese = saved.japanese;
             local.format = saved.format;
         }
     }
@@ -97,11 +101,13 @@ pub(super) fn read<'a, G: Graphics>(
     supplementary: c1::Set,
     graphics: &mut GraphicContext<G>,
     primary: &mut c0::Set,
+    japanese: &mut jis::State,
 ) -> Result<&'a [u8], RegisteredError> {
     let mut local = Body {
         graphics: *graphics,
         format: ir108::Format::INITIAL,
         primary: *primary,
+        japanese: *japanese,
         supplementary,
         previous: Adjacent::OTHER,
         area: Area::OUTSIDE,
@@ -157,6 +163,7 @@ pub(super) fn read<'a, G: Graphics>(
             active = suspended.take();
             if active.is_none() && matches!(local.graphics, GraphicContext::Ordinary(..)) {
                 (*graphics, *primary) = (local.graphics, local.primary);
+                *japanese = local.japanese;
                 return Ok(rest);
             }
             bytes = rest;
@@ -279,9 +286,14 @@ impl<G: Graphics> Body<G> {
                 self.changed(bytes, previous)
             }
             0..=0x1f => {
-                let rest =
-                    self.primary
-                        .consume(code, tail, Pending::NONE, previous, self.graphics)?;
+                let rest = self.primary.consume(
+                    code,
+                    tail,
+                    Pending::NONE,
+                    previous,
+                    self.graphics,
+                    &mut self.japanese,
+                )?;
                 if self.primary.is_backspace(code) {
                     self.previous = c0::backspace(previous, self.primary, rest)?;
                 }

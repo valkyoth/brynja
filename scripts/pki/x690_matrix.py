@@ -9,7 +9,7 @@ PUBLIC = {'canonical::' + name for name in (
     'primitive_answers', 'collection_order', 'streaming_thresholds', 'typed_rejections',
 )}
 GUARDED = {'guarded::integer_handoff', 'guarded::late_failure_clears_workspaces'}
-JOINT = {'joint::syntax_selection', 'joint::sequence_forms'}
+JOINT = {'joint::syntax_selection', 'joint::sequence_forms', 'joint::jis_c6225'}
 STRICT = {'strict_pki'}
 ROUTES = {
     'baseline': STRICT,

@@ -88,7 +88,7 @@ class CodecContract(unittest.TestCase):
                 clauses(doc.replace(row, bad))
         self.assertIn('JIS C 6225:1979', doc)
         self.assertIn('1C 4E–53', doc)
-        self.assertIn('JIS C 6225:1979 CEX command and operand tables | ❌ | ❌ |',
+        self.assertIn('JIS C 6225:1979 CEX command and operand tables | ✅ | ❌ |',
                       (CER / 'README.md').read_text())
 
     def test_codec_boundary(self):
@@ -229,6 +229,12 @@ class X690Acceptance(unittest.TestCase):
     def test_both_bundles_present_on_every_platform(self):
         suites = matrix.SUITES | joint.SUITES
         self.assertEqual(len(suites), 20)
+        self.assertEqual(sum(suites.values()), 122)
+        # v0.35.2 predates the opt-in JIS joint test. Preserve the recorded
+        # counts, and require it separately on each current joint route.
+        for key, count in (('joint', 6), ('joint-facade', 7), ('joint-secret', 9)):
+            self.assertIn('joint::jis_c6225', joint.ROUTES[key])
+            suites['x690_' + key.replace('-', '_')] = count
         self.assertEqual(sum(suites.values()), 119)
         self.assertEqual(matrix.ENDPOINTS, joint.ENDPOINTS)
         data = ACCEPTANCE.read_bytes()

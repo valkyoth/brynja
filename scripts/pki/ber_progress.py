@@ -182,7 +182,7 @@ WRITERS = {
     '8.26.5': ('modern_time_and_compact_date_forms',),
 }
 SUITES = {
-    'asn1_contents': (ASN1, 'contents', 5),
+    'asn1_contents': (ASN1, 'contents', 6),
     'ber_framing': (BER, 'framing', 12),
     'ber_values': (BER, 'values', 11),
     'ber_strings': (BER, 'strings', 10),

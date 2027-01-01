@@ -477,7 +477,8 @@ def main():
             registered = sum(line.startswith('test asn1::basic::registered::') and line.endswith(' ... ok') for line in writer)
             passed = sum(line.startswith('test ') and line.endswith(' ... ok') for line in writer)
             ber_count = sum(count for name, _, count in ber_progress.SUITES.values() if name == ber)
-            print(f'Codec archives {version}: ASN.1 5 + BER {ber_count} and guarded unwind, DER framing 14 + values 9 per route, external {external}; Cortex-M PASS; '
+            asn1_count = ber_progress.SUITES['asn1_contents'][2]
+            print(f'Codec archives {version}: ASN.1 {asn1_count} + BER {ber_count} and guarded unwind, DER framing 14 + values 9 per route, external {external}; Cortex-M PASS; '
                   f'standalone reader 3 and {passed} library tests (including {registered} registered strings); '
                   f'plus secret-output {len(SECRET_LIBRARY)} library and {len(SECRET_CONSUMER)} consumer cases; doctests PASS')
         if destination is not None:

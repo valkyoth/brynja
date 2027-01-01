@@ -18,6 +18,7 @@ release-reports/
 **/.verify-*.tmp
 
 # Local-only licensed or redistribution-restricted references
+/temp-jis/
 /references/local/*
 !/references/local/.gitkeep
 ISO_IEC_*.pdf

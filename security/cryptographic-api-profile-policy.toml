@@ -124,7 +124,7 @@ sha256 = "9e3d35ea3088ae971fdbdc80f41dfeb50c74655e8bf4ac23da3f7f8823c2b1c2"
 
 [[reviewed-source]]
 path = "scripts/pki/test-cer-reader.py"
-sha256 = "d2a2294c8579e74d8c799e044974a694c4d8e7cf03c87b81b78b28b6e687e6ce"
+sha256 = "1a24db7394de0ea7788968012d74cd07949beb42cb7b312c23e90f45815178b1"
 
 [[reviewed-source]]
 path = "crates/brynja-encoding-ber/src/schema/write/contents.rs"
@@ -216,7 +216,7 @@ sha256 = "d25eef89a866f015fe8c7645e4ae3132b730b0d4eceacca7790896f75dc7eeb3"
 
 [[reviewed-source]]
 path = "scripts/pki/test-ber-framing.py"
-sha256 = "2ab6a22af6dd55904efffdc03992a0d3e63612e51d5c08a2248fcc3ecfc65c30"
+sha256 = "282814e85175c8155be284cdc08cb0320cbdf12b746c2c8e21dfc0d4408d6e06"
 
 [[reviewed-source]]
 path = "assurance/der-foundation/consumer/src/secret.rs"
@@ -272,7 +272,7 @@ sha256 = "c12e1861c0763573ba9c198d74622eda4615abe4777420e6103b14665ea8c856"
 
 [[reviewed-source]]
 path = "scripts/pki/check-der-consumer.py"
-sha256 = "dd9fa2bf1b2b8b0fde104ad4d9627b05bd33c89539e42f5472de645ca9273686"
+sha256 = "a326fd86daef9c08ed2307d82292336ea0ffbb5ca23fa66ecf678cc3c669d405"
 
 [[reviewed-source]]
 path = "crates/brynja-cipher-aes/src/aes.rs"

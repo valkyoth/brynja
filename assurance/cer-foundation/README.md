@@ -95,10 +95,12 @@ answers. See `BRY-REQ-ENC-0008` (reading) and `BRY-REQ-ENC-0009` (writing).
   binding, not merely a well-framed unknown extension. Transferred octets do
   not establish that the embedded protocol or negotiated syntax is valid.
 - Use the shared [ASN.1 foundation](../../crates/brynja-encoding-asn1/README.md)
-  for repertoire boundaries. No arbitrary ISO 2022 rendering. IR 74 is limited
-  to six explicitly agreed JAPAN/MARC CEX commands, `1C 4E–53`. The missing
-  **JIS C 6225:1979 / X 0207:1979** command and operand tables remain deferred
-  until available for review. No substitution from unofficial sources.
+  for repertoire boundaries. No arbitrary ISO 2022 rendering. The six
+  JAPAN/MARC CEX commands, `1C 4E–53`, and the 52 assigned JIS C 6225:1979
+  commands use [separate opt-ins](../../docs/x690.md#japanese-control-extensions).
+  The [joint test](acceptance/src/joint.rs) exercises a split parameter
+  list and malformed pattern data; the historical v0.35.2 platform runs
+  predate this test.
 
 ### Output contract
 

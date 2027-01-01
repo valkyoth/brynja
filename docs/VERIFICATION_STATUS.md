@@ -12,6 +12,20 @@ also checked the library for Cortex-M. These checks cover public
 declarations and structural recursion, not a compiler or encoded data.
 The model is internal, without a façade route or registry publication.
 
+## JIS C 6225:1979 control extensions (v0.36.0 candidate)
+
+Rust 1.90.0 and 1.100.1: the [shared selector sweep](../crates/brynja-encoding-asn1/tests/contents.rs)
+and [seven DER cases](../crates/brynja-encoding-der/src/asn1/basic/registered/tests/jis.rs)
+passed on Linux x86-64 and under QEMU for Linux ARM64 and RV64. The
+[joint package test](../assurance/cer-foundation/acceptance/src/joint.rs)
+exercises all 52 assigned commands in one message across a CER segment
+boundary, BER reassembly and DER definite-length encoding. All 16 exported X.690 test
+binaries (eight import configurations per compiler) passed under QEMU
+on Linux ARM64 and RV64. Windows x64 MSVC was cross-linked and macOS
+ARM64 compile-checked, not run natively. Cortex-M checks are compile-only.
+These checks cover syntax, not display, interoperability
+with a Japanese device, independent review or a new campaign.
+
 ## HKDF and the X.690 public checkpoint (v0.35.3)
 
 The [20 packaged HKDF executables](../assurance/hkdf-public-api/v0.35.3-platforms.tsv)
@@ -28,7 +42,7 @@ closed joint acceptance of [DER, BER and CER](x690.md) after the scoped
 DER schema and guarded writer, shared ASN.1 extraction, and BER and CER
 reader/writer releases. The v0.35.3 checkpoint verifies the original records
 and unchanged inputs; it does not claim nine new one-hour runs.
-The full Japanese CEX operand table is still outside the supported profile.
+That published checkpoint supports only the six-pair JAPAN/MARC agreement.
 
 ## DER extended values (v0.34.3, internally tagged)
 

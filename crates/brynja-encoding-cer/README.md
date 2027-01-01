@@ -47,7 +47,7 @@ codec when a protocol calls for those rules.
 | SEQUENCE, SET, OF, nested CHOICE, tagging, OPTIONAL and DEFAULT | ✅ | ❌ |
 | Bound open fields, EXTERNAL, INSTANCE OF, EMBEDDED PDV and CHARACTER STRING | ✅ | ❌ |
 | Six optional JAPAN/MARC IR 74 CEX commands | ✅ | ❌ |
-| Complete Japanese JIS C 6225:1979 CEX command and operand tables | ❌ | ❌ |
+| Complete Japanese JIS C 6225:1979 CEX command and operand tables | ✅ | ❌ |
 | Measured, staged writing, SET sorting and DEFAULT omission | ✅ | ❌ |
 | Public streaming for scalars and ordered children | ✅ | ❌ |
 | Guarded binary output with the optional `secret-output` feature | ✅ | ❌ |
@@ -186,8 +186,11 @@ day of a month. That is a syntax check, not confirmation of a leap second.
 Apply the protocol's time policy before comparing instants.
 
 Registered text requires an explicit type. Check `uses_agreement()` when
-using an agreed profile. Other Japanese CEX commands remain unsupported
-until the missing tables can be reviewed. The shared ASN.1 repertoire
+using an agreed profile. The default rejects IR 74 CEX. For GeneralString,
+`Schema::general_string` accepts a profile with the six JAPAN/MARC controls
+or, in this checkout, [all 52 assigned JIS C 6225:1979 commands](https://github.com/valkyoth/brynja/blob/main/docs/x690.md#japanese-control-extensions).
+A 1,000-octet segment boundary does not reset a command or its operands.
+The shared ASN.1 repertoire
 uses the documented Unicode 4.0 assignment boundary. Validation does not
 sanitize text: never send untrusted bytes directly to a terminal or use
 rendered labels for identity checks.
